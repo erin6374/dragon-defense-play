@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import * as T from '../vendor/three/build/three.module.js';
-import {createBuildingCombustion} from '../src/rendering/building-combustion.js';
+import {readFileSync} from 'node:fs';
+const load=(path,deps,names)=>new Function(...Object.keys(deps),readFileSync(new URL('../'+path,import.meta.url),'utf8').replace(/^import .*;\s*$/gm,'').replace(/^export /gm,'')+'\nreturn {'+names.join(',')+'}')(...Object.values(deps));
+const config=load('src/rendering/flipbook-config.js',{},['PACKAGED_FLIPBOOKS','FLAME_ATLAS','SMOKE_ATLAS']);
+const bridge=load('src/rendering/flipbook-bridge.js',{THREE:T,...config},['prepareFlipbookMaterial','flipbookStatus']);
+const {createBuildingCombustion}=load('src/rendering/building-combustion.js',{THREE:T,...bridge},['createBuildingCombustion']);
 const c=createBuildingCombustion(new T.Group(),4);
 assert.equal(c.group.visible,false);
 c.set(0,1,2,3,4,5,6);assert.equal(c.group.visible,true);
