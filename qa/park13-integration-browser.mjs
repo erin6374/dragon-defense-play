@@ -17,7 +17,7 @@ try{
   });
   assert.equal(state.parcels,122);assert.ok(state.school);
   assert.ok(state.context.proceduralCrossStreetCenters.length>0);assert.equal(state.context.proceduralCrossStreetOverlaps,0);
-  if(enabled){assert.equal(state.expansion.buildings,165);assert.equal(state.expansion.components,2893);assert.equal(state.expansion.triangles,44260);assert.equal(state.expansion.architectureDrawObjects,80);assert.deepEqual(state.expansion.realmCounts,{roads:343,sidewalks:686,pedestrianPaths:51,campusSurfaces:78});assert.ok(state.context.excludedByExpansion>0);}
+  if(enabled){assert.equal(state.expansion.buildings,165);assert.equal(state.expansion.components,2893);assert.equal(state.expansion.triangles,44260);assert.equal(state.expansion.architectureDrawObjects,80);assert.equal(state.expansion.roadMarkings,227);assert.equal(state.expansion.markingDrawObjects,1);assert.equal(state.expansion.surfaceDrawObjects,4);assert.deepEqual(state.expansion.realmCounts,{roads:343,sidewalks:686,pedestrianPaths:51,campusSurfaces:78});assert.ok(state.context.excludedByExpansion>0);}
   else{assert.equal(state.expansion,null);assert.equal(state.context.excludedByExpansion,0);}
   const positions=[[-185,42],[110,55],[360,70]];
   for(const [i,[x,y]] of positions.entries()){
