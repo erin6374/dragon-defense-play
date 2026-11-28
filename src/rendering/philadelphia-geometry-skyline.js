@@ -655,7 +655,7 @@ export function createPhiladelphiaSkyline(parent,{detail='standard',flameTexture
   return {active:sites.length>0,position:s?s.origin.clone():t.smokeOrigin.clone(),
    parentStable:combustion.group.parent===group,width:s?.width??0,height:s?.height??0,clock:combustion.stats().clock};
  }
- return {group,towers,finalizeAmbientBatch,setTime,setDamage,strikeNearest,targetPoint,reset,update,fireState,getStats:()=>({
+ return {group,towers,finalizeAmbientBatch,setTime,setDamage,strikeNearest,targetPoint,reset,update,fireState,setCombustionVisible(on){combustion.setVisible(on);},getStats:()=>({
   landmarks:towers.length,heroLandmarks:['city-hall','comcast-technology','comcast-center','one-liberty-place','two-liberty-place'],
   distantHelicopters:distantHelis.length,beacons:beacons.length,combustion:combustion.stats(),
   activeBurnSites:combustion.stats().active,ambientBatch,geometryMeshes:group.children.length+2*towers.length,photographicCutouts:0})};
