@@ -35,7 +35,7 @@ jobs:
           node tests/integration-preview-regressions.mjs
           node tests/park13-release-gate.mjs
           node tests/park13-native-metrics.mjs
-          node --import ./tests/register-three.mjs tests/park13-combustion-visibility.mjs
+          node tests/park13-combustion-visibility.mjs
           node --check qa/park13-native-browser.mjs
           mkdir -p park13-integration-output
           set -o pipefail
