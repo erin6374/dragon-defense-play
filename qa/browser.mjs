@@ -77,10 +77,14 @@ assert.doesNotMatch(healthOnlySource,/positionFire\s*\(|damageMarkers\.push\s*\(
   'health setter cannot ignite buildings without a visible meteor impact');
 assert.match(skylineSource,/createBuildingCombustion/,'skyline uses the shared GPU combustion pool');
 assert.doesNotMatch(skylineSource,/new THREE.Sprite\(fireMaterial|secondaryFire=new/,'legacy skyline fire is removed');
-// Fireball interception must select nearest swept 3D contact rather than
+// Fireball interception must select nearest swept contact rather than
 // whichever meteor happens to occur last in the live meteor array.
-assert.match(gameSource,/const travelSq=path\.lengthSq\(\);let hitIndex=-1,hitT=Infinity/,
-  'player fireballs track earliest swept meteor contact');
+// The inherited gameplay branch deliberately uses perspective-correct
+// projected swept circles rather than the previous world-space sphere loop.
+assert.match(gameSource,/projectDefensePoint\(shotPrevious,camera.position,defensePrevious\);\s*projectDefensePoint\(s.mesh.position,camera.position,defenseCurrent\);\s*let hitIndex=-1,hitT=Infinity/,
+  'player fireballs track earliest swept projected meteor contact');
+assert.match(gameSource,/projectedMeteorHit\(defensePrevious,defenseCurrent,defenseProjectionCache.get\(m\)\)/,
+  'production selects exact swept-circle entry using cached current meteor projections');
 assert.match(gameSource,/if\(t<hitT\)\{hitT=t;hitIndex=mi;\}/,
   'player fireball chooses nearest valid collision time');
 
