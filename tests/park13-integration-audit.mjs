@@ -36,6 +36,23 @@ for(const {items} of data.surfaces)for(const item of items){
 }
 console.log('PARK13_SURFACE_AUDIT '+JSON.stringify({surfaceChecks,conflicts}));
 assert.equal(conflicts.length,0,'Imported pavement overlaps active building footprints');
+// Paint is illustrative and may not change the pavement/parcel inventory.
+// Two source road IDs repeat across manifests; compare matching polygons,
+// not merely the first source with that ID.
+const marks=data.roadMarkings,roadItems=data.surfaces[1].items;
+assert.equal(marks.length,227);assert.equal(new Set(marks.map(m=>m.id)).size,marks.length);
+const junctions=roadItems.filter(j=>new Set(j.names??[]).size>1);
+let paintChecks=0,paintArea=0,maxOutside=0,maxOverlap=0,maxJunction=0;
+for(let i=0;i<marks.length;i++){
+ const mark=marks[i],area=intersectionArea(mark.polys,mark.polys),parents=roadItems.filter(r=>r.id===mark.roadId&&r.name===mark.name);
+ assert.ok(area>0&&parents.length>0);
+ const outside=area-Math.max(...parents.map(r=>intersectionArea(mark.polys,r.polys)));
+ maxOutside=Math.max(maxOutside,outside);paintArea+=area;paintChecks++;
+ assert.ok(outside<=AREA_TOLERANCE,'Paint outside parent pavement '+mark.id);
+ for(const q of marks.slice(0,i)){const v=intersectionArea(mark.polys,q.polys);maxOverlap=Math.max(maxOverlap,v);paintChecks++;assert.ok(v<=AREA_TOLERANCE,'Duplicate paint '+mark.id);}
+ for(const j of junctions){const v=intersectionArea(mark.polys,j.polys);maxJunction=Math.max(maxJunction,v);paintChecks++;assert.ok(v<=AREA_TOLERANCE,'Paint in intersection '+mark.id);}
+}
+console.log('PARK13_PAINT_AUDIT '+JSON.stringify({marks:marks.length,paintChecks,paintArea,maxOutside,maxOverlap,maxJunction}));
 const layer=createPark13Expansion(T,data),s=layer.stats();
 const nativeTargets=selectPark13NativeTargets(data.records.slice(0,163),data.records.slice(163));
 assert.equal(nativeTargets.length,12);assert.equal(new Set(nativeTargets.map(t=>t.id)).size,12);
@@ -44,7 +61,7 @@ for(const target of nativeTargets)assert.equal(layer.targetAt(target.x,target.z)
 console.log('PARK13_NATIVE_TARGETS '+JSON.stringify({targets:nativeTargets.length,southern:2,ownership:true,range:[nativeTargets[0].x,nativeTargets.at(-1).x]}));
 
 assert.equal(s.buildings,165);assert.equal(s.components,2893);assert.equal(s.triangles,44260);assert.equal(s.architectureDrawObjects,80);assert.equal(s.damageable,false);
-assert.equal(s.surfaceDrawObjects,3);assert.deepEqual(s.realmCounts,{roads:343,sidewalks:686,pedestrianPaths:51,campusSurfaces:78});assert.ok(!data.records.some(r=>r.bin==='1048635'));
+assert.equal(s.surfaceDrawObjects,4);assert.equal(s.markingDrawObjects,1);assert.equal(s.roadMarkings,227);assert.deepEqual(s.realmCounts,{roads:343,sidewalks:686,pedestrianPaths:51,campusSurfaces:78});assert.ok(!data.records.some(r=>r.bin==='1048635'));
 const box=new T.Box3().setFromObject(layer.root);assert.ok([...box.min.toArray(),...box.max.toArray()].every(Number.isFinite));
 // Exact geometry round trip and isolation: damage only the chosen parcel.
 const meshes=layer.root.children[0].children;
