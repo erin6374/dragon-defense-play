@@ -571,8 +571,29 @@ try {
     'touch aim must remain in the gameplay clamp bounds');
   report.touchAim=touchAim;
 
-  const views = await page.evaluate(() => window.__DD_QA.schoolComparison());
-  assert.ok(views.ok, views.error);
+  // The shipped game uses the optimized FBX-derived play mesh. The original
+  // FBX comparison explicitly opts in to the heavyweight source path on a
+  // separate page; do not switch the main gameplay regression to that path.
+  const sourcePage = await browser.newPage({viewport: {width: 1024, height: 576}, serviceWorkers: 'block'});
+  sourcePage.setDefaultTimeout(90000);
+  sourcePage.on('pageerror', error => report.errors.push('School source: ' + String(error)));
+  sourcePage.on('console', message => {
+    if (message.type() === 'error') report.errors.push('School source: ' + message.text());
+    if (message.type() === 'warning') report.warnings.push('School source: ' + message.text());
+  });
+  sourcePage.on('response', response => {
+    if (response.status() >= 400) report.errors.push('School source: ' + response.status() + ' ' + response.url());
+  });
+  let views;
+  try {
+    await sourcePage.goto(new URL('?qa=1&schoolSource=full', base).href);
+    await sourcePage.waitForFunction(() => window.__DD_QA?.snap().frameTimes.frames >= 2 &&
+      window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady);
+    views = await sourcePage.evaluate(() => window.__DD_QA.schoolComparison());
+    assert.ok(views.ok, views.error);
+  } finally {
+    await sourcePage.close();
+  }
   report.comparison = views.result.map(({name, metrics}) => ({name, metrics}));
   for (const {name, png} of views.result) {
     await writeFile('qa-output/school-' + name + '.png', Buffer.from(png.split(',')[1], 'base64'));
