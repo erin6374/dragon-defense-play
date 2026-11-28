@@ -42,6 +42,7 @@ assert.equal(conflicts.length,0,'Imported pavement overlaps active building foot
 const marks=data.roadMarkings,roadItems=data.surfaces[1].items;
 assert.equal(marks.length,227);assert.equal(new Set(marks.map(m=>m.id)).size,marks.length);
 const junctions=roadItems.filter(j=>new Set(j.names??[]).size>1);
+{
 let paintChecks=0,paintArea=0,maxOutside=0,maxOverlap=0,maxJunction=0;
 for(let i=0;i<marks.length;i++){
  const mark=marks[i],area=intersectionArea(mark.polys,mark.polys),parents=roadItems.filter(r=>r.id===mark.roadId&&r.name===mark.name);
@@ -53,6 +54,7 @@ for(let i=0;i<marks.length;i++){
  for(const j of junctions){const v=intersectionArea(mark.polys,j.polys);maxJunction=Math.max(maxJunction,v);paintChecks++;assert.ok(v<=AREA_TOLERANCE,'Paint in intersection '+mark.id);}
 }
 console.log('PARK13_PAINT_AUDIT '+JSON.stringify({marks:marks.length,paintChecks,paintArea,maxOutside,maxOverlap,maxJunction}));
+}
 const layer=createPark13Expansion(T,data),s=layer.stats();
 const nativeTargets=selectPark13NativeTargets(data.records.slice(0,163),data.records.slice(163));
 assert.equal(nativeTargets.length,12);assert.equal(new Set(nativeTargets.map(t=>t.id)).size,12);
