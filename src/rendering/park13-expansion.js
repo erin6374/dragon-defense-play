@@ -12,6 +12,41 @@ export async function loadPark13Expansion(fetcher=fetch){
  }));
  return preparePark13Expansion(...data);
 }
+// Illustrative paint only: use the pinned GIS centerlines and actual road
+// polygons. Lane direction/marking surveys are unavailable. Keep narrow
+// residential/service lanes and intersections unmarked.
+export function buildPark13RoadMarkings(roads,joints){
+ const eligible=new Set(['N 13TH ST','W CUMBERLAND ST','W YORK ST','W DAUPHIN ST','W SUSQUEHANNA AVE','DIAMOND ST','W NORRIS ST']);
+ const junctions=joints.filter(j=>new Set(j.names??[]).size>1).map(j=>{
+  const p=j.polys[0][0].slice(0,-1);
+  return {x:p.reduce((s,v)=>s+v[0],0)/p.length,z:p.reduce((s,v)=>s+v[1],0)/p.length};
+ });
+ const inside=(r,x,z)=>{let yes=false;for(let i=0,j=r.length-1;i<r.length;j=i++){
+  const [a,b]=r[i],[c,d]=r[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)yes=!yes;
+ }return yes;};
+ const markings=[],seen=new Set(),period=8,dash=3,halfWidth=.065;
+ for(const road of roads){
+  if(!eligible.has(road.name)||road.width<6.5||road.centerline?.length!==2)continue;
+  let [a,b]=road.centerline;const axis=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?0:1;
+  if(a[axis]>b[axis])[a,b]=[b,a];
+  const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz),span=b[axis]-a[axis];
+  if(length<.2||span<.1)continue;
+  const ux=dx/length,uz=dz/length,point=t=>[a[0]+dx*t,a[1]+dz*t];
+  // Global coordinate phase aligns pieces of a straight road across GIS
+  // segment boundaries; do not reset dash spacing at every segment.
+  for(let k=Math.floor(a[axis]/period);k<=Math.floor(b[axis]/period);k++){
+   const lo=Math.max(a[axis]+.025*span/length,k*period),hi=Math.min(b[axis]-.025*span/length,k*period+dash);
+   if(hi-lo<.18*span/length)continue;
+   const p=point((lo-a[axis])/span),q=point((hi-a[axis])/span);
+   if(junctions.some(j=>{const t=Math.max(0,Math.min(1,((j.x-p[0])*(q[0]-p[0])+(j.z-p[1])*(q[1]-p[1]))/((q[0]-p[0])**2+(q[1]-p[1])**2)));return Math.hypot(j.x-p[0]-t*(q[0]-p[0]),j.z-p[1]-t*(q[1]-p[1]))<5.5;}))continue;
+   const ring=[[p[0]-uz*halfWidth,p[1]+ux*halfWidth],[q[0]-uz*halfWidth,q[1]+ux*halfWidth],[q[0]+uz*halfWidth,q[1]-ux*halfWidth],[p[0]+uz*halfWidth,p[1]-ux*halfWidth]];
+   if(!road.polys.some(poly=>ring.every(([x,z])=>inside(poly[0],x,z)&&!poly.slice(1).some(h=>inside(h,x,z)))))continue;
+   const key=ring.map(v=>v.map(x=>x.toFixed(4)).join(',')).join(';');if(seen.has(key))continue;seen.add(key);
+   markings.push({id:'paint-'+road.id+'-'+k,roadId:road.id,name:road.name,polys:[[[...ring,ring[0]]]]});
+  }
+ }
+ return markings;
+}
 export function preparePark13Expansion(pilot,south,realm,southRealm,seam,campus){
  if(pilot.records.length!==163||south.records.length!==2||pilot.held.length!==1||
  pilot.held[0].bin!=='1048635'||realm.roads.length!==274||southRealm.roads.length!==58||
@@ -30,7 +65,9 @@ export function preparePark13Expansion(pilot,south,realm,southRealm,seam,campus)
  {items:[...realm.roads,...realm.roadJoints,...southRealm.roads,...southRealm.roadJoints,...seam.roadSeams,...campus.roads,...campus.roadJoints],color:0x454a4c,y:-.195},
  {items:[...southRealm.pedestrianPaths,...campus.pedestrianPaths],color:0xb3a69a,y:-.21}
  ];
- return {records,zones,surfaces,held:pilot.held,source:SOURCE_COMMIT,realmCounts:{roads:343,sidewalks:686,pedestrianPaths:51,campusSurfaces:campusItems.length}};
+ const markingRoads=[...realm.roads,...southRealm.roads,...campus.roads];
+ const roadMarkings=buildPark13RoadMarkings(markingRoads,[...realm.roadJoints,...southRealm.roadJoints,...campus.roadJoints]);
+ return {records,zones,surfaces,roadMarkings,held:pilot.held,source:SOURCE_COMMIT,realmCounts:{roads:343,sidewalks:686,pedestrianPaths:51,campusSurfaces:campusItems.length}};
 }
 const overlaps=(a,b)=>a.minX<b.maxX&&a.maxX>b.minX&&a.minZ<b.maxZ&&a.maxZ>b.minZ;
 export function contextIntersectsExpansion(zones,x,z,w,d){
@@ -118,6 +155,16 @@ export function createPark13Expansion(T,data){
   if(!pos.length)continue;
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();geo.computeBoundingSphere();
   publicRealm.add(new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness:1,side:T.DoubleSide})));
+ }
+ // One static paint batch; no new road footprint or collision surface.
+ const paintPositions=[];
+ for(const item of data.roadMarkings??[])for(const poly of item.polys){
+  const ring=poly[0];for(const i of [0,2,1,0,3,2])paintPositions.push(ring[i][0],-.183,ring[i][1]);
+ }
+ if(paintPositions.length){
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(paintPositions,3));g.computeVertexNormals();g.computeBoundingSphere();
+  const mesh=new T.Mesh(g,new T.MeshStandardMaterial({color:0xb4a06a,roughness:1,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+  mesh.name='Park13 illustrative centerline paint';publicRealm.add(mesh);
  }
  // Parcel-local upper-storey failure and impact dents; update only the
  // owned vertex/instance ranges. No new draw objects or per-frame rebuild.
@@ -248,5 +295,5 @@ export function createPark13Expansion(T,data){
   return applied;
  }
  root.updateMatrixWorld(true);
- return {root,inventory,collisionParcels,setDamage,restore,targetAt,strikeTarget,batchDamage,update:fragments.update,damageOf:id=>owners.get(id)?.damage??null,stats:()=>({source:data.source,buildings:inventory.length,volumes:volumeCount,details:detailCount,components:volumeCount+detailCount,triangles,architectureDrawObjects:architecture.children.length,surfaceDrawObjects:publicRealm.children.length,realmCounts:data.realmCounts,held:data.held.length,damageable:false,parcelDamagePrototype:true,localizedDamage:true,fragments:fragments.stats(),breached:breaches.size,breachDrawObjects:breachMesh.visible?1:0,breachRebuilds,breachAllocations,breachCapacityVertices:breachCapacity/3,breachNormalTriangles,breachTriangles:[...breaches.values()].reduce((sum,b)=>sum+b.positions.length/9,0),removedTriangles:[...breaches.values()].reduce((sum,b)=>sum+b.removed,0),interiorTriangles:[...breaches.values()].reduce((sum,b)=>sum+b.interiorTriangles,0),clippedDetails:[...breaches.values()].reduce((sum,b)=>sum+b.clippedDetails.size,0),reliefRemovedTriangles:[...breaches.values()].reduce((sum,b)=>sum+b.reliefRemoved,0),impactSites:[...changed].reduce((sum,id)=>sum+owners.get(id).impacts.length,0),damaged:changed.size,visible:root.visible})};
+ return {root,inventory,collisionParcels,setDamage,restore,targetAt,strikeTarget,batchDamage,update:fragments.update,damageOf:id=>owners.get(id)?.damage??null,stats:()=>({source:data.source,buildings:inventory.length,volumes:volumeCount,details:detailCount,components:volumeCount+detailCount,triangles,architectureDrawObjects:architecture.children.length,surfaceDrawObjects:publicRealm.children.length,roadMarkings:data.roadMarkings?.length??0,markingDrawObjects:paintPositions.length?1:0,realmCounts:data.realmCounts,held:data.held.length,damageable:false,parcelDamagePrototype:true,localizedDamage:true,fragments:fragments.stats(),breached:breaches.size,breachDrawObjects:breachMesh.visible?1:0,breachRebuilds,breachAllocations,breachCapacityVertices:breachCapacity/3,breachNormalTriangles,breachTriangles:[...breaches.values()].reduce((sum,b)=>sum+b.positions.length/9,0),removedTriangles:[...breaches.values()].reduce((sum,b)=>sum+b.removed,0),interiorTriangles:[...breaches.values()].reduce((sum,b)=>sum+b.interiorTriangles,0),clippedDetails:[...breaches.values()].reduce((sum,b)=>sum+b.clippedDetails.size,0),reliefRemovedTriangles:[...breaches.values()].reduce((sum,b)=>sum+b.reliefRemoved,0),impactSites:[...changed].reduce((sum,id)=>sum+owners.get(id).impacts.length,0),damaged:changed.size,visible:root.visible})};
 }
