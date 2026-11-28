@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "spec_version": "0.3.0",
+  "spec_version": "0.4.0",
   "project": "Tech Freire Dragon Defense",
   "audit_date": "2026-11-28",
   "status": "initial_audit_not_release_certification",
@@ -12,7 +12,8 @@
     "pilot": "1e50ad3133d0c06c5225f4f281fc114592415d02",
     "main": "ebd7c09d2983af8fcbeef2bc103c136db1f53a67",
     "pilot_current": "f545255c67f46b9da4fe2b68ee03a57feb203f67",
-    "physics_inspected": "5da131cbe60156b0f5d8f1503ddd5788cf718722"
+    "physics_inspected": "5da131cbe60156b0f5d8f1503ddd5788cf718722",
+    "architecture_inspected": "4dec1f04857e1566cbdc5e0e35105516a15479f7"
   },
   "status_vocabulary": {
     "requirement": [
@@ -42,7 +43,8 @@
     "Implementation means source or documented candidate exists, not verified behavior. Historical verification is scoped to earlier exact refs. Failed is scoped to RC59 art for DD-023. No exact tests executed in this documentation audit.",
     "Confirmed means requirement supported by owner statements or historical reconstructed archive; origin distinguishes them. Source-observed additions are implementation details, not new owner decisions.",
     "All 237 reconstructed November 16 archive rows linked in historical-crosswalk.json. Link coverage is not behavioral acceptance.",
-    "v0.3.0 source-pinned physics audit; no runtime, native hardware or clean-room parity validation. See PHYSICS-CONTRACTS.md."
+    "v0.3.0 source-pinned physics audit; no runtime, native hardware or clean-room parity validation. See PHYSICS-CONTRACTS.md.",
+    "v0.4.0 exact public input inventory: 40 primary + 83 district + 165 expansion; 1 school separate. See architecture-inventory.json. Upstream private diagnostics reviewed in place; no private source or assets copied."
   ],
   "requirements": [
     {
@@ -522,6 +524,12 @@
           "path": "src/simulation/structural-dynamics.js",
           "kind": "source_checked",
           "note": "AABB index, deterministic ordering and support/fragment integration."
+        },
+        {
+          "ref": "4dec1f04857e1566cbdc5e0e35105516a15479f7",
+          "path": "src/rendering/viewer-city-models.js",
+          "kind": "source_checked",
+          "note": "Parcel-owner impact, masks, collapse idempotence and repair."
         }
       ],
       "acceptance": "One ordinary live iron meteor at exclusive roof point damages only target parcel, school unchanged, inspector 90%; holes/shared boundaries and fast segment tested.",
@@ -680,6 +688,18 @@
           "path": "src/simulation/road-corridors.js",
           "kind": "source_checked",
           "note": "Broad lanes 10,13.5,19,23; mapped junctions and curbs."
+        },
+        {
+          "ref": "4dec1f04857e1566cbdc5e0e35105516a15479f7",
+          "path": "broad-street/broad-street-grid-data.mjs",
+          "kind": "source_checked",
+          "note": "Mapped curb samples and seven junctions."
+        },
+        {
+          "ref": "4dec1f04857e1566cbdc5e0e35105516a15479f7",
+          "path": "src/simulation/viewer-parcels.js",
+          "kind": "source_checked",
+          "note": "Transform, school envelope, polygon holes and swept-contact tolerance."
         }
       ],
       "acceptance": "Compare cadastral/source polygons, unique IDs, no old duplicate meshes, north/south traversable, roads clear, expansion A/B.",
@@ -725,6 +745,18 @@
           "path": "build-info.json",
           "kind": "source_checked",
           "note": "Manifest reports source/browser pass at 4319c92; not native or release certification."
+        },
+        {
+          "ref": "4dec1f04857e1566cbdc5e0e35105516a15479f7",
+          "path": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+          "kind": "source_checked",
+          "note": "163 records; two southern additions, total 165."
+        },
+        {
+          "ref": "4dec1f04857e1566cbdc5e0e35105516a15479f7",
+          "path": "broad-street/park13-integration/park13-southern-20261127.json",
+          "kind": "source_checked",
+          "note": "Two southern source records."
         }
       ],
       "acceptance": "Baseline and expansion both preserve 122; enabled expansion 165; live hit/repair; disabled null; exact source, native, visual and package gates.",
@@ -756,6 +788,12 @@
           "path": "build-info.json",
           "kind": "source_or_test_pointer",
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
+        },
+        {
+          "ref": "4dec1f04857e1566cbdc5e0e35105516a15479f7",
+          "path": "src/simulation/viewer-parcels.js",
+          "kind": "source_checked",
+          "note": "School-specific envelope min height 28, adjacent setback .08, separate collision owner."
         }
       ],
       "acceptance": "Hash matches original; fit/source comparisons; source category coverage and interior inspection; no claim of full triangle-accurate collision.",
@@ -793,6 +831,12 @@
           "path": "src/simulation/interior-profiles.js",
           "kind": "source_or_test_pointer",
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
+        },
+        {
+          "ref": "4dec1f04857e1566cbdc5e0e35105516a15479f7",
+          "path": "src/simulation/interior-profiles.js",
+          "kind": "source_checked",
+          "note": "School source-only; worship/assembly and other archetypes approximate."
         }
       ],
       "acceptance": "Each archetype correctly chosen; no generic floor slicing church nave; furniture within footprint; school separate source verification.",
@@ -818,6 +862,24 @@
           "path": "qa/park13-source-evidence.mjs",
           "kind": "source_or_test_pointer",
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
+        },
+        {
+          "ref": "4dec1f04857e1566cbdc5e0e35105516a15479f7",
+          "path": "broad-street/park-2428-frontage.mjs",
+          "kind": "source_checked",
+          "note": "Photo-scaled facade relative dimensions and support placement."
+        },
+        {
+          "ref": "4dec1f04857e1566cbdc5e0e35105516a15479f7",
+          "path": "broad-street/park-2430-32-frontages.mjs",
+          "kind": "source_checked",
+          "note": "Shared renderer and per-address overrides."
+        },
+        {
+          "ref": "4dec1f04857e1566cbdc5e0e35105516a15479f7",
+          "path": "src/rendering/viewer-building-fit.js",
+          "kind": "source_checked",
+          "note": "Opaque relief batching preserves separate glazing, signs and textured materials."
         }
       ],
       "acceptance": "Per-record evidence, roof/side/rear/front checks, geometry contact, repeated template variation and proxy tags; separate STL watertight checks later.",
@@ -1082,6 +1144,12 @@
           "path": "qa/park13-release-gate.mjs",
           "kind": "source_or_test_pointer",
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
+        },
+        {
+          "ref": "4dec1f04857e1566cbdc5e0e35105516a15479f7",
+          "path": "src/rendering/viewer-city-models.js",
+          "kind": "source_checked",
+          "note": "Scoped static render culling; restores visibility in finally."
         }
       ],
       "acceptance": "60s physical heavy scene CSV/JSON, report avg/p95/stalls CPU/RAM, renderer, resolution; Preview 11 matched baseline and expansion gate.",

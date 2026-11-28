@@ -3,12 +3,14 @@ Percentages are different measures and cannot be averaged into one game-complete
 
 | Session | Latest defensible measure | Basis / gap |
 |---|---:|---|
-| Master Specification | ~60% estimated | 237/237 reconstructed archive records indexed; source and physics contracts, 37 groups; full assets, detailed architecture, animation, fire lifecycle, executable regression suite and clean-room parity open. Editorial estimate, not measured labor. |
+| Master Specification | ~70% estimated | 237/237 reconstructed archive records indexed; source and physics contracts, 37 groups; architecture contract and 288-record inventory added; full assets, animation, fire lifecycle, executable regression suite and clean-room parity open. Editorial estimate, not measured labor. |
 | Dragon Defense main gameplay | 80% last reported Nov 27 | Prior assistant estimate; native test on historical integrated candidate does not establish current primary RC59 or RC174 parity. Exact-source release/art acceptance open. |
 | Combined Integration Preview | 80% last reported Nov 27 | Prior Preview 10 estimate; Preview 11 expansion separately uncertified. |
-| Broad Street Viewer architecture | 53.7% readiness Nov 26 | Tracker mean over 123 modeled records; old denominator excludes expanded scope. Not current visual accuracy or labor completion. |
+| Broad Street Viewer architecture | 53.7% readiness Nov 26 | Tracker mean over 123 modeled records; old denominator excludes expanded scope. New frozen inventory 286/286 eligible footprints covered, 2 held heights and 2 boundary exclusions. No expanded readiness re-score. |
 | European Dragon Animation Studio | unmeasured | Original rig reconstruction and animation evidence required before estimate. |
-| Unity preparation | unmeasured | No verified Unity import or asset conversion inventory. |
+| Unity preparation | unmeasured | Three rowhouse frontage fixtures imported natively in isolated non-HDRP Unity; no district/HDRP/gameplay readiness denominator. |
 | Preview feed / QA watch | ongoing, not finite | Operational workflows; track successful checks, verified packages, duplicates, and gaps, not completion percentage. |
 
 Current integration manifest inspected at 5da131cbe60156b0f5d8f1503ddd5788cf718722: 165 opt-in progressive destruction targets, 122 original campaign parcels, campus links integrated. Prior source/browser pass at 4319c92 is software-renderer evidence only. Native, visual, package and full-regression gates pending. Do not increase historical estimates solely due to commits. Update metrics with dated sources and denominator when available.
+
+v0.4.0 architecture audit: public integration source 4dec1f04857e1566cbdc5e0e35105516a15479f7, upstream inspected at 576416a69108cd4d2a2b3c1ca2bd677fd4ef9a90. 288 input records incl school, 122 original damageable + 165 expansion. Coverage and mesh import evidence separate from readiness. Progress percentages for other workstreams remain historical estimates, not fresh measurements. No private source materials copied.

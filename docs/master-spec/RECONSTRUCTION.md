@@ -1,4 +1,4 @@
-# Independent reconstruction blueprint — 0.3.0
+# Independent reconstruction blueprint — 0.4.0
 This is a behavioral and architectural specification, not a copy of source. Existing game/mesh bytes are not required to design an independent equivalent, but exact school recreation requires authorized plans or measurements and a complete per-parcel evidence dataset. Exact parity additionally requires unresolved tuning tables, asset dimensions and accepted visuals. Do not claim pixel-perfect recreation from current evidence.
 
 ## Proposed implementation interfaces (engine-neutral, not descriptions of actual JS APIs)
@@ -33,3 +33,6 @@ See [GAMEPLAY-CONTRACTS.md](GAMEPLAY-CONTRACTS.md) for additional exact-source i
 
 ## Physics implementation sequence
 Use fixed-step state before rendering; implement pure geometry, support and targeting functions using [PHYSICS-CONTRACTS.md](PHYSICS-CONTRACTS.md), then event emission, entity lifecycles, render adapters, and exact fixture replay. Preserve seeded random draw order or define a versioned random stream per subsystem; changing that order is a behavior change. Unity port uses same dimensioned inputs/outputs, not automatic Rigidbody defaults. Keep world-space collision and projected aiming separate. Validate actual impact site and normalized damage independently of cosmetic particle counts. Remaining unknowns include all collision call-site precedence, roof and facade geometry, full fire propagation, final boss cap enforcement, remaining animation states and all user-specific tuning decisions.
+
+## Architecture reconstruction sequence
+Load immutable licensed source and inventory → normalize GIS coordinates once → stable parcel identity and exact polygon holes → massing and source height → type templates and photo overrides → semantic component hierarchy → game collision/impact owner → derived render and export adapters → evidence gates. See ARCHITECTURE-STANDARD.md and architecture-inventory.json. Inventory is not geometry or photo evidence; reconstructing exact source models requires authorized original data. Preserve school source and distinguish its game envelope. Do not convert placeholder/proxy status into confirmed geometry.

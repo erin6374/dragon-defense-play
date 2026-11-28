@@ -1,0 +1,4315 @@
+{
+  "schema_version": 1,
+  "spec_version": "0.4.0",
+  "source_commit": "4dec1f04857e1566cbdc5e0e35105516a15479f7",
+  "source_repository": "erin6374/dragon-defense-play",
+  "scope": "Exact public integration input records, not runtime or photo sign-off. District IDs are index-based in this snapshot, not globally stable. Do not merge by address.",
+  "coordinate_system": {
+    "viewer_to_game_x": 255.88,
+    "viewer_to_game_z": 22.06,
+    "unit": "m",
+    "bounds_order": [
+      "minX",
+      "minZ",
+      "maxX",
+      "maxZ"
+    ]
+  },
+  "counts": {
+    "primary": 40,
+    "district": 83,
+    "school": 1,
+    "original_damageable": 122,
+    "expansion": 165,
+    "total_including_school": 288
+  },
+  "records": [
+    {
+      "id": "1542243",
+      "address": "2253 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 14.63,
+      "viewer_bounds_xz": [
+        -345.47,
+        -69.1,
+        -338.25,
+        -21.73
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1000951",
+      "address": "2125-29 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 7.62,
+      "viewer_bounds_xz": [
+        -111.81,
+        -55.62,
+        -90.14,
+        -21.78
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1007131",
+      "address": "2201-03 1/2 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 7.32,
+      "viewer_bounds_xz": [
+        -200.69,
+        -47.42,
+        -196.36,
+        -22.5
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1001197",
+      "address": "2205 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 11.89,
+      "viewer_bounds_xz": [
+        -206.63,
+        -48.62,
+        -200.58,
+        -21.72
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1003388",
+      "address": "2231 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 11.89,
+      "viewer_bounds_xz": [
+        -282.5,
+        -51.66,
+        -276.89,
+        -21.59
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1050168",
+      "address": "2305-07 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 17.07,
+      "viewer_bounds_xz": [
+        -393.83,
+        -69.21,
+        -378.75,
+        -21.71
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1079073",
+      "address": "2319 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 3.66,
+      "viewer_bounds_xz": [
+        -443.36,
+        -69.16,
+        -432.38,
+        -54.39
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1011866",
+      "address": "2401-11 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 5.18,
+      "viewer_bounds_xz": [
+        -556.19,
+        -53.59,
+        -535.38,
+        -44.06
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1508518",
+      "address": "2241 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 13.72,
+      "viewer_bounds_xz": [
+        -311.42,
+        -47.83,
+        -305.7,
+        -21.69
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1079074",
+      "address": "2315-17 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 3.35,
+      "viewer_bounds_xz": [
+        -434.11,
+        -69.67,
+        -423.55,
+        -61.67
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1007130",
+      "address": "2207 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 14.33,
+      "viewer_bounds_xz": [
+        -213.63,
+        -68.96,
+        -207.26,
+        -57.88
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1009021",
+      "address": "2401-11 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 6.1,
+      "viewer_bounds_xz": [
+        -559.84,
+        -35.96,
+        -538.74,
+        -29.54
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1536713",
+      "address": "2251 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 14.94,
+      "viewer_bounds_xz": [
+        -338.98,
+        -69.1,
+        -327.68,
+        -21.72
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1007135",
+      "address": "2231 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 7.01,
+      "viewer_bounds_xz": [
+        -282.44,
+        -69.29,
+        -276.74,
+        -51.66
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1005656",
+      "address": "2101-07 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 16.76,
+      "viewer_bounds_xz": [
+        -38.55,
+        -70.77,
+        -7.63,
+        -21.21
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1005655",
+      "address": "2109-21 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 5.18,
+      "viewer_bounds_xz": [
+        -72.36,
+        -56.28,
+        -58.37,
+        -23.44
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1547386",
+      "address": "2235-37 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 21.34,
+      "viewer_bounds_xz": [
+        -299.98,
+        -68.01,
+        -287.82,
+        -19.8
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1050169",
+      "address": "2315-17 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 15.85,
+      "viewer_bounds_xz": [
+        -432.4,
+        -56.76,
+        -416.73,
+        -22.05
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1007129",
+      "address": "2205 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 6.71,
+      "viewer_bounds_xz": [
+        -207.41,
+        -68.92,
+        -200.6,
+        -50.33
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1051327",
+      "address": "2331 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 13.41,
+      "viewer_bounds_xz": [
+        -518.13,
+        -54.09,
+        -490.18,
+        -28.48
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1525758",
+      "address": "2233 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 11.89,
+      "viewer_bounds_xz": [
+        -288.51,
+        -44.93,
+        -282.27,
+        -21.63
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1531017",
+      "address": "2249 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 13.72,
+      "viewer_bounds_xz": [
+        -333.41,
+        -45.12,
+        -327.97,
+        -21.72
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1519830",
+      "address": "2245 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 10.67,
+      "viewer_bounds_xz": [
+        -322.18,
+        -40.73,
+        -316.61,
+        -21.71
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "3000691",
+      "address": "2255 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 17.07,
+      "viewer_bounds_xz": [
+        -350.79,
+        -70.81,
+        -344.5,
+        -24.33
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1073318",
+      "address": "2431-45 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 5.18,
+      "viewer_bounds_xz": [
+        -686.01,
+        -52.53,
+        -667.62,
+        -25.05
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1003073",
+      "address": "2221-25 N BROAD ST",
+      "kind": "school",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 27.13,
+      "viewer_bounds_xz": [
+        -266.69,
+        -69.17,
+        -245.07,
+        -22.06
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1003022",
+      "address": "2131 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 5.79,
+      "viewer_bounds_xz": [
+        -147.66,
+        -92.06,
+        -121.31,
+        -45.9
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1536712",
+      "address": "2247 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 11.89,
+      "viewer_bounds_xz": [
+        -328.06,
+        -57.5,
+        -321.69,
+        -21.71
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1536711",
+      "address": "2239 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 12.19,
+      "viewer_bounds_xz": [
+        -305.74,
+        -48.85,
+        -299.59,
+        -21.66
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1051326",
+      "address": "2309-13 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 21.34,
+      "viewer_bounds_xz": [
+        -414.54,
+        -69.35,
+        -394.03,
+        -22.49
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1007132",
+      "address": "2227 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 11.89,
+      "viewer_bounds_xz": [
+        -272.31,
+        -41.44,
+        -266.57,
+        -22.2
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1007134",
+      "address": "2217 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 12.8,
+      "viewer_bounds_xz": [
+        -239.17,
+        -48.55,
+        -232.84,
+        -22.41
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1544523",
+      "address": "2413-29 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 17.37,
+      "viewer_bounds_xz": [
+        -634.5,
+        -68.24,
+        -580.48,
+        -23.43
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1050173",
+      "address": "2301-03 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 17.07,
+      "viewer_bounds_xz": [
+        -378.78,
+        -69.25,
+        -363.76,
+        -21.09
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1050174",
+      "address": "2315-17 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 2.74,
+      "viewer_bounds_xz": [
+        -421,
+        -69.25,
+        -414.16,
+        -62.04
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1001196",
+      "address": "2201-03 1/2 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 7.62,
+      "viewer_bounds_xz": [
+        -196.65,
+        -47.66,
+        -187.23,
+        -21.68
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1050167",
+      "address": "2321 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 13.11,
+      "viewer_bounds_xz": [
+        -483.22,
+        -68.82,
+        -448.44,
+        -53.13
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "1007133",
+      "address": "2219 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 12.8,
+      "viewer_bounds_xz": [
+        -245.21,
+        -54.15,
+        -238.95,
+        -22.45
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "3000277",
+      "address": "2243 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 16.76,
+      "viewer_bounds_xz": [
+        -316.22,
+        -70.81,
+        -310.53,
+        -22.3
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "photo-2209",
+      "address": "2209–11 N BROAD ST",
+      "kind": "primary",
+      "source": "broad-street/mapped-data.json",
+      "height_m": 16.1544,
+      "viewer_bounds_xz": [
+        -223.23,
+        -59.186,
+        -213.63,
+        -22
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-0",
+      "address": "2430 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 0,
+      "height_m": 7.92,
+      "viewer_bounds_xz": [
+        -645.13,
+        -107.32,
+        -639.86,
+        -87.74
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-1",
+      "address": "Liacouras Walk Residence Hall",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 1,
+      "height_m": 18.59,
+      "viewer_bounds_xz": [
+        175.46,
+        -102.69,
+        220.21,
+        -20.84
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-2",
+      "address": "2260 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 2,
+      "height_m": 12.5,
+      "viewer_bounds_xz": [
+        -340.82,
+        -110.31,
+        -335.32,
+        -90.29
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-3",
+      "address": "1345 W BOSTON ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 3,
+      "height_m": 7.32,
+      "viewer_bounds_xz": [
+        -592.35,
+        -64.07,
+        -578.22,
+        -59.14
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-4",
+      "address": "2244 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 4,
+      "height_m": 10.97,
+      "viewer_bounds_xz": [
+        -300.97,
+        -110.48,
+        -295.82,
+        -87.63
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-5",
+      "address": "Society For Helping Church",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 5,
+      "height_m": 10.97,
+      "viewer_bounds_xz": [
+        -216.17,
+        -98.63,
+        -188.11,
+        -81.1
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-6",
+      "address": "1342 W BOSTON ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 6,
+      "height_m": 7.32,
+      "viewer_bounds_xz": [
+        -569.77,
+        -68.49,
+        -555.62,
+        -63.69
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-7",
+      "address": "2352 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 7,
+      "height_m": 10.67,
+      "viewer_bounds_xz": [
+        -502.26,
+        -107.66,
+        -497.92,
+        -87.44
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-8",
+      "address": "2242 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 8,
+      "height_m": 10.97,
+      "viewer_bounds_xz": [
+        -295.92,
+        -110.12,
+        -290.91,
+        -89.06
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-9",
+      "address": "2246 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 9,
+      "height_m": 2.74,
+      "viewer_bounds_xz": [
+        -305.35,
+        -89.75,
+        -300.69,
+        -83.28
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-10",
+      "address": "1335 W YORK ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 10,
+      "height_m": 7.62,
+      "viewer_bounds_xz": [
+        -550.18,
+        -86.82,
+        -532.88,
+        -82.05
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-11",
+      "address": "2422 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 11,
+      "height_m": 7.92,
+      "viewer_bounds_xz": [
+        -624.81,
+        -106.45,
+        -618.8,
+        -88.33
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-12",
+      "address": "1341 W BOSTON ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 12,
+      "height_m": 7.32,
+      "viewer_bounds_xz": [
+        -592.38,
+        -73.09,
+        -577.13,
+        -68.53
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-13",
+      "address": "2428 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 13,
+      "height_m": 7.92,
+      "viewer_bounds_xz": [
+        -640.06,
+        -107.31,
+        -635.33,
+        -87.7
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-14",
+      "address": "2308 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 14,
+      "height_m": 11.28,
+      "viewer_bounds_xz": [
+        -390.06,
+        -108.48,
+        -385.18,
+        -83.59
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-15",
+      "address": "2258 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 15,
+      "height_m": 10.97,
+      "viewer_bounds_xz": [
+        -335.43,
+        -110.32,
+        -330.63,
+        -90.3
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-16",
+      "address": "2306 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 16,
+      "height_m": 11.28,
+      "viewer_bounds_xz": [
+        -385.22,
+        -108.48,
+        -380.34,
+        -83.98
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-17",
+      "address": "2328 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 17,
+      "height_m": 11.58,
+      "viewer_bounds_xz": [
+        -441.85,
+        -108.8,
+        -437,
+        -84.14
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-18",
+      "address": "2324 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 18,
+      "height_m": 11.58,
+      "viewer_bounds_xz": [
+        -431.84,
+        -107.47,
+        -426.94,
+        -83.39
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-19",
+      "address": "2256 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 19,
+      "height_m": 11.28,
+      "viewer_bounds_xz": [
+        -330.78,
+        -110.31,
+        -325.55,
+        -95.04
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-20",
+      "address": "2248 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 20,
+      "height_m": 10.97,
+      "viewer_bounds_xz": [
+        -310.85,
+        -110.2,
+        -305.59,
+        -88.96
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-21",
+      "address": "2262 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 21,
+      "height_m": 12.5,
+      "viewer_bounds_xz": [
+        -345.1,
+        -110.39,
+        -340.74,
+        -90.37
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-22",
+      "address": "2236 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 22,
+      "height_m": 2.44,
+      "viewer_bounds_xz": [
+        -279.7,
+        -86.96,
+        -276.08,
+        -81.36
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-23",
+      "address": "2238 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 23,
+      "height_m": 10.97,
+      "viewer_bounds_xz": [
+        -286.19,
+        -110.1,
+        -281.02,
+        -88.87
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-24",
+      "address": "2346 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 24,
+      "height_m": 11.28,
+      "viewer_bounds_xz": [
+        -488.04,
+        -108.83,
+        -482.98,
+        -83.95
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-25",
+      "address": "1329 W YORK ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 25,
+      "height_m": 7.32,
+      "viewer_bounds_xz": [
+        -551.38,
+        -100.52,
+        -533.06,
+        -95.71
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-26",
+      "address": "2326 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 26,
+      "height_m": 11.58,
+      "viewer_bounds_xz": [
+        -437.08,
+        -108.63,
+        -431.37,
+        -83.81
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-27",
+      "address": "The Shops on Liacouras Walk",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 27,
+      "height_m": 11.28,
+      "viewer_bounds_xz": [
+        274.51,
+        -103.95,
+        330.73,
+        -73.86
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-28",
+      "address": "2210 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 28,
+      "height_m": 4.88,
+      "viewer_bounds_xz": [
+        -223.37,
+        -110.63,
+        -217.63,
+        -95.74
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-29",
+      "address": "Mitten Hall",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 29,
+      "height_m": 24.08,
+      "viewer_bounds_xz": [
+        253.56,
+        -67.19,
+        327.68,
+        -22.4
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-30",
+      "address": "2318 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 30,
+      "height_m": 11.58,
+      "viewer_bounds_xz": [
+        -415.83,
+        -109.14,
+        -409.71,
+        -86.31
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-31",
+      "address": "1330 W BOSTON ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 31,
+      "height_m": 7.32,
+      "viewer_bounds_xz": [
+        -569.71,
+        -96.01,
+        -555.43,
+        -91.48
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-32",
+      "address": "2354 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 32,
+      "height_m": 11.58,
+      "viewer_bounds_xz": [
+        -507.92,
+        -109.04,
+        -502.14,
+        -84.08
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-33",
+      "address": "1338 W BOSTON ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 33,
+      "height_m": 7.01,
+      "viewer_bounds_xz": [
+        -569.8,
+        -77.79,
+        -555.55,
+        -72.9
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-34",
+      "address": "1331 W BOSTON ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 34,
+      "height_m": 7.32,
+      "viewer_bounds_xz": [
+        -592.76,
+        -95.57,
+        -576.96,
+        -90.85
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-35",
+      "address": "1343 W BOSTON ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 35,
+      "height_m": 7.32,
+      "viewer_bounds_xz": [
+        -592.37,
+        -68.57,
+        -577.11,
+        -64.02
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-36",
+      "address": "1327 W YORK ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 36,
+      "height_m": 7.32,
+      "viewer_bounds_xz": [
+        -551.77,
+        -106.52,
+        -532.55,
+        -100.49
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-37",
+      "address": "2246 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 37,
+      "height_m": 10.67,
+      "viewer_bounds_xz": [
+        -305.71,
+        -110.19,
+        -300.96,
+        -90.25
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-38",
+      "address": "2322 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 38,
+      "height_m": 11.58,
+      "viewer_bounds_xz": [
+        -427.1,
+        -107.48,
+        -421.96,
+        -83.35
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-39",
+      "address": "2236 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 39,
+      "height_m": 10.97,
+      "viewer_bounds_xz": [
+        -281.02,
+        -110.09,
+        -276.09,
+        -87.57
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-40",
+      "address": "1326 W BOSTON ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 40,
+      "height_m": 7.62,
+      "viewer_bounds_xz": [
+        -569.75,
+        -106.54,
+        -555.62,
+        -100.67
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-41",
+      "address": "1326-32 W CUMBERLAND ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 41,
+      "height_m": 14.94,
+      "viewer_bounds_xz": [
+        -686.54,
+        -106.04,
+        -660.24,
+        -87.16
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-42",
+      "address": "2332 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 42,
+      "height_m": 11.58,
+      "viewer_bounds_xz": [
+        -452.01,
+        -108.8,
+        -446.7,
+        -83.3
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-43",
+      "address": "2254 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 43,
+      "height_m": 11.28,
+      "viewer_bounds_xz": [
+        -325.74,
+        -110.34,
+        -320.51,
+        -88.01
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-44",
+      "address": "1328 W BOSTON ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 44,
+      "height_m": 7.32,
+      "viewer_bounds_xz": [
+        -569.73,
+        -100.81,
+        -555.63,
+        -95.99
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-45",
+      "address": "1340 W BOSTON ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 45,
+      "height_m": 7.01,
+      "viewer_bounds_xz": [
+        -569.78,
+        -73.03,
+        -553.89,
+        -68.48
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-46",
+      "address": "1344 W BOSTON ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 46,
+      "height_m": 7.32,
+      "viewer_bounds_xz": [
+        -569.76,
+        -63.71,
+        -555.62,
+        -59.31
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-47",
+      "address": "2250 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 47,
+      "height_m": 10.97,
+      "viewer_bounds_xz": [
+        -315.48,
+        -110.35,
+        -310.79,
+        -88.23
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-48",
+      "address": "2342 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 48,
+      "height_m": 11.89,
+      "viewer_bounds_xz": [
+        -478.17,
+        -108.89,
+        -471.85,
+        -83.9
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-49",
+      "address": "2264 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 49,
+      "height_m": 11.28,
+      "viewer_bounds_xz": [
+        -352.17,
+        -110.38,
+        -345.02,
+        -89.91
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-50",
+      "address": "2356 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 50,
+      "height_m": 10.97,
+      "viewer_bounds_xz": [
+        -513.24,
+        -107.7,
+        -507.87,
+        -88.13
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-51",
+      "address": "2350 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 51,
+      "height_m": 10.36,
+      "viewer_bounds_xz": [
+        -498.02,
+        -107.64,
+        -492.71,
+        -85.24
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-52",
+      "address": "2230 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 52,
+      "height_m": 10.67,
+      "viewer_bounds_xz": [
+        -266.45,
+        -110.05,
+        -261.3,
+        -87.52
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-53",
+      "address": "1341 W YORK ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 53,
+      "height_m": 4.88,
+      "viewer_bounds_xz": [
+        -549.84,
+        -74.14,
+        -543.67,
+        -70.88
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-54",
+      "address": "1837-55 N BROAD ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 54,
+      "height_m": 23.47,
+      "viewer_bounds_xz": [
+        343.44,
+        -66.19,
+        376.38,
+        -19.53
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-55",
+      "address": "2344 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 55,
+      "height_m": 11.28,
+      "viewer_bounds_xz": [
+        -483.06,
+        -108.82,
+        -478.09,
+        -84.19
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-56",
+      "address": "2252 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 56,
+      "height_m": 11.28,
+      "viewer_bounds_xz": [
+        -320.69,
+        -110.35,
+        -315.45,
+        -88.29
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-57",
+      "address": "The Shops on Liacouras Walk",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 57,
+      "height_m": 12.19,
+      "viewer_bounds_xz": [
+        218.71,
+        -102.64,
+        268.6,
+        -76.98
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-58",
+      "address": "1329 W BOSTON ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 58,
+      "height_m": 7.32,
+      "viewer_bounds_xz": [
+        -592.33,
+        -100.13,
+        -576.98,
+        -95.52
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-59",
+      "address": "2312 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 59,
+      "height_m": 11.58,
+      "viewer_bounds_xz": [
+        -400.29,
+        -108.47,
+        -394.96,
+        -83.66
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-60",
+      "address": "1337 W YORK ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 60,
+      "height_m": 7.32,
+      "viewer_bounds_xz": [
+        -550.57,
+        -82.35,
+        -532.88,
+        -77.27
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-61",
+      "address": "2234 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 61,
+      "height_m": 10.97,
+      "viewer_bounds_xz": [
+        -276.1,
+        -110.07,
+        -271.19,
+        -87.55
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-62",
+      "address": "2330 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 62,
+      "height_m": 11.58,
+      "viewer_bounds_xz": [
+        -446.78,
+        -108.83,
+        -441.7,
+        -84.16
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-63",
+      "address": "2001-47 N BROAD ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 63,
+      "height_m": 41.15,
+      "viewer_bounds_xz": [
+        14.92,
+        -105.08,
+        111.28,
+        -47.2
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-64",
+      "address": "2310 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 64,
+      "height_m": 11.58,
+      "viewer_bounds_xz": [
+        -394.97,
+        -108.47,
+        -389.92,
+        -83.56
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-65",
+      "address": "2232 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 65,
+      "height_m": 10.67,
+      "viewer_bounds_xz": [
+        -271.25,
+        -110.06,
+        -266.28,
+        -87.54
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-66",
+      "address": "2338 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 66,
+      "height_m": 11.58,
+      "viewer_bounds_xz": [
+        -467.03,
+        -108.91,
+        -460.71,
+        -83.58
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-67",
+      "address": "2336 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 67,
+      "height_m": 11.28,
+      "viewer_bounds_xz": [
+        -461.04,
+        -108.95,
+        -456.03,
+        -83.84
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-68",
+      "address": "1345 W YORK ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 68,
+      "height_m": 11.28,
+      "viewer_bounds_xz": [
+        -547.65,
+        -64.35,
+        -532.95,
+        -59.66
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-69",
+      "address": "2358 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 69,
+      "height_m": 11.28,
+      "viewer_bounds_xz": [
+        -518.63,
+        -107.73,
+        -513.14,
+        -88.16
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-70",
+      "address": "2210 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 70,
+      "height_m": 5.79,
+      "viewer_bounds_xz": [
+        -223.51,
+        -95.75,
+        -217.77,
+        -80.98
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-71",
+      "address": "1339 W BOSTON ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 71,
+      "height_m": 7.32,
+      "viewer_bounds_xz": [
+        -592.4,
+        -77.77,
+        -578.26,
+        -72.99
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-72",
+      "address": "2426 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 72,
+      "height_m": 7.92,
+      "viewer_bounds_xz": [
+        -635.44,
+        -106.06,
+        -630.5,
+        -86.11
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-73",
+      "address": "1327 W BOSTON ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 73,
+      "height_m": 7.32,
+      "viewer_bounds_xz": [
+        -592.33,
+        -106.21,
+        -578.58,
+        -100.12
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-74",
+      "address": "2240 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 74,
+      "height_m": 10.97,
+      "viewer_bounds_xz": [
+        -290.94,
+        -110.11,
+        -286.18,
+        -89.37
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-75",
+      "address": "1332 W BOSTON ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 75,
+      "height_m": 7.32,
+      "viewer_bounds_xz": [
+        -569.7,
+        -91.58,
+        -555.4,
+        -86.58
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-76",
+      "address": "2316 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 76,
+      "height_m": 11.28,
+      "viewer_bounds_xz": [
+        -409.79,
+        -109.13,
+        -404.67,
+        -81.98
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-77",
+      "address": "1344 W YORK ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 77,
+      "height_m": 12.19,
+      "viewer_bounds_xz": [
+        -518.59,
+        -70.27,
+        -487.31,
+        -55.36
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-78",
+      "address": "1336 W BOSTON ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 78,
+      "height_m": 7.32,
+      "viewer_bounds_xz": [
+        -569.81,
+        -82.48,
+        -555.47,
+        -77.7
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-79",
+      "address": "2432 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 79,
+      "height_m": 7.92,
+      "viewer_bounds_xz": [
+        -651.08,
+        -107.34,
+        -645.13,
+        -84.01
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-80",
+      "address": "1346 W BOSTON ST",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 80,
+      "height_m": 7.32,
+      "viewer_bounds_xz": [
+        -569.75,
+        -59.33,
+        -555.65,
+        -54.51
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-81",
+      "address": "2228 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 81,
+      "height_m": 10.97,
+      "viewer_bounds_xz": [
+        -261.41,
+        -110.04,
+        -256.31,
+        -87.47
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "district-82",
+      "address": "2424 N PARK AVE",
+      "kind": "district",
+      "source": "broad-street/district.js",
+      "source_index": 82,
+      "height_m": 7.92,
+      "viewer_bounds_xz": [
+        -630.74,
+        -106.83,
+        -624.8,
+        -87.52
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1000671",
+      "bin": "1000671",
+      "address": "2249 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.277600000000001,
+      "viewer_bounds_xz": [
+        -310.951,
+        -148.772,
+        -305.599,
+        -126.733
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1000688",
+      "bin": "1000688",
+      "address": "2225 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -251.385,
+        -146.627,
+        -246.635,
+        -126.515
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1000689",
+      "bin": "1000689",
+      "address": "2221 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -241.554,
+        -147.547,
+        -236.524,
+        -126.449
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1000690",
+      "bin": "1000690",
+      "address": "2219 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -236.837,
+        -147.487,
+        -231.67,
+        -126.416
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1000691",
+      "bin": "1000691",
+      "address": "2247 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.277600000000001,
+      "viewer_bounds_xz": [
+        -305.782,
+        -148.739,
+        -300.782,
+        -126.75
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1000708",
+      "bin": "1000708",
+      "address": "2237 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -280.938,
+        -147.707,
+        -276.01,
+        -126.542
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1000709",
+      "bin": "1000709",
+      "address": "2241 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -291.028,
+        -148.829,
+        -286.006,
+        -126.65
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1000710",
+      "bin": "1000710",
+      "address": "2235 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -276.207,
+        -147.669,
+        -271.01,
+        -125.548
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1000719",
+      "bin": "1000719",
+      "address": "1313 W SUSQUEHANNA AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.5824,
+      "viewer_bounds_xz": [
+        -209.76,
+        -153.444,
+        -187.652,
+        -147.84
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1000728",
+      "bin": "1000728",
+      "address": "2212-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.8872,
+      "viewer_bounds_xz": [
+        -268.904,
+        -184.741,
+        -247.356,
+        -169.546
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1000729",
+      "bin": "1000729",
+      "address": "2223 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.277600000000001,
+      "viewer_bounds_xz": [
+        -246.688,
+        -147.753,
+        -241.415,
+        -126.481
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1000730",
+      "bin": "1000730",
+      "address": "2217 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -231.887,
+        -147.644,
+        -226.77,
+        -126.383
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1000731",
+      "bin": "1000731",
+      "address": "2245 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -300.841,
+        -147.796,
+        -295.557,
+        -126.75
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1000761",
+      "bin": "1000761",
+      "address": "2231 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -266.095,
+        -151.302,
+        -261.235,
+        -126.613
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1000916",
+      "bin": "1000916",
+      "address": "1319-21 W SUSQUEHANNA AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 13.1064,
+      "viewer_bounds_xz": [
+        -227.042,
+        -138.396,
+        -186.861,
+        -124.704
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1000917",
+      "bin": "1000917",
+      "address": "2243 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.668000000000001,
+      "viewer_bounds_xz": [
+        -295.642,
+        -148.867,
+        -290.875,
+        -126.7
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1001312",
+      "bin": "1001312",
+      "address": "1307 W SUSQUEHANNA AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.5824,
+      "viewer_bounds_xz": [
+        -209.205,
+        -168.771,
+        -187.598,
+        -163.641
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1001889",
+      "bin": "1001889",
+      "address": "1305 W SUSQUEHANNA AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.5824,
+      "viewer_bounds_xz": [
+        -209.176,
+        -173.774,
+        -187.58,
+        -168.612
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1002125",
+      "bin": "1002125",
+      "address": "1309 W SUSQUEHANNA AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.5824,
+      "viewer_bounds_xz": [
+        -207.881,
+        -163.692,
+        -187.615,
+        -158.223
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1002126",
+      "bin": "1002126",
+      "address": "1311 W SUSQUEHANNA AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.5824,
+      "viewer_bounds_xz": [
+        -207.895,
+        -158.299,
+        -187.635,
+        -153.413
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1002290",
+      "bin": "1002290",
+      "address": "2233 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -271.237,
+        -149.866,
+        -266.013,
+        -126.646
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1002344",
+      "bin": "1002344",
+      "address": "2118-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 18.288,
+      "viewer_bounds_xz": [
+        -170.451,
+        -182.611,
+        -94.017,
+        -123.234
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1003172",
+      "bin": "1003172",
+      "address": "2229 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -261.268,
+        -147.772,
+        -256.325,
+        -126.58
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1003376",
+      "bin": "1003376",
+      "address": "2227 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -256.371,
+        -147.764,
+        -251.375,
+        -126.547
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1003701",
+      "bin": "1003701",
+      "address": "1301 W SUSQUEHANNA AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 12.192,
+      "viewer_bounds_xz": [
+        -207.739,
+        -184.427,
+        -187.542,
+        -178.682
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1005753",
+      "bin": "1005753",
+      "address": "2239 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -286.349,
+        -147.742,
+        -280.729,
+        -126.592
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1006625",
+      "bin": "1006625",
+      "address": "2212-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.8872,
+      "viewer_bounds_xz": [
+        -299.088,
+        -185.194,
+        -268.848,
+        -169.663
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1006626",
+      "bin": "1006626",
+      "address": "2212-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.668000000000001,
+      "viewer_bounds_xz": [
+        -247.546,
+        -185.013,
+        -238.555,
+        -169.245
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1012856",
+      "bin": "1012856",
+      "address": "2440 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -628.142,
+        -186.637,
+        -623.721,
+        -173.674
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1024175",
+      "bin": "1024175",
+      "address": "2403 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -542.42,
+        -168.381,
+        -538.25,
+        -159.081
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1024176",
+      "bin": "1024176",
+      "address": "2405 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -546.869,
+        -169.384,
+        -542.347,
+        -159.06
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1024177",
+      "bin": "1024177",
+      "address": "2409 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -555.676,
+        -168.506,
+        -551.282,
+        -159.018
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1024178",
+      "bin": "1024178",
+      "address": "2408 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -556.701,
+        -186.452,
+        -552.074,
+        -173.318
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1025427",
+      "bin": "1025427",
+      "address": "2418 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -579.284,
+        -186.501,
+        -574.565,
+        -171.986
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1025428",
+      "bin": "1025428",
+      "address": "2416 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -574.651,
+        -186.526,
+        -569.959,
+        -172.43
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1025430",
+      "bin": "1025430",
+      "address": "2431 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -602.588,
+        -169.061,
+        -597.993,
+        -159.658
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1025431",
+      "bin": "1025431",
+      "address": "2402 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -542.895,
+        -187.074,
+        -538.336,
+        -171.92
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1025432",
+      "bin": "1025432",
+      "address": "2400 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.62,
+      "viewer_bounds_xz": [
+        -538.451,
+        -186.374,
+        -531.421,
+        -171.328
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1025433",
+      "bin": "1025433",
+      "address": "2437 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -615.716,
+        -168.86,
+        -611.002,
+        -159.381
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1025434",
+      "bin": "1025434",
+      "address": "2434 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -614.506,
+        -186.512,
+        -609.746,
+        -173.467
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1025843",
+      "bin": "1025843",
+      "address": "2438 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -623.745,
+        -187.071,
+        -618.846,
+        -173.55
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026029",
+      "bin": "1026029",
+      "address": "2436 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -619.024,
+        -186.537,
+        -614.475,
+        -173.503
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026156",
+      "bin": "1026156",
+      "address": "2411 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -559.89,
+        -168.51,
+        -555.667,
+        -159.051
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026157",
+      "bin": "1026157",
+      "address": "2407 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -551.289,
+        -169.39,
+        -546.756,
+        -159.038
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026158",
+      "bin": "1026158",
+      "address": "2444 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.9248,
+      "viewer_bounds_xz": [
+        -637.509,
+        -187.068,
+        -632.77,
+        -173.907
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026159",
+      "bin": "1026159",
+      "address": "2424 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -592.223,
+        -186.539,
+        -587.293,
+        -171.486
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026160",
+      "bin": "1026160",
+      "address": "2423 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -585.528,
+        -170.798,
+        -580.944,
+        -159.351
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026161",
+      "bin": "1026161",
+      "address": "2425 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -589.633,
+        -169.769,
+        -585.385,
+        -159.43
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026162",
+      "bin": "1026162",
+      "address": "2419 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -576.925,
+        -168.522,
+        -572.577,
+        -159.198
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026163",
+      "bin": "1026163",
+      "address": "2442 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.62,
+      "viewer_bounds_xz": [
+        -632.915,
+        -186.681,
+        -628.029,
+        -173.599
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026164",
+      "bin": "1026164",
+      "address": "2421 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -581.115,
+        -168.869,
+        -576.433,
+        -159.275
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026165",
+      "bin": "1026165",
+      "address": "2410 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -560.904,
+        -186.969,
+        -556.489,
+        -173.333
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026166",
+      "bin": "1026166",
+      "address": "2404 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -547.501,
+        -186.471,
+        -542.814,
+        -173.421
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026167",
+      "bin": "1026167",
+      "address": "2406 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -552.208,
+        -186.461,
+        -547.38,
+        -173.383
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026168",
+      "bin": "1026168",
+      "address": "2432 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -609.976,
+        -186.529,
+        -605.527,
+        -173.507
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026169",
+      "bin": "1026169",
+      "address": "2430 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -605.62,
+        -186.547,
+        -600.787,
+        -173.466
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026170",
+      "bin": "1026170",
+      "address": "2445 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -632.798,
+        -168.888,
+        -628.215,
+        -159.486
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026171",
+      "bin": "1026171",
+      "address": "2441 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -624.242,
+        -168.955,
+        -619.717,
+        -159.478
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026172",
+      "bin": "1026172",
+      "address": "2443 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -628.291,
+        -168.845,
+        -624.227,
+        -159.482
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026173",
+      "bin": "1026173",
+      "address": "2427 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -593.745,
+        -169.292,
+        -589.513,
+        -159.504
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026174",
+      "bin": "1026174",
+      "address": "2412 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -565.623,
+        -186.576,
+        -560.806,
+        -173.463
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1026175",
+      "bin": "1026175",
+      "address": "2414 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -569.966,
+        -186.55,
+        -565.566,
+        -173.447
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1046719",
+      "bin": "1046719",
+      "address": "2408 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -556.426,
+        -150.338,
+        -551.959,
+        -140.729
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1046720",
+      "bin": "1046720",
+      "address": "2418 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 6.7056000000000004,
+      "viewer_bounds_xz": [
+        -578.207,
+        -150.431,
+        -573.872,
+        -140.815
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1046721",
+      "bin": "1046721",
+      "address": "2416 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -573.968,
+        -150.451,
+        -569.203,
+        -138.503
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1046722",
+      "bin": "1046722",
+      "address": "2435 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -614.937,
+        -137.655,
+        -609.991,
+        -122.14
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1047512",
+      "bin": "1047512",
+      "address": "2400 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -539.496,
+        -150.457,
+        -531.72,
+        -138.676
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1048634",
+      "bin": "1048634",
+      "address": "2426 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -595.46,
+        -150.484,
+        -590.392,
+        -139.393
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1048636",
+      "bin": "1048636",
+      "address": "2440 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -625.762,
+        -150.265,
+        -621.318,
+        -142.283
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1048637",
+      "bin": "1048637",
+      "address": "1314 W CUMBERLAND ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -686.476,
+        -155.288,
+        -670.077,
+        -149.57
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1048757",
+      "bin": "1048757",
+      "address": "2451 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 9.7536,
+      "viewer_bounds_xz": [
+        -651.44,
+        -138.53,
+        -646.028,
+        -124.133
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1048758",
+      "bin": "1048758",
+      "address": "1318-20 W CUMBERLAND ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.668000000000001,
+      "viewer_bounds_xz": [
+        -686.659,
+        -139.256,
+        -670.13,
+        -133.775
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1048759",
+      "bin": "1048759",
+      "address": "1318-20 W CUMBERLAND ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.668000000000001,
+      "viewer_bounds_xz": [
+        -686.597,
+        -144.553,
+        -670.204,
+        -139.009
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1048760",
+      "bin": "1048760",
+      "address": "1316 W CUMBERLAND ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -686.536,
+        -149.787,
+        -671.414,
+        -144.425
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1048761",
+      "bin": "1048761",
+      "address": "2405 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -547.66,
+        -136.282,
+        -543.147,
+        -123.2
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049203",
+      "bin": "1049203",
+      "address": "2431 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -606.53,
+        -136.82,
+        -601.713,
+        -123.489
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049204",
+      "bin": "1049204",
+      "address": "2421 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -583.822,
+        -136.177,
+        -579.222,
+        -123.082
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049205",
+      "bin": "1049205",
+      "address": "2415 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.9248,
+      "viewer_bounds_xz": [
+        -570.189,
+        -136.259,
+        -565.907,
+        -123.264
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049206",
+      "bin": "1049206",
+      "address": "2409 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -556.666,
+        -136.3,
+        -552.196,
+        -123.339
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049207",
+      "bin": "1049207",
+      "address": "2429 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -601.843,
+        -136.774,
+        -597.143,
+        -123.407
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049208",
+      "bin": "1049208",
+      "address": "2423 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -588.268,
+        -136.225,
+        -583.64,
+        -123.164
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049209",
+      "bin": "1049209",
+      "address": "2425 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -592.871,
+        -136.359,
+        -588.09,
+        -123.245
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049210",
+      "bin": "1049210",
+      "address": "2427 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -597.284,
+        -136.455,
+        -592.525,
+        -123.328
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049212",
+      "bin": "1049212",
+      "address": "2419 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -579.263,
+        -136.101,
+        -574.561,
+        -122.242
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049213",
+      "bin": "1049213",
+      "address": "2411 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -561.341,
+        -136.298,
+        -556.659,
+        -123.337
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049214",
+      "bin": "1049214",
+      "address": "1324 W CUMBERLAND ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.3632,
+      "viewer_bounds_xz": [
+        -686.781,
+        -128.577,
+        -666.474,
+        -123.279
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049215",
+      "bin": "1049215",
+      "address": "2439 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -623.957,
+        -136.403,
+        -619.285,
+        -123.292
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049216",
+      "bin": "1049216",
+      "address": "1322 W CUMBERLAND ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.3632,
+      "viewer_bounds_xz": [
+        -686.721,
+        -133.896,
+        -670.375,
+        -128.512
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049217",
+      "bin": "1049217",
+      "address": "2437 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.62,
+      "viewer_bounds_xz": [
+        -619.583,
+        -136.338,
+        -614.779,
+        -122.226
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049218",
+      "bin": "1049218",
+      "address": "2441 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -628.591,
+        -136.393,
+        -623.794,
+        -123.358
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049219",
+      "bin": "1049219",
+      "address": "2443 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -633.038,
+        -136.485,
+        -628.396,
+        -122.433
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049220",
+      "bin": "1049220",
+      "address": "2404 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -548.274,
+        -150.412,
+        -543.712,
+        -140.923
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049221",
+      "bin": "1049221",
+      "address": "2422 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -586.973,
+        -150.393,
+        -582.474,
+        -140.702
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049222",
+      "bin": "1049222",
+      "address": "2420 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -582.486,
+        -150.412,
+        -578.172,
+        -140.822
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049223",
+      "bin": "1049223",
+      "address": "2442 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -629.982,
+        -150.234,
+        -625.732,
+        -142.261
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049224",
+      "bin": "1049224",
+      "address": "2428 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -599.918,
+        -150.449,
+        -595.273,
+        -140.692
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049225",
+      "bin": "1049225",
+      "address": "2430 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -604.08,
+        -150.417,
+        -599.838,
+        -140.741
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049226",
+      "bin": "1049226",
+      "address": "2434 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -612.802,
+        -150.359,
+        -608.199,
+        -140.988
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049227",
+      "bin": "1049227",
+      "address": "2432 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -608.206,
+        -150.388,
+        -604.048,
+        -140.712
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049336",
+      "bin": "1049336",
+      "address": "2402 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.010400000000001,
+      "viewer_bounds_xz": [
+        -543.781,
+        -150.43,
+        -539.457,
+        -140.801
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049337",
+      "bin": "1049337",
+      "address": "2403 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -543.159,
+        -136.173,
+        -538.404,
+        -123.192
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049338",
+      "bin": "1049338",
+      "address": "2407 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -552.218,
+        -136.255,
+        -547.561,
+        -122.172
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1049339",
+      "bin": "1049339",
+      "address": "2417 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -574.573,
+        -136.104,
+        -570.168,
+        -122.246
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1050750",
+      "bin": "1050750",
+      "address": "2445 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -637.644,
+        -136.585,
+        -632.938,
+        -123.505
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1053426",
+      "bin": "1053426",
+      "address": "1302-12 W CUMBERLAND ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 12.192,
+      "viewer_bounds_xz": [
+        -686.613,
+        -182.028,
+        -662.465,
+        -155.105
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1053427",
+      "bin": "1053427",
+      "address": "2436 N CLARION ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -617.085,
+        -150.326,
+        -612.03,
+        -139.264
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1057238",
+      "bin": "1057238",
+      "address": "2349 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.277600000000001,
+      "viewer_bounds_xz": [
+        -494.006,
+        -154.561,
+        -488.437,
+        -129.73
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1057239",
+      "bin": "1057239",
+      "address": "2343 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.5824,
+      "viewer_bounds_xz": [
+        -479.229,
+        -154.915,
+        -473.834,
+        -129.602
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1057357",
+      "bin": "1057357",
+      "address": "2347 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.5824,
+      "viewer_bounds_xz": [
+        -488.723,
+        -154.016,
+        -483.583,
+        -129.688
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1057358",
+      "bin": "1057358",
+      "address": "2319 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.8872,
+      "viewer_bounds_xz": [
+        -416.23,
+        -155.359,
+        -409.825,
+        -130.782
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1057821",
+      "bin": "1057821",
+      "address": "2317 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.8872,
+      "viewer_bounds_xz": [
+        -410.103,
+        -153.964,
+        -405.082,
+        -129.497
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058424",
+      "bin": "1058424",
+      "address": "2300-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.9248,
+      "viewer_bounds_xz": [
+        -512.755,
+        -183.111,
+        -506.554,
+        -172.016
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058425",
+      "bin": "1058425",
+      "address": "2300-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.9248,
+      "viewer_bounds_xz": [
+        -489.673,
+        -183.012,
+        -480.845,
+        -171.977
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058426",
+      "bin": "1058426",
+      "address": "2353 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.277600000000001,
+      "viewer_bounds_xz": [
+        -503.433,
+        -152.11,
+        -498.448,
+        -132.091
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058427",
+      "bin": "1058427",
+      "address": "2300-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.9248,
+      "viewer_bounds_xz": [
+        -461.931,
+        -182.966,
+        -453.754,
+        -171.92
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058428",
+      "bin": "1058428",
+      "address": "2300-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 8.2296,
+      "viewer_bounds_xz": [
+        -407.705,
+        -182.657,
+        -399.262,
+        -171.601
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058429",
+      "bin": "1058429",
+      "address": "2359 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.8872,
+      "viewer_bounds_xz": [
+        -520.08,
+        -154.975,
+        -512.956,
+        -130.428
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058430",
+      "bin": "1058430",
+      "address": "2355 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.8872,
+      "viewer_bounds_xz": [
+        -508.666,
+        -154.643,
+        -503.163,
+        -130.277
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058431",
+      "bin": "1058431",
+      "address": "2331 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.5824,
+      "viewer_bounds_xz": [
+        -446.496,
+        -154.582,
+        -441.313,
+        -129.839
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058432",
+      "bin": "1058432",
+      "address": "2333 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.5824,
+      "viewer_bounds_xz": [
+        -451.52,
+        -154.72,
+        -446.471,
+        -129.824
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058433",
+      "bin": "1058433",
+      "address": "2337 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.277600000000001,
+      "viewer_bounds_xz": [
+        -461.81,
+        -152.228,
+        -456.522,
+        -131.947
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058434",
+      "bin": "1058434",
+      "address": "2335 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.5824,
+      "viewer_bounds_xz": [
+        -456.707,
+        -154.334,
+        -451.437,
+        -129.809
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058435",
+      "bin": "1058435",
+      "address": "2341 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.5824,
+      "viewer_bounds_xz": [
+        -473.969,
+        -154.905,
+        -468.167,
+        -132.597
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058436",
+      "bin": "1058436",
+      "address": "2300-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.9248,
+      "viewer_bounds_xz": [
+        -434.558,
+        -182.944,
+        -426.398,
+        -171.827
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058437",
+      "bin": "1058437",
+      "address": "2329 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.5824,
+      "viewer_bounds_xz": [
+        -441.499,
+        -154.56,
+        -436.545,
+        -129.854
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058438",
+      "bin": "1058438",
+      "address": "2300-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.9248,
+      "viewer_bounds_xz": [
+        -379.85,
+        -182.584,
+        -371.652,
+        -171.616
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058439",
+      "bin": "1058439",
+      "address": "2339 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 12.192,
+      "viewer_bounds_xz": [
+        -467.37,
+        -154.915,
+        -461.513,
+        -130.008
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058440",
+      "bin": "1058440",
+      "address": "2307 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 12.192,
+      "viewer_bounds_xz": [
+        -386.056,
+        -154.381,
+        -380.525,
+        -129.165
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058552",
+      "bin": "1058552",
+      "address": "2301 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 13.1064,
+      "viewer_bounds_xz": [
+        -371.162,
+        -154.643,
+        -364.508,
+        -129.803
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058553",
+      "bin": "1058553",
+      "address": "2305 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 12.192,
+      "viewer_bounds_xz": [
+        -380.739,
+        -154.345,
+        -375.669,
+        -129.15
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058554",
+      "bin": "1058554",
+      "address": "2311 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.8872,
+      "viewer_bounds_xz": [
+        -395.257,
+        -154.184,
+        -389.649,
+        -129.249
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058555",
+      "bin": "1058555",
+      "address": "2315 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 12.192,
+      "viewer_bounds_xz": [
+        -405.181,
+        -154.236,
+        -399.752,
+        -129.241
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1058556",
+      "bin": "1058556",
+      "address": "2313 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 12.192,
+      "viewer_bounds_xz": [
+        -399.93,
+        -154.239,
+        -395.238,
+        -129.266
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1059004",
+      "bin": "1059004",
+      "address": "2323 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.8872,
+      "viewer_bounds_xz": [
+        -427.846,
+        -154.595,
+        -422.067,
+        -129.37
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1059005",
+      "bin": "1059005",
+      "address": "2303 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.5824,
+      "viewer_bounds_xz": [
+        -375.674,
+        -151.918,
+        -371.132,
+        -131.755
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1059061",
+      "bin": "1059061",
+      "address": "2357 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.5824,
+      "viewer_bounds_xz": [
+        -513.653,
+        -154.815,
+        -508.457,
+        -130.354
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1059062",
+      "bin": "1059062",
+      "address": "2351 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.5824,
+      "viewer_bounds_xz": [
+        -498.894,
+        -154.633,
+        -493.59,
+        -129.776
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1059063",
+      "bin": "1059063",
+      "address": "2327 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -436.552,
+        -155.209,
+        -431.516,
+        -130.772
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1059064",
+      "bin": "1059064",
+      "address": "2345 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.8872,
+      "viewer_bounds_xz": [
+        -483.871,
+        -154.424,
+        -479.028,
+        -129.647
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1079070",
+      "bin": "1079070",
+      "address": "2422 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -587.44,
+        -186.515,
+        -582.774,
+        -173.051
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1079071",
+      "bin": "1079071",
+      "address": "2321 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.8872,
+      "viewer_bounds_xz": [
+        -422.245,
+        -154.579,
+        -417.35,
+        -130.062
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1079078",
+      "bin": "1079078",
+      "address": "2300-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 9.7536,
+      "viewer_bounds_xz": [
+        -518.482,
+        -184.612,
+        -512.408,
+        -172.468
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1079079",
+      "bin": "1079079",
+      "address": "2300-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.62,
+      "viewer_bounds_xz": [
+        -506.616,
+        -182.384,
+        -501.353,
+        -171.969
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1079193",
+      "bin": "1079193",
+      "address": "2300-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -495.822,
+        -182.356,
+        -489.66,
+        -171.987
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1079194",
+      "bin": "1079194",
+      "address": "2300-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -480.944,
+        -182.357,
+        -474.034,
+        -171.97
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1079492",
+      "bin": "1079492",
+      "address": "2300-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -468.674,
+        -182.399,
+        -461.771,
+        -171.983
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1079493",
+      "bin": "1079493",
+      "address": "2300-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -453.905,
+        -182.3,
+        -446.721,
+        -171.863
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1079494",
+      "bin": "1079494",
+      "address": "2300-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -441.202,
+        -181.918,
+        -434.437,
+        -171.844
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1079495",
+      "bin": "1079495",
+      "address": "2300-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -426.609,
+        -181.91,
+        -419.41,
+        -171.812
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1079498",
+      "bin": "1079498",
+      "address": "2300-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.62,
+      "viewer_bounds_xz": [
+        -414.196,
+        -181.823,
+        -407.378,
+        -171.635
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1079499",
+      "bin": "1079499",
+      "address": "2300-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -399.271,
+        -181.937,
+        -392.224,
+        -171.574
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1079502",
+      "bin": "1079502",
+      "address": "2300-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -386.641,
+        -181.932,
+        -379.826,
+        -169.9
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1079503",
+      "bin": "1079503",
+      "address": "2300-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 7.315200000000001,
+      "viewer_bounds_xz": [
+        -371.693,
+        -181.956,
+        -364.577,
+        -171.593
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1497655",
+      "bin": "1497655",
+      "address": "1303 W SUSQUEHANNA AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.5824,
+      "viewer_bounds_xz": [
+        -208.84,
+        -178.783,
+        -187.562,
+        -173.735
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1502953",
+      "bin": "1502953",
+      "address": "2212-60 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 6.096,
+      "viewer_bounds_xz": [
+        -334.311,
+        -181.55,
+        -314.918,
+        -169.029
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1514226",
+      "bin": "1514226",
+      "address": "2257 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 12.192,
+      "viewer_bounds_xz": [
+        -330.731,
+        -146.848,
+        -325.237,
+        -129.155
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1519833",
+      "bin": "1519833",
+      "address": "2261 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.277600000000001,
+      "viewer_bounds_xz": [
+        -340.294,
+        -149.586,
+        -335.318,
+        -129.183
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1525356",
+      "bin": "1525356",
+      "address": "2251 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -315.553,
+        -148.786,
+        -310.831,
+        -129.114
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1525357",
+      "bin": "1525357",
+      "address": "2265 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 12.4968,
+      "viewer_bounds_xz": [
+        -352.126,
+        -153.974,
+        -344.332,
+        -128.6
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1525358",
+      "bin": "1525358",
+      "address": "2255 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 12.192,
+      "viewer_bounds_xz": [
+        -325.316,
+        -149.483,
+        -320.702,
+        -129.142
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1531018",
+      "bin": "1531018",
+      "address": "2259 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -335.467,
+        -146.68,
+        -330.5,
+        -129.17
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1531019",
+      "bin": "1531019",
+      "address": "2253 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 11.277600000000001,
+      "viewer_bounds_xz": [
+        -320.763,
+        -148.652,
+        -315.454,
+        -129.127
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1542246",
+      "bin": "1542246",
+      "address": "2263 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "height_m": 10.972800000000001,
+      "viewer_bounds_xz": [
+        -345.23,
+        -148.301,
+        -340.212,
+        -129.221
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1003184",
+      "bin": "1003184",
+      "address": "2024-48 N 13TH ST",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-southern-20261127.json",
+      "height_m": 16.764,
+      "viewer_bounds_xz": [
+        34.741,
+        -181.865,
+        145.255,
+        -120.628
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    },
+    {
+      "id": "park13-1007541",
+      "bin": "1007541",
+      "address": "1901-47 N PARK AVE",
+      "kind": "expansion",
+      "source": "broad-street/park13-integration/park13-southern-20261127.json",
+      "height_m": 22.250400000000003,
+      "viewer_bounds_xz": [
+        197.679,
+        -181.292,
+        322.299,
+        -122.472
+      ],
+      "geometry_status": "source_footprint_not_photo_acceptance"
+    }
+  ],
+  "held": [
+    {
+      "bin": "1048635",
+      "address": "2438 N CLARION ST",
+      "reason": "no-valid-source-height"
+    }
+  ]
+}

@@ -1,5 +1,8 @@
 # Master specification changelog
 
+## 0.4.0 — 2026-11-28 (EST)
+Exact 288-record public architecture input inventory, coordinate/identity/fidelity/rowhouse/interior/damage/portability contracts, 13 proposed architecture fixtures, five additional risks and updated coverage/import status. Documentation only; no model edits or runtime tests.
+
 ## 0.3.0 — 2026-11-28 (EST)
 Source-pinned physics and traffic contracts, 12 proposed fixture scenarios, five additional contradictions/risks, cross-workstream status and updated agent reporting rules. No runtime test, code change, or release certification.
 
