@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import * as T from '../vendor/three/build/three.module.js';
+import {createBuildingCombustion} from '../src/rendering/building-combustion.js';
+const c=createBuildingCombustion(new T.Group(),4);
+assert.equal(c.group.visible,false);
+c.set(0,1,2,3,4,5,6);assert.equal(c.group.visible,true);
+c.setVisible(false);assert.equal(c.group.visible,false);
+c.set(1,2,3,4,5,6,7);assert.equal(c.group.visible,false);
+assert.equal(c.stats().active,2);
+c.setVisible(true);assert.equal(c.group.visible,true);
+c.clear(0);assert.equal(c.group.visible,true);
+c.clear(1);assert.equal(c.group.visible,false);
+c.setVisible(false);c.reset();c.set(0,1,2,3,4,5,6);
+assert.equal(c.group.visible,false);c.setVisible(true);assert.equal(c.group.visible,true);
+console.log('PARK13_COMBUSTION_VISIBILITY PASS');
