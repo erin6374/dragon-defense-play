@@ -36,6 +36,7 @@ jobs:
           node tests/park13-release-gate.mjs
           node tests/park13-native-metrics.mjs
           node tests/park13-combustion-visibility.mjs
+          node --import ./qa/register-vendored-three.mjs tests/park13-reflection-controller.mjs
           node --check qa/park13-native-browser.mjs
           mkdir -p park13-integration-output
           set -o pipefail
