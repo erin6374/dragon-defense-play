@@ -50,7 +50,7 @@ jobs:
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 &
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/dragon-qa/node_modules/playwright-core/index.mjs"
-          node qa/browser.mjs
+          node --import ./qa/register-vendored-three.mjs qa/browser.mjs
       - name: Diagnose published Pages provenance (nonblocking)
         if: github.event_name == 'pull_request'
         continue-on-error: true
