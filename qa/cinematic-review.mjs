@@ -31,11 +31,13 @@ try{
   await page.evaluate(()=>window.__DD_CINEMATIC_REVIEW.frame());
   const {png,...metrics}=await page.evaluate(()=>window.__DD_CINEMATIC_REVIEW.frame());
   assert.ok(metrics.schoolReady&&metrics.lighting.materials>10);
-  assert.equal(metrics.trees,6);assert.equal(metrics.lighting.extraFramePasses,0);
+  // Review39 contains three reference-backed trees, each with a main crown
+  // and three crown clusters. The old six-tree placeholder was removed.
+  assert.equal(metrics.trees,3,'Reference-backed landscape tree count');assert.equal(metrics.windCrowns,12,'Wind-responsive crown inventory');assert.equal(metrics.lighting.extraFramePasses,0);
   const expectedStrength=.54*(1-state.darkness)+.16*state.darkness;
   assert.ok(metrics.lighting.strengthRange.every(v=>Math.abs(v-expectedStrength)<.001),'reflection intensity never compounds across rescans');
   await writeFile(`${out}/${name}.png`,Buffer.from(png,'base64'));
-  report.views.push({name,...state,...metrics});console.log('CINEMATIC_VIEW '+JSON.stringify({name,schoolReady:metrics.schoolReady,lighting:metrics.lighting,sun:metrics.sun,ambient:metrics.ambient,trees:metrics.trees}));
+  report.views.push({name,...state,...metrics});console.log('CINEMATIC_VIEW '+JSON.stringify({name,schoolReady:metrics.schoolReady,lighting:metrics.lighting,sun:metrics.sun,ambient:metrics.ambient,trees:metrics.trees,windCrowns:metrics.windCrowns}));
  }
  const day=report.views.find(v=>v.name==='day'),night=report.views.find(v=>v.name==='night');
  assert.ok(night.sun<day.sun*.3&&night.ambient<day.ambient*.65,'night illumination is materially darker than daylight');
