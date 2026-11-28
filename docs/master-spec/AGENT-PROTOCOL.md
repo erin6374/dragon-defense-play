@@ -1,4 +1,4 @@
-# AI agent operating contract — 0.1.0
+# AI agent operating contract — 0.2.0
 For ChatGPT, Codex and Google Antigravity. Read this and requirements.json first; open only relevant master sections, live handoff and exact source files. GitHub issue #5 remains coordination board. Do not read entire repeated histories by default.
 
 ## Ownership
@@ -14,7 +14,7 @@ For ChatGPT, Codex and Google Antigravity. Read this and requirements.json first
 4. Return structured handoff (example JSON below). Commit once coherent, not hourly no-op status. No release claim until all gates approved.
  
 ```json
-{"spec_version":"0.1.0","agent":"<ChatGPT|Codex|Antigravity>","workstream":"<name>","branch":"<isolated>","base_sha":"<40 hex>","candidate_sha":"<40 hex>","build":"<version+id>","requirements":["DD-000"],"changed_paths":[],"tests":[{"id":"T00","tested_sha":"<40 hex>","scope":"<targeted|assisted|human|native|art>","result":"<pass|fail|not_run>","artifact":"<URI or null>","sha256":null}],"blockers":[],"next_action":"<one bounded step>","report_time":"<ISO8601 with offset>","release_certified":false}
+{"spec_version":"0.2.0","agent":"<ChatGPT|Codex|Antigravity>","workstream":"<name>","branch":"<isolated>","base_sha":"<40 hex>","candidate_sha":"<40 hex>","build":"<version+id>","requirements":["DD-000"],"changed_paths":[],"tests":[{"id":"T00","tested_sha":"<40 hex>","scope":"<targeted|assisted|human|native|art>","result":"<pass|fail|not_run>","artifact":"<URI or null>","sha256":null}],"blockers":[],"next_action":"<one bounded step>","report_time":"<ISO8601 with offset>","release_certified":false}
 ```
  
 ## Efficiency and environmental impact
@@ -22,3 +22,5 @@ Use issue #5 staged testing. Compare accepted changes rather than counts of comm
  
 ## Spec versioning
 Semantic version proposed: patch typo/link/evidence corrections; minor added/clarified requirement without incompatible approved change; major owner-approved breaking requirement. Stable DD IDs never reused. Add explicit supersedes/conflict links and decision date; update requirements.json, change log and impacted regression contracts together. New requirement not supported by owner => proposed. If agent finds source contradicting spec, log discrepancy, do not silently change behavior or spec. 
+
+For historical wording, retrieve individual archive IDs from historical-crosswalk.json. Do not assume grouped links are complete behavior coverage. Preview-only feed must obey DD-033 and never mutate gameplay or other automations.

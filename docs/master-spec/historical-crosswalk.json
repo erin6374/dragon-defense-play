@@ -1,0 +1,2966 @@
+{
+  "schema_version": 1,
+  "spec_version": "0.2.0",
+  "archive": {
+    "title": "Dragon_Defense_User_Input_Master_Archive.md",
+    "date": "2026-11-16",
+    "lines": 385,
+    "scope": "Reconstructed, not a verbatim or exhaustive chat export",
+    "evidence_key": {
+      "H": "historical handoff reconstruction",
+      "R": "recalled or summarized request",
+      "U": "accessible user statement"
+    },
+    "privacy": "Technical statements from reconstructed archive; 18-01 generalized to omit subscription details."
+  },
+  "records": [
+    {
+      "archive_id": "01-01",
+      "archive_line": 35,
+      "type": "REQUEST",
+      "date": "Late Oct–Nov 2026",
+      "evidence": "H",
+      "statement": "Create Tech Freire Dragon Defense, an arcade defense game inspired by Missile Command, with a school dragon mascot controlled by the player.",
+      "master_ids": [
+        "DD-001"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "01-02",
+      "archive_line": 36,
+      "type": "REQUEST",
+      "date": "Late Oct–Nov 2026",
+      "evidence": "H",
+      "statement": "Set the game at the real Tech Freire Charter School, 2221 North Broad Street in Philadelphia, with authentic surrounding North Philadelphia streets and buildings.",
+      "master_ids": [
+        "DD-001"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "01-03",
+      "archive_line": 37,
+      "type": "REQUEST",
+      "date": "Late Oct–Nov 2026",
+      "evidence": "H",
+      "statement": "Primary goal: protect the school and neighboring community from meteor impacts; successful defense must visibly matter to the scene and score.",
+      "master_ids": [
+        "DD-001",
+        "DD-036"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "01-04",
+      "archive_line": 38,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "U",
+      "statement": "Make the whole experience cinematic, like a large-scale disaster movie rather than a simple arcade screen.",
+      "master_ids": [
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "01-05",
+      "archive_line": 39,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "The dragon Paulo is the hero; the government, police and military are often obstructive and cause additional collateral damage.",
+      "master_ids": [
+        "DD-022"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "01-06",
+      "archive_line": 40,
+      "type": "REQUEST",
+      "date": "Nov 7–11",
+      "evidence": "R",
+      "statement": "A much larger catastrophe should unfold beyond the immediate playable block, across the Philadelphia skyline and distant neighborhoods.",
+      "master_ids": [
+        "DD-014",
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "01-07",
+      "archive_line": 41,
+      "type": "REQUEST",
+      "date": "Nov 7 handoff",
+      "evidence": "H",
+      "statement": "Use genuine 3D school and neighborhood scenery with semi-photorealistic architectural treatment and dramatic arcade action, not a flat cartoon city or solely voxel-art style.",
+      "master_ids": [
+        "DD-001",
+        "DD-016"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "01-08",
+      "archive_line": 42,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "U",
+      "statement": "Keep the original Building Explorer project separate: Dragon Defense may reuse references and techniques but must not modify or break the architectural viewer.",
+      "master_ids": [
+        "DD-027"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "01-09",
+      "archive_line": 43,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Preserve original design decisions across releases rather than inadvertently removing approved features when adding new ones.",
+      "master_ids": [
+        "DD-027",
+        "DD-032"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "01-10",
+      "archive_line": 44,
+      "type": "REQUEST",
+      "date": "Nov 8–13",
+      "evidence": "U",
+      "statement": "Prioritize art direction and cinematic impact over superficial implementation counts; visible outcomes should match the requested spectacle.",
+      "master_ids": [
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "02-01",
+      "archive_line": 48,
+      "type": "REQUEST",
+      "date": "Early project–Nov 2026",
+      "evidence": "H",
+      "statement": "Provide a playable game directly in a desktop web browser; allow ordinary launch for local testing, including a local Python HTTP server where required.",
+      "master_ids": [
+        "DD-026"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "02-02",
+      "archive_line": 49,
+      "type": "REQUEST",
+      "date": "Early project–Nov 2026",
+      "evidence": "H",
+      "statement": "Provide a shareable Windows executable/build as a subsequent target; do not confuse an Actions artifact or source archive with a runnable game.",
+      "master_ids": [
+        "DD-026"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "02-03",
+      "archive_line": 50,
+      "type": "REQUEST",
+      "date": "Early project–Nov 2026",
+      "evidence": "H",
+      "statement": "Support Android/mobile web play and investigate a native Android APK build later.",
+      "master_ids": [
+        "DD-026"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "02-04",
+      "archive_line": 51,
+      "type": "REQUEST",
+      "date": "Early project–Nov 2026",
+      "evidence": "H",
+      "statement": "Use Three.js / WebGL and a true 3D scene behind the 2.5D perspective; Revit, FBX and IFC architectural model data supply the real school geometry.",
+      "master_ids": [
+        "DD-001",
+        "DD-018"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "02-05",
+      "archive_line": 52,
+      "type": "REQUEST",
+      "date": "Oct 30–Nov 7",
+      "evidence": "R",
+      "statement": "Use the supplied source files 473_052016_TECH Freire.rvt and TECHFreire-3DView-{3D}(2).fbx for architectural accuracy.",
+      "master_ids": [
+        "DD-018"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "02-06",
+      "archive_line": 53,
+      "type": "REQUEST",
+      "date": "Nov 7–9",
+      "evidence": "U",
+      "statement": "Make a playable browser preview available quickly so the user can judge actual changes rather than waiting for abstract status reports.",
+      "master_ids": [
+        "DD-026"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "02-07",
+      "archive_line": 54,
+      "type": "BUG REPORT",
+      "date": "Nov 7–9",
+      "evidence": "U",
+      "statement": "User could not play within ChatGPT despite earlier browser-play experiences; asked what could be changed to restore directly accessible playtesting.",
+      "master_ids": [
+        "DD-026"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "02-08",
+      "archive_line": 55,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "U",
+      "statement": "Get the European dragon asset into the running game rapidly and evaluate geometry reduction / level of detail at long distances.",
+      "master_ids": [
+        "DD-031",
+        "DD-005"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "02-09",
+      "archive_line": 56,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Do not overwrite original FBX, RVT, Building Explorer files, main production, or published Pages while experimenting in development branches.",
+      "master_ids": [
+        "DD-027",
+        "DD-018"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "02-10",
+      "archive_line": 57,
+      "type": "REQUEST",
+      "date": "Nov 11–13",
+      "evidence": "R",
+      "statement": "Inspect the live repository/branch/PR and current deployment before starting development; handoff-version claims may be stale.",
+      "master_ids": [
+        "DD-029",
+        "DD-027"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "02-11",
+      "archive_line": 58,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Every reported new preview must correspond to a genuinely playable browser URL or Windows ZIP, not merely a branch, source ZIP, PR, CI dashboard, screenshot or video.",
+      "master_ids": [
+        "DD-033",
+        "DD-026"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "02-12",
+      "archive_line": 59,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Windows preview packages must include verifiable version/source SHA, required assets and launch instructions; distinguish automated smoke testing from actual Windows hardware testing.",
+      "master_ids": [
+        "DD-026",
+        "DD-029"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "03-01",
+      "archive_line": 63,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Run a level-based, escalating meteor-defense campaign with scoring, school health and neighborhood health.",
+      "master_ids": [
+        "DD-002",
+        "DD-036"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "03-02",
+      "archive_line": 64,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Build a 15-level progression culminating in a giant meteor boss that splits into multiple threatening fragments at level 15.",
+      "master_ids": [
+        "DD-002",
+        "DD-007"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "03-03",
+      "archive_line": 65,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Escalate meteor number, size, speed, durability and special behavior across levels.",
+      "master_ids": [
+        "DD-006",
+        "DD-007"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "03-04",
+      "archive_line": 66,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Reward timely meteor intercepts and successful neighborhood protection with scoring and power-ups.",
+      "master_ids": [
+        "DD-036"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "03-05",
+      "archive_line": 67,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Include rapid-fire and school-shield power-ups, with clear activation/expiration and understandable effects.",
+      "master_ids": [
+        "DD-036",
+        "DD-024"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "03-06",
+      "archive_line": 68,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Introduce day/night progression: shift to nighttime around level 6 and eventually return to daylight in a later cycle.",
+      "master_ids": [
+        "DD-022",
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "03-07",
+      "archive_line": 69,
+      "type": "REQUEST",
+      "date": "Early project–Nov 13",
+      "evidence": "R",
+      "statement": "Chapter/level transition sequences may reset Paulo's roof position, but ordinary collisions and damage events must not repeatedly teleport or re-perch the dragon.",
+      "master_ids": [
+        "DD-004"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "03-08",
+      "archive_line": 70,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Emergency services and government presence should escalate across levels: news helicopters after level 4, police/fire vehicles after level 7, police helicopters after level 8 and a major final attack at 15.",
+      "master_ids": [
+        "DD-022"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "03-09",
+      "archive_line": 71,
+      "type": "REQUEST",
+      "date": "Nov 9",
+      "evidence": "U",
+      "statement": "Early waves should introduce large flaming threats: wave 1 one boss-sized large meteor, wave 2 two large, wave 3 one extra-large flaming meteor, wave 4 two, then further escalation.",
+      "master_ids": [
+        "DD-002",
+        "DD-006"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "03-10",
+      "archive_line": 72,
+      "type": "REQUEST",
+      "date": "Nov 9",
+      "evidence": "U",
+      "statement": "Large meteors progressively break into medium, then small pieces until destroyed or striking buildings/ground; every fragmentation stage remains an observable threat.",
+      "master_ids": [
+        "DD-007"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "03-11",
+      "archive_line": 73,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "The dragon must remain under player control throughout gameplay; do not freeze movement in long collision/stun sequences.",
+      "master_ids": [
+        "DD-004"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "03-12",
+      "archive_line": 74,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Keep gameplay responsive during cinematic sequences, with rare chapter-start/cutscene-specific respawn behavior rather than constant rooftop resetting.",
+      "master_ids": [
+        "DD-004",
+        "DD-002"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "03-13",
+      "archive_line": 75,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "H",
+      "statement": "Restart/reset must restore game state, destroyed elements, smoke, fire, debris, vehicles, HUD and play controls without stale entities.",
+      "master_ids": [
+        "DD-013",
+        "DD-004"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "04-01",
+      "archive_line": 79,
+      "type": "DECISION",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Choose dragon design Direction C, then explicitly select C2 “balanced heroic proportions.”",
+      "master_ids": [
+        "DD-005"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "04-02",
+      "archive_line": 80,
+      "type": "DECISION",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Choose the European/Western dragon asset as the in-game dragon model for testing.",
+      "master_ids": [
+        "DD-005",
+        "DD-031"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "04-03",
+      "archive_line": 81,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Paulo must use three authentic postures: four-legged perched/resting; semi-upright hovering or attacking; streamlined flight.",
+      "master_ids": [
+        "DD-005"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "04-04",
+      "archive_line": 82,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Aim for convincing, close-up-quality proportions and an identifiable school-mascot dragon with cinematic details.",
+      "master_ids": [
+        "DD-005"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "04-05",
+      "archive_line": 83,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "R",
+      "statement": "Use the selected Direction C wing silhouette: broad continuous red membranes, angular tips and scalloped edges; assess wings, head, torso and tail proportions before finalizing.",
+      "master_ids": [
+        "DD-005"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "04-06",
+      "archive_line": 84,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Preserve a visible toggle between the old and new dragon models so the user can compare them in game.",
+      "master_ids": [
+        "DD-005"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "04-07",
+      "archive_line": 85,
+      "type": "BUG REPORT",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "The new/old dragon toggle was missing from one preview; reinstate it without losing the updated model.",
+      "master_ids": [
+        "DD-005",
+        "DD-024"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "04-08",
+      "archive_line": 86,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Tuck both front/hind feet into a believable aerodynamic posture while flying; the dragon must not appear to stand upright in midair.",
+      "master_ids": [
+        "DD-005"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "04-09",
+      "archive_line": 87,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Correct the on-ground turn: rear up on the hind legs and rotate to face the opposite direction rather than simply sliding or spinning.",
+      "master_ids": [
+        "DD-005"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "04-10",
+      "archive_line": 88,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "In flight, bank and turn with real bird-of-prey aerodynamics; study eagle and large raptor wing movements and use them to improve the flight animation.",
+      "master_ids": [
+        "DD-005"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "04-11",
+      "archive_line": 89,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Distinguish perched idle, takeoff, soaring, gliding, wing flapping, banking, landing, roar and fire/gas-breath movement.",
+      "master_ids": [
+        "DD-005"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "04-12",
+      "archive_line": 90,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Give wingbeats a feeling of mass and lift; avoid frantic, stiff or obviously mechanical animations.",
+      "master_ids": [
+        "DD-005"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "04-13",
+      "archive_line": 91,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Align dragon mouth, breath direction, target, fireball spawn position and actual projectile trajectory; shots must not appear detached from Paulo.",
+      "master_ids": [
+        "DD-008",
+        "DD-005"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "04-14",
+      "archive_line": 92,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Add geometry/LOD reduction at distance without degrading close-up dragon quality or recognizable silhouette.",
+      "master_ids": [
+        "DD-005",
+        "DD-025"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "04-15",
+      "archive_line": 93,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Keep the dragon visible and physically integrated into the 3D school, vehicles and neighborhood rather than passing unrealistically through facades.",
+      "master_ids": [
+        "DD-005",
+        "DD-004"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "05-01",
+      "archive_line": 97,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Support meteors of differing sizes, materials, durability, speeds and flight trajectories, including ordinary, flaming and special threats.",
+      "master_ids": [
+        "DD-006",
+        "DD-007"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "05-02",
+      "archive_line": 98,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Distinguish foreground interceptable meteors from deep-background meteor strikes that provide cinematic destruction outside the player reach.",
+      "master_ids": [
+        "DD-006"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "05-03",
+      "archive_line": 99,
+      "type": "REQUEST",
+      "date": "Nov 9",
+      "evidence": "U",
+      "statement": "Every meteor close to the player or in the foreground should be destructible; no indistinguishable “invincible” meteors floating through the playable layer.",
+      "master_ids": [
+        "DD-006"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "05-04",
+      "archive_line": 100,
+      "type": "REQUEST",
+      "date": "Nov 9",
+      "evidence": "U",
+      "statement": "Make distant/background meteors visually distinguishable, such as through shading, and non-interceptable by design.",
+      "master_ids": [
+        "DD-006"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "05-05",
+      "archive_line": 101,
+      "type": "REQUEST",
+      "date": "Nov 9",
+      "evidence": "U",
+      "statement": "All interceptable meteors should enter from offscreen at the top and fall into the defended scene, not pop into view.",
+      "master_ids": [
+        "DD-006"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "05-06",
+      "archive_line": 102,
+      "type": "REQUEST",
+      "date": "Nov 9",
+      "evidence": "U",
+      "statement": "Extend the vertical playable sky by about one screen so incoming meteors can be seen approaching sooner.",
+      "master_ids": [
+        "DD-006",
+        "DD-004"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "05-07",
+      "archive_line": 103,
+      "type": "REQUEST",
+      "date": "Nov 9",
+      "evidence": "U",
+      "statement": "Small meteors must be destroyed by one fireball impact, including reasonable peripheral/area-of-effect contact.",
+      "master_ids": [
+        "DD-007"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "05-08",
+      "archive_line": 104,
+      "type": "REQUEST",
+      "date": "Nov 9",
+      "evidence": "U",
+      "statement": "Medium meteors split into small pieces; large meteors split into medium pieces, which may continue fragmenting.",
+      "master_ids": [
+        "DD-007"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "05-09",
+      "archive_line": 105,
+      "type": "REQUEST",
+      "date": "Nov 9",
+      "evidence": "U",
+      "statement": "Every successful hit produces visible flaming debris and a credible impact reaction.",
+      "master_ids": [
+        "DD-007",
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "05-10",
+      "archive_line": 106,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Include fast flaming meteors that can physically hit or bump Paulo during flight.",
+      "master_ids": [
+        "DD-004",
+        "DD-006"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "05-11",
+      "archive_line": 107,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "A giant final meteor should split cinematically into multiple smaller threats rather than simply disappear at one health threshold.",
+      "master_ids": [
+        "DD-002",
+        "DD-007"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "05-12",
+      "archive_line": 108,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Increase distant meteor frequency and severity in proportion to the falling neighborhood-health gauge.",
+      "master_ids": [
+        "DD-014",
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "05-13",
+      "archive_line": 109,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Meteor targets should produce concrete impacts on buildings, streets, vehicles, skyscrapers and houses; impacts should not appear arbitrary or timer-triggered.",
+      "master_ids": [
+        "DD-012",
+        "DD-014"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "05-14",
+      "archive_line": 110,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "H",
+      "statement": "Meteor trajectories and explosion/impact coordinates must be aligned in the same 3D space used by dragon aiming and collisions.",
+      "master_ids": [
+        "DD-008",
+        "DD-012"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "05-15",
+      "archive_line": 111,
+      "type": "BUG REPORT",
+      "date": "Nov 7–13",
+      "evidence": "H",
+      "statement": "Investigate meteors popping into/out of existence, fragments moving impossibly fast, and edge-of-screen meteors that are not targetable.",
+      "master_ids": [
+        "DD-006",
+        "DD-007"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-01",
+      "archive_line": 115,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Give Paulo a fast, responsive fireball attack with area damage and meaningful effects against meteor targets.",
+      "master_ids": [
+        "DD-008"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-02",
+      "archive_line": 116,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Increase fireball firing rate and blast radius so intercepting busy waves is satisfying and achievable.",
+      "master_ids": [
+        "DD-008",
+        "DD-036"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-03",
+      "archive_line": 117,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Fire breath must strike the first object along a 3D trajectory, rather than ignoring an intervening vehicle, helicopter, building or threat.",
+      "master_ids": [
+        "DD-008"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-04",
+      "archive_line": 118,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Include wind/air breath capable of forcefully pushing objects, altering meteor trajectories and interacting with active fires.",
+      "master_ids": [
+        "DD-009"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-05",
+      "archive_line": 119,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Wind must be enormously stronger—“Superman blowing wind”—not just a subtle particle effect.",
+      "master_ids": [
+        "DD-009"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-06",
+      "archive_line": 120,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Buses and heavy trucks should slide backward under a sustained wind blast.",
+      "master_ids": [
+        "DD-009"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-07",
+      "archive_line": 121,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Cars should tip, roll or partly flip when caught by powerful gusts.",
+      "master_ids": [
+        "DD-009"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-08",
+      "archive_line": 122,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Pedestrians should lose footing, fall and slide across the pavement under the gust.",
+      "master_ids": [
+        "DD-009"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-09",
+      "archive_line": 123,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Blow loose debris around and bend/move environmental details so the player can visibly see force propagating through the scene.",
+      "master_ids": [
+        "DD-009"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-10",
+      "archive_line": 124,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Exaggerate wind first, assess appearance, then dial it back if necessary.",
+      "master_ids": [
+        "DD-009"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-11",
+      "archive_line": 125,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Wind should visibly affect helicopters, meteors, vehicles, people, debris, smoke and other eligible objects via believable collision and physics responses.",
+      "master_ids": [
+        "DD-009"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-12",
+      "archive_line": 126,
+      "type": "REQUEST",
+      "date": "Early project–Nov 7",
+      "evidence": "H",
+      "statement": "A short left-click was proposed for a fireball and sustained left press for wind/air breath; preserve this recorded request for control-map reconciliation.",
+      "master_ids": [
+        "DD-008",
+        "DD-004"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-13",
+      "archive_line": 127,
+      "type": "REQUEST",
+      "date": "Early project–Nov 7",
+      "evidence": "H",
+      "statement": "Right-click gas/napalm-like breath was specified as a separate attack, with visible lingering clouds that settle/fall.",
+      "master_ids": [
+        "DD-010",
+        "DD-004"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-14",
+      "archive_line": 128,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Gas should immobilize police/firefighters and applicable military units for roughly seven seconds, without accidentally freezing the player.",
+      "master_ids": [
+        "DD-010",
+        "DD-004"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-15",
+      "archive_line": 129,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Preserve right-mouse access to gas; later changes must not silently erase a working action or swap controls without review.",
+      "master_ids": [
+        "DD-010",
+        "DD-004"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-16",
+      "archive_line": 130,
+      "type": "REQUEST",
+      "date": "Early project–Nov 7",
+      "evidence": "H",
+      "statement": "Dragon wind can extinguish fires, deflect meteors and displace helicopters as part of the same world interaction model.",
+      "master_ids": [
+        "DD-009"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-17",
+      "archive_line": 131,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Fire-truck water may briefly weaken/disrupt flame effects, but ordinary defensive play should remain possible while under attack.",
+      "master_ids": [
+        "DD-022",
+        "DD-008"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-18",
+      "archive_line": 132,
+      "type": "BUG REPORT",
+      "date": "Nov 7–9",
+      "evidence": "U",
+      "statement": "User observed that prior requested breath/wind influence on vehicles had not visibly made it into a build and asked for confirmation.",
+      "master_ids": [
+        "DD-009"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "06-19",
+      "archive_line": 133,
+      "type": "BUG REPORT",
+      "date": "Nov 7–9",
+      "evidence": "H",
+      "statement": "Check gas versus air-breath input conflicts and ensure correct controls in fullscreen or browser pointer conditions.",
+      "master_ids": [
+        "DD-004",
+        "DD-010"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "07-01",
+      "archive_line": 137,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Build the actual Tech Freire school from the original model, not a generic placeholder school.",
+      "master_ids": [
+        "DD-018"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "07-02",
+      "archive_line": 138,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Use the real North Broad Street orientation, curb, sidewalk and adjacent intersections; the school must be physically grounded at street level.",
+      "master_ids": [
+        "DD-016",
+        "DD-018"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "07-03",
+      "archive_line": 139,
+      "type": "BUG REPORT",
+      "date": "Early project",
+      "evidence": "R",
+      "statement": "The school appeared elevated by approximately one floor in earlier builds; lower/align it to its real street/sidewalk reference.",
+      "master_ids": [
+        "DD-018"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "07-04",
+      "archive_line": 140,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Respect five above-ground floor levels, basement and roof; retain genuine proportions, structural facade, windows and entrance architecture.",
+      "master_ids": [
+        "DD-018"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "07-05",
+      "archive_line": 141,
+      "type": "REQUEST",
+      "date": "Nov 7",
+      "evidence": "H",
+      "statement": "Honor the double-height interior/front volume and significant atrium/exterior geometry rather than flattening the interior or filling gaps with arbitrary blocks.",
+      "master_ids": [
+        "DD-018"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "07-06",
+      "archive_line": 142,
+      "type": "REQUEST",
+      "date": "Nov 7–11",
+      "evidence": "R",
+      "statement": "Check the real facade, door, windows, roofline and nearby architecture against the eight supplied Street View views and mockup.",
+      "master_ids": [
+        "DD-018",
+        "DD-020"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "07-07",
+      "archive_line": 143,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Align window lighting with the actual window openings; interior lights should be visible at night from realistic rooms rather than scattered glowing patches.",
+      "master_ids": [
+        "DD-018",
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "07-08",
+      "archive_line": 144,
+      "type": "BUG REPORT",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Correct windows/light strips/cracks placed off their actual facade geometry or misaligned with each other.",
+      "master_ids": [
+        "DD-018",
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "07-09",
+      "archive_line": 145,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Destruction should reveal structure/interior and damaged facade components rather than instantaneously replacing an intact school with a generic broken block.",
+      "master_ids": [
+        "DD-013",
+        "DD-018"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "07-10",
+      "archive_line": 146,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "The full school footprint (front, side, back) must be vulnerable to impacts and must not leave undamageable pieces.",
+      "master_ids": [
+        "DD-013",
+        "DD-018"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "07-11",
+      "archive_line": 147,
+      "type": "CONSTRAINT",
+      "date": "All releases",
+      "evidence": "H",
+      "statement": "Preserve the source Revit/FBX/IFC architectural asset; the game may derive optimized representations but must not overwrite the underlying reference.",
+      "master_ids": [
+        "DD-018",
+        "DD-027"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "07-12",
+      "archive_line": 148,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "H",
+      "statement": "Use available architectural model elevations as calibration references; coordinate conversion is not assumed perfect without visual inspection.",
+      "master_ids": [
+        "DD-018",
+        "DD-016"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "08-01",
+      "archive_line": 152,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Build the real North Broad Street school block with rowhouses, sidewalks, two-way roads, intersections, cars and accurate relationship between structures.",
+      "master_ids": [
+        "DD-016",
+        "DD-021"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "08-02",
+      "archive_line": 153,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "U",
+      "statement": "Extend rows of neighboring/background houses on both the left and right sides; scene must not end abruptly at the original block.",
+      "master_ids": [
+        "DD-016"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "08-03",
+      "archive_line": 154,
+      "type": "REQUEST",
+      "date": "Nov 9",
+      "evidence": "U",
+      "statement": "Replace far abstract cubes with varied, horizon-stretching North Philadelphia housing, civic buildings and believable roofline silhouettes.",
+      "master_ids": [
+        "DD-016",
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "08-04",
+      "archive_line": 155,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Use multiple true 3D city blocks extending into the middle distance; do not fake the important street scene with 2D moving billboards.",
+      "master_ids": [
+        "DD-016"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "08-05",
+      "archive_line": 156,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Provide a wider, deeper playable neighborhood that conveys a much larger city around Tech Freire.",
+      "master_ids": [
+        "DD-016"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "08-06",
+      "archive_line": 157,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Include a recognizable Philadelphia skyline; historic requests name City Hall, the Liberty Place towers and Comcast towers.",
+      "master_ids": [
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "08-07",
+      "archive_line": 158,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Skyscrapers must plausibly stand beyond the neighborhood at correct relative scale, not loom as giant flat cardboard cutouts.",
+      "master_ids": [
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "08-08",
+      "archive_line": 159,
+      "type": "REQUEST",
+      "date": "Nov 9",
+      "evidence": "U",
+      "statement": "Distant meteors should continuously damage background houses, and larger strikes occasionally trigger large fireballs or mushroom clouds.",
+      "master_ids": [
+        "DD-014",
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "08-09",
+      "archive_line": 160,
+      "type": "REQUEST",
+      "date": "Nov 9",
+      "evidence": "U",
+      "statement": "As neighborhood health decreases, background destruction and disaster spectacle should increase in frequency/intensity.",
+      "master_ids": [
+        "DD-014",
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "08-10",
+      "archive_line": 161,
+      "type": "REQUEST",
+      "date": "Nov 9",
+      "evidence": "U",
+      "statement": "Background buildings should be destructible with cheaper simplified distant geometry rather than full costly foreground simulation.",
+      "master_ids": [
+        "DD-014",
+        "DD-025"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "08-11",
+      "archive_line": 162,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Add fires, smoke, electrical shorts, searchlights and progressive skyline damage so distance scenery is not static.",
+      "master_ids": [
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "08-12",
+      "archive_line": 163,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "H",
+      "statement": "Street geometry and traffic must match the width and direction of real Broad Street; include cross-street junctions at Susquehanna and Dauphin.",
+      "master_ids": [
+        "DD-016",
+        "DD-021"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "08-13",
+      "archive_line": 164,
+      "type": "CONSTRAINT",
+      "date": "Nov 7–13",
+      "evidence": "H",
+      "statement": "The geographic school surroundings and Street View reference imagery govern placement; visual invention should not displace recognizable landmarks.",
+      "master_ids": [
+        "DD-020",
+        "DD-016"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "09-01",
+      "archive_line": 168,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Present the gameplay through a slightly angled 2.5D-style camera looking into a genuine 3D city, allowing spatial depth.",
+      "master_ids": [
+        "DD-001",
+        "DD-004"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "09-02",
+      "archive_line": 169,
+      "type": "REQUEST",
+      "date": "Nov 7–11",
+      "evidence": "U",
+      "statement": "Use true geometry for the school and middle neighborhood; only subtle immediate-foreground and/or distant parallax should remain.",
+      "master_ids": [
+        "DD-016"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "09-03",
+      "archive_line": 170,
+      "type": "REVISION",
+      "date": "Nov 7–11",
+      "evidence": "R",
+      "statement": "The later real-3D midground direction supersedes earlier experiments with scrolling flat background layers.",
+      "master_ids": [
+        "DD-016"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "09-04",
+      "archive_line": 171,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Allow slight horizontal and vertical tracking/scroll as Paulo flies, keeping action visible but the school recognizable.",
+      "master_ids": [
+        "DD-004"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "09-05",
+      "archive_line": 172,
+      "type": "REQUEST",
+      "date": "Nov 9",
+      "evidence": "U",
+      "statement": "Move/expand the camera/sky space to show more incoming meteors while retaining a useful view of the street-level action.",
+      "master_ids": [
+        "DD-006",
+        "DD-004"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "09-06",
+      "archive_line": 173,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "H",
+      "statement": "Ensure dragon, projectiles, buildings and impacts all respect coherent 3D depth and object occlusion.",
+      "master_ids": [
+        "DD-008",
+        "DD-012"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "09-07",
+      "archive_line": 174,
+      "type": "BUG REPORT",
+      "date": "Nov 7–13",
+      "evidence": "H",
+      "statement": "Correct large blank foreground areas, the school appearing too high, floating objects, facades clipping into Paulo and parallax layers drifting unnaturally with camera movement.",
+      "master_ids": [
+        "DD-004",
+        "DD-016",
+        "DD-018"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "09-08",
+      "archive_line": 175,
+      "type": "BUG REPORT",
+      "date": "Nov 7–13",
+      "evidence": "H",
+      "statement": "Correct background skyline oversized/too close and vehicles that visually pass through sidewalks or building geometry.",
+      "master_ids": [
+        "DD-023",
+        "DD-021"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "09-09",
+      "archive_line": 176,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Keep the player controllable with natural movement and reliable targeting throughout camera transitions.",
+      "master_ids": [
+        "DD-004"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "10-01",
+      "archive_line": 180,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Damage should build progressively and remain visible across a level; the block should become more devastated as impacts accumulate.",
+      "master_ids": [
+        "DD-011",
+        "DD-013"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "10-02",
+      "archive_line": 181,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Use visually finer voxels/blocks or more granular structural pieces instead of excessively chunky cube-like damage.",
+      "master_ids": [
+        "DD-013"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "10-03",
+      "archive_line": 182,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "A school-health value of zero / 100% school damage must mean full leveling, with no intact walls or structure hovering in place.",
+      "master_ids": [
+        "DD-013"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "10-04",
+      "archive_line": 183,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "A neighborhood-health value of zero must correspond to widespread rubble and ruined neighboring houses, not a surprisingly intact street.",
+      "master_ids": [
+        "DD-014"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "10-05",
+      "archive_line": 184,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Allow individual school facade bays, windows, beams, columns, floors, structural supports and interior components to fail, shear and fall.",
+      "master_ids": [
+        "DD-013"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "10-06",
+      "archive_line": 185,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Have skyscrapers shear, pancake or collapse in a believable sequence as impacts strike them.",
+      "master_ids": [
+        "DD-014",
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "10-07",
+      "archive_line": 186,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Keep rubble and exposed damage persistently on screen rather than disappearing immediately after the explosion animation.",
+      "master_ids": [
+        "DD-013"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "10-08",
+      "archive_line": 187,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Use secondary falling masonry, dust, sparks, smoke, fires and debris after each impact.",
+      "master_ids": [
+        "DD-013",
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "10-09",
+      "archive_line": 188,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Vehicles should bounce, skid, flip or explode when directly hit or strongly displaced; collision with the dragon should produce visible reaction.",
+      "master_ids": [
+        "DD-021",
+        "DD-009"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "10-10",
+      "archive_line": 189,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "H",
+      "statement": "If cars/buses approach a crater, they should brake or alter movement rather than drive through missing street surfaces.",
+      "master_ids": [
+        "DD-021"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "10-11",
+      "archive_line": 190,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "H",
+      "statement": "Damage causality matters: visual fires, rubble and explosions should originate from actual meteor/weapon/vehicle impacts, not uncorrelated timers.",
+      "master_ids": [
+        "DD-014",
+        "DD-012"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "10-12",
+      "archive_line": 191,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Neighborhood, school and distant skyline damage should have distinct but coordinated visual representations and health tracking.",
+      "master_ids": [
+        "DD-014"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "10-13",
+      "archive_line": 192,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "H",
+      "statement": "Ensure reset/restart cleans up all rubble, smoke, particles and collision state and fully rebuilds required geometry.",
+      "master_ids": [
+        "DD-013"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "11-01",
+      "archive_line": 196,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Create a dramatic disaster-movie backdrop: raining meteors, huge explosions, skyline fires, smoke pillars, rubble and occasional spectacular mushroom clouds.",
+      "master_ids": [
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "11-02",
+      "archive_line": 197,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Place active fires at credible windows, roof sections, impact sites and damaged structural openings, not floating outside walls or burning without a cause.",
+      "master_ids": [
+        "DD-014",
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "11-03",
+      "archive_line": 198,
+      "type": "BUG REPORT",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Review flame size and alignment: avoid giant torches detached from windows as well as excessively tiny candle flames relative to the smoke plume.",
+      "master_ids": [
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "11-04",
+      "archive_line": 199,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Enhance fire animation realism, moving flames, rolling smoke, dust and an atmospheric sense of force.",
+      "master_ids": [
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "11-05",
+      "archive_line": 200,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Show electrical sparks/shorts, flickering lights and realistic nighttime interiors after structural impacts.",
+      "master_ids": [
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "11-06",
+      "archive_line": 201,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "H",
+      "statement": "Allow on-scene fires to continue damaging neighborhood health, with an initial 1–2% per second target but suitable balancing so multiple fires do not instantly end the wave.",
+      "master_ids": [
+        "DD-015"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "11-07",
+      "archive_line": 202,
+      "type": "REQUEST",
+      "date": "Early project–Nov 13",
+      "evidence": "H",
+      "statement": "Include dramatic day-to-night lighting, illuminated windows, streetlights, police lights, headlights and searchlights after dark.",
+      "master_ids": [
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "11-08",
+      "archive_line": 203,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Make meteor flames, explosion flashes, lightning/electrical impacts and fire light nearby geometry rather than appearing disconnected overlays.",
+      "master_ids": [
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "11-09",
+      "archive_line": 204,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Include many simultaneous background fires and falling meteors without allowing offscreen spectacle to overwhelm the renderer.",
+      "master_ids": [
+        "DD-025",
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "11-10",
+      "archive_line": 205,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Keep atmospheric smoke and fire moving in a coherent physical world rather than obviously repetitive sprites.",
+      "master_ids": [
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "11-11",
+      "archive_line": 206,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Wind should physically disturb smoke and debris as part of the attack, reinforcing the effect's dramatic scale.",
+      "master_ids": [
+        "DD-009",
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "11-12",
+      "archive_line": 207,
+      "type": "REQUEST",
+      "date": "Nov 11–13",
+      "evidence": "U",
+      "statement": "The cinematic overhaul is a priority; spend effort on the perceived scene quality and staged large-scale disaster experience.",
+      "master_ids": [
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "12-01",
+      "archive_line": 211,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Model ongoing civilian street traffic, including sedans, buses, vans, trucks and occasional ambulances.",
+      "master_ids": [
+        "DD-021"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "12-02",
+      "archive_line": 212,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Use two travel lanes in each direction along Broad Street with realistic vehicles and motion.",
+      "master_ids": [
+        "DD-021"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "12-03",
+      "archive_line": 213,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Keep civilian vehicles in the roadway lanes, never on sidewalks, rooftop areas or inside buildings.",
+      "master_ids": [
+        "DD-021"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "12-04",
+      "archive_line": 214,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Traffic should slow, stop or form jams near craters, police activity and destroyed intersections.",
+      "master_ids": [
+        "DD-021"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "12-05",
+      "archive_line": 215,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Provide occasional buses and larger trucks for scale and variety; rear and side streets should also feel populated.",
+      "master_ids": [
+        "DD-021"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "12-06",
+      "archive_line": 216,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Vehicles react to dragon gusts with convincing mass-sensitive motion, including heavy buses sliding and light cars partially flipping.",
+      "master_ids": [
+        "DD-009",
+        "DD-021"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "12-07",
+      "archive_line": 217,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Meteor and military strikes may explode vehicles with fire, smoke, debris and secondary blast effects.",
+      "master_ids": [
+        "DD-021",
+        "DD-014"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "12-08",
+      "archive_line": 218,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Add pedestrians on sidewalks and crosswalks who can flee, fall, recover, be knocked aside and react to disasters.",
+      "master_ids": [
+        "DD-021"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "12-09",
+      "archive_line": 219,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Pedestrians should visibly slide along pavement and struggle against major wind force, not simply remain standing.",
+      "master_ids": [
+        "DD-009",
+        "DD-021"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "12-10",
+      "archive_line": 220,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "H",
+      "statement": "Make pedestrians flee incoming strikes or collapsing buildings; include background crowd chaos rather than a static or empty block.",
+      "master_ids": [
+        "DD-021"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "12-11",
+      "archive_line": 221,
+      "type": "BUG REPORT",
+      "date": "Nov 7–13",
+      "evidence": "H",
+      "statement": "Fix sudden vehicle pop-in/out, misaligned wheels, vehicles driving on sidewalk and incorrect direction of travel.",
+      "master_ids": [
+        "DD-021"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "12-12",
+      "archive_line": 222,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Collisions should not arbitrarily freeze Paulo or remove his ability to defend the school.",
+      "master_ids": [
+        "DD-004"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "13-01",
+      "archive_line": 226,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "News helicopters should begin flying across the scene after approximately level 4, creating another object for Paulo to avoid.",
+      "master_ids": [
+        "DD-022"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "13-02",
+      "archive_line": 227,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Police and fire response vehicles begin after level 7; police helicopters join later, around level 8.",
+      "master_ids": [
+        "DD-022"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "13-03",
+      "archive_line": 228,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Police helicopters may chase or track Paulo, with active searchlights and a visible pursuit role.",
+      "master_ids": [
+        "DD-022"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "13-04",
+      "archive_line": 229,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Military ground units—missile launchers, rockets, tanks, tactical vehicles—appear in the foreground/playable scene, not exclusively as background decoration.",
+      "master_ids": [
+        "DD-022"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "13-05",
+      "archive_line": 230,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Government attackers can cause substantial collateral destruction while attempting to interfere with Paulo.",
+      "master_ids": [
+        "DD-022",
+        "DD-014"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "13-06",
+      "archive_line": 231,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Fire trucks spray water that can temporarily hinder dragon fire and can put out nearby structural fires.",
+      "master_ids": [
+        "DD-022",
+        "DD-009"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "13-07",
+      "archive_line": 232,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Dragon gas can immobilize applicable police, firefighters and military personnel or units for about seven seconds.",
+      "master_ids": [
+        "DD-010"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "13-08",
+      "archive_line": 233,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Helicopters must face their flight direction and move with believable banking/flight; avoid reversed orientations.",
+      "master_ids": [
+        "DD-021",
+        "DD-022"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "13-09",
+      "archive_line": 234,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Helicopters collide with meteor, dragon and buildings with visible kick/wobble/deflection rather than clipping or ignoring forces.",
+      "master_ids": [
+        "DD-021",
+        "DD-022"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "13-10",
+      "archive_line": 235,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Military projectiles and helicopter crashes should affect nearby buildings, streets, vehicles and people through actual impacts.",
+      "master_ids": [
+        "DD-022",
+        "DD-014"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "13-11",
+      "archive_line": 236,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "H",
+      "statement": "Include defense/pursuit lighting, sirens or searchlight effects especially during later-night disaster scenes.",
+      "master_ids": [
+        "DD-023",
+        "DD-022"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "13-12",
+      "archive_line": 237,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Maintain the narrative asymmetry: government actors hinder the heroic dragon even though the underlying catastrophe is the meteor storm.",
+      "master_ids": [
+        "DD-022"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "14-01",
+      "archive_line": 241,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Show score, wave/level, school health, neighborhood health and remaining/player status clearly.",
+      "master_ids": [
+        "DD-024"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "14-02",
+      "archive_line": 242,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Add radar for incoming meteors, including early warning beyond the visible camera/sky region.",
+      "master_ids": [
+        "DD-006",
+        "DD-024"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "14-03",
+      "archive_line": 243,
+      "type": "REQUEST",
+      "date": "Early project",
+      "evidence": "H",
+      "statement": "Display rapid-fire, shield, gas and other powers so availability/active state can be understood.",
+      "master_ids": [
+        "DD-036",
+        "DD-024"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "14-04",
+      "archive_line": 244,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Retain old/new dragon toggle in the interface; do not silently remove it during model swaps.",
+      "master_ids": [
+        "DD-005",
+        "DD-024"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "14-05",
+      "archive_line": 245,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Provide fullscreen and browser-friendly gameplay controls with mouse aiming that matches the 3D ray and isn't broken at scene edges.",
+      "master_ids": [
+        "DD-004",
+        "DD-008"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "14-06",
+      "archive_line": 246,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Use consistent mouse/keyboard mapping for fire, wind, gas, movement and pointer capture, with context that teaches usage.",
+      "master_ids": [
+        "DD-004"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "14-07",
+      "archive_line": 247,
+      "type": "REQUEST",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "Offer a direct playable preview rather than only screenshots or a QA link when the user asks to try changes.",
+      "master_ids": [
+        "DD-033",
+        "DD-026"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "14-08",
+      "archive_line": 248,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "The preview feed should be concise and contain only new runnable builds, not repetitive technical chatter.",
+      "master_ids": [
+        "DD-033"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "14-09",
+      "archive_line": 249,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Provide exact build source identity and a short one-sentence change note with each preview, not a long release narrative.",
+      "master_ids": [
+        "DD-033"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "15-01",
+      "archive_line": 253,
+      "type": "BUG REPORT",
+      "date": "Nov 7–14",
+      "evidence": "U",
+      "statement": "Several game builds run like a slideshow under heavy effects/destruction, despite some automated QA runs reporting success.",
+      "master_ids": [
+        "DD-025"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "15-02",
+      "archive_line": 254,
+      "type": "REQUEST",
+      "date": "Nov 7–14",
+      "evidence": "R",
+      "statement": "Do not claim rendering slowdown solved merely because a synthetic/browser test passes; verify actual physical-Windows FPS in heavy scenes.",
+      "master_ids": [
+        "DD-025",
+        "DD-029"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "15-03",
+      "archive_line": 255,
+      "type": "REQUEST",
+      "date": "Nov 7–14",
+      "evidence": "R",
+      "statement": "Reduce dense scene draw calls and costly scene effects using geometry batching/instancing, pooled particles, sensible limits and distance-based LOD where suitable.",
+      "master_ids": [
+        "DD-025"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "15-04",
+      "archive_line": 256,
+      "type": "REQUEST",
+      "date": "Nov 7–14",
+      "evidence": "R",
+      "statement": "Optimize the school imported FBX and neighboring buildings without changing their recognizable architecture or destructibility requirements.",
+      "master_ids": [
+        "DD-018",
+        "DD-025"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "15-05",
+      "archive_line": 257,
+      "type": "REQUEST",
+      "date": "Nov 7–14",
+      "evidence": "R",
+      "statement": "Avoid frame-rate spikes caused by too many active smoke/fire effects, transparent meshes and changing dynamic lights.",
+      "master_ids": [
+        "DD-025"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "15-06",
+      "archive_line": 258,
+      "type": "REQUEST",
+      "date": "Nov 7–14",
+      "evidence": "R",
+      "statement": "Keep meteor, helicopter, civilian traffic, army and background weather/destruction simulation responsive in the same heavy moment.",
+      "master_ids": [
+        "DD-025"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "15-07",
+      "archive_line": 259,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Test a less-detailed dragon at long distance to maintain performance while keeping close-ups attractive.",
+      "master_ids": [
+        "DD-005",
+        "DD-025"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "15-08",
+      "archive_line": 260,
+      "type": "BUG REPORT",
+      "date": "Nov 7–13",
+      "evidence": "R",
+      "statement": "User saw renderer slowing, a temporary improvement, then recurrence; continue treating it as unresolved until measured.",
+      "master_ids": [
+        "DD-025"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "15-09",
+      "archive_line": 261,
+      "type": "DECISION",
+      "date": "Nov 12",
+      "evidence": "U",
+      "statement": "At RC38 the build seemed smooth enough for now; postpone deeper performance testing temporarily and return to graphics work.",
+      "master_ids": [
+        "DD-025"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "15-10",
+      "archive_line": 262,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Track automated browser smoke/QA and physical Windows hardware playtesting as distinct verification categories.",
+      "master_ids": [
+        "DD-029"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "15-11",
+      "archive_line": 263,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Deliver reliable reproducible preview ZIPs rather than vague “fixed” claims unsupported by a testable artifact.",
+      "master_ids": [
+        "DD-026"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "15-12",
+      "archive_line": 264,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "R",
+      "statement": "Monitor build/QA status at scheduled intervals and report the actual usefulness of shorter vs more frequent monitoring.",
+      "master_ids": [
+        "DD-034",
+        "DD-030"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "16-01",
+      "archive_line": 268,
+      "type": "REQUEST",
+      "date": "Nov 7–14",
+      "evidence": "R",
+      "statement": "Use actual running-game screenshots at matched camera/seed/day/dusk/night views to compare changes with the user’s target mockup and Street View references.",
+      "master_ids": [
+        "DD-023",
+        "DD-029"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "16-02",
+      "archive_line": 269,
+      "type": "CONSTRAINT",
+      "date": "Nov 7–14",
+      "evidence": "H",
+      "statement": "Do not substitute AI-generated concept illustrations for genuine screenshots of the running game during QA.",
+      "master_ids": [
+        "DD-029"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "16-03",
+      "archive_line": 270,
+      "type": "REQUEST",
+      "date": "Nov 7–14",
+      "evidence": "R",
+      "statement": "Review cinematic appearance, facade alignment, window light placement, skid effects, smoke, flames, vehicles and meteor impacts against visible references—not just source checks.",
+      "master_ids": [
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "16-04",
+      "archive_line": 271,
+      "type": "REQUEST",
+      "date": "Nov 7–14",
+      "evidence": "H",
+      "statement": "Run Playwright/real-Chromium browser QA to catch runtime errors and regressions in school geometry, destruction, collision, reset and visuals.",
+      "master_ids": [
+        "DD-029"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "16-05",
+      "archive_line": 272,
+      "type": "REQUEST",
+      "date": "Nov 7–14",
+      "evidence": "H",
+      "statement": "Keep an accessible visual QA dashboard with actual screenshots rather than treating pass/fail logs as sufficient artistic proof.",
+      "master_ids": [
+        "DD-037"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "16-06",
+      "archive_line": 273,
+      "type": "REQUEST",
+      "date": "Nov 7–14",
+      "evidence": "R",
+      "statement": "Capture 5–30 second animation/motion evidence where possible, not only a single static picture.",
+      "master_ids": [
+        "DD-029",
+        "DD-023"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "16-07",
+      "archive_line": 274,
+      "type": "REQUEST",
+      "date": "Nov 7–14",
+      "evidence": "R",
+      "statement": "QA must catch proper projectile-to-3D-hit alignment, school/bilateral damage, meteor spawns and fragmentation, vehicle collision and helicopter movement.",
+      "master_ids": [
+        "DD-029",
+        "DD-012"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "16-08",
+      "archive_line": 275,
+      "type": "REQUEST",
+      "date": "Nov 7–14",
+      "evidence": "H",
+      "statement": "Use honest status labels: technically passing QA, visually accepted by human, physically tested hardware, and unverified/pending are different claims.",
+      "master_ids": [
+        "DD-029"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "16-09",
+      "archive_line": 276,
+      "type": "REQUEST",
+      "date": "Nov 7–14",
+      "evidence": "R",
+      "statement": "Indicate which changes were implemented/confirmed, and which requested effects (for example vehicle wind physics) were missing in the last build.",
+      "master_ids": [
+        "DD-029"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "16-10",
+      "archive_line": 277,
+      "type": "REQUEST",
+      "date": "Nov 7–14",
+      "evidence": "R",
+      "statement": "After finding repeated defects, apply root-cause corrections rather than repeatedly issuing nominal version bumps with no perceptible improvement.",
+      "master_ids": [
+        "DD-030"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "17-01",
+      "archive_line": 281,
+      "type": "REQUEST",
+      "date": "Nov 7–16",
+      "evidence": "U",
+      "statement": "Continue development across repeated user prompts “keep working” / “keep going”; maximize identified feature, graphics and cinematic improvements while preserving working parts.",
+      "master_ids": [
+        "DD-034"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "17-02",
+      "archive_line": 282,
+      "type": "REQUEST",
+      "date": "Nov 8",
+      "evidence": "U",
+      "statement": "Use autonomous Work mode for substantial development during the user’s overnight absence.",
+      "master_ids": [
+        "DD-034"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "17-03",
+      "archive_line": 283,
+      "type": "REQUEST",
+      "date": "Nov 9–13",
+      "evidence": "U",
+      "statement": "Give clear status updates about what has actually been built, tested and remains outstanding.",
+      "master_ids": [
+        "DD-034"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "17-04",
+      "archive_line": 284,
+      "type": "REQUEST",
+      "date": "Nov 11–13",
+      "evidence": "U",
+      "statement": "Explain whether manual “keep working” prompts are necessary and investigate automatically recurring development work.",
+      "master_ids": [
+        "DD-034"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "17-05",
+      "archive_line": 285,
+      "type": "REQUEST",
+      "date": "Nov 11–13",
+      "evidence": "U",
+      "statement": "Investigate shorter monitoring intervals and whether they improve efficiency; assess their effectiveness in the QA Watch report.",
+      "master_ids": [
+        "DD-034",
+        "DD-030"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "17-06",
+      "archive_line": 286,
+      "type": "REQUEST",
+      "date": "Nov 11–13",
+      "evidence": "U",
+      "statement": "Ask for a recurring “keep working” input around every ten minutes; user chose the available second automation/workflow option after explanation.",
+      "master_ids": [
+        "DD-034"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "17-07",
+      "archive_line": 287,
+      "type": "REQUEST",
+      "date": "Nov 13",
+      "evidence": "U",
+      "statement": "Create a full handoff update when a long development chat approaches length limits so the next chat can continue without losing decisions.",
+      "master_ids": [
+        "DD-035",
+        "DD-032"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "17-08",
+      "archive_line": 288,
+      "type": "REQUEST",
+      "date": "Nov 7–16",
+      "evidence": "R",
+      "statement": "Keep the current game on a known working baseline and use separate development branches/draft PRs before verified changes are integrated.",
+      "master_ids": [
+        "DD-027"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "17-09",
+      "archive_line": 289,
+      "type": "REQUEST",
+      "date": "Nov 7–16",
+      "evidence": "R",
+      "statement": "Do not assert completion based only on source commits; produce executable preview artifact, automated tests and (where appropriate) actual graphical comparison.",
+      "master_ids": [
+        "DD-029",
+        "DD-026"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "17-10",
+      "archive_line": 290,
+      "type": "REQUEST",
+      "date": "Nov 11–16",
+      "evidence": "R",
+      "statement": "Prioritize cinematic art acceptance and physical Windows performance problems; passing CI does not supersede known user-observed defects.",
+      "master_ids": [
+        "DD-023",
+        "DD-025"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "17-11",
+      "archive_line": 291,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Do not merge or deploy changes to main/production without explicit approval; keep original school assets and Building Explorer untouched.",
+      "master_ids": [
+        "DD-027"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "18-01",
+      "archive_line": 295,
+      "type": "REQUEST",
+      "date": "Nov 11–13",
+      "evidence": "U",
+      "statement": "Explore coordinated ChatGPT and Google Gemini/Antigravity development instead of isolated assistants.",
+      "master_ids": [
+        "DD-035"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "18-02",
+      "archive_line": 296,
+      "type": "REQUEST",
+      "date": "Nov 11–13",
+      "evidence": "U",
+      "statement": "Create a guided wizard for setting up Google AI instructions; make every necessary handoff step completable within the wizard.",
+      "master_ids": [
+        "DD-035"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "18-03",
+      "archive_line": 297,
+      "type": "REQUEST",
+      "date": "Nov 11–13",
+      "evidence": "U",
+      "statement": "Where possible, report Google-side completion back to ChatGPT so it can verify the result and move to the next step.",
+      "master_ids": [
+        "DD-035"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "18-04",
+      "archive_line": 298,
+      "type": "REQUEST",
+      "date": "Nov 13",
+      "evidence": "U",
+      "statement": "Review what Antigravity has actually completed while ChatGPT is temporarily unavailable; inspect live code/artifacts rather than assuming progress.",
+      "master_ids": [
+        "DD-035",
+        "DD-029"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "18-05",
+      "archive_line": 299,
+      "type": "REQUEST",
+      "date": "Nov 13",
+      "evidence": "U",
+      "statement": "Evaluate whether the two-AI strategy is genuinely more efficient than using one assistant, including the best division of labor and potential organizational improvements.",
+      "master_ids": [
+        "DD-035",
+        "DD-030"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "18-06",
+      "archive_line": 300,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "R",
+      "statement": "Assign specialized visual work to Antigravity and QA/integration/requirements ownership to ChatGPT while preventing simultaneous conflicting edits.",
+      "master_ids": [
+        "DD-035",
+        "DD-027"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "18-07",
+      "archive_line": 301,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "R",
+      "statement": "Use the GitHub repository, PR comments, issue #5 and full source SHAs as a persistent cross-AI coordination and audit trail.",
+      "master_ids": [
+        "DD-035",
+        "DD-029"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "18-08",
+      "archive_line": 302,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "R",
+      "statement": "Maintain staged independent automated QA and do not mistake a PR comment for proof that Antigravity has acted.",
+      "master_ids": [
+        "DD-029",
+        "DD-035"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "18-09",
+      "archive_line": 303,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Compare effectiveness of shorter QA cycles against wasted workflow runs and duplicated work; monitor actual quality/throughput.",
+      "master_ids": [
+        "DD-030",
+        "DD-035"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "18-10",
+      "archive_line": 304,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "R",
+      "statement": "Avoid unilateral cross-branch merges, force pushes, deployment or modifications to another AI's owned scope.",
+      "master_ids": [
+        "DD-027"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "19-01",
+      "archive_line": 308,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Make this conversation a preview-only feed, not a development-status chatter channel.",
+      "master_ids": [
+        "DD-033"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "19-02",
+      "archive_line": 309,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Monitor BOTH independent producer trains: ChatGPT feature/north-broad-graphics / PR #2, and Google Antigravity agent/google-lead-rc48 / PR #4 or successor via issue #5.",
+      "master_ids": [
+        "DD-033"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "19-03",
+      "archive_line": 310,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Inspect LIVE PR heads, live branch commits, current build-info.json, branch-triggered GitHub Actions runs and artifacts every check; setup-time SHAs may be stale.",
+      "master_ids": [
+        "DD-033",
+        "DD-029"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "19-04",
+      "archive_line": 311,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Include push and workflow_dispatch runs rather than assuming all artifacts belong to PR-triggered workflow runs.",
+      "master_ids": [
+        "DD-033"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "19-05",
+      "archive_line": 312,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Post only when an actually new playable browser or downloadable Windows preview has a direct accessible URL.",
+      "master_ids": [
+        "DD-033"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "19-06",
+      "archive_line": 313,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Each post must include producer, release candidate/version, exact full source SHA, build date/time, short change note, direct play/download URL and verification status.",
+      "master_ids": [
+        "DD-033"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "19-07",
+      "archive_line": 314,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Verify source/package identity, version stamp, required executable/game files, ZIP integrity where possible and automated launch status.",
+      "master_ids": [
+        "DD-033",
+        "DD-029"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "19-08",
+      "archive_line": 315,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Distinguish successful CI/browser QA from real physical Windows FPS and game playtesting.",
+      "master_ids": [
+        "DD-033",
+        "DD-029"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "19-09",
+      "archive_line": 316,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Never label PR pages, source ZIPs, screenshots, videos, QA-only artifacts, GitHub Actions status pages or localhost addresses as playable previews.",
+      "master_ids": [
+        "DD-033"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "19-10",
+      "archive_line": 317,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Verify the actual hosted build-info.json before treating public GitHub Pages as the newest branch deployment.",
+      "master_ids": [
+        "DD-033"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "19-11",
+      "archive_line": 318,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Deduplicate posts by producer + RC + full source SHA + artifact; do not spam same RC for docs/QA-only commits.",
+      "master_ids": [
+        "DD-033"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "19-12",
+      "archive_line": 319,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Do not let the frequency of ChatGPT's documentation/QA-only commits conceal newer meaningful Antigravity gameplay releases.",
+      "master_ids": [
+        "DD-033"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "19-13",
+      "archive_line": 320,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "If a new candidate lacks a playable package, ask its developer once per RC (via PR comment/issue #5) for exact-source packaging and smoke test; check prior requests first.",
+      "master_ids": [
+        "DD-033",
+        "DD-035"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "19-14",
+      "archive_line": 321,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Keep the packaging coordination requests OUT of the preview feed; do not notify or post anything when no new playable build exists.",
+      "master_ids": [
+        "DD-033"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "19-15",
+      "archive_line": 322,
+      "type": "REQUEST",
+      "date": "Nov 13–16",
+      "evidence": "U",
+      "statement": "Do not change game code, merge, deploy, or change the other development/QA automations as part of preview monitoring.",
+      "master_ids": [
+        "DD-033",
+        "DD-027"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "19-16",
+      "archive_line": 323,
+      "type": "REQUEST",
+      "date": "Nov 15–16",
+      "evidence": "U",
+      "statement": "Investigate why Antigravity builds lag in the feed; improve synchronization by tracking new commits and ensuring Antigravity produces genuine playable preview artifacts.",
+      "master_ids": [
+        "DD-033"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "19-17",
+      "archive_line": 324,
+      "type": "REQUEST",
+      "date": "Nov 15–16",
+      "evidence": "U",
+      "statement": "Check repeatedly whether sync is truly fixed rather than declaring success after merely changing monitor instructions.",
+      "master_ids": [
+        "DD-033"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    },
+    {
+      "archive_id": "19-18",
+      "archive_line": 325,
+      "type": "REQUEST",
+      "date": "Nov 16",
+      "evidence": "U",
+      "statement": "After a scheduled task error, retry the preview check.",
+      "master_ids": [
+        "DD-033"
+      ],
+      "mapping_status": "grouped_link_not_individual_acceptance"
+    }
+  ]
+}

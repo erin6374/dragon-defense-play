@@ -1,4 +1,7 @@
 # Master specification changelog
 
+## 0.2.0 — 2026-11-28 (EST)
+Read entire 385-line reconstructed archive; linked 237 unique entries to 37 master groups; added detailed gameplay contract, five proposed regression groups, updated Preview 11 scope and five additional contradictions. No runtime tests or release certification. Documentation branch only.
+
 ## 0.1.0 — 2026-11-28 (EST)
 Initial documentation-only audit: grouped 32 contracts, 14 conflicts, source and branch snapshots, independent reconstruction blueprint, 12 regression groups and agent rules. No runtime tests executed. No game build, model edits, merge or deployment. Open gaps: full historical crosswalk, private upstream model inspection, current artifacts and detailed tuning/asset data.

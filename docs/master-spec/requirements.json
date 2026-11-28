@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "spec_version": "0.1.0",
+  "spec_version": "0.2.0",
   "project": "Tech Freire Dragon Defense",
   "audit_date": "2026-11-28",
   "status": "initial_audit_not_release_certification",
@@ -10,7 +10,8 @@
     "primary": "9521eaec8f5fe1ee873db006d733cbb89a83e648",
     "integration": "94d113df42cb43c93371d8a04f381996d1a8d687",
     "pilot": "1e50ad3133d0c06c5225f4f281fc114592415d02",
-    "main": "ebd7c09d2983af8fcbeef2bc103c136db1f53a67"
+    "main": "ebd7c09d2983af8fcbeef2bc103c136db1f53a67",
+    "pilot_current": "f545255c67f46b9da4fe2b68ee03a57feb203f67"
   },
   "status_vocabulary": {
     "requirement": [
@@ -38,8 +39,8 @@
   },
   "notes": [
     "Implementation means source or documented candidate exists, not verified behavior. Historical verification is scoped to earlier exact refs. Failed is scoped to RC59 art for DD-023. No exact tests executed in this documentation audit.",
-    "This is a grouped index, not a substitute for the 237-record historical archive. Some evidence pointers are cataloged but not read.",
-    "Confirmed means requirement supported by owner statements or historical reconstructed archive; origin distinguishes them. Source-observed additions are implementation details, not new owner decisions."
+    "Confirmed means requirement supported by owner statements or historical reconstructed archive; origin distinguishes them. Source-observed additions are implementation details, not new owner decisions.",
+    "All 237 reconstructed November 16 archive rows linked in historical-crosswalk.json. Link coverage is not behavioral acceptance."
   ],
   "requirements": [
     {
@@ -64,7 +65,15 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Start a new game; school and block recognizable; player has meaningful control and feedback."
+      "acceptance": "Start a new game; school and block recognizable; player has meaningful control and feedback.",
+      "archive_ids": [
+        "01-01",
+        "01-02",
+        "01-03",
+        "01-07",
+        "02-04",
+        "09-01"
+      ]
     },
     {
       "id": "DD-002",
@@ -82,7 +91,14 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Run all 15 waves; each chapter transition resumes input; final bosses, both endings, defeat and reset pass; separate unassisted playthrough."
+      "acceptance": "Run all 15 waves; each chapter transition resumes input; final bosses, both endings, defeat and reset pass; separate unassisted playthrough.",
+      "archive_ids": [
+        "03-01",
+        "03-02",
+        "03-09",
+        "03-12",
+        "05-11"
+      ]
     },
     {
       "id": "DD-003",
@@ -106,7 +122,8 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Complete each objective with real inputs, skip with Tab and button, reach wave 1 without duplicate spawns; novice playtest."
+      "acceptance": "Complete each objective with real inputs, skip with Tab and button, reach wave 1 without duplicate spawns; novice playtest.",
+      "archive_ids": []
     },
     {
       "id": "DD-004",
@@ -134,9 +151,37 @@
           "path": "qa/integration-camera-acceptance.mjs",
           "kind": "source_or_test_pointer",
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
+        },
+        {
+          "ref": "e924c3ab3e49c0111d6a380a65e46281f7fda815",
+          "path": "src/game.js",
+          "kind": "source_checked",
+          "note": "Lines 3016–3020,3644–3691 explicit stun, pointer bindings and cleanup. Runtime unverified."
         }
       ],
-      "acceptance": "Press/release all inputs; blur clears stuck state; pan to both map extremes; change sound settings; test touch, pause and resume."
+      "acceptance": "Press/release all inputs; blur clears stuck state; pan to both map extremes; change sound settings; test touch, pause and resume.",
+      "archive_ids": [
+        "03-07",
+        "03-11",
+        "03-12",
+        "03-13",
+        "04-15",
+        "05-06",
+        "05-10",
+        "06-12",
+        "06-13",
+        "06-14",
+        "06-15",
+        "06-19",
+        "09-01",
+        "09-04",
+        "09-05",
+        "09-07",
+        "09-09",
+        "12-12",
+        "14-05",
+        "14-06"
+      ]
     },
     {
       "id": "DD-005",
@@ -160,7 +205,27 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Capture actual flight, landing, turn, attack and toggle at fixed camera; human review; no muzzle offset."
+      "acceptance": "Capture actual flight, landing, turn, attack and toggle at fixed camera; human review; no muzzle offset.",
+      "archive_ids": [
+        "02-08",
+        "04-01",
+        "04-02",
+        "04-03",
+        "04-04",
+        "04-05",
+        "04-06",
+        "04-07",
+        "04-08",
+        "04-09",
+        "04-10",
+        "04-11",
+        "04-12",
+        "04-13",
+        "04-14",
+        "04-15",
+        "14-04",
+        "15-07"
+      ]
     },
     {
       "id": "DD-006",
@@ -190,7 +255,21 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Seed foreground and background tracks; assert layer membership, early warning, offscreen entry and hit eligibility; inspect video."
+      "acceptance": "Seed foreground and background tracks; assert layer membership, early warning, offscreen entry and hit eligibility; inspect video.",
+      "archive_ids": [
+        "03-03",
+        "03-09",
+        "05-01",
+        "05-02",
+        "05-03",
+        "05-04",
+        "05-05",
+        "05-06",
+        "05-10",
+        "05-15",
+        "09-05",
+        "14-02"
+      ]
     },
     {
       "id": "DD-007",
@@ -214,7 +293,18 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Boundary tests at 1.3,2.6,5.5; check cap under simultaneous splits; actual hits and boss fragments."
+      "acceptance": "Boundary tests at 1.3,2.6,5.5; check cap under simultaneous splits; actual hits and boss fragments.",
+      "archive_ids": [
+        "03-02",
+        "03-03",
+        "03-10",
+        "05-01",
+        "05-07",
+        "05-08",
+        "05-09",
+        "05-11",
+        "05-15"
+      ]
     },
     {
       "id": "DD-008",
@@ -238,7 +328,18 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Aligned and occluded targets at multiple depths; short vs long press; actual collision coordinate; no attack behind first obstruction."
+      "acceptance": "Aligned and occluded targets at multiple depths; short vs long press; actual collision coordinate; no attack behind first obstruction.",
+      "archive_ids": [
+        "04-13",
+        "05-14",
+        "06-01",
+        "06-02",
+        "06-03",
+        "06-12",
+        "06-17",
+        "09-06",
+        "14-05"
+      ]
     },
     {
       "id": "DD-009",
@@ -262,7 +363,24 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Seed each target, compare wind off/on trajectories, speed, angular motion and recovery; verify fire suppression."
+      "acceptance": "Seed each target, compare wind off/on trajectories, speed, angular motion and recovery; verify fire suppression.",
+      "archive_ids": [
+        "06-04",
+        "06-05",
+        "06-06",
+        "06-07",
+        "06-08",
+        "06-09",
+        "06-10",
+        "06-11",
+        "06-16",
+        "06-18",
+        "10-09",
+        "11-11",
+        "12-06",
+        "12-09",
+        "13-06"
+      ]
     },
     {
       "id": "DD-010",
@@ -280,7 +398,14 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "7 simulation seconds; repeated same plume has no effect; independent plume rules explicit; material disposal and no stuck responders."
+      "acceptance": "7 simulation seconds; repeated same plume has no effect; independent plume rules explicit; material disposal and no stuck responders.",
+      "archive_ids": [
+        "06-13",
+        "06-14",
+        "06-15",
+        "06-19",
+        "13-07"
+      ]
     },
     {
       "id": "DD-011",
@@ -304,7 +429,10 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Actual iron meteors sizes 1.35 and 3.6: damage deltas .05 and .15 ±.002, progressive intermediate states, HP>0, inspector consistent."
+      "acceptance": "Actual iron meteors sizes 1.35 and 3.6: damage deltas .05 and .15 ±.002, progressive intermediate states, HP>0, inspector consistent.",
+      "archive_ids": [
+        "10-01"
+      ]
     },
     {
       "id": "DD-012",
@@ -334,7 +462,14 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "One ordinary live iron meteor at exclusive roof point damages only target parcel, school unchanged, inspector 90%; holes/shared boundaries and fast segment tested."
+      "acceptance": "One ordinary live iron meteor at exclusive roof point damages only target parcel, school unchanged, inspector 90%; holes/shared boundaries and fast segment tested.",
+      "archive_ids": [
+        "05-13",
+        "05-14",
+        "09-06",
+        "10-11",
+        "16-07"
+      ]
     },
     {
       "id": "DD-013",
@@ -364,7 +499,19 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Local glass/masonry/structure damage, terminal collapse rubble below 1 game unit where historical contract applies, replay restores geometry, health, strikes, no stale projectiles."
+      "acceptance": "Local glass/masonry/structure damage, terminal collapse rubble below 1 game unit where historical contract applies, replay restores geometry, health, strikes, no stale projectiles.",
+      "archive_ids": [
+        "03-13",
+        "07-09",
+        "07-10",
+        "10-01",
+        "10-02",
+        "10-03",
+        "10-05",
+        "10-07",
+        "10-08",
+        "10-13"
+      ]
     },
     {
       "id": "DD-014",
@@ -388,14 +535,30 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Seed both flanks, prove impact-to-fire ownership and reset; no unsolicited structural fires in idle; zero neighborhood health corresponds to widespread ruin."
+      "acceptance": "Seed both flanks, prove impact-to-fire ownership and reset; no unsolicited structural fires in idle; zero neighborhood health corresponds to widespread ruin.",
+      "archive_ids": [
+        "01-06",
+        "05-12",
+        "05-13",
+        "08-08",
+        "08-09",
+        "08-10",
+        "10-04",
+        "10-06",
+        "10-11",
+        "10-12",
+        "11-02",
+        "12-07",
+        "13-05",
+        "13-10"
+      ]
     },
     {
       "id": "DD-015",
       "domain": "damage",
       "requirement": "Ongoing fires drain neighborhood health; historical 1–2 percentage points per second target needs aggregate cap and difficulty balancing.",
       "authority": "confirmed",
-      "implementation": "unknown",
+      "implementation": "partial",
       "verification": "unverified",
       "origin": "Review Dragon Defense Build.txt; archive 11-06",
       "evidence": [
@@ -404,9 +567,18 @@
           "path": "src/game.js",
           "kind": "source_or_test_pointer",
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
+        },
+        {
+          "ref": "e924c3ab3e49c0111d6a380a65e46281f7fda815",
+          "path": "src/game.js",
+          "kind": "source_checked",
+          "note": "School burn cap .0075/s and .0012 per fire; neighborhood health averages parcel damage; does not establish 1–2% neighborhood drain."
         }
       ],
-      "acceptance": "Define total versus per-fire rate; compare zero, one, multiple fires and extinguishing; confirm approved cap before tuning."
+      "acceptance": "Define total versus per-fire rate; compare zero, one, multiple fires and extinguishing; confirm approved cap before tuning.",
+      "archive_ids": [
+        "11-06"
+      ]
     },
     {
       "id": "DD-016",
@@ -436,16 +608,31 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Compare cadastral/source polygons, unique IDs, no old duplicate meshes, north/south traversable, roads clear, expansion A/B."
+      "acceptance": "Compare cadastral/source polygons, unique IDs, no old duplicate meshes, north/south traversable, roads clear, expansion A/B.",
+      "archive_ids": [
+        "01-07",
+        "07-02",
+        "07-12",
+        "08-01",
+        "08-02",
+        "08-03",
+        "08-04",
+        "08-05",
+        "08-12",
+        "08-13",
+        "09-02",
+        "09-03",
+        "09-07"
+      ]
     },
     {
       "id": "DD-017",
       "domain": "architecture",
-      "requirement": "122 original damageable mapped parcels in integration; 165 records opt-in expansion, visual background only until separately accepted; 2438 N Clarion held.",
+      "requirement": "122 original campaign parcels retained; 165 opt-in Park-to-13th expansion records now described as parcel-owned progressive destruction targets with campus links integrated; held 2438 N Clarion unmodeled. Release remains pending.",
       "authority": "confirmed",
       "implementation": "implemented",
-      "verification": "unverified",
-      "origin": "Preview 11 build-info and release gate",
+      "verification": "historical",
+      "origin": "Earlier and current Preview 11 manifest; current scope supersedes visual-only description, not acceptance.",
       "evidence": [
         {
           "ref": "1e50ad3133d0c06c5225f4f281fc114592415d02",
@@ -458,9 +645,16 @@
           "path": "qa/park13-release-gate.mjs",
           "kind": "source_or_test_pointer",
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
+        },
+        {
+          "ref": "f545255c67f46b9da4fe2b68ee03a57feb203f67",
+          "path": "build-info.json",
+          "kind": "source_checked",
+          "note": "Manifest reports source/browser pass at 4319c92; not native or release certification."
         }
       ],
-      "acceptance": "Baseline and expansion both preserve 122; enabled expansion 165; live hit/repair; disabled null; exact source, native, visual and package gates."
+      "acceptance": "Baseline and expansion both preserve 122; enabled expansion 165; live hit/repair; disabled null; exact source, native, visual and package gates.",
+      "archive_ids": []
     },
     {
       "id": "DD-018",
@@ -490,7 +684,26 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Hash matches original; fit/source comparisons; source category coverage and interior inspection; no claim of full triangle-accurate collision."
+      "acceptance": "Hash matches original; fit/source comparisons; source category coverage and interior inspection; no claim of full triangle-accurate collision.",
+      "archive_ids": [
+        "02-04",
+        "02-05",
+        "02-09",
+        "07-01",
+        "07-02",
+        "07-03",
+        "07-04",
+        "07-05",
+        "07-06",
+        "07-07",
+        "07-08",
+        "07-09",
+        "07-10",
+        "07-11",
+        "07-12",
+        "09-07",
+        "15-04"
+      ]
     },
     {
       "id": "DD-019",
@@ -508,7 +721,8 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Each archetype correctly chosen; no generic floor slicing church nave; furniture within footprint; school separate source verification."
+      "acceptance": "Each archetype correctly chosen; no generic floor slicing church nave; furniture within footprint; school separate source verification.",
+      "archive_ids": []
     },
     {
       "id": "DD-020",
@@ -532,7 +746,11 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Per-record evidence, roof/side/rear/front checks, geometry contact, repeated template variation and proxy tags; separate STL watertight checks later."
+      "acceptance": "Per-record evidence, roof/side/rear/front checks, geometry contact, repeated template variation and proxy tags; separate STL watertight checks later.",
+      "archive_ids": [
+        "07-06",
+        "08-13"
+      ]
     },
     {
       "id": "DD-021",
@@ -568,7 +786,27 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "All lanes direction and route clearance; crater brake/avoid; respawn and recovery; visual orientation."
+      "acceptance": "All lanes direction and route clearance; crater brake/avoid; respawn and recovery; visual orientation.",
+      "archive_ids": [
+        "08-01",
+        "08-12",
+        "09-08",
+        "10-09",
+        "10-10",
+        "12-01",
+        "12-02",
+        "12-03",
+        "12-04",
+        "12-05",
+        "12-06",
+        "12-07",
+        "12-08",
+        "12-09",
+        "12-10",
+        "12-11",
+        "13-08",
+        "13-09"
+      ]
     },
     {
       "id": "DD-022",
@@ -598,7 +836,24 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Per-wave spawn table against approved schedule; no unsolicited agents in sandbox; collateral causality; verify day/dusk/night transitions."
+      "acceptance": "Per-wave spawn table against approved schedule; no unsolicited agents in sandbox; collateral causality; verify day/dusk/night transitions.",
+      "archive_ids": [
+        "01-05",
+        "03-06",
+        "03-08",
+        "06-17",
+        "13-01",
+        "13-02",
+        "13-03",
+        "13-04",
+        "13-05",
+        "13-06",
+        "13-08",
+        "13-09",
+        "13-10",
+        "13-11",
+        "13-12"
+      ]
     },
     {
       "id": "DD-023",
@@ -634,7 +889,42 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Matched day/dusk/night and bilateral views, 5–30s real motion, evidence-based human art approval; water-main independent from subway."
+      "acceptance": "Matched day/dusk/night and bilateral views, 5–30s real motion, evidence-based human art approval; water-main independent from subway.",
+      "archive_ids": [
+        "01-04",
+        "01-06",
+        "01-10",
+        "03-06",
+        "05-09",
+        "05-12",
+        "07-07",
+        "07-08",
+        "08-03",
+        "08-06",
+        "08-07",
+        "08-08",
+        "08-09",
+        "08-11",
+        "09-08",
+        "10-06",
+        "10-08",
+        "11-01",
+        "11-02",
+        "11-03",
+        "11-04",
+        "11-05",
+        "11-07",
+        "11-08",
+        "11-09",
+        "11-10",
+        "11-11",
+        "11-12",
+        "13-11",
+        "16-01",
+        "16-03",
+        "16-06",
+        "17-10"
+      ]
     },
     {
       "id": "DD-024",
@@ -658,7 +948,15 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Desktop 1280×720, 1024×576 and 848×480, mobile viewport; result overlay above HUD below settings/cinematic; settings persist."
+      "acceptance": "Desktop 1280×720, 1024×576 and 848×480, mobile viewport; result overlay above HUD below settings/cinematic; settings persist.",
+      "archive_ids": [
+        "03-05",
+        "04-07",
+        "14-01",
+        "14-02",
+        "14-03",
+        "14-04"
+      ]
     },
     {
       "id": "DD-025",
@@ -688,7 +986,22 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "60s physical heavy scene CSV/JSON, report avg/p95/stalls CPU/RAM, renderer, resolution; Preview 11 matched baseline and expansion gate."
+      "acceptance": "60s physical heavy scene CSV/JSON, report avg/p95/stalls CPU/RAM, renderer, resolution; Preview 11 matched baseline and expansion gate.",
+      "archive_ids": [
+        "04-14",
+        "08-10",
+        "11-09",
+        "15-01",
+        "15-02",
+        "15-03",
+        "15-04",
+        "15-05",
+        "15-06",
+        "15-07",
+        "15-08",
+        "15-09",
+        "17-10"
+      ]
     },
     {
       "id": "DD-026",
@@ -724,7 +1037,19 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Archive SHA-256 and CRC, extract clean folder, launcher loopback and build/metrics endpoints; verify actual source, no stale cache; Android on device."
+      "acceptance": "Archive SHA-256 and CRC, extract clean folder, launcher loopback and build/metrics endpoints; verify actual source, no stale cache; Android on device.",
+      "archive_ids": [
+        "02-01",
+        "02-02",
+        "02-03",
+        "02-06",
+        "02-07",
+        "02-11",
+        "02-12",
+        "14-07",
+        "15-11",
+        "17-09"
+      ]
     },
     {
       "id": "DD-027",
@@ -735,7 +1060,19 @@
       "verification": "unverified",
       "origin": "issue #5; Nov 26 independent workstreams",
       "evidence": [],
-      "acceptance": "Review changed-path list and exact branch heads before and after; draft PR and explicit owner acceptance before promotion."
+      "acceptance": "Review changed-path list and exact branch heads before and after; draft PR and explicit owner acceptance before promotion.",
+      "archive_ids": [
+        "01-08",
+        "01-09",
+        "02-09",
+        "02-10",
+        "07-11",
+        "17-08",
+        "17-11",
+        "18-06",
+        "18-10",
+        "19-15"
+      ]
     },
     {
       "id": "DD-028",
@@ -765,7 +1102,8 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Export approved source geometry and manifests; Unity fixture parity; no browser gate dependent on Unity."
+      "acceptance": "Export approved source geometry and manifests; Unity fixture parity; no browser gate dependent on Unity.",
+      "archive_ids": []
     },
     {
       "id": "DD-029",
@@ -789,7 +1127,27 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Fail closed for missing or mismatched SHA, failed gates, absent reviewer or package; never certify based on a different build."
+      "acceptance": "Fail closed for missing or mismatched SHA, failed gates, absent reviewer or package; never certify based on a different build.",
+      "archive_ids": [
+        "02-10",
+        "02-12",
+        "15-02",
+        "15-10",
+        "16-01",
+        "16-02",
+        "16-04",
+        "16-06",
+        "16-07",
+        "16-08",
+        "16-09",
+        "17-09",
+        "18-04",
+        "18-07",
+        "18-08",
+        "19-03",
+        "19-07",
+        "19-08"
+      ]
     },
     {
       "id": "DD-030",
@@ -800,7 +1158,14 @@
       "verification": "unverified",
       "origin": "issue #5; current master specification directive",
       "evidence": [],
-      "acceptance": "Record changed paths, evidence reused, runtime/token if available, CI runs/cancellations, accepted changes and regression count; no fabricated carbon estimate."
+      "acceptance": "Record changed paths, evidence reused, runtime/token if available, CI runs/cancellations, accepted changes and regression count; no fabricated carbon estimate.",
+      "archive_ids": [
+        "15-12",
+        "16-10",
+        "17-05",
+        "18-05",
+        "18-09"
+      ]
     },
     {
       "id": "DD-031",
@@ -818,7 +1183,11 @@
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
         }
       ],
-      "acceptance": "Inspect rig, animation names, scale, original source/license and fallback; do not claim studio model imported into game."
+      "acceptance": "Inspect rig, animation names, scale, original source/license and fallback; do not claim studio model imported into game.",
+      "archive_ids": [
+        "02-08",
+        "04-02"
+      ]
     },
     {
       "id": "DD-032",
@@ -829,7 +1198,130 @@
       "verification": "unverified",
       "origin": "current user directive",
       "evidence": [],
-      "acceptance": "Validate JSON schema/status vocabulary and unique IDs; references immutable, changes documented; documentation branch only."
+      "acceptance": "Validate JSON schema/status vocabulary and unique IDs; references immutable, changes documented; documentation branch only.",
+      "archive_ids": [
+        "01-09",
+        "17-07"
+      ]
+    },
+    {
+      "id": "DD-033",
+      "domain": "workflow",
+      "requirement": "Preview-only feed: monitor both producer trains, live refs and PR/push/dispatch runs; verify hosted build-info, full SHA, build time, direct runnable artifact and launch. Deduplicate producer+RC+SHA+artifact; silence if no new playable preview; request packaging once per RC outside feed; retry errors; no code, merge, deploy or changes to other automations.",
+      "authority": "confirmed",
+      "implementation": "partial",
+      "verification": "unverified",
+      "origin": "archive 02/14/19",
+      "evidence": [],
+      "acceptance": "T13: stale Pages, docs-only commit, newer other producer, source ZIP rejection, duplicate suppression, once-per-RC packaging request, retry and read-only scope.",
+      "archive_ids": [
+        "02-11",
+        "14-07",
+        "14-08",
+        "14-09",
+        "19-01",
+        "19-02",
+        "19-03",
+        "19-04",
+        "19-05",
+        "19-06",
+        "19-07",
+        "19-08",
+        "19-09",
+        "19-10",
+        "19-11",
+        "19-12",
+        "19-13",
+        "19-14",
+        "19-15",
+        "19-16",
+        "19-17",
+        "19-18"
+      ]
+    },
+    {
+      "id": "DD-034",
+      "domain": "workflow",
+      "requirement": "Continue bounded independent development across sessions; record actual changes/test/blockers and next action; evaluate cadence/resource use, avoid duplicate schedules; configured schedules only, no implied continuous background execution.",
+      "authority": "confirmed",
+      "implementation": "partial",
+      "verification": "unverified",
+      "origin": "archive 15/17",
+      "evidence": [],
+      "acceptance": "T14: audit task ownership/run logs and handoffs, accepted outcomes versus redundant checks, no false progress.",
+      "archive_ids": [
+        "15-12",
+        "17-01",
+        "17-02",
+        "17-03",
+        "17-04",
+        "17-05",
+        "17-06"
+      ]
+    },
+    {
+      "id": "DD-035",
+      "domain": "workflow",
+      "requirement": "Coordinate through issue #5 and exact source refs; guided setup and handoff; inspect returned code/artifacts; prevent overlapping file ownership and evaluate actual two-agent efficiency.",
+      "authority": "confirmed",
+      "implementation": "partial",
+      "verification": "unverified",
+      "origin": "archive 17/18",
+      "evidence": [],
+      "acceptance": "T15: agent handoff contains base/candidate SHA, assigned scope, test and artifact evidence, blockers and next action; wizard verification separate.",
+      "archive_ids": [
+        "17-07",
+        "18-01",
+        "18-02",
+        "18-03",
+        "18-04",
+        "18-05",
+        "18-06",
+        "18-07",
+        "18-08",
+        "18-09",
+        "19-13"
+      ]
+    },
+    {
+      "id": "DD-036",
+      "domain": "campaign",
+      "requirement": "Reward actual interceptions, neighborhood protection, power-ups and successful defensive actions; show activation and expiry. Preserve source-observed scoring tables until approved changes; separate military-only interceptions from player credit.",
+      "authority": "confirmed",
+      "implementation": "partial",
+      "verification": "unverified",
+      "origin": "archive 01/03/06/14",
+      "evidence": [
+        {
+          "ref": "e924c3ab3e49c0111d6a380a65e46281f7fda815",
+          "path": "src/game.js",
+          "kind": "source_checked",
+          "note": "Partial scoring and power table inspected."
+        }
+      ],
+      "acceptance": "T16: seeded direct hit, simultaneous hits, power acquisition/expiry, defense scoring, defeat/replay; prove attribution and no double awards.",
+      "archive_ids": [
+        "01-03",
+        "03-01",
+        "03-04",
+        "03-05",
+        "06-02",
+        "14-03"
+      ]
+    },
+    {
+      "id": "DD-037",
+      "domain": "workflow",
+      "requirement": "Maintain accessible visual QA dashboard with actual screenshots and recordings, exact source identity, test/art/hardware distinction and evidence gaps; generated concept art never substitutes for runtime output.",
+      "authority": "confirmed",
+      "implementation": "partial",
+      "verification": "unverified",
+      "origin": "archive 16-05; qa/dashboard inventory",
+      "evidence": [],
+      "acceptance": "T17: dashboard link reachability and exact provenance; stale evidence flagged; independently inspect actual captures.",
+      "archive_ids": [
+        "16-05"
+      ]
     }
   ]
 }
