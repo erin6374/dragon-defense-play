@@ -37,11 +37,11 @@
       "version": "21.1.69",
       "evidenceCommit": "4945b4225c01f3c7d655f4c3416bbaf511131b1b",
       "records": 165,
-      "scope": "opt-in visual background; original 122 damageable mapped parcels retained; campus links deferred; held 2438 N Clarion unmodeled"
+      "scope": "opt-in Park-to-13th integration; 165 new parcel-owned progressive destruction targets; original 122 campaign parcels retained; campus links integrated; held 2438 N Clarion unmodeled"
     }
   },
-  "releaseStatus": "unreleased opt-in expansion candidate; game acceptance pending",
-  "developmentSnapshot": "94d113df42cb43c93371d8a04f381996d1a8d687",
+  "releaseStatus": "unreleased opt-in expansion candidate; full browser regressions, visual review, native GPU acceptance and packaging gates pending",
+  "developmentSnapshot": "4319c92d7679a6451e935decc23db9d222b30c73",
   "verification": {
     "priorPreview10": {
       "native": {
@@ -66,6 +66,13 @@
       },
       "releaseCertified": false
     },
-    "releaseCertified": false
+    "releaseCertified": false,
+    "park13": {
+      "source": "4319c92d7679a6451e935decc23db9d222b30c73",
+      "workflowRun": 46183632231,
+      "backend": "SwiftShader",
+      "scope": "source and browser expansion/baseline comparison including live impact and repair; not native GPU or manual visual approval",
+      "passed": true
+    }
   }
 }
