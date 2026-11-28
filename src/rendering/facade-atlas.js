@@ -92,6 +92,23 @@ export function createFacadeAtlas(THREE,{seed=0,stories=3,bays=3,kind='brick',co
      fill(x+winW*.58,y+winH*.18,winW*.15,winH*.13,'rgba(212,227,244,.18)');
     }
    }
+   // Texture-baked occupied-window details. Use a separate stable pattern
+   // so restoring these treatments does not perturb existing facade RNG.
+   const treatment=((Math.imul(seed|0,31)+floor*7+col*11)>>>0)%4;
+   if(!modern&&treatment===0){
+    const bw=winW-16,bh=winH*.38;
+    fill(x+8,y+7,bw,bh,'rgba(203,199,185,.62)');
+    for(let slat=1;slat<7;slat++)fill(x+8,y+7+bh*slat/7,bw,2,'rgba(57,52,45,.24)');
+   }else if(!modern&&treatment===1){
+    fill(x+8,y+7,winW*.17,winH*.86,'rgba(160,127,107,.58)');
+    fill(x+winW*.83-8,y+7,winW*.17,winH*.86,'rgba(160,127,107,.58)');
+    for(const edge of [x+12,x+winW*.91-8])fill(edge,y+9,3,winH*.80,'rgba(231,206,182,.22)');
+   }
+   if(kind==='brick'){
+    // Narrow runoff below lintels and sill ends, confined to masonry.
+    fill(x-15,y-3,4,winH*.28,'rgba(29,25,23,.09)');
+    fill(x+winW+11,y-3,4,winH*.28,'rgba(29,25,23,.09)');
+   }
    // Mullions and reflections
    fill(x+winW*.495,y,Math.max(4,winW*.05),winH,'rgba(28,36,43,.96)');
    fill(x,y+winH*.54,winW,Math.max(4,winH*.045),'rgba(28,36,43,.90)');
