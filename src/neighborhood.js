@@ -91,7 +91,7 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
  const park13=park13Data?createPark13Expansion(THREE,park13Data):null;
  if(park13)staticGroup.add(park13.root);
  return {
-  city,school,updateWindPlanting,schoolGroup:city.groups.school,targetBuildings:buildings,buildings,windowSurfaces:[],
+  city,school,updateWindPlanting,windPlantingCount:crowns.length,schoolGroup:city.groups.school,targetBuildings:buildings,buildings,windowSurfaces:[],
   foreground,longRange,park13,activeAt,inspectionBounds,
   bounds:buildings.filter(b=>!b.background).map(b=>[b.x-b.w/2,b.x+b.w/2]),
   batchStats:{mappedBuildings:buildings.length,drawBatches:city.stats().drawBatches},
