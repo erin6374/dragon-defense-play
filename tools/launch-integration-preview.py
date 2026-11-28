@@ -1,15 +1,17 @@
-"""Serve the integration snapshot on an isolated loopback port."""
+"""Serve the integration snapshot on an isolated loopback port with telemetry."""
 import argparse
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 import webbrowser
 
+ROOT = Path(__file__).resolve().parents[1]
 
-class PreviewHandler(SimpleHTTPRequestHandler):
-    def end_headers(self):
-        self.send_header("Cache-Control", "no-store")
-        super().end_headers()
+
+def create_server(port=0, root=ROOT, log_path=None):
+    spec = spec_from_file_location("dd_preview_server", ROOT / "tools" / "windows-preview-server.py")
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.PreviewServer(("127.0.0.1", port), root=root, log_path=log_path)
 
 
 def main():
@@ -17,11 +19,9 @@ def main():
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[1]
-    handler = partial(PreviewHandler, directory=str(root))
-    with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
+    with create_server(args.port) as server:
         url = f"http://127.0.0.1:{server.server_port}/"
-        print(f"Dragon Defense — Integration Preview\n{url}\nKeep this window open while playing.", flush=True)
+        print(f"Dragon Defense — Integration Preview\n{url}\nPerformance CSV: {server.log_path}\nKeep this window open while playing.", flush=True)
         if not args.no_browser:
             webbrowser.open(url)
         try:
