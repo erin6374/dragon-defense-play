@@ -17,7 +17,8 @@ from pathlib import Path
 import tempfile
 import threading
 import time
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
+import io
 
 ROOT = Path(__file__).resolve().parent.parent
 COLUMNS = ('timestampUTC', 'sampleSource', 'telemetryAgeMs', 'renderAgeMs', 'heartbeatIndex',
@@ -187,8 +188,36 @@ class PreviewHandler(SimpleHTTPRequestHandler):
                                 'logFile': self.server.log_path.name})
             return
         if path == '/__system_csv':
-            with self.server.lock:
-                raw = self.server.log_path.read_bytes()
+            query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
+            if query:
+                try:
+                    if set(query) != {'since', 'until'} or any(len(v) != 1 for v in query.values()):
+                        raise ValueError('Expected one since and one until timestamp')
+                    since, until = (datetime.fromisoformat(query[key][0].replace('Z', '+00:00'))
+                                    for key in ('since', 'until'))
+                    if since.utcoffset() is None or until.utcoffset() is None or since > until:
+                        raise ValueError('Expected ordered timezone-aware timestamps')
+                except ValueError as exc:
+                    self.send_json({'error': str(exc)}, 400)
+                    return
+                # Stream the source rows under the existing snapshot lock:
+                # old sessions do not enter the response or consume its size budget.
+                output = io.StringIO(newline='')
+                with self.server.lock, self.server.log_path.open('r', newline='', encoding='utf-8') as source:
+                    reader = csv.DictReader(source)
+                    writer = csv.DictWriter(output, fieldnames=reader.fieldnames or COLUMNS)
+                    writer.writeheader()
+                    for row in reader:
+                        try:
+                            stamp = datetime.fromisoformat(row['timestampUTC'].replace('Z', '+00:00'))
+                            if stamp.utcoffset() is not None and since <= stamp <= until:
+                                writer.writerow(row)
+                        except (ValueError, TypeError, AttributeError, KeyError):
+                            continue
+                raw = output.getvalue().encode('utf-8')
+            else:
+                with self.server.lock:
+                    raw = self.server.log_path.read_bytes()
             self.send_response(200)
             self.send_header('Content-Type', 'text/csv; charset=utf-8')
             self.send_header('Content-Disposition', 'attachment; filename="dragon-defense-performance.csv"')
