@@ -68,6 +68,8 @@ const {chromium} = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).hre
 const expected = JSON.parse(await readFile('build-info.json', 'utf8'));
 const launchHtml = await readFile('index.html', 'utf8');
 const launchCmd = await readFile('PLAY-PREVIEW.cmd', 'utf8');
+const integrationCmd = await readFile('PLAY-INTEGRATION-PREVIEW.cmd','utf8');
+const integrationLauncher = await readFile('tools/launch-integration-preview.py','utf8');
 const gameSource = await readFile('src/game.js', 'utf8');
 const skylineSource = await readFile('src/rendering/philadelphia-geometry-skyline.js', 'utf8');
 const distantSource = await readFile('src/rendering/distant-neighborhood.js', 'utf8');
@@ -125,12 +127,12 @@ assert.ok(!launchHtml.includes('Check the browser console (F12), internet access
   'startup message must not point to an obsolete external CDN');
 assert.ok(launchHtml.includes("location.protocol==='file:'"),
   'startup message must explain direct-file CORS failures');
-assert.ok(launchCmd.includes('python') && launchCmd.includes('8769') && launchCmd.includes('windows-preview-server.py'),
-  'Windows preview launcher must start the telemetry-capable loopback HTTP server');
-assert.ok(!launchCmd.includes(' -m http.server '),
-  'plain Python HTTP server cannot provide the Windows performance CSV endpoints');
-assert.ok(launchCmd.includes('python -c "import sys; assert sys.version_info[0] == 3"'),
-  'Windows preview launcher must reject Python 2 when using the python PATH fallback');
+assert.match(launchCmd,/call "%~dp0PLAY-INTEGRATION-PREVIEW\.cmd"/i,'preview entry delegates to isolated integration launcher');
+assert.ok(integrationCmd.includes('python')&&integrationCmd.includes('launch-integration-preview.py'),'Windows launcher delegates to integration server');
+assert.match(integrationLauncher,/windows-preview-server\.py/,'integration launcher uses telemetry-capable server');
+assert.match(integrationLauncher,/module\.PreviewServer\(\("127\.0\.0\.1", port\)/,'integration server binds loopback');
+assert.ok(!integrationCmd.includes(' -m http.server '),'plain Python HTTP server cannot provide telemetry');
+assert.match(integrationCmd,/python -c "import sys; assert sys\.version_info(?:\.major|\[0\]) == 3"/,'Windows PATH fallback rejects Python 2');
 // Deterministic ground-target wind checks. These exercise the same pure
 // response functions used by the live vehicle/pedestrian wind loops.
 const pushWeights={
