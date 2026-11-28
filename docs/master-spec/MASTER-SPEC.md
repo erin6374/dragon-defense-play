@@ -1,6 +1,6 @@
 # Tech Freire Dragon Defense — Master Development Specification
 
-Version **0.2.0** | Audit 2026-11-28 (EST) | documentation-only | not a game release
+Version **0.3.0** | Audit 2026-11-28 (EST) | documentation-only | not a game release
 
 **Authority:** This is the durable normative reference for ChatGPT, Codex and Antigravity. Initial audit edition; owner requirements remain binding, proposed thresholds are not silently promoted to owner decisions. Live branch build-info and exact-SHA QA establish implementation and verification, not this document alone. Read [requirements.json](requirements.json), [AUDIT.md](AUDIT.md), [RECONSTRUCTION.md](RECONSTRUCTION.md), [AGENT-PROTOCOL.md](AGENT-PROTOCOL.md) and [REGRESSION-STANDARDS.md](REGRESSION-STANDARDS.md) as needed. See [CHANGELOG.md](CHANGELOG.md). Existing handoff documents are not superseded for live progress.
 
@@ -53,3 +53,6 @@ Read [REGRESSION-STANDARDS.md](REGRESSION-STANDARDS.md) for scoped existing test
 
 ## v0.2.0 detailed contracts
 See [GAMEPLAY-CONTRACTS.md](GAMEPLAY-CONTRACTS.md) for source-pinned inputs, campaign, scoring and contradictions. DD-033–037 add preview, cadence, agent handoff, scoring/powers and visual QA dashboard contracts. [historical-crosswalk.json](historical-crosswalk.json) provides row-level provenance.
+
+## v0.3.0 physics and progress
+[PHYSICS-CONTRACTS.md](PHYSICS-CONTRACTS.md) defines source-observed flight, targeting, impacts, support, fragmentation and traffic algorithms plus cross-engine acceptance fixtures. [WORKSTREAM-STATUS.md](WORKSTREAM-STATUS.md) separates dated completion estimates, architecture readiness, and exact-source release evidence. Code observations are not new owner decisions.

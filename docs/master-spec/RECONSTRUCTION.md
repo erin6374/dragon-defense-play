@@ -1,4 +1,4 @@
-# Independent reconstruction blueprint — 0.1.0
+# Independent reconstruction blueprint — 0.3.0
 This is a behavioral and architectural specification, not a copy of source. Existing game/mesh bytes are not required to design an independent equivalent, but exact school recreation requires authorized plans or measurements and a complete per-parcel evidence dataset. Exact parity additionally requires unresolved tuning tables, asset dimensions and accepted visuals. Do not claim pixel-perfect recreation from current evidence.
 
 ## Proposed implementation interfaces (engine-neutral, not descriptions of actual JS APIs)
@@ -30,3 +30,6 @@ Primary fixed-step defaults: 1/60s, max 3 simulation steps per rendered frame, c
 Validate individual historical-to-master mapping nuances and recover post-Nov16 decisions; authoritative per-wave spawn/escort/ending/scoring/power and input timing tables; damage/health and fire cap rules; exact camera and street dimensions; parcel data and asset recipe per landmark, source school measured dimensions/interior evidence, all model/texture/rig metadata and animation keyframes, audio cue inventory, full settings/accessibility behavior, exact budgets for pools and LOD per train, calibrated performance target on target devices, owner-approved art shots and playtest observations. Until these are audited, this is a structured reconstruction blueprint, not a complete lossless recreation package. 
 
 See [GAMEPLAY-CONTRACTS.md](GAMEPLAY-CONTRACTS.md) for additional exact-source input thresholds, fire drain, scoring and chapter schedule. These are observed behavior, not finalized design.
+
+## Physics implementation sequence
+Use fixed-step state before rendering; implement pure geometry, support and targeting functions using [PHYSICS-CONTRACTS.md](PHYSICS-CONTRACTS.md), then event emission, entity lifecycles, render adapters, and exact fixture replay. Preserve seeded random draw order or define a versioned random stream per subsystem; changing that order is a behavior change. Unity port uses same dimensioned inputs/outputs, not automatic Rigidbody defaults. Keep world-space collision and projected aiming separate. Validate actual impact site and normalized damage independently of cosmetic particle counts. Remaining unknowns include all collision call-site precedence, roof and facade geometry, full fire propagation, final boss cap enforcement, remaining animation states and all user-specific tuning decisions.

@@ -1,5 +1,8 @@
 # Master specification changelog
 
+## 0.3.0 — 2026-11-28 (EST)
+Source-pinned physics and traffic contracts, 12 proposed fixture scenarios, five additional contradictions/risks, cross-workstream status and updated agent reporting rules. No runtime test, code change, or release certification.
+
 ## 0.2.0 — 2026-11-28 (EST)
 Read entire 385-line reconstructed archive; linked 237 unique entries to 37 master groups; added detailed gameplay contract, five proposed regression groups, updated Preview 11 scope and five additional contradictions. No runtime tests or release certification. Documentation branch only.
 
