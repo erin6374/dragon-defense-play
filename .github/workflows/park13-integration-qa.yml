@@ -33,6 +33,8 @@ jobs:
           test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
           node qa/check-build-info.mjs
           node tests/integration-preview-regressions.mjs
+          node tests/paulo-rig-audit.mjs
+          node tests/park13-roof-prototype.mjs
           node tests/park13-release-gate.mjs
           node qa/park13-visual-review.mjs --self-test
           node tests/park13-native-metrics.mjs
