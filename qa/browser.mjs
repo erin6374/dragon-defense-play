@@ -875,34 +875,38 @@ try {
   report.browser = browser.version();
   // End-to-end ordinary-wave regression: Paulo must retain his world-space
   // position rather than silently returning to the school roof.
+  const campaignBoundaries=await page.evaluate(()=>window.__DD_QA.campaignBoundaries());
+  assert.deepEqual(campaignBoundaries.map(c=>c.start),[1,3,6,11,15],'integrated campaign retains evacuation and subsequent chapter openings');
+  assert.ok(campaignBoundaries.slice(1).every(c=>c.previousIsChapterEnd),'every chapter opening has a recognized preceding boundary');
+  report.campaignBoundaries=campaignBoundaries;
   const wavePosition=await page.evaluate(()=>{
-    const qa=window.__DD_QA,initial=qa.start(2);
+    const qa=window.__DD_QA,initial=qa.start(4);
     if(!initial.ok)return initial;
     const moved=qa.move(31,23);
     if(!moved.ok)return moved;
     return qa.advanceOrdinaryWave();
   });
   assert.ok(wavePosition.ok,wavePosition.error);
-  assert.equal(wavePosition.result.before.wave,2);
-  assert.equal(wavePosition.result.after.wave,3);
+  assert.equal(wavePosition.result.before.wave,4);
+  assert.equal(wavePosition.result.after.wave,5);
   for(const axis of ['x','y','z'])assert.ok(
     Math.abs(wavePosition.result.after.dragon[axis]-wavePosition.result.before.dragon[axis])<.00001,
     'ordinary wave preserves Paulo '+axis+' world coordinate');
   report.ordinaryWaveDragonPosition=wavePosition.result;
   const rally=await page.evaluate(()=>{
     const qa=window.__DD_QA;
-    const started=qa.start(2);
+    const started=qa.start(4);
     return started.ok?qa.stageRallyLoop():started;
   });
   assert.ok(rally.ok,rally.error);
-  assert.deepEqual(rally.result.held,{wave:2,between:0,count:1},
+  assert.deepEqual(rally.result.held,{wave:4,between:0,count:1},
     'Rally waits for airborne threats without adding unscheduled meteors');
   assert.equal(rally.result.earned,6,'a live interception earns neighborhood support');
   assert.equal(rally.result.afterExcluded,6,'fragments and grounded rocks earn no support');
   assert.equal(rally.result.capped,100,'support respects the existing meter cap');
-  assert.match(rally.result.countdown,/NEXT WAVE IN 4s/);
-  assert.equal(rally.result.beforeAdvance,2);
-  assert.equal(rally.result.afterAdvance,3,'Rally gives a four-second break once the air is clear');
+  assert.match(rally.result.countdown,/NEXT WAVE IN 3s/);
+  assert.equal(rally.result.beforeAdvance,4);
+  assert.equal(rally.result.afterAdvance,5,'Rally gives the integrated 2.4-second break once the air is clear');
   report.rallyLoop=rally.result;
   const distantCadence=await page.evaluate(()=>{
     const qa=window.__DD_QA;
@@ -2306,15 +2310,15 @@ try {
    await rallyPreview.screenshot({path:'qa-output/19-rally-impact-warning.png'});
    const recovery=await rallyPreview.evaluate(()=>{
     const qa=window.__DD_QA;
-    return [false,true].map(buy=>{qa.start(2);return qa.stageRallyRecovery(buy);});
+    return [false,true].map(buy=>{qa.start(4);return qa.stageRallyRecovery(buy);});
    });
    for(const sample of recovery){
     assert.ok(sample.ok,sample.error);
     assert.equal(sample.result.offer.enabled,true);
     assert.match(sample.result.offer.text,/BUY SHIELD 25%/);
     assert.equal(sample.result.earlyShield,false);
-    assert.equal(sample.result.beforeAdvance,2);
-    assert.equal(sample.result.afterAdvance,3);
+    assert.equal(sample.result.beforeAdvance,4);
+    assert.equal(sample.result.afterAdvance,5);
     assert.equal(sample.result.queueCleared,true);
     assert.ok(sample.result.score>0,'clearing a Rally wave still pays for saved foreground buildings');
    }

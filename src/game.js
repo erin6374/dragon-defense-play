@@ -7893,7 +7893,8 @@ window.__DD_QA={snap,
   stageFirefighter:()=>run('stageFirefighter',()=>{ignite(0,3,3);spawnHelicopter(2);const h=helicopters[helicopters.length-1];h.root.position.set(0,16,3);return snap()}),
   start:(at=1)=>run('start',()=>{const field=document.getElementById('start-wave');if(!field)showSettings();document.getElementById('start-wave').value=Math.max(1,Math.min(15,at));reset();if(cinematicActive)closeChapterTransition();return snap()}),
   move:(x,y=10)=>run('move',()=>{dragon.position.set(clampDragonX(x),THREE.MathUtils.clamp(y,1.35,flightCeiling),15);dragonVelX=0;dragonVelY=0;diveEnergy=0;dragonLeavingRoof=true;return snap()}),
-  advanceOrdinaryWave:()=>run('advanceOrdinaryWave',()=>{if(!active||wave>=15||[5,10,14].includes(wave))throw Error('QA ordinary-wave transition requires active non-chapter boundary wave');const before=snap();wave++;between=0;updateHud();newWave();return {before,after:snap()}}),
+  campaignBoundaries:()=>CAMPAIGN_CHAPTERS.map(c=>({start:c.start,title:c.title,previousIsChapterEnd:c.start>1&&isChapterEnd(c.start-1)})),
+  advanceOrdinaryWave:()=>run('advanceOrdinaryWave',()=>{if(!active||wave>=15||isChapterEnd(wave))throw Error('QA ordinary-wave transition requires active non-chapter boundary wave');const before=snap();wave++;between=0;updateHud();newWave();return {before,after:snap()}}),
   stageRallyLoop:()=>run('stageRallyLoop',()=>{
    remaining=0;
    spawnMeteor(()=>.8);
@@ -7911,7 +7912,7 @@ window.__DD_QA={snap,
    const capped=blockCharge;
    updateWaveProgress(.1,true);
    const countdown=document.getElementById('toast').textContent;
-   updateWaveProgress(3.8,true);
+   updateWaveProgress(2.2,true);
    const beforeAdvance=wave;
    updateWaveProgress(.2,true);
    return {held,earned,afterExcluded,capped,countdown,beforeAdvance,afterAdvance:wave};
@@ -7972,7 +7973,7 @@ window.__DD_QA={snap,
    const queued=rallyShieldQueued;
    const charge=blockCharge;
    const earlyShield=schoolShieldUntil>elapsed;
-   updateWaveProgress(6.8);
+   updateWaveProgress(2.6);
    const beforeAdvance=wave;
    updateWaveProgress(.2);
    return {offer,queued,charge,earlyShield,beforeAdvance,afterAdvance:wave,
