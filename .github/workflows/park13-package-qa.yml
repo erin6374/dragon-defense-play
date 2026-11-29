@@ -12,8 +12,15 @@ on:
       - 'qa/park13-windows-package.py'
       - 'qa/park13-windows-smoke.mjs'
   workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: 'Exact 40-character integration candidate SHA (blank = selected branch HEAD)'
+        required: false
+        type: string
 permissions:
   contents: read
+env:
+  QA_SOURCE_SHA: ${{ inputs.candidate_sha || github.sha }}
 concurrency:
   group: park13-package-${{ github.ref }}
   cancel-in-progress: false
@@ -22,12 +29,14 @@ jobs:
     if: github.ref == 'refs/heads/integration/preview-11-park13'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    env:
-      QA_SOURCE_SHA: ${{ github.sha }}
     steps:
+      - name: Require exact candidate identity
+        shell: bash
+        run: |
+          [[ "$QA_SOURCE_SHA" =~ ^[a-f0-9]{40}$ ]]
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ env.QA_SOURCE_SHA }}
           lfs: true
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -58,7 +67,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: park13-unreleased-package-${{ github.sha }}
+          name: park13-unreleased-package-${{ env.QA_SOURCE_SHA }}
           path: ${{ runner.temp }}/package/
           compression-level: 0
           retention-days: 7
@@ -66,7 +75,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: park13-package-evidence-${{ github.sha }}
+          name: park13-package-evidence-${{ env.QA_SOURCE_SHA }}
           path: |
             ${{ runner.temp }}/package/package-report.json
             park13-integration-output/
@@ -90,7 +99,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: park13-rollback-package-${{ github.sha }}
+          name: park13-rollback-package-${{ env.QA_SOURCE_SHA }}
           path: ${{ runner.temp }}/rollback-package/
           compression-level: 0
           retention-days: 7
@@ -101,7 +110,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ env.QA_SOURCE_SHA }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -111,11 +120,11 @@ jobs:
           node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          name: park13-unreleased-package-${{ github.sha }}
+          name: park13-unreleased-package-${{ env.QA_SOURCE_SHA }}
           path: candidate-package
       - uses: actions/download-artifact@v4
         with:
-          name: park13-rollback-package-${{ github.sha }}
+          name: park13-rollback-package-${{ env.QA_SOURCE_SHA }}
           path: rollback-package
       - name: Launch real Windows commands and verify rollback
         shell: pwsh
@@ -123,13 +132,14 @@ jobs:
           npm install --prefix "$env:RUNNER_TEMP/park13-qa" --no-save playwright-core@1.56.1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:PLAYWRIGHT_MODULE = "$env:RUNNER_TEMP/park13-qa/node_modules/playwright-core/index.mjs"
-          python qa/park13-windows-package.py "$env:GITHUB_SHA" candidate-package rollback-package windows-package-output
+          if ((git rev-parse HEAD) -ne $env:QA_SOURCE_SHA) { throw "Candidate SHA mismatch" }
+          python qa/park13-windows-package.py "$env:QA_SOURCE_SHA" candidate-package rollback-package windows-package-output
           exit $LASTEXITCODE
       - name: Retain exact package acceptance evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: park13-windows-package-evidence-${{ github.sha }}
+          name: park13-windows-package-evidence-${{ env.QA_SOURCE_SHA }}
           path: |
             windows-package-output/package.json
             windows-package-output/*-browser.json
