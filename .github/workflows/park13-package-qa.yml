@@ -23,7 +23,7 @@ env:
   # Explicit one-shot push token allows packaging the already green frozen
   # candidate without relying on workflow_dispatch being present on main.
   # Ordinary later pushes continue to package their own HEAD.
-  QA_SOURCE_SHA: ${{ inputs.candidate_sha || (github.event_name == 'push' && contains(github.event.head_commit.message, '[package-dc799e1]') && 'dc799e12fdc49941b0368ba288e464bd401430cc') || github.sha }}
+  QA_SOURCE_SHA: ${{ inputs.candidate_sha || (github.event_name == 'push' && contains(github.event.head_commit.message, '[package-cp87]') && '6c78a3c4a71863f31bc45d2ebc29c5f8bbc83bd9') || github.sha }}
 concurrency:
   group: park13-package-${{ github.ref }}
   cancel-in-progress: false
