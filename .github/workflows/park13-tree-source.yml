@@ -1,0 +1,29 @@
+name: Park13 public tree inventory acquisition
+on:
+  push:
+    branches:
+      - integration/preview-11-cp68-curb-stage
+    paths:
+      - tools/park13-fetch-tree-inventory.py
+      - .github/workflows/park13-tree-source.yml
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Retrieve and inspect public inventory
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 tools/park13-fetch-tree-inventory.py
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: park13-tree-source-${{ github.sha }}
+          path: park13-tree-source-output/
+          retention-days: 14
