@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "spec_version": "0.5.0",
+  "spec_version": "0.6.0",
   "project": "Tech Freire Dragon Defense",
-  "audit_date": "2026-11-28",
+  "audit_date": "2026-11-29",
   "status": "initial_audit_not_release_certification",
   "repo": "erin6374/dragon-defense-play",
   "branch": "docs/master-development-spec",
@@ -46,7 +46,8 @@
     "All 237 reconstructed November 16 archive rows linked in historical-crosswalk.json. Link coverage is not behavioral acceptance.",
     "v0.3.0 source-pinned physics audit; no runtime, native hardware or clean-room parity validation. See PHYSICS-CONTRACTS.md.",
     "v0.4.0 exact public input inventory: 40 primary + 83 district + 165 expansion; 1 school separate. See architecture-inventory.json. Upstream private diagnostics reviewed in place; no private source or assets copied.",
-    "v0.5.0 94 packaged asset files indexed with Git blob SHA; rights and binary QA separate. Current procedural Paulo has 13 pose names and hidden comparison UI, European asset not integrated."
+    "v0.5.0 94 packaged asset files indexed with Git blob SHA; rights and binary QA separate. Current procedural Paulo has 13 pose names and hidden comparison UI, European asset not integrated.",
+    "v0.6.0: executable metadata validation and test routing; older inventories retain their independent source pins."
   ],
   "requirements": [
     {

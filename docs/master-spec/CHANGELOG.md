@@ -1,5 +1,8 @@
 # Master specification changelog
 
+## 0.6.0 — 2026-11-29 (EST)
+Clean-room implementation sequence, 54-group test routing, executable metadata validator and 14 rejected negative fixtures. Corrected missing DD-022 mapping and stale version heading; source snapshots remain historical. No game/CLI/CI tests run.
+
 ## 0.5.0 — 2026-11-28 (EST)
 94-file asset inventory, source-pinned 13-state procedural dragon and licensed asset distinction, audio/VFX/lighting and export contracts, 12 proposed asset fixtures, seven additional contradictions/risks. No asset modifications, binary rehash or runtime testing.
 

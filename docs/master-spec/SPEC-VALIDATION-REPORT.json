@@ -1,0 +1,128 @@
+{
+  "spec_version": "0.6.0",
+  "report_context": "2026-11-29T00:38:00-05:00",
+  "parent": "fc098a40128648f6670d50af4fd2b7c3c6458915",
+  "scope": "Pure JS function executed on candidate metadata in tool runtime; Node CLI wrapper and CI not executed. Initial check caught omitted DD-022 mapping; corrected before commit.",
+  "ok": true,
+  "baseline": {
+    "ok": true,
+    "errors": [],
+    "counts": {
+      "requirements": 37,
+      "archive": 237,
+      "buildings": 288,
+      "assets": 94,
+      "test_groups": 54,
+      "mapped_requirements": 37
+    },
+    "warnings": [
+      "88 asset records lack explicit license in this inventory; review separate",
+      "No gameplay or release certification"
+    ],
+    "release_certified": false
+  },
+  "negatives": [
+    {
+      "name": "duplicate requirement",
+      "rejected": true,
+      "errors": [
+        "duplicate requirement identifier"
+      ]
+    },
+    {
+      "name": "broken forward",
+      "rejected": true,
+      "errors": [
+        "broken reverse link DD-001/01-01",
+        "broken forward link 01-01/DD-999"
+      ]
+    },
+    {
+      "name": "broken reverse",
+      "rejected": true,
+      "errors": [
+        "broken forward link 01-01/DD-001",
+        "broken forward link 01-02/DD-001",
+        "broken forward link 01-03/DD-001"
+      ]
+    },
+    {
+      "name": "invalid status",
+      "rejected": true,
+      "errors": [
+        "invalid status DD-001/verification"
+      ]
+    },
+    {
+      "name": "unsupported acceptance",
+      "rejected": true,
+      "errors": [
+        "unsupported acceptance DD-001"
+      ]
+    },
+    {
+      "name": "duplicate building",
+      "rejected": true,
+      "errors": [
+        "duplicate building identifier",
+        "building count mismatch"
+      ]
+    },
+    {
+      "name": "invalid bounds",
+      "rejected": true,
+      "errors": [
+        "invalid building 1542243"
+      ]
+    },
+    {
+      "name": "bad asset hash",
+      "rejected": true,
+      "errors": [
+        "invalid asset assets/audio/alarm_warning.ogg"
+      ]
+    },
+    {
+      "name": "asset count drift",
+      "rejected": true,
+      "errors": [
+        "asset count mismatch"
+      ]
+    },
+    {
+      "name": "missing audio",
+      "rejected": true,
+      "errors": [
+        "audio inventory mismatch"
+      ]
+    },
+    {
+      "name": "unknown test requirement",
+      "rejected": true,
+      "errors": [
+        "unknown test requirement T01/DD-999"
+      ]
+    },
+    {
+      "name": "uncovered campaign escalation",
+      "rejected": true,
+      "errors": [
+        "requirement lacks test routing DD-022"
+      ]
+    },
+    {
+      "name": "version mismatch",
+      "rejected": true,
+      "errors": [
+        "register/crosswalk/matrix version mismatch"
+      ]
+    },
+    {
+      "name": "false runtime pass",
+      "rejected": true,
+      "errors": [
+        "invalid test record T01"
+      ]
+    }
+  ]
+}

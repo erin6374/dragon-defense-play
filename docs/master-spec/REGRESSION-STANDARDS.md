@@ -1,4 +1,4 @@
-# Regression and acceptance standards — 0.1.0
+# Regression and acceptance standards — 0.6.0
 ## Evidence ladder
 Record requirement ID, train, exact candidate SHA, build, fixture/seed, platform, renderer, resolution/preset, test script+version, result, artifacts/hash, time (UTC and Eastern), reviewer, limitations. Source-read != test run; test definition != pass; historical != exact candidate; software rendering != native; assisted != unassisted; CI != art approval. A failed or missing gate cannot be overwritten by a success on a different SHA.
 
@@ -37,3 +37,6 @@ A01 unique input IDs and count 40/83/165, one school separate; A02 transform rou
 
 ## v0.5.0 proposed asset fixtures (not executed)
 V01 full packaged-path/hash manifest, source license/modification notice and binary integrity; V02 13-pose priority conflicts and both banks, pause/reset and .05s cap; V03 visual fallback/toggle state without movement/score/cooldown reset; V04 mouth socket fire/wind/gas trajectory alignment with no duplicate gameplay effects; V05 actual ground-turn, tucked feet, membrane/skin, landing flag reachability and transition QA; V06 original licensed rig and five clip names/durations, texture remap, export roundtrip; V07 procedural vs atlas flame and plume vs legacy smoke, both texture readiness/failure fallback, same causal impacts; V08 stable pools/lights/cleanup and matched cinematic sequence; V09 audio decode all manifest entries under root and subpath, unlock, mute buses, pause/restart/no duplicate loops; V10 matched camera day/dusk/night glass, reflection, emissive material and native performance; V11 portable Unity asset conversion, bind pose, axes, UV, alpha, material and license; V12 negative package test missing/unknown-rights assets. These are specifications, not passed tests.
+
+## Machine-checkable routing
+54 test groups in test-matrix.json route 37/37 requirements; mixed existing/proposed groups do not imply all fixtures implemented. Run node docs/master-spec/validate-spec.mjs --self-test. Pure validator and 14 mutation fixtures executed in JS tool runtime; saved CLI wrapper/CI and gameplay not executed.

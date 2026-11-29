@@ -1,0 +1,547 @@
+{
+  "schema_version": 1,
+  "spec_version": "0.6.0",
+  "scope": "Routing only; no runtime acceptance inferred.",
+  "groups": [
+    {
+      "test_id": "T01",
+      "title": "Campaign/tutorial/escalation",
+      "requirement_ids": [
+        "DD-001",
+        "DD-002",
+        "DD-003",
+        "DD-022"
+      ],
+      "status": "mixed_existing_and_proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T02",
+      "title": "Input/camera/settings",
+      "requirement_ids": [
+        "DD-004",
+        "DD-024"
+      ],
+      "status": "mixed_existing_and_proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T03",
+      "title": "Dragon motion",
+      "requirement_ids": [
+        "DD-005",
+        "DD-031"
+      ],
+      "status": "mixed_existing_and_proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T04",
+      "title": "Threat and collision",
+      "requirement_ids": [
+        "DD-006",
+        "DD-007",
+        "DD-008"
+      ],
+      "status": "mixed_existing_and_proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T05",
+      "title": "Traffic/wind/gas",
+      "requirement_ids": [
+        "DD-009",
+        "DD-010",
+        "DD-021"
+      ],
+      "status": "mixed_existing_and_proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T06",
+      "title": "Destruction",
+      "requirement_ids": [
+        "DD-011",
+        "DD-012",
+        "DD-013"
+      ],
+      "status": "mixed_existing_and_proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T07",
+      "title": "Fire/skyline",
+      "requirement_ids": [
+        "DD-014",
+        "DD-015",
+        "DD-023"
+      ],
+      "status": "mixed_existing_and_proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T08",
+      "title": "Architecture",
+      "requirement_ids": [
+        "DD-016",
+        "DD-017",
+        "DD-018",
+        "DD-019",
+        "DD-020"
+      ],
+      "status": "mixed_existing_and_proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T09",
+      "title": "Cinematic",
+      "requirement_ids": [
+        "DD-023"
+      ],
+      "status": "mixed_existing_and_proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T10",
+      "title": "Performance",
+      "requirement_ids": [
+        "DD-025"
+      ],
+      "status": "mixed_existing_and_proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T11",
+      "title": "Package/provenance",
+      "requirement_ids": [
+        "DD-026",
+        "DD-029"
+      ],
+      "status": "mixed_existing_and_proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T12",
+      "title": "Workflow/parity",
+      "requirement_ids": [
+        "DD-027",
+        "DD-028",
+        "DD-030",
+        "DD-032"
+      ],
+      "status": "mixed_existing_and_proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T13",
+      "title": "Preview feed",
+      "requirement_ids": [
+        "DD-033"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T14",
+      "title": "Cadence",
+      "requirement_ids": [
+        "DD-034"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T15",
+      "title": "Agent handoff",
+      "requirement_ids": [
+        "DD-035"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T16",
+      "title": "Score/powers",
+      "requirement_ids": [
+        "DD-036"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T17",
+      "title": "Visual dashboard",
+      "requirement_ids": [
+        "DD-037"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "F01",
+      "title": "Flight",
+      "requirement_ids": [
+        "DD-004",
+        "DD-005"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "F02",
+      "title": "Projected/world collision",
+      "requirement_ids": [
+        "DD-008",
+        "DD-012"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "F03",
+      "title": "Fragment cap",
+      "requirement_ids": [
+        "DD-006",
+        "DD-007"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "F04",
+      "title": "Impact ownership",
+      "requirement_ids": [
+        "DD-011",
+        "DD-012"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "F05",
+      "title": "Support",
+      "requirement_ids": [
+        "DD-013"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "F06",
+      "title": "Rubble",
+      "requirement_ids": [
+        "DD-013"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "F07",
+      "title": "Vehicle wind",
+      "requirement_ids": [
+        "DD-009",
+        "DD-021"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "F08",
+      "title": "Pedestrian recovery",
+      "requirement_ids": [
+        "DD-009",
+        "DD-021"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "F09",
+      "title": "Traffic/craters",
+      "requirement_ids": [
+        "DD-021"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "F10",
+      "title": "Responder routing",
+      "requirement_ids": [
+        "DD-021"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "F11",
+      "title": "Target warning",
+      "requirement_ids": [
+        "DD-006"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "F12",
+      "title": "Impact drift",
+      "requirement_ids": [
+        "DD-011",
+        "DD-012",
+        "DD-025"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "A01",
+      "title": "IDs/counts",
+      "requirement_ids": [
+        "DD-016",
+        "DD-017",
+        "DD-018"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "A02",
+      "title": "Transforms/traversal",
+      "requirement_ids": [
+        "DD-016",
+        "DD-021"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "A03",
+      "title": "Polygon edges",
+      "requirement_ids": [
+        "DD-012",
+        "DD-016"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "A04",
+      "title": "School envelope",
+      "requirement_ids": [
+        "DD-012",
+        "DD-018"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "A05",
+      "title": "Rowhouse template",
+      "requirement_ids": [
+        "DD-020"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "A06",
+      "title": "Contact/road intrusion",
+      "requirement_ids": [
+        "DD-016",
+        "DD-020"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "A07",
+      "title": "Landmark chronology",
+      "requirement_ids": [
+        "DD-020",
+        "DD-023"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "A08",
+      "title": "Interiors",
+      "requirement_ids": [
+        "DD-018",
+        "DD-019"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "A09",
+      "title": "Damage/repair",
+      "requirement_ids": [
+        "DD-012",
+        "DD-013",
+        "DD-017"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "A10",
+      "title": "Render isolation",
+      "requirement_ids": [
+        "DD-012",
+        "DD-025"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "A11",
+      "title": "Proxy replacement",
+      "requirement_ids": [
+        "DD-016",
+        "DD-017",
+        "DD-020"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "A12",
+      "title": "Unity import",
+      "requirement_ids": [
+        "DD-028"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "A13",
+      "title": "Print integrity",
+      "requirement_ids": [
+        "DD-020",
+        "DD-028"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "V01",
+      "title": "Provenance",
+      "requirement_ids": [
+        "DD-026",
+        "DD-029",
+        "DD-031"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "V02",
+      "title": "Pose priority/pause",
+      "requirement_ids": [
+        "DD-005"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "V03",
+      "title": "Fallback",
+      "requirement_ids": [
+        "DD-005",
+        "DD-031"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "V04",
+      "title": "Muzzle",
+      "requirement_ids": [
+        "DD-005",
+        "DD-008"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "V05",
+      "title": "Pose reachability",
+      "requirement_ids": [
+        "DD-005"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "V06",
+      "title": "Original licensed clips",
+      "requirement_ids": [
+        "DD-031"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "V07",
+      "title": "Fire/smoke",
+      "requirement_ids": [
+        "DD-014",
+        "DD-023"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "V08",
+      "title": "Pools/motion",
+      "requirement_ids": [
+        "DD-023",
+        "DD-025"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "V09",
+      "title": "Audio/settings/package",
+      "requirement_ids": [
+        "DD-024",
+        "DD-026"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "V10",
+      "title": "Lighting/performance",
+      "requirement_ids": [
+        "DD-023",
+        "DD-025"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "V11",
+      "title": "Portable export",
+      "requirement_ids": [
+        "DD-028",
+        "DD-031"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "V12",
+      "title": "Missing/unlicensed assets",
+      "requirement_ids": [
+        "DD-026",
+        "DD-029",
+        "DD-031"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    }
+  ]
+}
