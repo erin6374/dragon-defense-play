@@ -18,8 +18,21 @@ for(const t of manifest.trees){
 const layer=createPark13TreePrototype(T,manifest);
 assert.equal(layer.stats.drawObjects,3);assert.equal(layer.stats.instances,6);assert.equal(layer.stats.trees,2);
 for(const mesh of layer.root.children){assert.ok(mesh.isInstancedMesh&&mesh.boundingSphere.radius>0);assert.ok(mesh.instanceColor);}
+// One tree inside a localized gust and another behind its origin.
+const before=layer.root.children.map(mesh=>Array.from(mesh.instanceMatrix.array));
+const gust=layer.updateWind(.1,{x:15,z:-150},1,0,1);
+assert.equal(gust.updated,2);assert.equal(gust.dirtyBatches,2);assert.ok(gust.peak>0);
+const trunkMatrix=new T.Matrix4(),basePoint=new T.Vector3(0,-.5,0);
+layer.root.children[0].getMatrixAt(1,trunkMatrix);
+assert.ok(basePoint.applyMatrix4(trunkMatrix).distanceTo(new T.Vector3(20,-.5,-150))<1e-5);
+assert.deepEqual(Array.from(layer.root.children[0].instanceMatrix.array.slice(0,16)),before[0].slice(0,16));
+assert.deepEqual(Array.from(layer.root.children[1].instanceMatrix.array),before[1]);
+for(let i=0;i<120;i++)layer.updateWind(1/60);
+assert.equal(layer.updateWind(1/60).updated,0);
+for(const [i,mesh] of layer.root.children.entries())assert.deepEqual(Array.from(mesh.instanceMatrix.array),before[i]);
+assert.equal(layer.stats.drawObjects,3);
 const stress=createPark13TreePrototype(T,{renderApproved:true,trees:Array.from({length:203},(_,i)=>tree(i,i%5===0?'conifer':'broadleaf'))});
 assert.equal(stress.stats.trees,203);assert.equal(stress.stats.drawObjects,3);assert.ok(stress.stats.triangles<60000);
 assert.ok(stress.stats.instances<=812);
-console.log('PARK13_TREE_PROTOTYPE '+JSON.stringify({fixture:layer.stats,stress:stress.stats,synthetic:true,liveIntegration:false}));
+console.log('PARK13_TREE_PROTOTYPE '+JSON.stringify({fixture:layer.stats,stress:stress.stats,synthetic:true,liveIntegration:false,wind:{updated:gust.updated,dirtyBatches:gust.dirtyBatches,peak:gust.peak,recovered:true}}));
 layer.dispose();stress.dispose();assert.equal(layer.root.children.length,0);assert.equal(stress.root.children.length,0);

@@ -1,3 +1,4 @@
+import {groundWindStrength} from '../simulation/ground-wind.js';
 // Independent opt-in vegetation prototype; not connected to live gameplay.
 // All dimensions are explicit metres; no conversion of unknown inventory units.
 // Only an independently approved placement manifest may enter this renderer.
@@ -30,24 +31,60 @@ export function planPark13TreeBatches(manifest){
  }
  return {treeCount:ids.size,trunks,broadleaf,conifer};
 }
+// Root-anchored affine bend: all components of a tree share the same
+// transform, preserving overlap and the original ground contact.
+export function advancePark13TreeBend(state,tree,dt,origin,dx,dz,pulse){
+ if(!Number.isFinite(dt)||dt<=0)return state;
+ const len=Math.hypot(dx,dz);
+ const active=origin&&Number.isFinite(origin.x)&&Number.isFinite(origin.z)&&Number.isFinite(len)&&len>0&&Number.isFinite(pulse)&&pulse>0;
+ const ux=active?dx/len:0,uz=active?dz/len:0;
+ const force=active?groundWindStrength(tree.x,0,tree.z,origin.x,0,origin.z,ux,0,uz)*Math.min(1,pulse)*.16:0;
+ const a=1-Math.exp(-Math.min(dt,.25)*8);
+ let x=state.x+(ux*force-state.x)*a,z=state.z+(uz*force-state.z)*a;
+ if(Math.hypot(x,z)<1e-5)x=z=0;
+ return x===state.x&&z===state.z?state:{x,z};
+}
 export function createPark13TreePrototype(T,manifest){
  const plan=planPark13TreeBatches(manifest),root=new T.Group();
  root.name='Park13 opt-in vegetation prototype';
  const matrix=new T.Matrix4(),pos=new T.Vector3(),scale=new T.Vector3(),q=new T.Quaternion(),color=new T.Color();
+ const trees=new Map(manifest.trees.map(t=>[t.id,{tree:t,bend:{x:0,z:0},parts:[]}]));
  let triangles=0,instances=0;
  const specs=[['trunks',()=>new T.CylinderGeometry(.42,.5,1,6)],['broadleaf',()=>new T.IcosahedronGeometry(.5,1)],['conifer',()=>new T.ConeGeometry(.5,1,8)]];
  for(const [key,make] of specs){
   const rows=plan[key];if(!rows.length)continue;
   const geometry=make(),material=new T.MeshStandardMaterial({color:0xffffff,roughness:1});
   const mesh=new T.InstancedMesh(geometry,material,rows.length);mesh.name='Park13 tree '+key;
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
   rows.forEach((r,i)=>{
    pos.set(r.x,r.y,r.z);scale.set(r.w,r.h,r.d);matrix.compose(pos,q,scale);
    mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color.setHex(r.color));
+   trees.get(r.id).parts.push({mesh,i,r});
   });
   mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();
+  // Bound all possible affine displacements without per-frame recompute.
+  mesh.boundingSphere.radius+=Math.max(...rows.map(r=>Math.max(0,r.y+r.h/2-trees.get(r.id).tree.groundY)*.16));
   triangles+=(geometry.index?.count??geometry.attributes.position.count)/3*rows.length;
   instances+=rows.length;root.add(mesh);
  }
- return {root,stats:{trees:plan.treeCount,drawObjects:root.children.length,triangles,instances},
+ // API uses the same local coordinates as manifest; no implicit world transform.
+ function updateWind(dt,origin=null,dx=0,dz=0,pulse=0){
+  let updated=0,peak=0;const dirty=new Set();
+  for(const state of trees.values()){
+   const next=advancePark13TreeBend(state.bend,state.tree,dt,origin,dx,dz,pulse);
+   peak=Math.max(peak,Math.hypot(next.x,next.z));
+   if(next===state.bend)continue;
+   state.bend=next;
+   for(const {mesh,i,r} of state.parts){
+    const height=r.y-state.tree.groundY;
+    pos.set(r.x+next.x*height,r.y,r.z+next.z*height);scale.set(r.w,r.h,r.d);matrix.compose(pos,q,scale);
+    matrix.elements[4]=next.x*r.h;matrix.elements[6]=next.z*r.h;
+    mesh.setMatrixAt(i,matrix);dirty.add(mesh);updated++;
+   }
+  }
+  for(const mesh of dirty)mesh.instanceMatrix.needsUpdate=true;
+  return {updated,peak,dirtyBatches:dirty.size};
+ }
+ return {root,stats:{trees:plan.treeCount,drawObjects:root.children.length,triangles,instances},updateWind,
   dispose(){for(const mesh of root.children){mesh.geometry.dispose();mesh.material.dispose();mesh.dispose();}root.clear();}};
 }
