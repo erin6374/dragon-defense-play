@@ -19,6 +19,28 @@ try{
   assert.ok(state.context.proceduralCrossStreetCenters.length>0);assert.equal(state.context.proceduralCrossStreetOverlaps,0);
   if(enabled){assert.equal(state.expansion.buildings,165);assert.equal(state.expansion.components,3251);assert.equal(state.expansion.triangles,48556);assert.equal(state.expansion.architectureDrawObjects,80);assert.equal(state.expansion.roadMarkings,224);assert.equal(state.expansion.markingDrawObjects,1);assert.equal(state.expansion.surfaceDrawObjects,4);assert.deepEqual(state.expansion.realmCounts,{roads:343,sidewalks:686,pedestrianPaths:51,campusSurfaces:78});assert.ok(state.context.excludedByExpansion>0);assert.ok(state.context.legacyRoadPriority.affected>0&&state.context.legacyRoadPriority.removedArea>0);assert.ok(state.context.legacyAxisCleanup.affected>0&&state.context.legacyAxisCleanup.removedRoadArea>0);}
   else{assert.equal(state.expansion,null);assert.equal(state.context.excludedByExpansion,0);assert.equal(state.context.legacyRoadPriority.affected,0);assert.equal(state.context.legacyAxisCleanup.affected,0);}
+  // Collect actual clipped context instance footprints in game coordinates.
+  // Local tree-review scope is converted using the pinned production origin.
+  const occupancy=await page.evaluate(async()=>{
+   const {VIEWER_TO_GAME_X:dx,VIEWER_TO_GAME_Z:dz}=await import('/src/simulation/viewer-parcels.js');
+   const bounds={minX:4+dx,maxX:377+dx,minZ:-201+dz,maxZ:-40+dz};
+   const q=window.__DD_QA,rows=q.park13ContextOccupancy(bounds);
+   return {bounds,origin:{dx,dz},rows,repeatable:JSON.stringify(rows)===JSON.stringify(q.park13ContextOccupancy(bounds))};
+  });
+  assert.ok(occupancy.repeatable);
+  assert.ok(occupancy.rows.length>0);
+  const ids=new Set();
+  for(const row of occupancy.rows){
+   assert.ok(!ids.has(row.id));ids.add(row.id);
+   assert.ok(['road','trunk','canopy','main'].includes(row.kind));
+   assert.ok([row.minX,row.maxX,row.minY,row.maxY,row.minZ,row.maxZ].every(Number.isFinite));
+   assert.ok(row.minX<row.maxX&&row.minZ<row.maxZ&&row.minY<=row.maxY);
+   assert.ok(row.maxX>=occupancy.bounds.minX&&row.minX<=occupancy.bounds.maxX&&row.maxZ>=occupancy.bounds.minZ&&row.minZ<=occupancy.bounds.maxZ);
+  }
+  const occupancyCounts={};for(const r of occupancy.rows)occupancyCounts[r.kind]=(occupancyCounts[r.kind]??0)+1;
+  state.contextOccupancy={counts:occupancyCounts,rows:occupancy.rows.length};
+  await writeFile(out+'/context-occupancy-'+(enabled?'expansion':'baseline')+'.json',JSON.stringify({source:report.source,enabled,...occupancy},null,2));
+  console.log('PARK13_CONTEXT_OCCUPANCY '+JSON.stringify({enabled,counts:occupancyCounts,rows:occupancy.rows.length}));
   const positions=[[-185,42],[110,55],[360,70]];
   for(const [i,[x,y]] of positions.entries()){
    const png=await page.evaluate(({x,y,i})=>{const q=window.__DD_QA;if(i===0){q.start(1);q.toggleFreeFlight(true);}q.move(x,y);q.stepFrame(4,.05);q.renderFrame(null,0);return window.__DD_RENDERER.domElement.toDataURL('image/png').split(',')[1];},{x,y,i});

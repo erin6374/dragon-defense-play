@@ -964,6 +964,28 @@ export function createDistantNeighborhood({root,flameTexture,context}){
  }
  return {
   root,tiers,buildingCount:buildingDefs.length,drawCalls,streetNames:streetAxis.map(s=>s.name),
+  // On-demand QA only: read actual rendered instance transforms, not
+  // unclipped procedural plans. No per-frame scanning or GPU work.
+  surfaceOccupancy(bounds){
+   const {minX,maxX,minZ,maxZ}=bounds;
+   if(![minX,maxX,minZ,maxZ].every(Number.isFinite)||minX>=maxX||minZ>=maxZ)throw Error('Invalid occupancy bounds');
+   const rows=[],matrix=new THREE.Matrix4(),world=new THREE.Matrix4(),box=new THREE.Box3(),local=new THREE.Box3(new THREE.Vector3(-.5,-.5,-.5),new THREE.Vector3(.5,.5,.5));
+   root.updateWorldMatrix(true,true);
+   for(const [tier,batch] of batches.entries())for(const kind of ['road','trunk','canopy','main']){
+    const mesh=batch[kind];if(!mesh)continue;
+    // Use actual geometry bounding box for non-cube foliage.
+    if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
+    const geometryBounds=mesh.geometry.boundingBox??local;
+    for(let i=0;i<mesh.count;i++){
+     mesh.getMatrixAt(i,matrix);world.multiplyMatrices(mesh.matrixWorld,matrix);
+     box.copy(geometryBounds).applyMatrix4(world);
+     if(box.isEmpty()||box.max.x-box.min.x<1e-5||box.max.z-box.min.z<1e-5)continue;
+     if(box.max.x<minX||box.min.x>maxX||box.max.z<minZ||box.min.z>maxZ)continue;
+     rows.push({id:kind+'-'+tier+'-'+i,kind,minX:box.min.x,maxX:box.max.x,minY:box.min.y,maxY:box.max.y,minZ:box.min.z,maxZ:box.max.z});
+    }
+   }
+   return rows;
+  },
   setHealth,targetAt,strikeTarget,strike,update,restore,
   burnBackgroundBuilding(home){
    addImpactSmoke(home);

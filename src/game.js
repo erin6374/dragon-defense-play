@@ -7374,6 +7374,7 @@ window.__DD_QA={snap,
   }),
   inspectionBounds:()=>({...neighborhood.inspectionBounds}),
   distantNeighborhoodStats:()=>neighborhood.longRange.stats(),
+  park13ContextOccupancy:bounds=>neighborhood.longRange.surfaceOccupancy(bounds),
   park13ExpansionStats:()=>neighborhood.park13?.stats()??null,
   park13TargetAt:(x,z)=>neighborhood.park13?.targetAt(x,z)??null,
   park13TraceImpact:(start,end,size=4)=>run('park13TraceImpact',()=>{
