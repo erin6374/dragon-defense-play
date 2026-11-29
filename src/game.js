@@ -7537,6 +7537,14 @@ window.__DD_QA={snap,
      advancePedestrianWind(pedestrian,.05);
      carTilt=Math.max(carTilt,Math.abs(car.root.rotation.x));
     }
+    // The street fixture is not a surveyed tree location. Exercise the
+    // same real gust function at an existing mapped foliage anchor too.
+    const plant=neighborhood.windPlantingSites().find(p=>p.name==='main crown');
+    if(!plant)throw Error('Missing mapped tree canopy');
+    const plantOrigin=new THREE.Vector3(plant.x-12,0,plant.z);
+    let mappedFoliageBend=0;
+    for(let i=0;i<12;i++)mappedFoliageBend=Math.max(mappedFoliageBend,applyStreetGust(.05,plantOrigin,1,0,i/17,[],[]));
+    const foliageRecovered=updateWindPlanting(1)<1e-6;
     const smokeY=dragon.position.y+30;
     windActive=true;gustOrigin.set(0,smokeY,20);gustDirection.copy(direction);
     cinematicFX.setWind(gustOrigin,gustDirection,1);
@@ -7551,7 +7559,7 @@ window.__DD_QA={snap,
      advancePedestrianWind(pedestrian,.05);
     }
     return {busX:bus.root.position.x,truckX:truck.root.position.x,carTilt,
-     personX,personTilt,foliageBend,
+     personX,personTilt,foliageBend:mappedFoliageBend,streetFoliageBend:foliageBend,foliageRecovered,plant,
      personRecovered:pedestrian.windFall===0&&pedestrian.g.rotation.x===0,
      carRecovered:car.windRecovery===0&&Math.abs(car.root.rotation.x)<.02,
      statePreserved:score===before.score&&wave===before.wave&&hp===before.hp&&pedestrian.down===0,
