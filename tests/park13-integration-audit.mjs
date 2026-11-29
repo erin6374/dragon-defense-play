@@ -219,6 +219,16 @@ console.log('PARK13_NATIVE_TARGETS '+JSON.stringify({targets:nativeTargets.lengt
  assert.equal(new Set(ribs.map(a=>a.map(v=>v.toFixed(7)).join(','))).size,ribs.length);
  console.log('PARK13_CHARLES_CLADDING '+JSON.stringify({ribs:ribs.length,attached:ribs.length,additionalTriangles:ribs.length*12}));
 }
+// Documented 2014 Annenberg news ticker: 40 ft x 2 ft, metric.
+{
+ const record=data.records.find(r=>r.id==='park13-1003184'),panels=[];
+ renderPark13Record(record,{block(){},box(...a){if(a[6]===0x20262a)panels.push(a);}});
+ assert.equal(panels.length,1,'One documented Annenberg news ticker');
+ const [x,y,z,w,hh,d]=panels[0];
+ assert.ok(Math.abs(w-12.192)<1e-9&&Math.abs(hh-.6096)<1e-9,'Documented ticker dimensions');
+ assert.ok(y-hh/2>=0&&y+hh/2<=record.height&&d/2>.28,'Ticker envelope and wall overlap');
+ console.log('PARK13_ANNENBERG_TICKER '+JSON.stringify({width:w,height:hh,depth:d}));
+}
 assert.equal(s.buildings,165);assert.equal(s.components,3248);assert.equal(s.triangles,48520);assert.equal(s.architectureDrawObjects,80);assert.equal(s.damageable,false);
 const roofEvidence=layer.inventory.filter(r=>r.aerialRoofCaps);
 assert.equal(roofEvidence.length,7);assert.equal(roofEvidence.reduce((n,r)=>n+r.aerialRoofCaps,0),7);
