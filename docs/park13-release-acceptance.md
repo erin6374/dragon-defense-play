@@ -39,3 +39,19 @@ The runner starts its own loopback static server, checks Git SHA before and afte
 Use `Run-Park13-Native-QA.cmd` in the clean checked-out repository, or pass the intended candidate SHA as its first argument to require an exact match. It never checks out or changes the branch. If PLAYWRIGHT_MODULE is unset and the temporary pinned Playwright Core runtime is absent, the launcher asks before installing it outside the repository. The launcher starts the native benchmark and preserves its exit code and report location. Keep the browser foreground.
 
 The target schedule now includes ten geographically spaced pilot parcels and both southern imported parcels. The paired bombardment tests must report damage at all twelve intended parcel IDs in expansion mode, not merely a nonzero aggregate count. Traversal and bombardment use lightweight benchmark probes instead of repeated scene snapshots during measurements. No native results yet; launcher has not been executed on Windows. Use a frozen revision and matching browser/source evidence before marking any gate accepted.
+
+## Candidate freeze and parallel acceptance (Checkpoint 52)
+
+The integration candidate is frozen by its full commit SHA, not the moving branch name. A documentation-only checkpoint does not invalidate or replace already running evidence. Use the same frozen candidate for full gameplay browser, cinematic, focused-fire and motion regression, paired Park13 source/browser checks, Windows package and native hardware. A cancelled run is not a pass or a failure: obtain a completed exact-source run before release. Avoid unnecessary production commits during long regressions; collect all completed failures and address them in a batch.
+
+The Park13 workflow now automatically assembles `park13-integration-output/visual-review.html` in its paired-browser artifact. Extract the artifact and open that HTML alongside the 23 linked PNG files. Review all six categories, identify specific defects, and export `visual.json`. This is not automatic approval. Earlier review notes may guide corrections, but release evidence must match the final SHA.
+
+The package workflow now supports manual input `candidate_sha` (full lower-case 40-character Git SHA, blank means selected branch HEAD). Select `integration/preview-11-park13` and enter the frozen candidate if documentation has advanced. Both Linux and Windows jobs check out that source; archive artifact names and Windows smoke evidence use the exact candidate SHA. A push touching the package workflow also triggers its ordinary exact-head test. Keep all outputs internal until approval.
+
+On the target RTX 3060, use the existing native launcher in a clean checkout of the frozen final candidate:
+```cmd
+Run-Park13-Native-QA.cmd <exact-candidate-sha>
+```
+Keep the test browser foreground and upload the native.json and raw four-case reports (or the hardware-results ZIP from the existing wizard). Do not spend another hardware pass while production changes are still expected. The historical 4e04b2c native result is useful as a comparison only.
+
+For final sign-off, use the executable Park13 evidence gate *and* completed exact-source gameplay browser, cinematic, focused fire and motion workflows. The executable gate alone checks the five Park13-specific evidence manifests, not those four additional workflows. Do not authorize release on a Park13-only green result.
