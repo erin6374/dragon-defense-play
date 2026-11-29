@@ -197,12 +197,29 @@ try{
   const gust=q.park13VegetationPreviewWind(.1,{x:x-25,z},1,0,1),bent=capture();
   for(let i=0;i<120;i++)q.park13VegetationPreviewWind(1/60,null,0,0,0);
   const recovered=q.park13VegetationPreviewStats(),after=capture();
-  return {intact,gust,recovered,frames:{before,bent,after}};
+  // An idle frame must not dirty any instance buffers after exact recovery.
+  const idle=q.park13VegetationPreviewWind(1/60,null,0,0,0);
+  // A source on the opposite side must also drive the same rooted batches.
+  const reverse=q.park13VegetationPreviewWind(.1,{x:x+25,z},-1,0,1);
+  for(let i=0;i<120;i++)q.park13VegetationPreviewWind(1/60,null,0,0,0);
+  const finalIdle=q.park13VegetationPreviewWind(1/60,null,0,0,0);
+  return {intact,gust,recovered,idle,reverse,finalIdle,frames:{before,bent,after}};
  });
  assert.equal(vegetation.intact.trees,3);assert.equal(vegetation.intact.drawObjects,2);
  assert.equal(vegetation.intact.hiddenOriginalMeshes,15);assert.equal(vegetation.intact.approximate,true);
  assert.ok(vegetation.gust.wind.peak>0&&vegetation.gust.wind.updated>0);
  assert.equal(vegetation.recovered.wind.peak,0);assert.equal(vegetation.recovered.drawObjects,2);
+ assert.equal(vegetation.intact.instances,12);
+ for(const sample of [vegetation.gust,vegetation.reverse]){
+  assert.ok(sample.wind.peak>0&&sample.wind.peak<=.16);
+  assert.equal(sample.wind.dirtyBatches,2);
+  assert.ok(sample.wind.updated>=4&&sample.wind.updated<=12&&sample.wind.updated%4===0);
+  assert.equal(sample.instances,12);assert.equal(sample.drawObjects,2);
+ }
+ for(const sample of [vegetation.idle,vegetation.finalIdle]){
+  assert.deepEqual(sample.wind,{updated:0,peak:0,dirtyBatches:0});
+  assert.equal(sample.instances,12);assert.equal(sample.drawObjects,2);
+ }
  for(const [name,png] of Object.entries(vegetation.frames)){assert.ok(png.length>1000);await writeFile(out+'/vegetation-preview-'+name+'.png',Buffer.from(png,'base64'));}
  delete vegetation.frames;report.vegetationPreview=vegetation;
  console.log('PARK13_VEGETATION_PREVIEW '+JSON.stringify(vegetation));await previewPage.close();
