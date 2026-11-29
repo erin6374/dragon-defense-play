@@ -8,6 +8,7 @@ import {createPark13Fragments} from '../src/rendering/park13-fragments.js';
 import {traceMeteorCollision} from '../src/simulation/meteor-collision.js';
 import {intersectionArea,AREA_TOLERANCE} from '../broad-street/park13-integration/park13-polygon-overlap.mjs';
 import {selectPark13NativeTargets} from '../qa/park13-native-targets.mjs';
+import {renderPark13Record} from '../broad-street/park13-integration/park13-background.mjs';
 const root=new URL('../broad-street/park13-integration/',import.meta.url);
 const read=async name=>JSON.parse(await readFile(new URL(name,root),'utf8'));
 const data=preparePark13Expansion(...await Promise.all(['park13-GIS-precise-20261127.json','park13-southern-20261127.json','park13-public-realm-20261127.json','park13-southern-realm-full-20261127.json','park13-diamond-seam-20261127.json','park13-campus-links-20261127.json'].map(read)));
@@ -195,7 +196,30 @@ assert.ok(nativeTargets.some(t=>t.id==='park13-1003184'));assert.ok(nativeTarget
 for(const target of nativeTargets)assert.equal(layer.targetAt(target.x,target.z)?.id,target.id,'Native schedule target ownership '+target.id);
 console.log('PARK13_NATIVE_TARGETS '+JSON.stringify({targets:nativeTargets.length,southern:2,ownership:true,range:[nativeTargets[0].x,nativeTargets.at(-1).x]}));
 
-assert.equal(s.buildings,165);assert.equal(s.components,2893);assert.equal(s.triangles,44260);assert.equal(s.architectureDrawObjects,80);assert.equal(s.damageable,false);
+// Source-backed Charles granite relief is attached to exact straight GIS
+// edges. The material rhythm is illustrative; do not assume glazing on
+// unverified sides or count the coarse ribs as measured individual stones.
+{
+ const record=data.records.find(r=>r.id==='park13-1007541'),h=record.height,ring=record.polys[0][0],ribs=[];
+ renderPark13Record(record,{block(){},box(...a){if(a[6]===0x62666a&&Math.abs(a[1]-h*.445)<1e-8&&Math.abs(a[4]-h*.79)<1e-8)ribs.push(a);}});
+ assert.equal(ribs.length,355);
+ const winding=ring.slice(1).reduce((sum,p,i)=>sum+ring[i][0]*p[1]-p[0]*ring[i][1],0)>=0?1:-1;
+ for(const [x,y,z,w,hh,d,c,angle] of ribs){
+  assert.ok(y-hh/2>=0&&y+hh/2<=h);
+  let attached=false;
+  for(let i=1;i<ring.length;i++){
+   const [a,b]=ring[i-1],[u,v]=ring[i],len=Math.hypot(u-a,v-b);
+   if(len<4)continue;
+   const tx=(u-a)/len,tz=(v-b)/len,nx=winding*tz,nz=-winding*tx;
+   const t=(x-a)*tx+(z-b)*tz,offset=(x-a)*nx+(z-b)*nz;
+   if(Math.abs(offset-.012)<1e-7&&Math.abs(Math.sin(angle)-nx)<1e-7&&Math.abs(Math.cos(angle)-nz)<1e-7&&t-w/2>=.39&&t+w/2<=len-.39&&d/2>offset){attached=true;break;}
+  }
+  assert.ok(attached,'Granite relief must overlap its own exact wall');
+ }
+ assert.equal(new Set(ribs.map(a=>a.map(v=>v.toFixed(7)).join(','))).size,ribs.length);
+ console.log('PARK13_CHARLES_CLADDING '+JSON.stringify({ribs:ribs.length,attached:ribs.length,additionalTriangles:ribs.length*12}));
+}
+assert.equal(s.buildings,165);assert.equal(s.components,3248);assert.equal(s.triangles,48520);assert.equal(s.architectureDrawObjects,80);assert.equal(s.damageable,false);
 const roofEvidence=layer.inventory.filter(r=>r.aerialRoofCaps);
 assert.equal(roofEvidence.length,7);assert.equal(roofEvidence.reduce((n,r)=>n+r.aerialRoofCaps,0),7);
 assert.ok(roofEvidence.every(r=>r.roofEvidence.includes('034639')));
