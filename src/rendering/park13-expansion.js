@@ -86,6 +86,50 @@ export function park13GradeTriangles(triangle){
  }
  return triangles;
 }
+// Raised sidewalks must not blanket road junctions. Subtract the union
+// of already triangulated road polygons from rendered pedestrian surfaces.
+// Keep the pinned GIS manifests unchanged; this is render-only road priority.
+const pavementCross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+const pavementArea=p=>p.slice(1,-1).reduce((sum,b,i)=>sum+pavementCross(p[0],b,p[i+2])/2,0);
+const pavementBounds=p=>[Math.min(...p.map(v=>v[0])),Math.min(...p.map(v=>v[1])),Math.max(...p.map(v=>v[0])),Math.max(...p.map(v=>v[1]))];
+const pavementOverlap=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+export function park13RoadMasks(triangles){
+ return triangles.filter(t=>Math.abs(pavementArea(t))>1e-10).map(t=>({t,bounds:pavementBounds(t),sign:Math.sign(pavementArea(t))}));
+}
+function subtractPavementTriangle(poly,mask){
+ let inside=poly,outside=[];
+ for(let i=0;i<3&&inside.length>=3;i++){
+  const a=mask.t[i],b=mask.t[(i+1)%3],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const distance=p=>{const d=mask.sign*pavementCross(a,b,p)/length;return Math.abs(d)<1e-10?0:d;};
+  const keep=[],reject=[];
+  for(let j=0;j<inside.length;j++){
+   const p=inside[j],q=inside[(j+1)%inside.length],dp=distance(p),dq=distance(q);
+   if(dp>=0)keep.push(p);
+   if(dp<=0)reject.push(p);
+   if(dp*dq<0){const t=dp/(dp-dq),v=[p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])];keep.push(v);reject.push(v);}
+  }
+  if(reject.length>=3&&Math.abs(pavementArea(reject))>1e-10)outside.push(reject);
+  inside=keep;
+ }
+ // No positive-area intersection: retain the original polygon, avoiding
+ // fragmentation from extensions of mask edges.
+ if(inside.length<3||Math.abs(pavementArea(inside))<=1e-10)return [poly];
+ return outside;
+}
+export function park13ClipPedestrianTriangle(triangle,masks){
+ const bounds=pavementBounds(triangle);let pieces=[triangle];
+ for(const mask of masks){
+  if(!pavementOverlap(bounds,mask.bounds))continue;
+  pieces=pieces.flatMap(p=>pavementOverlap(pavementBounds(p),mask.bounds)?subtractPavementTriangle(p,mask):[p]);
+  if(!pieces.length)break;
+ }
+ const output=[];
+ for(const poly of pieces)for(let i=1;i+1<poly.length;i++){
+  const tri=[poly[0],poly[i],poly[i+1]];
+  if(Math.abs(pavementArea(tri))>1e-10)output.push(tri);
+ }
+ return output;
+}
 export function preparePark13Expansion(pilot,south,realm,southRealm,seam,campus){
  if(pilot.records.length!==163||south.records.length!==2||pilot.held.length!==1||
  pilot.held[0].bin!=='1048635'||realm.roads.length!==274||southRealm.roads.length!==58||
@@ -183,20 +227,34 @@ export function createPark13Expansion(T,data){
   const mesh=new T.InstancedMesh(cube,mat(c),items.length);items.forEach((item,i)=>{mesh.setMatrixAt(i,item.matrix);item.owner.details.push({mesh,index:i,original:item.matrix,color:c});});mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.name='Park13 details '+c;architecture.add(mesh);
  }
  const publicRealm=new T.Group();publicRealm.name='Park13 provisional road widths';root.add(publicRealm);
- for(const {items,color,y,kind} of data.surfaces){
-  const pos=[];
+ const surfaceTriangles=data.surfaces.map(({items})=>{
+  const triangles=[];
   for(const item of items)for(const poly of item.polys){
    const rings=poly.map(r=>{const points=r.map(([x,z])=>new T.Vector2(x,z));if(points[0].equals(points.at(-1)))points.pop();return points;});
    const [outer,...holes]=rings,faces=T.ShapeUtils.triangulateShape(outer,holes),vertices=rings.flat();
    if(!faces.length)throw Error('Empty pavement triangulation '+item.id);
-   for(const face of faces){const triangle=face.map(i=>[vertices[i].x,vertices[i].y]);
-    for(const piece of kind?park13GradeTriangles(triangle):[triangle])for(const [x,z] of piece)pos.push(x,kind?park13SurfaceY(kind,z):y,z);
+   for(const face of faces)triangles.push(face.map(i=>[vertices[i].x,vertices[i].y]));
+  }
+  return triangles;
+ });
+ const roadMasks=park13RoadMasks(data.surfaces.flatMap((surface,i)=>surface.kind==='road'?surfaceTriangles[i]:[]));
+ const roadPriority={affected:0,removedArea:0};
+ for(const [i,{color,y,kind}] of data.surfaces.entries()){
+  const pos=[];
+  for(const triangle of surfaceTriangles[i]){
+   const pedestrian=kind==='walk'||kind==='path';
+   const visible=pedestrian?park13ClipPedestrianTriangle(triangle,roadMasks):[triangle];
+   if(pedestrian){
+    const removed=Math.abs(pavementArea(triangle))-visible.reduce((sum,t)=>sum+Math.abs(pavementArea(t)),0);
+    if(removed>1e-8){roadPriority.affected++;roadPriority.removedArea+=removed;}
    }
+   for(const tri of visible)for(const piece of kind?park13GradeTriangles(tri):[tri])for(const [x,z] of piece)pos.push(x,kind?park13SurfaceY(kind,z):y,z);
   }
   if(!pos.length)continue;
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();geo.computeBoundingSphere();
   publicRealm.add(new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness:1,side:T.DoubleSide})));
  }
+ publicRealm.userData.roadPriority=roadPriority;
  // One static paint batch; no new road footprint or collision surface.
  const paintPositions=[];
  for(const item of data.roadMarkings??[])for(const poly of item.polys){

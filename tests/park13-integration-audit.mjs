@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import * as T from '../vendor/three/build/three.module.js';
-import {preparePark13Expansion,createPark13Expansion,clipContextRect,contextIntersectsExpansion,park13DamageHeight,park13SurfaceY,park13GradeTriangles,PARK13_SURFACE_PROFILE} from '../src/rendering/park13-expansion.js';
+import {preparePark13Expansion,createPark13Expansion,clipContextRect,contextIntersectsExpansion,park13DamageHeight,park13SurfaceY,park13GradeTriangles,PARK13_SURFACE_PROFILE,park13RoadMasks,park13ClipPedestrianTriangle} from '../src/rendering/park13-expansion.js';
 import {viewerParcels,schoolGameEnvelope,VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z} from '../src/simulation/viewer-parcels.js';
 import {buildPark13Breach,createPark13BreachTracer} from '../src/rendering/park13-breach.js';
 import {createPark13Fragments} from '../src/rendering/park13-fragments.js';
@@ -105,6 +105,49 @@ for(const [i,kind] of ['walk','road','path','paint'].entries()){
  }
 }
 console.log('PARK13_GRADE_AUDIT '+JSON.stringify({gradeFixtures,gradeVertices,frontRoad:park13SurfaceY('road',p.frontZ),rearRoad:park13SurfaceY('road',p.rearZ),surfaceDraws:realmMesh.children.length,provisional:true}));
+// Road-priority rendering: subtract overlapping triangles, including
+// reversed orientation and overlapping road masks. Verify the actual Float32
+// road/walk/path buffers, not just the original manifest footprints.
+{
+ const polygon=t=>[[[...t,t[0]]]];
+ const subject=[[0,0],[10,0],[0,10]],road=[[2,-2],[12,2],[2,12]],second=[[0,2],[6,2],[0,8]];
+ const masks=park13RoadMasks([road,second]);
+ for(const input of [subject,subject.slice().reverse()]){
+  const clipped=park13ClipPedestrianTriangle(input,masks);
+  assert.ok(clipped.length>0);
+  const expected=Math.abs(signedArea(input))-intersectionArea(polygon(input),[...polygon(road),...polygon(second)]);
+  assert.ok(near(clipped.reduce((sum,t)=>sum+Math.abs(signedArea(t)),0),expected,1e-8));
+  for(const tri of clipped){
+   assert.ok(signedArea(tri)*signedArea(input)>0);
+   for(const cut of [road,second])assert.ok(intersectionArea(polygon(tri),polygon(cut))<=AREA_TOLERANCE);
+  }
+ }
+ assert.deepEqual(park13ClipPedestrianTriangle(subject,park13RoadMasks([[[20,20],[30,20],[20,30]]])),[subject]);
+ assert.deepEqual(park13ClipPedestrianTriangle(subject,park13RoadMasks([[[-1,-1],[20,-1],[-1,20]]])),[]);
+ const triangles=mesh=>{
+  const a=mesh.geometry.attributes.position,out=[];
+  for(let i=0;i<a.count;i+=3){
+   const t=[0,1,2].map(k=>[a.getX(i+k),a.getZ(i+k)]);
+   if(Math.abs(signedArea(t))<=1e-10)continue;
+   const x=t.map(v=>v[0]),z=t.map(v=>v[1]);
+   out.push({poly:polygon(t),bounds:[Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z)]});
+  }
+  return out;
+ };
+ const roads=triangles(realmMesh.children[1]),pedestrians=[...triangles(realmMesh.children[0]),...triangles(realmMesh.children[2])];
+ let overlapChecks=0,maxRenderedOverlap=0;
+ for(const a of pedestrians)for(const b of roads){
+  const [x,z,X,Z]=a.bounds,[u,v,U,V]=b.bounds;
+  if(x>=U||u>=X||z>=V||v>=Z)continue;
+  const area=intersectionArea(a.poly,b.poly);overlapChecks++;maxRenderedOverlap=Math.max(maxRenderedOverlap,area);
+  // Shared edges round independently to Float32 at large local coordinates.
+  // Allow only sub-millimetre-edge numerical slivers, not visible road coverage.
+  assert.ok(area<=.002,'Raised pedestrian mesh covers asphalt: '+area);
+ }
+ const priority=realmMesh.userData.roadPriority;
+ assert.ok(priority.affected>0&&priority.removedArea>0,'Road overlap must actually be removed');
+ console.log('PARK13_ROAD_PRIORITY_AUDIT '+JSON.stringify({...priority,overlapChecks,maxRenderedOverlap}));
+}
 const nativeTargets=selectPark13NativeTargets(data.records.slice(0,163),data.records.slice(163));
 assert.equal(nativeTargets.length,12);assert.equal(new Set(nativeTargets.map(t=>t.id)).size,12);
 assert.ok(nativeTargets.some(t=>t.id==='park13-1003184'));assert.ok(nativeTargets.some(t=>t.id==='park13-1007541'));
