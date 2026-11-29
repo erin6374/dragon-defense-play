@@ -127,6 +127,32 @@ test('Campaign settings survive replacement of the startup panel and synchronize
  settings.setCampaignStartWave(-5);assert.equal(settings.readCampaignStartWave(),1);
  settings.setCampaignDifficulty('invalid');assert.equal(settings.readCampaignDifficulty(),'easy');
 });
+test('Background meteor barrage escalates with health, reserves distinct targets and caps streaks',()=>{
+ const a=game.indexOf('function escalateBackgroundNeighborhood('),b=game.indexOf('function updateDistantMeteors(',a);
+ assert.ok(a>=0&&b>a);
+ class V{constructor(x,y,z){Object.assign(this,{x,y,z});}copy(p){Object.assign(this,p);return this;}add(p){this.x+=p.x;this.y+=p.y;this.z+=p.z;return this;}}
+ class Sprite{constructor(){this.position=new V(0,0,0);this.scale={set(){}};}}
+ const run=new Function('THREE','health','targets','expansion','initial',game.slice(a,b)+`
+ let freeFlightMode=false,backgroundDamageTimer=0,cameraScrollX=0;
+ const distantStreaks=initial.slice(),scene={add(){}},distantVisual={material:{}},containsParcel=()=>true;
+ const neighborhood={targetBuildings:targets,park13:expansion,longRange:{root:{localToWorld:p=>p},targetAt:(x,z,excluded)=>[0,1,2,3,4].filter(id=>!excluded.has(id)).map(id=>({id,x:id,y:8,z:-80}))[0]}};
+ const neighborhoodHealth=()=>health,updateNeighborhoodGauge=()=>{};
+ escalateBackgroundNeighborhood(0,()=>.25);
+ return distantStreaks.slice(initial.length).map(s=>({near:s.landing.near?.id,far:s.landing.far?.id,expansion:s.landing.expansion?.id,strength:s.landing.strength}));
+ `);
+ const T={Vector3:V,Sprite},near={id:'n1',background:true,damage:.95,x:0,z:-70,h:10};
+ assert.equal(run(T,100,[near],null,[]).length,1);
+ assert.equal(run(T,49,[near],null,[]).length,2);
+ const zero=run(T,0,[near],null,[]);
+ assert.equal(zero.length,3);assert.equal(zero[0].near,'n1');
+ assert.deepEqual(zero.slice(1).map(x=>x.far),[0,1]);
+ assert.ok(zero.every(x=>x.strength===1));
+ const exp=run(T,0,[near],{targetAt:()=>({id:'exp',x:1,y:8,z:-80})},[]);
+ assert.equal(exp[1].expansion,'exp');assert.equal(exp[2].far,0);
+ assert.equal(run(T,0,[near],null,Array.from({length:64},()=>({}))).length,1);
+ const reserved=run(T,0,[near],null,[{landing:{near}},{landing:{far:{id:0}}}]);
+ assert.ok(reserved.every(x=>x.near===undefined&&x.far!==0));
+});
 test('No global partial-damage floor clipping',()=>{const shader=read('src/rendering/school-source-damage.js');assert.ok(!shader.includes('collapseCutoff'));assert.ok(shader.includes('schoolDestructionRatio>=1.0'));});
 test('Water-only preset is independent of subway breach',()=>assert.ok(game.includes('addCrater(0,BROAD_CENTER,4.5,{waterOnly:true})')));
 const collision=load('src/simulation/meteor-collision.js',{containsParcel:parcels.containsParcel,ownsSchoolFootprint:parcels.ownsSchoolFootprint},['traceMeteorCollision']);
