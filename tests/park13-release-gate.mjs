@@ -6,7 +6,9 @@ const complete=()=>({
  browser:{source:sha,passed:true,errors:[],runs:[{enabled:false,school:true,parcels:122,expansion:null},{enabled:true,school:true,parcels:122,expansion:{buildings:165},liveMeteor:{after:{damage:.15},repaired:{damage:0}},afterRepairDelay:{meteors:0,fragments:0}}]},
  native:{source:sha,passed:true,renderer:'NVIDIA GeForce RTX 3060 / ANGLE D3D11',preset:'Balanced',fpsCap:45,viewport:{width:1280,height:720},cases:['traverse','bombardment'].flatMap(name=>[false,true].map(expansion=>({name,expansion,averageFPS:44,p95FrameMs:34,samples:600,contextLost:0,focused:true,completed:true})))},
  visual:{source:sha,approved:true,reviewer:'synthetic fixture only',views:['north','central','south','campus','street-seams','damage-repair'].map(name=>({name,approved:true,evidence:'fixture/'+name}))},
- package:{source:sha,passed:true,archive:'fixture.zip',sha256:'c'.repeat(64),launcherSmoke:true,version:'5.5.0-integration.11',rollbackVerified:true}
+ package:{source:sha,passed:true,platform:'win32',archive:'fixture.zip',sha256:'c'.repeat(64),launcherSmoke:true,version:'5.5.0-integration.11',rollbackVerified:true,
+  rollbackSource:'9603dcd0ff83867d25d435749354ca1681a0834b',rollbackSHA256:'d'.repeat(64),
+  checks:[['baseline','baseline',11,0],['expansion','expansion',11,165],['rollback','rollback',10,0],['candidate-relaunch','expansion',11,165]].map(([label,mode,n,expansion])=>{const version='5.5.0-integration.'+n;return {label,mode,version,browser:{version,enabled:mode==='expansion',errors:[],passed:true,runtime:{version,school:true,parcels:122,expansion,draws:20}}};})}
 });
 assert.equal(evaluatePark13Release(sha,complete()).ready,true);
 assert.equal(evaluatePark13Release(sha,{}).ready,false);
@@ -33,4 +35,10 @@ reject(e=>e.native.cases.pop(),'native');
 reject(e=>e.visual.views.pop(),'visual');
 reject(e=>e.package.sha256='bad','package');
 reject(e=>e.package.launcherSmoke=false,'package');
-console.log('PARK13_RELEASE_POLICY '+JSON.stringify({passFixture:true,staleEvidenceRejected:5,negativeCases:16,syntheticOnly:true}));
+reject(e=>e.package.platform='linux','package');
+reject(e=>e.package.rollbackSource=other,'package');
+reject(e=>e.package.checks.pop(),'package');
+reject(e=>e.package.checks[2].browser.runtime.version='5.5.0-integration.11','package');
+reject(e=>e.package.checks[3].browser.runtime.expansion=0,'package');
+reject(e=>e.package.checks[0].browser.errors=['runtime error'],'package');
+console.log('PARK13_RELEASE_POLICY '+JSON.stringify({passFixture:true,staleEvidenceRejected:5,negativeCases:22,syntheticOnly:true}));

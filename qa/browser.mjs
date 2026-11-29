@@ -1070,8 +1070,10 @@ try {
   assert.ok(unopposedFastImpact.ok,unopposedFastImpact.error);
   report.meteorShootability.unopposedFastImpact=unopposedFastImpact.result;
   const landed=unopposedFastImpact.result;
-  assert.ok(landed.fastImpact&&landed.settledOnImpact&&landed.schoolOwner&&landed.schoolStrikes>0&&Math.abs(landed.schoolHealthDamage-.05)<1e-8&&Math.abs(landed.crunchDamageDealt-.05)<1e-8,
+  assert.ok(landed.fastImpact&&landed.settledOnImpact&&landed.schoolOwner&&landed.schoolStrikes>0&&Math.abs(landed.crunchBudget-.05)<1e-8&&Math.abs(landed.crunchDamageDealt-.05)<1e-8,
     'fast damaging meteor contacts school, carves roof, spends exactly its five-percent budget and settles: '+JSON.stringify(landed));
+  assert.ok(landed.schoolFireDamage>=0&&landed.schoolFireDamage<=.0075*landed.impactTicks/60+1e-8,'secondary fire damage obeys its independent time cap');
+  assert.ok(Math.abs(landed.schoolHealthDamage-landed.crunchDamageDealt-landed.schoolFireDamage)<1e-8,'direct impact and secondary fire fully account for school health loss: '+JSON.stringify(landed));
   const restoredWave=await page.evaluate(()=>window.__DD_QA.start(1));
   assert.ok(restoredWave.ok,restoredWave.error);
   assert.equal(restoredWave.result.active,true,'QA reset must start active gameplay');

@@ -23,6 +23,12 @@ export function evaluatePark13Release(sha,evidence={}){
  add('native',exact(native)&&native.passed===true&&/RTX\s*3060/i.test(hardware)&&!/swiftshader|llvmpipe|software|warp/i.test(hardware)&&native.preset==='Balanced'&&native.fpsCap===45&&native.viewport?.width===1280&&native.viewport?.height===720&&nativeOK,'matched RTX 3060 native baseline and expansion runs required');
  const visualNames=['north','central','south','campus','street-seams','damage-repair'];
  add('visual',exact(visual)&&visual.approved===true&&typeof visual.reviewer==='string'&&visual.reviewer.trim().length>0&&visualNames.every(name=>Array.isArray(visual.views)&&visual.views.some(v=>v?.name===name&&v.approved===true&&typeof v.evidence==='string'&&v.evidence.length>0)),'explicit review of all six views required');
- add('package',exact(pkg)&&pkg.passed===true&&typeof pkg.archive==='string'&&/^[a-f0-9]{64}$/.test(pkg.sha256??'')&&pkg.launcherSmoke===true&&pkg.version==='5.5.0-integration.11'&&pkg.rollbackVerified===true,'candidate archive hash, launcher smoke and rollback required');
+ const packageCases=[['baseline','baseline','5.5.0-integration.11',0],['expansion','expansion','5.5.0-integration.11',165],
+  ['rollback','rollback','5.5.0-integration.10',0],['candidate-relaunch','expansion','5.5.0-integration.11',165]];
+ const packageOK=Array.isArray(pkg?.checks)&&pkg.checks.length===packageCases.length&&packageCases.every(([label,mode,version,expansion],i)=>{
+  const c=pkg.checks[i],b=c?.browser,r=b?.runtime;
+  return c?.label===label&&c.mode===mode&&c.version===version&&b?.passed===true&&b.version===version&&b.enabled===(mode==='expansion')&&Array.isArray(b.errors)&&b.errors.length===0&&r?.version===version&&r.school===true&&r.parcels===122&&r.expansion===expansion&&r.draws>0;
+ });
+ add('package',exact(pkg)&&pkg.passed===true&&pkg.platform==='win32'&&typeof pkg.archive==='string'&&/^[a-f0-9]{64}$/.test(pkg.sha256??'')&&pkg.launcherSmoke===true&&pkg.version==='5.5.0-integration.11'&&pkg.rollbackVerified===true&&pkg.rollbackSource==='9603dcd0ff83867d25d435749354ca1681a0834b'&&/^[a-f0-9]{64}$/.test(pkg.rollbackSHA256??'')&&packageOK,'exact Windows archive launch, immutable Preview 10 rollback and candidate relaunch evidence required');
  return {source:sha,ready:gates.every(g=>g.passed),gates};
 }
