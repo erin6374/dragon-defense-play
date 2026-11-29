@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from '../vendor/three/build/three.module.js';
 import {provisionalRoofSolid,inspectRoofSolid} from '../qa/park13-roof-profile-prototype.mjs';
+import {createPark13BreachTracer} from '../src/rendering/park13-breach.js';
 const data=JSON.parse(readFileSync(new URL('../broad-street/park13-integration/park13-GIS-precise-20261127.json',import.meta.url),'utf8'));
 const records=data.records.filter(r=>['2300-60 N 13TH ST','2212-60 N 13TH ST'].includes(r.address));
 const area=r=>Math.abs(r.slice(1).reduce((s,p,i)=>s+r[i][0]*p[1]-p[0]*r[i][1],0)/2);
 assert.equal(records.length,22);
-let triangles=0,maxAreaError=0;
+let triangles=0,maxAreaError=0,collisionProbes=0,maxHitError=0;
 for(const record of records)for(const poly of record.polys){
  const drop=Math.min(1.8,record.height*.2);
  const solid=provisionalRoofSolid(T,poly,record.height,{ridgeAxis:'x',eaveDrop:drop});
@@ -21,6 +22,18 @@ for(const record of records)for(const poly of record.polys){
  const ys=solid.solidPositions.filter((_,i)=>i%3===1);
  assert.equal(Math.min(...ys),0,record.id);
  assert.ok(Math.abs(Math.max(...ys)-record.height)<1e-8,record.id);
+ // The game renders Float32 positions and its triangle tracer uses the
+ // same precision. Probe the rendered surface rather than double GIS
+ // centroids: one source sliver is only 0.000029 units wide.
+ const rendered=Float32Array.from(solid.positions),trace=createPark13BreachTracer(solid.solidPositions,255.88,22.06);
+ for(let i=0;i<rendered.length;i+=9){
+  const a=rendered.subarray(i,i+9),x=(a[0]+a[3]+a[6])/3+255.88,z=(a[2]+a[5]+a[8])/3+22.06,y=(a[1]+a[4]+a[7])/3;
+  const start={x,y:record.height+10,z},end={x,y:0,z},expected=(start.y-y)/start.y,t=trace(start,end);
+  assert.notEqual(t,null,record.id);
+  const hitError=Math.abs(t-expected)*start.y;assert.ok(hitError<1e-5,record.id);
+  assert.equal(trace(start,end,expected-.001),null,record.id+' earlier hit cap');
+  collisionProbes++;maxHitError=Math.max(maxHitError,hitError);
+ }
  triangles+=audit.triangles;maxAreaError=Math.max(maxAreaError,error);
 }
 const courtyard=[[[0,0],[10,0],[10,10],[0,10],[0,0]],[[4,4],[4,6],[6,6],[6,4],[4,4]]];
@@ -30,6 +43,8 @@ for(const ridgeAxis of ['x','z']){
  const audit=inspectRoofSolid(solid.solidPositions);
  assert.equal(audit.openEdges,0);assert.equal(audit.degenerate,0);
  assert.ok(Math.abs(audit.volume-668.8)<1e-6);
+ assert.equal(createPark13BreachTracer(solid.solidPositions)({x:5,y:20,z:5},{x:5,y:0,z:5}),null,'open courtyard');
 }
 assert.equal(triangles,1444);
-console.log(JSON.stringify({records:records.length,triangles,maxAreaError,closed:true,prototypeOnly:true}));
+assert.equal(collisionProbes,430);
+console.log(JSON.stringify({records:records.length,triangles,maxAreaError,collisionProbes,maxHitError,closed:true,prototypeOnly:true}));
