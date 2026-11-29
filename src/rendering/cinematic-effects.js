@@ -592,6 +592,7 @@ export function createCinematicEffects(T,scene,camera,bank){
    activeBrickDustPuffs:dustPuffs.filter(d=>d.active&&d.col===brickDustColor).length,
    activeSparks:sparkPuffs.filter(s=>s.active).length,
    smokePuffs:smoke.n,
+   windStrength,
    submittedBillboards:pools.reduce((n,p)=>n+p.n,0),billboardCapacity:pools.reduce((n,p)=>n+p.capacity,0)
   })
  };
