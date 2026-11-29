@@ -236,6 +236,23 @@ export function park13DamageHeight(y,x,z,height,damage,impacts=[]){
  }
  return Math.max(0,base-Math.min(dent,Math.max(0,base-hinge)*.8));
 }
+// User-supplied oblique Google Earth screenshot 034639, 2026-11-29.
+// Approximate light/dark roof tones only, not measured or sampled texture.
+// Reuse existing mass palette (Annenberg/Charles body colors) to avoid
+// new material batches; preserve the pinned source and collision envelope.
+const AERIAL_ROOF_TONES=Object.freeze({
+ 'park13-1000690':{address:'2219 N PARK AVE',color:0x45484a},
+ 'park13-1000729':{address:'2223 N PARK AVE',color:0x96958e},
+ 'park13-1525358':{address:'2255 N PARK AVE',color:0x96958e},
+ 'park13-1519833':{address:'2261 N PARK AVE',color:0x96958e},
+ 'park13-1059005':{address:'2303 N PARK AVE',color:0x96958e},
+ 'park13-1058432':{address:'2333 N PARK AVE',color:0x96958e},
+ 'park13-1058435':{address:'2341 N PARK AVE',color:0x96958e}
+});
+export function park13AerialRoofTone(record,h,color,base){
+ const ref=AERIAL_ROOF_TONES[record.id];
+ return !record.provisionalOnly&&ref?.address===record.address&&color===0x737471&&Math.abs(h-.15)<1e-8&&Math.abs(base-(record.height-.06))<1e-8?ref.color:color;
+}
 export function createPark13Expansion(T,data){
  const root=new T.Group();root.name='Park-to-13th GIS expansion candidate';root.position.set(VIEWER_TO_GAME_X,0,VIEWER_TO_GAME_Z);
  const architecture=new T.Group();architecture.name='Pinned source architecture';root.add(architecture);
@@ -250,8 +267,10 @@ export function createPark13Expansion(T,data){
   const collision={id:record.id,name:record.address,polys,x:(minX+maxX)/2,z:(minZ+maxZ)/2,w:maxX-minX,d:maxZ-minZ,h:record.height,damage:0,expansion:true};
   collisionParcels.push(collision);
   const owner={id:record.id,record,collision,damage:0,volumes:[],details:[],impacts:[]};owners.set(record.id,owner);
+  let aerialRoofCaps=0;
   const stats=renderPark13Record(record,{
    block(poly,h,c,base=0){
+    const tone=park13AerialRoofTone(record,h,c,base);if(tone!==c)aerialRoofCaps++;c=tone;
     const shape=shapePath(poly[0],T.Shape);shape.holes=poly.slice(1).map(r=>shapePath(r,T.Path));
     const geo=new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false});geo.rotateX(-Math.PI/2);geo.translate(0,base,0);
     const pos=geo.attributes.position.array,normal=geo.attributes.normal.array;
@@ -263,7 +282,7 @@ export function createPark13Expansion(T,data){
     dummy.position.set(x,y,z);dummy.rotation.set(0,angle,0);dummy.scale.set(w,h,d);dummy.updateMatrix();
     if(!details.has(c))details.set(c,[]);details.get(c).push({matrix:dummy.matrix.clone(),owner});detailCount++;triangles+=12;
    }
-  });inventory.push(stats);
+  });inventory.push(aerialRoofCaps?{...stats,aerialRoofCaps,roofEvidence:'User aerial 034639; approximate tone, not surveyed'}:stats);
  }
  for(const [c,items] of volumes){
   const n=items.reduce((s,i)=>s+i.pos.length,0),pos=new Float32Array(n),normal=new Float32Array(n);let at=0;
