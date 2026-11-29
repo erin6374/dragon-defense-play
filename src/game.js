@@ -3430,7 +3430,9 @@ const quality=new AdaptiveQuality();
 const impactParticles=[];const trailParticles=[];
 function emitImpact(x,y,z,count=170,power=1){
  if(!performanceLab.isEnabled('particles'))return;
- const budget=quality.particleBudget(Math.min(count,35),impactParticles.length,210);
+ // Keep twelve slots available for high-priority meteor shrapnel. The total
+ // impact-particle cap remains 210; generic smoke cannot crowd out every hit.
+ const budget=quality.particleBudget(Math.min(count,35),impactParticles.length,198);
  for(let i=0;i<budget;i++){
   const smoke=i%4===0,idx=smoke?3:i%impactPools.length;
   const angle=Math.random()*Math.PI*2,b=(Math.random()-.22)*Math.PI;
@@ -7798,8 +7800,9 @@ window.__DD_QA={snap,
    for(let i=meteors.length-1;i>=0;i--)remove(meteors,i);
    for(let i=shots.length-1;i>=0;i--)remove(shots,i);
    for(let i=blasts.length-1;i>=0;i--)remove(blasts,i);
-   remaining=0;between=99;dragonMeteorTimer=999;helicopterTimer=999;
-   dragon.position.set(0,27,15);dragonLeavingRoof=true;facing=1;
+   remaining=0;between=0;dragonMeteorTimer=999;helicopterTimer=999;
+   dragonVelX=dragonVelY=0;diveEnergy=0;
+   dragon.position.set(0,55,15);dragonLeavingRoof=true;facing=1;
    dragon.scale.x=1;dragon.rotation.set(0,0,0);dragon.updateMatrixWorld(true);
    const mouth=getBreathMouthWorld(new THREE.Vector3());
    const priorAim=pointer.clone();
@@ -7807,27 +7810,28 @@ window.__DD_QA={snap,
    mesh.position.copy(mouth).add(new THREE.Vector3(6,0,0));
    if(size>2)mesh.material=moltenMaterial;
    scene.add(mesh);
-   const root={mesh,target:mesh.position.clone(),vel:new THREE.Vector3(),
-    trail:1,hp:Math.ceil(size*3),size,kind:size>2?'flaming':'stone',
-    opening:true,generation:size>2?1:size>1.1?2:3,largeSplitter:true,burning:size>2,damage:1};
+   const root={mesh,target:new THREE.Vector3(mesh.position.x,.7,mesh.position.z),vel:new THREE.Vector3(0,-1,0),
+    trail:1,hp:size>=2.8?2:Math.ceil(size*3),size,kind:size>2?'flaming':'stone',
+    opening:true,generation:size>=2.8?1:size>1.1?2:3,largeSplitter:true,burning:size>2,damage:1,baseScale:mesh.scale.clone()};
    meteors.push(root);
    let fringe=null;
    if(withFringe){
     const fringeMesh=createPlayableRock(.65);
     fringeMesh.position.copy(mesh.position).add(new THREE.Vector3(0,3.1,0));
     scene.add(fringeMesh);
-    fringe={mesh:fringeMesh,target:fringeMesh.position.clone(),vel:new THREE.Vector3(),
+    fringe={mesh:fringeMesh,target:new THREE.Vector3(fringeMesh.position.x,.7,fringeMesh.position.z),vel:new THREE.Vector3(0,-1,0),
      trail:1,hp:3,size:.65,kind:'stone',opening:true,generation:3,damage:1};
     meteors.push(fringe);
    }
    const shrapnelBefore=impactParticles.filter(p=>p.shrapnel).length;
-   const shotsBefore=sessionStats.shots;
+   const shotsBefore=sessionStats.shots,interceptsBefore=sessionStats.intercepts,particleCountBefore=impactParticles.length,initialHP=root.hp;
    pointer.copy(mouth).add(new THREE.Vector3(20,0,0));
    try{
     cooldown=0;shoot();update(.22);
     for(let i=0;i<4&&fringe&&meteors.includes(fringe);i++)update(.13);
     return {size,playerShots:sessionStats.shots-shotsBefore,
-     directRemoved:!meteors.includes(root),
+     directRemoved:!meteors.includes(root),rootHP:root.hp,initialHP,intercepts:sessionStats.intercepts-interceptsBefore,
+     particlesEnabled:performanceLab.isEnabled('particles'),particleCountBefore,particleCountAfter:impactParticles.length,wave,settlement:chapterSettlement.active,
      fringeRemoved:fringe?!meteors.includes(fringe):null,
      fragments:meteors.filter(m=>m.fragment&&m.generation===root.generation+1).map(m=>({
       size:m.size,kind:m.kind,opening:!!m.opening,burning:!!m.burning})),
