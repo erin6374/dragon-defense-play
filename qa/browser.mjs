@@ -1235,10 +1235,36 @@ try {
   await page.waitForFunction(frames => window.__DD_QA.snap().frameTimes.frames >= frames + 2,
     report.settled.frameTimes.frames);
   assert.equal((await snap()).schoolReconstruction.rubble, report.settled.schoolReconstruction.rubble);
+  // Exercise the real result-screen UI, not just the QA reset bridge.
+  const priorDifficulty=report.collapse.campaignSettings.difficulty;
+  await page.locator('#settings-again').click();
+  await page.locator('#dd-modal-difficulty').selectOption('easy');
+  await page.locator('#dd-modal-start-wave').evaluate(el=>{
+    el.value='2';el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  await page.locator('#dd-settings-close-btn').click();
+  await page.locator('#again').click();
+  report.replay=await snap();
+  assert.equal(report.replay.active,true);
+  assert.equal(report.replay.wave,2);
+  assert.deepEqual(report.replay.campaignSettings,{startWave:2,difficulty:'easy'});
+  assert.equal(report.replay.hp,100);
+  assert.equal(report.replay.sourceSchool.visible,true);
+  assert.equal(report.replay.schoolReconstruction.damaged,0);
+  await page.locator('#settings-btn').click();
+  await page.locator('#dd-modal-difficulty').selectOption(priorDifficulty);
+  await page.locator('#dd-settings-close-btn').click();
   const reset = await page.evaluate(() => window.__DD_QA.start(1));
   assert.ok(reset.ok, reset.error);
-  assert.deepEqual(reset.result.sourceSchool, {visible: true, strikes: 0});
-  assert.equal(reset.result.schoolReconstruction.damaged, 0);
+  assert.equal(reset.result.sourceSchool.visible,true);
+  assert.equal(reset.result.sourceSchool.strikes,0);
+  assert.equal(reset.result.sourceSchool.damageMask.strikes,0);
+  assert.equal(reset.result.sourceSchool.damageMask.dirtyCells,0);
+  assert.equal(reset.result.schoolReconstruction.damaged,0);
+  assert.equal(reset.result.schoolReconstruction.falling,0);
+  assert.equal(reset.result.schoolReconstruction.rubble,0);
+  assert.equal(reset.result.wave,1);
+  assert.equal(reset.result.campaignSettings.difficulty,priorDifficulty);
   const dusk = await page.evaluate(() => {
     const qa = window.__DD_QA;
     qa.start(4);
