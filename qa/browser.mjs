@@ -951,7 +951,7 @@ try {
         'later opening waves use the integrated mixed size/material distribution');
     }
     for(const m of incoming){
-      const expected=plan.kind==='flaming'||m.kind==='flaming'?'flaming':m.kind==='molten'||m.massive?'molten':'other';
+      const expected=m.fastImpact?'fast':plan.kind==='flaming'||m.kind==='flaming'?'flaming':m.kind==='molten'||m.massive?'molten':'other';
       assert.equal(m.material,expected,'opening material matches actual integrated spawn path');
     }
     // Check every production split against the independently imported tier
@@ -1039,9 +1039,9 @@ try {
     assert.ok(Math.abs(value-structural.expectedSchoolBudget)<1e-9,'school health follows size budget independently of heat: '+JSON.stringify(structural));
   const shootability=await page.evaluate(()=>{
     const qa=window.__DD_QA;
-    return [[.05,false],[.2,false],[.44,false],[.8,true],[.34,false]].map(([roll,edge])=>{
+    return [[.05,false,false],[.2,false,false],[.44,false,false],[.8,true,false],[.44,false,true]].map(([roll,edge,fast])=>{
       const started=qa.start(4);
-      return started.ok?qa.stageMeteorShootability(roll,edge):started;
+      return started.ok?qa.stageMeteorShootability(roll,edge,false,fast):started;
     });
   });
   for(const sample of shootability)assert.ok(sample.ok,sample.error);
@@ -1052,19 +1052,23 @@ try {
     assert.equal(ordinary.fastImpact,false);
     assert.equal(ordinary.removed,true,'ordinary '+ordinary.kind+' meteor is destroyable by fire');
   }
-  assert.ok(splitter.splitter && splitter.firstHitHP<=0 && splitter.removed && splitter.fragments>=3,
-    'one player fireball destroys the large rock and releases several medium fragments');
+  assert.ok(splitter.splitter&&splitter.firstHitHP<splitter.initialHP&&splitter.removed&&splitter.finalHP<=0&&splitter.intercepts>=1&&splitter.fragments===2,
+    'large iron rock is intercepted and releases two medium fragments: '+JSON.stringify(splitter));
   assert.equal(fastImpact.fastImpact,true);
+  assert.equal(fastImpact.fastMaterial,true);
+  assert.equal(flaming.fastMaterial,false);
+  assert.equal(fastImpact.kind,'flaming');
+  assert.equal(fastImpact.size,flaming.size);
   assert.ok(fastImpact.speed>flaming.speed*1.5,'the fast impact class is faster than ordinary flaming meteors');
   assert.ok(fastImpact.removed&&fastImpact.firstHitHP<fastImpact.initialHP,
     'the fast flaming foreground meteor is also destroyable by fire');
   const unopposedFastImpact=await page.evaluate(()=>{
     const qa=window.__DD_QA;
     const started=qa.start(4);
-    return started.ok?qa.stageMeteorShootability(.34,false,true):started;
+    return started.ok?qa.stageMeteorShootability(.44,false,true,true):started;
   });
   assert.ok(unopposedFastImpact.ok,unopposedFastImpact.error);
-  assert.ok(unopposedFastImpact.result.removedOnImpact&&unopposedFastImpact.result.schoolStrikes>0,
+  assert.ok(unopposedFastImpact.result.fastImpact&&unopposedFastImpact.result.removedOnImpact&&unopposedFastImpact.result.schoolStrikes>0&&unopposedFastImpact.result.schoolHealthDamage>0,
     'the fast impact meteor still damages the school and is removed after hitting it');
   report.meteorShootability.unopposedFastImpact=unopposedFastImpact.result;
   const restoredWave=await page.evaluate(()=>window.__DD_QA.start(1));

@@ -4080,7 +4080,7 @@ function createPlayableRock(size=1,variant=-1){
  mesh.add(corona);
  return mesh;
 }
-function spawnMeteor(random=Math.random,opening=null){
+function spawnMeteor(random=Math.random,opening=null,variation=Math.random){
  if(meteors.length>=MAX_PLAYABLE_METEORS)return null;
  const isDeterministic=random!==Math.random;
  const roll=random();
@@ -4107,19 +4107,19 @@ function spawnMeteor(random=Math.random,opening=null){
    if(opening&&!isDeterministic){
     kind=roll<.18?'iron':roll<.42?'molten':roll<.72?'flaming':'stone';
    }else
-   if(!isDeterministic&&wave>=4&&wavePurpleRemaining>0&&(meteors.length>=2||Math.random()<.32)&&!opening){
+   if(!isDeterministic&&wave>=4&&wavePurpleRemaining>0&&(meteors.length>=2||variation()<.32)&&!opening){
     wavePurpleRemaining--;
     isPowerup='purple_ram';
     kind='purple_crystal';
-   }else if(!isDeterministic&&waveFireStreamRemaining>0&&(meteors.length>=2||Math.random()<.45)&&!opening){
+   }else if(!isDeterministic&&waveFireStreamRemaining>0&&(meteors.length>=2||variation()<.45)&&!opening){
     waveFireStreamRemaining--;
     isPowerup='fire_stream';
     kind='fizzing_flame';
-   }else if(!isDeterministic&&waveGreenMeteorRemaining>0&&Math.random()<.28&&!opening){
+   }else if(!isDeterministic&&waveGreenMeteorRemaining>0&&variation()<.28&&!opening){
     waveGreenMeteorRemaining--;
     isPowerup='green_breath';
     kind='green_plasma';
-   }else if(!isDeterministic&&waveBlueMeteorsRemaining>0&&Math.random()<.32&&!opening){
+   }else if(!isDeterministic&&waveBlueMeteorsRemaining>0&&variation()<.32&&!opening){
     waveBlueMeteorsRemaining--;
     isPowerup='blue_fireball';
     kind='blue_plasma';
@@ -4128,33 +4128,35 @@ function spawnMeteor(random=Math.random,opening=null){
    }
   }
   if(opening?.size&&isDeterministic)size=opening.size;
-  else if(isPowerup)size=2.8+Math.random()*.6;
+  else if(isPowerup)size=2.8+variation()*.6;
   else {
-   const spawnMassiveAnchor=(wave>=2&&Math.random()<0.22&&!meteors.some(m=>m.isMassive));
+   const spawnMassiveAnchor=(wave>=2&&variation()<0.22&&!meteors.some(m=>m.isMassive));
    if(spawnMassiveAnchor){
     isMassive=true;
-    size=8.5+Math.random()*3.5;
+    size=8.5+variation()*3.5;
     kind='molten';
     message('⚠️ MASSIVE INCANDESCENT METEOR INCOMING! INTERCEPT TO SHATTER!');
     sound('warning');
    }else{
-    const rollSize=(isDeterministic?random():Math.random());
+    const rollSize=random();
     // Strict 70% giant/large chunks, 30% smaller chunks across all waves
     if(rollSize<0.70){
      const isColossalRoll=rollSize<0.25;
      if(isColossalRoll){
-      size=5.2+Math.random()*2.2;
-      colossus=wave>=3&&Math.random()<0.35;
+      size=5.2+variation()*2.2;
+      colossus=wave>=3&&variation()<0.35;
      }else{
-      size=3.4+Math.random()*1.8;
+      size=3.4+variation()*1.8;
      }
     }else{
-     size=1.1+Math.random()*1.7;
+     size=1.1+variation()*1.7;
     }
    }
   }
  }
- const fastImpact=wave>=4&&kind==='flaming'&&roll<.39&&size<1.8;
+ // The independent roll is conditional on a small flaming root; the kind
+ // roll that selected flaming can never itself be below .39.
+ const fastImpact=wave>=4&&kind==='flaming'&&size<1.8&&variation()<.39;
  const buildings=neighborhood.targetBuildings.filter(b=>!opening||!b.background);
  const diffMode=document.getElementById('difficulty')?.value||'normal';
  const target=chooseMeteorTarget(buildings,schoolBounds.max.z,random,diffMode);
@@ -4169,8 +4171,8 @@ function spawnMeteor(random=Math.random,opening=null){
  else if(kind==='fizzing_flame'){mesh.material=fizzingFireMaterial;const c=mesh.getObjectByName('threat-corona');if(c){c.material=fizzingPowerupCoronaMat;c.scale.setScalar(size*4.2);}}
  else if(kind==='mega_fire_breath'){mesh.material=goldRedPlasmaMaterial;const c=mesh.getObjectByName('threat-corona');if(c){c.material=goldRedPowerupCoronaMat;c.scale.setScalar(size*4.8);}}
  else if(kind==='purple_crystal'){mesh.material=purpleCrystalMaterial;const c=mesh.getObjectByName('threat-corona');if(c){c.material=purplePowerupCoronaMat;c.scale.setScalar(size*4.5);}}
- else if(kind==='flaming'||opening?.kind==='flaming')mesh.material=flamingMaterial;
  else if(fastImpact)mesh.material=fastImpactMaterial;
+ else if(kind==='flaming'||opening?.kind==='flaming')mesh.material=flamingMaterial;
  else if(kind==='molten'||isMassive)mesh.material=moltenMaterial;
  if(isPowerup==='fire_stream'){message('🔥 FIZZING FLAME POWERUP INCOMING! DESTROY FOR CONTINUOUS FIRE BREATH!');sound('bonus');}
  else if(isPowerup==='green_breath'){message('🌪️ GREEN TEMPEST METEOR INCOMING — GALE BREATH POWERUP!');sound('bonus');}
@@ -7714,10 +7716,10 @@ window.__DD_QA={snap,
    let ticks=0;
    while(remaining>0&&ticks<opening.count+1){updateWaveProgress(10);ticks++;}
    const describeRoot=m=>({size:m.size,kind:m.kind,falling:m.vel.y<0,boss:!!m.boss,
-    massive:!!m.isMassive,colossus:!!m.colossus,opening:!!m.opening,pickup:!!m.isPowerup,
+    massive:!!m.isMassive,colossus:!!m.colossus,opening:!!m.opening,pickup:!!m.isPowerup,fastImpact:!!m.fastImpact,
     entryY:m.mesh.position.y,
     offscreen:m.mesh.position.clone().add(new THREE.Vector3(0,-m.size*1.4,0)).project(view).y>1,
-    material:m.mesh.material===moltenMaterial?'molten':m.mesh.material===flamingMaterial?'flaming':'other'});
+    material:m.mesh.material===fastImpactMaterial?'fast':m.mesh.material===moltenMaterial?'molten':m.mesh.material===flamingMaterial?'flaming':'other'});
    const incoming=meteors.map(describeRoot),remainingAfterSpawn=remaining;
    let png=null;
    if(wave===4){
@@ -7844,36 +7846,46 @@ window.__DD_QA={snap,
      shrapnel:impactParticles.filter(p=>p.shrapnel).length-shrapnelBefore};
    }finally{pointer.copy(priorAim);}
   }),
-  stageMeteorShootability:(roll,edge=false,allowImpact=false)=>run('stageMeteorShootability',()=>{
-   spawnMeteor(()=>roll);
-   const meteor=meteors.at(-1);
-   const speed=meteor.vel.length();
-   dragon.position.set(edge?66:0,27,15);
-   facing=1;
-   meteor.mesh.position.copy(dragon.position).add(new THREE.Vector3(7,1.2,0));
-   meteor.vel.set(0,0,0);
-   const priorAim=pointer.clone();
-   pointer.copy(dragon.position).add(new THREE.Vector3(20,1.2,0));
+  stageMeteorShootability:(roll,edge=false,allowImpact=false,fast=false)=>run('stageMeteorShootability',()=>{
+   // Exercise the actual spawner with explicit independent random streams:
+   // type roll, size band, target selection; then anchor/size/fast variation.
+   // Paired ordinary and fast flaming roots use the same size band and
+   // speed roll, not unrelated randomly generated objects.
+   const sizeBand=roll<.18?.35:.85;
+   const rolls=[roll,sizeBand];let ri=0;
+   const varies=[.9,.2,fast?.1:.9];let vi=0;
+   const meteor=spawnMeteor(()=>rolls[ri++]??.5,null,()=>varies[vi++]??.9);
+   if(!meteor)throw Error('QA spawn failed');
+   const speed=meteor.vel.length(),size=meteor.size,fastMaterial=meteor.mesh.material===fastImpactMaterial;
    const initialHP=meteor.hp;
-   const fire=()=>{
-    cooldown=0;
-    shoot();
-    update(.2);
-   };
+   const shotsBefore=sessionStats.shots,interceptsBefore=sessionStats.intercepts;
+   remaining=0;between=0;dragonMeteorTimer=999;helicopterTimer=999;
+   dragonVelX=dragonVelY=0;diveEnergy=0;
+   dragon.position.set(edge?66:0,55,15);dragonLeavingRoof=true;facing=1;
+   dragon.scale.x=1;dragon.rotation.set(0,0,0);dragon.updateMatrixWorld(true);
+   const mouth=getBreathMouthWorld(new THREE.Vector3());
+   const priorAim=pointer.clone();
+   meteor.mesh.position.copy(mouth).add(new THREE.Vector3(6,0,0));
+   meteor.target.set(meteor.mesh.position.x,.7,meteor.mesh.position.z);
+   meteor.vel.set(0,-1,0);
+   pointer.copy(mouth).add(new THREE.Vector3(20,0,0));
+   const fire=()=>{cooldown=0;shoot();update(.22);};
    if(!allowImpact)fire();
    const firstHitHP=meteor.hp;
-   for(let i=0;!allowImpact&&i<4&&meteors.includes(meteor);i++)fire();
+   for(let i=0;!allowImpact&&i<7&&meteors.includes(meteor);i++)fire();
    pointer.copy(priorAim);
-   const result={kind:meteor.kind,fastImpact:meteor.fastImpact,splitter:meteor.largeSplitter,speed,
-    initialHP,firstHitHP,finalHP:meteor.hp,removed:!meteors.includes(meteor),
-    fragments:meteors.filter(m=>m.fragment).length};
+   const result={kind:meteor.kind,size,fastImpact:meteor.fastImpact,fastMaterial,splitter:meteor.largeSplitter,speed,
+    initialHP,firstHitHP,finalHP:meteor.hp,removed:!meteors.includes(meteor),shots:sessionStats.shots-shotsBefore,
+    intercepts:sessionStats.intercepts-interceptsBefore,fragments:meteors.filter(m=>m.fragment).length};
    if(allowImpact&&meteors.includes(meteor)){
-    const strikesBefore=sourceDamage.strikes();
-    meteor.target.set(0,11,.35);
-    meteor.mesh.position.copy(meteor.target).add(new THREE.Vector3(0,2.8,0));
+    const strikesBefore=sourceDamage.strikes(),damageBefore=schoolDamage;
+    const center=new THREE.Vector3(neighborhood.school.x,schoolBounds.max.y,neighborhood.school.z);
+    meteor.target.copy(center);
+    meteor.mesh.position.copy(center).add(new THREE.Vector3(0,2.8,0));
     meteor.vel.set(0,-speed,0);
-    for(let i=0;i<12&&meteors.includes(meteor);i++)update(1/60);
+    for(let i=0;i<180&&meteors.includes(meteor);i++)update(1/60);
     result.schoolStrikes=sourceDamage.strikes()-strikesBefore;
+    result.schoolHealthDamage=schoolDamage-damageBefore;
     result.removedOnImpact=!meteors.includes(meteor);
    }
    return result;
