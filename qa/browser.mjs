@@ -1219,12 +1219,17 @@ try {
   assert.equal(report.settled.schoolReconstruction.rubble, report.settled.schoolReconstruction.parts);
   assert.ok(Object.values(report.settled.schoolReconstruction.byMaterial).every(count => count > 0));
   const rubble = await damageViews('total-collapse');
+  report.collapseViews=rubble.map(({name,metrics})=>({name,metrics}));
   for (const [index, {metrics}] of rubble.entries()) {
     assert.ok(intact[index].metrics.upperPixels > 100, 'intact silhouette visible');
     if (rubble[index].name !== 'corner-damage') {
       assert.equal(metrics.upperPixels, 0, 'no standing silhouette above mid-building');
     }
-    assert.ok(metrics.max[1] > 0 && metrics.max[1] < 1, 'visible rubble is below one game unit');
+    // RC172 deliberately replaced flat rubble with a volumetric 2.4 m mound.
+    // The strict settlement and standing-silhouette assertions remain independent.
+    assert.ok(Number.isFinite(metrics.max[1]) && metrics.max[1] > 0 && metrics.max[1] <= 2.4,
+      'visible volumetric rubble stays within 2.4 m: '+metrics.max[1]);
+    assert.ok(metrics.min[1]<0, 'collapsed basement contains rubble');
     assert.ok(metrics.triangles > 0, 'rubble remains in the rendered scene');
   }
   await page.waitForFunction(frames => window.__DD_QA.snap().frameTimes.frames >= frames + 2,
