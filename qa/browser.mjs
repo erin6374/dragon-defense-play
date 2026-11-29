@@ -352,6 +352,13 @@ try {
       {waitUntil: 'domcontentloaded', timeout: 180000});
     await sourcePage.waitForFunction(() => window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,
       undefined, {polling: 250, timeout: 180000});
+    const geometry = await sourcePage.evaluate(() => window.__DD_QA.actualSchoolGeometry());
+    assert.ok(geometry.ok, geometry.error);
+    const calibration = geometry.result.sourceFacadeCalibration;
+    const fit = calibration?.horizontalAlignment;
+    assert.ok(fit && [fit.scale, fit.x, fit.z].every(Number.isFinite) &&
+      fit.scale > 0 && fit.scale <= 1, 'valid explicit horizontal school placement');
+    report.schoolSourceCalibration = calibration;
     views = await sourcePage.evaluate(() => window.__DD_QA.schoolComparison());
     assert.ok(views.ok, views.error);
   } catch (error) {
@@ -377,7 +384,15 @@ try {
     assert.ok(game.drawCalls > 0 && game.drawCalls < source.drawCalls / 10, view + ' draw batching');
     for (const edge of ['min', 'max']) {
       for (let axis = 0; axis < 3; axis++) {
-        assert.ok(Math.abs(game[edge][axis] - source[edge][axis]) < .001, view + ' source bounds');
+        // Raw source captures retain the original facade coordinate frame.
+        // Compare the actual batched geometry against that independent source
+        // transformed by the recorded placement, not against the unplaced FBX.
+        const fit = report.schoolSourceCalibration.horizontalAlignment;
+        const expected = axis === 1 ? source[edge][axis] :
+          source[edge][axis] * fit.scale + (axis === 0 ? fit.x : fit.z);
+        assert.ok(Math.abs(game[edge][axis] - expected) < .001,
+          view + ' aligned source bounds ' + edge + '[' + axis + ']: ' +
+          game[edge][axis] + ' versus ' + expected);
       }
     }
   }
