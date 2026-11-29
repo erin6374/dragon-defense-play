@@ -895,10 +895,10 @@ export function createDistantNeighborhood({root,flameTexture,context}){
   }
   positionImpactEffects(home,heightScale);
  }
- function targetAt(x,z){
+ function targetAt(x,z,excluded=null){
   let nearest=null,nearestSq=Infinity;
   for(const home of buildingDefs){
-   if(home.damage>=1)continue;
+   if(home.damage>=1||excluded?.has(home.id))continue;
    const distance=(home.x-x)**2+(home.z-z)**2;
    if(distance<nearestSq){nearest=home;nearestSq=distance;}
   }
