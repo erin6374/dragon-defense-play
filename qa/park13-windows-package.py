@@ -54,12 +54,12 @@ def extract_package(folder, dest, sha, version):
     verify_files(root, manifest)
     return root, report, manifest
 
-def smoke(root, label, mode, version, out, browser_script):
+def smoke(root, label, mode, version, out, browser_script, rollback_launcher):
     # Real .cmd execution from a directory containing spaces for Preview 11.
     # The unmodified Preview 10 launcher has no CLI forwarding in its .cmd;
-    # use its own Python entrypoint for the independent rollback runtime.
+    # run its original Python entrypoint with a process-local MIME compatibility mapping.
     args = (["cmd.exe", "/d", "/c", "PLAY-PARK13-PREVIEW.cmd" if mode == "expansion" else "PLAY-INTEGRATION-PREVIEW.cmd", "--port", "0", "--no-browser"]
-            if mode != "rollback" else [sys.executable, str(root / "tools/launch-integration-preview.py"), "--port", "0", "--no-browser"])
+            if mode != "rollback" else [sys.executable, str(rollback_launcher), str(root), "--port", "0", "--no-browser"])
     log = out / (label + "-launcher.log")
     with log.open("wb") as stream:
         process = subprocess.Popen(args, cwd=root, stdin=subprocess.DEVNULL, stdout=stream, stderr=subprocess.STDOUT,
@@ -84,11 +84,19 @@ def smoke(root, label, mode, version, out, browser_script):
                 with urlopen(base + name, timeout=15) as r:
                     if r.status != 200 or hashlib.sha256(r.read()).hexdigest() != digest(root / name):
                         raise RuntimeError(f"Served bytes differ: {name}")
-                    if mode != "rollback" and name.endswith(".js") and r.headers.get_content_type() not in ("text/javascript", "application/javascript"):
+                    if name.endswith(".js") and r.headers.get_content_type() not in ("text/javascript", "application/javascript"):
                         raise RuntimeError(f"Invalid JavaScript MIME type: {name}")
+            if mode == "rollback" and "original archive unchanged" not in log.read_text(encoding="utf-8", errors="replace"):
+                raise RuntimeError("Missing rollback compatibility evidence")
+            # Verify an actual ES module with .mjs suffix as well as .js.
+            module = "broad-street/" + next(p.name for p in sorted((root / "broad-street").glob("*.mjs")))
+            with urlopen(base + module, timeout=15) as r:
+                if r.headers.get_content_type() not in ("text/javascript", "application/javascript") or hashlib.sha256(r.read()).hexdigest() != digest(root / module):
+                    raise RuntimeError("Invalid .mjs MIME or bytes")
             browser_output = out / (label + "-browser.json")
             subprocess.run(["node", str(browser_script), url, version, str(browser_output)], check=True, timeout=240)
-            return {"label": label, "mode": mode, "version": version, "url": url, "browser": load(browser_output), "command": args}
+            return {"label": label, "mode": mode, "version": version, "url": url, "browser": load(browser_output), "command": args,
+                    "rollbackCompatibility": "process-local-mime" if mode == "rollback" else None}
         finally:
             subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             try:
@@ -116,11 +124,12 @@ def main():
         evidence.update(archive=package["archive"], sha256=package["sha256"], version=package["version"],
                         rollbackSource=ROLLBACK, rollbackArchive=previous["archive"], rollbackSHA256=previous["sha256"])
         browser_script = Path(__file__).resolve().parent / "park13-windows-smoke.mjs"
+        rollback_launcher = root / "tools/launch-preview10-rollback.py"
         for folder, label, mode, version in [(root, "baseline", "baseline", package["version"]),
                                                (root, "expansion", "expansion", package["version"]),
                                                (old, "rollback", "rollback", previous["version"]),
                                                (root, "candidate-relaunch", "expansion", package["version"])]:
-            evidence["checks"].append(smoke(folder, label, mode, version, out, browser_script))
+            evidence["checks"].append(smoke(folder, label, mode, version, out, browser_script, rollback_launcher))
         verify_files(root, manifest)
         verify_files(old, old_manifest)
         evidence.update(launcherSmoke=True, rollbackVerified=True, passed=True)

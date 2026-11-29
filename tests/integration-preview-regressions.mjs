@@ -59,6 +59,20 @@ assert.ok(budgetStart>=0&&budgetEnd>budgetStart);
 const damage=new Function(game.slice(budgetStart,budgetEnd)+'\nreturn {schoolMeteorBudget,penetrationDamageStep}')();
 test('School meteor budgets bounded between 5 and 15 percent for damaging rocks',()=>{assert.equal(damage.schoolMeteorBudget(1.35),.05);assert.equal(damage.schoolMeteorBudget(1.1),0);for(let n=1.35;n<=20;n+=.1)assert.ok(damage.schoolMeteorBudget(n)>=.05&&damage.schoolMeteorBudget(n)<=.150000001);});
 test('Penetration spends budget once at any tested step size',()=>{for(const size of [1.35,2,2.8,3.6,13])for(const delta of [.01,.3,2,30]){const budget=damage.schoolMeteorBudget(size);let y=16,remaining=budget;while(y>-.8){const next=Math.max(-.8,y-delta);remaining-=damage.penetrationDamageStep(budget,remaining,16,-.8,y,next);y=next;}assert.ok(Math.abs(remaining)<1e-9);}});
+test('Full collapse hides source FBX while retaining rubble and permits repair',()=>{
+ const a=game.indexOf('function syncSchoolVisibility(){'),b=game.indexOf('function syncStructuralDamage(){',a);
+ assert.ok(a>=0&&b>a);
+ const run=new Function(game.slice(a,b)+`
+ let schoolDamage=0,actualSchoolOverlayReady=true,enabled=true;
+ const performanceLab={isEnabled:()=>enabled},actualSchoolOverlay={visible:true},architecturalModel={visible:true},schoolSignGroup={visible:true};
+ const state={};const schoolReconstruction={setOverlayMode:v=>state.source=v,setVisible:v=>state.rubble=v};
+ return (damage,ready=true,on=true)=>{schoolDamage=damage;actualSchoolOverlayReady=ready;enabled=on;syncSchoolVisibility();return {overlay:actualSchoolOverlay.visible,proxy:architecturalModel.visible,sign:schoolSignGroup.visible,...state};};`)();
+ for(const damage of [0,.15,.99])assert.deepEqual(run(damage),{overlay:true,proxy:false,sign:damage<.75,source:true,rubble:true});
+ assert.deepEqual(run(1),{overlay:false,proxy:false,sign:false,source:true,rubble:true});
+ assert.deepEqual(run(0),{overlay:true,proxy:false,sign:true,source:true,rubble:true});
+ assert.equal(run(0,false).overlay,false);assert.equal(run(1,true,false).rubble,false);
+ assert.ok(game.includes("actualSchoolOverlay&&!visible)actualSchoolOverlay.visible=false;"));
+});
 test('No global partial-damage floor clipping',()=>{const shader=read('src/rendering/school-source-damage.js');assert.ok(!shader.includes('collapseCutoff'));assert.ok(shader.includes('schoolDestructionRatio>=1.0'));});
 test('Water-only preset is independent of subway breach',()=>assert.ok(game.includes('addCrater(0,BROAD_CENTER,4.5,{waterOnly:true})')));
 const collision=load('src/simulation/meteor-collision.js',{containsParcel:parcels.containsParcel,ownsSchoolFootprint:parcels.ownsSchoolFootprint},['traceMeteorCollision']);

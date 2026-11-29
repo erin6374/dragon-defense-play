@@ -147,7 +147,7 @@ function setCitySceneVisible(visible){
  if(typeof northBroadModels!=='undefined'&&northBroadModels?.root)northBroadModels.root.visible=visible;
  if(typeof orbitalTheater!=='undefined'&&orbitalTheater?.group)orbitalTheater.group.visible=visible;
  if(typeof cinematicSky!=='undefined'&&cinematicSky?.mesh)cinematicSky.mesh.visible=visible;
- if(typeof actualSchoolOverlay!=='undefined'&&actualSchoolOverlay)actualSchoolOverlay.visible=visible;
+ if(typeof actualSchoolOverlay!=='undefined'&&actualSchoolOverlay&&!visible)actualSchoolOverlay.visible=false;
  if(typeof actualRowhouseOverlays!=='undefined'){
   if(actualRowhouseOverlays.leftRowhouse)actualRowhouseOverlays.leftRowhouse.visible=visible;
   if(actualRowhouseOverlays.rightRowhouse)actualRowhouseOverlays.rightRowhouse.visible=visible;
@@ -732,7 +732,8 @@ function updateSchoolFragments(){
 function syncSchoolVisibility(){
  const visible=performanceLab.isEnabled('schoolModel');
  const useSource=Boolean(actualSchoolOverlayReady);
- if(actualSchoolOverlay)actualSchoolOverlay.visible=visible&&useSource;
+ // Once fully collapsed, submit only physical rubble, not the intact FBX overlay.
+ if(actualSchoolOverlay)actualSchoolOverlay.visible=visible&&useSource&&schoolDamage<1;
  if(architecturalModel)architecturalModel.visible=false;
  schoolReconstruction?.setOverlayMode(useSource);
  schoolReconstruction?.setVisible(visible);

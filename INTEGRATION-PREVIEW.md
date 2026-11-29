@@ -64,3 +64,14 @@ is made.
 The candidate remains subject to extracted-package browser acceptance and final
 release review. The separate native hardware utility requires a clean Git
 checkout and is not included in the standalone playable archive.
+
+
+### Preview 10 rollback on Windows
+
+Keep Preview 10 in a separate extracted directory. On Windows hosts that serve `.mjs` as `text/plain`, launch its original packaged Python server through Preview 11's compatibility helper:
+
+```powershell
+py -3 tools/launch-preview10-rollback.py "C:\path\to\Dragon-Defense-5.5.0-integration.10"
+```
+
+The helper verifies the pinned Preview 10 manifest and original launcher hash, sets MIME mappings in that Python process only, and executes the original launcher. It does not modify either archive or Windows registry. This is an explicit compatibility-assisted rollback, not evidence that the old unassisted launcher works on every Windows host.

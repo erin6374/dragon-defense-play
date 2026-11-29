@@ -18,7 +18,8 @@ ROOT_FILES = {
     "PLAY-INTEGRATION-PREVIEW.cmd", "INTEGRATION-PREVIEW.md",
     "PLAY-PARK13-PREVIEW.cmd",
 }
-TOOL_FILES = {"tools/launch-integration-preview.py", "tools/windows-preview-server.py"}
+TOOL_FILES = {"tools/launch-integration-preview.py", "tools/windows-preview-server.py",
+              "tools/launch-preview10-rollback.py"}
 REQUIRED = ROOT_FILES | TOOL_FILES | {
     "src/game.js", "src/core/build-info.js",
     "vendor/three/build/three.module.js",
