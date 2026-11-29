@@ -39,6 +39,34 @@ assert.equal(conflicts.length,0,'Imported pavement overlaps active building foot
 // Paint is illustrative and may not change the pavement/parcel inventory.
 // Two source road IDs repeat across manifests; compare matching polygons,
 // not merely the first source with that ID.
+// Five explicit rear transitions: source end edges are unchanged and
+// terminal edges exactly match the legacy 14m road and adjoining walks.
+assert.equal(data.rearTies.length,5);
+assert.equal(data.surfaceZones.length,data.zones.length+5);
+let maxRearOffset=0,rearTieArea=0;
+for(const [i,tie] of data.rearTies.entries()){
+ const [sx,sz]=tie.sourceCenter,[lx,lz]=tie.legacyCenter;
+ assert.equal(sz-lz,12);assert.equal(tie.sourceWidth,7);assert.equal(tie.legacyWidth,14);
+ maxRearOffset=Math.max(maxRearOffset,Math.abs(sx-lx));
+ const ring=tie.road.polys[0][0];
+ assert.deepEqual(ring.slice(0,2),tie.sourceEdge);
+ assert.deepEqual(ring.slice(2,4),[[lx+7,lz],[lx-7,lz]]);
+ assert.deepEqual(tie.left.polys[0][0].slice(2,4),[[lx-7.5,lz],[lx-8.9,lz]]);
+ assert.deepEqual(tie.right.polys[0][0].slice(2,4),[[lx+8.9,lz],[lx+7.5,lz]]);
+ const zone=data.surfaceZones[data.zones.length+i];
+ for(const item of [tie.road,tie.left,tie.right]){
+  rearTieArea+=intersectionArea(item.polys,item.polys);
+  for(const [x,z] of item.polys.flat(2)){
+   assert.ok(Math.abs(x-lx)<=9,'rear transition stays in legacy building clearance');
+   assert.ok(x+VIEWER_TO_GAME_X>=zone.minX-1e-7&&x+VIEWER_TO_GAME_X<=zone.maxX+1e-7);
+   assert.ok(z+VIEWER_TO_GAME_Z>=zone.minZ-1e-7&&z+VIEWER_TO_GAME_Z<=zone.maxZ+1e-7);
+  }
+ }
+ const strip=clipContextRect(data.surfaceZones,lx+VIEWER_TO_GAME_X,lz+VIEWER_TO_GAME_Z-5,14,10);
+ assert.ok(strip.some(p=>Math.abs(p.w-14)<1e-6&&Math.abs(p.d-10)<1e-6),'legacy road continues at end of taper');
+}
+assert.ok(maxRearOffset<.7);
+console.log('PARK13_REAR_TIES '+JSON.stringify({ties:data.rearTies.length,maxRearOffset,rearTieArea,provisional:true}));
 const marks=data.roadMarkings,roadItems=data.surfaces[1].items;
 assert.equal(marks.length,227);assert.equal(new Set(marks.map(m=>m.id)).size,marks.length);
 const junctions=roadItems.filter(j=>new Set(j.names??[]).size>1);

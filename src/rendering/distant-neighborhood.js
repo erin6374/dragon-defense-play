@@ -71,7 +71,7 @@ export function createDistantNeighborhood({root,flameTexture,context}){
   if(depth<=0)return;
   const cz=z+(depth-d)/2,zones=context?.expansionZones;
   if(!owned&&zones?.length){
-   if(type==='road'||type==='walk'){for(const p of clipContextRect(zones,x,cz,w,depth))instances[tier][type].push({...p,y,h,color});return;}
+   if(type==='road'||type==='walk'){for(const p of clipContextRect(context?.expansionSurfaceZones??zones,x,cz,w,depth))instances[tier][type].push({...p,y,h,color});return;}
    if(contextIntersectsExpansion(zones,x,cz,w,depth))return;
   }
   instances[tier][type].push({x,y,z:cz,w,h,d:depth,color});

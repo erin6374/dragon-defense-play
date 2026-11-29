@@ -3,6 +3,7 @@ import {createPark13Fragments} from './park13-fragments.js';
 import {buildPark13Breach,createPark13BreachTracer} from './park13-breach.js';
 import {renderPark13Record} from '../../broad-street/park13-integration/park13-background.mjs';
 import {VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z} from '../simulation/viewer-parcels.js';
+import {roads as districtRoads} from '../../broad-street/district.js';
 export const SOURCE_COMMIT='8c101b70d6771ac50a0a9f7dc70af6696ff94f9e';
 const FILES=['park13-GIS-precise-20261127.json','park13-southern-20261127.json','park13-public-realm-20261127.json','park13-southern-realm-full-20261127.json','park13-diamond-seam-20261127.json','park13-campus-links-20261127.json'];
 export async function loadPark13Expansion(fetcher=fetch){
@@ -130,6 +131,42 @@ export function park13ClipPedestrianTriangle(triangle,masks){
  }
  return output;
 }
+// Five source-backed rear ties. Connect the exact skewed source end edges
+// to the legacy cross-street section over 12 m of procedural context.
+// Generated geometry is explicitly provisional, not new surveyed GIS data.
+export function buildPark13RearTies(realm,districtRoads){
+ const rearZ=realm.bounds.minZ,endZ=rearZ-12;
+ const legacy=new Map(districtRoads.flatMap(([name,points])=>points.filter(([,z])=>z+VIEWER_TO_GAME_Z<=-90).map(([x])=>[name,x])));
+ const names={'W CUMBERLAND ST':'CUMBERLAND','W YORK ST':'YORK','W DAUPHIN ST':'DAUPHIN','W SUSQUEHANNA AVE':'SUSQUEHANNA','DIAMOND ST':'DIAMOND'};
+ const ties=[],roads=[],walks=[],surfaceZones=[];
+ const terminal=(item,center)=>{
+  const ring=item.polys[0][0].slice(0,-1);
+  if(ring.length!==4)throw Error('Unexpected rear tie polygon '+item.id);
+  const ds=p=>(p[0]-center[0])**2+(p[1]-center[1])**2;
+  return ring.slice().sort((a,b)=>ds(a)-ds(b)).slice(0,2).sort((a,b)=>a[0]-b[0]);
+ };
+ const join=(id,name,edge,left,right)=>({id,name,provisional:true,polys:[[[edge[0],edge[1],[right,endZ],[left,endZ],edge[0]]]]});
+ for(const [name,key] of Object.entries(names)){
+  const source=realm.roads.find(r=>r.name===name&&r.centerline?.some(p=>Math.abs(p[1]-rearZ)<1e-7));
+  const x=legacy.get(key),center=source?.centerline.find(p=>Math.abs(p[1]-rearZ)<1e-7);
+  if(!center||!Number.isFinite(x)||source.width!==7)throw Error('Missing rear street tie '+name);
+  const edge=terminal(source,center);
+  const road=join('park13-rear-tie-'+key,name,edge,x-7,x+7);
+  roads.push(road);
+  const sides=realm.sidewalks.filter(w=>w.roadId===source.id).map(w=>terminal(w,center)).sort((a,b)=>a[0][0]-b[0][0]);
+  if(sides.length!==2)throw Error('Missing rear sidewalk tie '+name);
+  const left=join(road.id+'-left',name,sides[0],x-8.9,x-7.5);
+  const right=join(road.id+'-right',name,sides[1],x+7.5,x+8.9);
+  walks.push(left,right);
+  // The existing procedural building clearance is 9 m either side of the
+  // legacy cross-street center. Only pavement is clipped in this corridor.
+  surfaceZones.push({minX:x-8.9+VIEWER_TO_GAME_X,maxX:x+8.9+VIEWER_TO_GAME_X,
+   minZ:endZ+VIEWER_TO_GAME_Z,maxZ:rearZ+.10+VIEWER_TO_GAME_Z});
+  ties.push({name,sourceId:source.id,sourceCenter:center,legacyCenter:[x,endZ],sourceEdge:edge,
+   sourceWidth:source.width,legacyWidth:14,road,left,right});
+ }
+ return {ties,roads,walks,surfaceZones};
+}
 export function preparePark13Expansion(pilot,south,realm,southRealm,seam,campus){
  if(pilot.records.length!==163||south.records.length!==2||pilot.held.length!==1||
  pilot.held[0].bin!=='1048635'||realm.roads.length!==274||southRealm.roads.length!==58||
@@ -143,14 +180,15 @@ export function preparePark13Expansion(pilot,south,realm,southRealm,seam,campus)
  const zones=[shift(realm.bounds),shift(southRealm.bounds),shift({minX:realm.bounds.maxX,maxX:southRealm.bounds.minX,minZ:southRealm.bounds.minZ,maxZ:southRealm.bounds.maxZ})];
  const campusItems=[...campus.roads,...campus.sidewalks,...campus.roadJoints,...campus.sidewalkJoints,...campus.pedestrianPaths];
  for(const item of campusItems){const p=item.polys.flat(2);zones.push(shift({minX:Math.min(...p.map(v=>v[0])),maxX:Math.max(...p.map(v=>v[0])),minZ:Math.min(...p.map(v=>v[1])),maxZ:Math.max(...p.map(v=>v[1]))}));}
+ const rearTies=buildPark13RearTies(realm,districtRoads);
  const surfaces=[
- {items:[...realm.sidewalks,...realm.sidewalkJoints,...southRealm.sidewalks,...southRealm.sidewalkJoints,...seam.sidewalkSeams,...campus.sidewalks,...campus.sidewalkJoints],color:0xadaaa0,kind:'walk',y:-.215},
- {items:[...realm.roads,...realm.roadJoints,...southRealm.roads,...southRealm.roadJoints,...seam.roadSeams,...campus.roads,...campus.roadJoints],color:0x454a4c,kind:'road',y:-.195},
+ {items:[...rearTies.walks,...realm.sidewalks,...realm.sidewalkJoints,...southRealm.sidewalks,...southRealm.sidewalkJoints,...seam.sidewalkSeams,...campus.sidewalks,...campus.sidewalkJoints],color:0xadaaa0,kind:'walk',y:-.215},
+ {items:[...rearTies.roads,...realm.roads,...realm.roadJoints,...southRealm.roads,...southRealm.roadJoints,...seam.roadSeams,...campus.roads,...campus.roadJoints],color:0x454a4c,kind:'road',y:-.195},
  {items:[...southRealm.pedestrianPaths,...campus.pedestrianPaths],color:0xb3a69a,kind:'path',y:-.21}
  ];
  const markingRoads=[...realm.roads,...southRealm.roads,...campus.roads];
  const roadMarkings=buildPark13RoadMarkings(markingRoads,[...realm.roadJoints,...southRealm.roadJoints,...campus.roadJoints]);
- return {records,zones,surfaces,roadMarkings,held:pilot.held,source:SOURCE_COMMIT,realmCounts:{roads:343,sidewalks:686,pedestrianPaths:51,campusSurfaces:campusItems.length}};
+ return {records,zones,surfaceZones:[...zones,...rearTies.surfaceZones],rearTies:rearTies.ties,surfaces,roadMarkings,held:pilot.held,source:SOURCE_COMMIT,realmCounts:{roads:343,sidewalks:686,pedestrianPaths:51,campusSurfaces:campusItems.length}};
 }
 const overlaps=(a,b)=>a.minX<b.maxX&&a.maxX>b.minX&&a.minZ<b.maxZ&&a.maxZ>b.minZ;
 export function contextIntersectsExpansion(zones,x,z,w,d){
