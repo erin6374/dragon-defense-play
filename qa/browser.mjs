@@ -741,13 +741,40 @@ try {
   const desktopAlerts = await page.evaluate(() => {
     const bounds = id => { const r = document.getElementById(id).getBoundingClientRect();
       return {left:r.left,top:r.top,right:r.right,bottom:r.bottom}; };
-    return {hud:bounds('hud'),power:bounds('power-status'),wave:bounds('toast')};
+    return {hud:bounds('hud'),power:bounds('power-status'),wave:bounds('toast'),warning:bounds('hunter-warning')};
   });
   assert.ok(desktopAlerts.power.top >= desktopAlerts.hud.bottom+4,
     '1024x576 interception status must clear the health/lives HUD: '+JSON.stringify(desktopAlerts));
   assert.ok(desktopAlerts.wave.top >= desktopAlerts.power.bottom+8,
     '1024x576 wave announcement must clear interception status: '+JSON.stringify(desktopAlerts));
+  assert.ok(desktopAlerts.warning.top >= desktopAlerts.wave.bottom+8,
+    'desktop warning must clear wave announcement: '+JSON.stringify(desktopAlerts));
   report.desktopAlerts={viewport:'1024x576',...desktopAlerts};
+  // Force the live status panel to wrap more lines; this is a synthetic layout
+  // fixture, not a change to gameplay or to the production status text.
+  const previousPowerWidth=await page.evaluate(()=>{
+    const el=document.getElementById('power-status'),previous=el.style.width;
+    el.style.width='220px';return previous;
+  });
+  try {
+    await page.waitForFunction(previousHeight=>{
+      const r=id=>document.getElementById(id).getBoundingClientRect();
+      return r('power-status').height>previousHeight &&
+        r('toast').top>=r('power-status').bottom+8 &&
+        r('hunter-warning').top>=r('toast').bottom+8;
+    },desktopAlerts.power.bottom-desktopAlerts.power.top,{timeout:10000});
+    report.desktopWrappedAlerts=await page.evaluate(()=>{
+      const r=id=>{const b=document.getElementById(id).getBoundingClientRect();return {top:b.top,bottom:b.bottom,height:b.height};};
+      return {syntheticWidth:true,power:r('power-status'),wave:r('toast'),warning:r('hunter-warning')};
+    });
+  } finally {
+    await page.evaluate(width=>{document.getElementById('power-status').style.width=width;},previousPowerWidth);
+  }
+  await page.waitForFunction(()=>{
+    const r=id=>document.getElementById(id).getBoundingClientRect();
+    return r('toast').top>=r('power-status').bottom+8 &&
+      r('hunter-warning').top>=r('toast').bottom+8;
+  },undefined,{timeout:10000});
   await page.locator('canvas').first().screenshot({path:'qa-output/02-playing-scene.png'});
 
   // Reproduce the observed compact landscape HUD overlap at 848x480.
