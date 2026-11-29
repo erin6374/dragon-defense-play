@@ -84,6 +84,8 @@ def smoke(root, label, mode, version, out, browser_script):
                 with urlopen(base + name, timeout=15) as r:
                     if r.status != 200 or hashlib.sha256(r.read()).hexdigest() != digest(root / name):
                         raise RuntimeError(f"Served bytes differ: {name}")
+                    if mode != "rollback" and name.endswith(".js") and r.headers.get_content_type() not in ("text/javascript", "application/javascript"):
+                        raise RuntimeError(f"Invalid JavaScript MIME type: {name}")
             browser_output = out / (label + "-browser.json")
             subprocess.run(["node", str(browser_script), url, version, str(browser_output)], check=True, timeout=240)
             return {"label": label, "mode": mode, "version": version, "url": url, "browser": load(browser_output), "command": args}

@@ -141,6 +141,12 @@ class PreviewServer(ThreadingHTTPServer):
 
 
 class PreviewHandler(SimpleHTTPRequestHandler):
+    # Windows registry MIME associations differ by host; ES modules require
+    # a JavaScript MIME type. Keep serving exact file bytes.
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
+                      '.js': 'text/javascript', '.mjs': 'text/javascript',
+                      '.wasm': 'application/wasm', '.bin': 'application/octet-stream'}
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(args[2].root), **kwargs)
 

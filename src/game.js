@@ -8062,8 +8062,10 @@ window.__DD_QA={snap,
    if(!meteor)throw Error('School impact fixture could not spawn iron meteor');
    const x=neighborhood.school.x,z=schoolBounds.max.z-.35;
    if(!ownsSchoolFootprint(schoolBounds,neighborhood.targetBuildings,x,z))throw Error('School impact fixture is not school-owned');
-   meteor.target.set(x,schoolBounds.max.y,z);
-   meteor.mesh.position.copy(meteor.target).add(new THREE.Vector3(0,2.8,0));
+   // Normal school targets aim below the roof (3–18 m). A roof-height
+   // target activates proximity detonation before the center crosses it.
+   meteor.target.set(x,Math.max(3,Math.min(11,schoolBounds.max.y-8)),z);
+   meteor.mesh.position.set(x,schoolBounds.max.y+2.8,z);
    meteor.vel.set(0,-22,0);
    const beforeDamage=schoolDamage,beforeStrikes=sourceDamage.strikes();
    const maxTicks=240;
@@ -8074,7 +8076,7 @@ window.__DD_QA={snap,
    return {snapshot:snap(),size:meteor.size,ticks,owner:meteor.impactOwner?.kind??null,
     settled:!!meteor.crunched&&(meteor.grounded||!meteors.includes(meteor)),
     healthDamage:schoolDamage-beforeDamage,strikes:sourceDamage.strikes()-beforeStrikes,
-    budget:schoolMeteorBudget(meteor.size)};
+    budget:schoolMeteorBudget(meteor.size),target:meteor.target.toArray(),roofY:schoolBounds.max.y,crunchDamageDealt:meteor.crunchDamageDealt??0};
   }),
   impactProfileAt:(x,y,z,size,kind)=>run('impactProfileAt',()=>{damage(x,z,y,{size,kind});cinematicFX.burst(new THREE.Vector3(x,y,z),size);return snap()}),
   spawnBoss:()=>run('spawnBoss',()=>{spawnFinalBoss();return snap()}),

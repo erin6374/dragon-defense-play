@@ -1116,9 +1116,9 @@ try {
   const staged = await page.evaluate(() => window.__DD_QA.stageSchoolMeteor());
   assert.ok(staged.ok, staged.error);
   report.schoolMeteorContact=staged.result;
-  assert.equal(staged.result.owner,'school','real meteor must be routed to school owner');
+  assert.equal(staged.result.owner,'school','real meteor must be routed to school owner: '+JSON.stringify({ticks:staged.result.ticks,target:staged.result.target,roofY:staged.result.roofY}));
   assert.ok(staged.result.settled&&staged.result.strikes>0,'real school meteor carves and settles: '+JSON.stringify({ticks:staged.result.ticks,strikes:staged.result.strikes,damage:staged.result.healthDamage}));
-  assert.ok(Math.abs(staged.result.healthDamage-staged.result.budget)<1e-8,'one real meteor spends its bounded school budget exactly once');
+  assert.ok(Math.abs(staged.result.healthDamage-staged.result.budget)<1e-8&&Math.abs(staged.result.crunchDamageDealt-staged.result.budget)<1e-8,'one real meteor spends its bounded school budget exactly once');
   report.impact = await snap();
   assert.ok(report.impact.schoolDamage > 0);
   assert.ok(report.impact.schoolReconstruction.damaged > 0);
