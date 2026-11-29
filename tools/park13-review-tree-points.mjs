@@ -1,3 +1,4 @@
+import {makePark13TreeReviewMap} from './park13-tree-review-map.mjs';
 // Offline review only. Input directory is the exact acquisition artifact.
 import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -41,4 +42,5 @@ const conflicts={};
 for(const p of result.held)for(const k of new Set(p.reasons.map(x=>x.split(':')[0])))conflicts[k]=(conflicts[k]??0)+1;
 const summary={sourceHash:provenance.sha256,inventoryYear:2025,sourceDateMeaning:'item modification, not observation date',controlPoints:projection.controlPoints,maxResidual:projection.maxResidual,buildingRecords:buildings.length,importedRoadRecords:roads.length,review39TreeRecords:existingTrees.length,received:collection.features.length,candidates:result.candidates.length,held:result.held.length,outside:result.outside.length,conflicts,orderIndependent:true,renderApproved:false,limitations:['Checks mapped footprints and imported road polygons only; legacy procedural roads and other vegetation still require scene audit.','No canopy clearance, measurement-unit validation, license determination or rendering approval.']};
 await writeFile(join(input,'campus-tree-placement-review.json'),JSON.stringify({summary,result},null,2));
+await writeFile(join(input,'campus-tree-placement-review.html'),makePark13TreeReviewMap({bounds:options.bounds,buildings,roads,existingTrees,result,summary}));
 console.log('PARK13_TREE_PLACEMENT_REVIEW '+JSON.stringify(summary));

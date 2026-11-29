@@ -6,6 +6,8 @@ on:
     paths:
       - tools/park13-fetch-tree-inventory.py
       - tools/park13-review-tree-points.mjs
+      - tools/park13-tree-review-map.mjs
+      - tests/park13-tree-review-map.mjs
       - .github/workflows/park13-tree-source.yml
 permissions:
   contents: read
@@ -26,7 +28,9 @@ jobs:
         with:
           node-version: '22'
       - name: Review exact point placements against pinned footprints
-        run: node tools/park13-review-tree-points.mjs park13-tree-source-output
+        run: |
+          node tests/park13-tree-review-map.mjs
+          node tools/park13-review-tree-points.mjs park13-tree-source-output
       - uses: actions/upload-artifact@v4
         if: success()
         with:
