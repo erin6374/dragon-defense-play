@@ -1,4 +1,4 @@
-# Regression and acceptance standards — 0.7.0
+# Regression and acceptance standards — 0.8.0
 ## Evidence ladder
 Record requirement ID, train, exact candidate SHA, build, fixture/seed, platform, renderer, resolution/preset, test script+version, result, artifacts/hash, time (UTC and Eastern), reviewer, limitations. Source-read != test run; test definition != pass; historical != exact candidate; software rendering != native; assisted != unassisted; CI != art approval. A failed or missing gate cannot be overwritten by a success on a different SHA.
 
@@ -18,7 +18,7 @@ Record requirement ID, train, exact candidate SHA, build, fixture/seed, platform
 | T11 DD-026,029 | qa/windows-preview-server-test.py, qa/check-build-info.mjs, tools/verify-qa-artifacts.py, qa/park13-release-gate.mjs | build identity and manifests, CRC/SHA, original FBX unchanged, clean extraction/launch, rollback, loopback telemetry; no stale service-worker content |
 | T12 DD-027,028,030,032 | docs validator, git diff and evidence ledger | documentation-only paths, requirement ID integrity, no protected branch/asset changes, engine-neutral fixture parity in future Unity branch |
 
-## Exact Preview 11 gate (observed implementation)
+## Historical Preview 11 gate (earlier observed implementation; superseded for later pins)
 qa/park13-release-gate.mjs requires exact 40-char candidate SHA for every evidence object. Source: 165 expansion records, 122 original parcels, 33825 footprint checks, 322560 surface checks, zero conflicts, 165 lifecycle targets. Browser: exactly enabled/disabled runs, both school and 122 parcels, on 165/off null, live meteor damage then repair zero, after repair delay zero meteors/fragments, no errors. Native: real RTX3060 not SwiftShader/llvmpipe/software/WARP, Balanced, cap45, 1280×720, matched traverse and bombardment A/B, >=300 samples, focused/completed, no context loss, each >=40 average FPS, enabled p95 <=40ms, enabled avg >=90% baseline and p95 <=120% baseline. Visual: named reviewer approves north, central, south, campus, street seams, damage-repair evidence. Package: exact SHA, archive SHA256, launcher smoke, version 5.5.0-integration.11, rollback verified. Missing gate => not ready. These are candidate-specific source thresholds, not blanket approval for every platform.
  
 ## Reproduce existing QA
@@ -42,3 +42,6 @@ V01 full packaged-path/hash manifest, source license/modification notice and bin
 54 test groups in test-matrix.json route 37/37 requirements; mixed existing/proposed groups do not imply all fixtures implemented. Run node docs/master-spec/validate-spec.mjs --self-test. Pure validator and 14 mutation fixtures executed in JS tool runtime; saved CLI wrapper/CI and gameplay not executed.
 
 62 routed groups incl H01–H08: fire owner, spread, school tick, radiation, suppression credit, collapse, repair, key aliases. 34 reference formula cases executed in JS runtime; CLI and production game not run. Previous metadata self-test report remains v0.6.0; v0.7.0 crosslinks/counts checked separately.
+
+## v0.8.0 exact gate refresh
+Read release-gate-snapshot.json and ACCEPTANCE-CHECKLIST.md for later pinned 7199423ae4d84c51ef1fa5741f6ccd3e591eb91c gate: 326880 surface checks and 5 rear ties, four ordered Windows package checks including immutable Preview10 rollback and relaunch. Older thresholds above historical. Current gate source must be re-read before promotion. No new runtime evidence in this audit.

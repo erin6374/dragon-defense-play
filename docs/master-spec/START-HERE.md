@@ -1,0 +1,25 @@
+# Start here — Dragon Defense master specification v0.8.0
+For ChatGPT, Codex and Antigravity. This is the entry point, not a release. Do not reopen every historical chat or read giant handoff histories unless needed.
+
+## Five-minute startup
+1. Identify assigned workstream, producer, permitted branch and intended change. Resolve its current exact SHA and build-info; consult issue #5 and current handoff only for relevant state. No automatic main merge, deployment, force push or original school FBX edits. Master spec branch is documentation-only.
+2. Read MASTER-SPEC overview and relevant DD requirements. Use agent-routing.json to identify relevant contract files and test IDs; filter again to the actual task. Read decision-register.json for intersecting conflicts. Latest explicit owner decision governs; existing source is evidence, not authority to change the requirement.
+3. Check change ownership and base SHA before editing. If another agent owns the same files, isolate patch or defer. Choose one bounded coherent change. Record expected acceptance and affected tests; avoid a full rebuild or costly native capture for a docs-only edit.
+4. Implement, run targeted tests, inspect actual outputs, then hand off exact candidate SHA, affected requirement IDs, paths, evidence, limitations and next action. Use AGENT-PROTOCOL.md. Test result at another SHA remains historical. No untested release claims.
+5. Before promotion, read current executable candidate release policy and all applicable gates. Product owner approves art/human play and release; no automatic publication. Run both metadata validators for specification changes: node docs/master-spec/validate-spec.mjs --self-test and node docs/master-spec/validate-contract.mjs --self-test. Reference formulas: node docs/master-spec/reference-physics.mjs. These do not test gameplay. Node CLI wrappers not yet executed in this audit.
+
+## Read only the relevant contract
+- **Main gameplay / independent Antigravity tasks:** [GAMEPLAY-CONTRACTS.md](GAMEPLAY-CONTRACTS.md), [PHYSICS-CONTRACTS.md](PHYSICS-CONTRACTS.md), [FIRE-LIFECYCLE.md](FIRE-LIFECYCLE.md), [ASSET-ANIMATION-STANDARD.md](ASSET-ANIMATION-STANDARD.md). Assigned producer branch only; never edit both producers in one task.
+- **Broad Street Viewer architecture:** [ARCHITECTURE-STANDARD.md](ARCHITECTURE-STANDARD.md), [architecture-inventory.json](architecture-inventory.json). Separate architecture source repo; exported reviewed revisions only.
+- **Integration Preview:** [ARCHITECTURE-STANDARD.md](ARCHITECTURE-STANDARD.md), [PHYSICS-CONTRACTS.md](PHYSICS-CONTRACTS.md), [FIRE-LIFECYCLE.md](FIRE-LIFECYCLE.md), [REGRESSION-STANDARDS.md](REGRESSION-STANDARDS.md). Assigned integration branch; preserve producer branches.
+- **Independent European Dragon studio / optional game adapter:** [ASSET-ANIMATION-STANDARD.md](ASSET-ANIMATION-STANDARD.md), [asset-inventory.json](asset-inventory.json). Independent studio, game adapter separately assigned; preserve original rig.
+- **Future Unity HDRP edition:** [CLEAN-ROOM-IMPLEMENTATION.md](CLEAN-ROOM-IMPLEMENTATION.md), [ARCHITECTURE-STANDARD.md](ARCHITECTURE-STANDARD.md), [ASSET-ANIMATION-STANDARD.md](ASSET-ANIMATION-STANDARD.md), [PHYSICS-CONTRACTS.md](PHYSICS-CONTRACTS.md). Isolated Unity workstream; do not replace browser engine.
+- **QA, preview feed and packaging:** [REGRESSION-STANDARDS.md](REGRESSION-STANDARDS.md), [WORKSTREAM-STATUS.md](WORKSTREAM-STATUS.md). Preview feed read-only; QA/package task separately assigned.
+- **Master specification:** [AUDIT.md](AUDIT.md), [RECONSTRUCTION.md](RECONSTRUCTION.md), [CLEAN-ROOM-IMPLEMENTATION.md](CLEAN-ROOM-IMPLEMENTATION.md), [HISTORICAL-CROSSWALK.md](HISTORICAL-CROSSWALK.md). docs/master-development-spec, docs/master-spec/ only.
+Common [requirement register](requirements.json), [decision register](decision-register.json), [test matrix](test-matrix.json), [agent protocol](AGENT-PROTOCOL.md). Historical source statements via [crosswalk](historical-crosswalk.json). Missing evidence: mark unknown or blocked; no fabricated screenshots, percentages, timings or owner approvals.
+
+## Copyable agent bootstrap
+Read docs/master-spec/START-HERE.md from branch docs/master-development-spec, resolve the current exact specification SHA, then apply the relevant requirements, decisions and tests to the independently assigned workstream. Do not switch the gameplay branch to the docs branch or copy the full game from it. Preserve source assets and independent work. Return exact base/candidate SHA, changed paths, tests with actual scope/results, blockers, and one next action. Never certify release from reference or metadata checks.
+
+## Maintenance
+Stable requirement and decision IDs. On source change, add dated evidence with source pin, don't rewrite historical results. On requirement change, record owner decision, superseded requirement and affected tests. Update current register, crosswalk, matrix, router, decision and readiness versions coherently; historical inventory pins remain unchanged. See [ACCEPTANCE-CHECKLIST.md](ACCEPTANCE-CHECKLIST.md).

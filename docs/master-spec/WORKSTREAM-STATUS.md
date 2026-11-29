@@ -3,7 +3,7 @@ Percentages are different measures and cannot be averaged into one game-complete
 
 | Session | Latest defensible measure | Basis / gap |
 |---|---:|---|
-| Master Specification | ~90% estimated | 237/237 reconstructed archive records indexed; source and physics contracts, 37 groups; architecture contract and 288-record inventory added; 94 packaged assets and animation/audio/VFX contract added; 54-group test routing and executed metadata validation added; licensing, fire lifecycle, runtime regression suite and independent parity open. Editorial estimate, not measured labor. |
+| Master Specification | ~94% estimated | 237/237 reconstructed archive records indexed; source and physics contracts, 37 groups; architecture contract and 288-record inventory added; 94 packaged assets and animation/audio/VFX contract added; 62-group routing, fire lifecycle, independent formula checks, startup and acceptance protocols; remaining post-archive gap review, CLI/agent trial and owner approval; game runtime/rights/parity separately open. Editorial estimate, not measured labor. |
 | Dragon Defense main gameplay | 80% last reported Nov 27 | Prior assistant estimate; native test on historical integrated candidate does not establish current primary RC59 or RC174 parity. Exact-source release/art acceptance open. |
 | Combined Integration Preview | 80% last reported Nov 27 | Prior Preview 10 estimate; Preview 11 expansion separately uncertified. |
 | Broad Street Viewer architecture | 53.7% readiness Nov 26 | Tracker mean over 123 modeled records; old denominator excludes expanded scope. New frozen inventory 286/286 eligible footprints covered, 2 held heights and 2 boundary exclusions. No expanded readiness re-score. |
@@ -23,3 +23,6 @@ v0.6.0 report context 2026-11-29 00:38 EST: all 37 groups test-routed, 14 negati
 
 
 v0.7.0 report context 2026-11-29 01:52 EST: 43 decision records (41 open, two documentation-only resolved), 62 routed test groups, 34/34 standalone analytic fixtures passed; fire lifecycle source audited. Remaining owner decisions, per-file license, production test execution and exact reconstruction evidence. Other session estimates historical.
+
+
+v0.8.0 report context 2026-11-29 13:14 EST: all 37 DD groups in seven routes, 44 decisions, 62 test groups; 14 complementary negative mutations rejected. Spec publication checklist 7/10 met, three open. Latest inspected Preview11 7199423ae4d84c51ef1fa5741f6ccd3e591eb91c remains uncertified. Other session percentages historical and unchanged.

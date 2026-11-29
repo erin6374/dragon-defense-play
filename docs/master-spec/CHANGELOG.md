@@ -1,5 +1,8 @@
 # Master specification changelog
 
+## 0.8.0 — 2026-11-29 (EST)
+Agent startup, seven workstream routes, acceptance checklist and exact later Preview11 gate snapshot; complementary validation with 14 negative mutations; explicit 7/10 specification publication criteria, three open. No game, CI or CLI execution.
+
 ## 0.7.0 — 2026-11-29 (EST)
 Prioritized 43-item decision register, fire lifecycle and timing audit, 34 executed independent formula cases and eight new test groups. No runtime or production edits; previous v0.6.0 metadata self-test report retained.
 

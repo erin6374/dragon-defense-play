@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "spec_version": "0.8.0",
+  "source_commit": "7199423ae4d84c51ef1fa5741f6ccd3e591eb91c",
+  "source_path": "qa/park13-release-gate.mjs",
+  "build": "5.5.0-integration.11",
+  "scope": "Source-observed gate; use exact candidate executable gate rather than static manifest for runtime release.",
+  "source": {
+    "records": 165,
+    "originalParcels": 122,
+    "footprintChecks": 33825,
+    "surfaceChecks": 326880,
+    "rearTies": 5,
+    "conflicts": 0,
+    "lifecycleTargets": 165
+  },
+  "browser": {
+    "runs": 2,
+    "originalParcels": 122,
+    "expansionEnabled": 165,
+    "expansionDisabled": null,
+    "errors": 0,
+    "liveDamageAndRepair": true
+  },
+  "native": {
+    "renderer": "RTX 3060",
+    "excludeSoftware": true,
+    "preset": "Balanced",
+    "fpsCap": 45,
+    "viewport": [
+      1280,
+      720
+    ],
+    "cases": [
+      "traverse",
+      "bombardment"
+    ],
+    "minSamples": 300,
+    "minAverageFPS": 40,
+    "maxEnabledP95Ms": 40,
+    "minEnabledFPSRatio": 0.9,
+    "maxEnabledP95Ratio": 1.2
+  },
+  "visual": {
+    "views": [
+      "north",
+      "central",
+      "south",
+      "campus",
+      "street-seams",
+      "damage-repair"
+    ],
+    "reviewerRequired": true
+  },
+  "package": {
+    "platform": "win32",
+    "rollbackSource": "9603dcd0ff83867d25d435749354ca1681a0834b",
+    "cases": [
+      [
+        "baseline",
+        "baseline",
+        "5.5.0-integration.11",
+        0
+      ],
+      [
+        "expansion",
+        "expansion",
+        "5.5.0-integration.11",
+        165
+      ],
+      [
+        "rollback",
+        "rollback",
+        "5.5.0-integration.10",
+        0
+      ],
+      [
+        "candidate-relaunch",
+        "expansion",
+        "5.5.0-integration.11",
+        165
+      ]
+    ],
+    "rollbackCompatibility": "process-local-mime"
+  },
+  "observed_manifest": {
+    "releaseCertified": false,
+    "priorEvidenceSource": "4319c92d7679a6451e935decc23db9d222b30c73",
+    "backend": "SwiftShader",
+    "scope": "prior source/browser A/B only; not exact current SHA"
+  },
+  "release_certified": false
+}

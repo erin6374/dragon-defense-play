@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "spec_version": "0.8.0",
+  "scope": "Specification publication readiness, not game release. Checklist status is editorial and does not quantify game completion.",
+  "criteria": [
+    {
+      "id": "S01",
+      "title": "All reconstructed archive rows mapped",
+      "status": "met"
+    },
+    {
+      "id": "S02",
+      "title": "Requirement/test links and decisions validated",
+      "status": "met"
+    },
+    {
+      "id": "S03",
+      "title": "Pinned architectural and packaged asset inventories",
+      "status": "met"
+    },
+    {
+      "id": "S04",
+      "title": "Subsystem contracts and source discrepancies",
+      "status": "met"
+    },
+    {
+      "id": "S05",
+      "title": "Clean-room milestones and reference formula fixtures",
+      "status": "met"
+    },
+    {
+      "id": "S06",
+      "title": "Agent startup, task routing and evidence protocol",
+      "status": "met"
+    },
+    {
+      "id": "S07",
+      "title": "Exact candidate release-gate snapshot",
+      "status": "met"
+    },
+    {
+      "id": "S08",
+      "title": "Post-archive requirement gap review / owner-approved unresolved tuning",
+      "status": "open"
+    },
+    {
+      "id": "S09",
+      "title": "Actual Node CLI run in checked-out repository and independent agent usability trial",
+      "status": "open"
+    },
+    {
+      "id": "S10",
+      "title": "Owner approval of v1.0 scope, unresolved decisions and maintenance policy",
+      "status": "open"
+    }
+  ],
+  "v1_approved": false,
+  "game_release_certified": false
+}

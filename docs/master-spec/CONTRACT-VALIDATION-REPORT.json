@@ -1,0 +1,126 @@
+{
+  "spec_version": "0.8.0",
+  "report_context": "2026-11-29T13:14:00-05:00",
+  "parent": "4bf7a85419da0cb07af334e35fe9bb2835168c9e",
+  "source_gate_pin": "7199423ae4d84c51ef1fa5741f6ccd3e591eb91c",
+  "scope": "Pure checkContract/checkSelfTests functions executed in JavaScript tool runtime; Node wrappers and game not run.",
+  "ok": true,
+  "baseline": {
+    "ok": true,
+    "errors": [],
+    "counts": {
+      "requirements": 37,
+      "archive": 237,
+      "tests": 62,
+      "decisions": 44,
+      "profiles": 7,
+      "buildings": 288,
+      "assets": 94,
+      "readinessMet": 7,
+      "readinessTotal": 10
+    },
+    "release_certified": false
+  },
+  "negatives": [
+    {
+      "name": "duplicate decision",
+      "rejected": true,
+      "errors": [
+        "duplicate decision"
+      ]
+    },
+    {
+      "name": "unknown decision requirement",
+      "rejected": true,
+      "errors": [
+        "invalid decision C01"
+      ]
+    },
+    {
+      "name": "wrong decision priority",
+      "rejected": true,
+      "errors": [
+        "invalid decision C01"
+      ]
+    },
+    {
+      "name": "broken archive",
+      "rejected": true,
+      "errors": [
+        "reverse DD-001/01-01",
+        "forward 01-01/DD-999"
+      ]
+    },
+    {
+      "name": "unrouted requirement",
+      "rejected": true,
+      "errors": [
+        "no agent route DD-001"
+      ]
+    },
+    {
+      "name": "missing route test",
+      "rejected": true,
+      "errors": [
+        "test route mismatch gameplay"
+      ]
+    },
+    {
+      "name": "gate SHA mismatch",
+      "rejected": true,
+      "errors": [
+        "gate source not pinned"
+      ]
+    },
+    {
+      "name": "gate count mismatch",
+      "rejected": true,
+      "errors": [
+        "gate count mismatch"
+      ]
+    },
+    {
+      "name": "missing rollback",
+      "rejected": true,
+      "errors": [
+        "package sequence invalid"
+      ]
+    },
+    {
+      "name": "false release",
+      "rejected": true,
+      "errors": [
+        "unsupported release certification"
+      ]
+    },
+    {
+      "name": "premature v1",
+      "rejected": true,
+      "errors": [
+        "premature v1 approval"
+      ]
+    },
+    {
+      "name": "unsupported verification",
+      "rejected": true,
+      "errors": [
+        "unsupported verification DD-001"
+      ]
+    },
+    {
+      "name": "inventory drift",
+      "rejected": true,
+      "errors": [
+        "building counts",
+        "gate count mismatch"
+      ]
+    },
+    {
+      "name": "false test result",
+      "rejected": true,
+      "errors": [
+        "invalid test T01"
+      ]
+    }
+  ]
+}
