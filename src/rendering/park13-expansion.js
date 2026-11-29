@@ -47,6 +47,45 @@ export function buildPark13RoadMarkings(roads,joints){
  }
  return markings;
 }
+// Provisional vertical transition, not surveyed terrain. The front tie is
+// the mapped Review37 road (.135 minus .34) and walk (.255 minus .34).
+// The rear tie matches the retained procedural road/walk top elevations.
+// Keep original GIS X/Z polygons and a shared piecewise planar grade so
+// paint cannot float off or sink into the road when a triangle spans a tie.
+export const PARK13_SURFACE_PROFILE=Object.freeze({frontZ:-116,rearZ:-201,frontRoad:-.205,rearRoad:-.38,frontWalk:-.085,rearWalk:-.235,paintLift:.012,pathInset:.005});
+export function park13SurfaceY(kind,z){
+ const p=PARK13_SURFACE_PROFILE,t=Math.max(0,Math.min(1,(z-p.rearZ)/(p.frontZ-p.rearZ)));
+ const road=p.rearRoad+(p.frontRoad-p.rearRoad)*t,walk=p.rearWalk+(p.frontWalk-p.rearWalk)*t;
+ if(kind==='road')return road;
+ if(kind==='walk')return walk;
+ if(kind==='path')return walk-p.pathInset;
+ if(kind==='paint')return road+p.paintLift;
+ throw Error('Unknown Park13 pavement kind '+kind);
+}
+export function park13GradeTriangles(triangle){
+ let pieces=[triangle];
+ for(const z of [PARK13_SURFACE_PROFILE.rearZ,PARK13_SURFACE_PROFILE.frontZ]){
+  pieces=pieces.flatMap(poly=>{
+   if(!poly.some(p=>p[1]<z)||!poly.some(p=>p[1]>z))return [poly];
+   const clip=side=>{
+    const out=[];
+    for(let i=0;i<poly.length;i++){
+     const a=poly[i],b=poly[(i+1)%poly.length],ai=side*(a[1]-z)>=0,bi=side*(b[1]-z)>=0;
+     if(ai)out.push(a);
+     if(ai!==bi){const t=(z-a[1])/(b[1]-a[1]);out.push([a[0]+t*(b[0]-a[0]),z]);}
+    }
+    return out;
+   };
+   return [clip(-1),clip(1)].filter(p=>p.length>=3);
+  });
+ }
+ const triangles=[];
+ for(const p of pieces)for(let i=1;i+1<p.length;i++){
+  const [a,b,c]=[p[0],p[i],p[i+1]];
+  if(Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))>1e-12)triangles.push([a,b,c]);
+ }
+ return triangles;
+}
 export function preparePark13Expansion(pilot,south,realm,southRealm,seam,campus){
  if(pilot.records.length!==163||south.records.length!==2||pilot.held.length!==1||
  pilot.held[0].bin!=='1048635'||realm.roads.length!==274||southRealm.roads.length!==58||
@@ -61,9 +100,9 @@ export function preparePark13Expansion(pilot,south,realm,southRealm,seam,campus)
  const campusItems=[...campus.roads,...campus.sidewalks,...campus.roadJoints,...campus.sidewalkJoints,...campus.pedestrianPaths];
  for(const item of campusItems){const p=item.polys.flat(2);zones.push(shift({minX:Math.min(...p.map(v=>v[0])),maxX:Math.max(...p.map(v=>v[0])),minZ:Math.min(...p.map(v=>v[1])),maxZ:Math.max(...p.map(v=>v[1]))}));}
  const surfaces=[
- {items:[...realm.sidewalks,...realm.sidewalkJoints,...southRealm.sidewalks,...southRealm.sidewalkJoints,...seam.sidewalkSeams,...campus.sidewalks,...campus.sidewalkJoints],color:0xadaaa0,y:-.215},
- {items:[...realm.roads,...realm.roadJoints,...southRealm.roads,...southRealm.roadJoints,...seam.roadSeams,...campus.roads,...campus.roadJoints],color:0x454a4c,y:-.195},
- {items:[...southRealm.pedestrianPaths,...campus.pedestrianPaths],color:0xb3a69a,y:-.21}
+ {items:[...realm.sidewalks,...realm.sidewalkJoints,...southRealm.sidewalks,...southRealm.sidewalkJoints,...seam.sidewalkSeams,...campus.sidewalks,...campus.sidewalkJoints],color:0xadaaa0,kind:'walk',y:-.215},
+ {items:[...realm.roads,...realm.roadJoints,...southRealm.roads,...southRealm.roadJoints,...seam.roadSeams,...campus.roads,...campus.roadJoints],color:0x454a4c,kind:'road',y:-.195},
+ {items:[...southRealm.pedestrianPaths,...campus.pedestrianPaths],color:0xb3a69a,kind:'path',y:-.21}
  ];
  const markingRoads=[...realm.roads,...southRealm.roads,...campus.roads];
  const roadMarkings=buildPark13RoadMarkings(markingRoads,[...realm.roadJoints,...southRealm.roadJoints,...campus.roadJoints]);
@@ -144,13 +183,15 @@ export function createPark13Expansion(T,data){
   const mesh=new T.InstancedMesh(cube,mat(c),items.length);items.forEach((item,i)=>{mesh.setMatrixAt(i,item.matrix);item.owner.details.push({mesh,index:i,original:item.matrix,color:c});});mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.name='Park13 details '+c;architecture.add(mesh);
  }
  const publicRealm=new T.Group();publicRealm.name='Park13 provisional road widths';root.add(publicRealm);
- for(const {items,color,y} of data.surfaces){
+ for(const {items,color,y,kind} of data.surfaces){
   const pos=[];
   for(const item of items)for(const poly of item.polys){
    const rings=poly.map(r=>{const points=r.map(([x,z])=>new T.Vector2(x,z));if(points[0].equals(points.at(-1)))points.pop();return points;});
    const [outer,...holes]=rings,faces=T.ShapeUtils.triangulateShape(outer,holes),vertices=rings.flat();
    if(!faces.length)throw Error('Empty pavement triangulation '+item.id);
-   for(const face of faces)for(const i of face){const p=vertices[i];pos.push(p.x,y,p.y);}
+   for(const face of faces){const triangle=face.map(i=>[vertices[i].x,vertices[i].y]);
+    for(const piece of kind?park13GradeTriangles(triangle):[triangle])for(const [x,z] of piece)pos.push(x,kind?park13SurfaceY(kind,z):y,z);
+   }
   }
   if(!pos.length)continue;
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();geo.computeBoundingSphere();
@@ -159,7 +200,8 @@ export function createPark13Expansion(T,data){
  // One static paint batch; no new road footprint or collision surface.
  const paintPositions=[];
  for(const item of data.roadMarkings??[])for(const poly of item.polys){
-  const ring=poly[0];for(const i of [0,2,1,0,3,2])paintPositions.push(ring[i][0],-.183,ring[i][1]);
+  const ring=poly[0];for(const ids of [[0,2,1],[0,3,2]])for(const piece of park13GradeTriangles(ids.map(i=>ring[i])))
+   for(const [x,z] of piece)paintPositions.push(x,park13SurfaceY('paint',z),z);
  }
  if(paintPositions.length){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(paintPositions,3));g.computeVertexNormals();g.computeBoundingSphere();
