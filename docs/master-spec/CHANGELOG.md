@@ -1,5 +1,8 @@
 # Master specification changelog
 
+## 0.9.0 — 2026-11-29 (EST)
+Bounded 20-directive review, four additional requirement/test groups, two decision risks, proposed backlog, gap validator with eight rejected negative cases; gate rechecked unchanged. Publication candidate not approved.
+
 ## 0.8.0 — 2026-11-29 (EST)
 Agent startup, seven workstream routes, acceptance checklist and exact later Preview11 gate snapshot; complementary validation with 14 negative mutations; explicit 7/10 specification publication criteria, three open. No game, CI or CLI execution.
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "spec_version": "0.8.0",
+  "spec_version": "0.9.0",
   "scope": "Specification publication readiness, not game release. Checklist status is editorial and does not quantify game completion.",
   "criteria": [
     {
@@ -40,8 +40,9 @@
     },
     {
       "id": "S08",
-      "title": "Post-archive requirement gap review / owner-approved unresolved tuning",
-      "status": "open"
+      "title": "Bounded later-directive review completed; owner acceptance of unresolved tuning and missing-source scope pending",
+      "status": "open",
+      "note": "20 supplemental directives, four additional groups. Not exhaustive; approval remains open."
     },
     {
       "id": "S09",

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "spec_version": "0.8.0",
+  "spec_version": "0.9.0",
   "scope": "Prioritized triage proposals, not owner approvals. C10/C37 resolved only in documentation; no runtime fixes.",
   "source_commit": "c48eb3ce8faca43c29b6874030cdd55ecbf49d11",
   "records": [
@@ -471,6 +471,28 @@
       "title": "Preview 11 acceptance gate drift",
       "status": "open",
       "next_action": "Use exact candidate gate source; earlier 322560 surface checks obsolete for this pinned candidate, new 326880 plus rearTies=5 and four ordered Windows launch cases. Re-run gate only with exact evidence."
+    },
+    {
+      "id": "C45",
+      "priority": "high",
+      "requirement_ids": [
+        "DD-038",
+        "DD-020"
+      ],
+      "title": "Reference archive access and redistribution",
+      "status": "open",
+      "next_action": "Recover authorized originals, index source/date/rights, report missing files; do not publish restricted imagery."
+    },
+    {
+      "id": "C46",
+      "priority": "medium",
+      "requirement_ids": [
+        "DD-039",
+        "DD-041"
+      ],
+      "title": "Viewer and local utility availability",
+      "status": "open",
+      "next_action": "Verify actual pinned launch and visible fallback, confirm worker scope and errors."
     }
   ]
 }

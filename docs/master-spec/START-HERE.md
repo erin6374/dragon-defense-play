@@ -1,4 +1,4 @@
-# Start here — Dragon Defense master specification v0.8.0
+# Start here — Dragon Defense master specification v0.9.0
 For ChatGPT, Codex and Antigravity. This is the entry point, not a release. Do not reopen every historical chat or read giant handoff histories unless needed.
 
 ## Five-minute startup
@@ -6,7 +6,7 @@ For ChatGPT, Codex and Antigravity. This is the entry point, not a release. Do n
 2. Read MASTER-SPEC overview and relevant DD requirements. Use agent-routing.json to identify relevant contract files and test IDs; filter again to the actual task. Read decision-register.json for intersecting conflicts. Latest explicit owner decision governs; existing source is evidence, not authority to change the requirement.
 3. Check change ownership and base SHA before editing. If another agent owns the same files, isolate patch or defer. Choose one bounded coherent change. Record expected acceptance and affected tests; avoid a full rebuild or costly native capture for a docs-only edit.
 4. Implement, run targeted tests, inspect actual outputs, then hand off exact candidate SHA, affected requirement IDs, paths, evidence, limitations and next action. Use AGENT-PROTOCOL.md. Test result at another SHA remains historical. No untested release claims.
-5. Before promotion, read current executable candidate release policy and all applicable gates. Product owner approves art/human play and release; no automatic publication. Run both metadata validators for specification changes: node docs/master-spec/validate-spec.mjs --self-test and node docs/master-spec/validate-contract.mjs --self-test. Reference formulas: node docs/master-spec/reference-physics.mjs. These do not test gameplay. Node CLI wrappers not yet executed in this audit.
+5. Before promotion, read current executable candidate release policy and all applicable gates. Product owner approves art/human play and release; no automatic publication. Run the metadata validators for specification changes: node docs/master-spec/validate-spec.mjs --self-test and node docs/master-spec/validate-contract.mjs --self-test. Also node docs/master-spec/validate-gap-review.mjs --self-test. Reference formulas: node docs/master-spec/reference-physics.mjs. These do not test gameplay. Node CLI wrappers not yet executed in this audit.
 
 ## Read only the relevant contract
 - **Main gameplay / independent Antigravity tasks:** [GAMEPLAY-CONTRACTS.md](GAMEPLAY-CONTRACTS.md), [PHYSICS-CONTRACTS.md](PHYSICS-CONTRACTS.md), [FIRE-LIFECYCLE.md](FIRE-LIFECYCLE.md), [ASSET-ANIMATION-STANDARD.md](ASSET-ANIMATION-STANDARD.md). Assigned producer branch only; never edit both producers in one task.
@@ -23,3 +23,4 @@ Read docs/master-spec/START-HERE.md from branch docs/master-development-spec, re
 
 ## Maintenance
 Stable requirement and decision IDs. On source change, add dated evidence with source pin, don't rewrite historical results. On requirement change, record owner decision, superseded requirement and affected tests. Update current register, crosswalk, matrix, router, decision and readiness versions coherently; historical inventory pins remain unchanged. See [ACCEPTANCE-CHECKLIST.md](ACCEPTANCE-CHECKLIST.md).
+For post-archive directives use LATER-DIRECTIVES.md/later-directives.json and proposed development-backlog.json. Keep authorized visual originals private. Publication checklist remains 7/10; no inferred approval.

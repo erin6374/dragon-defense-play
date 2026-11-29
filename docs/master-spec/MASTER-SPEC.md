@@ -1,6 +1,6 @@
 # Tech Freire Dragon Defense — Master Development Specification
 
-Version **0.8.0** | Audit 2026-11-29 (EST) | documentation-only | not a game release
+Version **0.9.0** | Audit 2026-11-29 (EST) | documentation-only | not a game release
 
 **Authority:** This is the durable normative reference for ChatGPT, Codex and Antigravity. Initial audit edition; owner requirements remain binding, proposed thresholds are not silently promoted to owner decisions. Live branch build-info and exact-SHA QA establish implementation and verification, not this document alone. Read [requirements.json](requirements.json), [AUDIT.md](AUDIT.md), [RECONSTRUCTION.md](RECONSTRUCTION.md), [AGENT-PROTOCOL.md](AGENT-PROTOCOL.md) and [REGRESSION-STANDARDS.md](REGRESSION-STANDARDS.md) as needed. See [CHANGELOG.md](CHANGELOG.md). Existing handoff documents are not superseded for live progress.
 
@@ -71,3 +71,6 @@ See [GAMEPLAY-CONTRACTS.md](GAMEPLAY-CONTRACTS.md) for source-pinned inputs, cam
 
 ## v0.8.0 adoption and acceptance
 Begin with [START-HERE.md](START-HERE.md). [agent-routing.json](agent-routing.json) maps seven workstream profiles to all 37 requirements and relevant test groups. [ACCEPTANCE-CHECKLIST.md](ACCEPTANCE-CHECKLIST.md), [spec-readiness.json](spec-readiness.json), and [release-gate-snapshot.json](release-gate-snapshot.json) distinguish specification, task and game-release acceptance. [validate-contract.mjs](validate-contract.mjs) adds cross-register, decision, route and gate checks. [CONTRACT-VALIDATION-REPORT.json](CONTRACT-VALIDATION-REPORT.json) records pure function tests, not gameplay or actual CLI runs.
+
+## v0.9.0 publication candidate
+[LATER-DIRECTIVES.md](LATER-DIRECTIVES.md), [later-directives.json](later-directives.json), [development-backlog.json](development-backlog.json) supplement the original 237 rows. 41 requirement groups, 66 test groups, 46 decision records. [Gap validator](validate-gap-review.mjs) and [report](GAP-VALIDATION-REPORT.json) are metadata-only. v1.0 pending owner acceptance and actual CLI/independent agent trial. Earlier documents retain their revision scope.

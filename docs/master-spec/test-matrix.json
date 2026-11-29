@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "spec_version": "0.8.0",
+  "spec_version": "0.9.0",
   "scope": "Routing only; no runtime acceptance inferred.",
   "groups": [
     {
@@ -619,6 +619,48 @@
       "title": "Key aliases and focus loss",
       "requirement_ids": [
         "DD-004"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T18",
+      "title": "Reference archive and provenance",
+      "requirement_ids": [
+        "DD-020",
+        "DD-038"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T19",
+      "title": "Versioned building viewer and capture fallback",
+      "requirement_ids": [
+        "DD-020",
+        "DD-039"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T20",
+      "title": "Editable source and architecture round-trip",
+      "requirement_ids": [
+        "DD-026",
+        "DD-027",
+        "DD-040"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "T21",
+      "title": "Local diagnostic utility and evidence",
+      "requirement_ids": [
+        "DD-025",
+        "DD-029",
+        "DD-041"
       ],
       "status": "proposed",
       "result": "not_run_in_spec_audit"

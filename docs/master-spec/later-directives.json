@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "spec_version": "0.9.0",
+  "scope": "Bounded paraphrases from visible project excerpts and retrieved summaries, not verbatim or exhaustive; original 237 records remain separate; no private imagery copied.",
+  "records": [
+    {
+      "id": "L01",
+      "date": "2026-11-18",
+      "evidence": "direct_project_excerpt",
+      "statement": "Gradual 5–15% ordinary school damage; no old/new building overlap.",
+      "master_ids": [
+        "DD-011",
+        "DD-012",
+        "DD-016"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "id": "L02",
+      "date": "2026-11-19",
+      "evidence": "direct_project_excerpt",
+      "statement": "Hands-on active playtest and recording review, not idle dragon.",
+      "master_ids": [
+        "DD-003",
+        "DD-029"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "id": "L03",
+      "date": "2026-11-22",
+      "evidence": "retrieved_summary",
+      "statement": "Package architecture work for Antigravity, update viewer.",
+      "master_ids": [
+        "DD-020",
+        "DD-039",
+        "DD-040"
+      ],
+      "coverage": "expanded"
+    },
+    {
+      "id": "L04",
+      "date": "2026-11-23",
+      "evidence": "direct_project_excerpt",
+      "statement": "Connected geometry for later STL; complete/in-progress checklist.",
+      "master_ids": [
+        "DD-020",
+        "DD-028",
+        "DD-039"
+      ],
+      "coverage": "expanded"
+    },
+    {
+      "id": "L05",
+      "date": "2026-11-24",
+      "evidence": "direct_project_excerpt",
+      "statement": "Refine block before STL; correct southern buildings past Diamond.",
+      "master_ids": [
+        "DD-016",
+        "DD-020"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "id": "L06",
+      "date": "2026-11-25",
+      "evidence": "direct_project_excerpt",
+      "statement": "Eastern timestamp and project/version; distinguish build and verification time.",
+      "master_ids": [
+        "DD-034"
+      ],
+      "coverage": "expanded"
+    },
+    {
+      "id": "L07",
+      "date": "2026-11-25",
+      "evidence": "direct_project_excerpt",
+      "statement": "Independent European Dragon studio with real pre-rigged model, five original clips, orbit/zoom, scrub, speed and rig visualization.",
+      "master_ids": [
+        "DD-031",
+        "DD-005"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "id": "L08",
+      "date": "2026-11-25",
+      "evidence": "direct_project_excerpt",
+      "statement": "Prepare high-fidelity Unity simultaneously with browser development.",
+      "master_ids": [
+        "DD-028"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "id": "L09",
+      "date": "2026-11-25",
+      "evidence": "retrieved_summary",
+      "statement": "Consolidated local utility for efficient diagnostic work.",
+      "master_ids": [
+        "DD-041",
+        "DD-030"
+      ],
+      "coverage": "new"
+    },
+    {
+      "id": "L10",
+      "date": "2026-11-25",
+      "evidence": "direct_project_excerpt",
+      "statement": "Android-compatible link.",
+      "master_ids": [
+        "DD-026",
+        "DD-033"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "id": "L11",
+      "date": "2026-11-26",
+      "evidence": "direct_project_excerpt",
+      "statement": "Reusable rowhouse templates pilot 2428–2432 N Park; individual photo details.",
+      "master_ids": [
+        "DD-020"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "id": "L12",
+      "date": "2026-11-26",
+      "evidence": "direct_project_excerpt",
+      "statement": "Separate interim integration branch; not final combination.",
+      "master_ids": [
+        "DD-027",
+        "DD-040"
+      ],
+      "coverage": "expanded"
+    },
+    {
+      "id": "L13",
+      "date": "2026-11-26",
+      "evidence": "retrieved_summary",
+      "statement": "Restore mid/background, remove Burn Street, fix freezes/shared damage/settings/camera/infrastructure.",
+      "master_ids": [
+        "DD-004",
+        "DD-012",
+        "DD-016",
+        "DD-023",
+        "DD-024",
+        "DD-025"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "id": "L14",
+      "date": "2026-11-26",
+      "evidence": "direct_project_excerpt",
+      "statement": "School interior accurate; churches/auditoria appropriate, others approximate.",
+      "master_ids": [
+        "DD-018",
+        "DD-019"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "id": "L15",
+      "date": "2026-11-26",
+      "evidence": "retrieved_summary",
+      "statement": "JPEG preview display failure; accessible contact sheet fallback.",
+      "master_ids": [
+        "DD-039",
+        "DD-037"
+      ],
+      "coverage": "new"
+    },
+    {
+      "id": "L16",
+      "date": "2026-11-27",
+      "evidence": "direct_project_excerpt",
+      "statement": "Broad to 13th, lower detail Park–13th, mixed flipped Watts rear proxies marked.",
+      "master_ids": [
+        "DD-016",
+        "DD-020"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "id": "L17",
+      "date": "2026-11-27",
+      "evidence": "retrieved_summary",
+      "statement": "Far south flight, north fill, destruction, hitching, editable Antigravity copy.",
+      "master_ids": [
+        "DD-004",
+        "DD-012",
+        "DD-016",
+        "DD-025",
+        "DD-040"
+      ],
+      "coverage": "expanded"
+    },
+    {
+      "id": "L18",
+      "date": "2026-11-28",
+      "evidence": "retrieved_summary",
+      "statement": "Only verified newer Park models; preserve Preview 10 separately.",
+      "master_ids": [
+        "DD-017",
+        "DD-040"
+      ],
+      "coverage": "expanded"
+    },
+    {
+      "id": "L19",
+      "date": "2026-11-28",
+      "evidence": "retrieved_summary",
+      "statement": "Percentage update with each session pause.",
+      "master_ids": [
+        "DD-034"
+      ],
+      "coverage": "expanded"
+    },
+    {
+      "id": "L20",
+      "date": "2026-11-29",
+      "evidence": "direct_project_excerpt",
+      "statement": "Gather area/building photos into reusable cross-project reference archive.",
+      "master_ids": [
+        "DD-038"
+      ],
+      "coverage": "new"
+    }
+  ]
+}

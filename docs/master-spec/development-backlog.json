@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "spec_version": "0.9.0",
+  "scope": "Proposed dependency order, not authorization or approved tuning.",
+  "items": [
+    {
+      "rank": 1,
+      "name": "Release regression baseline",
+      "requirements": [
+        "DD-004",
+        "DD-011",
+        "DD-012",
+        "DD-025",
+        "DD-029"
+      ],
+      "decisions": [
+        "C04",
+        "C22",
+        "C23",
+        "C44"
+      ],
+      "acceptance": "Actual ordinary 5/15% impact, exclusive parcel, full corridor control, native paired timing."
+    },
+    {
+      "rank": 2,
+      "name": "Control and fire causality",
+      "requirements": [
+        "DD-004",
+        "DD-014",
+        "DD-015",
+        "DD-036"
+      ],
+      "decisions": [
+        "C05",
+        "C06",
+        "C15",
+        "C16",
+        "C18",
+        "C39",
+        "C40",
+        "C41",
+        "C42",
+        "C43"
+      ],
+      "acceptance": "Owner decision on burn budget and exceptions; deterministic timing/ownership, aliases, scoring."
+    },
+    {
+      "rank": 3,
+      "name": "Campaign and threats",
+      "requirements": [
+        "DD-002",
+        "DD-003",
+        "DD-006",
+        "DD-007",
+        "DD-022"
+      ],
+      "decisions": [
+        "C02",
+        "C03",
+        "C13",
+        "C19",
+        "C21"
+      ],
+      "acceptance": "Approved wave table, actual boss cap and active human campaign."
+    },
+    {
+      "rank": 4,
+      "name": "Architecture and reference exchange",
+      "requirements": [
+        "DD-016",
+        "DD-017",
+        "DD-018",
+        "DD-020",
+        "DD-038",
+        "DD-039",
+        "DD-040"
+      ],
+      "decisions": [
+        "C25",
+        "C26",
+        "C27",
+        "C28",
+        "C45",
+        "C46"
+      ],
+      "acceptance": "Authorized reusable archive, actual viewer captures, reviewed patch, prior preview preserved."
+    },
+    {
+      "rank": 5,
+      "name": "Dragon, audio, rights",
+      "requirements": [
+        "DD-005",
+        "DD-024",
+        "DD-031"
+      ],
+      "decisions": [
+        "C30",
+        "C32",
+        "C33",
+        "C35",
+        "C36"
+      ],
+      "acceptance": "Actual rig/clip, comparison, landing, audio/settings/rights checks."
+    },
+    {
+      "rank": 6,
+      "name": "Release and Unity readiness",
+      "requirements": [
+        "DD-026",
+        "DD-028",
+        "DD-029",
+        "DD-041"
+      ],
+      "decisions": [
+        "C08",
+        "C29",
+        "C38",
+        "C44"
+      ],
+      "acceptance": "Exact browser/native/art/package and rollback, Android separately, independent Unity slice."
+    }
+  ]
+}

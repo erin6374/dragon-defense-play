@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "spec_version": "0.8.0",
+  "spec_version": "0.9.0",
   "project": "Tech Freire Dragon Defense",
   "audit_date": "2026-11-29",
   "status": "initial_audit_not_release_certification",
@@ -16,7 +16,8 @@
     "architecture_inspected": "4dec1f04857e1566cbdc5e0e35105516a15479f7",
     "assets_inspected": "b17a1242d6669658cd178ad38f31933bfc900085",
     "fire_and_tuning_inspected": "c48eb3ce8faca43c29b6874030cdd55ecbf49d11",
-    "release_gate_inspected": "7199423ae4d84c51ef1fa5741f6ccd3e591eb91c"
+    "release_gate_inspected": "7199423ae4d84c51ef1fa5741f6ccd3e591eb91c",
+    "release_gate_rechecked": "069f3f3fa2ec51fdbdb13089af4ba1f39ed4b9d6"
   },
   "status_vocabulary": {
     "requirement": [
@@ -51,7 +52,8 @@
     "v0.5.0 94 packaged asset files indexed with Git blob SHA; rights and binary QA separate. Current procedural Paulo has 13 pose names and hidden comparison UI, European asset not integrated.",
     "v0.6.0: executable metadata validation and test routing; older inventories retain their independent source pins.",
     "v0.7.0 prioritized C01–C43 decision register; fire timing and ownership risks; 34 independent formula fixtures, not production tests.",
-    "v0.8.0 agent startup, scope routing, acceptance checklist and machine-readable gate metadata. Preview11 gate re-read at exact source pin; older gate counts remain historical."
+    "v0.8.0 agent startup, scope routing, acceptance checklist and machine-readable gate metadata. Preview11 gate re-read at exact source pin; older gate counts remain historical.",
+    "v0.9.0 bounded post-archive review adds DD-038–041 and T18–21. Later directives are supplemental, not exhaustive raw transcript."
   ],
   "requirements": [
     {
@@ -1535,13 +1537,13 @@
     {
       "id": "DD-034",
       "domain": "workflow",
-      "requirement": "Continue bounded independent development across sessions; record actual changes/test/blockers and next action; evaluate cadence/resource use, avoid duplicate schedules; configured schedules only, no implied continuous background execution.",
+      "requirement": "Continue bounded independent development across sessions; record actual changes/test/blockers and next action; evaluate cadence/resource use, avoid duplicate schedules; configured schedules only, no implied continuous background execution. Each substantive session pause reports project/version, Eastern report timestamp, distinct known build/test times, and completion basis or historical-estimate qualification.",
       "authority": "confirmed",
       "implementation": "partial",
       "verification": "unverified",
       "origin": "archive 15/17",
       "evidence": [],
-      "acceptance": "T14: audit task ownership/run logs and handoffs, accepted outcomes versus redundant checks, no false progress.",
+      "acceptance": "T14: audit task ownership/run logs and handoffs, accepted outcomes versus redundant checks, no false progress. Verify traceable report and no invented current progress.",
       "archive_ids": [
         "15-12",
         "17-01",
@@ -1621,6 +1623,61 @@
       "archive_ids": [
         "16-05"
       ]
+    },
+    {
+      "id": "DD-038",
+      "domain": "architecture",
+      "requirement": "Maintain a reusable indexed visual reference archive covering the area/buildings, Street View, Google Earth, maps and photos to avoid repeated uploads. Preserve source, capture date, location, orientation, building identity and rights.",
+      "authority": "confirmed",
+      "implementation": "planned",
+      "verification": "unverified",
+      "origin": "Nov 29 owner request; manifest fields proposed",
+      "evidence": [],
+      "acceptance": "Authorized archive/index resolves available original references across sessions; deduplicate by content identity; report missing files, dates and permitted uses, never publish restricted imagery.",
+      "archive_ids": []
+    },
+    {
+      "id": "DD-039",
+      "domain": "architecture",
+      "requirement": "Provide an accessible version-visible building viewer and actual rendered contact-sheet fallback; show per-building readiness, revision changes and held/proxy geometry. Windows viewer when requested; do not infer successful display.",
+      "authority": "confirmed",
+      "implementation": "partial",
+      "verification": "unverified",
+      "origin": "Nov 22–26 owner viewer/checklist/contact-sheet directions; retrieved JPEG display issue",
+      "evidence": [],
+      "acceptance": "Actual pinned Windows launch and visible contact sheet; front/side/rear/oblique images, version, change list, readiness rubric and held flags.",
+      "archive_ids": []
+    },
+    {
+      "id": "DD-040",
+      "domain": "release",
+      "requirement": "Keep combined integration preview independent of both producers, preserve Preview 10 separately, supply runnable preview and editable Antigravity source/exchange at exact revision; review newer architecture without overwriting independent gameplay.",
+      "authority": "confirmed",
+      "implementation": "partial",
+      "verification": "source_checked",
+      "origin": "Nov 26–28 owner interim integration and editable round-trip directions",
+      "evidence": [
+        {
+          "ref": "069f3f3fa2ec51fdbdb13089af4ba1f39ed4b9d6",
+          "path": "ANTIGRAVITY-HANDOFF.md",
+          "kind": "source_checked",
+          "note": "Editable source ZIP and broad-street-only patch documented; no package execution."
+        }
+      ],
+      "acceptance": "Exact source manifest, isolated extraction, actual launch, architecture patch git apply --check, separate bridge review, return branch/commit/patch, preserve both source branches and prior preview.",
+      "archive_ids": []
+    },
+    {
+      "id": "DD-041",
+      "domain": "workflow",
+      "requirement": "Consolidate local diagnostic utilities where practical: browser/WebGL captures, building views, geometry and revision audits, gameplay recording/performance and handoff evidence. Require actual native/local results, opt-in tooling and clear errors.",
+      "authority": "confirmed",
+      "implementation": "unknown",
+      "verification": "unverified",
+      "origin": "Nov 25 owner consolidated utility request; specific functions prior assistant-proposed scope",
+      "evidence": [],
+      "acceptance": "Demonstrate actual local utility workflow, versioned outputs and errors; no source overwrite or assumed success; verify capabilities before claiming complete.",
+      "archive_ids": []
     }
   ]
 }

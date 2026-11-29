@@ -1,0 +1,81 @@
+{
+  "spec_version": "0.9.0",
+  "report_context": "2026-11-29T13:52:12-05:00",
+  "scope": "Pure gap validator executed in JS tool runtime; Node CLI and prior validators not re-executed; no game tests.",
+  "ok": true,
+  "baseline": {
+    "ok": true,
+    "errors": [],
+    "counts": {
+      "requirements": 41,
+      "archive": 237,
+      "later": 20,
+      "tests": 66,
+      "decisions": 46,
+      "profiles": 7,
+      "backlog": 6
+    },
+    "release_certified": false
+  },
+  "negatives": [
+    {
+      "name": "duplicate later",
+      "rejected": true,
+      "errors": [
+        "duplicate id"
+      ]
+    },
+    {
+      "name": "unknown link",
+      "rejected": true,
+      "errors": [
+        "later L01"
+      ]
+    },
+    {
+      "name": "unattributed new requirement",
+      "rejected": true,
+      "errors": [
+        "unattributed DD-038"
+      ]
+    },
+    {
+      "name": "unknown backlog decision",
+      "rejected": true,
+      "errors": [
+        "backlog 1"
+      ]
+    },
+    {
+      "name": "missing test",
+      "rejected": true,
+      "errors": [
+        "missing test DD-038",
+        "route architecture",
+        "route integration"
+      ]
+    },
+    {
+      "name": "missing route",
+      "rejected": true,
+      "errors": [
+        "missing route DD-041",
+        "route architecture"
+      ]
+    },
+    {
+      "name": "premature approval",
+      "rejected": true,
+      "errors": [
+        "premature approval"
+      ]
+    },
+    {
+      "name": "false release",
+      "rejected": true,
+      "errors": [
+        "false release"
+      ]
+    }
+  ]
+}
