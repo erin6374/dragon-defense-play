@@ -25,10 +25,20 @@ try{
    const {VIEWER_TO_GAME_X:dx,VIEWER_TO_GAME_Z:dz}=await import('/src/simulation/viewer-parcels.js');
    const bounds={minX:4+dx,maxX:377+dx,minZ:-201+dz,maxZ:-40+dz};
    const q=window.__DD_QA,rows=q.park13ContextOccupancy(bounds);
-   return {bounds,origin:{dx,dz},rows,repeatable:JSON.stringify(rows)===JSON.stringify(q.park13ContextOccupancy(bounds))};
+   // Read a broad positive-control domain, then independently filter its
+   // returned geometry bounds. An empty campus scope is valid only if
+   // the functioning readback agrees with the independently filtered set.
+   const control=q.park13ContextOccupancy({minX:-2000,maxX:2000,minZ:-2000,maxZ:200});
+   const filtered=control.filter(r=>r.maxX>=bounds.minX&&r.minX<=bounds.maxX&&r.maxZ>=bounds.minZ&&r.minZ<=bounds.maxZ);
+   const controlCounts={};for(const row of control)controlCounts[row.kind]=(controlCounts[row.kind]??0)+1;
+   return {bounds,origin:{dx,dz},rows,repeatable:JSON.stringify(rows)===JSON.stringify(q.park13ContextOccupancy(bounds)),
+    controlCounts,controlRows:control.length,controlMatches:JSON.stringify(filtered)===JSON.stringify(rows)};
   });
   assert.ok(occupancy.repeatable);
-  assert.ok(occupancy.rows.length>0);
+  assert.ok(occupancy.controlMatches,'Scoped occupancy differs from independently filtered positive control');
+  assert.ok(occupancy.controlRows>100,'Expected retained procedural scenery outside campus');
+  for(const kind of ['road','trunk','canopy','main'])assert.ok(occupancy.controlCounts[kind]>0,'Missing positive-control '+kind);
+  if(!enabled)assert.ok(occupancy.rows.length>0,'Baseline should contain legacy campus context');
   const ids=new Set();
   for(const row of occupancy.rows){
    assert.ok(!ids.has(row.id));ids.add(row.id);
@@ -38,9 +48,9 @@ try{
    assert.ok(row.maxX>=occupancy.bounds.minX&&row.minX<=occupancy.bounds.maxX&&row.maxZ>=occupancy.bounds.minZ&&row.minZ<=occupancy.bounds.maxZ);
   }
   const occupancyCounts={};for(const r of occupancy.rows)occupancyCounts[r.kind]=(occupancyCounts[r.kind]??0)+1;
-  state.contextOccupancy={counts:occupancyCounts,rows:occupancy.rows.length};
+  state.contextOccupancy={counts:occupancyCounts,rows:occupancy.rows.length,controlCounts:occupancy.controlCounts,controlRows:occupancy.controlRows,controlMatches:occupancy.controlMatches};
   await writeFile(out+'/context-occupancy-'+(enabled?'expansion':'baseline')+'.json',JSON.stringify({source:report.source,enabled,...occupancy},null,2));
-  console.log('PARK13_CONTEXT_OCCUPANCY '+JSON.stringify({enabled,counts:occupancyCounts,rows:occupancy.rows.length}));
+  console.log('PARK13_CONTEXT_OCCUPANCY '+JSON.stringify({enabled,...state.contextOccupancy}));
   const positions=[[-185,42],[110,55],[360,70]];
   for(const [i,[x,y]] of positions.entries()){
    const png=await page.evaluate(({x,y,i})=>{const q=window.__DD_QA;if(i===0){q.start(1);q.toggleFreeFlight(true);}q.move(x,y);q.stepFrame(4,.05);q.renderFrame(null,0);return window.__DD_RENDERER.domElement.toDataURL('image/png').split(',')[1];},{x,y,i});
