@@ -7575,13 +7575,19 @@ window.__DD_QA={snap,
    return captureSchoolComparison(renderer,sourceComparison.original,sourceComparison.school,gameSchool);
   }),
   schoolExterior:()=>run('schoolExterior',()=>{
-   const {scale,translation}=fitSchoolFromFacade();
+   if(!actualSchoolOverlayReady||!actualSchoolOverlay)throw Error('School geometry is not ready');
+   const {scale,translation,horizontalAlignment:fit}=actualSchoolOverlayStats.calibration;
+   if(!fit||![scale,translation.x,translation.y,translation.z,fit.scale,fit.x,fit.z].every(Number.isFinite)||scale<=0||fit.scale<=0)throw Error('Invalid school exterior probe calibration');
+   actualSchoolOverlay.updateWorldMatrix(true,true);
    const ray=new THREE.Raycaster();
-   // Sample four former gaps and the retained opening at the rear stairs.
+   // Probe the same five source-space positions and distances after applying
+   // the actual model's horizontal envelope fit. Y and the source opening
+   // remain unchanged; this does not enlarge the original probe distances.
    return [[-1,7.2,-29.3],[-1,7.2,-48.3],[1,6.5,-67.8],[1,44.8,-28.4],[1,20,-91]].map(([side,y,z])=>{
-    ray.set(new THREE.Vector3((side===1?45:-28)*scale+translation.x,y*scale,z*scale+translation.z),
+    ray.set(new THREE.Vector3(((side===1?45:-28)*scale+translation.x)*fit.scale+fit.x,
+     y*scale+translation.y,(z*scale+translation.z)*fit.scale+fit.z),
      new THREE.Vector3(-side,0,0));
-    ray.far=3*scale;
+    ray.far=3*scale*fit.scale;
     return ray.intersectObject(actualSchoolOverlay,true)[0]?.object.material.name??null;
    });
   }),
