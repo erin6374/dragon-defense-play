@@ -283,6 +283,23 @@ function renderCharlesRelief(ring,h,box){
   const bays=Math.ceil((q.len-.9)/1.65);
   for(let i=1;i<bays;i++)put(q,.45+(q.len-.9)*i/bays,gy,.055,gh,.20,.035,frame);
  }
+ // Additional coarse granite striations on formerly blank, straight wall
+ // sections. Material precedent: Heintges facade description (six-inch
+ // vertical split-face Mesabi granite); 0.6096 m is an LOD grouping,
+ // NOT the actual stone module. No new windows on undocumented walls.
+ // Original edges prevent relief floating across a merged curved chord.
+ const winding=ring.slice(1).reduce((sum,p,i)=>sum+ring[i][0]*p[1]-p[0]*ring[i][1],0)>=0?1:-1;
+ for(let i=1;i<ring.length;i++){
+  const [x1,z1]=ring[i-1],[x2,z2]=ring[i],len=Math.hypot(x2-x1,z2-z1);
+  if(len<4||len>65)continue;
+  const tx=(x2-x1)/len,tz=(z2-z1)/len,nx=winding*tz,nz=-winding*tx;
+  if(Math.max(Math.abs(nx),Math.abs(nz))<.97)continue;
+  // Preserve the existing central glazed walls and timber entrance zone.
+  if(Math.abs(nz)>.95&&Math.min(x1,x2)>228&&Math.max(x1,x2)<285)continue;
+  if(Math.min(z1,z2)<-159.5&&Math.max(x1,x2)>263&&Math.min(x1,x2)<294)continue;
+  const q={x1,z1,tx,tz,nx,nz},n=Math.floor((len-.8)/.6096),pitch=(len-.8)/n;
+  for(let j=0;j<n;j++)put(q,.4+pitch*(j+.5),h*.445,.10,h*.79,.12,.012,stone);
+ }
  // Use original individual edges, NOT merged chords: a shallow relief
  // on a curved source boundary must follow the real polygon exactly.
  const sign=ring.slice(1).reduce((a,p,i)=>a+ring[i][0]*p[1]-p[0]*ring[i][1],0)>=0?1:-1,arch=[];
