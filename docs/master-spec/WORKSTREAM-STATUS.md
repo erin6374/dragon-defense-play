@@ -35,3 +35,6 @@ v0.9.1 report context 2026-11-29 14:58 EST: candidate prepared, 3/3 metadata rou
 
 
 v0.9.1 evidence refresh 2026-11-29 15:46 EST: all four committed validation suites executed together against the exact pinned JSON inputs via in-memory adapters, 70/70 cases passed, actual native Node CLI blocked by GitHub DNS. Independent-agent prompts prepared, not launched. 7/10 publication criteria remain met. Other workstream estimates unchanged/historical. No validated inputs or gameplay changed.
+
+
+v0.9.1 2026-11-29 15:54 EST: 94/94 asset tree identity checks passed; per-file rights queue established (88 media follow-ups, two documented CC0, four metadata). Bounded navigation audit passed. Native Git DNS and alternate raw download blocked; independent agent trials not launched. Editorial estimate remains ~98%, 7/10 formal publication criteria. Other estimates historical; no gameplay/architecture changes.

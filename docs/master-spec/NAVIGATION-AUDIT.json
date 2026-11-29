@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "spec_version": "0.9.1",
+  "report_time": "2026-11-29T15:54:06-05:00",
+  "parent": "9d42a5fd446f09a822caebfad535849b297a1e0d",
+  "scope": "Bounded local Markdown link target check in 14 entrypoint/policy/technical documents, including changed entrypoints; no anchor/external URL/content verification, not exhaustive.",
+  "documents": [
+    "START-HERE.md",
+    "MASTER-SPEC.md",
+    "ACCEPTANCE-CHECKLIST.md",
+    "AGENT-PROTOCOL.md",
+    "AGENT-TRIAL.md",
+    "AGENT-TRIAL-PROMPTS.md",
+    "PUBLICATION-CANDIDATE.md",
+    "REGRESSION-STANDARDS.md",
+    "RECONSTRUCTION.md",
+    "ARCHITECTURE-STANDARD.md",
+    "ASSET-ANIMATION-STANDARD.md",
+    "LATER-DIRECTIVES.md",
+    "CLEAN-ROOM-IMPLEMENTATION.md",
+    "WORKSTREAM-STATUS.md"
+  ],
+  "local_link_occurrences": 84,
+  "unique_targets": 44,
+  "broken_targets": [],
+  "passed": true
+}
