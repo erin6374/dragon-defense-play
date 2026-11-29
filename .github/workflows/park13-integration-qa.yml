@@ -36,6 +36,7 @@ jobs:
           node tests/paulo-rig-audit.mjs
           node tests/park13-roof-prototype.mjs
           node tests/park13-tree-import.mjs
+          node tests/park13-tree-prototype.mjs
           node tests/park13-release-gate.mjs
           node qa/park13-visual-review.mjs --self-test
           node tests/park13-native-metrics.mjs
