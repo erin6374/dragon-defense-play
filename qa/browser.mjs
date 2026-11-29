@@ -1811,7 +1811,10 @@ try {
   assert.ok(groundWind.result.carTilt>1,'sedan rocks onto its side');
   assert.ok(groundWind.result.personX>20&&groundWind.result.personTilt>1.2,
     'pedestrian falls and skids across the pavement');
-  assert.ok(groundWind.result.foliageBend>.25,'plants bend into the gust');
+  assert.ok(groundWind.result.streetFoliageBend>0,'existing school-front scrub responds to street gust');
+  assert.equal(groundWind.result.plant.name,'main crown');
+  assert.ok(groundWind.result.foliageBend>.25,'mapped tree canopy bends into the gust');
+  assert.equal(groundWind.result.foliageRecovered,true,'mapped foliage returns to its original orientation');
   assert.ok(groundWind.result.carRecovered&&groundWind.result.personRecovered,
     'wind reactions return to upright');
   assert.ok(groundWind.result.statePreserved,'wind knockdown preserves score, health and wave');
