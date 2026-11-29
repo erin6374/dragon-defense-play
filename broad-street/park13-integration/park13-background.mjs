@@ -343,11 +343,16 @@ function renderAnnenbergRelief(ring,h,box){
  put(center,(head+low)/2,entryWidth,head-low,.24,.045,glass);
  for(let i=0;i<=8;i++)put(center-entryWidth/2+i*entryWidth/8,(head+low)/2,.10,head-low,.28,.045,frame);
  put(center,3.15,entryWidth,.10,.28,.045,frame);
- // Documented red structural fascia, dark ticker panel and pale top edge.
- // Shallow cantilever attaches to the shell; no guessed signage text.
- put(center,5.8,entryWidth+1.1,.42,.80,.25,red);
- put(center,5.84,entryWidth+.60,.23,.84,.28,black);
- put(center,6.10,entryWidth+1.1,.18,.74,.22,concrete);
+ // Temple Update (2014) specifies a 40-foot by 2-foot ticker:
+ // https://templeupdate.com/news-ticker-start-of-new-annenberg/
+ // Exact converted panel size, approximate position, supporting fascia
+ // and trim. The 13th Street entrance photo supports the red/light palette.
+ // No invented signage content or additional unverified wall openings.
+ const tickerWidth=40*.3048,tickerHeight=2*.3048,tickerY=5.84;
+ const fasciaWidth=tickerWidth+1.10,fasciaHeight=tickerHeight+.07;
+ put(center,tickerY,fasciaWidth,fasciaHeight,.80,.25,red);
+ put(center,tickerY,tickerWidth,tickerHeight,.84,.28,black);
+ put(center,tickerY+fasciaHeight/2+.09,fasciaWidth,.18,.74,.22,concrete);
  // Red vertical end piers and light base relief; do not claim cylindrical
  // reconstruction, actual steps or access geometry from one photograph.
  for(const t of [center-entryWidth/2-.30,center+entryWidth/2+.30]){
