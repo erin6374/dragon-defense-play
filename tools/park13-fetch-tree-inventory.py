@@ -176,6 +176,8 @@ def acquire_campus_points():
     (OUT/"campus-tree-points.geojson").write_bytes(raw)
     report={"source":TREE_LAYER,"item":TREE_ITEM,"inventoryYear":2025,"itemModified":item.get("modified"),
             "sourceFields":[f for f in meta["fields"] if f["name"] in fields],
+            "rightsMetadata":{"itemLicenseInfo":item.get("licenseInfo"),"itemAccessInformation":item.get("accessInformation"),
+                              "layerCopyrightText":meta.get("copyrightText")},
             "bounds":bounds,"envelopeCount":len(ids),"inScope":len(points),"outside":len(outside),
             "sha256":hashlib.sha256(raw).hexdigest(),"renderApproved":False}
     (OUT/"campus-tree-point-provenance.json").write_text(json.dumps(report,indent=2))
