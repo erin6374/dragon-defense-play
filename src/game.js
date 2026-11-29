@@ -8045,13 +8045,31 @@ window.__DD_QA={snap,
    if(mode==='meteors'){for(const [i,kind] of ['stone','iron','molten','flaming'].entries()){spawnMeteor();const m=meteors.at(-1);m.kind=kind;m.burning=kind==='molten'||kind==='flaming';m.mesh.material=kind==='molten'?moltenMaterial:rockMaterialVariants[i];m.mesh.position.set(-24+i*16,30,12);m.vel.set(0,0,0);}}
    return snap();}),
   stageSchoolMeteor:()=>run('stageSchoolMeteor',()=>{
-   spawnMeteor();
-   const meteor=meteors.at(-1);
-   meteor.kind='iron';meteor.burning=false;meteor.size=3.4;
-   meteor.target.set(0,11,.35);
+   // Isolate the real production collision/penetration path, rather than
+   // spawning at an obsolete facade coordinate or relying on live RAF timing.
+   for(let i=meteors.length-1;i>=0;i--)remove(meteors,i);
+   for(let i=shots.length-1;i>=0;i--)remove(shots,i);
+   for(let i=blasts.length-1;i>=0;i--)remove(blasts,i);
+   remaining=0;between=0;dragonMeteorTimer=999;helicopterTimer=999;
+   const rolls=[.05,.35];let ri=0;
+   const variations=[.9,.01];let vi=0;
+   const meteor=spawnMeteor(()=>rolls[ri++]??.5,null,()=>variations[vi++]??.9);
+   if(!meteor)throw Error('School impact fixture could not spawn iron meteor');
+   const x=neighborhood.school.x,z=schoolBounds.max.z-.35;
+   if(!ownsSchoolFootprint(schoolBounds,neighborhood.targetBuildings,x,z))throw Error('School impact fixture is not school-owned');
+   meteor.target.set(x,schoolBounds.max.y,z);
    meteor.mesh.position.copy(meteor.target).add(new THREE.Vector3(0,2.8,0));
    meteor.vel.set(0,-22,0);
-   return snap();
+   const beforeDamage=schoolDamage,beforeStrikes=sourceDamage.strikes();
+   const maxTicks=240;
+   let ticks=0;
+   while(ticks<maxTicks&&meteors.includes(meteor)&&!meteor.grounded){
+    update(1/60);ticks++;
+   }
+   return {snapshot:snap(),size:meteor.size,ticks,owner:meteor.impactOwner?.kind??null,
+    settled:!!meteor.crunched&&(meteor.grounded||!meteors.includes(meteor)),
+    healthDamage:schoolDamage-beforeDamage,strikes:sourceDamage.strikes()-beforeStrikes,
+    budget:schoolMeteorBudget(meteor.size)};
   }),
   impactProfileAt:(x,y,z,size,kind)=>run('impactProfileAt',()=>{damage(x,z,y,{size,kind});cinematicFX.burst(new THREE.Vector3(x,y,z),size);return snap()}),
   spawnBoss:()=>run('spawnBoss',()=>{spawnFinalBoss();return snap()}),

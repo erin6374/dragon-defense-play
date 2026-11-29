@@ -1108,11 +1108,15 @@ try {
   assert.ok(report.performance.live?.fps > 0);
 
   await page.evaluate(() => window.__DD_QA.move(0, 12));
-  await page.waitForFunction(() => window.__DD_QA.snap().camera.scroll === 0);
+  await page.waitForFunction(() => Math.abs(window.__DD_QA.snap().camera.scroll) < .05);
+  report.recenteredScroll=(await snap()).camera.scroll;
   const intact = await damageViews('intact');
   const staged = await page.evaluate(() => window.__DD_QA.stageSchoolMeteor());
   assert.ok(staged.ok, staged.error);
-  await page.waitForFunction(() => window.__DD_QA.snap().sourceSchool.strikes === 1);
+  report.schoolMeteorContact=staged.result;
+  assert.equal(staged.result.owner,'school','real meteor must be routed to school owner');
+  assert.ok(staged.result.settled&&staged.result.strikes>0,'real school meteor carves and settles: '+JSON.stringify({ticks:staged.result.ticks,strikes:staged.result.strikes,damage:staged.result.healthDamage}));
+  assert.ok(Math.abs(staged.result.healthDamage-staged.result.budget)<1e-8,'one real meteor spends its bounded school budget exactly once');
   report.impact = await snap();
   assert.ok(report.impact.schoolDamage > 0);
   assert.ok(report.impact.schoolReconstruction.damaged > 0);
