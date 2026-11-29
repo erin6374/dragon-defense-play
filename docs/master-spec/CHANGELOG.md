@@ -1,5 +1,8 @@
 # Master specification changelog
 
+## 0.7.0 — 2026-11-29 (EST)
+Prioritized 43-item decision register, fire lifecycle and timing audit, 34 executed independent formula cases and eight new test groups. No runtime or production edits; previous v0.6.0 metadata self-test report retained.
+
 ## 0.6.0 — 2026-11-29 (EST)
 Clean-room implementation sequence, 54-group test routing, executable metadata validator and 14 rejected negative fixtures. Corrected missing DD-022 mapping and stale version heading; source snapshots remain historical. No game/CLI/CI tests run.
 

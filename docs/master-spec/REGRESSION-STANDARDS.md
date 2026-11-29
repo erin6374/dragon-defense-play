@@ -1,4 +1,4 @@
-# Regression and acceptance standards — 0.6.0
+# Regression and acceptance standards — 0.7.0
 ## Evidence ladder
 Record requirement ID, train, exact candidate SHA, build, fixture/seed, platform, renderer, resolution/preset, test script+version, result, artifacts/hash, time (UTC and Eastern), reviewer, limitations. Source-read != test run; test definition != pass; historical != exact candidate; software rendering != native; assisted != unassisted; CI != art approval. A failed or missing gate cannot be overwritten by a success on a different SHA.
 
@@ -40,3 +40,5 @@ V01 full packaged-path/hash manifest, source license/modification notice and bin
 
 ## Machine-checkable routing
 54 test groups in test-matrix.json route 37/37 requirements; mixed existing/proposed groups do not imply all fixtures implemented. Run node docs/master-spec/validate-spec.mjs --self-test. Pure validator and 14 mutation fixtures executed in JS tool runtime; saved CLI wrapper/CI and gameplay not executed.
+
+62 routed groups incl H01–H08: fire owner, spread, school tick, radiation, suppression credit, collapse, repair, key aliases. 34 reference formula cases executed in JS runtime; CLI and production game not run. Previous metadata self-test report remains v0.6.0; v0.7.0 crosslinks/counts checked separately.

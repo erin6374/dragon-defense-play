@@ -1,6 +1,6 @@
 # Tech Freire Dragon Defense — Master Development Specification
 
-Version **0.6.0** | Audit 2026-11-29 (EST) | documentation-only | not a game release
+Version **0.7.0** | Audit 2026-11-29 (EST) | documentation-only | not a game release
 
 **Authority:** This is the durable normative reference for ChatGPT, Codex and Antigravity. Initial audit edition; owner requirements remain binding, proposed thresholds are not silently promoted to owner decisions. Live branch build-info and exact-SHA QA establish implementation and verification, not this document alone. Read [requirements.json](requirements.json), [AUDIT.md](AUDIT.md), [RECONSTRUCTION.md](RECONSTRUCTION.md), [AGENT-PROTOCOL.md](AGENT-PROTOCOL.md) and [REGRESSION-STANDARDS.md](REGRESSION-STANDARDS.md) as needed. See [CHANGELOG.md](CHANGELOG.md). Existing handoff documents are not superseded for live progress.
 
@@ -65,3 +65,6 @@ See [GAMEPLAY-CONTRACTS.md](GAMEPLAY-CONTRACTS.md) for source-pinned inputs, cam
 
 ## v0.6.0 machine-checkable contract
 [Clean-room implementation](CLEAN-ROOM-IMPLEMENTATION.md), [test routing matrix](test-matrix.json), [validator](validate-spec.mjs) and [validation report](SPEC-VALIDATION-REPORT.json). All 37 groups routed to 54 named test groups; no runtime acceptance inferred.
+
+## v0.7.0 decision and reference contracts
+[decision-register.json](decision-register.json) prioritizes 43 risks; [FIRE-LIFECYCLE.md](FIRE-LIFECYCLE.md) records observed fire lifecycle and timing; [reference-physics.mjs](reference-physics.mjs) and [REFERENCE-PHYSICS-REPORT.json](REFERENCE-PHYSICS-REPORT.json) contain independent formula fixtures. These do not establish gameplay behavior or release approval.

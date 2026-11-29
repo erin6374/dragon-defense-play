@@ -1,0 +1,293 @@
+{
+  "spec_version": "0.7.0",
+  "source_commit": "c48eb3ce8faca43c29b6874030cdd55ecbf49d11",
+  "report_context": "2026-11-29T01:52:00-05:00",
+  "ok": true,
+  "total": 34,
+  "passed": 34,
+  "results": [
+    {
+      "id": "wave1-normal",
+      "actual": 10,
+      "expected": 10,
+      "pass": true
+    },
+    {
+      "id": "wave15-normal",
+      "actual": 45,
+      "expected": 45,
+      "pass": true
+    },
+    {
+      "id": "wave15-easy",
+      "actual": 27,
+      "expected": 27,
+      "pass": true
+    },
+    {
+      "id": "wave15-hard",
+      "actual": 109,
+      "expected": 109,
+      "pass": true
+    },
+    {
+      "id": "hard-spawn-floor",
+      "actual": 0.18,
+      "expected": 0.18,
+      "pass": true
+    },
+    {
+      "id": "wave-clamp",
+      "actual": 59,
+      "expected": 59,
+      "pass": true
+    },
+    {
+      "id": "impact-min",
+      "actual": 0.65,
+      "expected": 0.65,
+      "pass": true
+    },
+    {
+      "id": "impact-max",
+      "actual": 24,
+      "expected": 24,
+      "pass": true
+    },
+    {
+      "id": "strength-max",
+      "actual": 12.8,
+      "expected": 12.8,
+      "pass": true
+    },
+    {
+      "id": "iron-penetration",
+      "actual": true,
+      "expected": true,
+      "pass": true
+    },
+    {
+      "id": "molten-fire",
+      "actual": 1,
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "id": "shock-radius",
+      "actual": 9,
+      "expected": 9,
+      "pass": true
+    },
+    {
+      "id": "split-1.299",
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ],
+      "pass": true
+    },
+    {
+      "id": "split-1.3",
+      "actual": [
+        2,
+        0.95
+      ],
+      "expected": [
+        2,
+        0.95
+      ],
+      "pass": true
+    },
+    {
+      "id": "split-2.599",
+      "actual": [
+        2,
+        0.95
+      ],
+      "expected": [
+        2,
+        0.95
+      ],
+      "pass": true
+    },
+    {
+      "id": "split-2.6",
+      "actual": [
+        2,
+        2
+      ],
+      "expected": [
+        2,
+        2
+      ],
+      "pass": true
+    },
+    {
+      "id": "split-5.499",
+      "actual": [
+        2,
+        2
+      ],
+      "expected": [
+        2,
+        2
+      ],
+      "pass": true
+    },
+    {
+      "id": "split-5.5",
+      "actual": [
+        2,
+        4
+      ],
+      "expected": [
+        2,
+        4
+      ],
+      "pass": true
+    },
+    {
+      "id": "split-cap",
+      "actual": [
+        1,
+        4
+      ],
+      "expected": [
+        1,
+        4
+      ],
+      "pass": true
+    },
+    {
+      "id": "boss-plan-cap",
+      "actual": [
+        1,
+        2
+      ],
+      "expected": [
+        1,
+        2
+      ],
+      "pass": true
+    },
+    {
+      "id": "indestructible",
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ],
+      "pass": true
+    },
+    {
+      "id": "support-low",
+      "actual": [
+        false,
+        false,
+        true
+      ],
+      "expected": [
+        false,
+        false,
+        true
+      ],
+      "pass": true
+    },
+    {
+      "id": "support-edge",
+      "actual": [
+        true,
+        true
+      ],
+      "expected": [
+        true,
+        true
+      ],
+      "pass": true
+    },
+    {
+      "id": "support-recovery",
+      "actual": [
+        false,
+        true,
+        false
+      ],
+      "expected": [
+        false,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "id": "fire-zero",
+      "actual": 0,
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "id": "fire-one-tick",
+      "actual": 0.000019999999999999998,
+      "expected": 0.00002,
+      "pass": true
+    },
+    {
+      "id": "fire-cap",
+      "actual": 0.000125,
+      "expected": 0.000125,
+      "pass": true
+    },
+    {
+      "id": "parcel-one",
+      "actual": 0.019,
+      "expected": 0.019,
+      "pass": true
+    },
+    {
+      "id": "parcel-cap",
+      "actual": 0.054000000000000006,
+      "expected": 0.054,
+      "pass": true
+    },
+    {
+      "id": "parcel-suppressed",
+      "actual": 0,
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "id": "hold-.269",
+      "actual": "fire",
+      "expected": "fire",
+      "pass": true
+    },
+    {
+      "id": "hold-.27",
+      "actual": "insufficient",
+      "expected": "insufficient",
+      "pass": true
+    },
+    {
+      "id": "hold-.699",
+      "actual": "insufficient",
+      "expected": "insufficient",
+      "pass": true
+    },
+    {
+      "id": "hold-.7",
+      "actual": "wind_eligible",
+      "expected": "wind_eligible",
+      "pass": true
+    }
+  ],
+  "scope": "Independent formula reference tests only; no production game invocation.",
+  "cli_executed": false,
+  "release_certified": false
+}

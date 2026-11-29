@@ -1,4 +1,4 @@
-# Independent reconstruction blueprint — 0.6.0
+# Independent reconstruction blueprint — 0.7.0
 This is a behavioral and architectural specification, not a copy of source. Existing game/mesh bytes are not required to design an independent equivalent, but exact school recreation requires authorized plans or measurements and a complete per-parcel evidence dataset. Exact parity additionally requires unresolved tuning tables, asset dimensions and accepted visuals. Do not claim pixel-perfect recreation from current evidence.
 
 ## Proposed implementation interfaces (engine-neutral, not descriptions of actual JS APIs)
@@ -41,3 +41,5 @@ Load immutable licensed source and inventory → normalize GIS coordinates once 
 Read ASSET-ANIMATION-STANDARD.md and asset-inventory.json. Build engine-neutral dragon root/controller, visual child, mouth socket and 13-state animation intent first, then independent audio and VFX adapters with deterministic event IDs. Recreate equivalent original visuals only with rights-cleared materials; exact existing artwork requires licensed original assets and source provenance. Do not claim procedural rig reproduces European Dragon. Preserve original clips and bind pose in separate studio, retarget new gameplay clips only on derivatives. Source hashes declared, not independently recomputed here.
 
 Follow [CLEAN-ROOM-IMPLEMENTATION.md](CLEAN-ROOM-IMPLEMENTATION.md) for staged deliverables and fixture exchange. No exact reconstruction certification until independently implemented and tested.
+
+Use decision-register.json for unresolved tuning. FIRE-LIFECYCLE.md describes observed behavior, including sampled school fire timing; do not reproduce defects as owner-approved design. Reference fixtures are analytic only; production parity tests still required.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "spec_version": "0.6.0",
+  "spec_version": "0.7.0",
   "scope": "Routing only; no runtime acceptance inferred.",
   "groups": [
     {
@@ -539,6 +539,86 @@
         "DD-026",
         "DD-029",
         "DD-031"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "H01",
+      "title": "Fire creation, merge and owner",
+      "requirement_ids": [
+        "DD-012",
+        "DD-014",
+        "DD-015"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "H02",
+      "title": "Spread and causal lineage",
+      "requirement_ids": [
+        "DD-014",
+        "DD-015"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "H03",
+      "title": "School burn timer and dt",
+      "requirement_ids": [
+        "DD-011",
+        "DD-015"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "H04",
+      "title": "Parcel burn and radiation timing",
+      "requirement_ids": [
+        "DD-013",
+        "DD-015"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "H05",
+      "title": "Suppression and credit",
+      "requirement_ids": [
+        "DD-009",
+        "DD-036"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "H06",
+      "title": "Collapse cascade",
+      "requirement_ids": [
+        "DD-013",
+        "DD-014"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "H07",
+      "title": "Repair and delayed events",
+      "requirement_ids": [
+        "DD-013",
+        "DD-015"
+      ],
+      "status": "proposed",
+      "result": "not_run_in_spec_audit"
+    },
+    {
+      "test_id": "H08",
+      "title": "Key aliases and focus loss",
+      "requirement_ids": [
+        "DD-004"
       ],
       "status": "proposed",
       "result": "not_run_in_spec_audit"
