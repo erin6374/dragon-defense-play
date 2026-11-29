@@ -102,6 +102,88 @@ def inspect_story():
     (OUT / "story-layer-inspection.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print("PARK13_TREE_MAP " + json.dumps(report))
 
+# Exact public layer identified through CP73's official StoryMap traversal.
+# Limit acquisition to the southern expansion/campus review rectangle.
+TREE_LAYER = "https://services.arcgis.com/6fiE7QkLWSPMd0N5/arcgis/rest/services/trees_data_2025/FeatureServer/0"
+TREE_ITEM = "30844aba4e1d45f5ac64393210768838"
+def acquire_campus_points():
+    from urllib.parse import urlencode
+    from math import isfinite
+    manifest = json.loads(Path("broad-street/park13-integration/park13-southern-20261127.json").read_text())
+    origin = manifest["origin"]
+    # Same affine coefficients fitted and verified by CP70's 176 controls.
+    X = (-13799.35028401593, -109590.32730697589)
+    Z = (-84267.60962397687, 17946.104333528518)
+    det = X[0]*Z[1]-X[1]*Z[0]
+    def lonlat(x, z):
+        return (origin["lon"]+(Z[1]*x-X[1]*z)/det,
+                origin["lat"]+(X[0]*z-Z[0]*x)/det)
+    bounds = {"minX": 4, "maxX": 377, "minZ": -201, "maxZ": -40}
+    corners = [lonlat(x,z) for x in (4,377) for z in (-201,-40)]
+    envelope = {"xmin":min(p[0] for p in corners), "ymin":min(p[1] for p in corners),
+                "xmax":max(p[0] for p in corners), "ymax":max(p[1] for p in corners),
+                "spatialReference":{"wkid":4326}}
+    item = fetch_json(ITEM_API + TREE_ITEM + "?f=json")
+    if item.get("access") != "public" or item.get("url","").rstrip("/") != TREE_LAYER.rsplit("/",1)[0]:
+        raise ValueError("Official item provenance changed")
+    meta = fetch_json(TREE_LAYER + "?f=json")
+    if meta.get("geometryType") != "esriGeometryPoint":
+        raise ValueError("Expected tree point layer")
+    oid = meta.get("objectIdField") or next((f["name"] for f in meta["fields"] if f["type"] == "esriFieldTypeOID"),None)
+    if not oid:
+        raise ValueError("No stable object ID")
+    # Keep attributes related to tree identity and dimensions; do not infer units.
+    fields = [oid] + [f["name"] for f in meta["fields"]
+                      if f["name"] != oid and re.search(r"species|genus|family|tree_name|what_type|height|canop|spread|dbh|^in$",f["name"]+" "+f.get("alias",""),re.I)]
+    def query(params):
+        return fetch_json(TREE_LAYER + "/query?" + urlencode(params))
+    ids = query({"f":"json","where":"1=1","geometry":json.dumps(envelope,separators=(",",":")),
+                 "geometryType":"esriGeometryEnvelope","inSR":4326,"spatialRel":"esriSpatialRelIntersects",
+                 "returnIdsOnly":"true"}).get("objectIds")
+    if not isinstance(ids,list) or len(ids)>3000 or len(set(ids))!=len(ids):
+        raise ValueError("Unexpected ID inventory")
+    points, outside, seen = [], [], set()
+    for start in range(0,len(ids),100):
+        batch = ids[start:start+100]
+        result = query({"f":"geojson","objectIds":",".join(map(str,batch)),
+                        "outFields":",".join(fields),"outSR":4326,"returnGeometry":"true"})
+        if result.get("type")!="FeatureCollection" or result.get("exceededTransferLimit"):
+            raise ValueError("Incomplete geographic response")
+        for f in result["features"]:
+            p=f.get("geometry") or {}
+            if p.get("type")!="Point" or len(p.get("coordinates",[]))<2:
+                raise ValueError("Invalid source geometry")
+            lon,lat=p["coordinates"][:2]
+            if not all(isfinite(v) for v in (lon,lat)) or not (-180<=lon<=180 and -90<=lat<=90):
+                raise ValueError("Invalid WGS84 point")
+            attrs=f.get("properties",{})
+            ident=attrs.get(oid,f.get("id"))
+            if ident not in batch or ident in seen:
+                raise ValueError("Invalid/duplicate object ID")
+            seen.add(ident)
+            u,v=lon-origin["lon"],lat-origin["lat"]
+            x,z=X[0]*u+X[1]*v,Z[0]*u+Z[1]*v
+            entry={"type":"Feature","id":str(ident),"geometry":{"type":"Point","coordinates":[lon,lat]},"properties":attrs}
+            if bounds["minX"]<=x<=bounds["maxX"] and bounds["minZ"]<=z<=bounds["maxZ"]:
+                points.append(entry)
+            else:
+                outside.append(entry)
+    if seen!=set(ids):
+        raise ValueError("Source query returned incomplete inventory")
+    points.sort(key=lambda p:p["id"])
+    collection={"type":"FeatureCollection","features":points}
+    raw=json.dumps(collection,separators=(",",":"),sort_keys=True).encode()
+    (OUT/"campus-tree-points.geojson").write_bytes(raw)
+    report={"source":TREE_LAYER,"item":TREE_ITEM,"inventoryYear":2025,"itemModified":item.get("modified"),
+            "sourceFields":[f for f in meta["fields"] if f["name"] in fields],
+            "bounds":bounds,"envelopeCount":len(ids),"inScope":len(points),"outside":len(outside),
+            "sha256":hashlib.sha256(raw).hexdigest(),"renderApproved":False}
+    (OUT/"campus-tree-point-provenance.json").write_text(json.dumps(report,indent=2))
+    print("PARK13_TREE_POINTS "+json.dumps(report))
+    # Machine-readable scoped evidence in job logs as well as the artifact.
+    for p in points:
+        print("PARK13_TREE_POINT "+json.dumps(p,separators=(",",":")))
+
 def main():
     OUT.mkdir(exist_ok=True)
     req = urllib.request.Request(URL, headers={"User-Agent": "TechFreire-Park13-reference-audit/1.0"})
@@ -120,7 +202,7 @@ def main():
     print("PARK13_TREE_SOURCE " + json.dumps({**report, "sheets": [
         {"path": s["path"], "rowCount": s["rowCount"], "coordinateHeaderHints": s["coordinateHeaderHints"]}
         for s in sheets]}))
-    inspect_story()
+    acquire_campus_points()
 
 if __name__ == "__main__":
     main()
