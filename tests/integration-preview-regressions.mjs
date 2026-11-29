@@ -111,6 +111,22 @@ test('Mapped school collapse settles within five seconds with bounded volumetric
   for(const batch of model.group)assert.equal(batch.count,0,'intact geometry belongs to the FBX overlay');
  }
 });
+test('Campaign settings survive replacement of the startup panel and synchronize persistent modal',()=>{
+ const a=game.indexOf('const campaignSettings='),b=game.indexOf('const performanceLab=',a);
+ assert.ok(a>=0&&b>a);
+ const {clampWave}=load('src/core/balance.js',{},['clampWave']);
+ const fields={'start-wave':{value:'4'},difficulty:{value:'hard'},'dd-modal-start-wave':{value:'1'},'dd-modal-difficulty':{value:'normal'},'dd-modal-start-wave-val':{textContent:'1'}};
+ const settings=new Function('document','clampWave',game.slice(a,b)+'return {readCampaignStartWave,readCampaignDifficulty,setCampaignStartWave,setCampaignDifficulty};')({getElementById:id=>fields[id]||null},clampWave);
+ assert.equal(settings.readCampaignStartWave(),4);assert.equal(settings.readCampaignDifficulty(),'hard');
+ delete fields['start-wave'];delete fields.difficulty;
+ assert.equal(settings.readCampaignStartWave(),4);assert.equal(settings.readCampaignDifficulty(),'hard');
+ settings.setCampaignStartWave(2);settings.setCampaignDifficulty('easy');
+ assert.equal(settings.readCampaignStartWave(),2);assert.equal(settings.readCampaignDifficulty(),'easy');
+ assert.equal(fields['dd-modal-start-wave'].value,'2');assert.equal(fields['dd-modal-start-wave-val'].textContent,'2');assert.equal(fields['dd-modal-difficulty'].value,'easy');
+ settings.setCampaignStartWave(100);assert.equal(settings.readCampaignStartWave(),15);
+ settings.setCampaignStartWave(-5);assert.equal(settings.readCampaignStartWave(),1);
+ settings.setCampaignDifficulty('invalid');assert.equal(settings.readCampaignDifficulty(),'easy');
+});
 test('No global partial-damage floor clipping',()=>{const shader=read('src/rendering/school-source-damage.js');assert.ok(!shader.includes('collapseCutoff'));assert.ok(shader.includes('schoolDestructionRatio>=1.0'));});
 test('Water-only preset is independent of subway breach',()=>assert.ok(game.includes('addCrater(0,BROAD_CENTER,4.5,{waterOnly:true})')));
 const collision=load('src/simulation/meteor-collision.js',{containsParcel:parcels.containsParcel,ownsSchoolFootprint:parcels.ownsSchoolFootprint},['traceMeteorCollision']);
@@ -1052,7 +1068,7 @@ test('Cinematic completion consumes a pending transition once and invalidates ea
  const skipped=make();skipped.send('dragon-cinematic-skip');assert.equal(skipped.state().closed,1);
  const inactive=make();inactive.deactivate();inactive.send('dragon-cinematic-ready');inactive.send('dragon-cinematic-complete');
  assert.deepEqual(inactive.state(),{closed:0,cleared:[],timer:17});
- assert.ok(game.includes('function reset(){trainingMissions?.reset();cancelChapterCinematic();'));
+ assert.match(game,/function reset\(\)\{readCampaignStartWave\(\);readCampaignDifficulty\(\);trainingMissions\?\.reset\(\);cancelChapterCinematic\(\);/);
  assert.ok(game.includes('function togglePause(){if(!active||cinematicActive)return;'));
 });
 test('Comic playback counts real visible elapsed time even when rendering stalls',()=>{
