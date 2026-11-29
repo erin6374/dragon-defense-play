@@ -30,6 +30,18 @@ function atmosphericFacade(hex,tier,row,lot){
 }
 function seeded(seed){return ()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};}
 const rand=seeded(1221237);
+export function clipProceduralSidewalks(walks,roads){
+ const zones=roads.map(r=>({minX:r.x-r.w/2,maxX:r.x+r.w/2,minZ:r.z-r.d/2,maxZ:r.z+r.d/2}));
+ let affected=0,removedArea=0;
+ const pieces=walks.flatMap(w=>{
+  if(w.h<=.03)return [w]; // explicit thin crosswalk paint, not sidewalk
+  const clipped=clipContextRect(zones,w.x,w.z,w.w,w.d);
+  const removed=w.w*w.d-clipped.reduce((a,p)=>a+p.w*p.d,0);
+  if(removed>1e-8){affected++;removedArea+=removed;}
+  return clipped.map(p=>({...w,...p}));
+ });
+ return {pieces,affected,removedArea};
+}
 export function createDistantNeighborhood({root,flameTexture,context}){
  const rearEdge=context?.rearEdge??0;
  const cross=context?.crossStreetX??CROSS_STREETS.map(s=>s.x);
@@ -334,6 +346,11 @@ export function createDistantNeighborhood({root,flameTexture,context}){
    add(0,'walk',s,-.37,22,.12,.04,6.2);
   }
   add(0,'walk',0,-.31,12.5,1600,.15,1.5);
+ const legacyRoadPriority={affected:0,removedArea:0};
+ if(context?.expansionSurfaceZones?.length){
+  const roads=instances.flatMap(t=>t.road);
+  for(const tier of instances){const clipped=clipProceduralSidewalks(tier.walk,roads);tier.walk=clipped.pieces;legacyRoadPriority.affected+=clipped.affected;legacyRoadPriority.removedArea+=clipped.removedArea;}
+ }
  let drawCalls=0;
  const batches=tiers.map(()=>({}));
  for(let ti=0;ti<tiers.length;ti++){
@@ -996,7 +1013,7 @@ export function createDistantNeighborhood({root,flameTexture,context}){
     activeEmbers:sites.length*5,
     smoking:!!smoke,burning:!!smoke};
   },
-  stats(){return {excludedByExpansion,rearEdge:context?.rearEdge??null,northHomes:buildingDefs.filter(b=>isNorthContext(b.x,b.w)&&b.z>rearEdge).length,byTier:tiers.map((_,i)=>buildingDefs.filter(b=>b.tier===i).length),rows:rowCenters.length,buildings:buildingDefs.length,drawCalls,tiers:tiers.map(t=>t.name),
+  stats(){return {legacyRoadPriority,excludedByExpansion,rearEdge:context?.rearEdge??null,northHomes:buildingDefs.filter(b=>isNorthContext(b.x,b.w)&&b.z>rearEdge).length,byTier:tiers.map((_,i)=>buildingDefs.filter(b=>b.tier===i).length),rows:rowCenters.length,buildings:buildingDefs.length,drawCalls,tiers:tiers.map(t=>t.name),
    smoke:damageMarkers.length+impactSmoke.size,fires:impactSmoke.size,damaged:damaged.size,
    combustion:combustion.stats(),
    ambientRooftopFires:damageMarkers.length,

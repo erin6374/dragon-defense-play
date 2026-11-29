@@ -17,8 +17,8 @@ try{
   });
   assert.equal(state.parcels,122);assert.ok(state.school);
   assert.ok(state.context.proceduralCrossStreetCenters.length>0);assert.equal(state.context.proceduralCrossStreetOverlaps,0);
-  if(enabled){assert.equal(state.expansion.buildings,165);assert.equal(state.expansion.components,2893);assert.equal(state.expansion.triangles,44260);assert.equal(state.expansion.architectureDrawObjects,80);assert.equal(state.expansion.roadMarkings,227);assert.equal(state.expansion.markingDrawObjects,1);assert.equal(state.expansion.surfaceDrawObjects,4);assert.deepEqual(state.expansion.realmCounts,{roads:343,sidewalks:686,pedestrianPaths:51,campusSurfaces:78});assert.ok(state.context.excludedByExpansion>0);}
-  else{assert.equal(state.expansion,null);assert.equal(state.context.excludedByExpansion,0);}
+  if(enabled){assert.equal(state.expansion.buildings,165);assert.equal(state.expansion.components,2893);assert.equal(state.expansion.triangles,44260);assert.equal(state.expansion.architectureDrawObjects,80);assert.equal(state.expansion.roadMarkings,227);assert.equal(state.expansion.markingDrawObjects,1);assert.equal(state.expansion.surfaceDrawObjects,4);assert.deepEqual(state.expansion.realmCounts,{roads:343,sidewalks:686,pedestrianPaths:51,campusSurfaces:78});assert.ok(state.context.excludedByExpansion>0);assert.ok(state.context.legacyRoadPriority.affected>0&&state.context.legacyRoadPriority.removedArea>0);}
+  else{assert.equal(state.expansion,null);assert.equal(state.context.excludedByExpansion,0);assert.equal(state.context.legacyRoadPriority.affected,0);}
   const positions=[[-185,42],[110,55],[360,70]];
   for(const [i,[x,y]] of positions.entries()){
    const png=await page.evaluate(({x,y,i})=>{const q=window.__DD_QA;if(i===0){q.start(1);q.toggleFreeFlight(true);}q.move(x,y);q.stepFrame(4,.05);q.renderFrame(null,0);return window.__DD_RENDERER.domElement.toDataURL('image/png').split(',')[1];},{x,y,i});
@@ -29,7 +29,9 @@ try{
   const views=[
    ['north',-350,-115,145],['central',0,-115,145],
    ['south',345,-120,150],['campus',515,-135,125],
-   ['street-seams',264,-169,75]
+   ['street-seams',264,-169,75],
+   ['rear-cumberland',-437.5,-185,42],['rear-york',-269.4,-185,42],
+   ['rear-dauphin',-101.5,-185,42],['rear-susquehanna',77.5,-185,42],['rear-diamond',259.1,-185,42]
   ];
   state.visualViews=[];
   for(const [name,x,z,distance] of views){

@@ -6816,6 +6816,7 @@ if(m.grounded){
    m.crunchStopY=Math.min(m.crunchStopY,m.crunchStartY-.01);
    m.vel.set(0,-16.0,0);
    if(hitBuilding)northBroadModels.impactBuilding(hitBuilding.id,m.mesh.position,Math.max(1.5,sz*1.4),.45,true);
+   if(hitSchool)carveSchool(m.mesh.position.x,sweepHit.y,m.mesh.position.z,Math.min(3.8,Math.max(1.4,sz*.52)),.38,m.kind,16);
    cinematicFX.burst(m.mesh.position,Math.max(0.4,sz*0.7));
    sound('impact',{x:m.mesh.position.x});
    emitMeteorShrapnel(m.mesh.position,Math.min(6,sz*2.0));
@@ -7887,6 +7888,10 @@ window.__DD_QA={snap,
     result.schoolStrikes=sourceDamage.strikes()-strikesBefore;
     result.schoolHealthDamage=schoolDamage-damageBefore;
     result.removedOnImpact=!meteors.includes(meteor);
+    result.settledOnImpact=Boolean(meteor.crunched&&(meteor.grounded||result.removedOnImpact));
+    result.schoolOwner=meteor.impactOwner?.kind==='school';
+    result.crunchBudget=meteor.crunchMaxBudget??0;
+    result.crunchDamageDealt=meteor.crunchDamageDealt??0;
    }
    return result;
   }),

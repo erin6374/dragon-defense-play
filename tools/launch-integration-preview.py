@@ -18,9 +18,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--park13", action="store_true", help="Enable the experimental Park-to-13th expansion")
     args = parser.parse_args()
     with create_server(args.port) as server:
-        url = f"http://127.0.0.1:{server.server_port}/"
+        url = f"http://127.0.0.1:{server.server_port}/" + ("?park13=1" if args.park13 else "")
         print(f"Dragon Defense — Integration Preview\n{url}\nPerformance CSV: {server.log_path}\nKeep this window open while playing.", flush=True)
         if not args.no_browser:
             webbrowser.open(url)

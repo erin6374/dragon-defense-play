@@ -1,0 +1,73 @@
+name: Preview 11 extracted package acceptance
+on:
+  push:
+    branches: [integration/preview-11-park13]
+    paths:
+      - 'tools/package-integration-preview.py'
+      - 'tools/launch-integration-preview.py'
+      - 'tools/windows-preview-server.py'
+      - 'PLAY-INTEGRATION-PREVIEW.cmd'
+      - 'PLAY-PARK13-PREVIEW.cmd'
+      - '.github/workflows/park13-package-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: park13-package-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.ref == 'refs/heads/integration/preview-11-park13'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      QA_SOURCE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify and extract exact candidate archive
+        run: |
+          test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
+          node qa/check-build-info.mjs
+          python3 tools/package-integration-preview.py --output "$RUNNER_TEMP/package" --extract "$RUNNER_TEMP/extracted"
+      - run: npm install --prefix "$RUNNER_TEMP/integration-qa" --no-save playwright-core@1.56.1
+      - name: Exercise extracted launcher and both runtime modes
+        shell: bash
+        run: |
+          set -euo pipefail
+          game="$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/package/package-report.json"))["extractedRoot"])')"
+          python3 "$game/tools/launch-integration-preview.py" --park13 --port 8765 --no-browser > park13-package-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/build-info.json >/dev/null; then break; fi
+            sleep 1
+          done
+          grep -F 'http://127.0.0.1:8765/?park13=1' park13-package-server.log
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/integration-qa/node_modules/playwright-core/index.mjs"
+          node qa/park13-integration-browser.mjs
+      - name: Retain internal candidate package (not a release)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: park13-unreleased-package-${{ github.sha }}
+          path: ${{ runner.temp }}/package/
+          compression-level: 0
+          retention-days: 7
+      - name: Retain extracted-runtime diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: park13-package-evidence-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/package/package-report.json
+            park13-integration-output/
+            park13-package-server.log
+          if-no-files-found: warn
+          retention-days: 14
