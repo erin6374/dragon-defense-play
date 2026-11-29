@@ -2244,25 +2244,35 @@ function updateNeighborhoodGauge(health=neighborhoodHealth()){
 }
 function escalateBackgroundNeighborhood(dt,random=Math.random){
  if(freeFlightMode)return;
- const fronts=neighborhood.targetBuildings.filter(b=>!b.background);
- const frontDamage=fronts.reduce((sum,b)=>sum+b.damage,0)/Math.max(1,fronts.length);
  const health=neighborhoodHealth();
  updateNeighborhoodGauge(health);
  const blockDamage=1-health/100;
  backgroundDamageTimer-=dt;
  if(backgroundDamageTimer>0)return;
- // Rapid continuous background meteor strikes crashing into background rowhouses!
  backgroundDamageTimer=6+random()*4;
  const district=neighborhood.longRange;
- const backs=neighborhood.targetBuildings.filter(b=>b.background&&b.damage<1);
- const count=1;
+ // Reserve existing in-flight targets, keeping the visual barrage bounded
+ // and avoiding redundant hits on one parcel before its first meteor lands.
+ const nearReserved=new Set(),farReserved=new Set(),expansionReserved=new Set();
+ for(const streak of distantStreaks){
+  const landing=streak.landing;
+  if(landing?.near)nearReserved.add(landing.near.id);
+  if(landing?.far)farReserved.add(landing.far.id);
+  if(landing?.expansion)expansionReserved.add(landing.expansion.id);
+ }
+ const backs=neighborhood.targetBuildings.filter(b=>b.background&&b.damage<.97&&
+  !nearReserved.has(b.id)&&containsParcel(b,b.x,b.z));
+ const count=health<20?3:health<50?2:1;
  for(let i=0;i<count&&distantStreaks.length<65;i++){
-  const near=backs.length&&random()<0.75?backs[Math.floor(random()*backs.length)]:null;
-  const visible=true;
+  const near=backs.length&&random()<.75?backs.splice(Math.floor(random()*backs.length),1)[0]:null;
   const sampleZ=near?near.z:(-35-random()*120);
   const sampleX=near?near.x:cameraScrollX+(random()-.5)*140;
-  const expansion=near?null:neighborhood.park13?.targetAt(sampleX,sampleZ);
-  const far=near||expansion?null:district.targetAt(sampleX,sampleZ);
+  let expansion=near?null:neighborhood.park13?.targetAt(sampleX,sampleZ);
+  if(expansion&&expansionReserved.has(expansion.id))expansion=null;
+  const far=near||expansion?null:district.targetAt(sampleX,sampleZ,farReserved);
+  if(near)nearReserved.add(near.id);
+  if(expansion)expansionReserved.add(expansion.id);
+  if(far)farReserved.add(far.id);
   if(!near&&!far&&!expansion)continue;
   const point=near?new THREE.Vector3(near.x,near.h*.65,near.z):expansion?new THREE.Vector3(expansion.x,expansion.y,expansion.z):
    district.root.localToWorld(new THREE.Vector3(far.x,far.y,far.z));
@@ -2317,7 +2327,11 @@ function updateDistantMeteors(dt){
    s.sprite.position.x-=20*remaining;s.sprite.position.y+=70*remaining;
    if(s.life<=0&&!freeFlightMode){
     if(near){
-     northBroadModels.impactBuilding(near.id,point,5.5,strength);
+     const critical=near.damage>=.95&&strength>=1;
+     const hit=northBroadModels.impactBuilding(near.id,point,5.5,strength);
+     // A maximum-severity physical impact can finish an already critically
+     // damaged rear parcel; health alone must never trigger collapse/fire.
+     if(hit&&critical)northBroadModels.damageBuilding(near.id,1);
      updateHud();
     }else if(expansion)neighborhood.park13?.strikeTarget(expansion.id,strength,point);
     else neighborhood.longRange.strikeTarget(far.id,strength);
@@ -7940,7 +7954,8 @@ window.__DD_QA={snap,
   }),
   stageZeroBlockMeteorDamage:()=>run('stageZeroBlockMeteorDamage',()=>{
    for(const building of neighborhood.targetBuildings)building.damage=1;
-   const near=neighborhood.targetBuildings.find(building=>building.background&&building.z<DEFENSE_REAR_Z);
+   const near=neighborhood.targetBuildings.find(building=>building.background&&building.z<DEFENSE_REAR_Z&&containsParcel(building,building.x,building.z));
+   if(!near)throw Error('No valid near background parcel for zero-block test');
    near.damage=.95;
    updateHud();
    const district=neighborhood.longRange;
@@ -7951,7 +7966,9 @@ window.__DD_QA={snap,
    updateDistantMeteors(1.81);
    const afterImpact=district.stats();
    district.update(3.3);
-   const point=incoming.find(streak=>streak.landing.far).landing.point;
+   const distant=incoming.find(streak=>streak.landing.far);
+   if(!distant)throw Error('Zero-block barrage did not reserve a distant target');
+   const point=distant.landing.point;
    const camera=new THREE.PerspectiveCamera(52,renderer.domElement.width/renderer.domElement.height,.1,500);
    camera.position.copy(point).add(new THREE.Vector3(4,14,28));
    camera.lookAt(point.x,point.y*.5,point.z);
