@@ -366,6 +366,17 @@ function renderAnnenbergRelief(ring,h,box){
   put(t,8.4,4.60,2.50,.24,.035,glass);
   for(const v of [-1.15,0,1.15])put(t+v,8.4,.07,2.50,.30,.04,frame);
  }
+ // Norris-facing Tomlinson frontage: the university geology walk
+ // documents red/orange masonry; the 2019 Inquirer review places the
+ // theater entrance across Norris from Charles Library's loading dock.
+ // Apply only broad, shallow brick facing to the three exact GIS wall
+ // runs on the southernmost wing. No guessed opening or stair placement.
+ const theaterWalls=walls.filter(w=>w.nx>.98&&Math.min(w.x1,w.x2)>143&&Math.max(w.x1,w.x2)<146&&w.len>7&&w.len<10);
+ if(theaterWalls.length!==3)throw Error('Tomlinson Norris frontage source walls changed');
+ for(const w of theaterWalls){
+  const t=w.len/2;
+  box(w.x1+w.tx*t+w.nx*.012,h*.36,w.z1+w.tz*t+w.nz*.012,w.len-.20,h*.70,.14,brick,Math.atan2(w.nx,w.nz));count++;
+ }
  return count;
 }
 // Architect documents substantial green roof and planted reading gardens.
@@ -499,7 +510,7 @@ export function renderPark13Record(record,{block,box}){
   put(len/2,h-.16,Math.max(.10,len-.24),.16,.20,.015,style.trim);
   details+=renderThirteenthSecondary(record,ring,h,style,box);
  }
- return {id:record.id,styleSource:style.source,volumes,facades,details,replaceable:true,status:'provisional Watts-derived background',...(campus?{styleSource:campus.name,status:campus.name==='Charles Library parcel'?'reference-based facade and provisional planted roof; approximate arch and upper glazing, not recessed or transparent' :'reference-based Annenberg entrance relief; approximate placement and dimensions; Tomlinson massing provisional'}:{}),...(!record.provisionalOnly&&THIRTEENTH_SECONDARY.has(record.id)?{status:'provisional dual elevation; 13th-facing upper openings and trim are illustrative, not photo-verified'}:{}),...(!record.provisionalOnly&&record.id==='park13-1079070'?{status:'photo-referenced 13th Street facade: red painted brick, paired upper awnings and lower canopy; estimated dimensions, stoop not modeled',evidenceNote:'Apartments.com 2422 N 13th listing exterior; capture date unknown'}:{}),...(neutral?{styleSource:'neutral shell',status:'unresolved individual structure use; provisional trim only',evidenceNote:neutral}: {})};
+ return {id:record.id,styleSource:style.source,volumes,facades,details,replaceable:true,status:'provisional Watts-derived background',...(campus?{styleSource:campus.name,status:campus.name==='Charles Library parcel'?'reference-based facade and provisional planted roof; approximate arch and upper glazing, not recessed or transparent' :'reference-based Annenberg entrance relief; approximate placement and dimensions; Norris-facing Tomlinson masonry treatment provisional; door and stair positions unresolved'}:{}),...(!record.provisionalOnly&&THIRTEENTH_SECONDARY.has(record.id)?{status:'provisional dual elevation; 13th-facing upper openings and trim are illustrative, not photo-verified'}:{}),...(!record.provisionalOnly&&record.id==='park13-1079070'?{status:'photo-referenced 13th Street facade: red painted brick, paired upper awnings and lower canopy; estimated dimensions, stoop not modeled',evidenceNote:'Apartments.com 2422 N 13th listing exterior; capture date unknown'}:{}),...(neutral?{styleSource:'neutral shell',status:'unresolved individual structure use; provisional trim only',evidenceNote:neutral}: {})};
 }
 export function renderPark13Expansion(manifest,callbacks){
  if(manifest?.schema!==1||!Array.isArray(manifest.records))throw Error('Invalid expansion manifest');

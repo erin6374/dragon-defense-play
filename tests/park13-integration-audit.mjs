@@ -229,7 +229,27 @@ console.log('PARK13_NATIVE_TARGETS '+JSON.stringify({targets:nativeTargets.lengt
  assert.ok(y-hh/2>=0&&y+hh/2<=record.height&&d/2>.28,'Ticker envelope and wall overlap');
  console.log('PARK13_ANNENBERG_TICKER '+JSON.stringify({width:w,height:hh,depth:d}));
 }
-assert.equal(s.buildings,165);assert.equal(s.components,3248);assert.equal(s.triangles,48520);assert.equal(s.architectureDrawObjects,80);assert.equal(s.damageable,false);
+// Norris-facing Tomlinson treatment is attached to the three GIS walls.
+{
+ const record=data.records.find(r=>r.id==='park13-1003184'),h=record.height,ring=record.polys[0][0],panels=[];
+ renderPark13Record(record,{block(){},box(...a){if(a[6]===0x895b48&&Math.sin(a[7])>.98&&Math.abs(a[4]-h*.70)<1e-8)panels.push(a);}});
+ assert.equal(panels.length,3);
+ const bounds=[[144.13718599654288,-163.01982968757784,144.12881123133096,-155.63461794360808],[145.25475706458334,-155.6334984436685,145.24377585859915,-146.01969761040402],[143.99330140348917,-146.02090499255888,143.98474002666939,-138.46288686901843]];
+ const used=new Set();
+ for(const [x,y,z,w,hh,d,c,a] of panels){
+  assert.ok(y-hh/2>=0&&y+hh/2<=h&&d/2>.012);
+  const i=bounds.findIndex(([x1,z1,x2,z2])=>{
+   const len=Math.hypot(x2-x1,z2-z1),tx=(x2-x1)/len,tz=(z2-z1)/len,nx=tz,nz=-tx;
+   return Math.abs(w-(len-.20))<1e-8&&Math.abs(x-(x1+x2)/2-nx*.012)<1e-8&&Math.abs(z-(z1+z2)/2-nz*.012)<1e-8&&Math.abs(Math.sin(a)-nx)<1e-8&&Math.abs(Math.cos(a)-nz)<1e-8;
+  });
+  assert.ok(i>=0&&!used.has(i),'One cladding panel per verified frontage span');used.add(i);
+  const [x1,z1,x2,z2]=bounds[i],len=Math.hypot(x2-x1,z2-z1),tx=(x2-x1)/len,tz=(z2-z1)/len;
+  const points=ring.filter(([px,pz])=>pz>=Math.min(z1,z2)-1e-7&&pz<=Math.max(z1,z2)+1e-7&&Math.abs((px-x1)*tz-(pz-z1)*tx)<.10);
+  assert.ok(points.length>=2&&points.every(([px,pz])=>Math.abs((px-x1)*tz-(pz-z1)*tx)<.001),'Merged wall chord matches source vertices');
+ }
+ console.log('PARK13_TOMLINSON_FRONTAGE '+JSON.stringify({panels:panels.length,additionalTriangles:panels.length*12}));
+}
+assert.equal(s.buildings,165);assert.equal(s.components,3251);assert.equal(s.triangles,48556);assert.equal(s.architectureDrawObjects,80);assert.equal(s.damageable,false);
 const roofEvidence=layer.inventory.filter(r=>r.aerialRoofCaps);
 assert.equal(roofEvidence.length,7);assert.equal(roofEvidence.reduce((n,r)=>n+r.aerialRoofCaps,0),7);
 assert.ok(roofEvidence.every(r=>r.roofEvidence.includes('034639')));
