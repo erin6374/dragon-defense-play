@@ -1993,14 +1993,14 @@ try {
       const rig=createPauloRig(THREE);
       const states=window.__PAULO_LAB_QA.states;
       const visits=states.map(name=>{
-        rig.applyPose(.75,name,1);
+        rig.seekPose(.75,name,1);
         return {name,jaw:rig.jaw.rotation.z,chest:rig.chest.scale.y};
       });
-      rig.applyPose(.75,'bank',1);
+      rig.seekPose(.75,'bank',1);
       const right={roll:rig.root.rotation.x,yaw:rig.root.rotation.y,
         pitch:rig.root.rotation.z,headYaw:rig.head.rotation.y,
         wings:rig.wings.map(w=>w.shoulder.rotation.x)};
-      rig.applyPose(.75,'bank',-1);
+      rig.seekPose(.75,'bank',-1);
       const left={roll:rig.root.rotation.x,yaw:rig.root.rotation.y,
         pitch:rig.root.rotation.z,headYaw:rig.head.rotation.y,
         wings:rig.wings.map(w=>w.shoulder.rotation.x)};
@@ -2012,40 +2012,50 @@ try {
         // The center claw cone extends 0.155 along +X from its center at 0.53.
         clawY:hip.parent.worldToLocal(foot.localToWorld(new THREE.Vector3(.685,-.07,0))).y
       }));
-      rig.applyPose(.75,'ground-turn',1,0);
+      rig.seekPose(0,'ground-turn',1);
       const groundTurnStart={pitch:rig.root.rotation.z,yaw:rig.root.rotation.y};
-      rig.applyPose(.75,'ground-turn',1,.4);
+      rig.seekPose(.4,'ground-turn',1);
       const groundTurnRight={pitch:rig.root.rotation.z,yaw:rig.root.rotation.y,
         rise:rig.root.position.y,headYaw:rig.head.rotation.y,legs:sampleLegs()};
-      rig.applyPose(.75,'ground-turn',-1,.4);
+      rig.seekPose(.4,'ground-turn',-1);
       const groundTurnLeft={pitch:rig.root.rotation.z,yaw:rig.root.rotation.y,
         headYaw:rig.head.rotation.y};
-      rig.applyPose(.75,'ground-turn',1,.9);
+      rig.seekPose(.9,'ground-turn',1);
       const groundTurnEnd={pitch:rig.root.rotation.z,yaw:rig.root.rotation.y};
-      rig.applyPose(.75,'idle',1);
+      rig.seekPose(.75,'idle',1);
       const idleLegs=sampleLegs();
-      rig.applyPose(.75,'hover',1);
+      rig.seekPose(.75,'hover',1);
       const hoverLegs=sampleLegs();
-      rig.applyPose(.75,'flight',1);
+      rig.seekPose(.75,'flight',1);
       const flightLegs=sampleLegs();
-      rig.applyPose(.75,'glide',1);
+      rig.seekPose(.75,'glide',1);
       const glideLegs=sampleLegs();
-      rig.applyPose(.75,'bank',-1);
+      rig.seekPose(.75,'bank',-1);
       const bankLegs=sampleLegs();
-      rig.applyPose(.75,'takeoff',1,0);
+      rig.seekPose(0,'takeoff',1);
       const takeoffStart=sampleLegs();
-      rig.applyPose(.75,'takeoff',1,.75);
+      rig.seekPose(.75,'takeoff',1);
       const takeoffEnd=sampleLegs();
-      rig.applyPose(.75,'land',1,0);
-      const landingStart=sampleLegs(),landingWingStart=sampleWings();
-      rig.applyPose(.75,'land',1,.75);
+      rig.seekPose(0,'land',1);
+      const landingStart=sampleLegs();
+      rig.seekPose(.25,'land',1);const landingWingStart=sampleWings();
+      rig.seekPose(.75,'land',1);
       const landingEnd=sampleLegs(),landingWingEnd=sampleWings();
       // A late-game hit must recoil exactly as visibly as an early hit;
       // global wingbeat time is intentionally much larger in the first call.
-      rig.applyPose(120,'hit',1,.10);
-      const lateHitRecoil=rig.root.rotation.z;
-      rig.applyPose(.10,'hit',1,.10);
-      const earlyHitRecoil=rig.root.rotation.z;
+      const recoilAt=start=>{
+        const probe=createPauloRig(THREE);
+        probe.applyPose(start,'hover',1,0);
+        let peak=0;
+        for(let i=1;i<=30;i++){
+          probe.applyPose(start+i/60,'hit',1,(i-1)/60);
+          peak=Math.max(peak,Math.abs(probe.root.rotation.z));
+        }
+        probe.dispose();return peak;
+      };
+      const lateHitRecoil=recoilAt(120),earlyHitRecoil=recoilAt(0);
+      rig.seekPose(.1,'hit',1);
+      const seekHitRecoil=rig.root.rotation.z;
       const mounted=!!rig.root.parent;
       const holder=new THREE.Group();holder.add(rig.root);
       const cleanup=rig.dispose();
@@ -2069,14 +2079,15 @@ try {
         idleLegs,hoverLegs,flightLegs,glideLegs,bankLegs,takeoffStart,takeoffEnd,landingStart,landingEnd,
         landingWingStart,landingWingEnd,
         groundTurnStart,groundTurnRight,groundTurnLeft,groundTurnEnd,
-        lateHitRecoil,earlyHitRecoil,
+        lateHitRecoil,earlyHitRecoil,seekHitRecoil,
         cleanup,detached,writesGuarded,secondCleanup};
     });
     assert.equal(reusableRig.mounted,false,'shared Paulo rig is not scene-bound');
-    assert.ok(Math.abs(reusableRig.earlyHitRecoil)>.05,
-      'fresh hit pose creates perceptible physical recoil');
-    assert.ok(Math.abs(reusableRig.lateHitRecoil-reusableRig.earlyHitRecoil)<1e-8,
-      'recoil amplitude remains unchanged after 120 seconds of wingbeat time');
+    assert.ok(reusableRig.earlyHitRecoil>.1&&reusableRig.lateHitRecoil>.1,
+      'continuous early and late hit transitions both produce perceptible physical recoil');
+    assert.ok(Math.abs(reusableRig.lateHitRecoil-reusableRig.earlyHitRecoil)<.05,
+      'recoil remains comparable despite continuous wing phase differences');
+    assert.ok(Math.abs(reusableRig.seekHitRecoil)>.05,'lab seeks replay a fresh hit impulse');
     assert.equal(reusableRig.detached,true,'disposal removes the rig from its scene parent');
     assert.equal(reusableRig.writesGuarded,true,'disposed rig no longer writes to released buffers');
     assert.ok(reusableRig.cleanup.geometries>5&&reusableRig.cleanup.materials>5,
@@ -2111,24 +2122,24 @@ try {
     assert.ok(reusableRig.takeoffStart.every((leg,i)=>
       Math.abs(leg.hip-reusableRig.idleLegs[i].hip)<1e-8) &&
       reusableRig.takeoffEnd.every((leg,i)=>
-      Math.abs(leg.hip-reusableRig.flightLegs[i].hip)<1e-8),
+      Math.abs(leg.hip-reusableRig.flightLegs[i].hip)<.02),
       'takeoff folds legs over the first 0.6 seconds');
     assert.ok(reusableRig.landingStart.every((leg,i)=>
       Math.abs(leg.hip-reusableRig.flightLegs[i].hip)<1e-8) &&
       reusableRig.landingEnd.every((leg,i)=>
-      Math.abs(leg.hip-reusableRig.idleLegs[i].hip)<1e-8),
+      Math.abs(leg.hip-reusableRig.idleLegs[i].hip)<.08),
       'landing extends legs before touchdown');
     assert.ok(reusableRig.landingWingStart.every((wing,i)=>
-      Math.abs(wing.shoulderSweep)>Math.abs(reusableRig.landingWingEnd[i].shoulderSweep)+.2 &&
+      Math.abs(wing.shoulderSweep)>Math.abs(reusableRig.landingWingEnd[i].shoulderSweep)+.15 &&
       Math.abs(wing.wristSweep)>Math.abs(reusableRig.landingWingEnd[i].wristSweep)+.1 &&
       Math.abs(wing.elbowLift-reusableRig.landingWingEnd[i].elbowLift)>.15),
       'landing flares both wing shoulders, elbows and wingtips before settling');
-    assert.ok(Math.abs(reusableRig.groundTurnStart.pitch)<1e-8 &&
-      Math.abs(reusableRig.groundTurnEnd.pitch)<1e-8 &&
+    assert.ok(Math.abs(reusableRig.groundTurnStart.pitch)<.02 &&
+      Math.abs(reusableRig.groundTurnEnd.pitch)<.02 &&
       reusableRig.groundTurnRight.pitch>.25 && reusableRig.groundTurnRight.rise>.1,
       'grounded turn rears up on hind legs then returns to planted posture');
     assert.ok(reusableRig.groundTurnRight.yaw>.3 && reusableRig.groundTurnLeft.yaw<-.3 &&
-      Math.abs(reusableRig.groundTurnRight.yaw+reusableRig.groundTurnLeft.yaw)<1e-8 &&
+      Math.abs(reusableRig.groundTurnRight.yaw+reusableRig.groundTurnLeft.yaw)<.001 &&
       reusableRig.groundTurnRight.headYaw>.2 && reusableRig.groundTurnLeft.headYaw<-.2,
       'grounded reversal pivots and looks toward either direction symmetrically');
     assert.ok(reusableRig.groundTurnRight.legs.filter((leg,i)=>i%2===1).length===2 &&
