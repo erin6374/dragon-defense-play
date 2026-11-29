@@ -6,7 +6,7 @@ export function evaluatePark13Release(sha,evidence={}){
  const add=(name,ok,reason)=>gates.push({name,passed:!!ok,reason:ok?'verified':reason});
  const exact=r=>r?.source===sha&&/^[a-f0-9]{40}$/.test(sha);
  const {source,browser,native,visual,package:pkg}=evidence??{};
- add('source',exact(source)&&source.passed===true&&source.records===165&&source.originalParcels===122&&source.footprintChecks===33825&&source.surfaceChecks===322560&&source.conflicts===0&&source.lifecycleTargets===165,'exact source audit evidence missing or incomplete');
+ add('source',exact(source)&&source.passed===true&&source.records===165&&source.originalParcels===122&&source.footprintChecks===33825&&source.surfaceChecks===326880&&source.rearTies===5&&source.conflicts===0&&source.lifecycleTargets===165,'exact source audit evidence missing or incomplete');
  const runs=Array.isArray(browser?.runs)?browser.runs:[];
  const on=runs.find(r=>r?.enabled===true),off=runs.find(r=>r?.enabled===false);
  add('browser',exact(browser)&&browser.passed===true&&Array.isArray(browser.errors)&&browser.errors.length===0&&browser.runs?.length===2&&on?.school&&off?.school&&on.parcels===122&&off.parcels===122&&on.expansion?.buildings===165&&off.expansion===null&&on.liveMeteor?.after?.damage>0&&on.liveMeteor?.repaired?.damage===0&&on.afterRepairDelay?.meteors===0&&on.afterRepairDelay?.fragments===0,'exact baseline/expansion browser evidence and live meteor/repair required');
