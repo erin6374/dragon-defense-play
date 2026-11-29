@@ -73,6 +73,44 @@ test('Full collapse hides source FBX while retaining rubble and permits repair',
  assert.equal(run(0,false).overlay,false);assert.equal(run(1,true,false).rubble,false);
  assert.ok(game.includes("actualSchoolOverlay&&!visible)actualSchoolOverlay.visible=false;"));
 });
+// RC172 intentionally uses a volumetric 2.4 m rubble mound rather than
+// the original flat debris sheet. Preserve the five-second and complete
+// detachment gates while measuring the real rendered instance envelope.
+test('Mapped school collapse settles within five seconds with bounded volumetric rubble and repairs',()=>{
+ const envelope=parcels.schoolGameEnvelope(JSON.parse(read('broad-street/mapped-data.json')).rows);
+ const bounds=new Three.Box3(new Three.Vector3(envelope.minX,0,envelope.minZ),new Three.Vector3(envelope.maxX,envelope.h,envelope.maxZ));
+ const impact=load('src/simulation/school-impact-response.js',{},['meteorImpactEnergy','componentImpact']);
+ for(const [seed,strike] of [[1,null],[2,[-8,7,0]],[3,[8,20,-12]],[4,[0,27,-23]],[5,[0,13,-46]]]){
+  let state=seed;
+  const math=Object.create(Math);
+  math.random=()=>((state=(Math.imul(1664525,state)+1013904223)>>>0)/4294967296);
+  const {createDestructibleSchool}=load('src/rendering/destructible-school.js',{...impact,Math:math},['createDestructibleSchool']);
+  const model=createDestructibleSchool(Three,new Three.Scene(),bounds);
+  model.setEffectsHooks({});
+  model.setOverlayMode(true);
+  if(strike){
+   model.impact({x:strike[0],y:strike[1],z:strike[2],radius:4,strength:1.2,type:'iron',speed:20});
+   for(let i=0;i<120;i++)model.update(1/60);
+  }
+  model.collapse();
+  for(let i=0;i<300;i++)model.update(1/60);
+  const stats=model.stats(),rubble=new Three.Box3();
+  assert.equal(stats.attached,0);assert.equal(stats.falling,0);
+  assert.equal(stats.rubble,stats.parts);
+  for(const batch of model.group)if(batch.count){
+   batch.computeBoundingBox();
+   rubble.union(batch.boundingBox);
+  }
+  assert.ok(Number.isFinite(rubble.max.y)&&rubble.max.y>0&&rubble.max.y<=2.4,'bounded visible rubble: '+rubble.max.y);
+  assert.ok(rubble.min.y<0,'rubble occupies the collapsed basement');
+  model.reset();
+  assert.equal(model.stats().attached,stats.parts);
+  assert.equal(model.stats().falling,0);
+  assert.equal(model.stats().rubble,0);
+  assert.equal(model.stats().damaged,0);
+  for(const batch of model.group)assert.equal(batch.count,0,'intact geometry belongs to the FBX overlay');
+ }
+});
 test('No global partial-damage floor clipping',()=>{const shader=read('src/rendering/school-source-damage.js');assert.ok(!shader.includes('collapseCutoff'));assert.ok(shader.includes('schoolDestructionRatio>=1.0'));});
 test('Water-only preset is independent of subway breach',()=>assert.ok(game.includes('addCrater(0,BROAD_CENTER,4.5,{waterOnly:true})')));
 const collision=load('src/simulation/meteor-collision.js',{containsParcel:parcels.containsParcel,ownsSchoolFootprint:parcels.ownsSchoolFootprint},['traceMeteorCollision']);
