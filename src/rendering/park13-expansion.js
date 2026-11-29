@@ -46,7 +46,15 @@ export function buildPark13RoadMarkings(roads,joints){
    markings.push({id:'paint-'+road.id+'-'+k,roadId:road.id,name:road.name,polys:[[[...ring,ring[0]]]]});
   }
  }
- return markings;
+ // Suppress tiny isolated slivers created by clipping at GIS segment ends.
+ // Preserve short pieces that continue the same painted dash across a seam.
+ // The thresholds are visual LOD policy, not measured road markings.
+ const spans=markings.map(m=>{
+  const [p,q,r,s]=m.polys[0][0];
+  return {mark:m,a:[(p[0]+s[0])/2,(p[1]+s[1])/2],b:[(q[0]+r[0])/2,(q[1]+r[1])/2],len:Math.hypot(q[0]-p[0],q[1]-p[1])};
+ });
+ const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+ return spans.filter(s=>s.len>=.75||spans.some(t=>t!==s&&s.mark.name===t.mark.name&&Math.min(distance(s.a,t.b),distance(s.b,t.a))<=.12)).map(s=>s.mark);
 }
 // Provisional vertical transition, not surveyed terrain. The front tie is
 // the mapped Review37 road (.135 minus .34) and walk (.255 minus .34).

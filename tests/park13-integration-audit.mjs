@@ -82,7 +82,16 @@ for(const piece of newAxisPieces)for(const zone of axisCore)assert.ok(piece.x+pi
 assert.deepEqual(legacyStreetAxisMasks(axisCore,-210),[]);
 console.log('PARK13_LEGACY_AXIS '+JSON.stringify({axes:axisMasks.length,removedArea:areaOf(oldAxisPieces)-areaOf(newAxisPieces),preservesOutside:true}));
 const marks=data.roadMarkings,roadItems=data.surfaces[1].items;
-assert.equal(marks.length,227);assert.equal(new Set(marks.map(m=>m.id)).size,marks.length);
+assert.equal(marks.length,224);assert.equal(new Set(marks.map(m=>m.id)).size,marks.length);
+// Remove isolated clipping slivers but retain short pieces of longer dashes.
+{
+ const spans=marks.map(m=>{const [p,q,r,s]=m.polys[0][0];return {m,a:[(p[0]+s[0])/2,(p[1]+s[1])/2],b:[(q[0]+r[0])/2,(q[1]+r[1])/2],len:Math.hypot(q[0]-p[0],q[1]-p[1])};});
+ const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+ const short=spans.filter(s=>s.len<.75);
+ assert.equal(short.length,20);
+ for(const s of short)assert.ok(spans.some(t=>t!==s&&s.m.name===t.m.name&&Math.min(distance(s.a,t.b),distance(s.b,t.a))<=.12),'Preserve connected dash fragments only');
+ for(const id of ['paint-18909-0-1-5--86','paint-19274-0-1-20--65','paint-19483-0-1-21--44'])assert.ok(!marks.some(m=>m.id===id),'Remove isolated clipping sliver '+id);
+}
 const junctions=roadItems.filter(j=>new Set(j.names??[]).size>1);
 {
 let paintChecks=0,paintArea=0,maxOutside=0,maxOverlap=0,maxJunction=0;
@@ -244,8 +253,10 @@ console.log('PARK13_NATIVE_TARGETS '+JSON.stringify({targets:nativeTargets.lengt
   });
   assert.ok(i>=0&&!used.has(i),'One cladding panel per verified frontage span');used.add(i);
   const [x1,z1,x2,z2]=bounds[i],len=Math.hypot(x2-x1,z2-z1),tx=(x2-x1)/len,tz=(z2-z1)/len;
-  const points=ring.filter(([px,pz])=>pz>=Math.min(z1,z2)-1e-7&&pz<=Math.max(z1,z2)+1e-7&&Math.abs((px-x1)*tz-(pz-z1)*tx)<.10);
-  assert.ok(points.length>=2&&points.every(([px,pz])=>Math.abs((px-x1)*tz-(pz-z1)*tx)<.001),'Merged wall chord matches source vertices');
+  const from=ring.findIndex(([px,pz])=>Math.hypot(px-x1,pz-z1)<1e-8),to=ring.findIndex(([px,pz])=>Math.hypot(px-x2,pz-z2)<1e-8);
+  assert.ok(from>=0&&to>from,'Exact consecutive frontage endpoints');
+  const points=ring.slice(from,to+1);
+  assert.ok(points.every(([px,pz])=>Math.abs((px-x1)*tz-(pz-z1)*tx)<.001),'Merged wall chord matches contiguous source vertices');
  }
  console.log('PARK13_TOMLINSON_FRONTAGE '+JSON.stringify({panels:panels.length,additionalTriangles:panels.length*12}));
 }
