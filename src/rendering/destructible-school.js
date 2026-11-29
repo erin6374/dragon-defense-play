@@ -495,7 +495,7 @@ export function createDestructibleSchool(THREE,scene,bounds){
   collapsing=true;
   // Stagger the loss of all remaining support: progressive gravity pancake cascade
   // Lower structural tiers buckle first, triggering sequential downward floor collapses
-  // over an authentic 2.2-second progression with air overpressure ejections.
+  // over a staggered support-loss progression with lateral air overpressure.
   if(effectsHooks){
    effectsHooks.onStructuralCreak?.(centerX,min.y+height*0.5,front);
    effectsHooks.onColumnBuckle?.(centerX,min.y+1.5,front);
@@ -503,10 +503,13 @@ export function createDestructibleSchool(THREE,scene,bounds){
   for(const p of pieces){
    p.integrity=0;
    const floorNorm=THREE.MathUtils.clamp((p.homeY-min.y)/height,0,1);
-   const floorStep=Math.floor(floorNorm*5.0); // 0 to 4
+   const floorStep=Math.min(4,Math.floor(floorNorm*5.0)); // five structural tiers
    const lateralDist=Math.min(1,Math.abs(p.homeX-lastImpact.x)/(width*0.55));
-   const delay=0.06 + floorStep*0.36 + lateralDist*0.42 + (Math.sin(p.homeX*5.7+p.homeZ*3.3)*0.5+0.5)*0.18;
-   detach(p,p.homeX+p.homeY+impactSerial,delay,false);
+   const delay=0.06 + floorStep*0.30 + lateralDist*0.32 + (Math.sin(p.homeX*5.7+p.homeZ*3.3)*0.5+0.5)*0.12;
+   // Gravity-driven support loss differs from an explosive local impact.
+   // Preserve horizontal ejection but do not launch newly unsupported panes
+   // upwards. Existing airborne fragments keep their continuous trajectories.
+   if(detach(p,p.homeX+p.homeY+impactSerial,delay,false))p.vy=Math.min(0,p.vy);
   }
   flush();
  }
@@ -559,7 +562,8 @@ export function createDestructibleSchool(THREE,scene,bounds){
    // RC172: Volumetric rubble bulking: collapsed masonry piles into a natural 2.4m central mound rather than a flat sheet
    const pileMound=(1.0-normDist*normDist)*2.35;
    const stackJitter=(Math.sin(p.homeX*13.7+p.homeZ*19.3+(p.homeY||0))*0.5+0.5)*0.85;
-   const floor=insideFootprint?(min.y-1.8+pileMound+stackJitter+scale.y*.5):(min.y+scale.y*.5);
+   const floorBase=insideFootprint?min.y-1.8+pileMound+stackJitter:min.y;
+   const floor=floorBase+scale.y*.5;
    if(p.y<=floor){
     p.y=floor;
     const impactVy=Math.abs(p.vy);
@@ -581,7 +585,10 @@ export function createDestructibleSchool(THREE,scene,bounds){
      }else if(isFurniture){
       effectsHooks.onFurnitureImpact?.(p.x,p.y,p.z,p.zone,impactVy);
       if(impactVy>4.0&&Math.random()<0.40){
+       // A shattered furniture component is physically terminal even when
+       // its visible fragments are represented by the separate effects pool.
        p.removed=true;
+       p.resting=true;
        activeFallingPieces.delete(p);
       }
      }
@@ -598,7 +605,9 @@ export function createDestructibleSchool(THREE,scene,bounds){
       p.restingRotY=p.rot;
      }
      dimensions(p);
-     p.y=floor;
+     // Resting fragments shrink from whole panels into rubble; use their
+     // final dimensions for ground contact, not the airborne panel height.
+     p.y=floorBase+scale.y*.5;
     }
    }
   }
