@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "spec_version": "0.9.1",
+  "report_time": "2026-11-29T18:01:00-05:00",
+  "tested_spec_commit": "12dcb8cd2f2273525b6aed3039ec11460dca0f10",
+  "scope": "All requirements.json evidence paths compared against complete recursive trees of their exact pinned Git commits. Existence/identity check only; no semantic proof or actual production execution.",
+  "evidence_references": 121,
+  "unique_commit_path_pairs": 89,
+  "commits": 9,
+  "missing": 0,
+  "fetch_errors": 0,
+  "results": [
+    {
+      "commit": "1e50ad3133d0c06c5225f4f281fc114592415d02",
+      "evidence_references": 68,
+      "unique_paths": 48,
+      "missing": [],
+      "tree_truncated": false
+    },
+    {
+      "commit": "e924c3ab3e49c0111d6a380a65e46281f7fda815",
+      "evidence_references": 3,
+      "unique_paths": 1,
+      "missing": [],
+      "tree_truncated": false
+    },
+    {
+      "commit": "5da131cbe60156b0f5d8f1503ddd5788cf718722",
+      "evidence_references": 16,
+      "unique_paths": 14,
+      "missing": [],
+      "tree_truncated": false
+    },
+    {
+      "commit": "c48eb3ce8faca43c29b6874030cdd55ecbf49d11",
+      "evidence_references": 7,
+      "unique_paths": 4,
+      "missing": [],
+      "tree_truncated": false
+    },
+    {
+      "commit": "b17a1242d6669658cd178ad38f31933bfc900085",
+      "evidence_references": 13,
+      "unique_paths": 10,
+      "missing": [],
+      "tree_truncated": false
+    },
+    {
+      "commit": "4dec1f04857e1566cbdc5e0e35105516a15479f7",
+      "evidence_references": 11,
+      "unique_paths": 9,
+      "missing": [],
+      "tree_truncated": false
+    },
+    {
+      "commit": "f545255c67f46b9da4fe2b68ee03a57feb203f67",
+      "evidence_references": 1,
+      "unique_paths": 1,
+      "missing": [],
+      "tree_truncated": false
+    },
+    {
+      "commit": "7199423ae4d84c51ef1fa5741f6ccd3e591eb91c",
+      "evidence_references": 1,
+      "unique_paths": 1,
+      "missing": [],
+      "tree_truncated": false
+    },
+    {
+      "commit": "069f3f3fa2ec51fdbdb13089af4ba1f39ed4b9d6",
+      "evidence_references": 1,
+      "unique_paths": 1,
+      "missing": [],
+      "tree_truncated": false
+    }
+  ],
+  "latest_integration": {
+    "commit": "c59268eefc251f138cb001f70d141efd5cfe6c2a",
+    "previous_checked": "47f3e69c42f2c654313ad70e61d2b1cc42158b95",
+    "compare": [
+      {
+        "path": "build-info.json",
+        "old": "1c31cf65cc702344d785a3c01e0d514943329a96",
+        "new": "1c31cf65cc702344d785a3c01e0d514943329a96"
+      },
+      {
+        "path": "qa/park13-release-gate.mjs",
+        "old": "cffcce25224332ff30580840ad98c5ad4ba07b96",
+        "new": "cffcce25224332ff30580840ad98c5ad4ba07b96"
+      }
+    ],
+    "gate_and_manifest_unchanged": true
+  },
+  "native_checkout": {
+    "node": "v22.16.0",
+    "result": "blocked",
+    "error": "Could not resolve host: github.com",
+    "raw_web_fetch": "cache miss"
+  },
+  "independent_trials": "not executed",
+  "publication_criteria": "7/10",
+  "release_certified": false
+}

@@ -20,3 +20,6 @@ One primary entry START-HERE.md; use current registers and targeted contract sec
 
 ## Asset and navigation evidence — 2026-11-29 15:54 EST
 Asset tree compared at 47f3e69c42f2c654313ad70e61d2b1cc42158b95: 94/94 blob IDs unchanged, no new/missing paths. [ASSET-CLEARANCE.md](ASSET-CLEARANCE.md) records 88 media rights follow-ups, two documented CC0 files and four metadata records, plus Three.js MIT dependency notice. [NAVIGATION-AUDIT.json](NAVIGATION-AUDIT.json) records bounded local Markdown link target check. DNS still blocks native Git checkout; alternate raw-file download failed. Independent trial/owner approval outstanding; no change to validated inputs or S08/S09/S10.
+
+## Source reference audit — 2026-11-29 18:01 EST
+[SOURCE-REFERENCE-AUDIT.json](SOURCE-REFERENCE-AUDIT.json): all 121 evidence references resolve, 89 distinct commit/path pairs across nine complete Git trees; zero missing paths or fetch errors. Path existence does not establish semantic correctness or gameplay acceptance. Latest integration c59268eefc251f138cb001f70d141efd5cfe6c2a gate and manifest blob comparison unchanged. Actual local Node v22.16.0 Git checkout retried: DNS error; raw web fetch cache miss. Native CLI, independent agent trial and owner acceptance remain outstanding. No validated inputs modified.

@@ -38,3 +38,6 @@ v0.9.1 evidence refresh 2026-11-29 15:46 EST: all four committed validation suit
 
 
 v0.9.1 2026-11-29 15:54 EST: 94/94 asset tree identity checks passed; per-file rights queue established (88 media follow-ups, two documented CC0, four metadata). Bounded navigation audit passed. Native Git DNS and alternate raw download blocked; independent agent trials not launched. Editorial estimate remains ~98%, 7/10 formal publication criteria. Other estimates historical; no gameplay/architecture changes.
+
+
+v0.9.1 2026-11-29 18:01 EST: 121/121 source evidence path checks across nine immutable Git trees passed; 89 unique commit/path pairs, no missing references. Latest integration c59268eefc251f138cb001f70d141efd5cfe6c2a gate/manifest unchanged. Native Git checkout still blocked; independent agent and owner approval pending. Editorial estimate ~98%, formal 7/10. No gameplay progress remeasurement.
