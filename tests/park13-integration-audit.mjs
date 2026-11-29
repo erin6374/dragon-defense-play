@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import * as T from '../vendor/three/build/three.module.js';
-import {preparePark13Expansion,createPark13Expansion,clipContextRect,contextIntersectsExpansion,park13DamageHeight} from '../src/rendering/park13-expansion.js';
+import {preparePark13Expansion,createPark13Expansion,clipContextRect,contextIntersectsExpansion,park13DamageHeight,park13SurfaceY,park13GradeTriangles,PARK13_SURFACE_PROFILE} from '../src/rendering/park13-expansion.js';
 import {viewerParcels,schoolGameEnvelope,VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z} from '../src/simulation/viewer-parcels.js';
 import {buildPark13Breach,createPark13BreachTracer} from '../src/rendering/park13-breach.js';
 import {createPark13Fragments} from '../src/rendering/park13-fragments.js';
@@ -55,7 +55,56 @@ for(let i=0;i<marks.length;i++){
 }
 console.log('PARK13_PAINT_AUDIT '+JSON.stringify({marks:marks.length,paintChecks,paintArea,maxOutside,maxOverlap,maxJunction}));
 }
+// Keep the original horizontal area while splitting triangles at grade ties.
+// Grade, curb and paint follow a shared continuous piecewise planar profile.
+const p=PARK13_SURFACE_PROFILE,near=(a,b,epsilon=1e-9)=>Math.abs(a-b)<=epsilon;
+assert.ok(near(park13SurfaceY('road',p.frontZ),.135-.34));
+assert.ok(near(park13SurfaceY('walk',p.frontZ),.255-.34));
+assert.ok(near(park13SurfaceY('road',p.rearZ),-.44+.12/2));
+assert.ok(near(park13SurfaceY('walk',p.rearZ),-.31+.15/2));
+const signedArea=t=>((t[1][0]-t[0][0])*(t[2][1]-t[0][1])-(t[1][1]-t[0][1])*(t[2][0]-t[0][0]))/2;
+const ties=[p.rearZ,p.frontZ];
+let gradeFixtures=0;
+for(const triangle of [
+ [[0,-210],[8,-90],[19,-150]],
+ [[0,-200],[12,-116],[30,-90]],
+ [[0,-220],[4,-201],[8,-210]],
+ [[0,-130],[12,-130],[4,-150]],
+ [[0,-201],[9,-116],[12,-201]],
+ [[0,-30],[5,-25],[4,-60]]
+]){
+ const pieces=park13GradeTriangles(triangle),expected=signedArea(triangle);
+ assert.ok(pieces.length>0&&near(pieces.reduce((sum,t)=>sum+signedArea(t),0),expected,1e-8));
+ for(const t of pieces){
+  assert.ok(signedArea(t)*expected>0,'grade split preserves winding');
+  for(const z of ties)assert.ok(!t.some(v=>v[1]<z)||!t.some(v=>v[1]>z),'grade triangle spans a tie');
+ }
+ gradeFixtures++;
+}
+for(let z=-220;z<=0;z+=.5){
+ const road=park13SurfaceY('road',z),walk=park13SurfaceY('walk',z);
+ assert.ok(walk-road>=.12-1e-9&&walk-road<=.145+1e-9);
+ assert.ok(road>-.53&&walk>-.53,'pavement clears both base terrain slabs');
+ assert.ok(near(park13SurfaceY('paint',z)-road,.012));
+ assert.ok(near(walk-park13SurfaceY('path',z),.005));
+}
 const layer=createPark13Expansion(T,data),s=layer.stats();
+const realmMesh=layer.root.getObjectByName('Park13 provisional road widths');
+assert.equal(realmMesh.children.length,4);
+let gradeVertices=0;
+for(const [i,kind] of ['walk','road','path','paint'].entries()){
+ const position=realmMesh.children[i].geometry.attributes.position;
+ assert.equal(position.count%3,0);
+ for(let j=0;j<position.count;j+=3){
+  const zs=[0,1,2].map(k=>position.getZ(j+k));
+  for(const z of ties)assert.ok(!zs.some(v=>v<z-1e-5)||!zs.some(v=>v>z+1e-5),'rendered pavement triangle spans a grade tie');
+  for(let k=0;k<3;k++){
+   assert.ok(near(position.getY(j+k),park13SurfaceY(kind,zs[k]),1e-6),'actual geometry follows grade '+kind);
+   gradeVertices++;
+  }
+ }
+}
+console.log('PARK13_GRADE_AUDIT '+JSON.stringify({gradeFixtures,gradeVertices,frontRoad:park13SurfaceY('road',p.frontZ),rearRoad:park13SurfaceY('road',p.rearZ),surfaceDraws:realmMesh.children.length,provisional:true}));
 const nativeTargets=selectPark13NativeTargets(data.records.slice(0,163),data.records.slice(163));
 assert.equal(nativeTargets.length,12);assert.equal(new Set(nativeTargets.map(t=>t.id)).size,12);
 assert.ok(nativeTargets.some(t=>t.id==='park13-1003184'));assert.ok(nativeTargets.some(t=>t.id==='park13-1007541'));
