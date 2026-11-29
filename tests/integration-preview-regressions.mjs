@@ -153,6 +153,25 @@ test('Background meteor barrage escalates with health, reserves distinct targets
  const reserved=run(T,0,[near],null,[{landing:{near}},{landing:{far:{id:0}}}]);
  assert.ok(reserved.every(x=>x.near===undefined&&x.far!==0));
 });
+test('Mapped street and campus planting responds to wind in real world coordinates and recovers',()=>{
+ const landscape=load('broad-street/public-landscape-review39.mjs',{T:Three},['createPublicLandscape']).createPublicLandscape();
+ const realm=load('broad-street/public-realm-review38.mjs',{T:Three},['createPublicRealm']).createPublicRealm();
+ const {groundWindStrength}=load('src/simulation/ground-wind.js',{},['groundWindStrength']);
+ const a=read('src/neighborhood.js'),helper=a.slice(a.indexOf('export function createWindPlanting'),a.indexOf('export function buildNeighborhood')).replace('export function','function');
+ const create=new Function('groundWindStrength',helper+'return createWindPlanting;')(groundWindStrength);
+ const parent=new Three.Group();parent.position.set(parcels.VIEWER_TO_GAME_X,-.34,parcels.VIEWER_TO_GAME_Z);parent.add(landscape,realm);
+ const plants=create(Three,[landscape,realm]),sites=plants.sites();
+ assert.equal(plants.count,33);
+ for(const [name,count] of [['main crown',3],['crown cluster',9],['low rooted weed',18],['low planting',3]])assert.equal(sites.filter(s=>s.name===name).length,count);
+ const site=sites.find(p=>p.name==='main crown');
+ assert.ok(Math.abs(site.x-484.88)<1e-6&&Math.abs(site.z+35.94)<1e-6);
+ const gust=origin=>{let peak=0;for(let i=0;i<12;i++){const q=i/17,pulse=Math.min(1,(1-q)*4)*(.86+.14*Math.sin(q*36));peak=Math.max(peak,plants.update(.05,origin,1,0,pulse));}return peak;};
+ assert.ok(gust({x:0,z:20})>0);
+ assert.equal(plants.update(1),0);
+ assert.ok(gust({x:site.x-12,z:site.z})>.25);
+ assert.equal(plants.update(1),0);
+ assert.equal(plants.update(1,{x:9000,z:9000},1,0,1),0);
+});
 test('No global partial-damage floor clipping',()=>{const shader=read('src/rendering/school-source-damage.js');assert.ok(!shader.includes('collapseCutoff'));assert.ok(shader.includes('schoolDestructionRatio>=1.0'));});
 test('Water-only preset is independent of subway breach',()=>assert.ok(game.includes('addCrater(0,BROAD_CENTER,4.5,{waterOnly:true})')));
 const collision=load('src/simulation/meteor-collision.js',{containsParcel:parcels.containsParcel,ownsSchoolFootprint:parcels.ownsSchoolFootprint},['traceMeteorCollision']);
