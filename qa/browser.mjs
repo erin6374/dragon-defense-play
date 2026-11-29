@@ -9,7 +9,7 @@ import {militaryWindImpulse} from '../src/simulation/military-wind.js';
 import {PAULO_POSES,choosePauloPose,choosePauloBankDirection} from '../src/dragon/paulo-animation-intent.js';
 import {createPauloPoseDriver} from '../src/dragon/paulo-pose-driver.js';
 import {selectMeteorWarning} from '../src/simulation/meteor-warning.js';
-import {fireballMeteorDamage,meteorSplitPlan,MAX_PLAYABLE_METEORS,openingMeteorWave} from '../src/simulation/fireball-balance.js';
+import {fireballMeteorDamage,meteorSplitPlan,MAX_PLAYABLE_METEORS,openingMeteorWave,getWave1SpawnConfig} from '../src/simulation/fireball-balance.js';
 import {Script} from 'node:vm';
 import {impactProfile,openingMoltenHeat,structuralImpactProfile} from '../src/simulation/impact-profiles.js';
 
@@ -934,22 +934,60 @@ try {
   });
   for(const [index,sample] of openingWaves.entries()){
     assert.ok(sample.ok,sample.error);
-    const {incoming,layers,heldDuringSplit,advancedTo,skyLift,skyScreenHeight,intact,damaged}=sample.result;
-    const plan=openingMeteorWave(index+1);
+    const {incoming,initialBudget,initialRoots,ticks,remainingAfterSpawn,layers,heldDuringSplit,advancedTo,settlement,escortActive,skyLift,skyScreenHeight,intact,damaged}=sample.result;
+    const wave=index+1,plan=openingMeteorWave(wave);
+    assert.equal(initialBudget+initialRoots,plan.count,'initial root budget wave '+wave);
+    assert.equal(remainingAfterSpawn,0,'all scheduled roots emitted wave '+wave);
+    assert.equal(ticks,initialBudget,'one scheduled root per spawn tick');
     assert.equal(incoming.length,plan.count);
-    assert.ok(incoming.every(m=>m.fissuredMaterial===(index>=2)),
-      'extra-large flaming roots use fissured lava material instead of flat emissive material');
-    assert.ok(incoming.every(m=>m.size===plan.size&&m.kind===plan.kind&&m.falling&&m.offscreen&&!m.boss),
-      'opening roots are falling, wholly above the extended camera and use regular interception rules');
-    assert.deepEqual(layers.map(layer=>layer.length),[2,6,18,0].map(count=>count*plan.count));
-    for(const [layerIndex,layer] of layers.slice(0,3).entries()){
-      assert.ok(layer.every(m=>m.generation===layerIndex+1&&m.falling&&m.kind===(index<2?'stone':'molten')));
-      const larger=layerIndex===0?incoming:layers[layerIndex-1];
-      assert.ok(Math.max(...layer.map(m=>m.size))<Math.min(...larger.map(m=>m.size)));
+    assert.ok(incoming.every(m=>m.opening&&!m.pickup&&m.falling&&m.offscreen&&!m.boss&&m.entryY>=330+2*m.size),
+      'opening roots are real falling orbital threats, above the street view');
+    if(wave===1){
+      assert.deepEqual(incoming.map(m=>({size:m.size,kind:m.kind,massive:m.massive,colossus:m.colossus})),
+        [0,1,2,3,4,5].map(i=>{const cfg=getWave1SpawnConfig(i);return {size:cfg.size,kind:cfg.kind,massive:cfg.isMassive,colossus:cfg.colossus};}),
+        'wave one preserves the scripted colossus, twins and barrage');
+    }else{
+      assert.ok(incoming.every(m=>['iron','molten','flaming','stone'].includes(m.kind)&&m.size>=1.1&&m.size<=12),
+        'later opening waves use the integrated mixed size/material distribution');
     }
+    for(const m of incoming){
+      const expected=plan.kind==='flaming'||m.kind==='flaming'?'flaming':m.kind==='molten'||m.massive?'molten':'other';
+      assert.equal(m.material,expected,'opening material matches actual integrated spawn path');
+    }
+    // Check every production split against the independently imported tier
+    // policy, accounting for the shared live-rock budget and jitter range.
+    assert.equal(layers.length,4);
+    let total=incoming.length;
+    for(const [generation,layer] of layers.entries()){
+      assert.equal(layer.splits.length,total,'all prior-generation parents handled');
+      for(const {parent,beforeCount,afterCount,children} of layer.splits){
+        const expected=meteorSplitPlan({size:parent.size,isMassive:parent.massive,colossus:parent.colossus},beforeCount);
+        assert.equal(children.length,Math.min(expected.count,MAX_PLAYABLE_METEORS-beforeCount));
+        assert.equal(afterCount,beforeCount+children.length);
+        assert.ok(afterCount<=MAX_PLAYABLE_METEORS);
+        for(const child of children){
+          assert.equal(child.generation,generation+1);
+          assert.equal(child.kind,parent.kind==='stone'?'stone':'molten');
+          assert.ok(child.falling&&child.size<parent.size&&child.size>=expected.size*.94-1e-8&&child.size<=expected.size*1.04+1e-8);
+        }
+      }
+      total=layer.count;
+      assert.ok(total<=MAX_PLAYABLE_METEORS);
+    }
+    assert.equal(total,0,'terminal fragments become particles, not more active rocks');
     assert.ok(heldDuringSplit);
     assert.ok(sample.result.hitRoof&&sample.result.hitGround);
-    assert.equal(advancedTo,index+2);
+    if(wave===2){
+      assert.equal(advancedTo,2,'chapter boundary waits for settlement');
+      assert.deepEqual(settlement,{active:true,nextWave:3});
+    }else if(wave===3){
+      assert.equal(escortActive,true,'evacuation escort remains active');
+      assert.equal(advancedTo,3,'opening meteor clear must not skip the escort mission');
+      assert.equal(settlement.active,false);
+    }else{
+      assert.equal(advancedTo,wave+1,'ordinary opening wave advances after rocks clear');
+      assert.equal(settlement.active,false);
+    }
     assert.ok(Math.abs(skyLift-skyScreenHeight)<.001);
     for(const key of ['fireChance','mushroomChance','scale'])assert.ok(damaged[key]>intact[key]);
   }

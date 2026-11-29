@@ -7699,44 +7699,55 @@ window.__DD_QA={snap,
   }),
   stageOpeningWave:()=>run('stageOpeningWave',()=>{
    closeChapterTransition();
+   const testedWave=wave,opening=openingMeteorWave(wave);
+   if(!opening)throw Error('Opening-wave fixture requires wave 1–4');
    dragon.position.y=flightCeiling;
    const view=camera.clone();
-   view.position.set(streetView.x,streetView.y+skyCameraLift(flightCeiling),streetView.z);
-   view.lookAt(0,streetView.targetY+skyCameraLift(flightCeiling),streetView.targetZ);
+   // Entry is above the ordinary street camera. At maximum orbital altitude
+   // the player is intentionally allowed to see and intercept these rocks.
+   view.position.set(streetView.x,streetView.y,streetView.z);
+   view.lookAt(0,streetView.targetY,streetView.targetZ);
    view.updateMatrixWorld(true);
-   updateWaveProgress(10);
-   updateWaveProgress(10);
-   updateWaveProgress(10);
-   const incoming=meteors.map(m=>({size:m.size,kind:m.kind,falling:m.vel.y<0,boss:!!m.boss,
+   const initialBudget=remaining,initialRoots=meteors.length;
+   let ticks=0;
+   while(remaining>0&&ticks<opening.count+1){updateWaveProgress(10);ticks++;}
+   const describeRoot=m=>({size:m.size,kind:m.kind,falling:m.vel.y<0,boss:!!m.boss,
+    massive:!!m.isMassive,colossus:!!m.colossus,opening:!!m.opening,pickup:!!m.isPowerup,
+    entryY:m.mesh.position.y,
     offscreen:m.mesh.position.clone().add(new THREE.Vector3(0,-m.size*1.4,0)).project(view).y>1,
-     fissuredMaterial:m.mesh.material===moltenMaterial}));
+    material:m.mesh.material===moltenMaterial?'molten':m.mesh.material===flamingMaterial?'flaming':'other'});
+   const incoming=meteors.map(describeRoot),remainingAfterSpawn=remaining;
    let png=null;
    if(wave===4){
-    // Capture the live renderer with the real wave composition after entry.
     const positions=meteors.map(m=>m.mesh.position.clone());
     const lift=skyCameraLift(65);
     dragon.position.y=65;
     view.position.set(streetView.x,streetView.y+lift,streetView.z);
     view.lookAt(0,streetView.targetY+lift,streetView.targetZ);
     view.updateMatrixWorld(true);
-    for(const [index,m] of meteors.entries()){
-     m.mesh.position.set((index-.5)*34,streetView.y+lift+13,m.mesh.position.z);
-    }
+    // A staged visual sample of the actual generated roots, not a claim
+    // that these positions occur naturally during gameplay.
+    for(const [index,m] of meteors.entries())
+     m.mesh.position.set((index%4-1.5)*24,streetView.y+lift+6+Math.floor(index/4)*14,m.mesh.position.z);
     renderer.render(scene,view);
     png=renderer.domElement.toDataURL('image/png');
     for(const [index,m] of meteors.entries())m.mesh.position.copy(positions[index]);
    }
-   const layers=[];
+   const layers=[];let heldDuringSplit=true;
    for(let i=0;i<4;i++){
     const parents=meteors.filter(m=>m.generation===i||(i===0&&!m.fragment));
+    const splits=[];
     for(const parent of parents){
      remove(meteors,meteors.indexOf(parent));
+     const beforeCount=meteors.length;
      fragmentMeteor(parent);
+     const children=meteors.slice(beforeCount).map(m=>({size:m.size,kind:m.kind,generation:m.generation,falling:m.vel.y<0}));
+     splits.push({parent:{size:parent.size,kind:parent.kind,massive:!!parent.isMassive,colossus:!!parent.colossus,generation:parent.generation||0},
+      beforeCount,afterCount:meteors.length,children});
     }
-    layers.push(meteors.map(m=>({size:m.size,kind:m.kind,generation:m.generation,falling:m.vel.y<0})));
-    updateWaveProgress(.01);
+    layers.push({splits,count:meteors.length});
+    if(meteors.length){updateWaveProgress(.01);heldDuringSplit&&=wave===testedWave&&between===0;}
    }
-   const heldDuringSplit=between<.02;
    const roof=schoolBounds.getCenter(new THREE.Vector3());
    roof.y=schoolBounds.max.y;
    const sweep={mesh:{position:new THREE.Vector3(roof.x,0,roof.z)},target:new THREE.Vector3()};
@@ -7745,8 +7756,11 @@ window.__DD_QA={snap,
    sweep.mesh.position.set(0,0,24);
    const hitGround=traceOpeningMeteorImpact(sweep,new THREE.Vector3(0,12,24))&&
     Math.abs(sweep.target.y-.7)<.001;
+   const escortActive=evacuationChapter.isActive();
    updateWaveProgress(7.1);
-   return {incoming,layers,heldDuringSplit,advancedTo:wave,skyLift:skyCameraLift(44+skyScreenHeight)-skyCameraLift(44),skyScreenHeight,
+   return {incoming,initialBudget,initialRoots,ticks,remainingAfterSpawn,layers,heldDuringSplit,advancedTo:wave,
+    settlement:{active:chapterSettlement.active,nextWave:chapterSettlement.nextWave},escortActive,
+    skyLift:skyCameraLift(44+skyScreenHeight)-skyCameraLift(44),skyScreenHeight,
     intact:backgroundImpactEffects(100),damaged:backgroundImpactEffects(0),hitRoof,hitGround,png};
   }),
   stageMoltenStructuralImpact:()=>run('stageMoltenStructuralImpact',()=>{
