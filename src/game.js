@@ -5990,6 +5990,15 @@ function update(dt){if(freeFlightMode){spawnTimer=999999;stormTimer=999999;remai
  hp=100;schoolDamage=0;remaining=0;spawnTimer=9999;updateEffects(dt);
  trainingMissions.update(dt,{dragonPos:dragon.position,dragonVelX,dragonVelY,dragonSpeed:Math.hypot(dragonVelX,dragonVelY),isGasDeployed:gasPose>0&&!gasHolding,hasBusterCollided:busterRamCollided,meteorsList:meteors});
  }}if(!active||paused){
+ // A fatal school impact ends gameplay immediately, but the visible gravity
+ // cascade must finish on the same fixed simulation clock. Do not advance
+ // controls, campaign, damage or scoring in this presentation-only path.
+ if(!active&&!paused&&schoolDamage>=1){
+  cinematicFX.begin(dt);
+  schoolReconstruction?.update(dt);
+  if(performanceLab.isEnabled('particles'))updateEffects(dt);
+  updateTransientDebris(dt);
+ }
 if(!freeFlightMode&&active&&neighborhoodHealth()<=0){hp=0;gameOver();return;}
  if(!active&&impactMarker)impactMarker.visible=false;
  if(targetingReticle)targetingReticle.visible=false;
@@ -6884,11 +6893,15 @@ if(m.grounded){
   else if(b.killCount>=4){score+=1200;sessionStats.combos=(sessionStats.combos||0)+1;sound('combo');cinematicFX.shock(b.mesh.position,8.0);message('💥 MASS CONVERGENCE BLAST! +1200 PTS');}
   fragmentMeteor(m);registerIntercept(m);score+=Math.round((100+wave*10)*m.damage);sound('intercept',{x:m.mesh.position.x});updateHud();if(!m.boss&&!m.fragment)blast(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,Math.min(5.5,Math.max(3.2,1.2*m.size)),b.playerFire);emitImpact(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,80*m.size,.7);remove(meteors,i);break;}
  }}
+updateTransientDebris(dt);if(toastTimer>0&&(toastTimer-=dt)<=0)document.getElementById('toast').textContent=''}
+// Shared visual-only aging of existing blasts and debris; no damage or scoring.
+function updateTransientDebris(dt){
 for(let i=blasts.length-1;i>=0;i--){const b=blasts[i];b.age+=dt;b.r=Math.min(b.max,b.age*10);b.mesh.scale.setScalar(b.r);b.mesh.material.opacity=Math.max(0,.42*(1-b.age/.78));if(b.age>.78)remove(blasts,i)}for(let i=debris.length-1;i>=0;i--){const d=debris[i];d.life-=dt;d.v.y-=10.8*dt;d.mesh.position.addScaledVector(d.v,dt);d.mesh.rotation.x+=dt*(d.angVel?.x||3);if(d.angVel){d.mesh.rotation.y+=d.angVel.y*dt;d.mesh.rotation.z+=d.angVel.z*dt;}const inSchool=d.mesh.position.x>=schoolBounds.min.x+0.5&&d.mesh.position.x<=schoolBounds.max.x-0.5&&d.mesh.position.z>=schoolBounds.min.z+0.5&&d.mesh.position.z<=schoolBounds.max.z-0.5;
 let floorY=0.05;
 if(inSchool&&(schoolDamage>0.35||d.isImploding)){floorY=-2.2;}
 else if(d.isImploding){const b=neighborhood.targetBuildings?.find(tb=>Math.abs(tb.x-d.mesh.position.x)<tb.w*0.52&&Math.abs(tb.z-d.mesh.position.z)<tb.d*0.52&&(tb.damage>0.35||tb.fireCollapsed));if(b)floorY=-1.8;}
-if(d.mesh.position.y<floorY){d.mesh.position.y=floorY;if(d.v.y<-.4&&d.bounces<3){d.v.y=-d.v.y*.28;d.v.x*=.65;d.v.z*=.65;d.bounces++;}else{d.v.y=0;d.v.x*=Math.max(0,1-dt*5);d.v.z*=Math.max(0,1-dt*5);}}if(d.life<=0){if(d.rubble&&!d.trail){preserveRubble(d);debris.splice(i,1)}else remove(debris,i)}}if(toastTimer>0&&(toastTimer-=dt)<=0)document.getElementById('toast').textContent=''}
+if(d.mesh.position.y<floorY){d.mesh.position.y=floorY;if(d.v.y<-.4&&d.bounces<3){d.v.y=-d.v.y*.28;d.v.x*=.65;d.v.z*=.65;d.bounces++;}else{d.v.y=0;d.v.x*=Math.max(0,1-dt*5);d.v.z*=Math.max(0,1-dt*5);}}if(d.life<=0){if(d.rubble&&!d.trail){preserveRubble(d);debris.splice(i,1)}else remove(debris,i)}}
+}
 const clock=new THREE.Clock();let lastW=0,lastH=0;let cameraScrollX=0;let cameraFollowY=null;let qaCameraScrollX=null;let hostMetricTime=0;let hostMetricFrames=0;
 let maxRenderFPS=Number(new URLSearchParams(location.search).get('fps')||localStorage.getItem('ddFPSCap')||'45');let nextRenderAt=null;
 // Advance from the scheduled deadline, not the last actual vsync. Otherwise
