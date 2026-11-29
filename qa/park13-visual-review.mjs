@@ -1,7 +1,7 @@
 // Offline, explicit visual approval. Never infers approval from a CI pass.
-// Usage: node qa/park13-visual-review.mjs <exact SHA> <artifact directory> <output.html>
+// Usage: node qa/park13-visual-review.mjs <exact SHA> <artifact directory> <output.html> [--linked-images]
 import {readFile,writeFile} from 'node:fs/promises';
-import {resolve} from 'node:path';
+import {resolve,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
 const groups=[
  ['north','North end: imported footprint placement, scale, retained foreground, and no duplicate buildings',['north']],
@@ -45,9 +45,10 @@ function testPlan(){
 }
 
 if(process.argv[2]==='--self-test'){console.log('PARK13_VISUAL_REVIEW_SELF_TEST '+testPlan());process.exit(0);}
-const [source,dir,out]=process.argv.slice(2);
-if(!dir||!out||!/^[a-f0-9]{40}$/.test(source??''))throw Error('Usage: node qa/park13-visual-review.mjs <exact SHA> <artifact directory> <output.html>');
-const root=resolve(dir);
+const [source,dir,out,mode,...extra]=process.argv.slice(2);
+if(!dir||!out||!/^[a-f0-9]{40}$/.test(source??'')||(mode!==undefined&&mode!=='--linked-images')||extra.length)throw Error('Usage: node qa/park13-visual-review.mjs <exact SHA> <artifact directory> <output.html> [--linked-images]');
+const root=resolve(dir),linked=mode==='--linked-images';
+if(linked&&dirname(resolve(out))!==root)throw Error('Linked review HTML must be beside its verified PNG files');
 const raw=await readFile(resolve(root,'report.json'));
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const report=JSON.parse(raw);
@@ -60,7 +61,8 @@ for(const group of plan){
   const png=await readFile(resolve(root,file));
   if(png.length<1000||png.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw Error('Not a rendered PNG: '+file);
   const hash=digest(png);files.push({file,sha256:hash});
-  images.push('<figure><img loading="lazy" src="data:image/png;base64,'+png.toString('base64')+'" alt="'+esc(file)+'"><figcaption>'+esc(file)+'</figcaption></figure>');
+  const imageSource=linked?file:'data:image/png;base64,'+png.toString('base64');
+  images.push('<figure><img loading="lazy" src="'+esc(imageSource)+'" alt="'+esc(file)+'"><figcaption>'+esc(file)+'</figcaption></figure>');
  }
  evidence.push({name:group.name,files});
  sections.push('<section><h2>'+esc(group.name)+'</h2><p>'+esc(group.criterion)+'</p><div class="images">'+images.join('')+'</div><label>Decision <select data-decision="'+esc(group.name)+'"><option value="">Not reviewed</option><option value="approve">Approve within pilot scope</option><option value="reject">Needs correction</option></select></label><label>Review notes <textarea data-notes="'+esc(group.name)+'" rows="3" placeholder="Describe observed defects or why the view meets its criterion."></textarea></label></section>');
@@ -68,4 +70,4 @@ for(const group of plan){
 const meta={source,reportSHA256:digest(raw),views:evidence};
 const html='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dragon Defense Preview 11 visual review</title><style>body{font:16px system-ui;margin:0;background:#101722;color:#e8eef5}main{max-width:1400px;margin:auto;padding:24px}section{background:#192432;border:1px solid #405164;padding:20px;margin:16px 0;border-radius:10px}h1,h2{margin-top:0}h2{text-transform:capitalize}.images{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:12px}figure{margin:0}img{width:100%;display:block}figcaption{font-size:13px;color:#b3c1d4}label{display:block;margin:12px 0}input,textarea,select,button{font:inherit;padding:8px;color:inherit;background:#111b27;border:1px solid #607188;border-radius:4px}textarea{display:block;width:95%;margin-top:6px}button{cursor:pointer;background:#254c70}button:disabled{opacity:.5;cursor:not-allowed}code{overflow-wrap:anywhere}p{line-height:1.45}</style><main><h1>Dragon Defense · Preview 11 visual review</h1><p>Exact candidate: <code>'+source+'</code></p><p>Review the actual renders. This pilot uses provisional GIS massing, not photo-exact facades. Do not approve unresolved defects. No decision is preselected. The exported JSON is a review record, not release certification.</p><label>Reviewer <input id="reviewer" autocomplete="off" placeholder="Reviewer name or role"></label>'+sections.join('')+'<button id="export" disabled>Export visual.json</button> <span id="status"></span></main><script>const meta='+JSON.stringify(meta).replace(/</g,'\\u003c')+';const reviewer=document.getElementById("reviewer"),button=document.getElementById("export"),status=document.getElementById("status");function decisions(){return meta.views.map(v=>{const d=document.querySelector("[data-decision="+v.name+"]").value,n=document.querySelector("[data-notes="+v.name+"]").value.trim();return {name:v.name,decision:d,notes:n,approved:d==="approve",evidence:v.files.map(f=>f.file+" sha256:"+f.sha256).join("; "),files:v.files}})}function refresh(){const rows=decisions();const count=rows.filter(r=>r.decision&&r.notes).length;button.disabled=!reviewer.value.trim()||count!==rows.length;status.textContent=count+" / "+rows.length+" reviewed; notes required for each."}document.addEventListener("input",refresh);document.addEventListener("change",refresh);button.onclick=()=>{refresh();if(button.disabled)return;const rows=decisions();const payload={source:meta.source,reportSHA256:meta.reportSHA256,reviewer:reviewer.value.trim(),reviewedAt:new Date().toISOString(),approved:rows.every(r=>r.approved),views:rows};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)+"\\n"],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="visual.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};refresh();</script></html>';
 await writeFile(resolve(out),html);
-console.log(JSON.stringify({source,output:resolve(out),groups:plan.length,images:plan.flatMap(g=>g.files).length,approved:false,reportSHA256:meta.reportSHA256}));
+console.log(JSON.stringify({source,output:resolve(out),groups:plan.length,images:plan.flatMap(g=>g.files).length,linkedImages:linked,approved:false,reportSHA256:meta.reportSHA256}));
