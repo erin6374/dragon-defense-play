@@ -8286,7 +8286,8 @@ if(motionQA){
    renderFrame();
    return {png:renderer.domElement.toDataURL('image/png').split(',')[1],
     lighting:cinematicLighting.stats(),sun:sun.intensity,ambient:ambience.intensity,
-    trees:neighborhood.publicLandscapeTreeCount,windCrowns:neighborhood.windPlantingCount,drawCalls:renderer.info.render.calls,
+    trees:neighborhood.publicLandscapeTreeCount,windCrowns:neighborhood.windPlantingSites().filter(p=>p.name==='main crown'||p.name==='crown cluster').length,
+    windPlanting:neighborhood.windPlantingCount,drawCalls:renderer.info.render.calls,
     triangles:renderer.info.render.triangles,schoolReady:actualSchoolOverlayReady};
   }
  };
