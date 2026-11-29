@@ -1209,6 +1209,11 @@ try {
     return {ok: true, result: qa.snap()};
   });
   assert.ok(settle.ok, settle.error);
+  report.collapseSettlement = settle.result;
+  assert.equal(settle.result.active, false, 'collapse presentation must not reactivate gameplay');
+  assert.equal(settle.result.schoolDamage, 1, 'collapse presentation preserves total damage');
+  assert.equal(settle.result.score, report.collapse.score, 'collapse presentation cannot change score');
+  assert.equal(settle.result.wave, report.collapse.wave, 'collapse presentation cannot advance campaign');
   assert.equal(settle.result.schoolReconstruction.falling, 0, 'collapse settles within five simulation seconds');
   report.settled = await snap();
   assert.equal(report.settled.schoolReconstruction.rubble, report.settled.schoolReconstruction.parts);
