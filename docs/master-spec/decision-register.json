@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "spec_version": "0.9.0",
+  "spec_version": "0.9.1",
   "scope": "Prioritized triage proposals, not owner approvals. C10/C37 resolved only in documentation; no runtime fixes.",
   "source_commit": "c48eb3ce8faca43c29b6874030cdd55ecbf49d11",
   "records": [

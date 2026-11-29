@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "spec_version": "0.9.0",
+  "spec_version": "0.9.1",
   "scope": "Specification publication readiness, not game release. Checklist status is editorial and does not quantify game completion.",
   "criteria": [
     {
@@ -47,7 +47,8 @@
     {
       "id": "S09",
       "title": "Actual Node CLI run in checked-out repository and independent agent usability trial",
-      "status": "open"
+      "status": "open",
+      "note": "Node v22.16.0 available, git ls-remote failed DNS resolution in local sandbox; actual checkout/CLI and independent external agent trial remain open. Three route dry-runs using metadata executed, not agent trial."
     },
     {
       "id": "S10",

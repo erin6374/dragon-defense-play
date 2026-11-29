@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "spec_version": "0.9.0",
+  "spec_version": "0.9.1",
   "source_commit": "7199423ae4d84c51ef1fa5741f6ccd3e591eb91c",
   "source_path": "qa/park13-release-gate.mjs",
   "build": "5.5.0-integration.11",
@@ -90,6 +90,6 @@
     "scope": "prior source/browser A/B only; not exact current SHA"
   },
   "release_certified": false,
-  "rechecked_at_commit": "069f3f3fa2ec51fdbdb13089af4ba1f39ed4b9d6",
-  "recheck_note": "Gate and manifest read; thresholds unchanged, prior software evidence only, release uncertified."
+  "rechecked_at_commit": "47f3e69c42f2c654313ad70e61d2b1cc42158b95",
+  "recheck_note": "Latest observed source gate and manifest read; thresholds unchanged, prior software evidence only, release uncertified."
 }

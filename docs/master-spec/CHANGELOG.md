@@ -1,5 +1,8 @@
 # Master specification changelog
 
+## 0.9.1 — 2026-11-29 (EST)
+Publication candidate, critical decision grouping, independent-agent trial protocol, aggregate CLI and 3/3 metadata route simulations. Corrected current policy headings and retained historical pins. Actual checkout blocked by DNS; no independent trials, owner approval or runtime tests.
+
 ## 0.9.0 — 2026-11-29 (EST)
 Bounded 20-directive review, four additional requirement/test groups, two decision risks, proposed backlog, gap validator with eight rejected negative cases; gate rechecked unchanged. Publication candidate not approved.
 

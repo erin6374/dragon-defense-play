@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "spec_version": "0.9.0",
+  "spec_version": "0.9.1",
   "project": "Tech Freire Dragon Defense",
   "audit_date": "2026-11-29",
   "status": "initial_audit_not_release_certification",
@@ -17,7 +17,7 @@
     "assets_inspected": "b17a1242d6669658cd178ad38f31933bfc900085",
     "fire_and_tuning_inspected": "c48eb3ce8faca43c29b6874030cdd55ecbf49d11",
     "release_gate_inspected": "7199423ae4d84c51ef1fa5741f6ccd3e591eb91c",
-    "release_gate_rechecked": "069f3f3fa2ec51fdbdb13089af4ba1f39ed4b9d6"
+    "release_gate_rechecked": "47f3e69c42f2c654313ad70e61d2b1cc42158b95"
   },
   "status_vocabulary": {
     "requirement": [
@@ -53,7 +53,8 @@
     "v0.6.0: executable metadata validation and test routing; older inventories retain their independent source pins.",
     "v0.7.0 prioritized C01–C43 decision register; fire timing and ownership risks; 34 independent formula fixtures, not production tests.",
     "v0.8.0 agent startup, scope routing, acceptance checklist and machine-readable gate metadata. Preview11 gate re-read at exact source pin; older gate counts remain historical.",
-    "v0.9.0 bounded post-archive review adds DD-038–041 and T18–21. Later directives are supplemental, not exhaustive raw transcript."
+    "v0.9.0 bounded post-archive review adds DD-038–041 and T18–21. Later directives are supplemental, not exhaustive raw transcript.",
+    "v0.9.1 publication candidate consistency pass: single validation entry point, scoped handoff trial and approval packet; no game release or owner approval."
   ],
   "requirements": [
     {

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "spec_version": "0.9.0",
+  "spec_version": "0.9.1",
   "common_read": [
     "START-HERE.md",
     "requirements.json",

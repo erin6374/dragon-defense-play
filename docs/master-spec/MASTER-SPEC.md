@@ -1,6 +1,6 @@
 # Tech Freire Dragon Defense — Master Development Specification
 
-Version **0.9.0** | Audit 2026-11-29 (EST) | documentation-only | not a game release
+Version **0.9.1** | Audit 2026-11-29 (EST) | documentation-only | not a game release
 
 **Authority:** This is the durable normative reference for ChatGPT, Codex and Antigravity. Initial audit edition; owner requirements remain binding, proposed thresholds are not silently promoted to owner decisions. Live branch build-info and exact-SHA QA establish implementation and verification, not this document alone. Read [requirements.json](requirements.json), [AUDIT.md](AUDIT.md), [RECONSTRUCTION.md](RECONSTRUCTION.md), [AGENT-PROTOCOL.md](AGENT-PROTOCOL.md) and [REGRESSION-STANDARDS.md](REGRESSION-STANDARDS.md) as needed. See [CHANGELOG.md](CHANGELOG.md). Existing handoff documents are not superseded for live progress.
 
@@ -74,3 +74,6 @@ Begin with [START-HERE.md](START-HERE.md). [agent-routing.json](agent-routing.js
 
 ## v0.9.0 publication candidate
 [LATER-DIRECTIVES.md](LATER-DIRECTIVES.md), [later-directives.json](later-directives.json), [development-backlog.json](development-backlog.json) supplement the original 237 rows. 41 requirement groups, 66 test groups, 46 decision records. [Gap validator](validate-gap-review.mjs) and [report](GAP-VALIDATION-REPORT.json) are metadata-only. v1.0 pending owner acceptance and actual CLI/independent agent trial. Earlier documents retain their revision scope.
+
+## v0.9.1 publication candidate
+[PUBLICATION-CANDIDATE.md](PUBLICATION-CANDIDATE.md) formalizes open gates and critical decision triage; [AGENT-TRIAL.md](AGENT-TRIAL.md) specifies independent read-only trials. [validate-all.mjs](validate-all.mjs) combines prior metadata and reference runners. [PUBLICATION-CANDIDATE-REPORT.json](PUBLICATION-CANDIDATE-REPORT.json) records 3 metadata route dry-runs and checkout blocker. No v1.0 or game release approval.

@@ -1,4 +1,4 @@
-# Regression and acceptance standards — 0.8.0
+# Regression and acceptance standards — 0.9.1
 ## Evidence ladder
 Record requirement ID, train, exact candidate SHA, build, fixture/seed, platform, renderer, resolution/preset, test script+version, result, artifacts/hash, time (UTC and Eastern), reviewer, limitations. Source-read != test run; test definition != pass; historical != exact candidate; software rendering != native; assisted != unassisted; CI != art approval. A failed or missing gate cannot be overwritten by a success on a different SHA.
 
@@ -45,3 +45,5 @@ V01 full packaged-path/hash manifest, source license/modification notice and bin
 
 ## v0.8.0 exact gate refresh
 Read release-gate-snapshot.json and ACCEPTANCE-CHECKLIST.md for later pinned 7199423ae4d84c51ef1fa5741f6ccd3e591eb91c gate: 326880 surface checks and 5 rear ties, four ordered Windows package checks including immutable Preview10 rollback and relaunch. Older thresholds above historical. Current gate source must be re-read before promotion. No new runtime evidence in this audit.
+
+T18 authorized reference archive; T19 versioned viewer/fallback; T20 editable source exchange; T21 local utility. Proposed only. Current 66 groups. Gate rechecked 47f3e69c42f2c654313ad70e61d2b1cc42158b95 unchanged. Aggregate CLI validate-all.mjs combines previous validators and reference tests; no checkout/CLI pass claimed. Route simulations are not game tests.

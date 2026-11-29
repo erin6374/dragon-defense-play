@@ -1,4 +1,4 @@
-# AI agent operating contract — 0.8.0
+# AI agent operating contract — 0.9.1
 For ChatGPT, Codex and Google Antigravity. Read this and requirements.json first; open only relevant master sections, live handoff and exact source files. GitHub issue #5 remains coordination board. Do not read entire repeated histories by default.
 
 ## Ownership
@@ -14,7 +14,7 @@ For ChatGPT, Codex and Google Antigravity. Read this and requirements.json first
 4. Return structured handoff (example JSON below). Commit once coherent, not hourly no-op status. No release claim until all gates approved.
  
 ```json
-{"spec_version":"0.8.0","agent":"<ChatGPT|Codex|Antigravity>","workstream":"<name>","branch":"<isolated>","base_sha":"<40 hex>","candidate_sha":"<40 hex>","build":"<version+id>","requirements":["DD-000"],"changed_paths":[],"tests":[{"id":"T00","tested_sha":"<40 hex>","scope":"<targeted|assisted|human|native|art>","result":"<pass|fail|not_run>","artifact":"<URI or null>","sha256":null}],"blockers":[],"next_action":"<one bounded step>","report_time":"<ISO8601 with offset>","release_certified":false}
+{"spec_version":"0.9.1","agent":"<ChatGPT|Codex|Antigravity>","workstream":"<name>","branch":"<isolated>","base_sha":"<40 hex>","candidate_sha":"<40 hex>","build":"<version+id>","requirements":["DD-000"],"changed_paths":[],"tests":[{"id":"T00","tested_sha":"<40 hex>","scope":"<targeted|assisted|human|native|art>","result":"<pass|fail|not_run>","artifact":"<URI or null>","sha256":null}],"blockers":[],"next_action":"<one bounded step>","report_time":"<ISO8601 with offset>","release_certified":false}
 ```
  
 ## Efficiency and environmental impact
@@ -35,4 +35,6 @@ Run node docs/master-spec/validate-spec.mjs --self-test before spec handoff. Kee
 
 Consult decision-register.json before changing disputed systems; critical items require owner decision or explicit provisional scope. Never label reference formula fixture results as game execution.
 
-Start at START-HERE.md; narrow profile route to assigned requirements. Use acceptance checklist and both metadata validators before spec handoff. Confirm latest exact candidate gate, not historical snapshot. Do not reinterpret readiness checklist as a game-complete metric.
+Start at START-HERE.md; narrow profile route to assigned requirements. Use acceptance checklist and aggregate validator before spec handoff. Confirm latest exact candidate gate, not historical snapshot. Do not reinterpret readiness checklist as a game-complete metric.
+
+Use node docs/master-spec/validate-all.mjs as single entry point. Use later-directives.json for newer owner directions, preserve original historical archive and report Eastern timestamps, build/test times separately. 3/3 routing simulations are not independent agent evidence; see AGENT-TRIAL.md.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "spec_version": "0.9.0",
+  "spec_version": "0.9.1",
   "scope": "Bounded paraphrases from visible project excerpts and retrieved summaries, not verbatim or exhaustive; original 237 records remain separate; no private imagery copied.",
   "records": [
     {

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "spec_version": "0.9.0",
+  "spec_version": "0.9.1",
   "scope": "Proposed dependency order, not authorization or approved tuning.",
   "items": [
     {

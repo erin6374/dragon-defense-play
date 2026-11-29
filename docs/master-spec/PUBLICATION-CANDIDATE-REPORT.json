@@ -1,0 +1,146 @@
+{
+  "spec_version": "0.9.1",
+  "report_context": "2026-11-29T14:58:00-05:00",
+  "parent": "7668eedf454427d70f7138732580f3325106f338",
+  "scope": "Pure metadata route simulation on three bounded assignments, not independent agent execution; version, bidirectional archive and requirement routing checks. Node v22.16.0 detected; git ls-remote failed DNS; actual checkout and CLI blocked. No production tests.",
+  "results": [
+    {
+      "id": "R01",
+      "agent_label": "ChatGPT",
+      "profile": "integration",
+      "requirements": [
+        "DD-011",
+        "DD-012",
+        "DD-029"
+      ],
+      "test_ids": [
+        "T06",
+        "T11",
+        "F02",
+        "F04",
+        "F12",
+        "A03",
+        "A04",
+        "A09",
+        "A10",
+        "V01",
+        "V12",
+        "H01",
+        "H03",
+        "T21"
+      ],
+      "decision_ids": [
+        "C01",
+        "C04",
+        "C08",
+        "C22",
+        "C23",
+        "C33",
+        "C38",
+        "C40",
+        "C44"
+      ],
+      "read": [
+        "ARCHITECTURE-STANDARD.md",
+        "PHYSICS-CONTRACTS.md",
+        "FIRE-LIFECYCLE.md",
+        "REGRESSION-STANDARDS.md"
+      ],
+      "errors": [],
+      "passed": true
+    },
+    {
+      "id": "R02",
+      "agent_label": "Codex",
+      "profile": "architecture",
+      "requirements": [
+        "DD-016",
+        "DD-020",
+        "DD-038",
+        "DD-039"
+      ],
+      "test_ids": [
+        "T08",
+        "A01",
+        "A02",
+        "A03",
+        "A05",
+        "A06",
+        "A07",
+        "A11",
+        "A13",
+        "T18",
+        "T19"
+      ],
+      "decision_ids": [
+        "C25",
+        "C26",
+        "C27",
+        "C29",
+        "C45",
+        "C46"
+      ],
+      "read": [
+        "ARCHITECTURE-STANDARD.md",
+        "architecture-inventory.json"
+      ],
+      "errors": [],
+      "passed": true
+    },
+    {
+      "id": "R03",
+      "agent_label": "Antigravity",
+      "profile": "gameplay",
+      "requirements": [
+        "DD-014",
+        "DD-015",
+        "DD-036"
+      ],
+      "test_ids": [
+        "T07",
+        "T16",
+        "V07",
+        "H01",
+        "H02",
+        "H03",
+        "H04",
+        "H05",
+        "H06",
+        "H07"
+      ],
+      "decision_ids": [
+        "C05",
+        "C06",
+        "C15",
+        "C18",
+        "C39",
+        "C40",
+        "C41",
+        "C42"
+      ],
+      "read": [
+        "GAMEPLAY-CONTRACTS.md",
+        "PHYSICS-CONTRACTS.md",
+        "FIRE-LIFECYCLE.md",
+        "ASSET-ANIMATION-STANDARD.md"
+      ],
+      "errors": [],
+      "passed": true
+    }
+  ],
+  "link_errors": [],
+  "counts": {
+    "requirements": 41,
+    "archive": 237,
+    "later": 20,
+    "test_groups": 66,
+    "decisions": 46,
+    "critical": 12,
+    "open": 44,
+    "profiles": 7,
+    "readiness_met": 7,
+    "readiness_total": 10
+  },
+  "v1_approved": false,
+  "release_certified": false
+}
