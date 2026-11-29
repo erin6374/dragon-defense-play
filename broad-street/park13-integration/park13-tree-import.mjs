@@ -43,9 +43,9 @@ function conflicts(polys,x,z,clearance){
 }
 export function reviewPark13TreeInventory(collection,{projection,bounds,buildings,roads,existingTrees,source,sourceDate,idField='id',clearance=.5}){
  if(collection?.type!=='FeatureCollection'||!Array.isArray(collection.features)||collection.crs)throw Error('Expected WGS84 GeoJSON without custom CRS');
- if(!source||!/^\d{4}-\d{2}-\d{2}$/.test(sourceDate)||!Number.isFinite(Date.parse(sourceDate)))throw Error('Explicit dated provenance required');
+ if(typeof source!=='string'||!source.trim()||typeof sourceDate!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(sourceDate)||!Number.isFinite(Date.parse(sourceDate))||new Date(sourceDate).toISOString().slice(0,10)!==sourceDate)throw Error('Explicit dated provenance required');
  if(!Number.isFinite(clearance)||clearance<0||!Array.isArray(buildings)||!Array.isArray(roads)||!Array.isArray(existingTrees)||!bounds||![bounds.minX,bounds.maxX,bounds.minZ,bounds.maxZ].every(Number.isFinite)||bounds.minX>=bounds.maxX||bounds.minZ>=bounds.maxZ)throw Error('Explicit review bounds and collision inventories required');
- const candidates=[],held=[],outside=[],seen=new Set();
+ const candidates=[],held=[],outside=[],inScope=[],seen=new Set();
  for(const f of collection.features){
   const id=f.id??f.properties?.[idField],p=f.geometry?.coordinates;
   if(id==null||String(id).trim()===''||seen.has(String(id)))throw Error('Missing or duplicate source tree ID');
@@ -54,11 +54,19 @@ export function reviewPark13TreeInventory(collection,{projection,bounds,building
   const [x,z]=projection.project(p[0],p[1]),record={id:String(id),lon:p[0],lat:p[1],x,z};
   if(!Number.isFinite(x)||!Number.isFinite(z))throw Error('Invalid projected position');
   if(x<bounds.minX||x>bounds.maxX||z<bounds.minZ||z>bounds.maxZ){outside.push(record);continue;}
-  const reasons=[];
+  inScope.push(record);
+ }
+ // Review every near-duplicate symmetrically, including trees that also
+ // conflict with a building. No source row order decides which to retain.
+ const ordered=(a,b)=>a.id<b.id?-1:a.id>b.id?1:0;
+ inScope.sort(ordered);outside.sort(ordered);
+ for(const record of inScope){
+  const {id,x,z}=record,reasons=[];
   for(const b of buildings)if(conflicts(b.polys,x,z,clearance))reasons.push('building:'+b.id);
   for(const r of roads)if(conflicts(r.polys,x,z,clearance))reasons.push('road:'+r.id);
   for(const t of existingTrees)if(Math.hypot(t.x-x,t.z-z)<=clearance)reasons.push('existing-tree:'+t.id);
-  for(const t of candidates)if(Math.hypot(t.x-x,t.z-z)<=clearance)reasons.push('near-source-tree:'+t.id);
+  for(const t of inScope)if(t.id!==id&&Math.hypot(t.x-x,t.z-z)<=clearance)reasons.push('near-source-tree:'+t.id);
+  reasons.sort();
   if(reasons.length)held.push({...record,reasons});else candidates.push({...record,status:'review-only'});
  }
  return {schema:1,source,sourceDate,clearance,candidates,held,outside,renderApproved:false};
