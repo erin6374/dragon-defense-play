@@ -1509,11 +1509,11 @@ test('School fire damage uses persistent structural health instead of a second t
  const a=game.indexOf(' if(unsuppressedSchoolFiresCount>0){'),b=game.indexOf('\nfunction clearFires()',a);
  assert.ok(a>=0&&b>a);
  const block=game.slice(a,b).trim().replace(/\}\s*$/,'');
- const apply=new Function('count','dt','initial','let unsuppressedSchoolFiresCount=count,schoolDamage=initial,hp=100,syncs=0,huds=0,ended=0;const syncStructuralDamage=()=>syncs++,updateHud=()=>huds++,gameOver=()=>ended++;'+block+';return {schoolDamage,hp,syncs,huds,ended};');
+ const apply=new Function('count','dt','initial','let unsuppressedSchoolFiresCount=count,schoolDamage=initial,hp=100,syncs=0,huds=0,ended=0;const sessionStats={schoolFireDamage:0},syncStructuralDamage=()=>syncs++,updateHud=()=>huds++,gameOver=()=>ended++;'+block+';return {schoolDamage,hp,syncs,huds,ended,fireDamage:sessionStats.schoolFireDamage};');
  const actual=apply(3,1,.2);
- assert.ok(Math.abs(actual.schoolDamage-.2036)<1e-12);assert.equal(actual.hp,80);assert.equal(actual.syncs,1);
- const dead=apply(8,1,.999);assert.equal(dead.schoolDamage,1);assert.equal(dead.hp,0);assert.equal(dead.ended,1);
- const none=apply(0,1,0);assert.equal(none.schoolDamage,0);assert.equal(none.syncs,0);
+ assert.ok(Math.abs(actual.schoolDamage-.2036)<1e-12);assert.equal(actual.hp,80);assert.equal(actual.syncs,1);assert.ok(Math.abs(actual.fireDamage-.0036)<1e-12);
+ const dead=apply(8,1,.999);assert.equal(dead.schoolDamage,1);assert.equal(dead.hp,0);assert.equal(dead.ended,1);assert.ok(Math.abs(dead.fireDamage-.001)<1e-12);
+ const none=apply(0,1,0);assert.equal(none.schoolDamage,0);assert.equal(none.syncs,0);assert.equal(none.fireDamage,0);
 });
 test('Primary HUD skips unchanged DOM writes while reflecting training and health transitions',()=>{
  const a=game.indexOf('function setHudText('),b=game.indexOf('function updateBlockButton(',a);
