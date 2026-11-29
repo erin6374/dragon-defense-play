@@ -196,6 +196,10 @@ for(const target of nativeTargets)assert.equal(layer.targetAt(target.x,target.z)
 console.log('PARK13_NATIVE_TARGETS '+JSON.stringify({targets:nativeTargets.length,southern:2,ownership:true,range:[nativeTargets[0].x,nativeTargets.at(-1).x]}));
 
 assert.equal(s.buildings,165);assert.equal(s.components,2893);assert.equal(s.triangles,44260);assert.equal(s.architectureDrawObjects,80);assert.equal(s.damageable,false);
+const roofEvidence=layer.inventory.filter(r=>r.aerialRoofCaps);
+assert.equal(roofEvidence.length,7);assert.equal(roofEvidence.reduce((n,r)=>n+r.aerialRoofCaps,0),7);
+assert.ok(roofEvidence.every(r=>r.roofEvidence.includes('034639')));
+console.log('PARK13_AERIAL_ROOF_TONES '+JSON.stringify({records:roofEvidence.map(r=>r.id),caps:7,architectureDrawObjects:s.architectureDrawObjects,triangles:s.triangles}));
 assert.equal(s.surfaceDrawObjects,4);assert.equal(s.markingDrawObjects,1);assert.equal(s.roadMarkings,227);assert.deepEqual(s.realmCounts,{roads:343,sidewalks:686,pedestrianPaths:51,campusSurfaces:78});assert.ok(!data.records.some(r=>r.bin==='1048635'));
 const box=new T.Box3().setFromObject(layer.root);assert.ok([...box.min.toArray(),...box.max.toArray()].every(Number.isFinite));
 // Exact geometry round trip and isolation: damage only the chosen parcel.
