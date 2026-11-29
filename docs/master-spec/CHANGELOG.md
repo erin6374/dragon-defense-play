@@ -1,5 +1,8 @@
 # Master specification changelog
 
+## 0.5.0 — 2026-11-28 (EST)
+94-file asset inventory, source-pinned 13-state procedural dragon and licensed asset distinction, audio/VFX/lighting and export contracts, 12 proposed asset fixtures, seven additional contradictions/risks. No asset modifications, binary rehash or runtime testing.
+
 ## 0.4.0 — 2026-11-28 (EST)
 Exact 288-record public architecture input inventory, coordinate/identity/fidelity/rowhouse/interior/damage/portability contracts, 13 proposed architecture fixtures, five additional risks and updated coverage/import status. Documentation only; no model edits or runtime tests.
 

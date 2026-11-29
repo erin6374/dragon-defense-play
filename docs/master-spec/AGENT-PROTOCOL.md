@@ -1,4 +1,4 @@
-# AI agent operating contract — 0.4.0
+# AI agent operating contract — 0.5.0
 For ChatGPT, Codex and Google Antigravity. Read this and requirements.json first; open only relevant master sections, live handoff and exact source files. GitHub issue #5 remains coordination board. Do not read entire repeated histories by default.
 
 ## Ownership
@@ -14,7 +14,7 @@ For ChatGPT, Codex and Google Antigravity. Read this and requirements.json first
 4. Return structured handoff (example JSON below). Commit once coherent, not hourly no-op status. No release claim until all gates approved.
  
 ```json
-{"spec_version":"0.4.0","agent":"<ChatGPT|Codex|Antigravity>","workstream":"<name>","branch":"<isolated>","base_sha":"<40 hex>","candidate_sha":"<40 hex>","build":"<version+id>","requirements":["DD-000"],"changed_paths":[],"tests":[{"id":"T00","tested_sha":"<40 hex>","scope":"<targeted|assisted|human|native|art>","result":"<pass|fail|not_run>","artifact":"<URI or null>","sha256":null}],"blockers":[],"next_action":"<one bounded step>","report_time":"<ISO8601 with offset>","release_certified":false}
+{"spec_version":"0.5.0","agent":"<ChatGPT|Codex|Antigravity>","workstream":"<name>","branch":"<isolated>","base_sha":"<40 hex>","candidate_sha":"<40 hex>","build":"<version+id>","requirements":["DD-000"],"changed_paths":[],"tests":[{"id":"T00","tested_sha":"<40 hex>","scope":"<targeted|assisted|human|native|art>","result":"<pass|fail|not_run>","artifact":"<URI or null>","sha256":null}],"blockers":[],"next_action":"<one bounded step>","report_time":"<ISO8601 with offset>","release_certified":false}
 ```
  
 ## Efficiency and environmental impact
@@ -28,3 +28,5 @@ For historical wording, retrieve individual archive IDs from historical-crosswal
 Report workstream percentage only with a denominator, dated prior estimate or explicit uncertainty; do not treat branch commits as completed work or average unrelated release trains. No speculative percentage for an unmeasured independent project. Update status on each substantive session handoff.
 
 Architecture revisions must include changed/unchanged IDs, reference dates, evidence confidence, contact/road/neighbor QA, and new/replaced/held records. Do not put private source geometry, photos, or reports into public repository. Update readiness by same denominator or explicitly declare changed scope; footprint coverage is not model readiness.
+
+Asset work must retain source provenance, creator/license, modification notice, original hash and derived hash, coordinate/rig contract and runtime verification. Unknown per-file rights block release certification, not source inspection. Do not mix independent dragon studio files with active gameplay branches or overwrite original assets. Inventory presence is not integration evidence.

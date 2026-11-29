@@ -1,0 +1,977 @@
+{
+  "schema_version": 1,
+  "spec_version": "0.5.0",
+  "source_commit": "b17a1242d6669658cd178ad38f31933bfc900085",
+  "scope": "Public assets/ tree only; file presence and git blob identifiers, not binary validation, actual use, visual acceptance or permission to redistribute. Metadata-declared SHA256 not independently rehashed in this pass.",
+  "counts": {
+    "audio": 48,
+    "models": 15,
+    "tech-freire-original.fbx": 1,
+    "tech-freire-play-mesh-v1.bin": 1,
+    "vfx": 3,
+    "visuals": 26
+  },
+  "records": [
+    {
+      "path": "assets/audio/alarm_warning.ogg",
+      "bytes": 115981,
+      "git_blob_sha": "10ceea37dad1574354b97ff39f33c8bd52eb6b28",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/building_crush_0.ogg",
+      "bytes": 10032,
+      "git_blob_sha": "ac09f229be6ed3bacc23becd7d1394b360b04654",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/building_crush_1.ogg",
+      "bytes": 8713,
+      "git_blob_sha": "a0ff71c6cb19916316d86ec5094917d00aeeadd0",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/car_crunch_0.ogg",
+      "bytes": 6110,
+      "git_blob_sha": "d4432f48b6ff5b4a501045ef0b8068963ef5530d",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/car_crunch_1.ogg",
+      "bytes": 7279,
+      "git_blob_sha": "e510d3eb929c89f58946f9773ae9f0197cd1334f",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/car_crunch_2.ogg",
+      "bytes": 7117,
+      "git_blob_sha": "2b1bbe397a4159d1474a6438cb5b3e9ad0378f2b",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/dragon_roar_challenge.wav",
+      "bytes": 282284,
+      "git_blob_sha": "bcd256bc87acd5192522d36170bed531f8016692",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/dragon_roar_furious.wav",
+      "bytes": 211724,
+      "git_blob_sha": "04d3677fbec0e7913a27ce8bc9c53d22b76bcea0",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/dragon_roar_mournful.wav",
+      "bytes": 335204,
+      "git_blob_sha": "db0996b822d96fde65634081d65c746a181570b9",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/explosion_crunch_0.ogg",
+      "bytes": 28274,
+      "git_blob_sha": "019e53664abf859fc5529f95d0db23fa3ac1e42d",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/explosion_crunch_1.ogg",
+      "bytes": 47916,
+      "git_blob_sha": "64a2fcc1795bedd44edec334e4c58318aa9b090e",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/explosion_crunch_2.ogg",
+      "bytes": 47907,
+      "git_blob_sha": "9d40201688aa0dbce9252b993400a195ce663c7b",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/fire_thruster_0.ogg",
+      "bytes": 201216,
+      "git_blob_sha": "2f7a3fd6f2b68f6ce51c4ef5f2e7f5a81f606056",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/fire_thruster_1.ogg",
+      "bytes": 204218,
+      "git_blob_sha": "12f12c4bc6507fc09ff8351c205a3dfa08e30873",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/fireball_blast.ogg",
+      "bytes": 17211,
+      "git_blob_sha": "e96c3dec3510fff7896003e5058379adf3e92e17",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/footstep_concrete_0.ogg",
+      "bytes": 5808,
+      "git_blob_sha": "163cc56468f1734fe694351e7ff984699afa8b86",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/footstep_concrete_1.ogg",
+      "bytes": 6308,
+      "git_blob_sha": "4c62bac1fbdd2a18594139a34939eab2e1c82ba7",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/footstep_concrete_2.ogg",
+      "bytes": 6255,
+      "git_blob_sha": "99aec9818d9da261ba1350a9b50144f7189a20e5",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/footstep_concrete_3.ogg",
+      "bytes": 5805,
+      "git_blob_sha": "bfb613ab88407279aabcab0a963c7aaa755c508b",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/force_field_0.ogg",
+      "bytes": 25672,
+      "git_blob_sha": "6b5cd23d1e156719a5db45620d59a7e1924c06eb",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/force_field_1.ogg",
+      "bytes": 28947,
+      "git_blob_sha": "010a0529056a581a175b634e3f7ede82db6f045e",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/force_field_2.ogg",
+      "bytes": 27647,
+      "git_blob_sha": "86995e1a313f367e6ffc6a313fa823aa0cf2485b",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/glass_shatter_0.ogg",
+      "bytes": 7403,
+      "git_blob_sha": "b9cbaad034d2da26dffcfbc0bead1abcf595f560",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/glass_shatter_1.ogg",
+      "bytes": 8400,
+      "git_blob_sha": "e056cdb741e0cc7ae2760dd06ea9556feebe9c19",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/helicopter_loop.ogg",
+      "bytes": 13831,
+      "git_blob_sha": "10eb1ea9afe9c99fcdc2e1f832c75859507d956b",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/impact_sub_deep.ogg",
+      "bytes": 14317,
+      "git_blob_sha": "510ac8421211682e4e3edb3df1769e8f71ee9b1d",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/impact_sub_deep_2.ogg",
+      "bytes": 9408,
+      "git_blob_sha": "a59f17869064eaf4eae14c722c60f55cef3f2e4e",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/laser_heavy_0.ogg",
+      "bytes": 25566,
+      "git_blob_sha": "1fe6edff924d9b87ad90a3a15c80de9bbd69da37",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/laser_heavy_1.ogg",
+      "bytes": 26220,
+      "git_blob_sha": "5dfab449e241e67ab6774416bac8b90ea12e0c43",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/laser_heavy_2.ogg",
+      "bytes": 27440,
+      "git_blob_sha": "2e4f088ebfc9018a05c2a0faab3557dfe7635d14",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/rock_fracture_0.ogg",
+      "bytes": 12035,
+      "git_blob_sha": "3346d1a9c624d31cdb6d4a67f2b0b405110880eb",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/rock_fracture_1.ogg",
+      "bytes": 11481,
+      "git_blob_sha": "b5475fad4aedab16084e08e11c6d5a6f6f336b78",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/rock_fracture_2.ogg",
+      "bytes": 11235,
+      "git_blob_sha": "5bd4f3582815fe023c5ab347f03f66cedab3c46b",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/siren_loop.ogg",
+      "bytes": 5632,
+      "git_blob_sha": "93f1bc99d745965bacf84a1b77f78023ceab9e11",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/taiko_chudaiko_punch.wav",
+      "bytes": 83834,
+      "git_blob_sha": "abf080c95377e3259408fc6e84695e2bd9453146",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/taiko_odaiko_deep.wav",
+      "bytes": 149984,
+      "git_blob_sha": "5abbc9e75c349a54bab8b3f2295b4ca5e10559db",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/titan_drone_deep.ogg",
+      "bytes": 189900,
+      "git_blob_sha": "25863a808d95624ee3a74e2b4f99a98050807393",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/titan_drone_sub.ogg",
+      "bytes": 99760,
+      "git_blob_sha": "7171fd880a65753f42f4f7802297215dee335a71",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/victory_fanfare_0.ogg",
+      "bytes": 8650,
+      "git_blob_sha": "dd420d042a968204d807ccbd7aad92855f96e46b",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/victory_fanfare_1.ogg",
+      "bytes": 8707,
+      "git_blob_sha": "58c093e3a68354bbbc08d8a574867d1f6ac70110",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/victory_fanfare_steel.ogg",
+      "bytes": 15691,
+      "git_blob_sha": "90e67d0f36be94f2e46c49e6767072548fb758af",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/warfork_electro_hum.ogg",
+      "bytes": 29433,
+      "git_blob_sha": "171ec107f30c6baa44345e43b941514ad6029b3f",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/warfork_electro_shock.ogg",
+      "bytes": 5117,
+      "git_blob_sha": "3ea2e20cdd008f9ffaeb05246b339836e7baa959",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/warfork_grenade_boom.ogg",
+      "bytes": 22268,
+      "git_blob_sha": "fbda8be8db92606e5cad009fa886ed674e200c2c",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/warfork_plasma_boom.ogg",
+      "bytes": 6177,
+      "git_blob_sha": "ae1ed8faf746e5fbcae46cab94684a06f42306f2",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/warfork_rocket_boom.ogg",
+      "bytes": 37548,
+      "git_blob_sha": "e6b8106d6598bb5ca83e8dee269284f3989a4afb",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/whoosh_launch.ogg",
+      "bytes": 21336,
+      "git_blob_sha": "9372211eca9d233aa9c497b4a6c434f3fbd7f07a",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/audio/wing_whoosh.wav",
+      "bytes": 77248,
+      "git_blob_sha": "aa444c1b7f5f665d4a7d2bcfcd5d72575b8fe24b",
+      "category": "audio",
+      "role": "audio_manifest_referenced",
+      "provenance_status": "source_comment_claim_only_per_file_license_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/models/north-broad/ANTIGRAVITY.md",
+      "bytes": 3392,
+      "git_blob_sha": "5122344fb09dc66a78e18fd78db89879f0d3d8e3",
+      "category": "models",
+      "role": "metadata",
+      "provenance_status": "metadata_document_not_asset_license",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/models/north-broad/broad-street-manifest.json",
+      "bytes": 4270,
+      "git_blob_sha": "a6db0522f0bd11c40e43b37db3d75c82b76ea7c3",
+      "category": "models",
+      "role": "metadata",
+      "provenance_status": "metadata_document_not_asset_license",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/models/north-broad/manifest.json",
+      "bytes": 3460,
+      "git_blob_sha": "4845f9eb0d9ef7a18e06c5814ab60727021016f3",
+      "category": "models",
+      "role": "metadata",
+      "provenance_status": "metadata_document_not_asset_license",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/models/north-broad/models/1003388.glb",
+      "bytes": 95516,
+      "git_blob_sha": "751b7d88403272896bd94454f947c0671d0ebd76",
+      "category": "models",
+      "role": "replacement",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/models/north-broad/models/1005656.glb",
+      "bytes": 161764,
+      "git_blob_sha": "023f4542662746869c5ea73a1f7550cc524ef72e",
+      "category": "models",
+      "role": "replacement",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/models/north-broad/models/1007132.glb",
+      "bytes": 115036,
+      "git_blob_sha": "42f22858e5f3b555dba7d0deb1dcde3e5b97e0b5",
+      "category": "models",
+      "role": "replacement",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/models/north-broad/models/1007133.glb",
+      "bytes": 109572,
+      "git_blob_sha": "be73440dc4c9c6729c12728a88e0fb42ff3df50f",
+      "category": "models",
+      "role": "replacement",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/models/north-broad/models/1007134.glb",
+      "bytes": 108940,
+      "git_blob_sha": "1dc46bd71b748db6d3c02430138b6b7909ac1b68",
+      "category": "models",
+      "role": "replacement",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/models/north-broad/models/1051326.glb",
+      "bytes": 67164,
+      "git_blob_sha": "85c41093bc619f8f305cfb413cc2404a3acf6f17",
+      "category": "models",
+      "role": "replacement",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/models/north-broad/models/1508518.glb",
+      "bytes": 140740,
+      "git_blob_sha": "3d77ee4e1885ddf81e074b41c302d2e784f6448f",
+      "category": "models",
+      "role": "replacement",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/models/north-broad/models/1525758.glb",
+      "bytes": 141888,
+      "git_blob_sha": "2cac927c0edd0e0b8bef27c8af1fabcca259d55a",
+      "category": "models",
+      "role": "replacement",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/models/north-broad/models/1536711.glb",
+      "bytes": 136412,
+      "git_blob_sha": "c9a73c9a652f7fc51c0f2b2e473984fb6aaf04e8",
+      "category": "models",
+      "role": "replacement",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/models/north-broad/models/1536713.glb",
+      "bytes": 113160,
+      "git_blob_sha": "d0b2162e21109ba2a4fc3903790de6daef0bbc29",
+      "category": "models",
+      "role": "replacement",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/models/north-broad/models/1542243.glb",
+      "bytes": 125092,
+      "git_blob_sha": "7e4eae3325300e6f4a1c40334b865afea271f9a6",
+      "category": "models",
+      "role": "replacement",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/models/north-broad/models/watts-example.glb",
+      "bytes": 32980,
+      "git_blob_sha": "6d773ecdf3058433fe6a207615e89d8bbed5b1e7",
+      "category": "models",
+      "role": "unplaced-reference",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/tech-freire-original.fbx",
+      "bytes": 36233776,
+      "git_blob_sha": "74de73f66b56af7cbb49167981eafda6a0b2d953",
+      "category": "tech-freire-original.fbx",
+      "role": "immutable_school_source",
+      "provenance_status": "owner_supplied_source_preserve_rights_review",
+      "license": null,
+      "declared_sha256": "8fe8c980ea7b73795db4c5b947853615d861c2b0c50db37e8a5541560b1d77e4"
+    },
+    {
+      "path": "assets/tech-freire-play-mesh-v1.bin",
+      "bytes": 1316092,
+      "git_blob_sha": "85c6421af14f1195831d3569c4952235bdf8acd7",
+      "category": "tech-freire-play-mesh-v1.bin",
+      "role": "derived_school_mesh",
+      "provenance_status": "derived_owner_source_preserve_rights_review",
+      "license": null,
+      "declared_sha256": "2e575c16f4361f3f57cbcdd6de7d089dd25c0546b4a994e4b17a27fd83147643"
+    },
+    {
+      "path": "assets/vfx/flame03.webp",
+      "bytes": 333694,
+      "git_blob_sha": "7313992ec0ac964b72a5884ad5ef22561906db3e",
+      "category": "vfx",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "manifest_documented_not_independently_rehashed",
+      "license": "CC0-1.0",
+      "declared_sha256": "f0a5e760f37dd6a33f24463c674a1b9c3b11e767a33236a652edb40b0111834a"
+    },
+    {
+      "path": "assets/vfx/manifest.json",
+      "bytes": 1789,
+      "git_blob_sha": "88b03dd06e3c3a548e461c32e4b5adb920aff732",
+      "category": "vfx",
+      "role": "metadata",
+      "provenance_status": "metadata_document_not_asset_license",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/vfx/wispy-smoke03.webp",
+      "bytes": 354794,
+      "git_blob_sha": "a9aeb947c23e9d773c4428f95f5765c2e5c86314",
+      "category": "vfx",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "manifest_documented_not_independently_rehashed",
+      "license": "CC0-1.0",
+      "declared_sha256": "c7880917a9710e02f206af2d7bc6dd81f21816fa24d6bd8eb28883a4cd400b2a"
+    },
+    {
+      "path": "assets/visuals/asphalt-albedo.jpg",
+      "bytes": 55854,
+      "git_blob_sha": "079b600088f3473cc44d9585dc9022ee790abdd8",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/asphalt-normal.png",
+      "bytes": 616835,
+      "git_blob_sha": "64cb47f0a88bbf2cdb9c02e3e8a680a0b424d56b",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/asphalt-rough.png",
+      "bytes": 112407,
+      "git_blob_sha": "73bb11d53888edd36e7b78d813bc6cbc09eee238",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/brick-albedo.jpg",
+      "bytes": 51505,
+      "git_blob_sha": "036cf2fc2fe1c60c73486335051dc7b467be6ae1",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/brick-normal.png",
+      "bytes": 222663,
+      "git_blob_sha": "300a1be8784f1fee40d93a56c9d7fee3c0625767",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/brick-rough.png",
+      "bytes": 99833,
+      "git_blob_sha": "cdca97e3124f76f3acbb99e49357fc5dc2080961",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/concrete-albedo.jpg",
+      "bytes": 51305,
+      "git_blob_sha": "6428353394996b8158351681f09d1e5d14633e1c",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/concrete-normal.png",
+      "bytes": 215651,
+      "git_blob_sha": "e7e8047b76e1d91e5889621ec47e621eab7c9b87",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/concrete-rough.png",
+      "bytes": 99802,
+      "git_blob_sha": "6c2942f2bd2c38499380f815def2385c45f049e1",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/cracks.png",
+      "bytes": 3073,
+      "git_blob_sha": "24a978ca3f83adfd93fcf027a32ba1838666a34a",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/dust.png",
+      "bytes": 65123,
+      "git_blob_sha": "5e6393491d1917dbe6dcecd9c49cd070c9e015e8",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/flame.png",
+      "bytes": 25046,
+      "git_blob_sha": "b210f2fcd07f56f2591701765fe0564f8350de3c",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/flash.png",
+      "bytes": 18071,
+      "git_blob_sha": "99ddfa6ab9d15130e355ab719fd6933f2eb55b6f",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/limestone-albedo.jpg",
+      "bytes": 51363,
+      "git_blob_sha": "19615c4f5226369975da19d6f36c584720ed8e38",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/limestone-normal.png",
+      "bytes": 85104,
+      "git_blob_sha": "d6cd365b27aad4c0d3b35fd2b65a06fbc67a6bfa",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/limestone-rough.png",
+      "bytes": 99849,
+      "git_blob_sha": "777ad9e8c0fc6c5231ec716bab362c1bd231b04b",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/metal-albedo.jpg",
+      "bytes": 32463,
+      "git_blob_sha": "90eb8a05e4e200e2398c5bc7aaf5d418a5a363b4",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/metal-normal.png",
+      "bytes": 138247,
+      "git_blob_sha": "77b8a8554670677bfb9b97a8ca6b2a6662bacfb0",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/metal-rough.png",
+      "bytes": 99563,
+      "git_blob_sha": "f0198f6b75759a7e593dfe1bd6de18bc21e6d94e",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/meteor-albedo.jpg",
+      "bytes": 36660,
+      "git_blob_sha": "77ff074ebbd4970b1633ba9870af3915ff320b1e",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/meteor-normal.png",
+      "bytes": 428855,
+      "git_blob_sha": "58794c1f3cf155c7e49e183d5eba1c72af9c2952",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/meteor-rough.png",
+      "bytes": 52872,
+      "git_blob_sha": "935405d54465760db4db9ad77ce29ca2bef3d4e9",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/roof-albedo.jpg",
+      "bytes": 52203,
+      "git_blob_sha": "3c2bdabe7654a744526d4ad1fc98a703913b878c",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/roof-normal.png",
+      "bytes": 409944,
+      "git_blob_sha": "55619cabb2f2f5404a31cc9b89f40aec58191060",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/roof-rough.png",
+      "bytes": 100295,
+      "git_blob_sha": "22fa197855085149a26a8a1869b2161236c42f89",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    },
+    {
+      "path": "assets/visuals/smoke.png",
+      "bytes": 46507,
+      "git_blob_sha": "07698e7e9b0d24476cbe5cf345d9f8556590da5e",
+      "category": "visuals",
+      "role": "packaged_file_not_runtime_verification",
+      "provenance_status": "provenance_review_pending",
+      "license": null,
+      "declared_sha256": null
+    }
+  ],
+  "checks": {
+    "audio_manifest_entries": 48,
+    "audio_manifest_missing_files": [],
+    "glb_manifest_entries": 12
+  },
+  "external_candidates": [
+    {
+      "name": "European Dragon",
+      "creator": "Regina Cachoa",
+      "license": "CC-BY-4.0 per Nov8 audit",
+      "source": "https://sketchfab.com/3d-models/european-dragon-82f393a2e6c048ad80c171ce3b3a7b87",
+      "status": "owner_selected_for_testing_not_integrated; independent studio; source ZIP not reaudited"
+    },
+    {
+      "name": "Animated Dragon Three Motion Loops",
+      "creator": "LasquetiSpice",
+      "license": "CC-BY-4.0 per Nov8 audit",
+      "source": "https://sketchfab.com/3d-models/animated-dragon-three-motion-loops-eca98cf6cd084c1596cecf716e110c29",
+      "status": "historical audition alternative_not_selected"
+    }
+  ]
+}

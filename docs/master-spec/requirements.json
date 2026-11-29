@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "spec_version": "0.4.0",
+  "spec_version": "0.5.0",
   "project": "Tech Freire Dragon Defense",
   "audit_date": "2026-11-28",
   "status": "initial_audit_not_release_certification",
@@ -13,7 +13,8 @@
     "main": "ebd7c09d2983af8fcbeef2bc103c136db1f53a67",
     "pilot_current": "f545255c67f46b9da4fe2b68ee03a57feb203f67",
     "physics_inspected": "5da131cbe60156b0f5d8f1503ddd5788cf718722",
-    "architecture_inspected": "4dec1f04857e1566cbdc5e0e35105516a15479f7"
+    "architecture_inspected": "4dec1f04857e1566cbdc5e0e35105516a15479f7",
+    "assets_inspected": "b17a1242d6669658cd178ad38f31933bfc900085"
   },
   "status_vocabulary": {
     "requirement": [
@@ -44,7 +45,8 @@
     "Confirmed means requirement supported by owner statements or historical reconstructed archive; origin distinguishes them. Source-observed additions are implementation details, not new owner decisions.",
     "All 237 reconstructed November 16 archive rows linked in historical-crosswalk.json. Link coverage is not behavioral acceptance.",
     "v0.3.0 source-pinned physics audit; no runtime, native hardware or clean-room parity validation. See PHYSICS-CONTRACTS.md.",
-    "v0.4.0 exact public input inventory: 40 primary + 83 district + 165 expansion; 1 school separate. See architecture-inventory.json. Upstream private diagnostics reviewed in place; no private source or assets copied."
+    "v0.4.0 exact public input inventory: 40 primary + 83 district + 165 expansion; 1 school separate. See architecture-inventory.json. Upstream private diagnostics reviewed in place; no private source or assets copied.",
+    "v0.5.0 94 packaged asset files indexed with Git blob SHA; rights and binary QA separate. Current procedural Paulo has 13 pose names and hidden comparison UI, European asset not integrated."
   ],
   "requirements": [
     {
@@ -213,6 +215,30 @@
           "path": "src/dragon/paulo-pose-driver.js",
           "kind": "source_or_test_pointer",
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
+        },
+        {
+          "ref": "b17a1242d6669658cd178ad38f31933bfc900085",
+          "path": "src/game.js",
+          "kind": "source_checked",
+          "note": "1168–1232 procedural rig enabled at startup, old/new toggle hidden; comments stale; actual selected European model not integrated."
+        },
+        {
+          "ref": "b17a1242d6669658cd178ad38f31933bfc900085",
+          "path": "src/dragon/paulo-animation-intent.js",
+          "kind": "source_checked",
+          "note": "13 pose names incl ground-turn; priority selector pure."
+        },
+        {
+          "ref": "b17a1242d6669658cd178ad38f31933bfc900085",
+          "path": "src/dragon/paulo-pose-driver.js",
+          "kind": "source_checked",
+          "note": "Bounded .05s visual delta, pause freezes, continuous animationTime."
+        },
+        {
+          "ref": "b17a1242d6669658cd178ad38f31933bfc900085",
+          "path": "src/dragon/paulo-rig.js",
+          "kind": "source_checked",
+          "note": "Procedural articulated mesh rig, mouth socket, spring/phase pose driver; source inspected in part."
         }
       ],
       "acceptance": "Capture actual flight, landing, turn, attack and toggle at fixed camera; human review; no muzzle offset.",
@@ -360,6 +386,12 @@
           "path": "src/simulation/defense-zone.js",
           "kind": "source_checked",
           "note": "Perspective-projected swept meteor hit; distinguish from world-space obstruction."
+        },
+        {
+          "ref": "b17a1242d6669658cd178ad38f31933bfc900085",
+          "path": "src/game.js",
+          "kind": "source_checked",
+          "note": "Active model mouth socket selected for attacks; no new lab projectiles."
         }
       ],
       "acceptance": "Aligned and occluded targets at multiple depths; short vs long press; actual collision coordinate; no attack behind first obstruction.",
@@ -1047,6 +1079,24 @@
           "path": "qa/integration-subway-ab.mjs",
           "kind": "source_or_test_pointer",
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
+        },
+        {
+          "ref": "b17a1242d6669658cd178ad38f31933bfc900085",
+          "path": "assets/vfx/manifest.json",
+          "kind": "source_checked",
+          "note": "CC0 two atlases, declared converted hashes; no binary rehash."
+        },
+        {
+          "ref": "b17a1242d6669658cd178ad38f31933bfc900085",
+          "path": "src/rendering/flipbook-bridge.js",
+          "kind": "source_checked",
+          "note": "Flame atlas, procedural smoke plume default, A/B fallback."
+        },
+        {
+          "ref": "b17a1242d6669658cd178ad38f31933bfc900085",
+          "path": "src/rendering/cinematic-lighting.js",
+          "kind": "source_checked",
+          "note": "Analytic reflection probe and material controller; not native ray tracing."
         }
       ],
       "acceptance": "Matched day/dusk/night and bilateral views, 5–30s real motion, evidence-based human art approval; water-main independent from subway.",
@@ -1106,6 +1156,18 @@
           "path": "qa/integration-campaign-progression.mjs",
           "kind": "source_or_test_pointer",
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
+        },
+        {
+          "ref": "b17a1242d6669658cd178ad38f31933bfc900085",
+          "path": "src/audio/sound-engine.js",
+          "kind": "source_checked",
+          "note": "Independent master/music/SFX flags, WebAudio buses, manifest file presence; runtime settings untested."
+        },
+        {
+          "ref": "b17a1242d6669658cd178ad38f31933bfc900085",
+          "path": "src/game.js",
+          "kind": "source_checked",
+          "note": "Audio button labels and state; user-reported settings bug not cleared."
         }
       ],
       "acceptance": "Desktop 1280×720, 1024×576 and 848×480, mobile viewport; result overlay above HUD below settings/cinematic; settings persist.",
@@ -1266,6 +1328,12 @@
           "path": "src/core/fixed-step.js",
           "kind": "source_or_test_pointer",
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
+        },
+        {
+          "ref": "b17a1242d6669658cd178ad38f31933bfc900085",
+          "path": "assets/models/north-broad/manifest.json",
+          "kind": "source_checked",
+          "note": "12 GLB entries, metre/+Y/+Z conventions, 11 replacements and 1 unplaced reference."
         }
       ],
       "acceptance": "Export approved source geometry and manifests; Unity fixture parity; no browser gate dependent on Unity.",
@@ -1347,6 +1415,18 @@
           "path": "dragon-lab/DESIGN-SPEC.md",
           "kind": "source_or_test_pointer",
           "note": "Pointer; presence/test definition is not a pass. See audit for inspected subset."
+        },
+        {
+          "ref": "b17a1242d6669658cd178ad38f31933bfc900085",
+          "path": "PAULO-REALISTIC-ASSET-AUDIT.md",
+          "kind": "source_checked",
+          "note": "Historical two-asset comparison and credits; original ZIPs not committed."
+        },
+        {
+          "ref": "b17a1242d6669658cd178ad38f31933bfc900085",
+          "path": "src/game.js",
+          "kind": "source_checked",
+          "note": "Explicitly identifies procedural visual, not licensed European FBX."
         }
       ],
       "acceptance": "Inspect rig, animation names, scale, original source/license and fallback; do not claim studio model imported into game.",

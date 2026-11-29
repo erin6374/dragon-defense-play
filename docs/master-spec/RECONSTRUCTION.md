@@ -1,4 +1,4 @@
-# Independent reconstruction blueprint — 0.4.0
+# Independent reconstruction blueprint — 0.5.0
 This is a behavioral and architectural specification, not a copy of source. Existing game/mesh bytes are not required to design an independent equivalent, but exact school recreation requires authorized plans or measurements and a complete per-parcel evidence dataset. Exact parity additionally requires unresolved tuning tables, asset dimensions and accepted visuals. Do not claim pixel-perfect recreation from current evidence.
 
 ## Proposed implementation interfaces (engine-neutral, not descriptions of actual JS APIs)
@@ -36,3 +36,6 @@ Use fixed-step state before rendering; implement pure geometry, support and targ
 
 ## Architecture reconstruction sequence
 Load immutable licensed source and inventory → normalize GIS coordinates once → stable parcel identity and exact polygon holes → massing and source height → type templates and photo overrides → semantic component hierarchy → game collision/impact owner → derived render and export adapters → evidence gates. See ARCHITECTURE-STANDARD.md and architecture-inventory.json. Inventory is not geometry or photo evidence; reconstructing exact source models requires authorized original data. Preserve school source and distinguish its game envelope. Do not convert placeholder/proxy status into confirmed geometry.
+
+## Asset reconstruction path
+Read ASSET-ANIMATION-STANDARD.md and asset-inventory.json. Build engine-neutral dragon root/controller, visual child, mouth socket and 13-state animation intent first, then independent audio and VFX adapters with deterministic event IDs. Recreate equivalent original visuals only with rights-cleared materials; exact existing artwork requires licensed original assets and source provenance. Do not claim procedural rig reproduces European Dragon. Preserve original clips and bind pose in separate studio, retarget new gameplay clips only on derivatives. Source hashes declared, not independently recomputed here.
