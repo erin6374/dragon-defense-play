@@ -1028,12 +1028,15 @@ try {
   });
   assert.ok(moltenStructure.ok,moltenStructure.error);
   const structural=moltenStructure.result;
-  for(const [ordinary,molten] of [['ordinaryPressure','moltenPressure'],['ordinarySchool','moltenSchool']]){
-    assert.ok(structural[ordinary]>0,`ordinary ${ordinary} must produce measurable structural damage`);
-    assert.ok(Math.abs(structural[molten]/structural[ordinary]-1.35)<.001,
-      `opening molten fragments must increase ${ordinary} by 35% through production damage()`);
-  }
   report.moltenStructuralImpact=structural;
+  assert.equal(structural.harmlessPressure,0,'terminal fragments do not damage buildings');
+  assert.equal(structural.harmlessSchool,0,'terminal fragments do not damage school health');
+  assert.ok(structural.ordinaryPressure>0,'ordinary damaging meteor produces structural pressure: '+JSON.stringify(structural));
+  assert.ok(Math.abs(structural.moltenPressure/structural.ordinaryPressure-1.35)<.001,
+    'opening molten contact increases structural pressure by 35%: '+JSON.stringify(structural));
+  assert.equal(structural.expectedSchoolBudget,.05,'small damaging meteor has five-percent school budget');
+  for(const value of [structural.ordinarySchool,structural.moltenSchool])
+    assert.ok(Math.abs(value-structural.expectedSchoolBudget)<1e-9,'school health follows size budget independently of heat: '+JSON.stringify(structural));
   const shootability=await page.evaluate(()=>{
     const qa=window.__DD_QA;
     return [[.05,false],[.2,false],[.44,false],[.8,true],[.34,false]].map(([roll,edge])=>{

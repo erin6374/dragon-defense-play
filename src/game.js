@@ -7766,31 +7766,37 @@ window.__DD_QA={snap,
     intact:backgroundImpactEffects(100),damaged:backgroundImpactEffects(0),hitRoof,hitGround,png};
   }),
   stageMoltenStructuralImpact:()=>run('stageMoltenStructuralImpact',()=>{
-   // Exercise the production damage() path on both a neighbor and the school.
-   // The city tracks deterministic structural pressure even when random debris
-   // detaches; schoolDamage is a deterministic fraction of profile strength.
-   const normal={size:.8,kind:'molten',opening:false,vel:new THREE.Vector3(0,-10,0)};
+   // Compare identical, explicitly owned contacts above the harmless threshold.
+   // Structural energy and school health are separate production budgets.
+   const normal={size:1.65,kind:'molten',opening:false,vel:new THREE.Vector3(0,-10,0)};
    const hot={...normal,opening:true};
-   const building=neighborhood.targetBuildings.find(b=>!b.background&&b.z<13&&b.damage<.1);
-   if(!building)throw Error('QA molten structural impact needs an intact foreground building');
+   const building=neighborhood.targetBuildings.find(b=>!b.background&&b.z<13&&b.damage<.1&&neighborhood.activeAt(b.x,b.z)===b&&northBroadModels.findEntry(b.id));
+   if(!building)throw Error('QA molten structural impact needs an owned intact foreground building');
    const y=Math.max(2,Math.min(10,building.h*.5));
-   damage(building.x,building.z,y,normal);
+   const owned={kind:'building',building};
+   const restore=()=>{neighborhood.restore();northBroadModels.restore();};
+   restore();
+   damage(building.x,building.z,y,{...normal,size:.8,impactOwner:owned});
+   const harmlessPressure=building.pressure;
+   damage(building.x,building.z,y,{...normal,impactOwner:owned});
    const ordinaryPressure=building.pressure;
-   neighborhood.restore();
-   damage(building.x,building.z,y,hot);
+   restore();
+   damage(building.x,building.z,y,{...hot,impactOwner:owned});
    const moltenPressure=building.pressure;
-   neighborhood.restore();
-   // The original FBX bounds extend deep into the block; target the actual
-   // school gameplay footprint, not the FBX bounding-box midpoint.
+   restore();
    const center=new THREE.Vector3(neighborhood.school.x,0,neighborhood.school.z);
    const roofY=Math.max(2,Math.min(20,schoolBounds.max.y-1));
+   const schoolOwner={kind:'school',building:neighborhood.school};
    const before=schoolDamage;
-   damage(center.x,center.z,roofY,normal);
+   damage(center.x,center.z,roofY,{...normal,size:.8,impactOwner:schoolOwner});
+   const harmlessSchool=schoolDamage-before;
+   damage(center.x,center.z,roofY,{...normal,impactOwner:schoolOwner});
    const ordinarySchool=schoolDamage-before;
    const beforeHot=schoolDamage;
-   damage(center.x,center.z,roofY,hot);
+   damage(center.x,center.z,roofY,{...hot,impactOwner:schoolOwner});
    const moltenSchool=schoolDamage-beforeHot;
-   return {ordinaryPressure,moltenPressure,ordinarySchool,moltenSchool,heat:openingMoltenHeat(hot)};
+   return {harmlessPressure,harmlessSchool,ordinaryPressure,moltenPressure,ordinarySchool,moltenSchool,
+    expectedSchoolBudget:schoolMeteorBudget(normal.size),heat:openingMoltenHeat(hot),building:building.id};
   }),
   // Actual player shoot() -> swept projectile -> shockwave -> fragmentation.
   // Isolate targets so staged waves cannot obscure a missed peripheral hit.
