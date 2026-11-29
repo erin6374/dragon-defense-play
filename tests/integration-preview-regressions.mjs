@@ -172,6 +172,39 @@ test('Mapped street and campus planting responds to wind in real world coordinat
  assert.equal(plants.update(1),0);
  assert.equal(plants.update(1,{x:9000,z:9000},1,0,1),0);
 });
+test('Actual building smoke buffers move downwind and thin only inside gust cone',()=>{
+ const {createCinematicEffects}=load('src/rendering/cinematic-effects.js',{},['createCinematicEffects']);
+ const scene=new Three.Scene(),camera=new Three.PerspectiveCamera(),fx=createCinematicEffects(Three,scene,camera,{images:{flame:null,smoke:null,dust:null}});
+ const smoke=scene.children[1],origin=new Three.Vector3(),dir=new Three.Vector3(1,0,0),matrix=new Three.Matrix4();
+ const sample=(p,strength)=>{
+  fx.setWind(origin,dir,strength);fx.begin(0);fx.fire(p,3,1);fx.flush();
+  let x=0,alpha=0;
+  for(let i=0;i<smoke.count;i++){smoke.getMatrixAt(i,matrix);x+=matrix.elements[12];alpha+=smoke.geometry.attributes.fxAlpha.getX(i);}
+  return {count:smoke.count,x:x/smoke.count,alpha:alpha/smoke.count,wind:fx.stats().windStrength};
+ };
+ const p=new Three.Vector3(12,0,0),off=sample(p,0),on=sample(p,1);
+ assert.equal(off.count,20);assert.equal(on.count,off.count);
+ assert.ok(on.x>off.x+10);assert.ok(on.alpha<off.alpha*.65);
+ assert.equal(on.wind,1);
+ const outside=new Three.Vector3(-12,0,0),upwind=sample(outside,1),calm=sample(outside,0);
+ assert.equal(upwind.x,calm.x);assert.equal(upwind.alpha,calm.alpha);
+ fx.setWind(origin,dir,1);fx.reset();assert.equal(fx.stats().windStrength,0);
+});
+test('Aerial roof tones use exact source IDs, addresses and existing cap geometry only',()=>{
+ const source=read('src/rendering/park13-expansion.js');
+ const helper=source.slice(source.indexOf('const AERIAL_ROOF_TONES='),source.indexOf('export function createPark13Expansion')).replace('export function','function');
+ const tone=new Function(helper+'return park13AerialRoofTone;')();
+ const records=JSON.parse(read('broad-street/park13-integration/park13-GIS-precise-20261127.json')).records;
+ const changed=records.filter(r=>tone(r,.15,0x737471,r.height-.06)!==0x737471);
+ assert.equal(changed.length,7);
+ assert.equal(changed.filter(r=>tone(r,.15,0x737471,r.height-.06)===0x45484a).length,1);
+ for(const r of changed){
+  assert.equal(tone({...r,provisionalOnly:true},.15,0x737471,r.height-.06),0x737471);
+  assert.equal(tone({...r,address:'wrong address'},.15,0x737471,r.height-.06),0x737471);
+  assert.equal(tone(r,r.height,0x737471,0),0x737471);
+  assert.equal(tone(r,.15,0x737471,r.height-1),0x737471);
+ }
+});
 test('No global partial-damage floor clipping',()=>{const shader=read('src/rendering/school-source-damage.js');assert.ok(!shader.includes('collapseCutoff'));assert.ok(shader.includes('schoolDestructionRatio>=1.0'));});
 test('Water-only preset is independent of subway breach',()=>assert.ok(game.includes('addCrater(0,BROAD_CENTER,4.5,{waterOnly:true})')));
 const collision=load('src/simulation/meteor-collision.js',{containsParcel:parcels.containsParcel,ownsSchoolFootprint:parcels.ownsSchoolFootprint},['traceMeteorCollision']);
