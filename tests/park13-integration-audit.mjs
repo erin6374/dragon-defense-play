@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import * as T from '../vendor/three/build/three.module.js';
-import {preparePark13Expansion,createPark13Expansion,clipContextRect,legacyStreetAxisMasks,contextIntersectsExpansion,park13DamageHeight,park13SurfaceY,park13GradeTriangles,PARK13_SURFACE_PROFILE,park13RoadMasks,park13ClipPedestrianTriangle,buildPark13RearCurbPositions} from '../src/rendering/park13-expansion.js';
+import {preparePark13Expansion,createPark13Expansion,clipContextRect,legacyStreetAxisMasks,contextIntersectsExpansion,park13DamageHeight,park13SurfaceY,park13GradeTriangles,PARK13_SURFACE_PROFILE,park13RoadMasks,park13ClipPedestrianTriangle,buildPark13RearCurbPositions,buildPark13PaverPixels,buildPark13PaverUVs,PARK13_PAVER_TILE_METERS} from '../src/rendering/park13-expansion.js';
 import {viewerParcels,schoolGameEnvelope,VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z} from '../src/simulation/viewer-parcels.js';
 import {buildPark13Breach,createPark13BreachTracer} from '../src/rendering/park13-breach.js';
 import {createPark13Fragments} from '../src/rendering/park13-fragments.js';
@@ -144,6 +144,24 @@ const realmMesh=layer.root.getObjectByName('Park13 provisional road widths');
 assert.equal(realmMesh.children.length,4);
 const curbPositions=buildPark13RearCurbPositions(data.rearTies);
 assert.equal(curbPositions.length,270);
+// Verify the actual path batch uses one deterministic mipmapped brick tile;
+// every UV is world-aligned and the other surface materials are unchanged.
+{
+ const path=realmMesh.children[2],map=path.material.map,{size,data:pixels}=buildPark13PaverPixels();
+ assert.equal(size,128);assert.equal(pixels.length,65536);assert.equal(PARK13_PAVER_TILE_METERS,.8);
+ assert.equal(map.image.width,size);assert.equal(map.image.height,size);
+ assert.deepEqual(map.image.data,pixels);
+ assert.equal(map.colorSpace,T.SRGBColorSpace);assert.equal(map.wrapS,T.RepeatWrapping);assert.equal(map.wrapT,T.RepeatWrapping);
+ assert.equal(map.generateMipmaps,true);assert.equal(map.minFilter,T.LinearMipmapLinearFilter);assert.equal(map.magFilter,T.LinearFilter);
+ assert.equal(path.material.color.getHex(),0xffffff);
+ let joints=0;for(let j=0;j<pixels.length;j+=4){assert.equal(pixels[j+3],255);if(pixels[j]===165&&pixels[j+1]===153&&pixels[j+2]===139)joints++;}
+ assert.equal(joints,1504);
+ const positions=path.geometry.attributes.position,uv=path.geometry.attributes.uv;
+ assert.equal(uv.count,positions.count);assert.deepEqual(uv.array,buildPark13PaverUVs(positions.array));
+ for(let j=0;j<uv.count;j++){assert.ok(near(uv.getX(j),positions.getX(j)/.8,1e-4));assert.ok(near(uv.getY(j),positions.getZ(j)/.8,1e-4));}
+ for(const i of [0,1,3])assert.equal(realmMesh.children[i].material.map,null);
+ console.log('PARK13_CAMPUS_PAVERS '+JSON.stringify({tile:size,bytes:pixels.length,joints,uvVertices:uv.count,draws:realmMesh.children.length,approximate:true}));
+}
 let gradeVertices=0;
 for(const [i,kind] of ['walk','road','path','paint'].entries()){
  const position=realmMesh.children[i].geometry.attributes.position;

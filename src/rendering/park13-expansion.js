@@ -198,6 +198,35 @@ export function buildPark13RearCurbPositions(ties){
  }
  return out;
 }
+// Campus pavers: source-supported red/clay brick, approximate running bond
+// and dimensions. A single repeatable texture, no per-brick geometry.
+// https://www.sikora-wa.com/tu-garden
+// https://now.temple.edu/news/2019-05-06/10-construction-projects-happening-temple-summer
+export const PARK13_PAVER_TILE_METERS=.8;
+export function buildPark13PaverPixels(){
+ const size=128,data=new Uint8Array(size*size*4),palette=[[150,94,77],[157,101,82],[143,88,73],[152,97,83]],joint=[165,153,139];
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const row=y>>4,shifted=(x+(row%2)*16)%size,col=shifted>>5;
+  const rgb=y%16===0||shifted%32===0?joint:palette[(row*7+col*3+(row>>1))%palette.length];
+  const i=(y*size+x)*4;data.set(rgb,i);data[i+3]=255;
+ }
+ return {size,data};
+}
+export function buildPark13PaverUVs(positions){
+ const uv=new Float32Array(positions.length/3*2);
+ for(let j=0,k=0;j<positions.length;j+=3,k+=2){
+  uv[k]=positions[j]/PARK13_PAVER_TILE_METERS;
+  uv[k+1]=positions[j+2]/PARK13_PAVER_TILE_METERS;
+ }
+ return uv;
+}
+function createPark13PaverMaterial(T){
+ const {size,data}=buildPark13PaverPixels(),map=new T.DataTexture(data,size,size,T.RGBAFormat);
+ map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;
+ map.generateMipmaps=true;map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;map.needsUpdate=true;
+ map.name='Park13 approximate campus brick pavers';
+ return new T.MeshStandardMaterial({color:0xffffff,map,roughness:1,side:T.DoubleSide});
+}
 // The original procedural horizontal axis must disappear across the entire
 // mapped block when its CENTER lies inside the primary replacement area.
 // Clipping only its polygon at the rear boundary leaves a narrow false road.
@@ -351,7 +380,8 @@ export function createPark13Expansion(T,data){
   if(kind==='walk')pos.push(...buildPark13RearCurbPositions(data.rearTies));
   if(!pos.length)continue;
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();geo.computeBoundingSphere();
-  publicRealm.add(new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness:1,side:T.DoubleSide})));
+  if(kind==='path')geo.setAttribute('uv',new T.BufferAttribute(buildPark13PaverUVs(geo.attributes.position.array),2));
+  publicRealm.add(new T.Mesh(geo,kind==='path'?createPark13PaverMaterial(T):new T.MeshStandardMaterial({color,roughness:1,side:T.DoubleSide})));
  }
  publicRealm.userData.roadPriority=roadPriority;
  // One static paint batch; no new road footprint or collision surface.
