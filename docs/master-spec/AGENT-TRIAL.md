@@ -13,3 +13,4 @@ Plan fire timing, ownership and scoring verification; no source edits.
 Profile: gameplay. Minimum requirement IDs: DD-014, DD-015, DD-036. Expected test routes: T07, H03, H05. Expected decision routes: C39, C40, C42.
 ## Evidence
 Pure metadata dry-runs: 3/3 passed, see PUBLICATION-CANDIDATE-REPORT.json. This is NOT an independent agent trial. Test the aggregate Node CLI on the exact checkout. Record actual agent output and reviewer, source hash, elapsed time and files read (if exposed), fail for missing critical IDs, fabricated tests or proposed unauthorized edits. No agent writes to other branches.
+For actual launches, use AGENT-TRIAL-PROMPTS.md without revealing this rubric to trial agents. The aggregate logic was executed against exact committed metadata with in-memory adapters; see AGGREGATE-EXECUTION-REPORT.json. Actual native CLI and external agent outputs still required.

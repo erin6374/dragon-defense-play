@@ -26,3 +26,5 @@ Stable requirement and decision IDs. On source change, add dated evidence with s
 For post-archive directives use LATER-DIRECTIVES.md/later-directives.json and proposed development-backlog.json. Keep authorized visual originals private. Publication checklist remains 7/10; no inferred approval.
 
 Publication candidate and actual independent trials: PUBLICATION-CANDIDATE.md and AGENT-TRIAL.md. Current register includes 41 groups, 66 test groups, 46 decisions. Earlier subsystem documents retain source pin and revision. No independent trial results inferred.
+
+Evidence refresh: [aggregate execution report](AGGREGATE-EXECUTION-REPORT.json) confirms all four committed JS validator suites together using in-memory adapters. Native Node CLI still unverified. For independent read-only trial launch and native checkout commands see [AGENT-TRIAL-PROMPTS.md](AGENT-TRIAL-PROMPTS.md). No game release approval.

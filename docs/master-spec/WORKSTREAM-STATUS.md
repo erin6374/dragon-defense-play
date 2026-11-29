@@ -3,7 +3,7 @@ Percentages are different measures and cannot be averaged into one game-complete
 
 | Session | Latest defensible measure | Basis / gap |
 |---|---:|---|
-| Master Specification | ~97% estimated | 237/237 reconstructed archive records indexed; source and physics contracts, 37 groups; architecture contract and 288-record inventory added; 94 packaged assets and animation/audio/VFX contract added; 66-group routing, fire lifecycle, independent formula checks, startup and acceptance protocols; remaining post-archive gap review, CLI/agent trial and owner approval; game runtime/rights/parity separately open. Editorial estimate, not measured labor. |
+| Master Specification | ~98% estimated | 237/237 reconstructed archive records indexed; source and physics contracts, 37 groups; architecture contract and 288-record inventory added; 94 packaged assets and animation/audio/VFX contract added; 66-group routing, fire lifecycle, independent formula checks, startup and acceptance protocols; remaining post-archive gap review, CLI/agent trial and owner approval; game runtime/rights/parity separately open. Editorial estimate, not measured labor. |
 | Dragon Defense main gameplay | 80% last reported Nov 27 | Prior assistant estimate; native test on historical integrated candidate does not establish current primary RC59 or RC174 parity. Exact-source release/art acceptance open. |
 | Combined Integration Preview | 80% last reported Nov 27 | Prior Preview 10 estimate; Preview 11 expansion separately uncertified. |
 | Broad Street Viewer architecture | 53.7% readiness Nov 26 | Tracker mean over 123 modeled records; old denominator excludes expanded scope. New frozen inventory 286/286 eligible footprints covered, 2 held heights and 2 boundary exclusions. No expanded readiness re-score. |
@@ -32,3 +32,6 @@ v0.9.0 report context 2026-11-29 13:52 EST: 41 requirements, 20 supplemental dir
 
 
 v0.9.1 report context 2026-11-29 14:58 EST: candidate prepared, 3/3 metadata route simulations passed, all 12 critical risks triaged; 7/10 formal criteria met. Actual Node checkout blocked by DNS; no independent-agent trials or owner approval. Other sessions historical.
+
+
+v0.9.1 evidence refresh 2026-11-29 15:46 EST: all four committed validation suites executed together against the exact pinned JSON inputs via in-memory adapters, 70/70 cases passed, actual native Node CLI blocked by GitHub DNS. Independent-agent prompts prepared, not launched. 7/10 publication criteria remain met. Other workstream estimates unchanged/historical. No validated inputs or gameplay changed.

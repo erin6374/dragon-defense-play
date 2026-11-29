@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "spec_version": "0.9.1",
+  "report_time": "2026-11-29T15:46:59-05:00",
+  "tested_commit": "f152a4d47db5038d6161486bec85ae27652863c4",
+  "git_blob_ids": {
+    "requirements.json": "a4f975f737bb640a922ffd1fad1e5caf3c642228",
+    "historical-crosswalk.json": "845b910ea9dba533bba77f903b99ec7362600038",
+    "architecture-inventory.json": "aafc63516511ab89fef03977c5d111c5acfd40b7",
+    "asset-inventory.json": "ec139fa72b11146fae0380e37ff5b922ddec845f",
+    "test-matrix.json": "da29fe86ada63e7cc3af1e0b08a7aa0bef9d79c4",
+    "decision-register.json": "e254fc0b7bca76c918a2fea6a37512eacf661cec",
+    "agent-routing.json": "f6283ddad70d37dafc62c93d6bd1f65774b89f03",
+    "release-gate-snapshot.json": "c78c0430953a6bdb461ff2d0cbfa13d89b19e5ac",
+    "spec-readiness.json": "0f331dfd34c415788d40513eb88b88f544c41033",
+    "later-directives.json": "18183cbb032b3433f516fe327e7a829f9911039a",
+    "development-backlog.json": "30332326497c5ae243289adae46e819ec5731d15",
+    "validate-spec.mjs": "a9a658014484d64b607e5e06035b3120fdf452b0",
+    "validate-contract.mjs": "5489e0b411782baabaeffe68917e255cff4fa640",
+    "validate-gap-review.mjs": "d80d09bc8a08501afbc29ac7f3e8d060280f805f",
+    "reference-physics.mjs": "1a4234543e690c023473fae48df4c526b33aad13",
+    "validate-all.mjs": "4d175302eb8bdd3ee611ef00286dc1646c76541b"
+  },
+  "environment": "Isolated V8 JavaScript runtime. Fetched committed module text and JSON by exact SHA using repository connector. Removed module import statements/export keywords and replaced import.meta.url with fixed in-memory module path; injected explicit readFileSync, fileURLToPath, URL, process and console adapters. Executed exact validator function bodies and aggregate runner logic. No native filesystem, ESM import loader or real process exit verified.",
+  "native_node_version": "v22.16.0",
+  "native_checkout": {
+    "result": "blocked",
+    "error": "Could not resolve host: github.com",
+    "command": "git ls-remote --heads https://github.com/erin6374/dragon-defense-play.git refs/heads/docs/master-development-spec"
+  },
+  "result": {
+    "ok": true,
+    "simulated_exit_code": 0,
+    "metadata": {
+      "baseline_pass": true,
+      "negative_rejected": 14,
+      "total_negative": 14
+    },
+    "contract": {
+      "baseline_pass": true,
+      "negative_rejected": 14,
+      "total_negative": 14
+    },
+    "gap": {
+      "baseline_pass": true,
+      "negative_rejected": 8,
+      "total_negative": 8
+    },
+    "reference": {
+      "passed": 34,
+      "total": 34
+    },
+    "total_cases": 70,
+    "counts": {
+      "requirements": 41,
+      "archive": 237,
+      "supplemental": 20,
+      "buildings": 288,
+      "assets": 94,
+      "test_groups": 66,
+      "decisions": 46,
+      "profiles": 7
+    }
+  },
+  "native_cli_executed": false,
+  "independent_agent_trial_executed": false,
+  "publication_criteria_met": 7,
+  "publication_criteria_total": 10,
+  "v1_approved": false,
+  "release_certified": false
+}
