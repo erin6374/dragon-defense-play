@@ -419,6 +419,13 @@ try {
   await page.waitForFunction(() => window.__DD_QA?.snap().frameTimes.frames >= 2 &&
     window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady);
   report.startup = await snap();
+  // Preserve the integrated Antigravity presentation policy: procedural
+  // Paulo is the default, and the legacy model is an internal QA fallback.
+  report.startupDragonModel=await page.evaluate(()=>window.__DD_PAULO_PREVIEW.snapshot());
+  assert.equal(report.startupDragonModel.enabled,true,'procedural Paulo is active on normal startup');
+  assert.equal(report.startupDragonModel.rigMounted,true);
+  assert.equal(report.startupDragonModel.legacyHidden,true);
+  assert.equal(await page.locator('#paulo-toggle').isVisible(),false,'legacy comparison control is intentionally hidden');
   report.combustionPool=await page.evaluate(async()=>{
     const T=await import('three');
     const {createBuildingCombustion}=await import('./src/rendering/building-combustion.js');
@@ -1863,23 +1870,12 @@ try {
   await page.locator('canvas').first().screenshot({path:'qa-output/07-night-scene.png'});
   assert.deepEqual(report.errors, []);
   assert.deepEqual(report.warnings, [], 'preview must not produce WebGL/material console warnings');
-  // Public model switch must be discoverable without a ?paulo=1 URL flag.
-  // Exercise the actual button in addition to the existing QA-only rig hook.
-  const pauloToggle=page.locator('#paulo-toggle');
-  assert.equal(await pauloToggle.getAttribute('hidden'),null,
-    'model comparison button is available to ordinary players');
-  if(await page.evaluate(()=>document.body.classList.contains('cinematic-hud')))
-    await page.locator('#cinema-hud-toggle').click();
-  assert.equal(await pauloToggle.isVisible(),true,
-    'model comparison button is visible in full HUD');
-  await pauloToggle.click();
-  assert.equal(await pauloToggle.getAttribute('aria-pressed'),'true',
-    'visible button activates the new procedural Paulo preview');
-  assert.equal(await page.evaluate(()=>window.__DD_PAULO_PREVIEW.snapshot().enabled),true);
-  await pauloToggle.click();
-  assert.equal(await pauloToggle.getAttribute('aria-pressed'),'false',
-    'visible button restores the original dragon');
-  assert.equal(await page.evaluate(()=>window.__DD_PAULO_PREVIEW.snapshot().enabled),false);
+  // Explicitly stage the internal fallback through the existing QA bridge.
+  // Do not expose an obsolete debug comparison in the player HUD.
+  const integratedModel=await page.evaluate(()=>window.__DD_PAULO_PREVIEW.snapshot());
+  assert.equal(integratedModel.enabled,true);
+  assert.equal(await page.locator('#paulo-toggle').isVisible(),false);
+  assert.equal(await page.evaluate(()=>window.__DD_PAULO_PREVIEW.setEnabled(false)),false);
   // Visual-only model preview must mount Paulo without moving the
   // authoritative dragon entity or altering score, health, wave or cooldowns.
   const pauloPreviewStart=await page.evaluate(()=>{
@@ -1887,8 +1883,8 @@ try {
     if(!visual)throw new Error('Paulo QA preview controller not initialized');
     return visual.snapshot();
   });
-  assert.equal(pauloPreviewStart.enabled,false,'original dragon is the default model');
-  assert.equal(pauloPreviewStart.legacyVisible,true,'original dragon is initially visible');
+  assert.equal(pauloPreviewStart.enabled,false,'QA fallback activates original dragon');
+  assert.equal(pauloPreviewStart.legacyVisible,true,'original dragon visibility is restored for QA');
   assert.ok(pauloPreviewStart.visualCount>5,'legacy dragon is fully captured as visual objects');
   const pauloGameplayOn=await page.evaluate(()=>{
     const visual=window.__DD_PAULO_PREVIEW,qa=window.__DD_QA;
@@ -1953,6 +1949,9 @@ try {
     'both close-up reference views use the same unchanged gameplay position');
   await writeFile('qa-output/07e-legacy-gameplay-closeup.png',
     Buffer.from(legacyClose.result.png.split(',')[1],'base64'));
+  // Restore the actual integrated default after the fallback captures.
+  assert.equal(await page.evaluate(()=>window.__DD_PAULO_PREVIEW.setEnabled(true)),true);
+  assert.equal(await page.evaluate(()=>window.__DD_PAULO_PREVIEW.snapshot().legacyHidden),true);
   report.pauloGameplayPreview={
     legacyObjects:pauloPreviewStart.visualCount,
     activePose:pauloGameplayOn.now.pose?.pose,
