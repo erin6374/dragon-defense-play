@@ -16,6 +16,7 @@ try{
    const q=window.__DD_QA;return {expansion:q.park13ExpansionStats(),context:q.distantNeighborhoodStats(),parcels:q.northBroadModels().result.loadedCount,school:q.snap().renderVisibility.actualSchoolOverlayReady};
   });
   assert.equal(state.parcels,122);assert.ok(state.school);
+  assert.equal(await page.evaluate(()=>window.__DD_QA.park13VegetationPreviewStats()),null,'Default scene must not enable prototype');
   assert.ok(state.context.proceduralCrossStreetCenters.length>0);assert.equal(state.context.proceduralCrossStreetOverlaps,0);
   if(enabled){assert.equal(state.expansion.buildings,165);assert.equal(state.expansion.components,3251);assert.equal(state.expansion.triangles,48556);assert.equal(state.expansion.architectureDrawObjects,80);assert.equal(state.expansion.roadMarkings,224);assert.equal(state.expansion.markingDrawObjects,1);assert.equal(state.expansion.surfaceDrawObjects,4);assert.deepEqual(state.expansion.realmCounts,{roads:343,sidewalks:686,pedestrianPaths:51,campusSurfaces:78});assert.ok(state.context.excludedByExpansion>0);assert.ok(state.context.legacyRoadPriority.affected>0&&state.context.legacyRoadPriority.removedArea>0);assert.ok(state.context.legacyAxisCleanup.affected>0&&state.context.legacyAxisCleanup.removedRoadArea>0);}
   else{assert.equal(state.expansion,null);assert.equal(state.context.excludedByExpansion,0);assert.equal(state.context.legacyRoadPriority.affected,0);assert.equal(state.context.legacyAxisCleanup.affected,0);}
@@ -180,6 +181,31 @@ try{
   }
   report.runs.push({enabled,...state});await page.close();
  }
+ // Separate opt-in playable scene: same existing approximate sites, no GIS
+ // inventory. Capture before/gust/recovered, leave default comparisons intact.
+ const previewPage=await browser.newPage({viewport:{width:1280,height:720},serviceWorkers:'block'});
+ previewPage.on('pageerror',e=>report.errors.push(String(e)));
+ await previewPage.goto('http://127.0.0.1:8765/?qa=1&motion=1&park13=1&park13trees=preview',{waitUntil:'domcontentloaded'});
+ await previewPage.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:180000});
+ const vegetation=await previewPage.evaluate(async()=>{
+  const {VIEWER_TO_GAME_X:dx,VIEWER_TO_GAME_Z:dz}=await import('/src/simulation/viewer-parcels.js');
+  const {PerspectiveCamera}=await import('/vendor/three/build/three.module.js');
+  const q=window.__DD_QA,x=234+dx,z=-47+dz,cam=new PerspectiveCamera(48,innerWidth/innerHeight,.1,2500);
+  cam.position.set(x+25,24,z+28);cam.lookAt(x,3,z);cam.updateMatrixWorld(true);
+  const capture=()=>{q.renderFrame(cam,0);return window.__DD_RENDERER.domElement.toDataURL('image/png').split(',')[1];};
+  const intact=q.park13VegetationPreviewStats(),before=capture();
+  const gust=q.park13VegetationPreviewWind(.1,{x:x-25,z},1,0,1),bent=capture();
+  for(let i=0;i<120;i++)q.park13VegetationPreviewWind(1/60,null,0,0,0);
+  const recovered=q.park13VegetationPreviewStats(),after=capture();
+  return {intact,gust,recovered,frames:{before,bent,after}};
+ });
+ assert.equal(vegetation.intact.trees,3);assert.equal(vegetation.intact.drawObjects,2);
+ assert.equal(vegetation.intact.hiddenOriginalMeshes,15);assert.equal(vegetation.intact.approximate,true);
+ assert.ok(vegetation.gust.wind.peak>0&&vegetation.gust.wind.updated>0);
+ assert.equal(vegetation.recovered.wind.peak,0);assert.equal(vegetation.recovered.drawObjects,2);
+ for(const [name,png] of Object.entries(vegetation.frames)){assert.ok(png.length>1000);await writeFile(out+'/vegetation-preview-'+name+'.png',Buffer.from(png,'base64'));}
+ delete vegetation.frames;report.vegetationPreview=vegetation;
+ console.log('PARK13_VEGETATION_PREVIEW '+JSON.stringify(vegetation));await previewPage.close();
  assert.ok(report.runs[1].context.buildings<report.runs[0].context.buildings);
  assert.equal(report.errors.length,0);report.passed=true;
 }catch(e){report.errors.push(String(e));console.error(e);report.passed=false;}

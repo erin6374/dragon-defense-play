@@ -7,7 +7,8 @@ import { createBroadStreetSurface } from '../broad-street/broad-street-surface-r
 import { createJunctionApproaches } from '../broad-street/junction-approaches-review36.mjs';
 import { createBlockGround } from '../broad-street/block-ground-review37.mjs';
 import { createPublicRealm } from '../broad-street/public-realm-review38.mjs';
-import { createPublicLandscape } from '../broad-street/public-landscape-review39.mjs';
+import { createPublicLandscape,TREE_SITES } from '../broad-street/public-landscape-review39.mjs';
+import {createPark13TreePrototype} from './rendering/park13-tree-prototype.js';
 import { createFrontageTransitions } from '../broad-street/public-surface-review40.mjs';
 import { groundWindStrength } from './simulation/ground-wind.js';
 import { roads } from '../broad-street/district.js';
@@ -21,7 +22,7 @@ export function createWindPlanting(T,roots){
  for(const root of roots){
   root.updateWorldMatrix(true,true);
   root.traverse(object=>{
-   if(!names.has(object.name)||!object.isMesh)return;
+   if(!names.has(object.name)||!object.isMesh||!object.visible)return;
    object.getWorldPosition(position);
    plants.push({object,x:position.x,z:position.z,baseX:object.rotation.x,baseZ:object.rotation.z});
   });
@@ -43,7 +44,7 @@ export function createWindPlanting(T,roots){
  };
 }
 
-export function buildNeighborhood({scene,staticGroup,block,material,visualBank,grid,park13Data=null}) {
+export function buildNeighborhood({scene,staticGroup,block,material,visualBank,grid,park13Data=null,park13TreesPreview=false}) {
  const roadSurface=createBroadStreetSurface();
  const site=createBlockGround();
  const junctions=createJunctionApproaches(grid.streets);
@@ -70,8 +71,29 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
  const landscape=createPublicLandscape(),publicRealm=createPublicRealm();
  nearStatic.add(publicRealm,landscape);
  staticGroup.add(nearStatic);
+ // Explicit preview only: replace existing modeled approximate trees, not
+ // university GIS data. Retain original tree beds and landscape.
+ let preview=null;
+ if(park13Data&&park13TreesPreview){
+  const green=landscape.getObjectByName('mitten-campus-green');
+  if(!green)throw Error('Mitten preview landscape missing');
+  const old=green.children.filter(o=>['rooted trunk','main crown','crown cluster'].includes(o.name));
+  if(old.length!==TREE_SITES.length*5)throw Error('Unexpected original tree geometry');
+  const trees=TREE_SITES.map(([x,z,r,h],i)=>({id:'review39-approximate-'+i,x,z,groundY:.155,heightM:h,canopyDiameterM:r*1.8,trunkDiameterM:.4,form:'broadleaf'}));
+  preview=createPark13TreePrototype(THREE,{renderApproved:true,trees});
+  for(const o of old)o.visible=false;
+  green.add(preview.root);
+  preview.hiddenOriginalMeshes=old.length;
+ }
  const planting=createWindPlanting(THREE,[landscape,publicRealm]);
- const updateWindPlanting=planting.update;
+ let previewWind={updated:0,peak:0,dirtyBatches:0};
+ const updateWindPlanting=(dt,origin,dx=0,dz=0,pulse=0)=>{
+  const peak=planting.update(dt,origin,dx,dz,pulse);
+  if(!preview)return peak;
+  const localOrigin=origin?{x:origin.x-VIEWER_TO_GAME_X,z:origin.z-VIEWER_TO_GAME_Z}:null;
+  previewWind=preview.updateWind(dt,localOrigin,dx,dz,pulse);
+  return Math.max(peak,previewWind.peak);
+ };
  const terrain=patchCraterDiscardShader(material(0x8d8a7e),'viewer-terrain-crater');
  block(staticGroup,0,-.69,-19,2400,.24,235,terrain);
 
@@ -107,7 +129,7 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
  const park13=park13Data?createPark13Expansion(THREE,park13Data):null;
  if(park13)staticGroup.add(park13.root);
  return {
-  city,school,updateWindPlanting,windPlantingCount:planting.count,windPlantingSites:planting.sites,publicLandscapeTreeCount:landscape.userData.treeCount,schoolGroup:city.groups.school,targetBuildings:buildings,buildings,windowSurfaces:[],
+  city,school,updateWindPlanting,vegetationPreviewStats:()=>preview?{...preview.stats,hiddenOriginalMeshes:preview.hiddenOriginalMeshes,wind:previewWind,approximate:true}:null,windPlantingCount:planting.count,windPlantingSites:planting.sites,publicLandscapeTreeCount:landscape.userData.treeCount,schoolGroup:city.groups.school,targetBuildings:buildings,buildings,windowSurfaces:[],
   foreground,longRange,park13,activeAt,inspectionBounds,
   bounds:buildings.filter(b=>!b.background).map(b=>[b.x-b.w/2,b.x+b.w/2]),
   batchStats:{mappedBuildings:buildings.length,drawBatches:city.stats().drawBatches},
@@ -121,7 +143,7 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
   },
   levelAll(){for(const b of buildings)city.forceDamage(b,1);},
   update(dt){city.update(dt);longRange.update(dt);},
-  restore(){city.restore();longRange.restore();park13?.restore();for(const b of buildings)b.roofBreached=false;this.syncCraterHoles();},
+  restore(){city.restore();longRange.restore();park13?.restore();if(preview)for(let i=0;i<10;i++)previewWind=preview.updateWind(.25);for(const b of buildings)b.roofBreached=false;this.syncCraterHoles();},
   setAtmosphere(phase,darkness){city.setAtmosphere(darkness);},
   setDistantHealth:longRange.setHealth,
   setDecorativeVisible(on){for(const key of ['backNear','backMid','backFar'])city.groups[key].visible=on;longRange.setVisible(on);if(park13)park13.root.visible=on;},

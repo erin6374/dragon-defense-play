@@ -407,7 +407,7 @@ import {buildNeighborhood} from './neighborhood.js';
 import {loadPark13Expansion} from './rendering/park13-expansion.js';
 const viewerGrid=await loadViewerGrid();
 const park13Data=new URLSearchParams(location.search).get('park13')==='1'?await loadPark13Expansion():null;
-const neighborhood=buildNeighborhood({scene,staticGroup,block,material,visualBank,grid:viewerGrid,park13Data});
+const neighborhood=buildNeighborhood({scene,staticGroup,block,material,visualBank,grid:viewerGrid,park13Data,park13TreesPreview:new URLSearchParams(location.search).get('park13trees')==='preview'});
 // The school is drawn by the FBX ONLY when available. No second window/card facade.
 const northBroadModels=createViewerCityModels(scene,neighborhood.city);
 const parcelRenderCullEnabled=new URLSearchParams(location.search).get('parcelCull')!=='0';
@@ -7376,6 +7376,8 @@ window.__DD_QA={snap,
   distantNeighborhoodStats:()=>neighborhood.longRange.stats(),
   park13ContextOccupancy:bounds=>neighborhood.longRange.surfaceOccupancy(bounds),
   park13ExpansionStats:()=>neighborhood.park13?.stats()??null,
+  park13VegetationPreviewStats:()=>neighborhood.vegetationPreviewStats(),
+  park13VegetationPreviewWind:(dt,origin,dx,dz,pulse)=>{if(!neighborhood.vegetationPreviewStats())throw Error('Vegetation preview disabled');updateWindPlanting(dt,origin,dx,dz,pulse);return neighborhood.vegetationPreviewStats();},
   park13TargetAt:(x,z)=>neighborhood.park13?.targetAt(x,z)??null,
   park13TraceImpact:(start,end,size=4)=>run('park13TraceImpact',()=>{
    const hit=traceMeteorCollision(start,end,neighborhood.targetBuildings,schoolBounds,schoolDamage<1,neighborhood.park13?.collisionParcels);
