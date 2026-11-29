@@ -95,6 +95,56 @@ def match(rows, features):
         held.append({"id":ident,"reason":reason})
     return {"matched":matched,"held":held,"renderApproved":False}
 
+def representation_review(rows, features, exact):
+    """Diagnostic only: do not assign height or promote any new record.
+    Compare all six numeric fields at a strict absolute tolerance of 1e-9,
+    with both names unchanged. Also count unique exact leave-one-field-out
+    matches so actual source differences can be investigated separately.
+    """
+    epsilon = Decimal("0.000000001")
+    keyed_rows = [(number,identity(row)) for number,row in rows]
+    keyed_rows = [(number,key) for number,key in keyed_rows if key is not None]
+    keys = [(f["id"],identity(f.get("properties",{}))) for f in features]
+    exact_ids = {p["id"] for p in exact["matched"]}
+    exact_rows = {p["worksheetRow"] for p in exact["matched"]}
+    def close(a,b):
+        return a is not None and b is not None and a[0]==b[0] and a[-1]==b[-1] and all(abs(x-y)<=epsilon for x,y in zip(a[1:-1],b[1:-1]))
+    # Account for all source points, including already matched exact points.
+    # A candidate must have precisely one matching worksheet row, and that
+    # worksheet row must have precisely one point within tolerance.
+    by_row = defaultdict(list)
+    by_point = defaultdict(list)
+    for ident,key in keys:
+        for number,sheet_key in keyed_rows:
+            if close(key,sheet_key):
+                by_row[number].append(ident)
+                by_point[ident].append((number,sheet_key))
+    representation = []
+    ambiguous = 0
+    mismatch_counts = Counter()
+    for ident,key in keys:
+        if ident in exact_ids or key is None:
+            continue
+        options = by_point[ident]
+        if len(options)==1:
+            number,sheet_key = options[0]
+            if len(by_row[number])==1 and number not in exact_rows:
+                delta=max(abs(x-y) for x,y in zip(key[1:-1],sheet_key[1:-1]))
+                representation.append({"id":ident,"worksheetRow":number,"maxNumericDifference":str(delta),"status":"review-only"})
+            else:
+                ambiguous+=1
+        elif options:
+            ambiguous+=1
+        # This analysis never joins a record. It only identifies which
+        # single fields could explain failures under the original test.
+        for i,name in enumerate(KEY):
+            options = [number for number,sheet_key in keyed_rows if key[:i]+key[i+1:]==sheet_key[:i]+sheet_key[i+1:] and key[i]!=sheet_key[i]]
+            if len(options)==1:
+                mismatch_counts[name]+=1
+    return {"representationOnly":representation,"ambiguousRepresentationCount":ambiguous,
+            "uniqueLeaveOneFieldOutCounts":dict(mismatch_counts),
+            "absoluteTolerance":str(epsilon),"renderApproved":False}
+
 def self_test():
     record = dict(zip(KEY, ["Tree", "10", "12", "3", "0", "0", "3", "Species"]))
     feat = lambda i,p: {"id":str(i),"properties":p}
@@ -106,7 +156,18 @@ def self_test():
     assert match([("2",{**row,HEIGHT:"NaN"})],[feat(1,record)])["held"][0]["reason"]=="missing-or-invalid-height"
     assert match([("2",row)],[feat(1,{**record,"dbh_2":None})])["held"][0]["reason"]=="missing-identity-fields"
     assert match([("2",row)],[feat(1,{**record,"tree_canop":10.0})])["matched"]
-    print("PARK13_DIMENSION_MATCH_SELF_TEST 7 passed")
+    # Representation noise is distinguished from a changed measurement.
+    noisy={**record,"tree_canop":"10.000000000000002"}
+    changed={**record,"tree_canop":"10.01"}
+    a=representation_review([("2",row)],[feat(1,noisy)],match([("2",row)],[feat(1,noisy)]))
+    assert len(a["representationOnly"])==1 and a["renderApproved"] is False
+    b=representation_review([("2",row)],[feat(1,changed)],match([("2",row)],[feat(1,changed)]))
+    assert not b["representationOnly"] and b["uniqueLeaveOneFieldOutCounts"]["tree_canop"]==1
+    c=representation_review([("2",row)],[feat(1,record),feat(2,noisy)],match([("2",row)],[feat(1,record),feat(2,noisy)]))
+    assert not c["representationOnly"] and c["ambiguousRepresentationCount"]==1
+    d=representation_review([("2",row),("3",{**row,"tree_canop":"10.000000000000003"})],[feat(1,noisy)],match([("2",row),("3",{**row,"tree_canop":"10.000000000000003"})],[feat(1,noisy)]))
+    assert not d["representationOnly"] and d["ambiguousRepresentationCount"]==1
+    print("PARK13_DIMENSION_MATCH_SELF_TEST 11 passed")
 
 def main(folder):
     source = (folder/"Main_TreeInventory_2025.xlsx").read_bytes()
@@ -119,6 +180,7 @@ def main(folder):
     features = json.loads(geographic)["features"]
     rows = read_rows(source)
     result = match(rows,features)
+    diagnostic = representation_review(rows,features,result)
     review = json.loads((folder/"campus-tree-placement-review.json").read_text())
     candidates = {p["id"] for p in review["result"]["candidates"]}
     summary = {"workbookHash":workbook_meta["sha256"],"pointHash":point_meta["sha256"],
@@ -129,6 +191,14 @@ def main(folder):
                "canopyAndDbhUnits":"unconfirmed","renderApproved":False}
     (folder/"campus-tree-dimension-review.json").write_text(json.dumps({"summary":summary,**result},indent=2))
     print("PARK13_DIMENSION_MATCH "+json.dumps(summary))
+    diagnostic_summary={"strictRepresentationCandidates":len(diagnostic["representationOnly"]),
+                        "candidateLocationRepresentationCount":sum(p["id"] in candidates for p in diagnostic["representationOnly"]),
+                        "ambiguousRepresentationCount":diagnostic["ambiguousRepresentationCount"],
+                        "uniqueLeaveOneFieldOutCounts":diagnostic["uniqueLeaveOneFieldOutCounts"],
+                        "absoluteTolerance":diagnostic["absoluteTolerance"],
+                        "renderApproved":False}
+    (folder/"campus-tree-dimension-diagnostic.json").write_text(json.dumps({"summary":diagnostic_summary,**diagnostic},indent=2))
+    print("PARK13_DIMENSION_DIAGNOSTIC "+json.dumps(diagnostic_summary))
 
 if __name__=="__main__":
     self_test()
