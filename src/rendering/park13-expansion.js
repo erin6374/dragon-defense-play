@@ -175,6 +175,29 @@ export function buildPark13RearTies(realm,districtRoads){
  }
  return {ties,roads,walks,surfaceZones};
 }
+// Close only the ten inner sidewalk edges at the five rear transitions.
+// Preserve the intentional legacy 0.5 m road-to-walk shoulder and all
+// plan footprints. Match existing walk top and road grade, split at ties.
+export function buildPark13RearCurbPositions(ties){
+ const out=[];
+ for(const tie of ties){
+  const l=tie.left.polys[0][0],r=tie.right.polys[0][0];
+  for(const [a,b] of [[l[1],l[2]],[r[0],r[3]]]){
+   const ts=[0,1];
+   for(const z of [PARK13_SURFACE_PROFILE.rearZ,PARK13_SURFACE_PROFILE.frontZ]){
+    if((a[1]-z)*(b[1]-z)<0)ts.push((z-a[1])/(b[1]-a[1]));
+   }
+   ts.sort((u,v)=>u-v);
+   const at=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+   const vertex=([x,z],kind)=>[x,park13SurfaceY(kind,z),z];
+   for(let i=1;i<ts.length;i++){
+    const p=at(ts[i-1]),q=at(ts[i]),p0=vertex(p,'road'),p1=vertex(p,'walk'),q0=vertex(q,'road'),q1=vertex(q,'walk');
+    out.push(...p0,...q0,...p1,...p1,...q0,...q1);
+   }
+  }
+ }
+ return out;
+}
 // The original procedural horizontal axis must disappear across the entire
 // mapped block when its CENTER lies inside the primary replacement area.
 // Clipping only its polygon at the rear boundary leaves a narrow false road.
@@ -325,6 +348,7 @@ export function createPark13Expansion(T,data){
    }
    for(const tri of visible)for(const piece of kind?park13GradeTriangles(tri):[tri])for(const [x,z] of piece)pos.push(x,kind?park13SurfaceY(kind,z):y,z);
   }
+  if(kind==='walk')pos.push(...buildPark13RearCurbPositions(data.rearTies));
   if(!pos.length)continue;
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();geo.computeBoundingSphere();
   publicRealm.add(new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness:1,side:T.DoubleSide})));

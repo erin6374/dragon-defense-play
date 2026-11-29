@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import * as T from '../vendor/three/build/three.module.js';
-import {preparePark13Expansion,createPark13Expansion,clipContextRect,legacyStreetAxisMasks,contextIntersectsExpansion,park13DamageHeight,park13SurfaceY,park13GradeTriangles,PARK13_SURFACE_PROFILE,park13RoadMasks,park13ClipPedestrianTriangle} from '../src/rendering/park13-expansion.js';
+import {preparePark13Expansion,createPark13Expansion,clipContextRect,legacyStreetAxisMasks,contextIntersectsExpansion,park13DamageHeight,park13SurfaceY,park13GradeTriangles,PARK13_SURFACE_PROFILE,park13RoadMasks,park13ClipPedestrianTriangle,buildPark13RearCurbPositions} from '../src/rendering/park13-expansion.js';
 import {viewerParcels,schoolGameEnvelope,VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z} from '../src/simulation/viewer-parcels.js';
 import {buildPark13Breach,createPark13BreachTracer} from '../src/rendering/park13-breach.js';
 import {createPark13Fragments} from '../src/rendering/park13-fragments.js';
@@ -142,11 +142,17 @@ for(let z=-220;z<=0;z+=.5){
 const layer=createPark13Expansion(T,data),s=layer.stats();
 const realmMesh=layer.root.getObjectByName('Park13 provisional road widths');
 assert.equal(realmMesh.children.length,4);
+const curbPositions=buildPark13RearCurbPositions(data.rearTies);
+assert.equal(curbPositions.length,270);
 let gradeVertices=0;
 for(const [i,kind] of ['walk','road','path','paint'].entries()){
  const position=realmMesh.children[i].geometry.attributes.position;
  assert.equal(position.count%3,0);
- for(let j=0;j<position.count;j+=3){
+ const topCount=position.count-(kind==='walk'?curbPositions.length/3:0);
+ if(kind==='walk'){
+  for(let j=0;j<curbPositions.length;j++)assert.equal(position.array[topCount*3+j],Math.fround(curbPositions[j]),'Actual curb vertex matches exact source edge');
+ }
+ for(let j=0;j<topCount;j+=3){
   const zs=[0,1,2].map(k=>position.getZ(j+k));
   for(const z of ties)assert.ok(!zs.some(v=>v<z-1e-5)||!zs.some(v=>v>z+1e-5),'rendered pavement triangle spans a grade tie');
   for(let k=0;k<3;k++){
