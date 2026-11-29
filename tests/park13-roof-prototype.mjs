@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from '../vendor/three/build/three.module.js';
 import {provisionalRoofSolid,inspectRoofSolid} from '../qa/park13-roof-profile-prototype.mjs';
-import {createPark13BreachTracer} from '../src/rendering/park13-breach.js';
+import {createPark13BreachTracer,buildPark13Breach} from '../src/rendering/park13-breach.js';
+import {park13DamageHeight} from '../src/rendering/park13-expansion.js';
 const data=JSON.parse(readFileSync(new URL('../broad-street/park13-integration/park13-GIS-precise-20261127.json',import.meta.url),'utf8'));
 const records=data.records.filter(r=>['2300-60 N 13TH ST','2212-60 N 13TH ST'].includes(r.address));
 const area=r=>Math.abs(r.slice(1).reduce((s,p,i)=>s+r[i][0]*p[1]-p[0]*r[i][1],0)/2);
@@ -48,3 +49,36 @@ for(const ridgeAxis of ['x','z']){
 assert.equal(triangles,1444);
 assert.equal(collisionProbes,430);
 console.log(JSON.stringify({records:records.length,triangles,maxAreaError,collisionProbes,maxHitError,closed:true,prototypeOnly:true}));
+
+ // This is a prototype compatibility test, not a production impact test.
+ // Use one deterministic largest roof triangle per parcel and real breach
+ // logic. Keep baseline buffers immutable for the repair path.
+let breached=0,removed=0,damagedTriangles=0,maxTriangles=0,lowerHits=0,openHits=0;
+for(const record of records){
+ const solid=provisionalRoofSolid(T,record.polys[0],record.height,{ridgeAxis:'x',eaveDrop:Math.min(1.8,record.height*.2)});
+ const p=Float32Array.from(solid.positions);let biggest=0,a;
+ for(let i=0;i<p.length;i+=9){
+  const v=p.subarray(i,i+9),area=Math.abs((v[3]-v[0])*(v[8]-v[2])-(v[6]-v[0])*(v[5]-v[2]));
+  if(area>biggest){biggest=area;a=v;}
+ }
+ const x=(a[0]+a[3]+a[6])/3,y=(a[1]+a[4]+a[7])/3,z=(a[2]+a[5]+a[8])/3;
+ const xs=record.polys.flat(2).map(v=>v[0]),zs=record.polys.flat(2).map(v=>v[1]);
+ const owner={record,collision:{w:Math.max(...xs)-Math.min(...xs),d:Math.max(...zs)-Math.min(...zs)},damage:.15,impacts:[{x,y,z,radius:3.5,budget:.15}],volumes:[{original:Float32Array.from(solid.positions),color:0x737471},{original:Float32Array.from([...solid.wallPositions,...solid.basePositions]),color:0x9a9285}],details:[]};
+ const before=owner.volumes.map(v=>v.original.slice());
+ const deform=(yy,xx,zz)=>park13DamageHeight(yy,xx,zz,record.height,owner.damage,owner.impacts);
+ const damaged=buildPark13Breach(T,owner,deform);
+ assert.ok(damaged?.removed>0,record.id);
+ assert.ok(damaged.positions.every(Number.isFinite),record.id);
+ assert.equal(damaged.positions.length,damaged.colors.length,record.id);
+ owner.volumes.forEach((v,i)=>assert.deepEqual(v.original,before[i],record.id+' pristine restore buffer'));
+ const start={x,y:record.height+10,z},end={x,y:0,z};
+ const intact=createPark13BreachTracer(solid.solidPositions)(start,end),after=createPark13BreachTracer(damaged.positions)(start,end);
+ assert.notEqual(intact,null,record.id);
+ assert.ok(after===null||after>intact+1e-4,record.id+' no original roof obstruction');
+ if(after===null)openHits++;else lowerHits++;
+ breached++;removed+=damaged.removed;damagedTriangles+=damaged.positions.length/9;
+ maxTriangles=Math.max(maxTriangles,damaged.positions.length/9);
+}
+assert.equal(breached,22);assert.equal(lowerHits+openHits,22);
+assert.ok(maxTriangles<500,'bounded per-parcel prototype mesh budget');
+console.log(JSON.stringify({breached,removed,damagedTriangles,maxTriangles,lowerHits,openHits,prototypeOnly:true}));
