@@ -359,6 +359,14 @@ try {
     assert.ok(fit && [fit.scale, fit.x, fit.z].every(Number.isFinite) &&
       fit.scale > 0 && fit.scale <= 1, 'valid explicit horizontal school placement');
     report.schoolSourceCalibration = calibration;
+    // The full FBX is the control for the same five calibrated exterior rays.
+    // Keep the independent optimized-play-mesh checks below unchanged.
+    const sourceExterior = await sourcePage.evaluate(() => window.__DD_QA.schoolExterior());
+    assert.ok(sourceExterior.ok, sourceExterior.error);
+    report.sourceExterior = sourceExterior.result;
+    assert.deepEqual(report.sourceExterior.slice(0,4), Array(4).fill('school-brick'),
+      'original FBX masonry at four calibrated side-wall probes');
+    assert.equal(report.sourceExterior[4], null, 'original FBX rear stair opening remains clear');
     views = await sourcePage.evaluate(() => window.__DD_QA.schoolComparison());
     assert.ok(views.ok, views.error);
   } catch (error) {
