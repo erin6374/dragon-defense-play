@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import * as T from '../vendor/three/build/three.module.js';
-import {preparePark13Expansion,createPark13Expansion,clipContextRect,contextIntersectsExpansion,park13DamageHeight,park13SurfaceY,park13GradeTriangles,PARK13_SURFACE_PROFILE,park13RoadMasks,park13ClipPedestrianTriangle} from '../src/rendering/park13-expansion.js';
+import {preparePark13Expansion,createPark13Expansion,clipContextRect,legacyStreetAxisMasks,contextIntersectsExpansion,park13DamageHeight,park13SurfaceY,park13GradeTriangles,PARK13_SURFACE_PROFILE,park13RoadMasks,park13ClipPedestrianTriangle} from '../src/rendering/park13-expansion.js';
 import {viewerParcels,schoolGameEnvelope,VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z} from '../src/simulation/viewer-parcels.js';
 import {buildPark13Breach,createPark13BreachTracer} from '../src/rendering/park13-breach.js';
 import {createPark13Fragments} from '../src/rendering/park13-fragments.js';
@@ -67,6 +67,19 @@ for(const [i,tie] of data.rearTies.entries()){
 }
 assert.ok(maxRearOffset<.7);
 console.log('PARK13_REAR_TIES '+JSON.stringify({ties:data.rearTies.length,maxRearOffset,rearTieArea,provisional:true}));
+// The old N12th axis lies inside the surveyed replacement, but a 1.31 m
+// edge survives ordinary polygon clipping. Remove it without deleting
+// either end of the street or the crossing roads outside the mapped block.
+const oldAxis=-176,axisCore=data.streetCoreZones,axisMasks=legacyStreetAxisMasks(axisCore,oldAxis);
+assert.equal(axisMasks.length,3);
+const oldAxisPieces=clipContextRect(data.surfaceZones,0,oldAxis,2600,8.5);
+const newAxisPieces=clipContextRect([...data.surfaceZones,...axisMasks],0,oldAxis,2600,8.5);
+const areaOf=pieces=>pieces.reduce((sum,p)=>sum+p.w*p.d,0);
+assert.ok(areaOf(oldAxisPieces)-areaOf(newAxisPieces)>500);
+assert.ok(newAxisPieces.some(p=>p.x<axisCore[0].minX)&&newAxisPieces.some(p=>p.x>axisCore[1].maxX));
+for(const piece of newAxisPieces)for(const zone of axisCore)assert.ok(piece.x+piece.w/2<=zone.minX+1e-6||piece.x-piece.w/2>=zone.maxX-1e-6);
+assert.deepEqual(legacyStreetAxisMasks(axisCore,-210),[]);
+console.log('PARK13_LEGACY_AXIS '+JSON.stringify({axes:axisMasks.length,removedArea:areaOf(oldAxisPieces)-areaOf(newAxisPieces),preservesOutside:true}));
 const marks=data.roadMarkings,roadItems=data.surfaces[1].items;
 assert.equal(marks.length,227);assert.equal(new Set(marks.map(m=>m.id)).size,marks.length);
 const junctions=roadItems.filter(j=>new Set(j.names??[]).size>1);

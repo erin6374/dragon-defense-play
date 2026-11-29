@@ -9,6 +9,8 @@ on:
       - 'PLAY-INTEGRATION-PREVIEW.cmd'
       - 'PLAY-PARK13-PREVIEW.cmd'
       - '.github/workflows/park13-package-qa.yml'
+      - 'qa/park13-windows-package.py'
+      - 'qa/park13-windows-smoke.mjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -69,5 +71,68 @@ jobs:
             ${{ runner.temp }}/package/package-report.json
             park13-integration-output/
             park13-package-server.log
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Checkout immutable rollback source
+        if: success()
+        uses: actions/checkout@v4
+        with:
+          ref: 9603dcd0ff83867d25d435749354ca1681a0834b
+          path: rollback-source
+          lfs: true
+          persist-credentials: false
+      - name: Construct original Preview 10 rollback archive
+        if: success()
+        run: |
+          test "$(git -C rollback-source rev-parse HEAD)" = "9603dcd0ff83867d25d435749354ca1681a0834b"
+          python3 rollback-source/tools/package-integration-preview.py --output "$RUNNER_TEMP/rollback-package" --extract "$RUNNER_TEMP/rollback-extracted"
+      - name: Retain immutable rollback package
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: park13-rollback-package-${{ github.sha }}
+          path: ${{ runner.temp }}/rollback-package/
+          compression-level: 0
+          retention-days: 7
+  windows-launch-and-rollback:
+    needs: package
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: park13-unreleased-package-${{ github.sha }}
+          path: candidate-package
+      - uses: actions/download-artifact@v4
+        with:
+          name: park13-rollback-package-${{ github.sha }}
+          path: rollback-package
+      - name: Launch real Windows commands and verify rollback
+        shell: pwsh
+        run: |
+          npm install --prefix "$env:RUNNER_TEMP/park13-qa" --no-save playwright-core@1.56.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:PLAYWRIGHT_MODULE = "$env:RUNNER_TEMP/park13-qa/node_modules/playwright-core/index.mjs"
+          python qa/park13-windows-package.py "$env:GITHUB_SHA" candidate-package rollback-package windows-package-output
+          exit $LASTEXITCODE
+      - name: Retain exact package acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: park13-windows-package-evidence-${{ github.sha }}
+          path: |
+            windows-package-output/package.json
+            windows-package-output/*-browser.json
+            windows-package-output/*-launcher.log
           if-no-files-found: warn
           retention-days: 14

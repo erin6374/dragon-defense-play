@@ -87,7 +87,7 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
  const southEdge=Math.max(...roadXs,...buildings.map(b=>b.x+b.w/2));
  const inspectionBounds={minX:northEdge-105,maxX:southEdge+24};
  const longRange=createDistantNeighborhood({root:contextRoot,flameTexture:visualBank.images.flame,
-  context:{rearEdge,crossStreetX,northEdge,expansionZones:park13Data?.zones,expansionSurfaceZones:park13Data?.surfaceZones}});
+  context:{rearEdge,crossStreetX,northEdge,expansionZones:park13Data?.zones,expansionSurfaceZones:park13Data?.surfaceZones,expansionStreetCoreZones:park13Data?.streetCoreZones}});
  const park13=park13Data?createPark13Expansion(THREE,park13Data):null;
  if(park13)staticGroup.add(park13.root);
  return {

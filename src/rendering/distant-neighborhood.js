@@ -1,6 +1,6 @@
 import {CROSS_STREETS, occupiesCrossStreet} from '../simulation/road-corridors.js';
 import * as THREE from 'three';
-import {contextIntersectsExpansion,clipContextRect} from './park13-expansion.js';
+import {contextIntersectsExpansion,clipContextRect,legacyStreetAxisMasks} from './park13-expansion.js';
 import {createBuildingCombustion} from './building-combustion.js';
 
 // Stylized North Philadelphia blocks. Philadelphia Historical Commission
@@ -78,12 +78,20 @@ export function createDistantNeighborhood({root,flameTexture,context}){
  const groups=tiers.map(t=>{const g=new THREE.Group();g.name='DISTANT_NEIGHBORHOOD_'+t.name;root.add(g);t.group=g;return g;});
  // The underlying street mesh and its buildings share the same fixed world coordinates.
  const instances=tiers.map(t=>({main:[],roof:[],cornice:[],rooftop:[],window:[],road:[],walk:[],green:[],canopy:[],trunk:[]}));
- function add(tier,type,x,y,z,w,h,d,color=null,owned=false){
+ const legacyAxisCleanup={affected:0,removedRoadArea:0,removedWalkArea:0};
+ function add(tier,type,x,y,z,w,h,d,color=null,owned=false,axisMasks=null){
   const depth=context&&!isNorthContext(x,w)?Math.min(d,rearEdge-(z-d/2)):d;
   if(depth<=0)return;
   const cz=z+(depth-d)/2,zones=context?.expansionZones;
   if(!owned&&zones?.length){
-   if(type==='road'||type==='walk'){for(const p of clipContextRect(context?.expansionSurfaceZones??zones,x,cz,w,depth))instances[tier][type].push({...p,y,h,color});return;}
+   if(type==='road'||type==='walk'){
+    const base=context?.expansionSurfaceZones??zones;
+    const before=clipContextRect(base,x,cz,w,depth);
+    const pieces=axisMasks?.length?clipContextRect([...base,...axisMasks],x,cz,w,depth):before;
+    if(axisMasks?.length){const area=a=>a.reduce((sum,p)=>sum+p.w*p.d,0);const removed=area(before)-area(pieces);
+     if(removed>1e-7){legacyAxisCleanup.affected++;legacyAxisCleanup[type==='road'?'removedRoadArea':'removedWalkArea']+=removed;}}
+    for(const p of pieces)instances[tier][type].push({...p,y,h,color});return;
+   }
    if(contextIntersectsExpansion(zones,x,cz,w,depth))return;
   }
   instances[tier][type].push({x,y,z:cz,w,h,d:depth,color});
@@ -110,10 +118,11 @@ export function createDistantNeighborhood({root,flameTexture,context}){
  const streetAxis=context?[{name:"Rear neighborhood connector",z:-116},...STREET_AXIS]:STREET_AXIS;
  for(const s of streetAxis){
   const tier=Math.max(0,slot(s.z));
-  street(0,s.z,2600,8.5,tier);
-  for(const side of [-1,1])add(tier,'walk',0,-.31,s.z+side*5.1,2600,.15,1.45);
+  const axisMasks=legacyStreetAxisMasks(context?.expansionStreetCoreZones,s.z);
+  add(tier,'road',0,-.44,s.z,2600,.12,8.5,null,false,axisMasks);
+  for(const side of [-1,1])add(tier,'walk',0,-.31,s.z+side*5.1,2600,.15,1.45,null,false,axisMasks);
   // Intersections and crossings are an inexpensive white instanced pattern.
-  for(const xx of cross)for(let q=0;q<4;q++)add(tier,'walk',xx+(q-1.5)*1.35,-.25,s.z,0.52,.02,6.4);
+  for(const xx of cross)for(let q=0;q<4;q++)add(tier,'walk',xx+(q-1.5)*1.35,-.25,s.z,0.52,.02,6.4,null,false,axisMasks);
  }
  // Continue all 4 cross streets through the deeper residential grid across all tiers.
  for(const x of cross){
@@ -1013,7 +1022,7 @@ export function createDistantNeighborhood({root,flameTexture,context}){
     activeEmbers:sites.length*5,
     smoking:!!smoke,burning:!!smoke};
   },
-  stats(){return {legacyRoadPriority,excludedByExpansion,rearEdge:context?.rearEdge??null,northHomes:buildingDefs.filter(b=>isNorthContext(b.x,b.w)&&b.z>rearEdge).length,byTier:tiers.map((_,i)=>buildingDefs.filter(b=>b.tier===i).length),rows:rowCenters.length,buildings:buildingDefs.length,drawCalls,tiers:tiers.map(t=>t.name),
+  stats(){return {legacyAxisCleanup,legacyRoadPriority,excludedByExpansion,rearEdge:context?.rearEdge??null,northHomes:buildingDefs.filter(b=>isNorthContext(b.x,b.w)&&b.z>rearEdge).length,byTier:tiers.map((_,i)=>buildingDefs.filter(b=>b.tier===i).length),rows:rowCenters.length,buildings:buildingDefs.length,drawCalls,tiers:tiers.map(t=>t.name),
    smoke:damageMarkers.length+impactSmoke.size,fires:impactSmoke.size,damaged:damaged.size,
    combustion:combustion.stats(),
    ambientRooftopFires:damageMarkers.length,

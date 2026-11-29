@@ -167,6 +167,15 @@ export function buildPark13RearTies(realm,districtRoads){
  }
  return {ties,roads,walks,surfaceZones};
 }
+// The original procedural horizontal axis must disappear across the entire
+// mapped block when its CENTER lies inside the primary replacement area.
+// Clipping only its polygon at the rear boundary leaves a narrow false road.
+// Do not extend the building exclusion or clip the crossing street axes.
+export function legacyStreetAxisMasks(coreZones,axisZ,halfWidth=6){
+ return (coreZones??[]).filter(r=>axisZ>=r.minZ&&axisZ<=r.maxZ).map(r=>({
+  minX:r.minX,maxX:r.maxX,minZ:Math.min(r.minZ,axisZ-halfWidth),maxZ:Math.max(r.maxZ,axisZ+halfWidth)
+ }));
+}
 export function preparePark13Expansion(pilot,south,realm,southRealm,seam,campus){
  if(pilot.records.length!==163||south.records.length!==2||pilot.held.length!==1||
  pilot.held[0].bin!=='1048635'||realm.roads.length!==274||southRealm.roads.length!==58||
@@ -178,6 +187,7 @@ export function preparePark13Expansion(pilot,south,realm,southRealm,seam,campus)
  // procedural context intersecting individual pavement envelopes rather than
  // clearing an entire bounding rectangle across the campus.
  const zones=[shift(realm.bounds),shift(southRealm.bounds),shift({minX:realm.bounds.maxX,maxX:southRealm.bounds.minX,minZ:southRealm.bounds.minZ,maxZ:southRealm.bounds.maxZ})];
+ const streetCoreZones=zones.slice();
  const campusItems=[...campus.roads,...campus.sidewalks,...campus.roadJoints,...campus.sidewalkJoints,...campus.pedestrianPaths];
  for(const item of campusItems){const p=item.polys.flat(2);zones.push(shift({minX:Math.min(...p.map(v=>v[0])),maxX:Math.max(...p.map(v=>v[0])),minZ:Math.min(...p.map(v=>v[1])),maxZ:Math.max(...p.map(v=>v[1]))}));}
  const rearTies=buildPark13RearTies(realm,districtRoads);
@@ -188,7 +198,7 @@ export function preparePark13Expansion(pilot,south,realm,southRealm,seam,campus)
  ];
  const markingRoads=[...realm.roads,...southRealm.roads,...campus.roads];
  const roadMarkings=buildPark13RoadMarkings(markingRoads,[...realm.roadJoints,...southRealm.roadJoints,...campus.roadJoints]);
- return {records,zones,surfaceZones:[...zones,...rearTies.surfaceZones],rearTies:rearTies.ties,surfaces,roadMarkings,held:pilot.held,source:SOURCE_COMMIT,realmCounts:{roads:343,sidewalks:686,pedestrianPaths:51,campusSurfaces:campusItems.length}};
+ return {records,zones,streetCoreZones,surfaceZones:[...zones,...rearTies.surfaceZones],rearTies:rearTies.ties,surfaces,roadMarkings,held:pilot.held,source:SOURCE_COMMIT,realmCounts:{roads:343,sidewalks:686,pedestrianPaths:51,campusSurfaces:campusItems.length}};
 }
 const overlaps=(a,b)=>a.minX<b.maxX&&a.maxX>b.minX&&a.minZ<b.maxZ&&a.maxZ>b.minZ;
 export function contextIntersectsExpansion(zones,x,z,w,d){
