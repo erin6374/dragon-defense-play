@@ -59,6 +59,152 @@ assert.ok(budgetStart>=0&&budgetEnd>budgetStart);
 const damage=new Function(game.slice(budgetStart,budgetEnd)+'\nreturn {schoolMeteorBudget,penetrationDamageStep}')();
 test('School meteor budgets bounded between 5 and 15 percent for damaging rocks',()=>{assert.equal(damage.schoolMeteorBudget(1.35),.05);assert.equal(damage.schoolMeteorBudget(1.1),0);for(let n=1.35;n<=20;n+=.1)assert.ok(damage.schoolMeteorBudget(n)>=.05&&damage.schoolMeteorBudget(n)<=.150000001);});
 test('Penetration spends budget once at any tested step size',()=>{for(const size of [1.35,2,2.8,3.6,13])for(const delta of [.01,.3,2,30]){const budget=damage.schoolMeteorBudget(size);let y=16,remaining=budget;while(y>-.8){const next=Math.max(-.8,y-delta);remaining-=damage.penetrationDamageStep(budget,remaining,16,-.8,y,next);y=next;}assert.ok(Math.abs(remaining)<1e-9);}});
+test('Full collapse hides source FBX while retaining rubble and permits repair',()=>{
+ const a=game.indexOf('function syncSchoolVisibility(){'),b=game.indexOf('function syncStructuralDamage(){',a);
+ assert.ok(a>=0&&b>a);
+ const run=new Function(game.slice(a,b)+`
+ let schoolDamage=0,actualSchoolOverlayReady=true,enabled=true;
+ const performanceLab={isEnabled:()=>enabled},actualSchoolOverlay={visible:true},architecturalModel={visible:true},schoolSignGroup={visible:true};
+ const state={};const schoolReconstruction={setOverlayMode:v=>state.source=v,setVisible:v=>state.rubble=v};
+ return (damage,ready=true,on=true)=>{schoolDamage=damage;actualSchoolOverlayReady=ready;enabled=on;syncSchoolVisibility();return {overlay:actualSchoolOverlay.visible,proxy:architecturalModel.visible,sign:schoolSignGroup.visible,...state};};`)();
+ for(const damage of [0,.15,.99])assert.deepEqual(run(damage),{overlay:true,proxy:false,sign:damage<.75,source:true,rubble:true});
+ assert.deepEqual(run(1),{overlay:false,proxy:false,sign:false,source:true,rubble:true});
+ assert.deepEqual(run(0),{overlay:true,proxy:false,sign:true,source:true,rubble:true});
+ assert.equal(run(0,false).overlay,false);assert.equal(run(1,true,false).rubble,false);
+ assert.ok(game.includes("actualSchoolOverlay&&!visible)actualSchoolOverlay.visible=false;"));
+});
+// RC172 intentionally uses a volumetric 2.4 m rubble mound rather than
+// the original flat debris sheet. Preserve the five-second and complete
+// detachment gates while measuring the real rendered instance envelope.
+test('Mapped school collapse settles within five seconds with bounded volumetric rubble and repairs',()=>{
+ const envelope=parcels.schoolGameEnvelope(JSON.parse(read('broad-street/mapped-data.json')).rows);
+ const bounds=new Three.Box3(new Three.Vector3(envelope.minX,0,envelope.minZ),new Three.Vector3(envelope.maxX,envelope.h,envelope.maxZ));
+ const impact=load('src/simulation/school-impact-response.js',{},['meteorImpactEnergy','componentImpact']);
+ for(const [seed,strike] of [[1,null],[2,[-8,7,0]],[3,[8,20,-12]],[4,[0,27,-23]],[5,[0,13,-46]]]){
+  let state=seed;
+  const math=Object.create(Math);
+  math.random=()=>((state=(Math.imul(1664525,state)+1013904223)>>>0)/4294967296);
+  const {createDestructibleSchool}=load('src/rendering/destructible-school.js',{...impact,Math:math},['createDestructibleSchool']);
+  const model=createDestructibleSchool(Three,new Three.Scene(),bounds);
+  model.setEffectsHooks({});
+  model.setOverlayMode(true);
+  if(strike){
+   model.impact({x:strike[0],y:strike[1],z:strike[2],radius:4,strength:1.2,type:'iron',speed:20});
+   for(let i=0;i<120;i++)model.update(1/60);
+  }
+  model.collapse();
+  for(let i=0;i<300;i++)model.update(1/60);
+  const stats=model.stats(),rubble=new Three.Box3();
+  assert.equal(stats.attached,0);assert.equal(stats.falling,0);
+  assert.equal(stats.rubble,stats.parts);
+  for(const batch of model.group)if(batch.count){
+   batch.computeBoundingBox();
+   rubble.union(batch.boundingBox);
+  }
+  assert.ok(Number.isFinite(rubble.max.y)&&rubble.max.y>0&&rubble.max.y<=2.4,'bounded visible rubble: '+rubble.max.y);
+  assert.ok(rubble.min.y<0,'rubble occupies the collapsed basement');
+  model.reset();
+  assert.equal(model.stats().attached,stats.parts);
+  assert.equal(model.stats().falling,0);
+  assert.equal(model.stats().rubble,0);
+  assert.equal(model.stats().damaged,0);
+  for(const batch of model.group)assert.equal(batch.count,0,'intact geometry belongs to the FBX overlay');
+ }
+});
+test('Campaign settings survive replacement of the startup panel and synchronize persistent modal',()=>{
+ const a=game.indexOf('const campaignSettings='),b=game.indexOf('const performanceLab=',a);
+ assert.ok(a>=0&&b>a);
+ const {clampWave}=load('src/core/balance.js',{},['clampWave']);
+ const fields={'start-wave':{value:'4'},difficulty:{value:'hard'},'dd-modal-start-wave':{value:'1'},'dd-modal-difficulty':{value:'normal'},'dd-modal-start-wave-val':{textContent:'1'}};
+ const settings=new Function('document','clampWave',game.slice(a,b)+'return {readCampaignStartWave,readCampaignDifficulty,setCampaignStartWave,setCampaignDifficulty};')({getElementById:id=>fields[id]||null},clampWave);
+ assert.equal(settings.readCampaignStartWave(),4);assert.equal(settings.readCampaignDifficulty(),'hard');
+ delete fields['start-wave'];delete fields.difficulty;
+ assert.equal(settings.readCampaignStartWave(),4);assert.equal(settings.readCampaignDifficulty(),'hard');
+ settings.setCampaignStartWave(2);settings.setCampaignDifficulty('easy');
+ assert.equal(settings.readCampaignStartWave(),2);assert.equal(settings.readCampaignDifficulty(),'easy');
+ assert.equal(fields['dd-modal-start-wave'].value,'2');assert.equal(fields['dd-modal-start-wave-val'].textContent,'2');assert.equal(fields['dd-modal-difficulty'].value,'easy');
+ settings.setCampaignStartWave(100);assert.equal(settings.readCampaignStartWave(),15);
+ settings.setCampaignStartWave(-5);assert.equal(settings.readCampaignStartWave(),1);
+ settings.setCampaignDifficulty('invalid');assert.equal(settings.readCampaignDifficulty(),'easy');
+});
+test('Background meteor barrage escalates with health, reserves distinct targets and caps streaks',()=>{
+ const a=game.indexOf('function escalateBackgroundNeighborhood('),b=game.indexOf('function updateDistantMeteors(',a);
+ assert.ok(a>=0&&b>a);
+ class V{constructor(x,y,z){Object.assign(this,{x,y,z});}copy(p){Object.assign(this,p);return this;}add(p){this.x+=p.x;this.y+=p.y;this.z+=p.z;return this;}}
+ class Sprite{constructor(){this.position=new V(0,0,0);this.scale={set(){}};}}
+ const run=new Function('THREE','health','targets','expansion','initial',game.slice(a,b)+`
+ let freeFlightMode=false,backgroundDamageTimer=0,cameraScrollX=0;
+ const distantStreaks=initial.slice(),scene={add(){}},distantVisual={material:{}},containsParcel=()=>true;
+ const neighborhood={targetBuildings:targets,park13:expansion,longRange:{root:{localToWorld:p=>p},targetAt:(x,z,excluded)=>[0,1,2,3,4].filter(id=>!excluded.has(id)).map(id=>({id,x:id,y:8,z:-80}))[0]}};
+ const neighborhoodHealth=()=>health,updateNeighborhoodGauge=()=>{};
+ escalateBackgroundNeighborhood(0,()=>.25);
+ return distantStreaks.slice(initial.length).map(s=>({near:s.landing.near?.id,far:s.landing.far?.id,expansion:s.landing.expansion?.id,strength:s.landing.strength}));
+ `);
+ const T={Vector3:V,Sprite},near={id:'n1',background:true,damage:.95,x:0,z:-70,h:10};
+ assert.equal(run(T,100,[near],null,[]).length,1);
+ assert.equal(run(T,49,[near],null,[]).length,2);
+ const zero=run(T,0,[near],null,[]);
+ assert.equal(zero.length,3);assert.equal(zero[0].near,'n1');
+ assert.deepEqual(zero.slice(1).map(x=>x.far),[0,1]);
+ assert.ok(zero.every(x=>x.strength===1));
+ const exp=run(T,0,[near],{targetAt:()=>({id:'exp',x:1,y:8,z:-80})},[]);
+ assert.equal(exp[1].expansion,'exp');assert.equal(exp[2].far,0);
+ assert.equal(run(T,0,[near],null,Array.from({length:64},()=>({}))).length,1);
+ const reserved=run(T,0,[near],null,[{landing:{near}},{landing:{far:{id:0}}}]);
+ assert.ok(reserved.every(x=>x.near===undefined&&x.far!==0));
+});
+test('Mapped street and campus planting responds to wind in real world coordinates and recovers',()=>{
+ const landscape=load('broad-street/public-landscape-review39.mjs',{T:Three},['createPublicLandscape']).createPublicLandscape();
+ const realm=load('broad-street/public-realm-review38.mjs',{T:Three},['createPublicRealm']).createPublicRealm();
+ const {groundWindStrength}=load('src/simulation/ground-wind.js',{},['groundWindStrength']);
+ const a=read('src/neighborhood.js'),helper=a.slice(a.indexOf('export function createWindPlanting'),a.indexOf('export function buildNeighborhood')).replace('export function','function');
+ const create=new Function('groundWindStrength',helper+'return createWindPlanting;')(groundWindStrength);
+ const parent=new Three.Group();parent.position.set(parcels.VIEWER_TO_GAME_X,-.34,parcels.VIEWER_TO_GAME_Z);parent.add(landscape,realm);
+ const plants=create(Three,[landscape,realm]),sites=plants.sites();
+ assert.equal(plants.count,33);
+ for(const [name,count] of [['main crown',3],['crown cluster',9],['low rooted weed',18],['low planting',3]])assert.equal(sites.filter(s=>s.name===name).length,count);
+ const site=sites.find(p=>p.name==='main crown');
+ assert.ok(Math.abs(site.x-484.88)<1e-6&&Math.abs(site.z+35.94)<1e-6);
+ const gust=origin=>{let peak=0;for(let i=0;i<12;i++){const q=i/17,pulse=Math.min(1,(1-q)*4)*(.86+.14*Math.sin(q*36));peak=Math.max(peak,plants.update(.05,origin,1,0,pulse));}return peak;};
+ assert.ok(gust({x:0,z:20})>0);
+ assert.equal(plants.update(1),0);
+ assert.ok(gust({x:site.x-12,z:site.z})>.25);
+ assert.equal(plants.update(1),0);
+ assert.equal(plants.update(1,{x:9000,z:9000},1,0,1),0);
+});
+test('Actual building smoke buffers move downwind and thin only inside gust cone',()=>{
+ const {createCinematicEffects}=load('src/rendering/cinematic-effects.js',{},['createCinematicEffects']);
+ const scene=new Three.Scene(),camera=new Three.PerspectiveCamera(),fx=createCinematicEffects(Three,scene,camera,{images:{flame:null,smoke:null,dust:null}});
+ const smoke=scene.children[1],origin=new Three.Vector3(),dir=new Three.Vector3(1,0,0),matrix=new Three.Matrix4();
+ const sample=(p,strength)=>{
+  fx.setWind(origin,dir,strength);fx.begin(0);fx.fire(p,3,1);fx.flush();
+  let x=0,alpha=0;
+  for(let i=0;i<smoke.count;i++){smoke.getMatrixAt(i,matrix);x+=matrix.elements[12];alpha+=smoke.geometry.attributes.fxAlpha.getX(i);}
+  return {count:smoke.count,x:x/smoke.count,alpha:alpha/smoke.count,wind:fx.stats().windStrength};
+ };
+ const p=new Three.Vector3(12,0,0),off=sample(p,0),on=sample(p,1);
+ assert.equal(off.count,20);assert.equal(on.count,off.count);
+ assert.ok(on.x>off.x+10);assert.ok(on.alpha<off.alpha*.65);
+ assert.equal(on.wind,1);
+ const outside=new Three.Vector3(-12,0,0),upwind=sample(outside,1),calm=sample(outside,0);
+ assert.equal(upwind.x,calm.x);assert.equal(upwind.alpha,calm.alpha);
+ fx.setWind(origin,dir,1);fx.reset();assert.equal(fx.stats().windStrength,0);
+});
+test('Aerial roof tones use exact source IDs, addresses and existing cap geometry only',()=>{
+ const source=read('src/rendering/park13-expansion.js');
+ const helper=source.slice(source.indexOf('const AERIAL_ROOF_TONES='),source.indexOf('export function createPark13Expansion')).replace('export function','function');
+ const tone=new Function(helper+'return park13AerialRoofTone;')();
+ const records=JSON.parse(read('broad-street/park13-integration/park13-GIS-precise-20261127.json')).records;
+ const changed=records.filter(r=>tone(r,.15,0x737471,r.height-.06)!==0x737471);
+ assert.equal(changed.length,7);
+ assert.equal(changed.filter(r=>tone(r,.15,0x737471,r.height-.06)===0x45484a).length,1);
+ for(const r of changed){
+  assert.equal(tone({...r,provisionalOnly:true},.15,0x737471,r.height-.06),0x737471);
+  assert.equal(tone({...r,address:'wrong address'},.15,0x737471,r.height-.06),0x737471);
+  assert.equal(tone(r,r.height,0x737471,0),0x737471);
+  assert.equal(tone(r,.15,0x737471,r.height-1),0x737471);
+ }
+});
 test('No global partial-damage floor clipping',()=>{const shader=read('src/rendering/school-source-damage.js');assert.ok(!shader.includes('collapseCutoff'));assert.ok(shader.includes('schoolDestructionRatio>=1.0'));});
 test('Water-only preset is independent of subway breach',()=>assert.ok(game.includes('addCrater(0,BROAD_CENTER,4.5,{waterOnly:true})')));
 const collision=load('src/simulation/meteor-collision.js',{containsParcel:parcels.containsParcel,ownsSchoolFootprint:parcels.ownsSchoolFootprint},['traceMeteorCollision']);
@@ -1000,7 +1146,7 @@ test('Cinematic completion consumes a pending transition once and invalidates ea
  const skipped=make();skipped.send('dragon-cinematic-skip');assert.equal(skipped.state().closed,1);
  const inactive=make();inactive.deactivate();inactive.send('dragon-cinematic-ready');inactive.send('dragon-cinematic-complete');
  assert.deepEqual(inactive.state(),{closed:0,cleared:[],timer:17});
- assert.ok(game.includes('function reset(){trainingMissions?.reset();cancelChapterCinematic();'));
+ assert.match(game,/function reset\(\)\{readCampaignStartWave\(\);readCampaignDifficulty\(\);trainingMissions\?\.reset\(\);cancelChapterCinematic\(\);/);
  assert.ok(game.includes('function togglePause(){if(!active||cinematicActive)return;'));
 });
 test('Comic playback counts real visible elapsed time even when rendering stalls',()=>{
@@ -1509,11 +1655,11 @@ test('School fire damage uses persistent structural health instead of a second t
  const a=game.indexOf(' if(unsuppressedSchoolFiresCount>0){'),b=game.indexOf('\nfunction clearFires()',a);
  assert.ok(a>=0&&b>a);
  const block=game.slice(a,b).trim().replace(/\}\s*$/,'');
- const apply=new Function('count','dt','initial','let unsuppressedSchoolFiresCount=count,schoolDamage=initial,hp=100,syncs=0,huds=0,ended=0;const syncStructuralDamage=()=>syncs++,updateHud=()=>huds++,gameOver=()=>ended++;'+block+';return {schoolDamage,hp,syncs,huds,ended};');
+ const apply=new Function('count','dt','initial','let unsuppressedSchoolFiresCount=count,schoolDamage=initial,hp=100,syncs=0,huds=0,ended=0;const sessionStats={schoolFireDamage:0},syncStructuralDamage=()=>syncs++,updateHud=()=>huds++,gameOver=()=>ended++;'+block+';return {schoolDamage,hp,syncs,huds,ended,fireDamage:sessionStats.schoolFireDamage};');
  const actual=apply(3,1,.2);
- assert.ok(Math.abs(actual.schoolDamage-.2036)<1e-12);assert.equal(actual.hp,80);assert.equal(actual.syncs,1);
- const dead=apply(8,1,.999);assert.equal(dead.schoolDamage,1);assert.equal(dead.hp,0);assert.equal(dead.ended,1);
- const none=apply(0,1,0);assert.equal(none.schoolDamage,0);assert.equal(none.syncs,0);
+ assert.ok(Math.abs(actual.schoolDamage-.2036)<1e-12);assert.equal(actual.hp,80);assert.equal(actual.syncs,1);assert.ok(Math.abs(actual.fireDamage-.0036)<1e-12);
+ const dead=apply(8,1,.999);assert.equal(dead.schoolDamage,1);assert.equal(dead.hp,0);assert.equal(dead.ended,1);assert.ok(Math.abs(dead.fireDamage-.001)<1e-12);
+ const none=apply(0,1,0);assert.equal(none.schoolDamage,0);assert.equal(none.syncs,0);assert.equal(none.fireDamage,0);
 });
 test('Primary HUD skips unchanged DOM writes while reflecting training and health transitions',()=>{
  const a=game.indexOf('function setHudText('),b=game.indexOf('function updateBlockButton(',a);

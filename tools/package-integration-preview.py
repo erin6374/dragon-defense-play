@@ -16,8 +16,10 @@ ROOT_FILES = {
     "index.html", "build-info.json", "model-inspector.html",
     "manifest.webmanifest", "sw.js", "icon-192.png", "icon-512.png",
     "PLAY-INTEGRATION-PREVIEW.cmd", "INTEGRATION-PREVIEW.md",
+    "PLAY-PARK13-PREVIEW.cmd",
 }
-TOOL_FILES = {"tools/launch-integration-preview.py"}
+TOOL_FILES = {"tools/launch-integration-preview.py", "tools/windows-preview-server.py",
+              "tools/launch-preview10-rollback.py"}
 REQUIRED = ROOT_FILES | TOOL_FILES | {
     "src/game.js", "src/core/build-info.js",
     "vendor/three/build/three.module.js",
@@ -53,6 +55,17 @@ def main():
     files = sorted(n.decode("utf-8") for n in git("ls-files", "-z").split(b"\0") if n and included(n.decode("utf-8")))
     if REQUIRED - set(files):
         raise SystemExit(f"Missing required runtime files: {sorted(REQUIRED - set(files))}")
+    if version == "5.5.0-integration.11":
+        required_park13 = {
+            "broad-street/park13-integration/" + name for name in (
+                "park13-GIS-precise-20261127.json", "park13-southern-20261127.json",
+                "park13-public-realm-20261127.json", "park13-southern-realm-full-20261127.json",
+                "park13-diamond-seam-20261127.json", "park13-campus-links-20261127.json",
+                "park13-background.mjs", "watts-antigravity.mjs")
+        } | {"src/rendering/park13-expansion.js", "src/rendering/park13-breach.js",
+             "src/rendering/park13-fragments.js", "PLAY-PARK13-PREVIEW.cmd"}
+        if required_park13 - set(files):
+            raise SystemExit(f"Missing Preview 11 runtime: {sorted(required_park13 - set(files))}")
     for key in ("schoolFBX", "schoolPlayMesh"):
         source = info["sources"][key]
         if sha((ROOT / source["path"]).read_bytes()) != source["sha256"]:

@@ -1,0 +1,27 @@
+name: Park13 vegetation prototype audit
+on:
+  push:
+    branches:
+      - integration/preview-11-cp68-curb-stage
+    paths:
+      - src/rendering/park13-tree-prototype.js
+      - tests/park13-tree-prototype.mjs
+      - .github/workflows/park13-tree-prototype.yml
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify actual instanced meshes and budget
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node tests/park13-tree-prototype.mjs

@@ -42,6 +42,7 @@ jobs:
           python3 qa/windows-preview-server-test.py
           python3 qa/windows-performance-analysis-test.py
           python3 tools/test-capture-windows-performance.py
+          python3 qa/integration-launcher-test.py
       - run: npm install --prefix "$RUNNER_TEMP/dragon-qa" --no-save playwright-core@1.56.1
       - run: google-chrome --version
       - name: Run browser QA
@@ -50,7 +51,7 @@ jobs:
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 &
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/dragon-qa/node_modules/playwright-core/index.mjs"
-          node qa/browser.mjs
+          node --import ./qa/register-vendored-three.mjs qa/browser.mjs
       - name: Diagnose published Pages provenance (nonblocking)
         if: github.event_name == 'pull_request'
         continue-on-error: true
@@ -65,8 +66,9 @@ jobs:
           path: qa-output/
           retention-days: 30
 
+      # Preview 11 is governed by its separate exact-candidate release gate.
       - name: Package playable Windows development preview
-        if: success()
+        if: success() && github.head_ref != 'integration/preview-11-park13' && github.ref_name != 'integration/preview-11-park13'
         env:
           EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
@@ -106,7 +108,7 @@ jobs:
           print('Packaged playable files:', sum(1 for p in target.rglob('*') if p.is_file()))
           PY
       - name: Downloadable Dragon Defense Windows preview
-        if: success()
+        if: success() && github.head_ref != 'integration/preview-11-park13' && github.ref_name != 'integration/preview-11-park13'
         uses: actions/upload-artifact@v4
         with:
           name: DragonDefense_Development_Preview

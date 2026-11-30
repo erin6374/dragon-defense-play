@@ -8,7 +8,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // (dragon, vehicles, school, rowhouses and landmark towers) reuse these maps.
 // Fixed 128x192/96x128 RGBA buffers upload at 12/7 Hz, independent of fires.
 function createFluidCombustionAtlases(THREE){
- const FW=128,FH=192,SW=128,SH=128;
+ const FW=128,FH=192,SW=96,SH=128;
  const fireCanvas=document.createElement('canvas');fireCanvas.width=FW;fireCanvas.height=FH;
  const smokeCanvas=document.createElement('canvas');smokeCanvas.width=SW;smokeCanvas.height=SH;
  const fc=fireCanvas.getContext('2d',{willReadFrequently:false}),sc=smokeCanvas.getContext('2d',{willReadFrequently:false});

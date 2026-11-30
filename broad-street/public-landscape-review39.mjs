@@ -8,7 +8,7 @@ export const LANDSCAPE_ZONES=[
  ['school-vacant-frontage','soil',-232.4,-39,-224.2,-21.2],
  ['mitten-campus-green','grass',222,-67,247,-26]
 ];
-const TREE_SITES=[[229,-58,3.1,6.7],[239,-48,3.6,7.4],[230,-35,2.7,6.0]];
+export const TREE_SITES=[[229,-58,3.1,6.7],[239,-48,3.6,7.4],[230,-35,2.7,6.0]];
 export function createPublicLandscape(){
  const root=new T.Group();root.name='Review39 public landscape';
  const materials=new Map(),material=c=>{if(!materials.has(c))materials.set(c,new T.MeshStandardMaterial({color:c,roughness:.98}));return materials.get(c);};

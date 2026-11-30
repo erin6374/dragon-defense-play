@@ -121,12 +121,18 @@ export function createCinematicLighting(renderer,scene,preset='standard'){
 }
 
 export function createReflectionController(scene,width=256,height=128){
- const base=new WeakMap(),materials=new Set();
- let lastScan=-Infinity,clock=0;
+ const materials=new Set();
+ let lastScan=-Infinity,clock=0,lastStrength=NaN;
+ // Keep the newer strong daylight glazing, with the earlier night/day
+ // attenuation ratio. Absolute values prevent compounded rescans.
+ const dayStrength=3.2,nightStrength=dayStrength*.16/.54;
  return {
   update(dt,darkness){
    clock+=Math.max(0,dt);
-   if(clock-lastScan>0.8||dt===0){
+   const d=Number.isFinite(darkness)?Math.max(0,Math.min(1,darkness)):0;
+   const strength=dayStrength*(1-d)+nightStrength*d;
+   const scan=clock-lastScan>0.8||dt===0;
+   if(scan){
     lastScan=clock;
     materials.clear();
     scene.traverse(o=>{
@@ -140,6 +146,7 @@ export function createReflectionController(scene,width=256,height=128){
       const isVehicle=name.includes('car')||name.includes('heli')||name.includes('truck')||name.includes('van')||name.includes('vehicle')||name.includes('police')||name.includes('chinook')||name.includes('blade')||name.includes('rotor');
       const isDragon=name.includes('dragon')||name.includes('paulo')||name.includes('wing')||name.includes('scale')||name.includes('horn');
       if(isRoof){
+       materials.delete(m);
        // Horizontal roofs: strictly matte with ZERO envMap reflection, preventing sky glare
        m.envMapIntensity=0.0;
        m.roughness=0.98;
@@ -149,7 +156,7 @@ export function createReflectionController(scene,width=256,height=128){
         m.envMap=scene.environment;
         m.needsUpdate=true;
        }
-       m.envMapIntensity=3.2;
+       m.envMapIntensity=strength;
        if(m.isMeshPhysicalMaterial){
         m.clearcoat=1.0;
         m.clearcoatRoughness=0.06;
@@ -157,12 +164,15 @@ export function createReflectionController(scene,width=256,height=128){
        m.roughness=0.05;
        materials.add(m);
       }else if(isVehicle){
+       materials.delete(m);
        if(!m.envMap&&scene.environment){m.envMap=scene.environment;m.needsUpdate=true;}
        m.envMapIntensity=0.85;
       }else if(isDragon){
+       materials.delete(m);
        if(!m.envMap&&scene.environment){m.envMap=scene.environment;m.needsUpdate=true;}
        m.envMapIntensity=0.80;
       }else{
+       materials.delete(m);
        // Masonry, walls, concrete, asphalt: soft ambient bounce without sky glare, preventing crushed darks
        m.envMapIntensity=0.18;
        m.roughness=Math.max(m.roughness??0.84,0.82);
@@ -171,7 +181,15 @@ export function createReflectionController(scene,width=256,height=128){
      }
     });
    }
+   if(scan||strength!==lastStrength){
+    for(const material of materials)if(material.envMapIntensity!==strength)material.envMapIntensity=strength;
+    lastStrength=strength;
+   }
   },
-  stats:()=>({probeSize:[width,height],materials:materials.size,extraFramePasses:0})
+  stats(){
+   let min=Infinity,max=-Infinity;
+   for(const material of materials){min=Math.min(min,material.envMapIntensity);max=Math.max(max,material.envMapIntensity);}
+   return {probeSize:[width,height],materials:materials.size,extraFramePasses:0,strengthRange:materials.size?[min,max]:[],dayStrength,nightStrength};
+  }
  };
 }

@@ -7,12 +7,44 @@ import { createBroadStreetSurface } from '../broad-street/broad-street-surface-r
 import { createJunctionApproaches } from '../broad-street/junction-approaches-review36.mjs';
 import { createBlockGround } from '../broad-street/block-ground-review37.mjs';
 import { createPublicRealm } from '../broad-street/public-realm-review38.mjs';
-import { createPublicLandscape } from '../broad-street/public-landscape-review39.mjs';
+import { createPublicLandscape,TREE_SITES } from '../broad-street/public-landscape-review39.mjs';
+import {createPark13TreePrototype} from './rendering/park13-tree-prototype.js';
 import { createFrontageTransitions } from '../broad-street/public-surface-review40.mjs';
 import { groundWindStrength } from './simulation/ground-wind.js';
 import { roads } from '../broad-street/district.js';
+import {createPark13Expansion} from './rendering/park13-expansion.js';
 
-export function buildNeighborhood({scene,staticGroup,block,material,visualBank,grid}) {
+// Register only existing, explicitly named foliage; never move fixtures or
+// invent vegetation to satisfy a wind test. Cache real world-space anchors.
+export function createWindPlanting(T,roots){
+ const names=new Set(['main crown','crown cluster','low rooted weed','low planting']);
+ const plants=[],position=new T.Vector3();
+ for(const root of roots){
+  root.updateWorldMatrix(true,true);
+  root.traverse(object=>{
+   if(!names.has(object.name)||!object.isMesh||!object.visible)return;
+   object.getWorldPosition(position);
+   plants.push({object,x:position.x,z:position.z,baseX:object.rotation.x,baseZ:object.rotation.z});
+  });
+ }
+ return {
+  count:plants.length,
+  sites:()=>plants.map(p=>({name:p.object.name,x:p.x,z:p.z})),
+  update(dt,origin,dx=0,dz=0,pulse=0){
+   let peak=0;
+   const blend=Math.min(1,Math.max(0,dt*8));
+   for(const {object,x,z,baseX,baseZ} of plants){
+    const gust=origin&&pulse?groundWindStrength(x,0,z,origin.x,0,origin.z,dx,0,dz)*pulse:0;
+    object.rotation.x=T.MathUtils.lerp(object.rotation.x,baseX+dz*gust*.55,blend);
+    object.rotation.z=T.MathUtils.lerp(object.rotation.z,baseZ-dx*gust*.55,blend);
+    peak=Math.max(peak,Math.hypot(object.rotation.x-baseX,object.rotation.z-baseZ));
+   }
+   return peak;
+  }
+ };
+}
+
+export function buildNeighborhood({scene,staticGroup,block,material,visualBank,grid,park13Data=null,park13TreesPreview=false}) {
  const roadSurface=createBroadStreetSurface();
  const site=createBlockGround();
  const junctions=createJunctionApproaches(grid.streets);
@@ -36,25 +68,32 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
    patchCraterDiscardShader(mat,'viewer-road-crater');
   }
  });
- const landscape=createPublicLandscape();
- const crowns=[];
- landscape.traverse(object=>{
-  if(object.name==='main crown'||object.name==='crown cluster')crowns.push({
-   object,x:object.position.x+VIEWER_TO_GAME_X,z:object.position.z+VIEWER_TO_GAME_Z
-  });
- });
- nearStatic.add(createPublicRealm(),landscape);
- function updateWindPlanting(dt,origin,dx=0,dz=0,pulse=0){
-  let peak=0;
-  for(const {object,x,z} of crowns){
-   const gust=origin&&pulse?groundWindStrength(x,0,z,origin.x,0,origin.z,dx,0,dz)*pulse:0;
-   object.rotation.x=THREE.MathUtils.lerp(object.rotation.x,dz*gust*.55,Math.min(1,dt*8));
-   object.rotation.z=THREE.MathUtils.lerp(object.rotation.z,-dx*gust*.55,Math.min(1,dt*8));
-   peak=Math.max(peak,Math.hypot(object.rotation.x,object.rotation.z));
-  }
-  return peak;
- }
+ const landscape=createPublicLandscape(),publicRealm=createPublicRealm();
+ nearStatic.add(publicRealm,landscape);
  staticGroup.add(nearStatic);
+ // Explicit preview only: replace existing modeled approximate trees, not
+ // university GIS data. Retain original tree beds and landscape.
+ let preview=null;
+ if(park13Data&&park13TreesPreview){
+  const green=landscape.getObjectByName('mitten-campus-green');
+  if(!green)throw Error('Mitten preview landscape missing');
+  const old=green.children.filter(o=>['rooted trunk','main crown','crown cluster'].includes(o.name));
+  if(old.length!==TREE_SITES.length*5)throw Error('Unexpected original tree geometry');
+  const trees=TREE_SITES.map(([x,z,r,h],i)=>({id:'review39-approximate-'+i,x,z,groundY:.155,heightM:h,canopyDiameterM:r*1.8,trunkDiameterM:.4,form:'broadleaf'}));
+  preview=createPark13TreePrototype(THREE,{renderApproved:true,trees});
+  for(const o of old)o.visible=false;
+  green.add(preview.root);
+  preview.hiddenOriginalMeshes=old.length;
+ }
+ const planting=createWindPlanting(THREE,[landscape,publicRealm]);
+ let previewWind={updated:0,peak:0,dirtyBatches:0};
+ const updateWindPlanting=(dt,origin,dx=0,dz=0,pulse=0)=>{
+  const peak=planting.update(dt,origin,dx,dz,pulse);
+  if(!preview)return peak;
+  const localOrigin=origin?{x:origin.x-VIEWER_TO_GAME_X,z:origin.z-VIEWER_TO_GAME_Z}:null;
+  previewWind=preview.updateWind(dt,localOrigin,dx,dz,pulse);
+  return Math.max(peak,previewWind.peak);
+ };
  const terrain=patchCraterDiscardShader(material(0x8d8a7e),'viewer-terrain-crater');
  block(staticGroup,0,-.69,-19,2400,.24,235,terrain);
 
@@ -86,10 +125,12 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
  const southEdge=Math.max(...roadXs,...buildings.map(b=>b.x+b.w/2));
  const inspectionBounds={minX:northEdge-105,maxX:southEdge+24};
  const longRange=createDistantNeighborhood({root:contextRoot,flameTexture:visualBank.images.flame,
-  context:{rearEdge,crossStreetX,northEdge}});
+  context:{rearEdge,crossStreetX,northEdge,expansionZones:park13Data?.zones,expansionSurfaceZones:park13Data?.surfaceZones,expansionStreetCoreZones:park13Data?.streetCoreZones}});
+ const park13=park13Data?createPark13Expansion(THREE,park13Data):null;
+ if(park13)staticGroup.add(park13.root);
  return {
-  city,school,updateWindPlanting,schoolGroup:city.groups.school,targetBuildings:buildings,buildings,windowSurfaces:[],
-  foreground,longRange,activeAt,inspectionBounds,
+  city,school,updateWindPlanting,vegetationPreviewStats:()=>preview?{...preview.stats,hiddenOriginalMeshes:preview.hiddenOriginalMeshes,wind:previewWind,approximate:true}:null,windPlantingCount:planting.count,windPlantingSites:planting.sites,publicLandscapeTreeCount:landscape.userData.treeCount,schoolGroup:city.groups.school,targetBuildings:buildings,buildings,windowSurfaces:[],
+  foreground,longRange,park13,activeAt,inspectionBounds,
   bounds:buildings.filter(b=>!b.background).map(b=>[b.x-b.w/2,b.x+b.w/2]),
   batchStats:{mappedBuildings:buildings.length,drawBatches:city.stats().drawBatches},
   impact(x,y,z,radius=6.6,emit=()=>{},strength=1){return city.impact(activeAt(x,z),new THREE.Vector3(x,y,z),radius,strength);},
@@ -102,10 +143,10 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
   },
   levelAll(){for(const b of buildings)city.forceDamage(b,1);},
   update(dt){city.update(dt);longRange.update(dt);},
-  restore(){city.restore();longRange.restore();for(const b of buildings)b.roofBreached=false;this.syncCraterHoles();},
+  restore(){city.restore();longRange.restore();park13?.restore();if(preview)for(let i=0;i<10;i++)previewWind=preview.updateWind(.25);for(const b of buildings)b.roofBreached=false;this.syncCraterHoles();},
   setAtmosphere(phase,darkness){city.setAtmosphere(darkness);},
   setDistantHealth:longRange.setHealth,
-  setDecorativeVisible(on){for(const key of ['backNear','backMid','backFar'])city.groups[key].visible=on;longRange.setVisible(on);},
+  setDecorativeVisible(on){for(const key of ['backNear','backMid','backFar'])city.groups[key].visible=on;longRange.setVisible(on);if(park13)park13.root.visible=on;},
   streetOrigins(){return [nearStatic,city.groups.backNear,city.groups.backMid,city.groups.backFar,...longRange.tiers.map(tier=>tier.group)]
    .map(group=>group.getWorldPosition(new THREE.Vector3()).toArray());},
   syncCraterHoles(activeCraters=[]){

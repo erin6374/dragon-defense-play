@@ -530,6 +530,24 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t){
  breathPreview.update(state,t);
 }
 
+// Explicit deterministic timeline seek for inspection tools. Live gameplay
+// continues using applyPose and retains spring history. Discontinuous lab
+// samples must not depend on whichever pose/direction was inspected before.
+function seekPose(time,state,bankDirection=1){
+ if(disposed)return;
+ if(!Number.isFinite(time)||time<0)throw new RangeError('Invalid pose seek time');
+ lastT=null;rngState=0x9e3779b9;
+ const predecessor={hit:'hover',takeoff:'idle',land:'flight','ground-turn':'idle'}[state];
+ if(!predecessor){applyPose(time,state,bankDirection,time);return;}
+ applyPose(0,predecessor,bankDirection,0);
+ // Only transient envelopes need replay. Beyond the transition, initialise
+ // the settled target rather than simulating arbitrarily long time jumps.
+ if(time>2){applyPose(time,state,bankDirection,time);return;}
+ applyPose(0,state,bankDirection,0);
+ const steps=Math.ceil(time*60);
+ for(let i=1;i<=steps;i++){const t=Math.min(time,i/60);applyPose(t,state,bankDirection,t);}
+}
+
  // The final game can switch to the legacy dragon without retaining
  // duplicate rig buffers. Geometry and material sets prevent double-disposal
  // of the shared sphere, cone and armor assets within this factory instance.
@@ -551,7 +569,7 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t){
  return {
   root,rigMarkers,wings,legs,tailProfile,membranePanels,plateIndex,
   upperTeeth,lowerTeeth,breathPreview,head,jaw,mouthAnchor,neck,chest,
-  applyPose,dispose,
+  applyPose,seekPose,dispose,
   membraneDeformation(){
    const p=membranePanels[0],off=((MRAD>>1)*(MSEG+1)+(MSEG>>1))*3+1;
    return {rest:p.rest[off],current:p.mesh.geometry.attributes.position.array[off]};

@@ -135,7 +135,7 @@ void main(){
 export function createBuildingCombustion(parent,capacity,name='building-combustion'){
  const group=new THREE.Group();group.name=name;parent.add(group);
  const uniforms={clock:{value:0}};
- let activeCount=0,lastActive=-1;group.visible=false;
+ let activeCount=0,lastActive=-1,enabled=true;group.visible=false;
  // Source GPU attributes only need new data when a contact actually changes.
  // Shader time still advects stationary smoke and flame every render frame.
  let sourceBufferWrites=0,unchangedSetSkips=0,unchangedActiveSkips=0;
@@ -176,7 +176,7 @@ export function createBuildingCombustion(parent,capacity,name='building-combusti
   s.active=power>0;s.x=x;s.y=y;s.z=z;s.w=w;s.h=h;s.seed=seed;s.power=power;s.lod=lod;s.surface=surface;
   if(s.active)lastActive=Math.max(lastActive,index);
   else if(index===lastActive)while(lastActive>=0&&!sources[lastActive].active)lastActive--;
-  group.visible=activeCount>0;
+  group.visible=enabled&&activeCount>0;
   batches.forEach(({geometry,count},kind)=>{
    geometry.instanceCount=(lastActive+1)*count;
    const a=geometry.attributes.source,b=geometry.attributes.settings;
@@ -186,7 +186,7 @@ export function createBuildingCombustion(parent,capacity,name='building-combusti
   });
  }
  function clear(index){set(index,0,0,0,0,0,0,0);}
- return {group,sources,set,clear,update(time){uniforms.clock.value=time;},
+ return {group,sources,set,clear,setVisible(on){enabled=!!on;group.visible=enabled&&activeCount>0;},update(time){uniforms.clock.value=time;},
   reset(){for(let i=0;i<capacity;i++)clear(i);uniforms.clock.value=0;
    sourceBufferWrites=unchangedSetSkips=unchangedActiveSkips=0;},
   stats(){return {capacity,active:sources.filter(s=>s.active).length,drawCalls:4,

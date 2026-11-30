@@ -23,7 +23,7 @@ const grid=new THREE.GridHelper(22,22,0x47566b,0x273546);grid.position.y=-2.44;s
 const {
  root,rigMarkers,wings,tailProfile,membranePanels,plateIndex,
  upperTeeth,lowerTeeth,breathPreview,head,jaw,neck,chest,
- applyPose,membraneDeformation
+ applyPose,seekPose,membraneDeformation
 }=createPauloRig(THREE,{breathPreviewFactory:createBreathPreview});
 scene.add(root);
 const descriptions={
@@ -57,8 +57,9 @@ function syncPlaybackUI(){
   timeSlider.value=String(time%8);
   timeLabel.textContent=(time%8).toFixed(2)+'s';
 }
-function renderAtTime(){
-  applyPose(time,state,bankDirection);
+function renderAtTime(seek=false){
+  if(seek)seekPose(time,state,bankDirection);
+  else applyPose(time,state,bankDirection);
   if(referenceNeedsFraming&&camera.isOrthographicCamera){
     setView(currentView);
     referenceNeedsFraming=false;
@@ -71,7 +72,7 @@ frameButton.addEventListener('click',()=>{paused=true;time+=1/60;renderAtTime();
 timeSlider.addEventListener('input',e=>{
   paused=true;time=Number(e.target.value);
   referenceNeedsFraming=camera.isOrthographicCamera;
-  renderAtTime();
+  renderAtTime(true);
 });
 // The same deterministic timeline drives live animation, pause, scrubbing,
 // frame stepping, and QA. Browser tests can inspect exact poses.
@@ -81,7 +82,7 @@ for(const name of Object.keys(descriptions)){
   state=name;time=0;description.textContent=descriptions[name];
   for(const b of poses.children)b.setAttribute('aria-pressed',b===button);
   referenceNeedsFraming=camera.isOrthographicCamera;
-  renderAtTime();
+  renderAtTime(true);
  });
  poses.append(button);
 }
@@ -92,7 +93,7 @@ document.querySelector('#wire').addEventListener('change',e=>{for(const m of rig
 document.querySelector('#bank-direction').addEventListener('change',e=>{
  bankDirection=e.target.value==='left'?-1:1;
  referenceNeedsFraming=camera.isOrthographicCamera;
- renderAtTime();
+ renderAtTime(true);
 });
 const views={perspective:[13,9,18],front:[14,2,0],side:[0,3,19],top:[0,22,.01],rear:[-14,2,0]};
 // Model bounds are recalculated on view selection (not on every frame).

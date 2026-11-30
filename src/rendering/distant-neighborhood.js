@@ -1,5 +1,6 @@
 import {CROSS_STREETS, occupiesCrossStreet} from '../simulation/road-corridors.js';
 import * as THREE from 'three';
+import {contextIntersectsExpansion,clipContextRect,legacyStreetAxisMasks} from './park13-expansion.js';
 import {createBuildingCombustion} from './building-combustion.js';
 
 // Stylized North Philadelphia blocks. Philadelphia Historical Commission
@@ -29,6 +30,18 @@ function atmosphericFacade(hex,tier,row,lot){
 }
 function seeded(seed){return ()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};}
 const rand=seeded(1221237);
+export function clipProceduralSidewalks(walks,roads){
+ const zones=roads.map(r=>({minX:r.x-r.w/2,maxX:r.x+r.w/2,minZ:r.z-r.d/2,maxZ:r.z+r.d/2}));
+ let affected=0,removedArea=0;
+ const pieces=walks.flatMap(w=>{
+  if(w.h<=.03)return [w]; // explicit thin crosswalk paint, not sidewalk
+  const clipped=clipContextRect(zones,w.x,w.z,w.w,w.d);
+  const removed=w.w*w.d-clipped.reduce((a,p)=>a+p.w*p.d,0);
+  if(removed>1e-8){affected++;removedArea+=removed;}
+  return clipped.map(p=>({...w,...p}));
+ });
+ return {pieces,affected,removedArea};
+}
 export function createDistantNeighborhood({root,flameTexture,context}){
  const rearEdge=context?.rearEdge??0;
  const cross=context?.crossStreetX??CROSS_STREETS.map(s=>s.x);
@@ -65,12 +78,27 @@ export function createDistantNeighborhood({root,flameTexture,context}){
  const groups=tiers.map(t=>{const g=new THREE.Group();g.name='DISTANT_NEIGHBORHOOD_'+t.name;root.add(g);t.group=g;return g;});
  // The underlying street mesh and its buildings share the same fixed world coordinates.
  const instances=tiers.map(t=>({main:[],roof:[],cornice:[],rooftop:[],window:[],road:[],walk:[],green:[],canopy:[],trunk:[]}));
- function add(tier,type,x,y,z,w,h,d,color=null){
+ const legacyAxisCleanup={affected:0,removedRoadArea:0,removedWalkArea:0};
+ function add(tier,type,x,y,z,w,h,d,color=null,owned=false,axisMasks=null){
   const depth=context&&!isNorthContext(x,w)?Math.min(d,rearEdge-(z-d/2)):d;
   if(depth<=0)return;
-  instances[tier][type].push({x,y,z:z+(depth-d)/2,w,h,d:depth,color});
+  const cz=z+(depth-d)/2,zones=context?.expansionZones;
+  if(!owned&&zones?.length){
+   if(type==='road'||type==='walk'){
+    const base=context?.expansionSurfaceZones??zones;
+    const before=clipContextRect(base,x,cz,w,depth);
+    const pieces=axisMasks?.length?clipContextRect([...base,...axisMasks],x,cz,w,depth):before;
+    if(axisMasks?.length){const area=a=>a.reduce((sum,p)=>sum+p.w*p.d,0);const removed=area(before)-area(pieces);
+     if(removed>1e-7){legacyAxisCleanup.affected++;legacyAxisCleanup[type==='road'?'removedRoadArea':'removedWalkArea']+=removed;}}
+    for(const p of pieces)instances[tier][type].push({...p,y,h,color});return;
+   }
+   if(contextIntersectsExpansion(zones,x,cz,w,depth))return;
+  }
+  instances[tier][type].push({x,y,z:cz,w,h,d:depth,color});
  }
+ let excludedByExpansion=0;
  function registerBuilding(tier,x,z,w,h,d,y=0){
+  if(contextIntersectsExpansion(context?.expansionZones,x,z,w+3,d+3)){excludedByExpansion++;return null;}
   if(!isNorthContext(x,w+3)&&!fitsBehindViewer(z,d+3))return null;
   if(context&&!clearsCrossStreet(x,w+1))return null;
   const home={id:buildingDefs.length,tier,x,y,z,w,h,d,parts:[],damage:0,fall:0};
@@ -81,7 +109,7 @@ export function createDistantNeighborhood({root,flameTexture,context}){
   if(!home)return;
   const index=instances[home.tier][type].length;
   home.parts.push({type,index});
-  add(home.tier,type,x,y,z,w,h,d,color);
+  add(home.tier,type,x,y,z,w,h,d,color,true);
  }
  function slot(z){return tiers.findIndex(t=>z>=t.min&&z<t.max);}
  function street(x,z,w,d,tier,y0=0){add(tier,'road',x,y0-.44,z,w,.12,d);}
@@ -90,10 +118,11 @@ export function createDistantNeighborhood({root,flameTexture,context}){
  const streetAxis=context?[{name:"Rear neighborhood connector",z:-116},...STREET_AXIS]:STREET_AXIS;
  for(const s of streetAxis){
   const tier=Math.max(0,slot(s.z));
-  street(0,s.z,2600,8.5,tier);
-  for(const side of [-1,1])add(tier,'walk',0,-.31,s.z+side*5.1,2600,.15,1.45);
+  const axisMasks=legacyStreetAxisMasks(context?.expansionStreetCoreZones,s.z);
+  add(tier,'road',0,-.44,s.z,2600,.12,8.5,null,false,axisMasks);
+  for(const side of [-1,1])add(tier,'walk',0,-.31,s.z+side*5.1,2600,.15,1.45,null,false,axisMasks);
   // Intersections and crossings are an inexpensive white instanced pattern.
-  for(const xx of cross)for(let q=0;q<4;q++)add(tier,'walk',xx+(q-1.5)*1.35,-.25,s.z,0.52,.02,6.4);
+  for(const xx of cross)for(let q=0;q<4;q++)add(tier,'walk',xx+(q-1.5)*1.35,-.25,s.z,0.52,.02,6.4,null,false,axisMasks);
  }
  // Continue all 4 cross streets through the deeper residential grid across all tiers.
  for(const x of cross){
@@ -326,6 +355,11 @@ export function createDistantNeighborhood({root,flameTexture,context}){
    add(0,'walk',s,-.37,22,.12,.04,6.2);
   }
   add(0,'walk',0,-.31,12.5,1600,.15,1.5);
+ const legacyRoadPriority={affected:0,removedArea:0};
+ if(context?.expansionSurfaceZones?.length){
+  const roads=instances.flatMap(t=>t.road);
+  for(const tier of instances){const clipped=clipProceduralSidewalks(tier.walk,roads);tier.walk=clipped.pieces;legacyRoadPriority.affected+=clipped.affected;legacyRoadPriority.removedArea+=clipped.removedArea;}
+ }
  let drawCalls=0;
  const batches=tiers.map(()=>({}));
  for(let ti=0;ti<tiers.length;ti++){
@@ -861,10 +895,10 @@ export function createDistantNeighborhood({root,flameTexture,context}){
   }
   positionImpactEffects(home,heightScale);
  }
- function targetAt(x,z){
+ function targetAt(x,z,excluded=null){
   let nearest=null,nearestSq=Infinity;
   for(const home of buildingDefs){
-   if(home.damage>=1)continue;
+   if(home.damage>=1||excluded?.has(home.id))continue;
    const distance=(home.x-x)**2+(home.z-z)**2;
    if(distance<nearestSq){nearest=home;nearestSq=distance;}
   }
@@ -930,6 +964,28 @@ export function createDistantNeighborhood({root,flameTexture,context}){
  }
  return {
   root,tiers,buildingCount:buildingDefs.length,drawCalls,streetNames:streetAxis.map(s=>s.name),
+  // On-demand QA only: read actual rendered instance transforms, not
+  // unclipped procedural plans. No per-frame scanning or GPU work.
+  surfaceOccupancy(bounds){
+   const {minX,maxX,minZ,maxZ}=bounds;
+   if(![minX,maxX,minZ,maxZ].every(Number.isFinite)||minX>=maxX||minZ>=maxZ)throw Error('Invalid occupancy bounds');
+   const rows=[],matrix=new THREE.Matrix4(),world=new THREE.Matrix4(),box=new THREE.Box3(),local=new THREE.Box3(new THREE.Vector3(-.5,-.5,-.5),new THREE.Vector3(.5,.5,.5));
+   root.updateWorldMatrix(true,true);
+   for(const [tier,batch] of batches.entries())for(const kind of ['road','trunk','canopy','main']){
+    const mesh=batch[kind];if(!mesh)continue;
+    // Use actual geometry bounding box for non-cube foliage.
+    if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
+    const geometryBounds=mesh.geometry.boundingBox??local;
+    for(let i=0;i<mesh.count;i++){
+     mesh.getMatrixAt(i,matrix);world.multiplyMatrices(mesh.matrixWorld,matrix);
+     box.copy(geometryBounds).applyMatrix4(world);
+     if(box.isEmpty()||box.max.x-box.min.x<1e-5||box.max.z-box.min.z<1e-5)continue;
+     if(box.max.x<minX||box.min.x>maxX||box.max.z<minZ||box.min.z>maxZ)continue;
+     rows.push({id:kind+'-'+tier+'-'+i,kind,minX:box.min.x,maxX:box.max.x,minY:box.min.y,maxY:box.max.y,minZ:box.min.z,maxZ:box.max.z});
+    }
+   }
+   return rows;
+  },
   setHealth,targetAt,strikeTarget,strike,update,restore,
   burnBackgroundBuilding(home){
    addImpactSmoke(home);
@@ -988,7 +1044,7 @@ export function createDistantNeighborhood({root,flameTexture,context}){
     activeEmbers:sites.length*5,
     smoking:!!smoke,burning:!!smoke};
   },
-  stats(){return {rearEdge:context?.rearEdge??null,northHomes:buildingDefs.filter(b=>isNorthContext(b.x,b.w)&&b.z>rearEdge).length,byTier:tiers.map((_,i)=>buildingDefs.filter(b=>b.tier===i).length),rows:rowCenters.length,buildings:buildingDefs.length,drawCalls,tiers:tiers.map(t=>t.name),
+  stats(){return {legacyAxisCleanup,legacyRoadPriority,excludedByExpansion,rearEdge:context?.rearEdge??null,northHomes:buildingDefs.filter(b=>isNorthContext(b.x,b.w)&&b.z>rearEdge).length,byTier:tiers.map((_,i)=>buildingDefs.filter(b=>b.tier===i).length),rows:rowCenters.length,buildings:buildingDefs.length,drawCalls,tiers:tiers.map(t=>t.name),
    smoke:damageMarkers.length+impactSmoke.size,fires:impactSmoke.size,damaged:damaged.size,
    combustion:combustion.stats(),
    ambientRooftopFires:damageMarkers.length,
@@ -1014,6 +1070,10 @@ export function createDistantNeighborhood({root,flameTexture,context}){
    activeDust:collapseDust.filter(slot=>!!slot.home).length,
    treeInstances:instances.reduce((sum,t)=>sum+t.canopy.length,0),
    falling:falling.size,crossStreetNames:CROSS_STREETS.map(s=>s.name),
-   crossStreetOverlaps:buildingDefs.filter(b=>occupiesCrossStreet(b.x,b.w)).length}}
+   // Historical diagnostic uses Broad frontage centerlines; rear roads
+   // actually follow the mapped rear endpoint axis. Keep both visible.
+   crossStreetOverlaps:buildingDefs.filter(b=>occupiesCrossStreet(b.x,b.w)).length,
+   proceduralCrossStreetCenters:[...cross],
+   proceduralCrossStreetOverlaps:buildingDefs.filter(b=>cross.some(x=>Math.abs(b.x-x)<b.w/2+7-1e-6)).length}}
  };
 }

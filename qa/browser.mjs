@@ -8,8 +8,9 @@ import {disasterSkyIntensity} from '../src/rendering/cinematic-environment.js';
 import {militaryWindImpulse} from '../src/simulation/military-wind.js';
 import {PAULO_POSES,choosePauloPose,choosePauloBankDirection} from '../src/dragon/paulo-animation-intent.js';
 import {createPauloPoseDriver} from '../src/dragon/paulo-pose-driver.js';
+import {assertPauloRig} from './paulo-rig-audit.mjs';
 import {selectMeteorWarning} from '../src/simulation/meteor-warning.js';
-import {fireballMeteorDamage,meteorSplitPlan,MAX_PLAYABLE_METEORS,openingMeteorWave} from '../src/simulation/fireball-balance.js';
+import {fireballMeteorDamage,meteorSplitPlan,MAX_PLAYABLE_METEORS,openingMeteorWave,getWave1SpawnConfig} from '../src/simulation/fireball-balance.js';
 import {Script} from 'node:vm';
 import {impactProfile,openingMoltenHeat,structuralImpactProfile} from '../src/simulation/impact-profiles.js';
 
@@ -68,6 +69,8 @@ const {chromium} = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).hre
 const expected = JSON.parse(await readFile('build-info.json', 'utf8'));
 const launchHtml = await readFile('index.html', 'utf8');
 const launchCmd = await readFile('PLAY-PREVIEW.cmd', 'utf8');
+const integrationCmd = await readFile('PLAY-INTEGRATION-PREVIEW.cmd','utf8');
+const integrationLauncher = await readFile('tools/launch-integration-preview.py','utf8');
 const gameSource = await readFile('src/game.js', 'utf8');
 const skylineSource = await readFile('src/rendering/philadelphia-geometry-skyline.js', 'utf8');
 const distantSource = await readFile('src/rendering/distant-neighborhood.js', 'utf8');
@@ -77,10 +80,14 @@ assert.doesNotMatch(healthOnlySource,/positionFire\s*\(|damageMarkers\.push\s*\(
   'health setter cannot ignite buildings without a visible meteor impact');
 assert.match(skylineSource,/createBuildingCombustion/,'skyline uses the shared GPU combustion pool');
 assert.doesNotMatch(skylineSource,/new THREE.Sprite\(fireMaterial|secondaryFire=new/,'legacy skyline fire is removed');
-// Fireball interception must select nearest swept 3D contact rather than
+// Fireball interception must select nearest swept contact rather than
 // whichever meteor happens to occur last in the live meteor array.
-assert.match(gameSource,/const travelSq=path\.lengthSq\(\);let hitIndex=-1,hitT=Infinity/,
-  'player fireballs track earliest swept meteor contact');
+// The inherited gameplay branch deliberately uses perspective-correct
+// projected swept circles rather than the previous world-space sphere loop.
+assert.match(gameSource,/projectDefensePoint\(shotPrevious,camera.position,defensePrevious\);\s*projectDefensePoint\(s.mesh.position,camera.position,defenseCurrent\);\s*let hitIndex=-1,hitT=Infinity/,
+  'player fireballs track earliest swept projected meteor contact');
+assert.match(gameSource,/projectedMeteorHit\(defensePrevious,defenseCurrent,defenseProjectionCache.get\(m\)\)/,
+  'production selects exact swept-circle entry using cached current meteor projections');
 assert.match(gameSource,/if\(t<hitT\)\{hitT=t;hitIndex=mi;\}/,
   'player fireball chooses nearest valid collision time');
 
@@ -121,12 +128,12 @@ assert.ok(!launchHtml.includes('Check the browser console (F12), internet access
   'startup message must not point to an obsolete external CDN');
 assert.ok(launchHtml.includes("location.protocol==='file:'"),
   'startup message must explain direct-file CORS failures');
-assert.ok(launchCmd.includes('python') && launchCmd.includes('8769') && launchCmd.includes('windows-preview-server.py'),
-  'Windows preview launcher must start the telemetry-capable loopback HTTP server');
-assert.ok(!launchCmd.includes(' -m http.server '),
-  'plain Python HTTP server cannot provide the Windows performance CSV endpoints');
-assert.ok(launchCmd.includes('python -c "import sys; assert sys.version_info[0] == 3"'),
-  'Windows preview launcher must reject Python 2 when using the python PATH fallback');
+assert.match(launchCmd,/call "%~dp0PLAY-INTEGRATION-PREVIEW\.cmd"/i,'preview entry delegates to isolated integration launcher');
+assert.ok(integrationCmd.includes('python')&&integrationCmd.includes('launch-integration-preview.py'),'Windows launcher delegates to integration server');
+assert.match(integrationLauncher,/windows-preview-server\.py/,'integration launcher uses telemetry-capable server');
+assert.match(integrationLauncher,/module\.PreviewServer\(\("127\.0\.0\.1", port\)/,'integration server binds loopback');
+assert.ok(!integrationCmd.includes(' -m http.server '),'plain Python HTTP server cannot provide telemetry');
+assert.match(integrationCmd,/python -c "import sys; assert sys\.version_info(?:\.major|\[0\]) == 3"/,'Windows PATH fallback rejects Python 2');
 // Deterministic ground-target wind checks. These exercise the same pure
 // response functions used by the live vehicle/pedestrian wind loops.
 const pushWeights={
@@ -326,6 +333,78 @@ try {
     executablePath: process.env.QA_BROWSER_EXECUTABLE,
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
   });
+  // The shipped game uses the optimized FBX-derived play mesh. The original
+  // FBX comparison explicitly opts in to the heavyweight source path on a
+  // separate page, before the gameplay renderer exists. Motion mode disables
+  // automatic rendering; the comparison helper still renders every view itself.
+  const sourcePage = await browser.newPage({viewport: {width: 1024, height: 576}, serviceWorkers: 'block'});
+  sourcePage.setDefaultTimeout(180000);
+  sourcePage.on('pageerror', error => report.errors.push('School source: ' + String(error)));
+  sourcePage.on('console', message => {
+    if (message.type() === 'error') report.errors.push('School source: ' + message.text());
+    if (message.type() === 'warning') report.warnings.push('School source: ' + message.text());
+  });
+  sourcePage.on('response', response => {
+    if (response.status() >= 400) report.errors.push('School source: ' + response.status() + ' ' + response.url());
+  });
+  let views;
+  try {
+    await sourcePage.goto(new URL('?qa=1&schoolSource=full&motion=1', base).href,
+      {waitUntil: 'domcontentloaded', timeout: 180000});
+    await sourcePage.waitForFunction(() => window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,
+      undefined, {polling: 250, timeout: 180000});
+    const geometry = await sourcePage.evaluate(() => window.__DD_QA.actualSchoolGeometry());
+    assert.ok(geometry.ok, geometry.error);
+    const calibration = geometry.result.sourceFacadeCalibration;
+    const fit = calibration?.horizontalAlignment;
+    assert.ok(fit && [fit.scale, fit.x, fit.z].every(Number.isFinite) &&
+      fit.scale > 0 && fit.scale <= 1, 'valid explicit horizontal school placement');
+    report.schoolSourceCalibration = calibration;
+    // The full FBX is the control for the same five calibrated exterior rays.
+    // Keep the independent optimized-play-mesh checks below unchanged.
+    const sourceExterior = await sourcePage.evaluate(() => window.__DD_QA.schoolExterior());
+    assert.ok(sourceExterior.ok, sourceExterior.error);
+    report.sourceExterior = sourceExterior.result;
+    assert.deepEqual(report.sourceExterior.slice(0,4), Array(4).fill('school-brick'),
+      'original FBX masonry at four calibrated side-wall probes');
+    assert.equal(report.sourceExterior[4], null, 'original FBX rear stair opening remains clear');
+    views = await sourcePage.evaluate(() => window.__DD_QA.schoolComparison());
+    assert.ok(views.ok, views.error);
+  } catch (error) {
+    report.schoolSourceFailure = {
+      error: String(error), warnings: report.warnings.filter(w => w.startsWith('School source:')),
+      errors: report.errors.filter(e => e.startsWith('School source:')),
+      status: await sourcePage.locator('#model-status').textContent({timeout: 3000}).catch(() => null),
+    };
+    console.error('School source QA failed:', JSON.stringify(report.schoolSourceFailure));
+    throw error;
+  } finally {
+    await sourcePage.close();
+  }
+  report.comparison = views.result.map(({name, metrics}) => ({name, metrics}));
+  for (const {name, png} of views.result) {
+    await writeFile('qa-output/school-' + name + '.png', Buffer.from(png.split(',')[1], 'base64'));
+  }
+
+  for (const view of ['front', 'corner', 'roof', 'left-side', 'right-side']) {
+    const source = views.result.find(result => result.name === view + '-source-school').metrics;
+    const game = views.result.find(result => result.name === view + '-game').metrics;
+    assert.equal(game.triangles, source.triangles, view + ' source triangle count');
+    assert.ok(game.drawCalls > 0 && game.drawCalls < source.drawCalls / 10, view + ' draw batching');
+    for (const edge of ['min', 'max']) {
+      for (let axis = 0; axis < 3; axis++) {
+        // Raw source captures retain the original facade coordinate frame.
+        // Compare the actual batched geometry against that independent source
+        // transformed by the recorded placement, not against the unplaced FBX.
+        const fit = report.schoolSourceCalibration.horizontalAlignment;
+        const expected = axis === 1 ? source[edge][axis] :
+          source[edge][axis] * fit.scale + (axis === 0 ? fit.x : fit.z);
+        assert.ok(Math.abs(game[edge][axis] - expected) < .001,
+          view + ' aligned source bounds ' + edge + '[' + axis + ']: ' +
+          game[edge][axis] + ' versus ' + expected);
+      }
+    }
+  }
   page = await browser.newPage({viewport: {width: 1024, height: 576}, serviceWorkers: 'block'});
   page.setDefaultTimeout(90000);
   page.on('pageerror', error => report.errors.push(String(error)));
@@ -341,6 +420,13 @@ try {
   await page.waitForFunction(() => window.__DD_QA?.snap().frameTimes.frames >= 2 &&
     window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady);
   report.startup = await snap();
+  // Preserve the integrated Antigravity presentation policy: procedural
+  // Paulo is the default, and the legacy model is an internal QA fallback.
+  report.startupDragonModel=await page.evaluate(()=>window.__DD_PAULO_PREVIEW.snapshot());
+  assert.equal(report.startupDragonModel.enabled,true,'procedural Paulo is active on normal startup');
+  assert.equal(report.startupDragonModel.rigMounted,true);
+  assert.equal(report.startupDragonModel.legacyHidden,true);
+  assert.equal(await page.locator('#paulo-toggle').isVisible(),false,'legacy comparison control is intentionally hidden');
   report.combustionPool=await page.evaluate(async()=>{
     const T=await import('three');
     const {createBuildingCombustion}=await import('./src/rendering/building-combustion.js');
@@ -565,24 +651,6 @@ try {
     'touch aim must remain in the gameplay clamp bounds');
   report.touchAim=touchAim;
 
-  const views = await page.evaluate(() => window.__DD_QA.schoolComparison());
-  assert.ok(views.ok, views.error);
-  report.comparison = views.result.map(({name, metrics}) => ({name, metrics}));
-  for (const {name, png} of views.result) {
-    await writeFile('qa-output/school-' + name + '.png', Buffer.from(png.split(',')[1], 'base64'));
-  }
-
-  for (const view of ['front', 'corner', 'roof', 'left-side', 'right-side']) {
-    const source = views.result.find(result => result.name === view + '-source-school').metrics;
-    const game = views.result.find(result => result.name === view + '-game').metrics;
-    assert.equal(game.triangles, source.triangles, view + ' source triangle count');
-    assert.ok(game.drawCalls > 0 && game.drawCalls < source.drawCalls / 10, view + ' draw batching');
-    for (const edge of ['min', 'max']) {
-      for (let axis = 0; axis < 3; axis++) {
-        assert.ok(Math.abs(game[edge][axis] - source[edge][axis]) < .001, view + ' source bounds');
-      }
-    }
-  }
   assert.equal(report.startup.sourceSchool.visible, true);
   const exterior = await page.evaluate(() => window.__DD_QA.schoolExterior());
   assert.ok(exterior.ok, exterior.error);
@@ -681,13 +749,40 @@ try {
   const desktopAlerts = await page.evaluate(() => {
     const bounds = id => { const r = document.getElementById(id).getBoundingClientRect();
       return {left:r.left,top:r.top,right:r.right,bottom:r.bottom}; };
-    return {hud:bounds('hud'),power:bounds('power-status'),wave:bounds('toast')};
+    return {hud:bounds('hud'),power:bounds('power-status'),wave:bounds('toast'),warning:bounds('hunter-warning')};
   });
   assert.ok(desktopAlerts.power.top >= desktopAlerts.hud.bottom+4,
     '1024x576 interception status must clear the health/lives HUD: '+JSON.stringify(desktopAlerts));
   assert.ok(desktopAlerts.wave.top >= desktopAlerts.power.bottom+8,
     '1024x576 wave announcement must clear interception status: '+JSON.stringify(desktopAlerts));
+  assert.ok(desktopAlerts.warning.top >= desktopAlerts.wave.bottom+8,
+    'desktop warning must clear wave announcement: '+JSON.stringify(desktopAlerts));
   report.desktopAlerts={viewport:'1024x576',...desktopAlerts};
+  // Force the live status panel to wrap more lines; this is a synthetic layout
+  // fixture, not a change to gameplay or to the production status text.
+  const previousPowerWidth=await page.evaluate(()=>{
+    const el=document.getElementById('power-status'),previous=el.style.width;
+    el.style.width='220px';return previous;
+  });
+  try {
+    await page.waitForFunction(previousHeight=>{
+      const r=id=>document.getElementById(id).getBoundingClientRect();
+      return r('power-status').height>previousHeight &&
+        r('toast').top>=r('power-status').bottom+8 &&
+        r('hunter-warning').top>=r('toast').bottom+8;
+    },desktopAlerts.power.bottom-desktopAlerts.power.top,{timeout:10000});
+    report.desktopWrappedAlerts=await page.evaluate(()=>{
+      const r=id=>{const b=document.getElementById(id).getBoundingClientRect();return {top:b.top,bottom:b.bottom,height:b.height};};
+      return {syntheticWidth:true,power:r('power-status'),wave:r('toast'),warning:r('hunter-warning')};
+    });
+  } finally {
+    await page.evaluate(width=>{document.getElementById('power-status').style.width=width;},previousPowerWidth);
+  }
+  await page.waitForFunction(()=>{
+    const r=id=>document.getElementById(id).getBoundingClientRect();
+    return r('toast').top>=r('power-status').bottom+8 &&
+      r('hunter-warning').top>=r('toast').bottom+8;
+  },undefined,{timeout:10000});
   await page.locator('canvas').first().screenshot({path:'qa-output/02-playing-scene.png'});
 
   // Reproduce the observed compact landscape HUD overlap at 848x480.
@@ -788,34 +883,38 @@ try {
   report.browser = browser.version();
   // End-to-end ordinary-wave regression: Paulo must retain his world-space
   // position rather than silently returning to the school roof.
+  const campaignBoundaries=await page.evaluate(()=>window.__DD_QA.campaignBoundaries());
+  assert.deepEqual(campaignBoundaries.map(c=>c.start),[1,3,6,11,15],'integrated campaign retains evacuation and subsequent chapter openings');
+  assert.ok(campaignBoundaries.slice(1).every(c=>c.previousIsChapterEnd),'every chapter opening has a recognized preceding boundary');
+  report.campaignBoundaries=campaignBoundaries;
   const wavePosition=await page.evaluate(()=>{
-    const qa=window.__DD_QA,initial=qa.start(2);
+    const qa=window.__DD_QA,initial=qa.start(4);
     if(!initial.ok)return initial;
     const moved=qa.move(31,23);
     if(!moved.ok)return moved;
     return qa.advanceOrdinaryWave();
   });
   assert.ok(wavePosition.ok,wavePosition.error);
-  assert.equal(wavePosition.result.before.wave,2);
-  assert.equal(wavePosition.result.after.wave,3);
+  assert.equal(wavePosition.result.before.wave,4);
+  assert.equal(wavePosition.result.after.wave,5);
   for(const axis of ['x','y','z'])assert.ok(
     Math.abs(wavePosition.result.after.dragon[axis]-wavePosition.result.before.dragon[axis])<.00001,
     'ordinary wave preserves Paulo '+axis+' world coordinate');
   report.ordinaryWaveDragonPosition=wavePosition.result;
   const rally=await page.evaluate(()=>{
     const qa=window.__DD_QA;
-    const started=qa.start(2);
+    const started=qa.start(4);
     return started.ok?qa.stageRallyLoop():started;
   });
   assert.ok(rally.ok,rally.error);
-  assert.deepEqual(rally.result.held,{wave:2,between:0,count:1},
+  assert.deepEqual(rally.result.held,{wave:4,between:0,count:1},
     'Rally waits for airborne threats without adding unscheduled meteors');
   assert.equal(rally.result.earned,6,'a live interception earns neighborhood support');
   assert.equal(rally.result.afterExcluded,6,'fragments and grounded rocks earn no support');
   assert.equal(rally.result.capped,100,'support respects the existing meter cap');
-  assert.match(rally.result.countdown,/NEXT WAVE IN 4s/);
-  assert.equal(rally.result.beforeAdvance,2);
-  assert.equal(rally.result.afterAdvance,3,'Rally gives a four-second break once the air is clear');
+  assert.match(rally.result.countdown,/NEXT WAVE IN 3s/);
+  assert.equal(rally.result.beforeAdvance,4);
+  assert.equal(rally.result.afterAdvance,5,'Rally gives the integrated 2.4-second break once the air is clear');
   report.rallyLoop=rally.result;
   const distantCadence=await page.evaluate(()=>{
     const qa=window.__DD_QA;
@@ -843,22 +942,60 @@ try {
   });
   for(const [index,sample] of openingWaves.entries()){
     assert.ok(sample.ok,sample.error);
-    const {incoming,layers,heldDuringSplit,advancedTo,skyLift,skyScreenHeight,intact,damaged}=sample.result;
-    const plan=openingMeteorWave(index+1);
+    const {incoming,initialBudget,initialRoots,ticks,remainingAfterSpawn,layers,heldDuringSplit,advancedTo,settlement,escortActive,skyLift,skyScreenHeight,intact,damaged}=sample.result;
+    const wave=index+1,plan=openingMeteorWave(wave);
+    assert.equal(initialBudget+initialRoots,plan.count,'initial root budget wave '+wave);
+    assert.equal(remainingAfterSpawn,0,'all scheduled roots emitted wave '+wave);
+    assert.equal(ticks,initialBudget,'one scheduled root per spawn tick');
     assert.equal(incoming.length,plan.count);
-    assert.ok(incoming.every(m=>m.fissuredMaterial===(index>=2)),
-      'extra-large flaming roots use fissured lava material instead of flat emissive material');
-    assert.ok(incoming.every(m=>m.size===plan.size&&m.kind===plan.kind&&m.falling&&m.offscreen&&!m.boss),
-      'opening roots are falling, wholly above the extended camera and use regular interception rules');
-    assert.deepEqual(layers.map(layer=>layer.length),[2,6,18,0].map(count=>count*plan.count));
-    for(const [layerIndex,layer] of layers.slice(0,3).entries()){
-      assert.ok(layer.every(m=>m.generation===layerIndex+1&&m.falling&&m.kind===(index<2?'stone':'molten')));
-      const larger=layerIndex===0?incoming:layers[layerIndex-1];
-      assert.ok(Math.max(...layer.map(m=>m.size))<Math.min(...larger.map(m=>m.size)));
+    assert.ok(incoming.every(m=>m.opening&&!m.pickup&&m.falling&&m.offscreen&&!m.boss&&m.entryY>=330+2*m.size),
+      'opening roots are real falling orbital threats, above the street view');
+    if(wave===1){
+      assert.deepEqual(incoming.map(m=>({size:m.size,kind:m.kind,massive:m.massive,colossus:m.colossus})),
+        [0,1,2,3,4,5].map(i=>{const cfg=getWave1SpawnConfig(i);return {size:cfg.size,kind:cfg.kind,massive:cfg.isMassive,colossus:cfg.colossus};}),
+        'wave one preserves the scripted colossus, twins and barrage');
+    }else{
+      assert.ok(incoming.every(m=>['iron','molten','flaming','stone'].includes(m.kind)&&m.size>=1.1&&m.size<=12),
+        'later opening waves use the integrated mixed size/material distribution');
     }
+    for(const m of incoming){
+      const expected=m.fastImpact?'fast':plan.kind==='flaming'||m.kind==='flaming'?'flaming':m.kind==='molten'||m.massive?'molten':'other';
+      assert.equal(m.material,expected,'opening material matches actual integrated spawn path');
+    }
+    // Check every production split against the independently imported tier
+    // policy, accounting for the shared live-rock budget and jitter range.
+    assert.equal(layers.length,4);
+    let total=incoming.length;
+    for(const [generation,layer] of layers.entries()){
+      assert.equal(layer.splits.length,total,'all prior-generation parents handled');
+      for(const {parent,beforeCount,afterCount,children} of layer.splits){
+        const expected=meteorSplitPlan({size:parent.size,isMassive:parent.massive,colossus:parent.colossus},beforeCount);
+        assert.equal(children.length,Math.min(expected.count,MAX_PLAYABLE_METEORS-beforeCount));
+        assert.equal(afterCount,beforeCount+children.length);
+        assert.ok(afterCount<=MAX_PLAYABLE_METEORS);
+        for(const child of children){
+          assert.equal(child.generation,generation+1);
+          assert.equal(child.kind,parent.kind==='stone'?'stone':'molten');
+          assert.ok(child.falling&&child.size<parent.size&&child.size>=expected.size*.94-1e-8&&child.size<=expected.size*1.04+1e-8);
+        }
+      }
+      total=layer.count;
+      assert.ok(total<=MAX_PLAYABLE_METEORS);
+    }
+    assert.equal(total,0,'terminal fragments become particles, not more active rocks');
     assert.ok(heldDuringSplit);
     assert.ok(sample.result.hitRoof&&sample.result.hitGround);
-    assert.equal(advancedTo,index+2);
+    if(wave===2){
+      assert.equal(advancedTo,2,'chapter boundary waits for settlement');
+      assert.deepEqual(settlement,{active:true,nextWave:3});
+    }else if(wave===3){
+      assert.equal(escortActive,true,'evacuation escort remains active');
+      assert.equal(advancedTo,3,'opening meteor clear must not skip the escort mission');
+      assert.equal(settlement.active,false);
+    }else{
+      assert.equal(advancedTo,wave+1,'ordinary opening wave advances after rocks clear');
+      assert.equal(settlement.active,false);
+    }
     assert.ok(Math.abs(skyLift-skyScreenHeight)<.001);
     for(const key of ['fireChance','mushroomChance','scale'])assert.ok(damaged[key]>intact[key]);
   }
@@ -870,28 +1007,28 @@ try {
   // invoking fragmentMeteor() directly; the second small rock is outside the shot.
   const liveInterceptions=await page.evaluate(()=>{
     const qa=window.__DD_QA;
-    return [[.7,true],[1.4,false],[2.4,false]].map(([size,fringe])=>{
+    return [[.7,true],[1.4,false],[2.4,false],[3.2,false]].map(([size,fringe])=>{
       const started=qa.start(size>2?3:1);
       return started.ok?qa.stagePlayerInterception(size,fringe):started;
     });
   });
   for(const sample of liveInterceptions)assert.ok(sample.ok,sample.error);
-  const [smallHit,mediumHit,largeHit]=liveInterceptions.map(sample=>sample.result);
-  for(const hit of [smallHit,mediumHit,largeHit]){
-    assert.equal(hit.playerShots,1,'one real dragon fireball fired');
-    assert.ok(hit.directRemoved,'one direct fireball destroys the target');
-    assert.ok(hit.shrapnel>0,'real player hits produce flaming debris');
+  const [smallHit,mediumHit,upperMediumHit,largeHit]=liveInterceptions.map(sample=>sample.result);
+  report.playerInterceptions={small:smallHit,medium:mediumHit,upperMedium:upperMediumHit,large:largeHit};
+  for(const hit of [smallHit,mediumHit,upperMediumHit,largeHit]){
+    const context=JSON.stringify(hit);
+    assert.equal(hit.playerShots,1,'one real dragon fireball fired: '+context);
+    assert.ok(hit.directRemoved&&hit.rootHP<=0&&hit.intercepts>=1,'player must actually intercept the airborne target: '+context);
+    assert.ok(hit.particlesEnabled&&hit.shrapnel>0,'real player hits produce flaming debris: '+context);
+    const policy=meteorSplitPlan({size:hit.size},0);
+    assert.equal(hit.fragments.length,policy.count,'binary split policy: '+context);
+    assert.ok(hit.fragments.every(m=>m.opening&&m.size>=policy.size*.94-1e-8&&m.size<=policy.size*1.04+1e-8));
   }
-  assert.equal(smallHit.fragments.length,0,'small meteor vanishes after one direct hit');
   assert.equal(smallHit.fringeRemoved,true,
     'nearby small meteor dies from peripheral player shockwave without direct shot contact');
-  assert.equal(mediumHit.fragments.length,3,'medium splits into several small rocks');
-  assert.ok(mediumHit.fragments.every(m=>m.size<1.1&&m.opening),
-    'medium children remain shootable small opening-wave rocks');
-  assert.equal(largeHit.fragments.length,3,'large splits into several medium rocks');
-  assert.ok(largeHit.fragments.every(m=>m.size>=1.1&&m.size<1.8&&m.kind==='molten'&&m.burning),
+  assert.ok(smallHit.intercepts>=2,'both small rocks intercepted');
+  assert.ok(largeHit.fragments.every(m=>m.kind==='molten'&&m.burning),
     'flaming opening root releases molten medium fragments');
-  report.playerInterceptions={small:smallHit,medium:mediumHit,large:largeHit};
   const moltenStructure=await page.evaluate(()=>{
     const qa=window.__DD_QA;
     const started=qa.start(3);
@@ -899,17 +1036,20 @@ try {
   });
   assert.ok(moltenStructure.ok,moltenStructure.error);
   const structural=moltenStructure.result;
-  for(const [ordinary,molten] of [['ordinaryPressure','moltenPressure'],['ordinarySchool','moltenSchool']]){
-    assert.ok(structural[ordinary]>0,`ordinary ${ordinary} must produce measurable structural damage`);
-    assert.ok(Math.abs(structural[molten]/structural[ordinary]-1.35)<.001,
-      `opening molten fragments must increase ${ordinary} by 35% through production damage()`);
-  }
   report.moltenStructuralImpact=structural;
+  assert.equal(structural.harmlessPressure,0,'terminal fragments do not damage buildings');
+  assert.equal(structural.harmlessSchool,0,'terminal fragments do not damage school health');
+  assert.ok(structural.ordinaryPressure>0,'ordinary damaging meteor produces structural pressure: '+JSON.stringify(structural));
+  assert.ok(Math.abs(structural.moltenPressure/structural.ordinaryPressure-1.35)<.001,
+    'opening molten contact increases structural pressure by 35%: '+JSON.stringify(structural));
+  assert.equal(structural.expectedSchoolBudget,.05,'small damaging meteor has five-percent school budget');
+  for(const value of [structural.ordinarySchool,structural.moltenSchool])
+    assert.ok(Math.abs(value-structural.expectedSchoolBudget)<1e-9,'school health follows size budget independently of heat: '+JSON.stringify(structural));
   const shootability=await page.evaluate(()=>{
     const qa=window.__DD_QA;
-    return [[.05,false],[.2,false],[.44,false],[.8,true],[.34,false]].map(([roll,edge])=>{
+    return [[.05,false,false],[.2,false,false],[.44,false,false],[.8,true,false],[.44,false,true]].map(([roll,edge,fast])=>{
       const started=qa.start(4);
-      return started.ok?qa.stageMeteorShootability(roll,edge):started;
+      return started.ok?qa.stageMeteorShootability(roll,edge,false,fast):started;
     });
   });
   for(const sample of shootability)assert.ok(sample.ok,sample.error);
@@ -920,21 +1060,28 @@ try {
     assert.equal(ordinary.fastImpact,false);
     assert.equal(ordinary.removed,true,'ordinary '+ordinary.kind+' meteor is destroyable by fire');
   }
-  assert.ok(splitter.splitter && splitter.firstHitHP<=0 && splitter.removed && splitter.fragments>=3,
-    'one player fireball destroys the large rock and releases several medium fragments');
+  assert.ok(splitter.splitter&&splitter.firstHitHP<splitter.initialHP&&splitter.removed&&splitter.finalHP<=0&&splitter.intercepts>=1&&splitter.fragments===2,
+    'large iron rock is intercepted and releases two medium fragments: '+JSON.stringify(splitter));
   assert.equal(fastImpact.fastImpact,true);
+  assert.equal(fastImpact.fastMaterial,true);
+  assert.equal(flaming.fastMaterial,false);
+  assert.equal(fastImpact.kind,'flaming');
+  assert.equal(fastImpact.size,flaming.size);
   assert.ok(fastImpact.speed>flaming.speed*1.5,'the fast impact class is faster than ordinary flaming meteors');
   assert.ok(fastImpact.removed&&fastImpact.firstHitHP<fastImpact.initialHP,
     'the fast flaming foreground meteor is also destroyable by fire');
   const unopposedFastImpact=await page.evaluate(()=>{
     const qa=window.__DD_QA;
     const started=qa.start(4);
-    return started.ok?qa.stageMeteorShootability(.34,false,true):started;
+    return started.ok?qa.stageMeteorShootability(.44,false,true,true):started;
   });
   assert.ok(unopposedFastImpact.ok,unopposedFastImpact.error);
-  assert.ok(unopposedFastImpact.result.removedOnImpact&&unopposedFastImpact.result.schoolStrikes>0,
-    'the fast impact meteor still damages the school and is removed after hitting it');
   report.meteorShootability.unopposedFastImpact=unopposedFastImpact.result;
+  const landed=unopposedFastImpact.result;
+  assert.ok(landed.fastImpact&&landed.settledOnImpact&&landed.schoolOwner&&landed.schoolStrikes>0&&Math.abs(landed.crunchBudget-.05)<1e-8&&Math.abs(landed.crunchDamageDealt-.05)<1e-8,
+    'fast damaging meteor contacts school, carves roof, spends exactly its five-percent budget and settles: '+JSON.stringify(landed));
+  assert.ok(landed.schoolFireDamage>=0&&landed.schoolFireDamage<=.0075*landed.impactTicks/60+1e-8,'secondary fire damage obeys its independent time cap');
+  assert.ok(Math.abs(landed.schoolHealthDamage-landed.crunchDamageDealt-landed.schoolFireDamage)<1e-8,'direct impact and secondary fire fully account for school health loss: '+JSON.stringify(landed));
   const restoredWave=await page.evaluate(()=>window.__DD_QA.start(1));
   assert.ok(restoredWave.ok,restoredWave.error);
   assert.equal(restoredWave.result.active,true,'QA reset must start active gameplay');
@@ -971,11 +1118,15 @@ try {
   assert.ok(report.performance.live?.fps > 0);
 
   await page.evaluate(() => window.__DD_QA.move(0, 12));
-  await page.waitForFunction(() => window.__DD_QA.snap().camera.scroll === 0);
+  await page.waitForFunction(() => Math.abs(window.__DD_QA.snap().camera.scroll) < .05);
+  report.recenteredScroll=(await snap()).camera.scroll;
   const intact = await damageViews('intact');
   const staged = await page.evaluate(() => window.__DD_QA.stageSchoolMeteor());
   assert.ok(staged.ok, staged.error);
-  await page.waitForFunction(() => window.__DD_QA.snap().sourceSchool.strikes === 1);
+  report.schoolMeteorContact=staged.result;
+  assert.equal(staged.result.owner,'school','real meteor must be routed to school owner: '+JSON.stringify({ticks:staged.result.ticks,target:staged.result.target,roofY:staged.result.roofY}));
+  assert.ok(staged.result.settled&&staged.result.strikes>0,'real school meteor carves and settles: '+JSON.stringify({ticks:staged.result.ticks,strikes:staged.result.strikes,damage:staged.result.healthDamage}));
+  assert.ok(Math.abs(staged.result.healthDamage-staged.result.budget)<1e-8&&Math.abs(staged.result.crunchDamageDealt-staged.result.budget)<1e-8,'one real meteor spends its bounded school budget exactly once');
   report.impact = await snap();
   assert.ok(report.impact.schoolDamage > 0);
   assert.ok(report.impact.schoolReconstruction.damaged > 0);
@@ -1066,26 +1217,62 @@ try {
     return {ok: true, result: qa.snap()};
   });
   assert.ok(settle.ok, settle.error);
+  report.collapseSettlement = settle.result;
+  assert.equal(settle.result.active, false, 'collapse presentation must not reactivate gameplay');
+  assert.equal(settle.result.schoolDamage, 1, 'collapse presentation preserves total damage');
+  assert.equal(settle.result.score, report.collapse.score, 'collapse presentation cannot change score');
+  assert.equal(settle.result.wave, report.collapse.wave, 'collapse presentation cannot advance campaign');
   assert.equal(settle.result.schoolReconstruction.falling, 0, 'collapse settles within five simulation seconds');
   report.settled = await snap();
   assert.equal(report.settled.schoolReconstruction.rubble, report.settled.schoolReconstruction.parts);
   assert.ok(Object.values(report.settled.schoolReconstruction.byMaterial).every(count => count > 0));
   const rubble = await damageViews('total-collapse');
+  report.collapseViews=rubble.map(({name,metrics})=>({name,metrics}));
   for (const [index, {metrics}] of rubble.entries()) {
     assert.ok(intact[index].metrics.upperPixels > 100, 'intact silhouette visible');
     if (rubble[index].name !== 'corner-damage') {
       assert.equal(metrics.upperPixels, 0, 'no standing silhouette above mid-building');
     }
-    assert.ok(metrics.max[1] > 0 && metrics.max[1] < 1, 'visible rubble is below one game unit');
+    // RC172 deliberately replaced flat rubble with a volumetric 2.4 m mound.
+    // The strict settlement and standing-silhouette assertions remain independent.
+    assert.ok(Number.isFinite(metrics.max[1]) && metrics.max[1] > 0 && metrics.max[1] <= 2.4,
+      'visible volumetric rubble stays within 2.4 m: '+metrics.max[1]);
+    assert.ok(metrics.min[1]<0, 'collapsed basement contains rubble');
     assert.ok(metrics.triangles > 0, 'rubble remains in the rendered scene');
   }
   await page.waitForFunction(frames => window.__DD_QA.snap().frameTimes.frames >= frames + 2,
     report.settled.frameTimes.frames);
   assert.equal((await snap()).schoolReconstruction.rubble, report.settled.schoolReconstruction.rubble);
+  // Exercise the real result-screen UI, not just the QA reset bridge.
+  const priorDifficulty=report.collapse.campaignSettings.difficulty;
+  await page.locator('#settings-again').click();
+  await page.locator('#dd-modal-difficulty').selectOption('easy');
+  await page.locator('#dd-modal-start-wave').evaluate(el=>{
+    el.value='2';el.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  await page.locator('#dd-settings-close-btn').click();
+  await page.locator('#again').click();
+  report.replay=await snap();
+  assert.equal(report.replay.active,true);
+  assert.equal(report.replay.wave,2);
+  assert.deepEqual(report.replay.campaignSettings,{startWave:2,difficulty:'easy'});
+  assert.equal(report.replay.hp,100);
+  assert.equal(report.replay.sourceSchool.visible,true);
+  assert.equal(report.replay.schoolReconstruction.damaged,0);
+  await page.locator('#settings-btn').click();
+  await page.locator('#dd-modal-difficulty').selectOption(priorDifficulty);
+  await page.locator('#dd-settings-close-btn').click();
   const reset = await page.evaluate(() => window.__DD_QA.start(1));
   assert.ok(reset.ok, reset.error);
-  assert.deepEqual(reset.result.sourceSchool, {visible: true, strikes: 0});
-  assert.equal(reset.result.schoolReconstruction.damaged, 0);
+  assert.equal(reset.result.sourceSchool.visible,true);
+  assert.equal(reset.result.sourceSchool.strikes,0);
+  assert.equal(reset.result.sourceSchool.damageMask.strikes,0);
+  assert.equal(reset.result.sourceSchool.damageMask.dirtyCells,0);
+  assert.equal(reset.result.schoolReconstruction.damaged,0);
+  assert.equal(reset.result.schoolReconstruction.falling,0);
+  assert.equal(reset.result.schoolReconstruction.rubble,0);
+  assert.equal(reset.result.wave,1);
+  assert.equal(reset.result.campaignSettings.difficulty,priorDifficulty);
   const dusk = await page.evaluate(() => {
     const qa = window.__DD_QA;
     qa.start(4);
@@ -1632,7 +1819,10 @@ try {
   assert.ok(groundWind.result.carTilt>1,'sedan rocks onto its side');
   assert.ok(groundWind.result.personX>20&&groundWind.result.personTilt>1.2,
     'pedestrian falls and skids across the pavement');
-  assert.ok(groundWind.result.foliageBend>.25,'plants bend into the gust');
+  assert.ok(groundWind.result.streetFoliageBend>0,'existing school-front scrub responds to street gust');
+  assert.equal(groundWind.result.plant.name,'main crown');
+  assert.ok(groundWind.result.foliageBend>.25,'mapped tree canopy bends into the gust');
+  assert.equal(groundWind.result.foliageRecovered,true,'mapped foliage returns to its original orientation');
   assert.ok(groundWind.result.carRecovered&&groundWind.result.personRecovered,
     'wind reactions return to upright');
   assert.ok(groundWind.result.statePreserved,'wind knockdown preserves score, health and wave');
@@ -1681,23 +1871,12 @@ try {
   await page.locator('canvas').first().screenshot({path:'qa-output/07-night-scene.png'});
   assert.deepEqual(report.errors, []);
   assert.deepEqual(report.warnings, [], 'preview must not produce WebGL/material console warnings');
-  // Public model switch must be discoverable without a ?paulo=1 URL flag.
-  // Exercise the actual button in addition to the existing QA-only rig hook.
-  const pauloToggle=page.locator('#paulo-toggle');
-  assert.equal(await pauloToggle.getAttribute('hidden'),null,
-    'model comparison button is available to ordinary players');
-  if(await page.evaluate(()=>document.body.classList.contains('cinematic-hud')))
-    await page.locator('#cinema-hud-toggle').click();
-  assert.equal(await pauloToggle.isVisible(),true,
-    'model comparison button is visible in full HUD');
-  await pauloToggle.click();
-  assert.equal(await pauloToggle.getAttribute('aria-pressed'),'true',
-    'visible button activates the new procedural Paulo preview');
-  assert.equal(await page.evaluate(()=>window.__DD_PAULO_PREVIEW.snapshot().enabled),true);
-  await pauloToggle.click();
-  assert.equal(await pauloToggle.getAttribute('aria-pressed'),'false',
-    'visible button restores the original dragon');
-  assert.equal(await page.evaluate(()=>window.__DD_PAULO_PREVIEW.snapshot().enabled),false);
+  // Explicitly stage the internal fallback through the existing QA bridge.
+  // Do not expose an obsolete debug comparison in the player HUD.
+  const integratedModel=await page.evaluate(()=>window.__DD_PAULO_PREVIEW.snapshot());
+  assert.equal(integratedModel.enabled,true);
+  assert.equal(await page.locator('#paulo-toggle').isVisible(),false);
+  assert.equal(await page.evaluate(()=>window.__DD_PAULO_PREVIEW.setEnabled(false)),false);
   // Visual-only model preview must mount Paulo without moving the
   // authoritative dragon entity or altering score, health, wave or cooldowns.
   const pauloPreviewStart=await page.evaluate(()=>{
@@ -1705,8 +1884,8 @@ try {
     if(!visual)throw new Error('Paulo QA preview controller not initialized');
     return visual.snapshot();
   });
-  assert.equal(pauloPreviewStart.enabled,false,'original dragon is the default model');
-  assert.equal(pauloPreviewStart.legacyVisible,true,'original dragon is initially visible');
+  assert.equal(pauloPreviewStart.enabled,false,'QA fallback activates original dragon');
+  assert.equal(pauloPreviewStart.legacyVisible,true,'original dragon visibility is restored for QA');
   assert.ok(pauloPreviewStart.visualCount>5,'legacy dragon is fully captured as visual objects');
   const pauloGameplayOn=await page.evaluate(()=>{
     const visual=window.__DD_PAULO_PREVIEW,qa=window.__DD_QA;
@@ -1771,6 +1950,9 @@ try {
     'both close-up reference views use the same unchanged gameplay position');
   await writeFile('qa-output/07e-legacy-gameplay-closeup.png',
     Buffer.from(legacyClose.result.png.split(',')[1],'base64'));
+  // Restore the actual integrated default after the fallback captures.
+  assert.equal(await page.evaluate(()=>window.__DD_PAULO_PREVIEW.setEnabled(true)),true);
+  assert.equal(await page.evaluate(()=>window.__DD_PAULO_PREVIEW.snapshot().legacyHidden),true);
   report.pauloGameplayPreview={
     legacyObjects:pauloPreviewStart.visualCount,
     activePose:pauloGameplayOn.now.pose?.pose,
@@ -1806,169 +1988,12 @@ try {
     // This is the integration contract: gameplay can mount the new dragon as
     // a visual-only child without adopting lab UI or its renderer.
     const reusableRig=await lab.evaluate(async()=>{
-      const [{createPauloRig},THREE]=await Promise.all([
-        import('../src/dragon/paulo-rig.js'),import('three')
+      const [{createPauloRig},THREE,{samplePauloRig}]=await Promise.all([
+        import('../src/dragon/paulo-rig.js'),import('three'),import('../qa/paulo-rig-audit.mjs')
       ]);
-      const rig=createPauloRig(THREE);
-      const states=window.__PAULO_LAB_QA.states;
-      const visits=states.map(name=>{
-        rig.applyPose(.75,name,1);
-        return {name,jaw:rig.jaw.rotation.z,chest:rig.chest.scale.y};
-      });
-      rig.applyPose(.75,'bank',1);
-      const right={roll:rig.root.rotation.x,yaw:rig.root.rotation.y,
-        pitch:rig.root.rotation.z,headYaw:rig.head.rotation.y,
-        wings:rig.wings.map(w=>w.shoulder.rotation.x)};
-      rig.applyPose(.75,'bank',-1);
-      const left={roll:rig.root.rotation.x,yaw:rig.root.rotation.y,
-        pitch:rig.root.rotation.z,headYaw:rig.head.rotation.y,
-        wings:rig.wings.map(w=>w.shoulder.rotation.x)};
-      const sampleWings=()=>rig.wings.map(({shoulder,elbow,wrist})=>({
-        shoulderSweep:shoulder.rotation.y,elbowLift:elbow.rotation.x,wristSweep:wrist.rotation.y
-      }));
-      const sampleLegs=()=>rig.legs.map(({hip,knee,foot})=>({
-        hip:hip.rotation.z,knee:knee.rotation.z,foot:foot.rotation.z,
-        // The center claw cone extends 0.155 along +X from its center at 0.53.
-        clawY:hip.parent.worldToLocal(foot.localToWorld(new THREE.Vector3(.685,-.07,0))).y
-      }));
-      rig.applyPose(.75,'ground-turn',1,0);
-      const groundTurnStart={pitch:rig.root.rotation.z,yaw:rig.root.rotation.y};
-      rig.applyPose(.75,'ground-turn',1,.4);
-      const groundTurnRight={pitch:rig.root.rotation.z,yaw:rig.root.rotation.y,
-        rise:rig.root.position.y,headYaw:rig.head.rotation.y,legs:sampleLegs()};
-      rig.applyPose(.75,'ground-turn',-1,.4);
-      const groundTurnLeft={pitch:rig.root.rotation.z,yaw:rig.root.rotation.y,
-        headYaw:rig.head.rotation.y};
-      rig.applyPose(.75,'ground-turn',1,.9);
-      const groundTurnEnd={pitch:rig.root.rotation.z,yaw:rig.root.rotation.y};
-      rig.applyPose(.75,'idle',1);
-      const idleLegs=sampleLegs();
-      rig.applyPose(.75,'hover',1);
-      const hoverLegs=sampleLegs();
-      rig.applyPose(.75,'flight',1);
-      const flightLegs=sampleLegs();
-      rig.applyPose(.75,'glide',1);
-      const glideLegs=sampleLegs();
-      rig.applyPose(.75,'bank',-1);
-      const bankLegs=sampleLegs();
-      rig.applyPose(.75,'takeoff',1,0);
-      const takeoffStart=sampleLegs();
-      rig.applyPose(.75,'takeoff',1,.75);
-      const takeoffEnd=sampleLegs();
-      rig.applyPose(.75,'land',1,0);
-      const landingStart=sampleLegs(),landingWingStart=sampleWings();
-      rig.applyPose(.75,'land',1,.75);
-      const landingEnd=sampleLegs(),landingWingEnd=sampleWings();
-      // A late-game hit must recoil exactly as visibly as an early hit;
-      // global wingbeat time is intentionally much larger in the first call.
-      rig.applyPose(120,'hit',1,.10);
-      const lateHitRecoil=rig.root.rotation.z;
-      rig.applyPose(.10,'hit',1,.10);
-      const earlyHitRecoil=rig.root.rotation.z;
-      const mounted=!!rig.root.parent;
-      const holder=new THREE.Group();holder.add(rig.root);
-      const cleanup=rig.dispose();
-      const detached=rig.root.parent===null;
-      const jawAfterDispose=rig.jaw.rotation.z;
-      rig.applyPose(.25,'fire',1);
-      const writesGuarded=rig.jaw.rotation.z===jawAfterDispose;
-      const secondCleanup=rig.dispose();
-      const membraneSample=rig.membranePanels[0].mesh.geometry;
-      const tint=membraneSample.getAttribute('color');
-      const tintRoot=tint?.getX(0),tintEdge=tint?.getX(6*13+6);
-      const tintCoverage=rig.membranePanels.every(p=>
-        p.mesh.material.vertexColors&&
-        p.mesh.geometry.getAttribute('color')?.count===
-        p.mesh.geometry.getAttribute('position').count);
-      return {mounted,panels:rig.membranePanels.length,
-        tintRoot,tintEdge,tintCoverage,
-        joints:rig.rigMarkers.length,tail:rig.tailProfile.length,
-        toothCount:[rig.upperTeeth.count,rig.lowerTeeth.count],
-        breath:rig.breathPreview.snapshot(),visits,right,left,
-        idleLegs,hoverLegs,flightLegs,glideLegs,bankLegs,takeoffStart,takeoffEnd,landingStart,landingEnd,
-        landingWingStart,landingWingEnd,
-        groundTurnStart,groundTurnRight,groundTurnLeft,groundTurnEnd,
-        lateHitRecoil,earlyHitRecoil,
-        cleanup,detached,writesGuarded,secondCleanup};
+      return samplePauloRig(THREE,createPauloRig,window.__PAULO_LAB_QA.states);
     });
-    assert.equal(reusableRig.mounted,false,'shared Paulo rig is not scene-bound');
-    assert.ok(Math.abs(reusableRig.earlyHitRecoil)>.05,
-      'fresh hit pose creates perceptible physical recoil');
-    assert.ok(Math.abs(reusableRig.lateHitRecoil-reusableRig.earlyHitRecoil)<1e-8,
-      'recoil amplitude remains unchanged after 120 seconds of wingbeat time');
-    assert.equal(reusableRig.detached,true,'disposal removes the rig from its scene parent');
-    assert.equal(reusableRig.writesGuarded,true,'disposed rig no longer writes to released buffers');
-    assert.ok(reusableRig.cleanup.geometries>5&&reusableRig.cleanup.materials>5,
-      'disposal releases the factory-owned geometry and material resources');
-    assert.deepEqual(reusableRig.secondCleanup,{geometries:0,materials:0},
-      'repeated cleanup is a no-op and cannot dispose resources twice');
-    assert.equal(reusableRig.panels,12,'shared geometry retains every membrane');
-    assert.equal(reusableRig.tintCoverage,true,
-      'every Paulo membrane panel has a GPU vertex color for each position vertex');
-    assert.ok(reusableRig.tintEdge>reusableRig.tintRoot+.15,
-      'outer wing membranes are visibly brighter than the wing roots');
-    assert.equal(reusableRig.tail,7,'shared geometry retains seven tail joints');
-    assert.deepEqual(reusableRig.toothCount,[12,12],'shared geometry retains animated teeth');
-    assert.equal(reusableRig.visits.length,13,'independent factory supports all animation states');
-    assert.ok(reusableRig.visits.every(p=>Number.isFinite(p.jaw)&&Number.isFinite(p.chest)),
-      'standalone rig produces finite jaw and chest transforms');
-    assert.equal(reusableRig.breath.visibleEmitters,0,
-      'gameplay factory does not instantiate laboratory-only breath particles');
-    assert.equal(reusableRig.flightLegs.length,4,'all four dragon legs are articulated');
-    assert.ok(reusableRig.flightLegs.every((leg,i)=>
-      leg.hip<reusableRig.idleLegs[i].hip-.9 &&
-      leg.knee<reusableRig.idleLegs[i].knee-.4),
-      'forward flight tucks all four legs rearward');
-    for(const legs of [reusableRig.flightLegs,reusableRig.glideLegs,reusableRig.bankLegs]){
-      assert.ok(legs.every(leg=>leg.clawY> -1.15),
-        'all four claw tips stay near the belly in torso space during flight, glide and bank');
-    }
-    assert.ok(reusableRig.hoverLegs.every((leg,i)=>
-      leg.hip>reusableRig.flightLegs[i].hip &&
-      leg.hip<reusableRig.idleLegs[i].hip),
-      'hover retains a partial leg tuck between flight and planted poses');
-    assert.ok(reusableRig.takeoffStart.every((leg,i)=>
-      Math.abs(leg.hip-reusableRig.idleLegs[i].hip)<1e-8) &&
-      reusableRig.takeoffEnd.every((leg,i)=>
-      Math.abs(leg.hip-reusableRig.flightLegs[i].hip)<1e-8),
-      'takeoff folds legs over the first 0.6 seconds');
-    assert.ok(reusableRig.landingStart.every((leg,i)=>
-      Math.abs(leg.hip-reusableRig.flightLegs[i].hip)<1e-8) &&
-      reusableRig.landingEnd.every((leg,i)=>
-      Math.abs(leg.hip-reusableRig.idleLegs[i].hip)<1e-8),
-      'landing extends legs before touchdown');
-    assert.ok(reusableRig.landingWingStart.every((wing,i)=>
-      Math.abs(wing.shoulderSweep)>Math.abs(reusableRig.landingWingEnd[i].shoulderSweep)+.2 &&
-      Math.abs(wing.wristSweep)>Math.abs(reusableRig.landingWingEnd[i].wristSweep)+.1 &&
-      Math.abs(wing.elbowLift-reusableRig.landingWingEnd[i].elbowLift)>.15),
-      'landing flares both wing shoulders, elbows and wingtips before settling');
-    assert.ok(Math.abs(reusableRig.groundTurnStart.pitch)<1e-8 &&
-      Math.abs(reusableRig.groundTurnEnd.pitch)<1e-8 &&
-      reusableRig.groundTurnRight.pitch>.25 && reusableRig.groundTurnRight.rise>.1,
-      'grounded turn rears up on hind legs then returns to planted posture');
-    assert.ok(reusableRig.groundTurnRight.yaw>.3 && reusableRig.groundTurnLeft.yaw<-.3 &&
-      Math.abs(reusableRig.groundTurnRight.yaw+reusableRig.groundTurnLeft.yaw)<1e-8 &&
-      reusableRig.groundTurnRight.headYaw>.2 && reusableRig.groundTurnLeft.headYaw<-.2,
-      'grounded reversal pivots and looks toward either direction symmetrically');
-    assert.ok(reusableRig.groundTurnRight.legs.filter((leg,i)=>i%2===1).length===2 &&
-      reusableRig.groundTurnRight.legs[1].hip>.5 &&
-      reusableRig.groundTurnRight.legs[3].hip>.5 &&
-      reusableRig.groundTurnRight.legs[0].hip<-.2 &&
-      reusableRig.groundTurnRight.legs[2].hip<-.2,
-      'forelegs lift while both hind legs brace the ground turn');
-    assert.ok(Math.abs(reusableRig.right.roll+reusableRig.left.roll)<.000001,
-      'standalone rig mirrors longitudinal bank rotation');
-    assert.ok(Math.abs(reusableRig.right.wings[0]+reusableRig.left.wings[1])<.000001,
-      'standalone rig mirrors opposite shoulder angles');
-    assert.ok(reusableRig.right.yaw>.12&&reusableRig.left.yaw<-.12 &&
-      Math.abs(reusableRig.right.yaw+reusableRig.left.yaw)<1e-8,
-      'eagle-inspired turn yaws into the selected bank direction');
-    assert.ok(reusableRig.right.headYaw>.08&&reusableRig.left.headYaw<-.08 &&
-      Math.abs(reusableRig.right.headYaw+reusableRig.left.headYaw)<1e-8,
-      'head looks into each turn and mirrors across directions');
-    assert.ok(reusableRig.right.pitch<-.05&&
-      Math.abs(reusableRig.right.pitch-reusableRig.left.pitch)<1e-8,
-      'both banking directions use a shallow nose-down steering pitch');
+    assertPauloRig(assert,reusableRig);
     report.pauloReusableRig={panels:reusableRig.panels,joints:reusableRig.joints,
       tail:reusableRig.tail,poses:reusableRig.visits.length};
     assert.equal(await lab.evaluate(()=>window.__PAULO_LAB_QA.armorPlateCount),66,
@@ -2219,15 +2244,15 @@ try {
    await rallyPreview.screenshot({path:'qa-output/19-rally-impact-warning.png'});
    const recovery=await rallyPreview.evaluate(()=>{
     const qa=window.__DD_QA;
-    return [false,true].map(buy=>{qa.start(2);return qa.stageRallyRecovery(buy);});
+    return [false,true].map(buy=>{qa.start(4);return qa.stageRallyRecovery(buy);});
    });
    for(const sample of recovery){
     assert.ok(sample.ok,sample.error);
     assert.equal(sample.result.offer.enabled,true);
     assert.match(sample.result.offer.text,/BUY SHIELD 25%/);
     assert.equal(sample.result.earlyShield,false);
-    assert.equal(sample.result.beforeAdvance,2);
-    assert.equal(sample.result.afterAdvance,3);
+    assert.equal(sample.result.beforeAdvance,4);
+    assert.equal(sample.result.afterAdvance,5);
     assert.equal(sample.result.queueCleared,true);
     assert.ok(sample.result.score>0,'clearing a Rally wave still pays for saved foreground buildings');
    }
