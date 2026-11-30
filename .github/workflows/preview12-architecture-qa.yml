@@ -1,0 +1,49 @@
+name: Preview 12 architecture focused verification
+on:
+  push:
+    branches: ['work/preview12-architecture']
+    paths:
+      - 'broad-street/**'
+      - 'tests/preview12-architecture-*.mjs'
+      - 'scripts/audit-preview12-architecture-*.mjs'
+      - 'docs/preview12/architecture-fixtures.json'
+      - '.github/workflows/preview12-architecture-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: preview12-architecture-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  geometry:
+    if: github.ref == 'refs/heads/work/preview12-architecture'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      QA_SOURCE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact source and native Node version
+        run: |
+          test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
+          node --version
+      - name: A01 identity and placement
+        run: node tests/preview12-architecture-fixtures.mjs
+      - name: A02 expansion facade corrections
+        run: node tests/preview12-architecture-a02.mjs
+      - name: A03 Watts rear facade corrections
+        run: node tests/preview12-architecture-a03.mjs
+      - name: A04 standard Park frontage corrections
+        run: node scripts/audit-preview12-architecture-a04.mjs
+      - name: A05 specialist landing
+        run: node scripts/audit-preview12-architecture-a05.mjs
+      - name: A06 mesh-inclusive contact graph
+        run: node broad-street/park-contact-audit.mjs
+      - name: A06 shared porch model seam
+        run: node scripts/audit-preview12-architecture-a06.mjs
