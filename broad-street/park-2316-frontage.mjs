@@ -48,7 +48,8 @@ export function render2316ParkFrontage(plan,{T,box,mesh,wallAt}){
  }
 
  const entryX=at(.79),deck=.70,landingFront=streetWall-.77;
- panel(entryX,.34,1.28,.71,landingFront,streetWall+.045,concrete);
+ // Keep the landing at local grade; preserve its original .695 m top.
+ panel(entryX,.3475,1.28,.695,landingFront,streetWall+.045,concrete);
  for(let i=1;i<=4;i++){
   const top=deck*i/4;
   panel(entryX,top/2,1.12,top,landingFront-(5-i)*.24,landingFront+.07,concrete);
