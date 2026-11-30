@@ -3527,6 +3527,14 @@ function drawRallyRecap(c,recap){
  c.fillText('Block: '+(recap.blockLost?'−'+recap.blockLost+' pts':'held'),10,103);
 }
 const radarPowerColors=Object.freeze({purple_ram:'#c084fc',blue_fireball:'#60a5fa',green_breath:'#34d399',fire_stream:'#ffd2a0',mega_fire_breath:'#fff3c0'});
+// Preserve off-range bearing; reserve room for threat symbols and priority ring.
+function projectRadarThreat(position,origin){
+ const dx=(position?.x-origin?.x)*.75,dy=(origin?.y-position?.y)*.75;
+ if(!Number.isFinite(dx)||!Number.isFinite(dy))return null;
+ const distance=Math.hypot(dx,dy),radius=45,offRange=distance>radius;
+ const scale=offRange?radius/distance:1;
+ return {x:80+dx*scale,y:68+dy*scale,offRange,ux:offRange?dx/distance:0,uy:offRange?dy/distance:0};
+}
 function updateMeteorRadar(dt){
  radarTick-=dt;
  if(radarTick>0)return;
@@ -3556,15 +3564,19 @@ function updateMeteorRadar(dt){
  c.fillText(warning?warning.label+' IMPACT':rallyLoop?'RALLY RADAR':'INCOMING RADAR',7,12);
  if(warning)c.fillText(Math.max(1,Math.ceil(warning.eta))+'s',139,12);
  c.fillStyle='#4ff5b3';c.fillRect(77,65,6,6);
+ let priorityMarker=null;
  for(const meteor of meteors){
-  if(meteor.grounded)continue;
-  const isHighThreat=(meteor.size>=3.0||meteor.boss||meteor.isPowerup||meteor.dragonHunter);
+  if(!meteor||meteor.grounded||meteor.crunching||meteor.harmless)continue;
+  const marker=projectRadarThreat(meteor.mesh?.position,dragon.position);
+  if(!marker)continue;
+  const {x,y,offRange,ux,uy}=marker;
   const dotColor=meteor.isPowerup?(radarPowerColors[meteor.isPowerup]||'#e9d5ff'):meteor.dragonHunter?'#ff5252':meteor.burning?'#ff7a32':'#ffcf56';
-  const x=80+THREE.MathUtils.clamp((meteor.mesh.position.x-dragon.position.x)*.75,-51,51);
-  const y=68-THREE.MathUtils.clamp((meteor.mesh.position.y-dragon.position.y)*.75,-51,51);
-  if(meteor.mesh.position.y>dragon.position.y+45&&isHighThreat){
-   c.fillStyle=dotColor;
-   c.beginPath();c.moveTo(x-4,17);c.lineTo(x+4,17);c.lineTo(x,22);c.closePath();c.fill();
+  if(offRange){
+   // Outward chevrons distinguish clipped range in every direction.
+   c.strokeStyle=dotColor;
+   c.beginPath();c.moveTo(x+ux*3-uy*3,y+uy*3+ux*3);
+   c.lineTo(x+ux*7,y+uy*7);
+   c.lineTo(x+ux*3+uy*3,y+uy*3-ux*3);c.stroke();
   }
   c.fillStyle=dotColor;
   const dotRadius=meteor.boss?4.5:(meteor.size>=3.0?3.4:2.2);
@@ -3573,10 +3585,12 @@ function updateMeteorRadar(dt){
   else if(meteor.dragonHunter){const r=dotRadius+1;c.moveTo(x,y+r);c.lineTo(x-r,y-r);c.lineTo(x+r,y-r);c.closePath();}
   else c.arc(x,y,dotRadius,0,Math.PI*2);
   c.fill();
-  if(warning?.meteor===meteor){
-   c.strokeStyle='#fff2ce';
-   c.beginPath();c.arc(x,y,dotRadius+3.5,0,Math.PI*2);c.stroke();
-  }
+  if(warning?.meteor===meteor)priorityMarker={x,y,r:dotRadius+3.5};
+ }
+ // Draw after other symbols so an overlapping threat cannot obscure the warning.
+ if(priorityMarker){
+  c.strokeStyle='#fff2ce';
+  c.beginPath();c.arc(priorityMarker.x,priorityMarker.y,priorityMarker.r,0,Math.PI*2);c.stroke();
  }
  c.fillStyle='#c1d9e6';c.font='9px sans-serif';c.fillText('◆ POWERUP   ▼ HUNTER',16,128);
 }
