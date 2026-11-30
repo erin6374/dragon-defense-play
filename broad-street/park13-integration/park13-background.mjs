@@ -503,11 +503,15 @@ export function renderPark13Record(record,{block,box}){
    const y=door?wh/2:(floor+.52)*pitch;
    // Both trim and glazing physically overlap their backing. Geometry is
    // intentionally less complex than the six-piece foreground sash.
-   put(t,y,ww+.15,wh+.12,.16,.015,style.trim);
+   // Ground-floor door surround stops at grade; keep the original head height.
+   put(t,door?y+.03:y,ww+.15,wh+(door?.06:.12),.16,.015,style.trim);
    put(t,y,ww,wh,.10,.075,door?style.door:style.glass);
    if(!door&&floor>0&&key%3===0)put(t,y-wh/2-.065,ww+.18,.10,.19,.04,style.trim);
   }
-  put(len/2,h-.16,Math.max(.10,len-.24),.16,.20,.015,style.trim);
+  // 2233 N Park shares a stepped edge with 2235; retain a measured
+  // source-polygon clearance by reducing only this coping's span.
+  const copingInset=record.id==='park13-1002290'?.44:.24;
+  put(len/2,h-.16,Math.max(.10,len-copingInset),.16,.20,.015,style.trim);
   details+=renderThirteenthSecondary(record,ring,h,style,box);
  }
  return {id:record.id,styleSource:style.source,volumes,facades,details,replaceable:true,status:'provisional Watts-derived background',...(campus?{styleSource:campus.name,status:campus.name==='Charles Library parcel'?'reference-based facade and provisional planted roof; approximate arch and upper glazing, not recessed or transparent' :'reference-based Annenberg entrance relief; approximate placement and dimensions; Norris-facing Tomlinson masonry treatment provisional; door and stair positions unresolved'}:{}),...(!record.provisionalOnly&&THIRTEENTH_SECONDARY.has(record.id)?{status:'provisional dual elevation; 13th-facing upper openings and trim are illustrative, not photo-verified'}:{}),...(!record.provisionalOnly&&record.id==='park13-1079070'?{status:'photo-referenced 13th Street facade: red painted brick, paired upper awnings and lower canopy; estimated dimensions, stoop not modeled',evidenceNote:'Apartments.com 2422 N 13th listing exterior; capture date unknown'}:{}),...(neutral?{styleSource:'neutral shell',status:'unresolved individual structure use; provisional trim only',evidenceNote:neutral}: {})};
