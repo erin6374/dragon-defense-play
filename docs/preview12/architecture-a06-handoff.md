@@ -1,6 +1,6 @@
 # Preview 12 architecture A06 — mesh-inclusive frontage verification
 
-Report context 2026-11-30 03:18 EST (session start, not build time); target Preview 12; frozen runtime 5.5.0-integration.11. Branch work/preview12-architecture. Tested exact start HEAD 32ff3586bdcb8daebc084bd622d52f3feb6ea6ca. Frozen baseline a892112322c3fb6821a1dac227114fd9bc056f69 untouched. Upstream BSV 21.1.69 HEAD 576416a69108cd4d2a3b1ca2bd677fd4ef9a90 unchanged. Read A05, shared contract S02 and Issue #8; architecture/physics field concurrence achieved; event lifecycle/wiring pending. No geometry import, ID/schema/physics change or integration merge.
+Report context 2026-11-30 03:18 EST (session start, not build time); target Preview 12; frozen runtime 5.5.0-integration.11. Branch work/preview12-architecture. Tested exact start HEAD 32ff3586bdcb8daebc084bd622d52f3feb6ea6ca. Frozen baseline a892112322c3fb6821a1dac227114fd9bc056f69 untouched. Upstream BSV 21.1.69 HEAD 576416a69108cd4d2a2b3c1ca2bd677fd4ef9a90 unchanged. Read A05, shared contract S02 and Issue #8; architecture/physics field concurrence achieved; event lifecycle/wiring pending. No geometry import, ID/schema/physics change or integration merge.
 
 ## Executed evidence
 
