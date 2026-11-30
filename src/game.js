@@ -8226,6 +8226,8 @@ window.__DD_QA={snap,
    spawnNearBolide:(x,z)=>foregroundMeteors.spawnNearBolide(x,z),
    schoolDestructionStats:()=>({schoolDamage,hp,schoolFragmentsCount:schoolFragments.count}),
    setDragonFullSpeed:(vx=22,vy=0)=>{dragonVelX=vx;dragonVelY=vy;dragonLeavingRoof=true;},
+   // QA-only read-only input evidence; production input handlers own all mutations.
+   inputEvidence:()=>({actions:[...Object.values(ACTIONS)].filter(action=>input.isDown(action)),holdOwner,gasHolding,activeMouseButtons,boosting:isBoosting,shots:sessionStats.shots,gustId,gustTime,windCooldown,cooldown,gasCooldown,active,paused,dragon:dragon.position.toArray(),velocity:[dragonVelX,dragonVelY],stun:dragonStun}),
    trainingStats:()=>trainingMissions.getStats(),
    // Read-only target telemetry for browser input acceptance. No state mutation.
    trainingInputEvidence:()=>{
