@@ -107,7 +107,8 @@ box(cx + nx * 0.04, cy + h * 0.5 + 0.09, cz + nz * 0.04, w + 0.20, 0.14, 0.16, c
 function addRearDoor(box, cx, cz, nx, nz, w, h, colors, stoop=true) {
 const angle = Math.atan2(nx, nz);
 const doorY = h * 0.5;
-box(cx + nx * 0.03, doorY, cz + nz * 0.03, w + 0.16, h + 0.10, 0.16, colors.trim, angle);
+// Keep the existing head height; clip the surround at local model grade.
+box(cx + nx * 0.03, doorY + 0.025, cz + nz * 0.03, w + 0.16, h + 0.05, 0.16, colors.trim, angle);
 box(cx + nx * 0.08, doorY - 0.08, cz + nz * 0.08, w, h - 0.20, 0.08, colors.door, angle);
 box(cx + nx * 0.09, h - 0.22, cz + nz * 0.09, w * 0.94, 0.22, 0.07, colors.glass, angle);
 box(cx + nx * 0.04, h + 0.09, cz + nz * 0.04, w + 0.22, 0.15, 0.18, colors.trim, angle);
@@ -139,7 +140,8 @@ addSashWindow(box, wx, h * 0.56, wz, seg.nx, seg.nz, 0.88, 1.12, profile);
 } else {
 const dw = Math.min(2.45, seg.len * 0.72);
 const dh = Math.min(2.02, h - 0.32);
-box(mx + seg.nx * 0.03, dh * 0.5, mz + seg.nz * 0.03, dw + 0.18, dh + 0.12, 0.14, profile.trim, angle);
+// Garage opening surround likewise stops at local model grade.
+box(mx + seg.nx * 0.03, dh * 0.5 + 0.03, mz + seg.nz * 0.03, dw + 0.18, dh + 0.06, 0.14, profile.trim, angle);
 box(mx + seg.nx * 0.07, dh * 0.5, mz + seg.nz * 0.07, dw, dh, 0.08, profile.garageDoorColor, angle);
 for (const frac of [0.25, 0.5, 0.75]) {
 box(mx + seg.nx * 0.10, dh * frac, mz + seg.nz * 0.10, dw * 0.96, 0.04, 0.04, profile.frame, angle);

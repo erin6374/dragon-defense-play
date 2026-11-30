@@ -1,0 +1,217 @@
+{
+  "batch": "A03",
+  "parent": "aa1d4e0f9285b41fbacffb234d41110b93449104",
+  "baseline": "a892112322c3fb6821a1dac227114fd9bc056f69",
+  "upstream": "576416a69108cd4d2a2b3c1ca2bd677fd4ef9a90",
+  "sourceBlobs": {
+    "broad-street/watts-antigravity.mjs": "cb4cf290a98f46c8e1eb73d2e891f387a544c9ff",
+    "broad-street/district.js": "77d87f28405673e0405d1418ce55e822c7844df5",
+    "broad-street/assessment.js": "d8d466c1a668d4a80b0b2b0fbd6b485c855e617a",
+    "broad-street/park13-integration/park13-polygon-overlap.mjs": "3c99db147855d001bf367f8774b50ce389ad9ae8"
+  },
+  "summary": {
+    "addresses": 19,
+    "volumes": 21,
+    "totalVolumes": 21,
+    "details": 1576,
+    "changed": 23,
+    "neighborChecks": 107681,
+    "before": {
+      "below": 23,
+      "conflicts": 0,
+      "unattached": 0
+    },
+    "after": {
+      "below": 0,
+      "conflicts": 0,
+      "unattached": 0
+    }
+  },
+  "changed": [
+    {
+      "record": 2,
+      "part": 0,
+      "name": "2260 N PARK AVE",
+      "index": 1,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 4,
+      "part": 0,
+      "name": "2244 N PARK AVE",
+      "index": 21,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 8,
+      "part": 0,
+      "name": "2242 N PARK AVE",
+      "index": 39,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 9,
+      "part": 0,
+      "name": "2246 N PARK AVE",
+      "index": 3,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 9,
+      "part": 0,
+      "name": "2246 N PARK AVE",
+      "index": 16,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 15,
+      "part": 0,
+      "name": "2258 N PARK AVE",
+      "index": 39,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 19,
+      "part": 0,
+      "name": "2256 N PARK AVE",
+      "index": 1,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 20,
+      "part": 0,
+      "name": "2248 N PARK AVE",
+      "index": 20,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 21,
+      "part": 0,
+      "name": "2262 N PARK AVE",
+      "index": 39,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 22,
+      "part": 0,
+      "name": "2236 N PARK AVE",
+      "index": 1,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 22,
+      "part": 0,
+      "name": "2236 N PARK AVE",
+      "index": 13,
+      "beforeBottom": -0.06000000000000005,
+      "afterBottom": 0
+    },
+    {
+      "record": 23,
+      "part": 0,
+      "name": "2238 N PARK AVE",
+      "index": 39,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 37,
+      "part": 0,
+      "name": "2246 N PARK AVE",
+      "index": 39,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 39,
+      "part": 0,
+      "name": "2236 N PARK AVE",
+      "index": 21,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 43,
+      "part": 0,
+      "name": "2254 N PARK AVE",
+      "index": 39,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 47,
+      "part": 0,
+      "name": "2250 N PARK AVE",
+      "index": 39,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 49,
+      "part": 0,
+      "name": "2264 N PARK AVE",
+      "index": 1,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 52,
+      "part": 0,
+      "name": "2230 N PARK AVE",
+      "index": 59,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 56,
+      "part": 0,
+      "name": "2252 N PARK AVE",
+      "index": 39,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 61,
+      "part": 0,
+      "name": "2234 N PARK AVE",
+      "index": 59,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 65,
+      "part": 0,
+      "name": "2232 N PARK AVE",
+      "index": 21,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 74,
+      "part": 0,
+      "name": "2240 N PARK AVE",
+      "index": 1,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    },
+    {
+      "record": 81,
+      "part": 0,
+      "name": "2228 N PARK AVE",
+      "index": 84,
+      "beforeBottom": -0.050000000000000044,
+      "afterBottom": 0
+    }
+  ],
+  "method": "Exact fetched source evaluated in V8; same audit function in committed Node wrapper; native Node/Three.js/browser/CI not run. Strict subset with identical tops; visual attachment only."
+}
