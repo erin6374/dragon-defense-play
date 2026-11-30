@@ -1,3 +1,12 @@
+// Bound each visual wave to its existing dust pool; never mutate simulation state.
+export function planDemolitionDustWave(length,capacity,requestedCount=12){
+ if(!Number.isFinite(length)||length<0||!Number.isInteger(capacity)||capacity<5)return null;
+ const count=Number.isFinite(requestedCount)&&requestedCount>0?Math.max(1,Math.floor(requestedCount)):12;
+ const desiredSites=length===0?1:Math.max(4,Math.round(length/3.5))+1;
+ const sites=Math.min(desiredSites,Math.max(1,Math.floor(capacity/Math.min(count,12))));
+ return {sites,count:Math.min(count,Math.floor(capacity/sites))};
+}
+
 // BufferAttribute update ranges are expressed in scalar elements, not instances.
 export function uploadActivePrefix(attribute,instances,stride){
  if(instances<=0)return false;
@@ -246,13 +255,13 @@ export function createCinematicEffects(T,scene,camera,bank){
 
  function demolitionDustWave(fromPos,toPos,power=1.8,opts={}){
   _delta.subVectors(toPos,fromPos);
-  const len=_delta.length();
-  const steps=Math.max(4,Math.round(len/3.5));
-  for(let i=0;i<=steps;i++){
-   const t=i/steps;
+  const plan=planDemolitionDustWave(_delta.length(),MAX_DUST_PUFFS,opts.count);
+  if(!plan)return;
+  for(let i=0;i<plan.sites;i++){
+   const t=plan.sites===1?0:i/(plan.sites-1);
    _v1.copy(fromPos).addScaledVector(_delta,t);
    _v1.y=Math.max(0.3,_v1.y);
-   dustBurst(_v1,power,{count:12,radial:true,upward:0.75,...opts});
+   dustBurst(_v1,power,{radial:true,upward:0.75,...opts,count:plan.count});
   }
  }
 
