@@ -112,7 +112,10 @@ export function renderParkFrontage(plan,{box,mesh,T}){
  for(let i=0;i<segments;i++){
   const x=mid-width*.47+(i+.5)*span,w=span+.025,c=contact(x,w);
   if(c){
-   slab(x,h-.21,w,.40,c.front-.20,c.back+overlap,is2236?lightRender:brick);
+   // 2324's first cornice section meets the stepped 2326 party-wall polygon.
+   // Trim only its left end by 0.20 m; keep the original right edge and wall embed.
+   const clip=plan.address==='2324 N PARK AVE'&&i===0?.20:0;
+   slab(x+clip/2,h-.21,w-clip,.40,c.front-.20,c.back+overlap,is2236?lightRender:brick);
    if(is2236)slab(x,(h+.66)/2,w,h-.66,c.front-.04,c.back+overlap,lightRender);
   }
  }
