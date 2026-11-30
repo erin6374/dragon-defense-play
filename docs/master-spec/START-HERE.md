@@ -30,3 +30,5 @@ Publication candidate and actual independent trials: PUBLICATION-CANDIDATE.md an
 Evidence refresh: [aggregate execution report](AGGREGATE-EXECUTION-REPORT.json) confirms all four committed JS validator suites together using in-memory adapters. Native Node CLI still unverified. For independent read-only trial launch and native checkout commands see [AGENT-TRIAL-PROMPTS.md](AGENT-TRIAL-PROMPTS.md). No game release approval.
 
 Asset rights work: [ASSET-CLEARANCE.md](ASSET-CLEARANCE.md) and [asset-clearance-register.json](asset-clearance-register.json) provide per-file follow-up; 94/94 asset identities match the latest inspected integration tree. Rights unresolved for 88 media files. Do not treat identity as license or release clearance.
+
+Preview 12 workstreams: read [shared asset/event proposal and S02 review](PREVIEW12-SHARED-CONTRACT.md) and [director issue #8](https://github.com/erin6374/dragon-defense-play/issues/8). Use immutable pins and the exact candidate gate; do not merge the docs branch into runtime or assume joint approval.
