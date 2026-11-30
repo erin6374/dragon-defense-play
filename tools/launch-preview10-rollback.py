@@ -10,7 +10,7 @@ import mimetypes
 from pathlib import Path
 import runpy
 import sys
-from http.server import SimpleHTTPRequestHandler
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 ROLLBACK = "9603dcd0ff83867d25d435749354ca1681a0834b"
 MIME_TYPES = {".js": "text/javascript", ".mjs": "text/javascript",
@@ -37,7 +37,12 @@ def main():
     if hashlib.sha256(launcher.read_bytes()).hexdigest() != manifest["files"][name]["sha256"]:
         raise SystemExit("Rollback launcher hash mismatch")
     configure_mime()
-    print("Rollback compatibility: process-local MIME mapping; original archive unchanged.", flush=True)
+    # Chromium loads many ES modules in parallel. The legacy stdlib server's
+    # small listen backlog can refuse connections on Windows under startup load.
+    # Set the queue before the original launcher creates its loopback socket.
+    # This changes only this rollback process, not either game's files.
+    ThreadingHTTPServer.request_queue_size = max(128, ThreadingHTTPServer.request_queue_size)
+    print(f"Rollback compatibility: process-local MIME mapping; listen backlog {ThreadingHTTPServer.request_queue_size}; original archive unchanged.", flush=True)
     sys.argv = [str(launcher), "--port", str(args.port)] + (["--no-browser"] if args.no_browser else [])
     runpy.run_path(str(launcher), run_name="__main__")
 
