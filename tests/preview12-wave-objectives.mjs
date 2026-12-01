@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {wavePhase,regularInterval,hurryEmptyLane,hunterSourceOpen,objectiveView,ESCORT_WAVES,CHAPTER_ENDS} from '../src/simulation/wave-objectives.js';
+const s={mode:'campaign',active:true,hp:100,lives:3,wave:1,initial:4,remaining:4,airborne:1,fragments:0,escortActive:false,escortPending:false,satellites:3,mega:false};
+const check=(name,fn)=>{fn();console.log('PASS '+name)};
+check('phase boundaries',()=>assert.deepEqual([4,3,1,0].map(n=>wavePhase(4,n)),['opening','escalation','climax','resolution']));
+check('only waves 6 and 12 change regular interval and empty-lane response',()=>{for(let w=1;w<=15;w++){assert.equal(regularInterval(w,'escalation',2),[6,12].includes(w)?1.44:2);assert.equal(hurryEmptyLane(w,2,3,1,0),[6,12].includes(w)?.45:2);assert.equal(hurryEmptyLane(w,2,3,1,1),2);assert.equal(regularInterval(w,'escalation',2,true),2);}});
+check('depleted source does not hurry a spawn',()=>{assert.equal(hurryEmptyLane(6,2,3,0,0),2);assert.equal(hurryEmptyLane(6,2,0,1,0),2);});
+check('hunter refill closes with exhausted budget or depleted battery',()=>{assert.equal(hunterSourceOpen({wave:6,remaining:2,battery:1}),true);assert.equal(hunterSourceOpen({wave:6,remaining:0,battery:1}),false);assert.equal(hunterSourceOpen({wave:12,remaining:2,battery:0}),false);assert.equal(hunterSourceOpen({wave:15,remaining:2,battery:1}),false);});
+check('all fifteen objective labels and special finale',()=>{for(let w=1;w<=15;w++){const v=objectiveView({...s,wave:w});assert.ok(v.title&&v.detail);if(w===15)assert.match(v.title,/satellites/);}});
+check('pending and active escort block clear display',()=>{assert.equal(objectiveView({...s,wave:12,remaining:0,airborne:0,escortPending:true}).phase,'RESOLVE THREATS');assert.equal(objectiveView({...s,wave:3,remaining:0,airborne:0,escortActive:true,escort:{currentRun:1,TOTAL_RUNS:3,phase:'loading'}}).phase,'RESOLVE THREATS');});
+check('last threat and true clear',()=>{assert.equal(objectiveView({...s,remaining:0,airborne:1}).phase,'LAST THREATS');assert.equal(objectiveView({...s,remaining:0,airborne:0}).phase,'WAVE CLEAR');});
+check('victory, failure and sandbox isolation',()=>{assert.equal(objectiveView({...s,wave:15,satellites:0}).phase,'VICTORY');assert.equal(objectiveView({...s,mode:'sandbox'}),null);assert.equal(objectiveView({...s,active:false,hp:0}).phase,'FAILED');assert.deepEqual(ESCORT_WAVES,[7,9,12,13]);assert.deepEqual(CHAPTER_ENDS,[2,5,10,14]);});
