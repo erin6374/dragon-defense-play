@@ -2,8 +2,10 @@
 export function selectMeteorWarning(meteors,school,buildings,containsParcel=null){
  let warning=null,priority=Infinity;
  for(const meteor of meteors){
-  if(meteor.grounded||meteor.fragment||meteor.dragonHunter||meteor.testMeteor||!meteor.mesh||!meteor.target||!Number.isFinite(meteor.vel?.y)||meteor.vel.y>=-.1)continue;
+  // A penetrating rock has already made contact; it is no longer incoming.
+  if(!meteor||meteor.grounded||meteor.crunching||meteor.harmless||meteor.fragment||meteor.dragonHunter||meteor.testMeteor||!meteor.mesh?.position||!meteor.target||!Number.isFinite(meteor.vel?.y)||meteor.vel.y>=-.1)continue;
   const target=meteor.target;
+  if(!Number.isFinite(target.x)||!Number.isFinite(target.y)||!Number.isFinite(target.z)||!Number.isFinite(meteor.mesh.position.y))continue;
   const street=target.y<3&&target.z>13&&target.z<36;
   const within=building=>Math.abs(building.x-target.x)<building.w/2+1&&
    Math.abs(building.z-target.z)<building.d/2+1;

@@ -1,0 +1,58 @@
+name: Preview 12 gameplay input acceptance
+on:
+  push:
+    branches:
+      - work/preview12-gameplay
+    paths:
+      - 'qa/preview12-input-browser.mjs'
+      - 'src/input/actions.js'
+      - '.github/workflows/preview12-gameplay-input.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: preview12-gameplay-input-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  input:
+    if: github.ref == 'refs/heads/work/preview12-gameplay'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact source and syntax
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --check qa/preview12-input-browser.mjs
+          node qa/check-build-info.mjs
+          node --check src/game.js
+      - run: npm install --prefix "$RUNNER_TEMP/integration-qa" --no-save playwright-core@1.56.1
+      - name: Run actual browser input smoke
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 > preview12-input-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/build-info.json >/dev/null; then break; fi
+            sleep 1
+          done
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/integration-qa/node_modules/playwright-core/index.mjs"
+          node qa/preview12-input-browser.mjs
+      - name: Retain input screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview12-input-${{ github.sha }}
+          path: |
+            preview12-input-output/
+            preview12-input-server.log
+          if-no-files-found: warn
+          retention-days: 14

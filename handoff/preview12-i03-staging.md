@@ -1,0 +1,2 @@
+# I03 staging candidate
+Director-authorized scope P12-D03, issue #8. Exact sources A08 73434c04b56c9d7d9491230a50d5b224e328f8d1, P04 c075850f9391f0d33f955d73045223cbb1784f21, G03 26f47cf0f7f2b4df9016da73f1ebf40df092717c. Combined inventories are disjoint; original source blobs preserved with provenance parents. No E01, G04/G05, new event wiring or version bump. Stage-only workflow reuses existing four focused jobs. CI not yet run or accepted at creation; no promotion until combined evidence reviewed.
