@@ -2906,10 +2906,15 @@ function addCrater(x,z,radius=3,opts={}){
    const puddleMat=new THREE.MeshStandardMaterial({
     color:0x152838,roughness:0.06,metalness:0.55,transparent:true,opacity:0.65,depthWrite:false
    });
-   const puddleMesh=new THREE.Mesh(new THREE.CircleGeometry(Math.min(1.8,radius*0.35),16),puddleMat);
+   // Preserve water-only surface puddles. An ordinary excavated cavity
+   // instead has its standing water inside the flat bottom cap, not a
+   // floating disk at road grade. No change to rupture/suppression origin.
+   const puddleRadius=surfaceProfile?Math.min(1.8,radius*.18*surfaceProfile.aspect):Math.min(1.8,radius*.35);
+   const puddleMesh=new THREE.Mesh(new THREE.CircleGeometry(puddleRadius,16),puddleMat);
    puddleMesh.name='asphalt-water-puddle';
    puddleMesh.rotation.x=-Math.PI*0.5;
-   puddleMesh.position.set(0,0.04,0);
+   if(surfaceProfile)puddleMesh.position.set(x-gx+surfaceProfile.drift*radius*Math.cos(surfaceProfile.phase),-surfaceProfile.depth+.04,z-gz+surfaceProfile.drift*radius*Math.sin(surfaceProfile.phase)*surfaceProfile.aspect);
+   else puddleMesh.position.set(0,0.04,0);
    geyserGroup.add(puddleMesh);
    geyserGroup.userData.puddle=puddleMesh;
   }

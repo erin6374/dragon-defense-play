@@ -53,9 +53,13 @@ try{
    // Outer ring covers mask even at the midpoint of each chord.
    let minOuter=Infinity;
    for(let i=0;i<28;i++){const j=(i+1)%28;const x=(pos.getX(i)+pos.getX(j))/2,z=(pos.getZ(i)+pos.getZ(j))/2;minOuter=Math.min(minOuter,Math.hypot(x,z/c.aspect));}
-   return {state:window.__P06_STATE().find(v=>v.x===c.x&&v.z===c.z),floorY:hit?.point.y??null,minOuter,mask,steps,health:q.neighborhoodHealth(),school:q.getSchoolDamage(),groundContact:q.park13ProbeContact({x:p.x,y:10,z:p.z},{x:p.x,y:-8,z:p.z}),triangles:c.bowlMesh.geometry.index.count/3,trains:q.getSubwayCarsCount()};
+   const puddle=c.geyserGroup?.userData.puddle;let puddleY=null,puddleRadius=null;
+   if(puddle){c.geyserGroup.updateMatrixWorld(true);puddleY=puddle.getWorldPosition(new T.Vector3()).y;puddleRadius=puddle.geometry.parameters.radius;}
+   return {state:window.__P06_STATE().find(v=>v.x===c.x&&v.z===c.z),floorY:hit?.point.y??null,minOuter,mask,steps,health:q.neighborhoodHealth(),school:q.getSchoolDamage(),groundContact:q.park13ProbeContact({x:p.x,y:10,z:p.z},{x:p.x,y:-8,z:p.z}),triangles:c.bowlMesh.geometry.index.count/3,trains:q.getSubwayCarsCount(),puddleY,puddleRadius};
   },{p,size:i===0?1.35:3.6});
   assert.equal(h.trains,0);assert.ok(h.state.depth>2);assert.ok(h.floorY<-1);assert.ok(h.minOuter>Math.sqrt(h.mask.rSq));assert.ok(Math.abs(h.mask.aspect-h.state.aspect)<1e-6);assert.equal(h.groundContact.kind,'ground');assert.ok(Math.abs(h.groundContact.point.y-.7)<1e-6);assert.equal(h.health,initial.health);assert.equal(h.school,initial.school);
+  assert.ok(h.puddleY!==null&&Math.abs(h.puddleY+h.state.depth-.04)<1e-6,'Surface puddle must sit in recessed bottom');
+  assert.ok(h.puddleRadius<=h.state.radius*.18*h.state.aspect+1e-6);
   report.ordinary.push({intact,...h,render:await capture(p,'ordinary-'+i+'-impact')});
  }
  assert.notEqual(report.ordinary[0].state.aspect,report.ordinary[1].state.aspect);assert.notEqual(report.ordinary[0].state.depth,report.ordinary[1].state.depth);
@@ -64,6 +68,9 @@ try{
   return {before,after:q.getCraters().length,same:reused===c,trains:q.getSubwayCarsCount()};
  },initial.points[0]);
  assert.equal(report.overlap.before,report.overlap.after);assert.ok(report.overlap.same);assert.equal(report.overlap.trains,0);
+ // Delayed capture separates persistent crater geometry from transient impact rings.
+ await page.evaluate(()=>{const q=window.__DD_QA;q.clearMeteors();for(let i=0;i<4;i++)q.advanceSimulation(120);});
+ report.settled=[];for(const [i,p] of initial.points.entries())report.settled.push(await capture(p,'ordinary-'+i+'-settled'));
  report.reveal=await page.evaluate(()=>{
   const q=window.__DD_QA;
   q.runPresetSubway();const first=q.getCraters().find(c=>c.isSubway);q.runPresetSubway();
@@ -74,6 +81,8 @@ try{
  report.reveal.render=await capture({x:0,z:18},'designated-reveal');
  report.cap=await page.evaluate(()=>{const q=window.__DD_QA;for(let i=0;i<10;i++)q.addCraterAt(100+i*22,16.25,2.7);return {states:window.__P06_STATE(),mask:q.getCraterUniforms(),trains:q.getSubwayCarsCount()};});
  assert.ok(report.cap.states.length<=8);assert.equal(report.cap.trains,1);assert.equal(report.cap.mask.filter(m=>m.active>0).length,report.cap.states.filter(c=>!c.waterOnly).length);
+ report.waterOnly=await page.evaluate(()=>{const q=window.__DD_QA,c=q.addCraterAt(-140,16.25,3,{waterOnly:true}),p=c.geyserGroup.userData.puddle;return {waterOnly:c.waterOnly,puddleLocalY:p.position.y,mask:q.getCraterUniforms().some(m=>m.active&&m.x===c.x&&m.z===c.z)};});
+ assert.deepEqual(report.waterOnly,{waterOnly:true,puddleLocalY:.04,mask:false});
  report.repair=await page.evaluate(()=>{const q=window.__DD_QA;q.repairAllBuildings();return {craters:q.getCraters().length,trains:q.getSubwayCarsCount(),mask:q.getCraterUniforms(),school:q.getSchoolDamage(),health:q.neighborhoodHealth()};});
  assert.equal(report.repair.craters,0);assert.equal(report.repair.trains,0);assert.ok(report.repair.mask.every(m=>m.active===0&&m.rSq===0&&m.aspect===1));assert.equal(report.repair.school,0);
  report.repair.render=await capture({x:0,z:18},'repaired');
