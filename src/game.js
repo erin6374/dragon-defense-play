@@ -207,8 +207,8 @@ function startChapterOneCombat(){
  message('🚨 CHAPTER 1: THE INITIAL METEOR STORM — DEFEND TECH FREIRE SCHOOL!');
  sound('siren');
  sound('dragonRoar',{variant:'challenge'});
- remaining=openingMeteorWave(1)?.count??8;
- if(spawnMeteor(Math.random,openingMeteorWave(1)))remaining--;
+ remaining=openingMeteorWave(1,readCampaignDifficulty())?.count??8;
+ if(spawnMeteor(Math.random,openingMeteorWave(1,readCampaignDifficulty())))remaining--;
  spawnTimer=4.5;
  stormTimer=0;
  waveStats.length=0;waveStats.push({wave:1,startedAt:0,scoreAtStart:0});
@@ -5047,7 +5047,7 @@ function updateWaveProgress(dt,rally=rallyLoop){
  if(freeFlightMode||trainingMissions?.isActive()||chapterSettlement.active||!active||paused)return;
  if(tacticalTrialActive){updateTacticalTrial(dt);return;}
  const chapterEnd=isChapterEnd(wave);
- const opening=openingMeteorWave(wave);
+ const opening=openingMeteorWave(wave,readCampaignDifficulty());
  const satBattery=orbitalTheater?orbitalTheater.getBattery():1.0;
  const canSpawn=!!opening||satBattery>0;
  if(wave<15){
@@ -5148,18 +5148,18 @@ function newWave(){waveClearZoomBlend=0.0;const chapterIndex=(wave<=5?1:wave<=10
  waveStats.push(entry);
  if(wave>1&&(!rallyLoop||waveStats.length>1)){const saved=neighborhood.targetBuildings.filter(b=>b.damage<.05&&(!rallyLoop||!b.background)).length;
   const bonus=saved*75;score+=bonus;message('BLOCK SAVED BONUS +'+bonus.toLocaleString());sound('bonus');updateHud();}
- stormTimer=0;waveBlueMeteorsRemaining=wave===15?6:2;waveGreenMeteorRemaining=wave===15?3:1;waveFireStreamRemaining=wave===15?4:2;wavePurpleRemaining=wave>=4?2:0;orbitalTheater?.setBattery(1.0);remaining=wave>=15?(wave===15?26:0):openingMeteorWave(wave)?.count??waveBudget(wave,readCampaignDifficulty()).regular; if(wave===15)spawnFinalBoss(); spawnTimer=easyMode()?2:(wave===15?0.95:.7);if(wave===1){
+ stormTimer=0;waveBlueMeteorsRemaining=wave===15?6:2;waveGreenMeteorRemaining=wave===15?3:1;waveFireStreamRemaining=wave===15?4:2;wavePurpleRemaining=wave>=4?2:0;orbitalTheater?.setBattery(1.0);remaining=wave>=15?(wave===15?26:0):openingMeteorWave(wave,readCampaignDifficulty())?.count??waveBudget(wave,readCampaignDifficulty()).regular; if(wave===15)spawnFinalBoss(); spawnTimer=easyMode()?2:(wave===15?0.95:.7);if(wave===1){
   perchDragon(true);
   introZoomProgress=0.0;
   skipChapterIntroCinematic=true;
   paused=false;
   for(const arr of [meteors,shots,blasts,debris]){while(arr.length)remove(arr,arr.length-1);}
   wave1SpawnIndex=0;
-  remaining=openingMeteorWave(1)?.count??6;
+  remaining=openingMeteorWave(1,readCampaignDifficulty())?.count??6;
   message('🚨 CHAPTER 1: THE INITIAL METEOR STORM — DEFEND TECH FREIRE SCHOOL!');
   sound('siren');
   sound('dragonRoar',{variant:'challenge'});
-  if(spawnMeteor(Math.random,openingMeteorWave(1)))remaining--;
+  if(spawnMeteor(Math.random,openingMeteorWave(1,readCampaignDifficulty())))remaining--;
   spawnTimer=4.5;
  }
  if(wave===3){message('WAVE 3: MASS EVACUATION — PROTECT CHINOOK CHOPPERS!');evacuationChapter?.start();schoolShieldUntil=elapsed+9999;shieldMesh.visible=true;} if(wave===7||wave===9||wave===12||wave===13){secondaryEscortTimer=5.5;} if(!skipChapterIntroCinematic&&CAMPAIGN_CHAPTERS.some(c=>c.start===wave))showChapterTransition();if(wave>=6&&!schoolFire.some(f=>Math.abs(f.root.position.x-20.2)<2&&Math.abs(f.root.position.y-8.8)<2))ignite(20.2,8.8,-1.0);if(wave>=6&&!craters.some(cr=>Math.abs(cr.x)<6&&Math.abs(cr.z-18)<6))addCrater(0,18,4.4);if(wave>=6)addStorefrontSpiderwebCrack();if(wave===6)message('ICE PURSUIT — AVOID ELECTRICAL BEAMS');if(wave===11)message('MILITARY OCCUPATION — DODGE OR INTERCEPT MISSILES');if(wave===6||wave===11||wave===15)message('A NEW CHAPTER BEGINS — THE STREET RESETS, BUT SCARS REMAIN.');
@@ -7818,7 +7818,7 @@ window.__DD_QA={snap,
   }),
   stageOpeningWave:()=>run('stageOpeningWave',()=>{
    closeChapterTransition();
-   const testedWave=wave,opening=openingMeteorWave(wave);
+   const testedWave=wave,opening=openingMeteorWave(wave,readCampaignDifficulty());
    if(!opening)throw Error('Opening-wave fixture requires wave 1–4');
    dragon.position.y=flightCeiling;
    const view=camera.clone();
