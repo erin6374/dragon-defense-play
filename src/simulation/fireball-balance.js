@@ -8,8 +8,12 @@ const OPENING_WAVES = [
   { count: 16, size: 11.0, kind: 'flaming' }
 ];
 
-export function openingMeteorWave(wave) {
-  return OPENING_WAVES[wave - 1] ?? null;
+// Provisional C19 Easy-only count reduction; preserve all other opening rules.
+const EASY_OPENING_COUNTS = [4, 6, 9, 12];
+export function openingMeteorWave(wave, difficulty = 'normal') {
+  const opening = OPENING_WAVES[wave - 1] ?? null;
+  if (!opening || difficulty !== 'easy') return opening;
+  return {...opening, count: EASY_OPENING_COUNTS[wave - 1]};
 }
 
 export function getWave1SpawnConfig(spawnIndex) {
