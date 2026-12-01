@@ -71,6 +71,7 @@ import {assessRowhouseSource} from './rendering/rowhouse-source-validation.js';
 import {createDestructibleSchool} from './rendering/destructible-school.js';
 import {createSchoolComponentIndex,sourceComponentMaterial} from './simulation/school-source-impact.js';
 import {syncThermalCraterLights,collectCraterResources,releaseCraterResources,createHeavedAsphaltRim,createVolumetricImpactBowl,createPulsatingThermalFissures,createFeatheredRadialSootDecal} from './rendering/procedural-crater.js';
+import {craterProfile,craterFootprintsOverlap,isDesignatedTrainReveal,FICTIONAL_TRAIN_SLOT} from './simulation/crater-profile.js';
 
 import {createVisualMaterials,enhanceDragon,enhanceCar,enhanceHelicopter,createCinematicWeather} from './rendering/cinematic-assets.js';
 const mobileVisual=window.matchMedia('(pointer:coarse)').matches;
@@ -157,7 +158,8 @@ const skySteps=[0xadcde0,0xa5cce8,0x8dbde1,0xf2a278,0x985878,0x242244,0x14182e,0
 // Low-draw-call atmospheric sky, with time-of-day gradient and wispy cloud detail.
 const cinematicSky=createCinematicSky(THREE,scene);
 const cinematicLighting=createCinematicLighting(renderer,scene,'cinematic');
-const cinematicFX=createCinematicEffects(THREE,scene,camera,visualBank);
+const cinematicVisualQuery=new URLSearchParams(location.search);
+const cinematicFX=createCinematicEffects(THREE,scene,camera,visualBank,{structureSmoke:cinematicVisualQuery.get('structureSmoke')!=='0',ruptureSpray:cinematicVisualQuery.get('ruptureSpray')==='1'});
 window.__DD_CINEMATIC_FX=cinematicFX;
 const finalSquadron=createFinalSquadron(scene);
 const powerGrid=createPowerGrid(THREE,scene,{batchSparks:new URLSearchParams(location.search).get('powerSparkBatch')!=='0'});
@@ -645,7 +647,7 @@ function updateFires(dt){
       new THREE.Vector3(bldg.x-bldg.w*.45,.3,bldg.front),
       new THREE.Vector3(bldg.x+bldg.w*.45,.3,bldg.front),
       2.4,
-      {brick:true}
+      {brick:true,owner:`building:${bldg.id}`}
      );
      sound('collapse',{x:bldg.x});
      message(`🔥 UNTENDED FIRE CONSUMED ${bldg.name||'BUILDING'}! FULL COLLAPSE`);
@@ -686,7 +688,7 @@ function updateFires(dt){
       cinematicFX.demolitionDustWave(
        f.root.position,
        f.root.position.clone().add(new THREE.Vector3(0,0,3.2)),
-       1.8
+       1.8,{owner:'school'}
       );
       sound('buildingCollapse',{volume:0.42,pitch:1.18});
       message('🔥 UNTENDED FIRE BURNED THROUGH FLOOR — CEILING PANCAKE COLLAPSE!');
@@ -723,7 +725,7 @@ function updateFires(dt){
    fireGroup.remove(f.root);schoolFire.splice(i,1);continue;
   }
   const fireSoot=bldg?Math.min(1.0,(bldg.fireDamage||0)*1.6+(bldg.damage||0)*0.5):(onSchoolStructure?Math.min(1.0,schoolDamage*1.5):(f.age>6.0?0.65:0.20));
-  cinematicFX.fire(f.root.position,f.age,f.size,f.suppression,'structure',fireSoot);
+  cinematicFX.fire(f.root.position,f.age,f.size,f.suppression,'structure',fireSoot,bldg?`building:${bldg.id}`:onSchoolStructure?'school':null);
  }
  if(unsuppressedSchoolFiresCount>0){
   const burnRate=Math.min(0.0075,unsuppressedSchoolFiresCount*0.0012)*dt;
@@ -1066,19 +1068,19 @@ schoolReconstruction.setEffectsHooks?.({
  onColumnBuckle:(x,y,z)=>{
   if(Math.random()<0.45){
    sound('buildingCollapse',{x});
-   cinematicFX.dustBurst(new THREE.Vector3(x,y,z),1.4);
+   cinematicFX.dustBurst(new THREE.Vector3(x,y,z),1.4,{owner:'school'});
    shake=Math.max(shake,0.40);
   }
  },
  onFloorPancake:(x,y,z)=>{
   sound('crash',{x});
-  cinematicFX.demolitionDustWave(new THREE.Vector3(x-3.2,0.4,z),new THREE.Vector3(x+3.2,0.4,z),1.8);
+  cinematicFX.demolitionDustWave(new THREE.Vector3(x-3.2,0.4,z),new THREE.Vector3(x+3.2,0.4,z),1.8,{owner:'school'});
   // RC169: Air overpressure dust blown horizontally out through window openings on floor impact
   if(cinematicFX && cinematicFX.dustBurst){
-   cinematicFX.dustBurst(new THREE.Vector3(x, Math.max(0.8, y), z + 3.8), 1.3);
-   cinematicFX.dustBurst(new THREE.Vector3(x, Math.max(0.8, y), z - 3.8), 1.3);
-   cinematicFX.dustBurst(new THREE.Vector3(x - 5.5, Math.max(0.8, y), z), 1.3);
-   cinematicFX.dustBurst(new THREE.Vector3(x + 5.5, Math.max(0.8, y), z), 1.3);
+   cinematicFX.dustBurst(new THREE.Vector3(x, Math.max(0.8, y), z + 3.8), 1.3,{owner:'school'});
+   cinematicFX.dustBurst(new THREE.Vector3(x, Math.max(0.8, y), z - 3.8), 1.3,{owner:'school'});
+   cinematicFX.dustBurst(new THREE.Vector3(x - 5.5, Math.max(0.8, y), z), 1.3,{owner:'school'});
+   cinematicFX.dustBurst(new THREE.Vector3(x + 5.5, Math.max(0.8, y), z), 1.3,{owner:'school'});
   }
   buildingElectricalShorts.triggerArc(new THREE.Vector3(x,y+0.6,z),new THREE.Vector3(x+(Math.random()-0.5)*3.2,Math.max(0.4,y-1.8),z+(Math.random()-0.5)*3.2),1.6,cinematicFX,sound);
   shake=Math.max(shake,0.55);
@@ -1086,7 +1088,7 @@ schoolReconstruction.setEffectsHooks?.({
  onFurnitureImpact:(x,y,z,zone,impactVy=3.0)=>{
   // RC167: Classroom furniture impact fracture and debris splintering
   sound('crash',{x,volume:0.35,pitch:1.35});
-  cinematicFX.dustBurst(new THREE.Vector3(x,y,z),0.55);
+  cinematicFX.dustBurst(new THREE.Vector3(x,y,z),0.55,{owner:'school'});
   const chipCount=Math.min(8,Math.floor(3+impactVy*0.75));
   for(let s=0;s<chipCount;s++){
    const cPos=new THREE.Vector3(
@@ -1904,7 +1906,7 @@ if(!updateVehicleRoute(c,dt))c.root.position.x+=c.dir*c.speed*dt*(c.windRecovery
      if(Math.random()<dt*18.0){
       _craterV1.set(c.root.position.x-c.dir*1.2,0.15,c.root.position.z+(Math.random()-0.5)*1.2);
       _craterV2.set(-c.dir*0.4+Math.random()*0.2,0.85,(Math.random()-0.5)*1.4).normalize();
-      cinematicFX.waterSpray?.(_craterV1,_craterV2,dt,{rate:2,power:0.65});
+      cinematicFX.waterSpray?.(_craterV1,_craterV2,dt,{rate:2,power:0.65,rupture:true});
       streetWaterRunoff?.triggerRipple?.(c.root.position.x,c.root.position.z,0.45);
      }
      break;
@@ -2478,21 +2480,28 @@ function addCrater(x,z,radius=3,opts={}){
  const isTitanic=opts.isTitanic||mSzVal>=9.0;
  const isColossal=opts.isMassive||mSzVal>=4.5||radius>=4.0;
  const isTitanicOrExtinction=isExtinction||isTitanic;
- const isSubwayBreach=!opts.waterOnly&&isBroadStreetCorridor&&(isTitanicOrExtinction||isColossal||opts.isSubway||radius>=2.8);
- const hasWater=!!opts.waterOnly||isSubwayBreach||(isBroadStreetCorridor&&radius>=3.2);
- // Reuse overlapping road cavities and cap detailed subway scenes before allocating meshes.
- const existing=craters.find(c=>c.isSubway===isSubwayBreach&&!!c.waterOnly===!!opts.waterOnly&&!!c.geyserGroup===hasWater&&Math.hypot(c.x-x,c.z-z)<Math.min(c.radius,radius)*.65&&c.radius>=radius*.9);
- if(existing){existing.life=existing.initialLife;return existing;}
- if(isSubwayBreach&&craters.filter(c=>c.isSubway).length>=2){
-  const index=craters.findIndex(c=>c.isSubway);
-  disposeCrater(craters.splice(index,1)[0]);
+ // Keep pre-existing rupture eligibility independent of train designation.
+ const oldBreachEligible=!opts.waterOnly&&isBroadStreetCorridor&&(isTitanicOrExtinction||isColossal||opts.isSubway||radius>=2.8);
+ const isSubwayBreach=!opts.waterOnly&&isBroadStreetCorridor&&isDesignatedTrainReveal(x,z,opts.designatedReveal);
+ const hasWater=!!opts.waterOnly||oldBreachEligible||(isBroadStreetCorridor&&radius>=3.2);
+ const surfaceProfile=!opts.waterOnly&&!isSubwayBreach?craterProfile(x,z,radius):null;
+ const footprint={x,z,radius,maskRadius:surfaceProfile?.maskRadius??radius*1.05};
+ // Exactly one active fictional reveal, even if a second explicit preset is invoked.
+ // Ordinary overlapping impacts refresh the existing cavity; no intersecting bowls.
+ if(isSubwayBreach){
+  const activeReveal=craters.find(c=>c.isSubway);
+  if(activeReveal){activeReveal.life=activeReveal.initialLife;return activeReveal;}
+  for(let i=craters.length-1;i>=0;i--)if(!craters[i].waterOnly&&craterFootprintsOverlap(craters[i],footprint))disposeCrater(craters.splice(i,1)[0]);
+ }else{
+  const existing=craters.find(c=>opts.waterOnly?c.waterOnly&&Math.hypot(c.x-x,c.z-z)<Math.min(c.radius,radius)*.65:!c.waterOnly&&craterFootprintsOverlap(c,footprint));
+  if(existing){existing.life=existing.initialLife;return existing;}
  }
 
  let mesh=null,inner=null,ember=null,rimMesh=null,subwayGroup=null,bowlMesh=null,sootDecal=null,thermalCore=null;
 
  if(isSubwayBreach){
   // 3D BROAD STREET SUBWAY CHASM & CAVERN
-  // Road deck is completely punched through into the SEPTA Broad Street line!
+  // Fictional designated train reveal; not a surveyed subway location.
   // NO opaque inner disc covering the hole!
   const apertureW=isExtinction?Math.max(26.0,radius*2.6):isTitanic?Math.max(18.0,radius*2.2):isColossal?Math.max(12.0,radius*1.95):Math.max(5.8,radius*1.85);
   const apertureD=isExtinction?Math.max(18.0,radius*2.2):isTitanic?Math.max(14.0,radius*1.85):isColossal?Math.max(8.5,radius*1.65):Math.max(4.6,radius*1.55);
@@ -2838,26 +2847,29 @@ function addCrater(x,z,radius=3,opts={}){
   scene.add(subwayGroup);
   cinematicFX.sparks(new THREE.Vector3(x,-H+0.5,z),28,1.8);
   sound('spark',{x});
-  message('🚇 BROAD STREET SUBWAY BREACH! SEPTA TRAIN CAR & CAVERN COLLAPSED');
+  message('🚇 FICTIONAL SEPTA TRAIN REVEAL — CAVERN COLLAPSED');
  } else if(!opts.waterOnly){
   // TRUE 3D PROCEDURAL VOLUMETRIC IMPACT CAVITY & HEAVED ASPHALT CREST
-  const bowlObj=createVolumetricImpactBowl(radius);
+  const bowlObj=createVolumetricImpactBowl(radius,surfaceProfile);
   bowlMesh=bowlObj.mesh;
   bowlMesh.position.set(x,0,z);
   scene.add(bowlMesh);
 
   // 3D Procedural Jagged Heaved-Asphalt Crest (buckled upward +0.28m to +0.44m)
   rimMesh=createHeavedAsphaltRim(radius,false);
+  rimMesh.scale.z=surfaceProfile.aspect;
   rimMesh.position.set(x,0,z);
   scene.add(rimMesh);
 
   // Feathered radial scorch decal (zero polygon borders)
   sootDecal=createFeatheredRadialSootDecal(radius);
+  sootDecal.scale.y=surfaceProfile.aspect;
   sootDecal.position.set(x,0.03,z);
   scene.add(sootDecal);
 
   // Pulsating subsurface thermal magma fissure bed
   thermalCore=createPulsatingThermalFissures(radius,bowlObj.depth,{externalLighting:true});
+  thermalCore.group.scale.z=surfaceProfile.aspect;
   thermalCore.group.position.set(x,-bowlObj.depth+0.06,z);
   scene.add(thermalCore.group);
   ember=thermalCore.mesh;
@@ -2895,10 +2907,15 @@ function addCrater(x,z,radius=3,opts={}){
    const puddleMat=new THREE.MeshStandardMaterial({
     color:0x152838,roughness:0.06,metalness:0.55,transparent:true,opacity:0.65,depthWrite:false
    });
-   const puddleMesh=new THREE.Mesh(new THREE.CircleGeometry(Math.min(1.8,radius*0.35),16),puddleMat);
+   // Preserve water-only surface puddles. An ordinary excavated cavity
+   // instead has its standing water inside the flat bottom cap, not a
+   // floating disk at road grade. No change to rupture/suppression origin.
+   const puddleRadius=surfaceProfile?Math.min(1.8,radius*.18*surfaceProfile.aspect):Math.min(1.8,radius*.35);
+   const puddleMesh=new THREE.Mesh(new THREE.CircleGeometry(puddleRadius,16),puddleMat);
    puddleMesh.name='asphalt-water-puddle';
    puddleMesh.rotation.x=-Math.PI*0.5;
-   puddleMesh.position.set(0,0.04,0);
+   if(surfaceProfile)puddleMesh.position.set(x-gx+surfaceProfile.drift*radius*Math.cos(surfaceProfile.phase),-surfaceProfile.depth+.04,z-gz+surfaceProfile.drift*radius*Math.sin(surfaceProfile.phase)*surfaceProfile.aspect);
+   else puddleMesh.position.set(0,0.04,0);
    geyserGroup.add(puddleMesh);
    geyserGroup.userData.puddle=puddleMesh;
   }
@@ -2909,10 +2926,10 @@ function addCrater(x,z,radius=3,opts={}){
   streetWaterRunoff?.triggerRipple?.(x, z, 1.8);
  }
 
- craters.push({x,z,radius,mesh,inner,ember,rimMesh,bowlMesh,sootDecal,thermalGroup:thermalCore?.group??null,thermalUpdate:thermalCore?.update??null,waterOnly:!!opts.waterOnly,subwayGroup,geyserGroup,isSubway:isSubwayBreach,sparkTimer:0,geyserTimer:0,life:120,initialLife:120});
+ craters.push({x,z,radius,maskRadius:footprint.maskRadius,aspect:surfaceProfile?.aspect??1,depth:surfaceProfile?.depth??(subwayGroup?-subwayGroup.userData.floodBaseY:0),mesh,inner,ember,rimMesh,bowlMesh,sootDecal,thermalGroup:thermalCore?.group??null,thermalUpdate:thermalCore?.update??null,waterOnly:!!opts.waterOnly,subwayGroup,geyserGroup,isSubway:isSubwayBreach,sparkTimer:0,geyserTimer:0,life:120,initialLife:120});
  streetStop=Math.max(streetStop,1.5);
  sound('steam',{x});
- if(craters.length>8){const c=craters.shift();disposeCrater(c);}
+ if(craters.length>8){const index=craters.findIndex(c=>!c.isSubway);disposeCrater(craters.splice(index,1)[0]);}
  neighborhood.syncCraterHoles?.(craters);cinematicFX.syncSubwayCraters?.(craters);
  return craters.at(-1);
 }
@@ -2965,11 +2982,11 @@ function updateCraters(dt){
    if(c.isSubway&&cinematicFX.waterSpray){
     _craterV1.set(c.x-2.4,-4.2,c.z);
     _craterV2.set(1.0,0.22,0.18).normalize();
-    cinematicFX.waterSpray(_craterV1,_craterV2,dt,{rate:2,power:0.85});
+    cinematicFX.waterSpray(_craterV1,_craterV2,dt,{rate:2,power:0.85,rupture:true});
     // Waterfall base impact mist
     _craterV1.set(c.x,-5.0,c.z-2.2);
     _craterV2.set(0,0.85,0.25).normalize();
-    cinematicFX.waterSpray(_craterV1,_craterV2,dt,{rate:2,power:0.70});
+    cinematicFX.waterSpray(_craterV1,_craterV2,dt,{rate:2,power:0.70,rupture:true});
    }
    const bd=c.subwayGroup.userData.animatedParts?.['subway-beacon-dome'];
    if(bd){
@@ -2993,7 +3010,7 @@ function updateCraters(dt){
     puddle.scale.setScalar(1.0+Math.sin(elapsed*2.0)*0.04);
    }
    if(cinematicFX.waterJet){
-    cinematicFX.waterJet(c.geyserGroup.position,dt,{rate:3,power:0.95,spread:0.18});
+    cinematicFX.waterJet(c.geyserGroup.position,dt,{rate:3,power:0.95,spread:0.18,rupture:true});
    }
    for(const f of schoolFire){
     if(f.root.position.distanceTo(c.geyserGroup.position)<16.0){
@@ -4680,7 +4697,7 @@ function damage(x,z,y=7,meteor=null){
  if(expansionOwner){
   const budget=schoolMeteorBudget(meteor?.size??1.8);
   if(expansion.strikeTarget(expansionOwner.id,budget/.15,{x,y,z})){
-   cinematicFX.dustBurst(new THREE.Vector3(x,y,z),Math.min(2.5,profile.strength),{brick:true,count:12});
+   cinematicFX.dustBurst(new THREE.Vector3(x,y,z),Math.min(2.5,profile.strength),{brick:true,count:12,owner:`expansion:${expansionOwner.id}`});
    emitImpact(x,y,z,40,profile.strength);sound('impact',{x});
   }
   return;
@@ -4729,10 +4746,10 @@ function damage(x,z,y=7,meteor=null){
   const before=effectiveTarget.damage;
   northBroadModels.impactBuilding(effectiveTarget.id,new THREE.Vector3(targetX,targetY,hitZ),Math.min(blastRadius,8),Math.min(blastStrength,3),Boolean(owner));
   lost=effectiveTarget.damage>before?1:0;
-  cinematicFX.dustBurst(new THREE.Vector3(targetX,targetY,hitZ),Math.min(2.5,blastStrength*1.2),{brick:true,count:16});
+  cinematicFX.dustBurst(new THREE.Vector3(targetX,targetY,hitZ),Math.min(2.5,blastStrength*1.2),{brick:true,count:16,owner:`building:${effectiveTarget.id}`});
   if(lost>0){emitMeteorShrapnel(new THREE.Vector3(targetX,targetY,hitZ),Math.min(4,lost*.3+1.2));for(let j=0;performanceLab.isEnabled('particles')&&j<Math.min(14,lost*3)&&impactParticles.length<210;j++)impactParticles.push({pool:5,position:new THREE.Vector3(targetX+(Math.random()-.5)*2,targetY+(Math.random()-.5)*1.4,hitZ+.3),velocity:new THREE.Vector3((Math.random()-.5)*7,2+Math.random()*5,(Math.random()-.5)*5),scale:.04+Math.random()*.12,life:.7+Math.random()*.5,ttl:1.2,smoke:false});}flashAt(targetX,targetY,hitZ,4.2);panicCrowdAt(targetX,hitZ,38);
   emitImpact(targetX,targetY,hitZ,185,1.38);
-  if(lost>0&&Math.random()<profile.fire*(diffMode==='hard'?1.5:1)){ignite(targetX,targetY,hitZ);cinematicFX.fire(new THREE.Vector3(targetX,targetY,hitZ),elapsed,Math.max(2.5,profile.radius*1.1),.48,'structure');if(Math.random()<.82)ignite(targetX+(Math.random()-.5)*3.2,Math.max(1,targetY-1.2),hitZ-.20);
+  if(lost>0&&Math.random()<profile.fire*(diffMode==='hard'?1.5:1)){ignite(targetX,targetY,hitZ);cinematicFX.fire(new THREE.Vector3(targetX,targetY,hitZ),elapsed,Math.max(2.5,profile.radius*1.1),.48,'structure',0,`building:${effectiveTarget.id}`);if(Math.random()<.82)ignite(targetX+(Math.random()-.5)*3.2,Math.max(1,targetY-1.2),hitZ-.20);
    if(Math.random()<.55)ignite(targetX+(Math.random()-.5)*4.5,Math.min(14,targetY+1.8),hitZ-.35);
   }
   if(lost>0)score=Math.max(0,score-30);
@@ -4743,7 +4760,7 @@ function damage(x,z,y=7,meteor=null){
    lost=architecture.impact(new THREE.Vector3(targetX,targetY,hitZ),r,
      (pos,type)=>debrisPiece(pos,type===2?'glass':type===3?'roof':type===4?'stone':'brick'));
   }
-  emitImpact(targetX,targetY,hitZ,180,1.3);flashAt(targetX,targetY,hitZ,4.4);cinematicFX.fire(new THREE.Vector3(targetX,targetY,hitZ),elapsed,Math.max(2.8,r*1.1),.45,'structure');
+  emitImpact(targetX,targetY,hitZ,180,1.3);flashAt(targetX,targetY,hitZ,4.4);cinematicFX.fire(new THREE.Vector3(targetX,targetY,hitZ),elapsed,Math.max(2.8,r*1.1),.45,'structure',0,'school');
   // Damage accumulates against the actual school. When the gauge reaches 0%,
   // the architectural building is fully removed, not just cosmetically scarred.
   const previousDamage=schoolDamage;
@@ -5162,7 +5179,7 @@ function newWave(){waveClearZoomBlend=0.0;const chapterIndex=(wave<=5?1:wave<=10
   if(spawnMeteor(Math.random,openingMeteorWave(1,readCampaignDifficulty())))remaining--;
   spawnTimer=4.5;
  }
- if(wave===3){message('WAVE 3: MASS EVACUATION — PROTECT CHINOOK CHOPPERS!');evacuationChapter?.start();schoolShieldUntil=elapsed+9999;shieldMesh.visible=true;} if(wave===7||wave===9||wave===12||wave===13){secondaryEscortTimer=5.5;} if(!skipChapterIntroCinematic&&CAMPAIGN_CHAPTERS.some(c=>c.start===wave))showChapterTransition();if(wave>=6&&!schoolFire.some(f=>Math.abs(f.root.position.x-20.2)<2&&Math.abs(f.root.position.y-8.8)<2))ignite(20.2,8.8,-1.0);if(wave>=6&&!craters.some(cr=>Math.abs(cr.x)<6&&Math.abs(cr.z-18)<6))addCrater(0,18,4.4);if(wave>=6)addStorefrontSpiderwebCrack();if(wave===6)message('ICE PURSUIT — AVOID ELECTRICAL BEAMS');if(wave===11)message('MILITARY OCCUPATION — DODGE OR INTERCEPT MISSILES');if(wave===6||wave===11||wave===15)message('A NEW CHAPTER BEGINS — THE STREET RESETS, BUT SCARS REMAIN.');
+ if(wave===3){message('WAVE 3: MASS EVACUATION — PROTECT CHINOOK CHOPPERS!');evacuationChapter?.start();schoolShieldUntil=elapsed+9999;shieldMesh.visible=true;} if(wave===7||wave===9||wave===12||wave===13){secondaryEscortTimer=5.5;} if(!skipChapterIntroCinematic&&CAMPAIGN_CHAPTERS.some(c=>c.start===wave))showChapterTransition();if(wave>=6&&!schoolFire.some(f=>Math.abs(f.root.position.x-20.2)<2&&Math.abs(f.root.position.y-8.8)<2))ignite(20.2,8.8,-1.0);if(wave>=6&&!craters.some(cr=>cr.isSubway))addCrater(FICTIONAL_TRAIN_SLOT.x,FICTIONAL_TRAIN_SLOT.z,5.5,{designatedReveal:true,size:6.8,isMassive:true});if(wave>=6)addStorefrontSpiderwebCrack();if(wave===6)message('ICE PURSUIT — AVOID ELECTRICAL BEAMS');if(wave===11)message('MILITARY OCCUPATION — DODGE OR INTERCEPT MISSILES');if(wave===6||wave===11||wave===15)message('A NEW CHAPTER BEGINS — THE STREET RESETS, BUT SCARS REMAIN.');
 }
 function reset(){readCampaignStartWave();readCampaignDifficulty();trainingMissions?.reset();cancelChapterCinematic();clearPendingBarrages();setInspectionCamera('street');northBroadModels?.restore?.();tacticalTrialActive=false;trialCompleted=false;trialTimer=0;rallyShieldQueued=false;schoolReconstruction?.reset();finalSquadron.clear();militaryOccupation.reset();cinematicFX.reset();frameHealth.reset();playtestFrameMs.length=0;peakDrawCalls=0;stallEvents.length=0;for(const a of Object.values(detailedTimings))a.length=0;frameGovernor.reset();adaptiveResolution=1;adaptiveAdjustments=0;applyVisualPreset();nextLaneByDirection.east=0;nextLaneByDirection.west=0;resetParkedCars();settledRubble.length=0;rubbleDirty=false;rubblePool.clear();for(const w of crashedWrecks)scene.remove(w.root);crashedWrecks.length=0;skylineEventTimer=3;distantTimer=3;backgroundDamageTimer=2.5;for(const h of helicopters)retireHelicopter(h);helicopters.length=0;helicopterLightPool.reset();for(const p of crowd)scene.remove(p.g);crowd.length=0;clearGasClouds();
  while(skyBursts.length)releaseSkyObject(skyBursts.pop());for(const m of distantStreaks)m.sprite.removeFromParent();distantStreaks.length=0;dangerZones.length=0;
@@ -5325,6 +5342,7 @@ function repairAllBuildings(){
  for(const c of craters){disposeCrater(c);}
  craters.length=0;
  neighborhood.syncCraterHoles?.([]);cinematicFX.syncSubwayCraters?.([]);streetWaterRunoff.reset();
+ cinematicFX.clearBuildingEffects();
  hp=100;
  updateHud();
  sound('bonus');
@@ -5429,7 +5447,7 @@ function runPresetBorehole(){
 
 function runPresetSubway(){
  setInspectionCamera('street');
- addCrater(0,BROAD_CENTER,5.5,{isSubway:true,size:6.8,isMassive:true});
+ addCrater(FICTIONAL_TRAIN_SLOT.x,FICTIONAL_TRAIN_SLOT.z,5.5,{designatedReveal:true,size:6.8,isMassive:true});
  sound('crash',{x:0});
  sound('warning');
  cinematicFX.demolitionDustWave(new THREE.Vector3(-6,0.4,BROAD_CENTER),new THREE.Vector3(6,0.4,BROAD_CENTER),2.6);
@@ -5439,7 +5457,7 @@ function runPresetSubway(){
 
 function runPresetTitanic(){
  setInspectionCamera('street');
- addCrater(0,BROAD_CENTER,7.5,{isSubway:true,size:10.5,isTitanic:true,isMassive:true});
+ addCrater(0,BROAD_CENTER,7.5,{size:10.5,isTitanic:true,isMassive:true});
  sound('collapse',{x:0});
  sound('crash',{x:0});
  sound('warning');
@@ -6937,10 +6955,11 @@ if(m.grounded){
    if(elapsed<schoolShieldUntil&&(m.impactOwner?m.impactOwner.kind==='school':ownsSchoolFootprint(schoolBounds,neighborhood.targetBuildings,m.target.x,m.target.z))){groundFireball(m.target.x,m.target.y,m.target.z,m.size);remove(meteors,i);continue;}
    if(m.boss){groundFireball(m.target.x,m.target.y,m.target.z,8);damage(m.target.x,m.target.z,m.target.y,m);remove(meteors,i);continue;}
    groundFireball(m.target.x,m.target.y,m.target.z,m.size*heat);
-   cinematicFX.burst(m.target,Math.max(.4,m.size));
+   const effectOwner=m.impactOwner?.kind==='school'?'school':m.impactOwner?.kind==='building'&&m.impactOwner.building?.id!=null?`building:${m.impactOwner.building.id}`:m.impactOwner?.kind==='expansion'&&m.impactOwner.building?.id!=null?`expansion:${m.impactOwner.building.id}`:null;
+   cinematicFX.burst(m.target,Math.max(.4,m.size),effectOwner);
    if(impactProfile(m.size,m.kind).penetrates&&m.target.z<13){
     const internal=m.target.clone().add(new THREE.Vector3(0,-1.2,-1.7));
-    cinematicFX.burst(internal,Math.max(.4,m.size*.8));
+    cinematicFX.burst(internal,Math.max(.4,m.size*.8),effectOwner);
    }
    if(m.burning){
     const count=m.kind==='flaming'?5:3;
@@ -7291,6 +7310,9 @@ window.__DD_QA={snap,
   getElectricalShortsCount:()=>electricalShortsCount,getNorthBroadEntry:(idOrAddr)=>{const e=northBroadModels?.entries?.find?.(x=>x.def.id===idOrAddr||x.def.address.includes(idOrAddr));return e?{id:e.def.id,damage:e.damage,cracksVisible:!!e.facadeCracks?.visible,cracksOpacity:e.facadeCracksMat?.opacity||0}:null;},getSchoolCracks:()=>{const g=scene.getObjectByName('TECH-FREIRE-FACADE-CRACKS');return g?{visible:!!g.visible,linesCount:g.children.length}:null;},getSkyBurstsCount:()=>skyBursts.filter(b=>b.smoke).length,getDistantSmokeMaxY:()=>{let maxY=0;for(const b of skyBursts){if(b.smoke)maxY=Math.max(maxY,b.m.position.y);}return maxY;},getCrunchedMeteors:()=>meteors.filter(m=>m.crunched||m.crunching).map(m=>({x:m.mesh?.position?.x,y:m.mesh?.position?.y,z:m.mesh?.position?.z,size:m.size,stopY:m.crunchStopY,kind:m.kind,crunched:m.crunched,crunching:m.crunching})),getBoreholeSeveredCount:()=>schoolReconstruction?.getPieces?.().filter(p=>p.falling&&p.vy<-5.0).length||0,getInteriorProxiesVisibleCount:()=>northBroadModels?.entries?.filter(e=>e.interiorProxy?.visible).length||0,isSchoolEffectsHooked:()=>!!schoolReconstruction,getSchoolStats:()=>schoolReconstruction?.stats?.(),collapseSchool:()=>schoolReconstruction?.collapse(),hasFloodedSubwayWater:()=>craters.some(c=>c.subwayGroup?.getObjectByName?.('subway-flooded-water')),setSubwayCam:(active)=>{setInspectionCamera(active?'subway':'street');return subwayCamActive;},isSubwayCamActive:()=>subwayCamActive,setBasementCam:(active)=>{setInspectionCamera(active?'basement':'street');return basementCamActive;},isBasementCamActive:()=>basementCamActive,igniteBlock:()=>igniteBlock(),getBurningBuildingsCount:()=>neighborhood.targetBuildings.filter(b=>schoolFire.some(sf=>Math.abs(sf.root.position.x-b.x)<b.w*0.6&&Math.abs(sf.root.position.z-b.z)<b.d*0.6)).length,hasWaterMainGeyser:()=>craters.some(c=>c.geyserGroup),
    getWaterParticleCount:()=>cinematicFX.getWaterParticleCount?cinematicFX.getWaterParticleCount():0,
    getCinematicStats:()=>cinematicFX.stats?cinematicFX.stats():null,
+   getCinematicVisualBank:()=>visualBank,
+   setCinematicVisualOptions:opts=>cinematicFX.setVisualOptions(opts),
+   getOwnedCinematicEffects:(owner=null)=>cinematicFX.ownedEffects(owner),
    getBuildingSlots:()=>buildingRegistry.getBuildingSlots(),
    swapBuildingModel:(id,source,opts)=>buildingRegistry.swapBuildingModel(id,source,opts),
    loadBuildingManifest:(m)=>buildingRegistry.loadBuildingManifest(m),
@@ -7428,6 +7450,9 @@ window.__DD_QA={snap,
   park13VegetationPreviewStats:()=>neighborhood.vegetationPreviewStats(),
   park13VegetationPreviewWind:(dt,origin,dx,dz,pulse)=>{if(!neighborhood.vegetationPreviewStats())throw Error('Vegetation preview disabled');updateWindPlanting(dt,origin,dx,dz,pulse);return neighborhood.vegetationPreviewStats();},
   park13TargetAt:(x,z)=>neighborhood.park13?.targetAt(x,z)??null,
+  park13OwnerState:id=>neighborhood.park13?.ownerState(id)??null,
+  park13RepairOwner:id=>neighborhood.park13?.repairOwner(id)??false,
+  park13ProbeContact:(start,end)=>{const h=traceMeteorCollision(start,end,neighborhood.targetBuildings,schoolBounds,schoolDamage<1,neighborhood.park13?.collisionParcels);return h?{kind:h.kind,id:h.building?.id??null,point:h.point}:null;},
   park13TraceImpact:(start,end,size=4)=>run('park13TraceImpact',()=>{
    const hit=traceMeteorCollision(start,end,neighborhood.targetBuildings,schoolBounds,schoolDamage<1,neighborhood.park13?.collisionParcels);
    if(hit?.kind!=='expansion')return {kind:hit?.kind??null};

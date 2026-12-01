@@ -20,7 +20,7 @@ export function createPark13Fragments(T,capacity=256){
   mesh.count=count;mesh.visible=count>0;
   mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
  }
- function spawn(x,y,z,budget,color=0x95745c){
+ function spawn(x,y,z,budget,color=0x95745c,ownerId=null){
   if(![x,y,z,budget].every(Number.isFinite)||budget<=0)return 0;
   const n=Math.min(24,Math.max(4,Math.ceil(budget*110)));
   for(let i=0;i<n;i++){
@@ -33,7 +33,7 @@ export function createPark13Fragments(T,capacity=256){
    Object.assign(p,{x:x+(rand(3)-.5)*.7,y:Math.max(.3,y)+(rand(4)-.5)*.3,z:z+(rand(5)-.5)*.7,
     vx:Math.cos(angle)*speed,vy:1.0+rand(6)*3.0,vz:Math.sin(angle)*speed,
     rx:rand(7)*6,ry:rand(8)*6,rz:rand(9)*6,spin:2+rand(10)*4,
-    s:.18+rand(11)*.55,age:0,life:3.2+rand(12)*2.0,color});
+    s:.18+rand(11)*.55,age:0,life:3.2+rand(12)*2.0,color,ownerId});
    spawned++;
   }
   sync();return n;
@@ -53,5 +53,7 @@ export function createPark13Fragments(T,capacity=256){
   sync();
  }
  function clear(){count=0;mesh.count=0;mesh.visible=false;serial=0;spawned=0;evicted=0;}
- return {mesh,spawn,update,clear,stats:()=>({active:count,capacity,spawned,evicted,drawObjects:count?1:0})};
+ function countOwner(id){let n=0;for(let i=0;i<count;i++)if(slots[i].ownerId===id)n++;return n;}
+ function clearOwner(id){for(let i=count-1;i>=0;i--)if(slots[i].ownerId===id){const last=--count,p=slots[i];slots[i]=slots[last];slots[last]=p;}sync();}
+ return {mesh,spawn,update,clear,countOwner,clearOwner,stats:()=>({active:count,capacity,spawned,evicted,drawObjects:count?1:0})};
 }

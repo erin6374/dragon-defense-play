@@ -1,5 +1,6 @@
 // Park-to-13th integration pilot: pinned Viewer geometry, independent of damageable parcels.
 import {createPark13Fragments} from './park13-fragments.js';
+import {createPark13Rubble} from './park13-rubble.js';
 import {buildPark13Breach,createPark13BreachTracer} from './park13-breach.js';
 import {renderPark13Record} from '../../broad-street/park13-integration/park13-background.mjs';
 import {VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z} from '../simulation/viewer-parcels.js';
@@ -403,6 +404,7 @@ export function createPark13Expansion(T,data){
  const breachMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide});
  const breachMesh=new T.Mesh(new T.BufferGeometry(),breachMaterial);breachMesh.name='Park13 exposed structure';breachMesh.visible=false;root.add(breachMesh);
  const fragments=createPark13Fragments(T);root.add(fragments.mesh);
+ const rubble=createPark13Rubble(T);root.add(rubble.root);
  let breachBatchDepth=0,breachDirty=false,breachRebuilds=0,breachCapacity=0,breachAllocations=0,breachNormalTriangles=0;
  // Cache flat normals from the exact float32 positions used for collision
  // and rendering. Unchanged parcels never recompute their normals.
@@ -445,7 +447,8 @@ export function createPark13Expansion(T,data){
   g.boundingBox=bounds;g.boundingSphere=bounds.getBoundingSphere(new T.Sphere());
  }
  function setDamage(id,value){const o=owners.get(id);if(!o||!Number.isFinite(value))return false;const d=Math.max(0,Math.min(1,value));if(d===o.damage)return true;
-  if(d===0)o.impacts.length=0;
+  if(d===0){o.impacts.length=0;fragments.clearOwner(id);}
+  rubble.set(o.record,d===1);
   o.damage=d;const h=d===1?.025:1-.75*d;o.collision.damage=d;o.collision.h=o.record.height*h;
   const height=o.record.height;
   const deform=(y,x,z)=>park13DamageHeight(y,x,z,height,d,o.impacts);
@@ -510,7 +513,9 @@ export function createPark13Expansion(T,data){
   try{return fn();}
   finally{breachBatchDepth--;if(!breachBatchDepth&&breachDirty)syncBreaches();}
  }
- function restore(){batchDamage(()=>{for(const id of [...changed])setDamage(id,0);fragments.clear();});}
+ function restore(){batchDamage(()=>{for(const id of [...changed])setDamage(id,0);fragments.clear();rubble.clear();});}
+ function ownerState(id){const o=owners.get(id);if(!o)return null;return {id:o.id,collisionId:o.collision.id,ownerStable:collisionParcels.includes(o.collision),damage:o.damage,collisionDamage:o.collision.damage,height:o.collision.h,proxy:o.damage>=1?'terminal-disabled':o.collision.traceBreach?'breach-triangles':'intact-prism',impacts:o.impacts.length,fragments:fragments.countOwner(id),rubble:rubble.describe(id)};}
+ function repairOwner(id){return setDamage(id,0);}
  function inside(r,x,z){let hit=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [a,b]=r[i],[c,e]=r[j];if((b>z)!==(e>z)&&x<(c-a)*(z-b)/(e-b)+a)hit=!hit;}return hit;}
  function targetAt(x,z){if(!Number.isFinite(x)||!Number.isFinite(z))return null;const lx=x-VIEWER_TO_GAME_X,lz=z-VIEWER_TO_GAME_Z;for(const o of owners.values()){if(o.damage>=1)continue;const r=o.record;if(r.polys.some(p=>inside(p[0],lx,lz)&&!p.slice(1).some(h=>inside(h,lx,lz))))return {id:o.id,x,z,y:o.collision.h,damage:o.damage};}return null;}
  function strikeTarget(id,strength,point=null){const o=owners.get(id);if(!o||!Number.isFinite(strength)||strength<=0||o.damage>=1)return false;
@@ -520,9 +525,9 @@ export function createPark13Expansion(T,data){
    if(o.impacts.length>32)o.impacts.shift();
   }
   const applied=setDamage(id,o.damage+budget);
-  if(applied&&point&&[point.x,point.y,point.z].every(Number.isFinite))fragments.spawn(point.x-VIEWER_TO_GAME_X,Math.max(.3,Math.min(o.record.height,point.y)),point.z-VIEWER_TO_GAME_Z,budget,o.volumes[0]?.color??0x95745c);
+  if(applied&&point&&[point.x,point.y,point.z].every(Number.isFinite))fragments.spawn(point.x-VIEWER_TO_GAME_X,Math.max(.3,Math.min(o.record.height,point.y)),point.z-VIEWER_TO_GAME_Z,budget,o.volumes[0]?.color??0x95745c,id);
   return applied;
  }
  root.updateMatrixWorld(true);
- return {root,inventory,collisionParcels,setDamage,restore,targetAt,strikeTarget,batchDamage,update:fragments.update,damageOf:id=>owners.get(id)?.damage??null,stats:()=>({source:data.source,buildings:inventory.length,volumes:volumeCount,details:detailCount,components:volumeCount+detailCount,triangles,architectureDrawObjects:architecture.children.length,surfaceDrawObjects:publicRealm.children.length,roadMarkings:data.roadMarkings?.length??0,markingDrawObjects:paintPositions.length?1:0,realmCounts:data.realmCounts,held:data.held.length,damageable:false,parcelDamagePrototype:true,localizedDamage:true,fragments:fragments.stats(),breached:breaches.size,breachDrawObjects:breachMesh.visible?1:0,breachRebuilds,breachAllocations,breachCapacityVertices:breachCapacity/3,breachNormalTriangles,breachTriangles:[...breaches.values()].reduce((sum,b)=>sum+b.positions.length/9,0),removedTriangles:[...breaches.values()].reduce((sum,b)=>sum+b.removed,0),interiorTriangles:[...breaches.values()].reduce((sum,b)=>sum+b.interiorTriangles,0),clippedDetails:[...breaches.values()].reduce((sum,b)=>sum+b.clippedDetails.size,0),reliefRemovedTriangles:[...breaches.values()].reduce((sum,b)=>sum+b.reliefRemoved,0),impactSites:[...changed].reduce((sum,id)=>sum+owners.get(id).impacts.length,0),damaged:changed.size,visible:root.visible})};
+ return {root,inventory,collisionParcels,setDamage,restore,ownerState,repairOwner,targetAt,strikeTarget,batchDamage,update:fragments.update,damageOf:id=>owners.get(id)?.damage??null,stats:()=>({source:data.source,buildings:inventory.length,volumes:volumeCount,details:detailCount,components:volumeCount+detailCount,triangles,architectureDrawObjects:architecture.children.length,surfaceDrawObjects:publicRealm.children.length,roadMarkings:data.roadMarkings?.length??0,markingDrawObjects:paintPositions.length?1:0,realmCounts:data.realmCounts,held:data.held.length,damageable:false,parcelDamagePrototype:true,localizedDamage:true,fragments:fragments.stats(),rubble:rubble.stats(),breached:breaches.size,breachDrawObjects:breachMesh.visible?1:0,breachRebuilds,breachAllocations,breachCapacityVertices:breachCapacity/3,breachNormalTriangles,breachTriangles:[...breaches.values()].reduce((sum,b)=>sum+b.positions.length/9,0),removedTriangles:[...breaches.values()].reduce((sum,b)=>sum+b.removed,0),interiorTriangles:[...breaches.values()].reduce((sum,b)=>sum+b.interiorTriangles,0),clippedDetails:[...breaches.values()].reduce((sum,b)=>sum+b.clippedDetails.size,0),reliefRemovedTriangles:[...breaches.values()].reduce((sum,b)=>sum+b.reliefRemoved,0),impactSites:[...changed].reduce((sum,id)=>sum+owners.get(id).impacts.length,0),damaged:changed.size,visible:root.visible})};
 }

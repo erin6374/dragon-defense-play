@@ -1,0 +1,422 @@
+name: Preview 12 I06 combined staging regression
+on:
+  push:
+    branches: ['staging/preview12-i06']
+permissions:
+  contents: read
+concurrency:
+  group: preview12-i06-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  geometry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      QA_SOURCE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact source and native Node version
+        run: |
+          test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
+          node --version
+      - name: A01 identity and placement
+        run: node tests/preview12-architecture-fixtures.mjs
+      - name: A02 expansion facade corrections
+        run: node tests/preview12-architecture-a02.mjs
+      - name: A03 Watts rear facade corrections
+        run: node tests/preview12-architecture-a03.mjs
+      - name: A04 standard Park frontage corrections
+        run: node scripts/audit-preview12-architecture-a04.mjs
+      - name: A05 specialist landing
+        run: node scripts/audit-preview12-architecture-a05.mjs
+      - name: A06 mesh-inclusive contact graph
+        run: node broad-street/park-contact-audit.mjs
+      - name: A06 shared porch model seam
+        run: node scripts/audit-preview12-architecture-a06.mjs
+
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      QA_SOURCE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source and focused checks
+        run: |
+          test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
+          node --check qa/preview12-physics-browser.mjs
+          node tests/preview12-physics-contact.mjs
+      - run: npm install --prefix "$RUNNER_TEMP/integration-qa" --no-save playwright-core@1.56.1
+      - name: Execute production meteor tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 > preview12-physics-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/build-info.json >/dev/null; then break; fi
+            sleep 1
+          done
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/integration-qa/node_modules/playwright-core/index.mjs"
+          node qa/preview12-physics-browser.mjs
+          node qa/integration-destruction-acceptance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview12-physics-${{ github.sha }}
+          path: |
+            preview12-physics-output/
+            integration-destruction-output/
+            preview12-physics-server.log
+          retention-days: 14
+
+  input:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact source and syntax
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --check qa/preview12-input-browser.mjs
+          node qa/check-build-info.mjs
+          node --check src/game.js
+      - run: npm install --prefix "$RUNNER_TEMP/integration-qa" --no-save playwright-core@1.56.1
+      - name: Run actual browser input smoke
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 > preview12-input-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/build-info.json >/dev/null; then break; fi
+            sleep 1
+          done
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/integration-qa/node_modules/playwright-core/index.mjs"
+          node qa/preview12-input-browser.mjs
+      - name: Retain input screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview12-input-${{ github.sha }}
+          path: |
+            preview12-input-output/
+            preview12-input-server.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  threat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact source and syntax
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --check qa/integration-threat-acceptance.mjs
+          node qa/check-build-info.mjs
+          node tests/preview12-radar-contract.mjs
+      - run: npm install --prefix "$RUNNER_TEMP/integration-qa" --no-save playwright-core@1.56.1
+      - name: Run actual radar and meteor readability review
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 > integration-threat-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/build-info.json >/dev/null; then break; fi
+            sleep 1
+          done
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/integration-qa/node_modules/playwright-core/index.mjs"
+          node qa/integration-threat-acceptance.mjs
+      - name: Retain threat screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-threat-${{ github.sha }}
+          path: |
+            integration-threat-output/
+            integration-threat-server.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  opening:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Source parity and syntax
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor d97451249b9d007c0311559d07059aa675ef2391 HEAD
+          node --check qa/preview12-opening-browser.mjs
+          node tests/preview12-easy-opening.mjs
+      - run: npm install --prefix "$RUNNER_TEMP/integration-qa" --no-save playwright-core@1.56.1
+      - name: Actual browser opening comparison
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 > preview12-opening-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/build-info.json >/dev/null; then break; fi
+            sleep 1
+          done
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/integration-qa/node_modules/playwright-core/index.mjs"
+          node qa/preview12-opening-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview12-opening-${{ github.sha }}
+          path: |
+            preview12-opening-output/
+            preview12-opening-server.log
+          retention-days: 14
+
+  a09:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      QA_SOURCE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact SHA and focused native geometry checks
+        run: |
+          test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
+          node tests/a09-exposed-interiors.mjs
+      - run: npm install --prefix "$RUNNER_TEMP/a09-qa" --no-save playwright-core@1.56.1
+      - name: Actual Three.js cutaway examples near and far
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 > a09-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do if curl -fsS http://127.0.0.1:8765/qa/a09-interiors.html >/dev/null; then break; fi; sleep 1; done
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/a09-qa/node_modules/playwright-core/index.mjs"
+          node qa/a09-interiors-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a09-interiors-${{ github.sha }}
+          path: |
+            a09-interior-output/
+            a09-server.log
+          retention-days: 14
+
+  a10:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      QA_SOURCE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact SHA and native adapter lifecycle
+        run: |
+          test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
+          node tests/a10-interior-visibility.mjs
+      - run: npm install --prefix "$RUNNER_TEMP/a10-qa" --no-save playwright-core@1.56.1
+      - name: Actual browser matched state captures
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 > a10-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do if curl -fsS http://127.0.0.1:8765/qa/a10-interior-visibility.html >/dev/null; then break; fi; sleep 1; done
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/a10-qa/node_modules/playwright-core/index.mjs"
+          node qa/a10-interior-visibility-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a10-interiors-${{ github.sha }}
+          path: |
+            a10-interior-output/
+            a10-server.log
+          retention-days: 14
+
+  p06:
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      QA_SOURCE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact source and syntax
+        run: |
+          test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
+          node --check qa/preview12-crater-browser.mjs
+          node --check qa/preview12-collapse-browser.mjs
+          node --check src/rendering/park13-rubble.js
+          node tests/preview12-physics-contact.mjs
+      - run: npm install --prefix "$RUNNER_TEMP/integration-qa" --no-save playwright-core@1.56.1
+      - name: Run actual terminal collapse
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 > preview12-collapse-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/build-info.json >/dev/null; then break; fi
+            sleep 1
+          done
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/integration-qa/node_modules/playwright-core/index.mjs"
+          node qa/preview12-crater-browser.mjs
+          node qa/preview12-collapse-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview12-collapse-${{ github.sha }}
+          path: |
+            preview12-crater-output/
+            preview12-collapse-output/
+            preview12-collapse-server.log
+          retention-days: 14
+
+  e02:
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact source and syntax
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --check qa/preview12-effects-repair.mjs
+          node qa/check-build-info.mjs
+          node tests/preview12-dust-wave.mjs
+          node tests/preview12-effects-repair.mjs
+      - run: npm install --prefix "$RUNNER_TEMP/integration-qa" --no-save playwright-core@1.56.1
+      - name: Run actual renderer owner repair
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 > preview12-effects-repair-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/build-info.json >/dev/null; then break; fi
+            sleep 1
+          done
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/integration-qa/node_modules/playwright-core/index.mjs"
+          node qa/preview12-effects-repair.mjs
+      - name: Retain effects screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview12-effects-repair-${{ github.sha }}
+          path: |
+            preview12-effects-repair-output/
+            preview12-effects-repair-server.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  e03:
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact source and syntax
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --check qa/preview12-effects-smoke.mjs
+          node qa/check-build-info.mjs
+          node tests/preview12-dust-wave.mjs
+          node tests/preview12-effects-repair.mjs
+          node tests/preview12-effects-smoke.mjs
+          git show ba1ddadb8bc367790a66a84c68a18e75399af9e8:src/rendering/cinematic-effects.js > qa/e03-baseline-renderer.mjs
+      - run: npm install --prefix "$RUNNER_TEMP/integration-qa" --no-save playwright-core@1.56.1
+      - name: Run production smoke and rupture rendering
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 > preview12-effects-smoke-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/build-info.json >/dev/null; then break; fi
+            sleep 1
+          done
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/integration-qa/node_modules/playwright-core/index.mjs"
+          node qa/preview12-effects-smoke.mjs
+      - name: Retain effects screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview12-effects-smoke-${{ github.sha }}
+          path: |
+            preview12-effects-smoke-output/
+            preview12-effects-smoke-server.log
+          if-no-files-found: warn
+          retention-days: 14
