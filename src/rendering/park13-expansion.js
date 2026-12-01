@@ -314,7 +314,7 @@ export function park13AerialRoofTone(record,h,color,base){
  const ref=AERIAL_ROOF_TONES[record.id];
  return !record.provisionalOnly&&ref?.address===record.address&&color===0x737471&&Math.abs(h-.15)<1e-8&&Math.abs(base-(record.height-.06))<1e-8?ref.color:color;
 }
-export function createPark13Expansion(T,data){
+export function createPark13Expansion(T,data,{onOwnerCommitted=null}={}){
  const root=new T.Group();root.name='Park-to-13th GIS expansion candidate';root.position.set(VIEWER_TO_GAME_X,0,VIEWER_TO_GAME_Z);
  const architecture=new T.Group();architecture.name='Pinned source architecture';root.add(architecture);
  const material=new Map(),volumes=new Map(),details=new Map(),dummy=new T.Object3D(),cube=new T.BoxGeometry(1,1,1);
@@ -406,6 +406,10 @@ export function createPark13Expansion(T,data){
  const fragments=createPark13Fragments(T);root.add(fragments.mesh);
  const rubble=createPark13Rubble(T);root.add(rubble.root);
  let breachBatchDepth=0,breachDirty=false,breachRebuilds=0,breachCapacity=0,breachAllocations=0,breachNormalTriangles=0;
+ const pendingPresentation=new Set();
+ // Bound decorative boxes below the worst-case roof: same cap/hinge and maximum
+ // possible dent from the authoritative deformation, without inventing supports.
+ function publishPresentation(){if(!onOwnerCommitted||breachBatchDepth)return;for(const id of pendingPresentation){const o=owners.get(id),h=o.record.height,d=o.damage,cap=h*(1-.75*d),hinge=Math.max(0,cap-h*.28),dent=h*.24*o.impacts.reduce((s,p)=>s+p.budget,0);const ceiling=d===1?0:d===0?h:Math.max(0,cap-Math.min(dent,Math.max(0,cap-hinge)*.8));onOwnerCommitted(ownerState(id),ceiling);}pendingPresentation.clear();}
  // Cache flat normals from the exact float32 positions used for collision
  // and rendering. Unchanged parcels never recompute their normals.
  function prepareBreach(b){
@@ -504,14 +508,14 @@ export function createPark13Expansion(T,data){
    v.mesh.setMatrixAt(v.index,matrix);v.mesh.instanceMatrix.addUpdateRange(v.index*16,16);v.mesh.instanceMatrix.needsUpdate=true;
   }
   if(breach||hadBreach)syncBreaches();
-  if(d)changed.add(id);else changed.delete(id);return true;
+  if(d)changed.add(id);else changed.delete(id);if(onOwnerCommitted){pendingPresentation.add(id);publishPresentation();}return true;
  }
  // Synchronous transaction: parcel collision/damage state is updated at each
  // strike, but visual batch publication occurs once at the outer boundary.
  function batchDamage(fn){
   breachBatchDepth++;
   try{return fn();}
-  finally{breachBatchDepth--;if(!breachBatchDepth&&breachDirty)syncBreaches();}
+  finally{breachBatchDepth--;if(!breachBatchDepth&&breachDirty)syncBreaches();publishPresentation();}
  }
  function restore(){batchDamage(()=>{for(const id of [...changed])setDamage(id,0);fragments.clear();rubble.clear();});}
  function ownerState(id){const o=owners.get(id);if(!o)return null;return {id:o.id,collisionId:o.collision.id,ownerStable:collisionParcels.includes(o.collision),damage:o.damage,collisionDamage:o.collision.damage,height:o.collision.h,proxy:o.damage>=1?'terminal-disabled':o.collision.traceBreach?'breach-triangles':'intact-prism',impacts:o.impacts.length,fragments:fragments.countOwner(id),rubble:rubble.describe(id)};}

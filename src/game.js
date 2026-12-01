@@ -409,7 +409,7 @@ import {buildNeighborhood} from './neighborhood.js';
 import {loadPark13Expansion} from './rendering/park13-expansion.js';
 const viewerGrid=await loadViewerGrid();
 const park13Data=new URLSearchParams(location.search).get('park13')==='1'?await loadPark13Expansion():null;
-const neighborhood=buildNeighborhood({scene,staticGroup,block,material,visualBank,grid:viewerGrid,park13Data,park13TreesPreview:new URLSearchParams(location.search).get('park13trees')==='preview'});
+const neighborhood=buildNeighborhood({scene,staticGroup,block,material,visualBank,grid:viewerGrid,park13Data,park13TreesPreview:new URLSearchParams(location.search).get('park13trees')==='preview',park13InteriorPreview:new URLSearchParams(location.search).get('park13Interiors')==='1'});
 // The school is drawn by the FBX ONLY when available. No second window/card facade.
 const northBroadModels=createViewerCityModels(scene,neighborhood.city);
 const parcelRenderCullEnabled=new URLSearchParams(location.search).get('parcelCull')!=='0';
@@ -7451,7 +7451,11 @@ window.__DD_QA={snap,
   park13VegetationPreviewWind:(dt,origin,dx,dz,pulse)=>{if(!neighborhood.vegetationPreviewStats())throw Error('Vegetation preview disabled');updateWindPlanting(dt,origin,dx,dz,pulse);return neighborhood.vegetationPreviewStats();},
   park13TargetAt:(x,z)=>neighborhood.park13?.targetAt(x,z)??null,
   park13OwnerState:id=>neighborhood.park13?.ownerState(id)??null,
-  park13RepairOwner:id=>neighborhood.park13?.repairOwner(id)??false,
+  // QA-scoped orchestration only: structural repair followed by matching presentation cleanup.
+  // Pending gameplay/fire queues are deliberately not mutated.
+  park13RepairOwner:id=>{const ok=neighborhood.park13?.repairOwner(id)??false;if(ok)cinematicFX.clearBuildingEffects(`expansion:${id}`);return ok;},
+  park13InteriorState:id=>neighborhood.park13InteriorState(id),
+  park13InteriorLOD:(id,lod)=>neighborhood.park13InteriorLOD(id,lod),
   park13ProbeContact:(start,end)=>{const h=traceMeteorCollision(start,end,neighborhood.targetBuildings,schoolBounds,schoolDamage<1,neighborhood.park13?.collisionParcels);return h?{kind:h.kind,id:h.building?.id??null,point:h.point}:null;},
   park13TraceImpact:(start,end,size=4)=>run('park13TraceImpact',()=>{
    const hit=traceMeteorCollision(start,end,neighborhood.targetBuildings,schoolBounds,schoolDamage<1,neighborhood.park13?.collisionParcels);
