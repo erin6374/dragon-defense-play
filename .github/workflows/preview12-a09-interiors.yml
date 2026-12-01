@@ -1,0 +1,44 @@
+name: A09 exposed interior pilot
+on:
+  push:
+    branches: ['work/preview12-architecture']
+    paths: ['src/rendering/exposed-interior-*.js','tests/a09-exposed-interiors.mjs','qa/a09-interiors.html','qa/a09-interiors-browser.mjs','.github/workflows/preview12-a09-interiors.yml']
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      QA_SOURCE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact SHA and focused native geometry checks
+        run: |
+          test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
+          node tests/a09-exposed-interiors.mjs
+      - run: npm install --prefix "$RUNNER_TEMP/a09-qa" --no-save playwright-core@1.56.1
+      - name: Actual Three.js cutaway examples near and far
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 > a09-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do if curl -fsS http://127.0.0.1:8765/qa/a09-interiors.html >/dev/null; then break; fi; sleep 1; done
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/a09-qa/node_modules/playwright-core/index.mjs"
+          node qa/a09-interiors-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a09-interiors-${{ github.sha }}
+          path: |
+            a09-interior-output/
+            a09-server.log
+          retention-days: 14
