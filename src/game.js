@@ -71,6 +71,7 @@ import {assessRowhouseSource} from './rendering/rowhouse-source-validation.js';
 import {createDestructibleSchool} from './rendering/destructible-school.js';
 import {createSchoolComponentIndex,sourceComponentMaterial} from './simulation/school-source-impact.js';
 import {syncThermalCraterLights,collectCraterResources,releaseCraterResources,createHeavedAsphaltRim,createVolumetricImpactBowl,createPulsatingThermalFissures,createFeatheredRadialSootDecal} from './rendering/procedural-crater.js';
+import {craterProfile,craterFootprintsOverlap,isDesignatedTrainReveal,FICTIONAL_TRAIN_SLOT} from './simulation/crater-profile.js';
 
 import {createVisualMaterials,enhanceDragon,enhanceCar,enhanceHelicopter,createCinematicWeather} from './rendering/cinematic-assets.js';
 const mobileVisual=window.matchMedia('(pointer:coarse)').matches;
@@ -2478,21 +2479,28 @@ function addCrater(x,z,radius=3,opts={}){
  const isTitanic=opts.isTitanic||mSzVal>=9.0;
  const isColossal=opts.isMassive||mSzVal>=4.5||radius>=4.0;
  const isTitanicOrExtinction=isExtinction||isTitanic;
- const isSubwayBreach=!opts.waterOnly&&isBroadStreetCorridor&&(isTitanicOrExtinction||isColossal||opts.isSubway||radius>=2.8);
- const hasWater=!!opts.waterOnly||isSubwayBreach||(isBroadStreetCorridor&&radius>=3.2);
- // Reuse overlapping road cavities and cap detailed subway scenes before allocating meshes.
- const existing=craters.find(c=>c.isSubway===isSubwayBreach&&!!c.waterOnly===!!opts.waterOnly&&!!c.geyserGroup===hasWater&&Math.hypot(c.x-x,c.z-z)<Math.min(c.radius,radius)*.65&&c.radius>=radius*.9);
- if(existing){existing.life=existing.initialLife;return existing;}
- if(isSubwayBreach&&craters.filter(c=>c.isSubway).length>=2){
-  const index=craters.findIndex(c=>c.isSubway);
-  disposeCrater(craters.splice(index,1)[0]);
+ // Keep pre-existing rupture eligibility independent of train designation.
+ const oldBreachEligible=!opts.waterOnly&&isBroadStreetCorridor&&(isTitanicOrExtinction||isColossal||opts.isSubway||radius>=2.8);
+ const isSubwayBreach=!opts.waterOnly&&isBroadStreetCorridor&&isDesignatedTrainReveal(x,z,opts.designatedReveal);
+ const hasWater=!!opts.waterOnly||oldBreachEligible||(isBroadStreetCorridor&&radius>=3.2);
+ const surfaceProfile=!opts.waterOnly&&!isSubwayBreach?craterProfile(x,z,radius):null;
+ const footprint={x,z,radius,maskRadius:surfaceProfile?.maskRadius??radius*1.05};
+ // Exactly one active fictional reveal, even if a second explicit preset is invoked.
+ // Ordinary overlapping impacts refresh the existing cavity; no intersecting bowls.
+ if(isSubwayBreach){
+  const activeReveal=craters.find(c=>c.isSubway);
+  if(activeReveal){activeReveal.life=activeReveal.initialLife;return activeReveal;}
+  for(let i=craters.length-1;i>=0;i--)if(!craters[i].waterOnly&&craterFootprintsOverlap(craters[i],footprint))disposeCrater(craters.splice(i,1)[0]);
+ }else{
+  const existing=craters.find(c=>opts.waterOnly?c.waterOnly&&Math.hypot(c.x-x,c.z-z)<Math.min(c.radius,radius)*.65:!c.waterOnly&&craterFootprintsOverlap(c,footprint));
+  if(existing){existing.life=existing.initialLife;return existing;}
  }
 
  let mesh=null,inner=null,ember=null,rimMesh=null,subwayGroup=null,bowlMesh=null,sootDecal=null,thermalCore=null;
 
  if(isSubwayBreach){
   // 3D BROAD STREET SUBWAY CHASM & CAVERN
-  // Road deck is completely punched through into the SEPTA Broad Street line!
+  // Fictional designated train reveal; not a surveyed subway location.
   // NO opaque inner disc covering the hole!
   const apertureW=isExtinction?Math.max(26.0,radius*2.6):isTitanic?Math.max(18.0,radius*2.2):isColossal?Math.max(12.0,radius*1.95):Math.max(5.8,radius*1.85);
   const apertureD=isExtinction?Math.max(18.0,radius*2.2):isTitanic?Math.max(14.0,radius*1.85):isColossal?Math.max(8.5,radius*1.65):Math.max(4.6,radius*1.55);
@@ -2838,26 +2846,29 @@ function addCrater(x,z,radius=3,opts={}){
   scene.add(subwayGroup);
   cinematicFX.sparks(new THREE.Vector3(x,-H+0.5,z),28,1.8);
   sound('spark',{x});
-  message('🚇 BROAD STREET SUBWAY BREACH! SEPTA TRAIN CAR & CAVERN COLLAPSED');
+  message('🚇 FICTIONAL SEPTA TRAIN REVEAL — CAVERN COLLAPSED');
  } else if(!opts.waterOnly){
   // TRUE 3D PROCEDURAL VOLUMETRIC IMPACT CAVITY & HEAVED ASPHALT CREST
-  const bowlObj=createVolumetricImpactBowl(radius);
+  const bowlObj=createVolumetricImpactBowl(radius,surfaceProfile);
   bowlMesh=bowlObj.mesh;
   bowlMesh.position.set(x,0,z);
   scene.add(bowlMesh);
 
   // 3D Procedural Jagged Heaved-Asphalt Crest (buckled upward +0.28m to +0.44m)
   rimMesh=createHeavedAsphaltRim(radius,false);
+  rimMesh.scale.z=surfaceProfile.aspect;
   rimMesh.position.set(x,0,z);
   scene.add(rimMesh);
 
   // Feathered radial scorch decal (zero polygon borders)
   sootDecal=createFeatheredRadialSootDecal(radius);
+  sootDecal.scale.y=surfaceProfile.aspect;
   sootDecal.position.set(x,0.03,z);
   scene.add(sootDecal);
 
   // Pulsating subsurface thermal magma fissure bed
   thermalCore=createPulsatingThermalFissures(radius,bowlObj.depth,{externalLighting:true});
+  thermalCore.group.scale.z=surfaceProfile.aspect;
   thermalCore.group.position.set(x,-bowlObj.depth+0.06,z);
   scene.add(thermalCore.group);
   ember=thermalCore.mesh;
@@ -2909,10 +2920,10 @@ function addCrater(x,z,radius=3,opts={}){
   streetWaterRunoff?.triggerRipple?.(x, z, 1.8);
  }
 
- craters.push({x,z,radius,mesh,inner,ember,rimMesh,bowlMesh,sootDecal,thermalGroup:thermalCore?.group??null,thermalUpdate:thermalCore?.update??null,waterOnly:!!opts.waterOnly,subwayGroup,geyserGroup,isSubway:isSubwayBreach,sparkTimer:0,geyserTimer:0,life:120,initialLife:120});
+ craters.push({x,z,radius,maskRadius:footprint.maskRadius,aspect:surfaceProfile?.aspect??1,depth:surfaceProfile?.depth??(subwayGroup?-subwayGroup.userData.floodBaseY:0),mesh,inner,ember,rimMesh,bowlMesh,sootDecal,thermalGroup:thermalCore?.group??null,thermalUpdate:thermalCore?.update??null,waterOnly:!!opts.waterOnly,subwayGroup,geyserGroup,isSubway:isSubwayBreach,sparkTimer:0,geyserTimer:0,life:120,initialLife:120});
  streetStop=Math.max(streetStop,1.5);
  sound('steam',{x});
- if(craters.length>8){const c=craters.shift();disposeCrater(c);}
+ if(craters.length>8){const index=craters.findIndex(c=>!c.isSubway);disposeCrater(craters.splice(index,1)[0]);}
  neighborhood.syncCraterHoles?.(craters);cinematicFX.syncSubwayCraters?.(craters);
  return craters.at(-1);
 }
@@ -5113,7 +5124,7 @@ function newWave(){waveClearZoomBlend=0.0;const chapterIndex=(wave<=5?1:wave<=10
   if(spawnMeteor(Math.random,openingMeteorWave(1)))remaining--;
   spawnTimer=4.5;
  }
- if(wave===3){message('WAVE 3: MASS EVACUATION — PROTECT CHINOOK CHOPPERS!');evacuationChapter?.start();schoolShieldUntil=elapsed+9999;shieldMesh.visible=true;} if(wave===7||wave===9||wave===12||wave===13){secondaryEscortTimer=5.5;} if(!skipChapterIntroCinematic&&CAMPAIGN_CHAPTERS.some(c=>c.start===wave))showChapterTransition();if(wave>=6&&!schoolFire.some(f=>Math.abs(f.root.position.x-20.2)<2&&Math.abs(f.root.position.y-8.8)<2))ignite(20.2,8.8,-1.0);if(wave>=6&&!craters.some(cr=>Math.abs(cr.x)<6&&Math.abs(cr.z-18)<6))addCrater(0,18,4.4);if(wave>=6)addStorefrontSpiderwebCrack();if(wave===6)message('ICE PURSUIT — AVOID ELECTRICAL BEAMS');if(wave===11)message('MILITARY OCCUPATION — DODGE OR INTERCEPT MISSILES');if(wave===6||wave===11||wave===15)message('A NEW CHAPTER BEGINS — THE STREET RESETS, BUT SCARS REMAIN.');
+ if(wave===3){message('WAVE 3: MASS EVACUATION — PROTECT CHINOOK CHOPPERS!');evacuationChapter?.start();schoolShieldUntil=elapsed+9999;shieldMesh.visible=true;} if(wave===7||wave===9||wave===12||wave===13){secondaryEscortTimer=5.5;} if(!skipChapterIntroCinematic&&CAMPAIGN_CHAPTERS.some(c=>c.start===wave))showChapterTransition();if(wave>=6&&!schoolFire.some(f=>Math.abs(f.root.position.x-20.2)<2&&Math.abs(f.root.position.y-8.8)<2))ignite(20.2,8.8,-1.0);if(wave>=6&&!craters.some(cr=>cr.isSubway))addCrater(FICTIONAL_TRAIN_SLOT.x,FICTIONAL_TRAIN_SLOT.z,5.5,{designatedReveal:true,size:6.8,isMassive:true});if(wave>=6)addStorefrontSpiderwebCrack();if(wave===6)message('ICE PURSUIT — AVOID ELECTRICAL BEAMS');if(wave===11)message('MILITARY OCCUPATION — DODGE OR INTERCEPT MISSILES');if(wave===6||wave===11||wave===15)message('A NEW CHAPTER BEGINS — THE STREET RESETS, BUT SCARS REMAIN.');
 }
 function reset(){readCampaignStartWave();readCampaignDifficulty();trainingMissions?.reset();cancelChapterCinematic();clearPendingBarrages();setInspectionCamera('street');northBroadModels?.restore?.();tacticalTrialActive=false;trialCompleted=false;trialTimer=0;rallyShieldQueued=false;schoolReconstruction?.reset();finalSquadron.clear();militaryOccupation.reset();cinematicFX.reset();frameHealth.reset();playtestFrameMs.length=0;peakDrawCalls=0;stallEvents.length=0;for(const a of Object.values(detailedTimings))a.length=0;frameGovernor.reset();adaptiveResolution=1;adaptiveAdjustments=0;applyVisualPreset();nextLaneByDirection.east=0;nextLaneByDirection.west=0;resetParkedCars();settledRubble.length=0;rubbleDirty=false;rubblePool.clear();for(const w of crashedWrecks)scene.remove(w.root);crashedWrecks.length=0;skylineEventTimer=3;distantTimer=3;backgroundDamageTimer=2.5;for(const h of helicopters)retireHelicopter(h);helicopters.length=0;helicopterLightPool.reset();for(const p of crowd)scene.remove(p.g);crowd.length=0;clearGasClouds();
  while(skyBursts.length)releaseSkyObject(skyBursts.pop());for(const m of distantStreaks)m.sprite.removeFromParent();distantStreaks.length=0;dangerZones.length=0;
@@ -5380,7 +5391,7 @@ function runPresetBorehole(){
 
 function runPresetSubway(){
  setInspectionCamera('street');
- addCrater(0,BROAD_CENTER,5.5,{isSubway:true,size:6.8,isMassive:true});
+ addCrater(FICTIONAL_TRAIN_SLOT.x,FICTIONAL_TRAIN_SLOT.z,5.5,{designatedReveal:true,size:6.8,isMassive:true});
  sound('crash',{x:0});
  sound('warning');
  cinematicFX.demolitionDustWave(new THREE.Vector3(-6,0.4,BROAD_CENTER),new THREE.Vector3(6,0.4,BROAD_CENTER),2.6);
@@ -5390,7 +5401,7 @@ function runPresetSubway(){
 
 function runPresetTitanic(){
  setInspectionCamera('street');
- addCrater(0,BROAD_CENTER,7.5,{isSubway:true,size:10.5,isTitanic:true,isMassive:true});
+ addCrater(0,BROAD_CENTER,7.5,{size:10.5,isTitanic:true,isMassive:true});
  sound('collapse',{x:0});
  sound('crash',{x:0});
  sound('warning');

@@ -261,8 +261,9 @@ export function createHeavedAsphaltRim(radius, isSubway = false) {
 /**
  * Creates true 3D volumetric parabolic bowl for non-subway impacts with granular basaltic interior.
  */
-export function createVolumetricImpactBowl(radius) {
-  const depth = Math.min(3.2, 1.1 + radius * 0.32);
+export function createVolumetricImpactBowl(radius, profile = null) {
+  const depth = profile?.depth ?? Math.min(3.2, 1.1 + radius * 0.32);
+  const aspect=profile?.aspect??1,phase=profile?.phase??0,drift=profile?.drift??0;
   const rings = 5;
   const segments = 28;
 
@@ -272,15 +273,16 @@ export function createVolumetricImpactBowl(radius) {
 
   for (let r = 0; r < rings; r++) {
     const frac = r / (rings - 1); // 0 to 1
-    const rRad = radius * (0.84 - frac * 0.56);
-    const yDepth = (r === 0) ? 0.18 : (-depth * Math.pow(frac, 1.35));
+    // The outer ring must cover the full mask, including polygon chord error.
+    const rRad = radius * (0.98 - frac * 0.70);
+    const yDepth = (r === 0) ? 0.02 : (-depth * Math.pow(frac, 1.35));
 
     for (let s = 0; s < segments; s++) {
       const angle = (s / segments) * Math.PI * 2;
-      const noise = (r === 0) ? 0 : (Math.sin(s * 4.7 + r * 2.1) * 0.08 * radius);
-      const px = Math.cos(angle) * (rRad + noise);
-      const pz = Math.sin(angle) * (rRad + noise);
-      const py = yDepth + (r > 0 ? (Math.cos(s * 3.3) * 0.06 * depth) : 0);
+      const noise = (r === 0) ? 0 : (Math.sin(s * 4.7 + r * 2.1 + phase) * 0.055 * radius);
+      const px = Math.cos(angle) * (rRad + noise)+drift*radius*frac*Math.cos(phase);
+      const pz = (Math.sin(angle) * (rRad + noise)+drift*radius*frac*Math.sin(phase))*aspect;
+      const py = yDepth + (r > 0 ? Math.cos(s * 3.3+phase) * 0.04 * depth*(1-frac) : 0);
 
       positions.push(px, py, pz);
 
@@ -308,7 +310,7 @@ export function createVolumetricImpactBowl(radius) {
 
   // Center bottom cap
   const centerIdx = positions.length / 3;
-  positions.push(0, -depth, 0);
+  positions.push(drift*radius*Math.cos(phase), -depth, drift*radius*Math.sin(phase)*aspect);
   colors.push(0.018, 0.015, 0.012);
 
   const bottomRingStart = (rings - 1) * segments;

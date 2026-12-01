@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { createDistantNeighborhood } from './rendering/distant-neighborhood.js';
 import { createStructuralCity } from './rendering/structural-city.js';
-import { craterHolesUniform,patchCraterDiscardShader } from './rendering/crater-holes.js';
+import { craterHolesUniform,craterAspectsUniform,patchCraterDiscardShader } from './rendering/crater-holes.js';
 import { containsParcel,viewerParcels,schoolGameEnvelope,VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z } from './simulation/viewer-parcels.js';
 import { createBroadStreetSurface } from '../broad-street/broad-street-surface-review35.mjs';
 import { createJunctionApproaches } from '../broad-street/junction-approaches-review36.mjs';
@@ -153,11 +153,11 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
    const surfaceCraters=activeCraters.filter(c=>!c.waterOnly&&c.life>0);
    for(const [i,hole] of craterHolesUniform.value.entries()){
     const cr=surfaceCraters[i];
-    if(cr&&cr.life>0)hole.set(cr.x,cr.z,(cr.radius*(cr.isSubway?1.05:.92))**2,cr.isSubway?1:.5);
-    else hole.set(0,0,0,0);
+    if(cr&&cr.life>0){hole.set(cr.x,cr.z,(cr.maskRadius??cr.radius*(cr.isSubway?1.05:.92))**2,cr.isSubway?1:.5);craterAspectsUniform.value[i]=cr.aspect??1;}
+    else{hole.set(0,0,0,0);craterAspectsUniform.value[i]=1;}
    }
   },
-  getCraterUniforms:()=>craterHolesUniform.value.map(v=>({x:v.x,z:v.y,rSq:v.z,active:v.w})),
+  getCraterUniforms:()=>craterHolesUniform.value.map((v,i)=>({x:v.x,z:v.y,rSq:v.z,active:v.w,aspect:craterAspectsUniform.value[i]})),
   setRubbleVisible:city.setRubbleVisible,setParticlesEnabled:city.setParticlesEnabled
  };
 }

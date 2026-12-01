@@ -1,8 +1,13 @@
-name: Preview 12 terminal collapse pilot
+name: Preview 12 crater and P05 regression
 on:
   push:
     branches: ['work/preview12-physics']
     paths:
+      - 'qa/preview12-crater-browser.mjs'
+      - 'src/simulation/crater-profile.js'
+      - 'src/rendering/procedural-crater.js'
+      - 'src/rendering/crater-holes.js'
+      - 'src/neighborhood.js'
       - 'qa/preview12-collapse-browser.mjs'
       - '.github/workflows/preview12-collapse-qa.yml'
       - 'src/rendering/park13-rubble.js'
@@ -30,6 +35,7 @@ jobs:
       - name: Exact source and syntax
         run: |
           test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
+          node --check qa/preview12-crater-browser.mjs
           node --check qa/preview12-collapse-browser.mjs
           node --check src/rendering/park13-rubble.js
           node tests/preview12-physics-contact.mjs
@@ -46,12 +52,14 @@ jobs:
             sleep 1
           done
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/integration-qa/node_modules/playwright-core/index.mjs"
+          node qa/preview12-crater-browser.mjs
           node qa/preview12-collapse-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: preview12-collapse-${{ github.sha }}
           path: |
+            preview12-crater-output/
             preview12-collapse-output/
             preview12-collapse-server.log
           retention-days: 14
