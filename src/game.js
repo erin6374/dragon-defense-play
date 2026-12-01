@@ -157,7 +157,8 @@ const skySteps=[0xadcde0,0xa5cce8,0x8dbde1,0xf2a278,0x985878,0x242244,0x14182e,0
 // Low-draw-call atmospheric sky, with time-of-day gradient and wispy cloud detail.
 const cinematicSky=createCinematicSky(THREE,scene);
 const cinematicLighting=createCinematicLighting(renderer,scene,'cinematic');
-const cinematicFX=createCinematicEffects(THREE,scene,camera,visualBank);
+const cinematicVisualQuery=new URLSearchParams(location.search);
+const cinematicFX=createCinematicEffects(THREE,scene,camera,visualBank,{structureSmoke:cinematicVisualQuery.get('structureSmoke')!=='0',ruptureSpray:cinematicVisualQuery.get('ruptureSpray')==='1'});
 window.__DD_CINEMATIC_FX=cinematicFX;
 const finalSquadron=createFinalSquadron(scene);
 const powerGrid=createPowerGrid(THREE,scene,{batchSparks:new URLSearchParams(location.search).get('powerSparkBatch')!=='0'});
@@ -1904,7 +1905,7 @@ if(!updateVehicleRoute(c,dt))c.root.position.x+=c.dir*c.speed*dt*(c.windRecovery
      if(Math.random()<dt*18.0){
       _craterV1.set(c.root.position.x-c.dir*1.2,0.15,c.root.position.z+(Math.random()-0.5)*1.2);
       _craterV2.set(-c.dir*0.4+Math.random()*0.2,0.85,(Math.random()-0.5)*1.4).normalize();
-      cinematicFX.waterSpray?.(_craterV1,_craterV2,dt,{rate:2,power:0.65});
+      cinematicFX.waterSpray?.(_craterV1,_craterV2,dt,{rate:2,power:0.65,rupture:true});
       streetWaterRunoff?.triggerRipple?.(c.root.position.x,c.root.position.z,0.45);
      }
      break;
@@ -2965,11 +2966,11 @@ function updateCraters(dt){
    if(c.isSubway&&cinematicFX.waterSpray){
     _craterV1.set(c.x-2.4,-4.2,c.z);
     _craterV2.set(1.0,0.22,0.18).normalize();
-    cinematicFX.waterSpray(_craterV1,_craterV2,dt,{rate:2,power:0.85});
+    cinematicFX.waterSpray(_craterV1,_craterV2,dt,{rate:2,power:0.85,rupture:true});
     // Waterfall base impact mist
     _craterV1.set(c.x,-5.0,c.z-2.2);
     _craterV2.set(0,0.85,0.25).normalize();
-    cinematicFX.waterSpray(_craterV1,_craterV2,dt,{rate:2,power:0.70});
+    cinematicFX.waterSpray(_craterV1,_craterV2,dt,{rate:2,power:0.70,rupture:true});
    }
    const bd=c.subwayGroup.userData.animatedParts?.['subway-beacon-dome'];
    if(bd){
@@ -2993,7 +2994,7 @@ function updateCraters(dt){
     puddle.scale.setScalar(1.0+Math.sin(elapsed*2.0)*0.04);
    }
    if(cinematicFX.waterJet){
-    cinematicFX.waterJet(c.geyserGroup.position,dt,{rate:3,power:0.95,spread:0.18});
+    cinematicFX.waterJet(c.geyserGroup.position,dt,{rate:3,power:0.95,spread:0.18,rupture:true});
    }
    for(const f of schoolFire){
     if(f.root.position.distanceTo(c.geyserGroup.position)<16.0){
@@ -7244,6 +7245,8 @@ window.__DD_QA={snap,
   getElectricalShortsCount:()=>electricalShortsCount,getNorthBroadEntry:(idOrAddr)=>{const e=northBroadModels?.entries?.find?.(x=>x.def.id===idOrAddr||x.def.address.includes(idOrAddr));return e?{id:e.def.id,damage:e.damage,cracksVisible:!!e.facadeCracks?.visible,cracksOpacity:e.facadeCracksMat?.opacity||0}:null;},getSchoolCracks:()=>{const g=scene.getObjectByName('TECH-FREIRE-FACADE-CRACKS');return g?{visible:!!g.visible,linesCount:g.children.length}:null;},getSkyBurstsCount:()=>skyBursts.filter(b=>b.smoke).length,getDistantSmokeMaxY:()=>{let maxY=0;for(const b of skyBursts){if(b.smoke)maxY=Math.max(maxY,b.m.position.y);}return maxY;},getCrunchedMeteors:()=>meteors.filter(m=>m.crunched||m.crunching).map(m=>({x:m.mesh?.position?.x,y:m.mesh?.position?.y,z:m.mesh?.position?.z,size:m.size,stopY:m.crunchStopY,kind:m.kind,crunched:m.crunched,crunching:m.crunching})),getBoreholeSeveredCount:()=>schoolReconstruction?.getPieces?.().filter(p=>p.falling&&p.vy<-5.0).length||0,getInteriorProxiesVisibleCount:()=>northBroadModels?.entries?.filter(e=>e.interiorProxy?.visible).length||0,isSchoolEffectsHooked:()=>!!schoolReconstruction,getSchoolStats:()=>schoolReconstruction?.stats?.(),collapseSchool:()=>schoolReconstruction?.collapse(),hasFloodedSubwayWater:()=>craters.some(c=>c.subwayGroup?.getObjectByName?.('subway-flooded-water')),setSubwayCam:(active)=>{setInspectionCamera(active?'subway':'street');return subwayCamActive;},isSubwayCamActive:()=>subwayCamActive,setBasementCam:(active)=>{setInspectionCamera(active?'basement':'street');return basementCamActive;},isBasementCamActive:()=>basementCamActive,igniteBlock:()=>igniteBlock(),getBurningBuildingsCount:()=>neighborhood.targetBuildings.filter(b=>schoolFire.some(sf=>Math.abs(sf.root.position.x-b.x)<b.w*0.6&&Math.abs(sf.root.position.z-b.z)<b.d*0.6)).length,hasWaterMainGeyser:()=>craters.some(c=>c.geyserGroup),
    getWaterParticleCount:()=>cinematicFX.getWaterParticleCount?cinematicFX.getWaterParticleCount():0,
    getCinematicStats:()=>cinematicFX.stats?cinematicFX.stats():null,
+   getCinematicVisualBank:()=>visualBank,
+   setCinematicVisualOptions:opts=>cinematicFX.setVisualOptions(opts),
    getOwnedCinematicEffects:(owner=null)=>cinematicFX.ownedEffects(owner),
    getBuildingSlots:()=>buildingRegistry.getBuildingSlots(),
    swapBuildingModel:(id,source,opts)=>buildingRegistry.swapBuildingModel(id,source,opts),

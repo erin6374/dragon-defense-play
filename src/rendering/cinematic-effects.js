@@ -40,10 +40,14 @@ export function createEffectDescriptors(capacity){
   }};
 }
 
-export function createCinematicEffects(T,scene,camera,bank){
+// Camera distance in game metres. Keep the existing shared batch; no added draw calls.
+export function structureSmokeCount(distance){return distance<70?10:distance<140?6:4;}
+
+export function createCinematicEffects(T,scene,camera,bank,options={}){
  const dummy=new T.Object3D();let clock=0;
  const windOrigin=new T.Vector3(),windDirection=new T.Vector3(1,0,0);
  let windStrength=0;
+ let structureSmokeEnabled=options.structureSmoke!==false,ruptureSprayEnabled=options.ruptureSpray===true;
 
  // Pre-allocated scratch objects to completely eliminate runtime garbage collection
  const _v1=new T.Vector3(),_v2=new T.Vector3(),_v3=new T.Vector3(),_v4=new T.Vector3();
@@ -189,7 +193,7 @@ export function createCinematicEffects(T,scene,camera,bank){
  }
  let waterHead=0;
 
- function spawnWaterParticle(x,y,z,vx,vy,vz,life,initialSize,targetSize,opacity,isMist,col){
+ function spawnWaterParticle(x,y,z,vx,vy,vz,life,initialSize,targetSize,opacity,isMist,col,rupture=false){
   const wp=waterParticles[waterHead];
   waterHead=(waterHead+1)%MAX_WATER;
   wp.active=true;
@@ -202,7 +206,7 @@ export function createCinematicEffects(T,scene,camera,bank){
   wp.maxOpacity=opacity;
   wp.rot=Math.random()*Math.PI*2;
   wp.rotSpeed=(Math.random()-0.5)*3.2;
-  wp.isMist=!!isMist;
+  wp.isMist=!!isMist;wp.rupture=rupture;
   if(col)wp.color.copy(col);else wp.color.setHex(0xffffff);
   return wp;
  }
@@ -275,6 +279,7 @@ export function createCinematicEffects(T,scene,camera,bank){
  }
 
  function waterJet(pos,dt,opts={}){
+  if(opts.rupture&&!ruptureSprayEnabled)return;
   const rate=opts.rate||4;
   const power=opts.power||1.0;
   const originY=pos.y||0.2;
@@ -295,7 +300,7 @@ export function createCinematicEffects(T,scene,camera,bank){
    const initSize=0.22+Math.random()*0.20;
    const targetSize=initSize*(3.2+Math.random()*2.0);
    const alpha=0.45+Math.random()*0.25;
-   spawnWaterParticle(ox,originY,oz,vx,vy,vz,life,initSize,targetSize,alpha,false,waterWhiteColor);
+   spawnWaterParticle(ox,originY,oz,vx,vy,vz,life,initSize,targetSize,alpha,false,waterWhiteColor,!!opts.rupture);
   }
 
   // Soft billowing white mist canopy at apex
@@ -311,7 +316,7 @@ export function createCinematicEffects(T,scene,camera,bank){
    const initSize=0.65+Math.random()*0.45;
    const targetSize=initSize*(3.2+Math.random()*2.2);
    const alpha=0.25+Math.random()*0.18;
-   spawnWaterParticle(mx,originY+0.4,mz,mvx,mvy,mvz,life,initSize,targetSize,alpha,true,waterMistColor);
+   spawnWaterParticle(mx,originY+0.4,mz,mvx,mvy,mvz,life,initSize,targetSize,alpha,true,waterMistColor,!!opts.rupture);
   }
 
   // Ground churning boiling foam around rupture
@@ -327,11 +332,12 @@ export function createCinematicEffects(T,scene,camera,bank){
    const initSize=0.55+Math.random()*0.35;
    const targetSize=initSize*1.8;
    const alpha=0.48+Math.random()*0.22;
-   spawnWaterParticle(fx,originY+0.1,fz,fvx,fvy,fvz,life,initSize,targetSize,alpha,false,waterFoamColor);
+   spawnWaterParticle(fx,originY+0.1,fz,fvx,fvy,fvz,life,initSize,targetSize,alpha,false,waterFoamColor,!!opts.rupture);
   }
  }
 
  function waterSpray(pos,dir,dt,opts={}){
+  if(opts.rupture&&!ruptureSprayEnabled)return;
   const rate=opts.rate||3;
   const power=opts.power||1.0;
   for(let i=0;i<rate;i++){
@@ -344,7 +350,7 @@ export function createCinematicEffects(T,scene,camera,bank){
    const initSize=0.20+Math.random()*0.18;
    const targetSize=initSize*3.2;
    const alpha=0.42+Math.random()*0.20;
-   spawnWaterParticle(pos.x,pos.y,pos.z,vx,vy,vz,life,initSize,targetSize,alpha,false,waterWhiteColor);
+   spawnWaterParticle(pos.x,pos.y,pos.z,vx,vy,vz,life,initSize,targetSize,alpha,false,waterWhiteColor,!!opts.rupture);
   }
  }
 
@@ -471,7 +477,7 @@ export function createCinematicEffects(T,scene,camera,bank){
    const progress=wp.age/wp.life;
    const size=wp.initialSize+(wp.targetSize-wp.initialSize)*Math.pow(progress,0.68);
    const alpha=wp.maxOpacity*Math.sin(Math.pow(progress,0.45)*Math.PI);
-   spray.add(wp.p,size,size,alpha,wp.rot,wp.color);
+   spray.add(wp.p,size,size,alpha,wp.rot,wp.color,wp.rupture?'rupture-spray':null);
   }
  }
 
@@ -492,7 +498,7 @@ export function createCinematicEffects(T,scene,camera,bank){
 
   const fastTrail=style==='meteor';
   const flameCount=fastTrail?3:5;
-  const smokeCount=fastTrail?5:20; // RC173: Optimized to 20 for fluid 60fps without losing plume fullness
+  const smokeCount=fastTrail?5:structureSmokeEnabled?structureSmokeCount(camera.position.distanceTo(pos)):0;
 
   for(let i=0;i<flameCount&&flame.n<flame.capacity;i++){
    const t=age*(1.7+i*.19)+i*2.3;
@@ -513,9 +519,11 @@ export function createCinematicEffects(T,scene,camera,bank){
    const swirlX=Math.cos(curlAngle)*curlR*(fastTrail?.25:.65);
    const swirlZ=Math.sin(curlAngle)*curlR*(fastTrail?.25:.65);
    const wandering=Math.sin(age*0.7+i*1.8)*size*(fastTrail?.25:.55);
-   const scale=fastTrail?size*(.85+t*.30):size*(1.85+Math.pow(t,1.22)*1.95);
-   const y=fastTrail?.5+t*.80:1.6+Math.pow(t,1.52)*4.2;
-   const highWind=fastTrail?0:Math.min(26.0,Math.pow(t,1.22)*1.5);
+   // Compact, fuller lower plume: the old structure sheets extended far above the source
+   // and multiplied a low-alpha atlas by a steep second attenuation. Preserve meteor trail.
+   const scale=fastTrail?size*(.85+t*.30):Math.min(18,size*(2.0+progress*5.0));
+   const y=fastTrail?.5+t*.80:1.2+Math.min(32,progress*size*14);
+   const highWind=fastTrail?0:progress*4.0;
 
    _offset.set(
     wandering+swirlX+t*(fastTrail?.12:.28)+windDirection.x*windAtFire*t*2.0-highWind,
@@ -525,9 +533,9 @@ export function createCinematicEffects(T,scene,camera,bank){
    _v1.copy(pos).add(_offset);
 
    const alt=Math.max(0,_v1.y-pos.y);
-   const altFade=Math.max(0.05,Math.pow(Math.max(0,1.0-progress),2.1));
+   const altFade=Math.max(0.20,1-progress*.78);
    const altitudeDissipation=fastTrail?1.0:altFade;
-   const puffAlpha=Math.sin(Math.pow(progress,0.60)*Math.PI)*(fastTrail?.20:(.38-.12*suppression)*altitudeDissipation)*(1-windAtFire*.55);
+   const puffAlpha=Math.sin(Math.pow(progress,0.60)*Math.PI)*(fastTrail?.20:(.98-.28*suppression)*altitudeDissipation)*(1-windAtFire*.55);
    const sootLerp=Math.min(1.0,Math.max(0.0,sootFactor));
 
    if(sootLerp>0.04){
@@ -597,6 +605,15 @@ export function createCinematicEffects(T,scene,camera,bank){
  }
  return {
   begin,fire,setWind,water,waterJet,waterSpray,syncSubwayCraters,burst,shock,dustBurst,demolitionDustWave,sparks,steamBurst,clearBuildingEffects,
+  // Structure plume switch takes effect on the next begin/fire cycle. Steam and meteor smoke remain.
+  setVisualOptions(opts={}){
+   if(typeof opts.structureSmoke==='boolean')structureSmokeEnabled=opts.structureSmoke;
+   if(typeof opts.ruptureSpray==='boolean'){
+    ruptureSprayEnabled=opts.ruptureSpray;
+    if(!ruptureSprayEnabled){for(const p of waterParticles)if(p.active&&p.rupture)p.active=false;if(spray.removeOwned('rupture-spray'))spray.flush(camera);}
+   }
+   return {structureSmoke:structureSmokeEnabled,ruptureSpray:ruptureSprayEnabled};
+  },
   ownedEffects(owner=null){const matches=p=>p.active&&p.owner!=null&&(owner===null||p.owner===owner);return {smoke:puffs.filter(matches).length,dust:dustPuffs.filter(matches).length};},
   getWaterParticleCount:()=>waterParticles.filter(p=>p.active).length,
   flush(renderCamera=camera){for(const p of pools)p.flush(renderCamera);},
@@ -614,6 +631,8 @@ export function createCinematicEffects(T,scene,camera,bank){
   stats:()=>({
    drawBatches:pools.length,
    activeWaterParticles:waterParticles.filter(p=>p.active).length,
+   activeRuptureParticles:waterParticles.filter(p=>p.active&&p.rupture).length,
+   structureSmokeEnabled,ruptureSprayEnabled,
    activeDustPuffs:dustPuffs.filter(d=>d.active).length,
    activeBrickDustPuffs:dustPuffs.filter(d=>d.active&&d.col===brickDustColor).length,
    activeSparks:sparkPuffs.filter(s=>s.active).length,
