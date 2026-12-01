@@ -645,7 +645,7 @@ function updateFires(dt){
       new THREE.Vector3(bldg.x-bldg.w*.45,.3,bldg.front),
       new THREE.Vector3(bldg.x+bldg.w*.45,.3,bldg.front),
       2.4,
-      {brick:true}
+      {brick:true,owner:`building:${bldg.id}`}
      );
      sound('collapse',{x:bldg.x});
      message(`🔥 UNTENDED FIRE CONSUMED ${bldg.name||'BUILDING'}! FULL COLLAPSE`);
@@ -686,7 +686,7 @@ function updateFires(dt){
       cinematicFX.demolitionDustWave(
        f.root.position,
        f.root.position.clone().add(new THREE.Vector3(0,0,3.2)),
-       1.8
+       1.8,{owner:'school'}
       );
       sound('buildingCollapse',{volume:0.42,pitch:1.18});
       message('🔥 UNTENDED FIRE BURNED THROUGH FLOOR — CEILING PANCAKE COLLAPSE!');
@@ -723,7 +723,7 @@ function updateFires(dt){
    fireGroup.remove(f.root);schoolFire.splice(i,1);continue;
   }
   const fireSoot=bldg?Math.min(1.0,(bldg.fireDamage||0)*1.6+(bldg.damage||0)*0.5):(onSchoolStructure?Math.min(1.0,schoolDamage*1.5):(f.age>6.0?0.65:0.20));
-  cinematicFX.fire(f.root.position,f.age,f.size,f.suppression,'structure',fireSoot);
+  cinematicFX.fire(f.root.position,f.age,f.size,f.suppression,'structure',fireSoot,bldg?`building:${bldg.id}`:onSchoolStructure?'school':null);
  }
  if(unsuppressedSchoolFiresCount>0){
   const burnRate=Math.min(0.0075,unsuppressedSchoolFiresCount*0.0012)*dt;
@@ -1066,19 +1066,19 @@ schoolReconstruction.setEffectsHooks?.({
  onColumnBuckle:(x,y,z)=>{
   if(Math.random()<0.45){
    sound('buildingCollapse',{x});
-   cinematicFX.dustBurst(new THREE.Vector3(x,y,z),1.4);
+   cinematicFX.dustBurst(new THREE.Vector3(x,y,z),1.4,{owner:'school'});
    shake=Math.max(shake,0.40);
   }
  },
  onFloorPancake:(x,y,z)=>{
   sound('crash',{x});
-  cinematicFX.demolitionDustWave(new THREE.Vector3(x-3.2,0.4,z),new THREE.Vector3(x+3.2,0.4,z),1.8);
+  cinematicFX.demolitionDustWave(new THREE.Vector3(x-3.2,0.4,z),new THREE.Vector3(x+3.2,0.4,z),1.8,{owner:'school'});
   // RC169: Air overpressure dust blown horizontally out through window openings on floor impact
   if(cinematicFX && cinematicFX.dustBurst){
-   cinematicFX.dustBurst(new THREE.Vector3(x, Math.max(0.8, y), z + 3.8), 1.3);
-   cinematicFX.dustBurst(new THREE.Vector3(x, Math.max(0.8, y), z - 3.8), 1.3);
-   cinematicFX.dustBurst(new THREE.Vector3(x - 5.5, Math.max(0.8, y), z), 1.3);
-   cinematicFX.dustBurst(new THREE.Vector3(x + 5.5, Math.max(0.8, y), z), 1.3);
+   cinematicFX.dustBurst(new THREE.Vector3(x, Math.max(0.8, y), z + 3.8), 1.3,{owner:'school'});
+   cinematicFX.dustBurst(new THREE.Vector3(x, Math.max(0.8, y), z - 3.8), 1.3,{owner:'school'});
+   cinematicFX.dustBurst(new THREE.Vector3(x - 5.5, Math.max(0.8, y), z), 1.3,{owner:'school'});
+   cinematicFX.dustBurst(new THREE.Vector3(x + 5.5, Math.max(0.8, y), z), 1.3,{owner:'school'});
   }
   buildingElectricalShorts.triggerArc(new THREE.Vector3(x,y+0.6,z),new THREE.Vector3(x+(Math.random()-0.5)*3.2,Math.max(0.4,y-1.8),z+(Math.random()-0.5)*3.2),1.6,cinematicFX,sound);
   shake=Math.max(shake,0.55);
@@ -1086,7 +1086,7 @@ schoolReconstruction.setEffectsHooks?.({
  onFurnitureImpact:(x,y,z,zone,impactVy=3.0)=>{
   // RC167: Classroom furniture impact fracture and debris splintering
   sound('crash',{x,volume:0.35,pitch:1.35});
-  cinematicFX.dustBurst(new THREE.Vector3(x,y,z),0.55);
+  cinematicFX.dustBurst(new THREE.Vector3(x,y,z),0.55,{owner:'school'});
   const chipCount=Math.min(8,Math.floor(3+impactVy*0.75));
   for(let s=0;s<chipCount;s++){
    const cPos=new THREE.Vector3(
@@ -4631,7 +4631,7 @@ function damage(x,z,y=7,meteor=null){
  if(expansionOwner){
   const budget=schoolMeteorBudget(meteor?.size??1.8);
   if(expansion.strikeTarget(expansionOwner.id,budget/.15,{x,y,z})){
-   cinematicFX.dustBurst(new THREE.Vector3(x,y,z),Math.min(2.5,profile.strength),{brick:true,count:12});
+   cinematicFX.dustBurst(new THREE.Vector3(x,y,z),Math.min(2.5,profile.strength),{brick:true,count:12,owner:`expansion:${expansionOwner.id}`});
    emitImpact(x,y,z,40,profile.strength);sound('impact',{x});
   }
   return;
@@ -4680,10 +4680,10 @@ function damage(x,z,y=7,meteor=null){
   const before=effectiveTarget.damage;
   northBroadModels.impactBuilding(effectiveTarget.id,new THREE.Vector3(targetX,targetY,hitZ),Math.min(blastRadius,8),Math.min(blastStrength,3),Boolean(owner));
   lost=effectiveTarget.damage>before?1:0;
-  cinematicFX.dustBurst(new THREE.Vector3(targetX,targetY,hitZ),Math.min(2.5,blastStrength*1.2),{brick:true,count:16});
+  cinematicFX.dustBurst(new THREE.Vector3(targetX,targetY,hitZ),Math.min(2.5,blastStrength*1.2),{brick:true,count:16,owner:`building:${effectiveTarget.id}`});
   if(lost>0){emitMeteorShrapnel(new THREE.Vector3(targetX,targetY,hitZ),Math.min(4,lost*.3+1.2));for(let j=0;performanceLab.isEnabled('particles')&&j<Math.min(14,lost*3)&&impactParticles.length<210;j++)impactParticles.push({pool:5,position:new THREE.Vector3(targetX+(Math.random()-.5)*2,targetY+(Math.random()-.5)*1.4,hitZ+.3),velocity:new THREE.Vector3((Math.random()-.5)*7,2+Math.random()*5,(Math.random()-.5)*5),scale:.04+Math.random()*.12,life:.7+Math.random()*.5,ttl:1.2,smoke:false});}flashAt(targetX,targetY,hitZ,4.2);panicCrowdAt(targetX,hitZ,38);
   emitImpact(targetX,targetY,hitZ,185,1.38);
-  if(lost>0&&Math.random()<profile.fire*(diffMode==='hard'?1.5:1)){ignite(targetX,targetY,hitZ);cinematicFX.fire(new THREE.Vector3(targetX,targetY,hitZ),elapsed,Math.max(2.5,profile.radius*1.1),.48,'structure');if(Math.random()<.82)ignite(targetX+(Math.random()-.5)*3.2,Math.max(1,targetY-1.2),hitZ-.20);
+  if(lost>0&&Math.random()<profile.fire*(diffMode==='hard'?1.5:1)){ignite(targetX,targetY,hitZ);cinematicFX.fire(new THREE.Vector3(targetX,targetY,hitZ),elapsed,Math.max(2.5,profile.radius*1.1),.48,'structure',0,`building:${effectiveTarget.id}`);if(Math.random()<.82)ignite(targetX+(Math.random()-.5)*3.2,Math.max(1,targetY-1.2),hitZ-.20);
    if(Math.random()<.55)ignite(targetX+(Math.random()-.5)*4.5,Math.min(14,targetY+1.8),hitZ-.35);
   }
   if(lost>0)score=Math.max(0,score-30);
@@ -4694,7 +4694,7 @@ function damage(x,z,y=7,meteor=null){
    lost=architecture.impact(new THREE.Vector3(targetX,targetY,hitZ),r,
      (pos,type)=>debrisPiece(pos,type===2?'glass':type===3?'roof':type===4?'stone':'brick'));
   }
-  emitImpact(targetX,targetY,hitZ,180,1.3);flashAt(targetX,targetY,hitZ,4.4);cinematicFX.fire(new THREE.Vector3(targetX,targetY,hitZ),elapsed,Math.max(2.8,r*1.1),.45,'structure');
+  emitImpact(targetX,targetY,hitZ,180,1.3);flashAt(targetX,targetY,hitZ,4.4);cinematicFX.fire(new THREE.Vector3(targetX,targetY,hitZ),elapsed,Math.max(2.8,r*1.1),.45,'structure',0,'school');
   // Damage accumulates against the actual school. When the gauge reaches 0%,
   // the architectural building is fully removed, not just cosmetically scarred.
   const previousDamage=schoolDamage;
@@ -5276,6 +5276,7 @@ function repairAllBuildings(){
  for(const c of craters){disposeCrater(c);}
  craters.length=0;
  neighborhood.syncCraterHoles?.([]);cinematicFX.syncSubwayCraters?.([]);streetWaterRunoff.reset();
+ cinematicFX.clearBuildingEffects();
  hp=100;
  updateHud();
  sound('bonus');
@@ -6888,10 +6889,11 @@ if(m.grounded){
    if(elapsed<schoolShieldUntil&&(m.impactOwner?m.impactOwner.kind==='school':ownsSchoolFootprint(schoolBounds,neighborhood.targetBuildings,m.target.x,m.target.z))){groundFireball(m.target.x,m.target.y,m.target.z,m.size);remove(meteors,i);continue;}
    if(m.boss){groundFireball(m.target.x,m.target.y,m.target.z,8);damage(m.target.x,m.target.z,m.target.y,m);remove(meteors,i);continue;}
    groundFireball(m.target.x,m.target.y,m.target.z,m.size*heat);
-   cinematicFX.burst(m.target,Math.max(.4,m.size));
+   const effectOwner=m.impactOwner?.kind==='school'?'school':m.impactOwner?.kind==='building'&&m.impactOwner.building?.id!=null?`building:${m.impactOwner.building.id}`:m.impactOwner?.kind==='expansion'&&m.impactOwner.building?.id!=null?`expansion:${m.impactOwner.building.id}`:null;
+   cinematicFX.burst(m.target,Math.max(.4,m.size),effectOwner);
    if(impactProfile(m.size,m.kind).penetrates&&m.target.z<13){
     const internal=m.target.clone().add(new THREE.Vector3(0,-1.2,-1.7));
-    cinematicFX.burst(internal,Math.max(.4,m.size*.8));
+    cinematicFX.burst(internal,Math.max(.4,m.size*.8),effectOwner);
    }
    if(m.burning){
     const count=m.kind==='flaming'?5:3;
@@ -7242,6 +7244,7 @@ window.__DD_QA={snap,
   getElectricalShortsCount:()=>electricalShortsCount,getNorthBroadEntry:(idOrAddr)=>{const e=northBroadModels?.entries?.find?.(x=>x.def.id===idOrAddr||x.def.address.includes(idOrAddr));return e?{id:e.def.id,damage:e.damage,cracksVisible:!!e.facadeCracks?.visible,cracksOpacity:e.facadeCracksMat?.opacity||0}:null;},getSchoolCracks:()=>{const g=scene.getObjectByName('TECH-FREIRE-FACADE-CRACKS');return g?{visible:!!g.visible,linesCount:g.children.length}:null;},getSkyBurstsCount:()=>skyBursts.filter(b=>b.smoke).length,getDistantSmokeMaxY:()=>{let maxY=0;for(const b of skyBursts){if(b.smoke)maxY=Math.max(maxY,b.m.position.y);}return maxY;},getCrunchedMeteors:()=>meteors.filter(m=>m.crunched||m.crunching).map(m=>({x:m.mesh?.position?.x,y:m.mesh?.position?.y,z:m.mesh?.position?.z,size:m.size,stopY:m.crunchStopY,kind:m.kind,crunched:m.crunched,crunching:m.crunching})),getBoreholeSeveredCount:()=>schoolReconstruction?.getPieces?.().filter(p=>p.falling&&p.vy<-5.0).length||0,getInteriorProxiesVisibleCount:()=>northBroadModels?.entries?.filter(e=>e.interiorProxy?.visible).length||0,isSchoolEffectsHooked:()=>!!schoolReconstruction,getSchoolStats:()=>schoolReconstruction?.stats?.(),collapseSchool:()=>schoolReconstruction?.collapse(),hasFloodedSubwayWater:()=>craters.some(c=>c.subwayGroup?.getObjectByName?.('subway-flooded-water')),setSubwayCam:(active)=>{setInspectionCamera(active?'subway':'street');return subwayCamActive;},isSubwayCamActive:()=>subwayCamActive,setBasementCam:(active)=>{setInspectionCamera(active?'basement':'street');return basementCamActive;},isBasementCamActive:()=>basementCamActive,igniteBlock:()=>igniteBlock(),getBurningBuildingsCount:()=>neighborhood.targetBuildings.filter(b=>schoolFire.some(sf=>Math.abs(sf.root.position.x-b.x)<b.w*0.6&&Math.abs(sf.root.position.z-b.z)<b.d*0.6)).length,hasWaterMainGeyser:()=>craters.some(c=>c.geyserGroup),
    getWaterParticleCount:()=>cinematicFX.getWaterParticleCount?cinematicFX.getWaterParticleCount():0,
    getCinematicStats:()=>cinematicFX.stats?cinematicFX.stats():null,
+   getOwnedCinematicEffects:(owner=null)=>cinematicFX.ownedEffects(owner),
    getBuildingSlots:()=>buildingRegistry.getBuildingSlots(),
    swapBuildingModel:(id,source,opts)=>buildingRegistry.swapBuildingModel(id,source,opts),
    loadBuildingManifest:(m)=>buildingRegistry.loadBuildingManifest(m),

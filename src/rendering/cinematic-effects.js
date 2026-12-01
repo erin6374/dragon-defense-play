@@ -20,12 +20,20 @@ export function uploadActivePrefix(attribute,instances,stride){
 // Billboard geometry is generated once per rendered frame, not per fixed
 // simulation substep. Store the last step's effect descriptors in reusable arrays.
 export function createEffectDescriptors(capacity){
- const values=new Float64Array(capacity*10);
+ const values=new Float64Array(capacity*10),owners=new Array(capacity).fill(null);
  let count=0;
- return {values,clear(){count=0;},count:()=>count,
-  add(pos,w,h,opacity,rotation,col){
+ return {values,clear(){owners.fill(null,0,count);count=0;},count:()=>count,
+  removeOwned(owner=null){
+   let write=0;const previous=count;
+   for(let read=0;read<previous;read++){
+    const key=owners[read];if(key!==null&&(owner===null||key===owner))continue;
+    if(write!==read){values.copyWithin(write*10,read*10,read*10+10);owners[write]=key;}write++;
+   }
+   owners.fill(null,write,previous);count=write;return previous-write;
+  },
+  add(pos,w,h,opacity,rotation,col,owner=null){
    if(count>=capacity||opacity<=0||w<=0||h<=0)return false;
-   const i=count++*10;
+   owners[count]=owner??null;const i=count++*10;
    values[i]=pos.x;values[i+1]=pos.y;values[i+2]=pos.z;
    values[i+3]=w;values[i+4]=h;values[i+5]=opacity;values[i+6]=rotation;
    values[i+7]=col?.r??1;values[i+8]=col?.g??1;values[i+9]=col?.b??1;return true;
@@ -61,9 +69,10 @@ export function createCinematicEffects(T,scene,camera,bank){
   return {
    m,alpha,colors,capacity,n:0,dirty:false,
    clear(){descriptors.clear();this.n=0;this.dirty=true;},
-   add(pos,w,h,opacity=1,rotation=0,col=null){
-    if(descriptors.add(pos,w,h,opacity,rotation,col)){this.n=descriptors.count();this.dirty=true;}
+   add(pos,w,h,opacity=1,rotation=0,col=null,owner=null){
+    if(descriptors.add(pos,w,h,opacity,rotation,col,owner)){this.n=descriptors.count();this.dirty=true;}
    },
+   removeOwned(owner){const removed=descriptors.removeOwned(owner);if(removed){this.n=descriptors.count();this.dirty=true;}return removed;},
    flush(renderCamera){
     m.count=this.n;
     const cameraChanged=!hasCamera||!lastCamera.equals(renderCamera.quaternion);
@@ -198,14 +207,14 @@ export function createCinematicEffects(T,scene,camera,bank){
   return wp;
  }
 
- function burst(pos,power=1){
+ function burst(pos,power=1,owner=null){
   const num=Math.min(24,Math.round(10*power));
   for(let i=0;i<num;i++){
    const p=puffs[puffHead];puffHead=(puffHead+1)%MAX_PUFFS;
    p.active=true;
    p.p.copy(pos);
    p.v.set((Math.random()-.5)*power*5,Math.random()*3+1,(Math.random()-.5)*power*4);
-   p.age=0;p.life=2+Math.random()*2.5;p.size=.5+Math.random()*power;p.isSteam=false;
+   p.age=0;p.life=2+Math.random()*2.5;p.size=.5+Math.random()*power;p.isSteam=false;p.owner=owner??null;
   }
   shock(pos,power*4);
  }
@@ -248,7 +257,7 @@ export function createCinematicEffects(T,scene,camera,bank){
    d.age=0;d.life=life;d.initialSize=initialSize;d.targetSize=targetSize;
    d.rot=Math.random()*Math.PI*2;d.rotSpeed=(Math.random()-0.5)*1.5;
    d.maxOpacity=0.50+Math.random()*0.25;
-   d.col=dustCol;
+   d.col=dustCol;d.owner=opts.owner??null;
   }
   if(opts.shock)shock(pos,Math.min(18,power*3.5));
  }
@@ -364,7 +373,7 @@ export function createCinematicEffects(T,scene,camera,bank){
     const altLerp=Math.min(1.0,Math.max(0,(alt-8.0)*0.05));
     _col1.copy(defaultSmokeColor).lerp(hazeSmokeColor,altLerp*0.5);
    }
-   smoke.add(p.p,currentSize,currentSize,smokeAlpha,p.age*.1,_col1);
+   smoke.add(p.p,currentSize,currentSize,smokeAlpha,p.age*.1,_col1,p.owner);
   }
 
   // Update dust puffs
@@ -383,7 +392,7 @@ export function createCinematicEffects(T,scene,camera,bank){
    const progress=Math.min(1,d.age/d.life);
    const currentSize=d.initialSize+(d.targetSize-d.initialSize)*Math.pow(progress,0.65);
    const alpha=d.maxOpacity*Math.max(0,Math.sin(progress*Math.PI));
-   dust.add(d.p,currentSize,currentSize,alpha,d.rot,d.col);
+   dust.add(d.p,currentSize,currentSize,alpha,d.rot,d.col,d.owner);
   }
 
   // Update spark puffs
@@ -471,7 +480,7 @@ export function createCinematicEffects(T,scene,camera,bank){
   if(windStrength&&origin&&direction){windOrigin.copy(origin);windDirection.copy(direction);}
  }
 
- function fire(pos,age,size=1,suppression=0,style='structure',sootFactor=0){
+ function fire(pos,age,size=1,suppression=0,style='structure',sootFactor=0,owner=null){
   if(flame.n>=flame.capacity&&smoke.n>=smoke.capacity)return;
   const intensity=Math.max(0,1-suppression);
   const relX=pos.x-windOrigin.x,relY=pos.y-windOrigin.y,relZ=pos.z-windOrigin.z;
@@ -492,7 +501,7 @@ export function createCinematicEffects(T,scene,camera,bank){
    _v1.copy(pos).add(_offset);
    flame.add(_v1,size*(fastTrail?.85:1.6+Math.sin(t)*.35),
     size*(fastTrail?1.55:3.6+Math.sin(t*1.3)*1.0)*intensity,
-    (fastTrail?.61:.75)*intensity,Math.sin(t)*.12);
+    (fastTrail?.61:.75)*intensity,Math.sin(t)*.12,null,owner);
   }
 
   for(let i=0;i<smokeCount&&smoke.n<smoke.capacity;i++){
@@ -526,7 +535,7 @@ export function createCinematicEffects(T,scene,camera,bank){
    }else{
     _col1.copy(defaultSmokeColor);
    }
-   smoke.add(_v1,scale,scale*(fastTrail?1.20:1.28),puffAlpha,Math.sin(i*1.2+age*.25)*0.5,_col1);
+   smoke.add(_v1,scale,scale*(fastTrail?1.20:1.28),puffAlpha,Math.sin(i*1.2+age*.25)*0.5,_col1,owner);
   }
  }
 
@@ -537,7 +546,7 @@ export function createCinematicEffects(T,scene,camera,bank){
    p.active=true;
    p.p.set(pos.x+(Math.random()-.5)*1.8,0.2,pos.z+(Math.random()-.5)*1.8);
    p.v.set((Math.random()-.5)*1.4,3.2+Math.random()*3.5,(Math.random()-.5)*1.4);
-   p.age=0;p.life=1.1+Math.random()*1.4;p.size=1.2+Math.random()*power*1.1;p.isSteam=true;
+   p.age=0;p.life=1.1+Math.random()*1.4;p.size=1.2+Math.random()*power*1.1;p.isSteam=true;p.owner=null;
   }
  }
 
@@ -579,8 +588,16 @@ export function createCinematicEffects(T,scene,camera,bank){
   }
  }
 
+ // Renderer-local ownership only; unowned effects (water, meteor trails, road dust) survive.
+ function clearBuildingEffects(owner=null){
+  let persistent=0,submitted=0;
+  for(const p of [...puffs,...dustPuffs])if(p.active&&p.owner!=null&&(owner===null||p.owner===owner)){p.active=false;p.owner=null;persistent++;}
+  for(const pool of [flame,smoke,dust]){const n=pool.removeOwned(owner);if(n){pool.flush(camera);submitted+=n;}}
+  return {persistent,submitted};
+ }
  return {
-  begin,fire,setWind,water,waterJet,waterSpray,syncSubwayCraters,burst,shock,dustBurst,demolitionDustWave,sparks,steamBurst,
+  begin,fire,setWind,water,waterJet,waterSpray,syncSubwayCraters,burst,shock,dustBurst,demolitionDustWave,sparks,steamBurst,clearBuildingEffects,
+  ownedEffects(owner=null){const matches=p=>p.active&&p.owner!=null&&(owner===null||p.owner===owner);return {smoke:puffs.filter(matches).length,dust:dustPuffs.filter(matches).length};},
   getWaterParticleCount:()=>waterParticles.filter(p=>p.active).length,
   flush(renderCamera=camera){for(const p of pools)p.flush(renderCamera);},
   reset(){
