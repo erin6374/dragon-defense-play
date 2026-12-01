@@ -40,9 +40,6 @@ export function createEffectDescriptors(capacity){
   }};
 }
 
-// Camera distance in game metres. Keep the existing shared batch; no added draw calls.
-export function structureSmokeCount(distance){return distance<70?10:distance<140?6:4;}
-
 export function createCinematicEffects(T,scene,camera,bank,options={}){
  const dummy=new T.Object3D();let clock=0;
  const windOrigin=new T.Vector3(),windDirection=new T.Vector3(1,0,0);
@@ -642,3 +639,6 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
   })
  };
 }
+
+// Camera distance in game metres. Keep the existing shared batch; no added draw calls.
+export function structureSmokeCount(distance){return distance<70?10:distance<140?6:4;}
