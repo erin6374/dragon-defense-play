@@ -7379,6 +7379,9 @@ window.__DD_QA={snap,
   park13VegetationPreviewStats:()=>neighborhood.vegetationPreviewStats(),
   park13VegetationPreviewWind:(dt,origin,dx,dz,pulse)=>{if(!neighborhood.vegetationPreviewStats())throw Error('Vegetation preview disabled');updateWindPlanting(dt,origin,dx,dz,pulse);return neighborhood.vegetationPreviewStats();},
   park13TargetAt:(x,z)=>neighborhood.park13?.targetAt(x,z)??null,
+  park13OwnerState:id=>neighborhood.park13?.ownerState(id)??null,
+  park13RepairOwner:id=>neighborhood.park13?.repairOwner(id)??false,
+  park13ProbeContact:(start,end)=>{const h=traceMeteorCollision(start,end,neighborhood.targetBuildings,schoolBounds,schoolDamage<1,neighborhood.park13?.collisionParcels);return h?{kind:h.kind,id:h.building?.id??null,point:h.point}:null;},
   park13TraceImpact:(start,end,size=4)=>run('park13TraceImpact',()=>{
    const hit=traceMeteorCollision(start,end,neighborhood.targetBuildings,schoolBounds,schoolDamage<1,neighborhood.park13?.collisionParcels);
    if(hit?.kind!=='expansion')return {kind:hit?.kind??null};

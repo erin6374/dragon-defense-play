@@ -1,0 +1,57 @@
+name: Preview 12 terminal collapse pilot
+on:
+  push:
+    branches: ['work/preview12-physics']
+    paths:
+      - 'qa/preview12-collapse-browser.mjs'
+      - '.github/workflows/preview12-collapse-qa.yml'
+      - 'src/rendering/park13-rubble.js'
+      - 'src/rendering/park13-expansion.js'
+      - 'src/rendering/park13-fragments.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collapse:
+    if: github.ref == 'refs/heads/work/preview12-physics'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      QA_SOURCE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact source and syntax
+        run: |
+          test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
+          node --check qa/preview12-collapse-browser.mjs
+          node --check src/rendering/park13-rubble.js
+          node tests/preview12-physics-contact.mjs
+      - run: npm install --prefix "$RUNNER_TEMP/integration-qa" --no-save playwright-core@1.56.1
+      - name: Run actual terminal collapse
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 > preview12-collapse-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/build-info.json >/dev/null; then break; fi
+            sleep 1
+          done
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/integration-qa/node_modules/playwright-core/index.mjs"
+          node qa/preview12-collapse-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview12-collapse-${{ github.sha }}
+          path: |
+            preview12-collapse-output/
+            preview12-collapse-server.log
+          retention-days: 14
