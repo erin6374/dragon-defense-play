@@ -107,7 +107,7 @@ try{
   const ok=q.park13RepairOwner(ids[0]),first=q.park13OwnerState(ids[0]),second=q.park13OwnerState(ids[1]),f=window.__P05_FIXTURES[0],p=f.points[0];
   return {ok,first,second,other,contact:q.park13ProbeContact({x:p.x,y:100,z:p.z},{x:p.x,y:0,z:p.z}),stats:q.park13ExpansionStats()};
  },fixtures.map(f=>f.id));
- assert.ok(repair.ok);assert.equal(repair.first.damage,0);assert.equal(repair.first.proxy,'intact-prism');assert.equal(repair.first.rubble.count,0);assert.equal(repair.first.impacts,0);assert.equal(repair.first.fragments,0);assert.equal(repair.contact.id,fixtures[0].id);assert.equal(repair.contact.point.y,repair.first.height);assert.deepEqual(repair.second,repair.other);
+ assert.ok(repair.ok);assert.equal(repair.first.damage,0);assert.equal(repair.first.proxy,'intact-prism');assert.equal(repair.first.rubble.count,0);assert.equal(repair.first.impacts,0);assert.equal(repair.first.fragments,0);assert.equal(repair.contact.id,fixtures[0].id);assert.ok(Math.abs(repair.contact.point.y-repair.first.height)<1e-8,'Restored roof contact height mismatch');assert.deepEqual(repair.second,repair.other);
  report.ownerRepair={...repair,first:compact(repair.first),second:compact(repair.second),other:compact(repair.other)};
  report.fixtures[0].repairedRender=await capture(fixtures[0],'owner-repaired');
  const reset=await page.evaluate(ids=>{
