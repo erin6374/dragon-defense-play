@@ -21,7 +21,7 @@ export function choosePauloPose(signals = {}) {
   if(signals.windCharging) return 'inhale';
   if(signals.fireAttack) return 'fire';
   if(signals.burst) return 'burst';
-  if(signals.braking) return 'brake';
+  if(signals.braking || signals.galeSettling) return 'brake';
   if(signals.landing) return 'land';
   // A grounded direction reversal uses a rear-up/pivot instead of an aerial bank.
   if(signals.turning && (signals.perched || signals.active === false)) return 'ground-turn';
