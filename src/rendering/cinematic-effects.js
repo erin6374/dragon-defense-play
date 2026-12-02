@@ -45,6 +45,7 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
  const windOrigin=new T.Vector3(),windDirection=new T.Vector3(1,0,0);
  let windStrength=0;
  let structureSmokeEnabled=options.structureSmoke!==false,ruptureSprayEnabled=options.ruptureSpray===true;
+ let waterVisualsEnabled=options.waterVisuals===true,blockedWaterCalls=0;
  let farStructureSmokeEnabled=options.farStructureSmoke===true,smokeDarkness=0;
 
  // Pre-allocated scratch objects to completely eliminate runtime garbage collection
@@ -278,6 +279,7 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
  }
 
  function waterJet(pos,dt,opts={}){
+  if(!waterVisualsEnabled){blockedWaterCalls++;return;}
   if(opts.rupture&&!ruptureSprayEnabled)return;
   const rate=opts.rate||4;
   const power=opts.power||1.0;
@@ -336,6 +338,7 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
  }
 
  function waterSpray(pos,dir,dt,opts={}){
+  if(!waterVisualsEnabled){blockedWaterCalls++;return;}
   if(opts.rupture&&!ruptureSprayEnabled)return;
   const rate=opts.rate||3;
   const power=opts.power||1.0;
@@ -429,7 +432,7 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
   }
 
   // Update high-velocity water mist and spray particles
-  for(let i=0;i<MAX_WATER;i++){
+  for(let i=0;waterVisualsEnabled&&i<MAX_WATER;i++){
    const wp=waterParticles[i];
    if(!wp.active)continue;
    wp.age+=dt;
@@ -563,6 +566,7 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
  }
 
  function water(from,to,width=.14){
+  if(!waterVisualsEnabled){blockedWaterCalls++;return;}
   _delta.subVectors(to,from);
   const length=_delta.length();
   if(length<0.1)return;
@@ -613,14 +617,19 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
   setVisualOptions(opts={}){
    if(typeof opts.structureSmoke==='boolean')structureSmokeEnabled=opts.structureSmoke;
    if(typeof opts.farStructureSmoke==='boolean')farStructureSmokeEnabled=opts.farStructureSmoke;
+   if(typeof opts.waterVisuals==='boolean'){
+    waterVisualsEnabled=opts.waterVisuals;
+    if(!waterVisualsEnabled){for(const p of waterParticles)p.active=false;waterHead=0;spray.clear();spray.flush(camera);}
+   }
    if(typeof opts.ruptureSpray==='boolean'){
     ruptureSprayEnabled=opts.ruptureSpray;
     if(!ruptureSprayEnabled){for(const p of waterParticles)if(p.active&&p.rupture)p.active=false;if(spray.removeOwned('rupture-spray'))spray.flush(camera);}
    }
-   return {structureSmoke:structureSmokeEnabled,ruptureSpray:ruptureSprayEnabled};
+   return {structureSmoke:structureSmokeEnabled,ruptureSpray:ruptureSprayEnabled,waterVisuals:waterVisualsEnabled};
   },
   setStructureSmokeLighting(darkness){smokeDarkness=Number.isFinite(darkness)?Math.max(0,Math.min(1,darkness)):0;},
   ownedEffects(owner=null){const matches=p=>p.active&&p.owner!=null&&(owner===null||p.owner===owner);return {smoke:puffs.filter(matches).length,dust:dustPuffs.filter(matches).length};},
+  waterVisualsEnabled:()=>waterVisualsEnabled,
   getWaterParticleCount:()=>waterParticles.filter(p=>p.active).length,
   flush(renderCamera=camera){for(const p of pools)p.flush(renderCamera);},
   reset(){
@@ -630,12 +639,13 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
    sparkPuffs.forEach(s=>s.active=false);
    waterParticles.forEach(w=>w.active=false);
    windStrength=0;subwayCraters=[];clock=0;
-   puffHead=ringHead=dustHead=sparkHead=waterHead=0;
+   puffHead=ringHead=dustHead=sparkHead=waterHead=0;blockedWaterCalls=0;
    for(const p of pools){p.clear();p.flush(camera);}
   },
   setVisible(on){for(const p of pools)p.m.visible=on;},
   stats:()=>({
    drawBatches:pools.length,
+   waterVisualsEnabled,blockedWaterCalls,waterBillboards:spray.n,renderedWaterBillboards:spray.m.count,
    activeWaterParticles:waterParticles.filter(p=>p.active).length,
    activeRuptureParticles:waterParticles.filter(p=>p.active&&p.rupture).length,
    structureSmokeEnabled,ruptureSprayEnabled,farStructureSmokeEnabled,

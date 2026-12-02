@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import * as T from '../vendor/three/build/three.module.js';
 import {createCinematicEffects,structureSmokeCount} from '../src/rendering/cinematic-effects.js';
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(),tex=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1),a=new T.Vector3(0,2,0),b=new T.Vector3(10,2,0),dir=new T.Vector3(0,1,0);
-const fx=createCinematicEffects(T,scene,cam,{images:{smoke:tex,flame:tex,dust:tex}});
+const fx=createCinematicEffects(T,scene,cam,{images:{smoke:tex,flame:tex,dust:tex}},{waterVisuals:true});
 const test=(name,fn)=>{fn();console.log('PASS '+name);};
 test('smoke LOD threshold count is bounded',()=>{assert.deepEqual([0,69.99,70,139.99,140,500].map(structureSmokeCount),[10,10,6,6,4,4]);});
 test('actual structure plume near mid far counts and cap',()=>{for(const [z,count] of [[32,10],[90,6],[180,4]]){cam.position.set(0,2,z);fx.begin(0);fx.fire(a,3,1,0,'structure');assert.equal(fx.stats().smokePuffs,count);}fx.begin(0);for(let i=0;i<100;i++)fx.fire(a,3,1);assert.ok(fx.stats().smokePuffs<=450);});

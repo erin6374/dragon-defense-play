@@ -161,7 +161,7 @@ const skySteps=[0xadcde0,0xa5cce8,0x8dbde1,0xf2a278,0x985878,0x242244,0x14182e,0
 const cinematicSky=createCinematicSky(THREE,scene);
 const cinematicLighting=createCinematicLighting(renderer,scene,'cinematic');
 const cinematicVisualQuery=new URLSearchParams(location.search);
-const cinematicFX=createCinematicEffects(THREE,scene,camera,visualBank,{structureSmoke:cinematicVisualQuery.get('structureSmoke')!=='0',ruptureSpray:cinematicVisualQuery.get('ruptureSpray')==='1',farStructureSmoke:visualWorldEnabled&&cinematicVisualQuery.get('farSmoke')!=='0'});
+const cinematicFX=createCinematicEffects(THREE,scene,camera,visualBank,{structureSmoke:cinematicVisualQuery.get('structureSmoke')!=='0',waterVisuals:cinematicVisualQuery.get('waterVisuals')==='1',ruptureSpray:cinematicVisualQuery.get('waterVisuals')==='1'&&cinematicVisualQuery.get('ruptureSpray')!=='0',farStructureSmoke:visualWorldEnabled&&cinematicVisualQuery.get('farSmoke')!=='0'});
 window.__DD_CINEMATIC_FX=cinematicFX;
 const finalSquadron=createFinalSquadron(scene);
 const powerGrid=createPowerGrid(THREE,scene,{batchSparks:new URLSearchParams(location.search).get('powerSparkBatch')!=='0'});
@@ -2610,12 +2610,12 @@ function addCrater(x,z,radius=3,opts={}){
     color:0xd4effc,roughness:0.12,metalness:0.35,transparent:true,opacity:0.72,depthWrite:false
   });
   const fallN=new THREE.Mesh(new THREE.PlaneGeometry(apertureW*0.55,H*0.85),waterfallMat);
-  fallN.name='subway-waterfall-north';
+  fallN.name='subway-waterfall-north';fallN.visible=cinematicFX.waterVisualsEnabled();
   fallN.position.set(0,-H*0.45,-apertureD*0.46);
   subwayGroup.add(fallN);
 
   const fallS=new THREE.Mesh(new THREE.PlaneGeometry(apertureW*0.55,H*0.85),waterfallMat);
-  fallS.name='subway-waterfall-south';
+  fallS.name='subway-waterfall-south';fallS.visible=cinematicFX.waterVisualsEnabled();
   fallS.position.set(0,-H*0.45,apertureD*0.46);
   fallS.rotation.y=Math.PI;
   subwayGroup.add(fallS);
@@ -2981,6 +2981,7 @@ function updateCraters(dt){
    const wfS=c.subwayGroup.userData.animatedParts?.['subway-waterfall-south'];
    if(wfN&&wfS){
     const pulse=0.68+Math.sin(elapsed*14.0)*0.12;
+    wfN.visible=wfS.visible=cinematicFX.waterVisualsEnabled();
     wfN.material.opacity=pulse;
     wfS.material.opacity=pulse;
    }
@@ -7326,7 +7327,8 @@ window.__DD_QA={snap,
    getWaterParticleCount:()=>cinematicFX.getWaterParticleCount?cinematicFX.getWaterParticleCount():0,
    getCinematicStats:()=>cinematicFX.stats?cinematicFX.stats():null,
    getCinematicVisualBank:()=>visualBank,
-   setCinematicVisualOptions:opts=>cinematicFX.setVisualOptions(opts),
+   setCinematicVisualOptions:opts=>{const result=cinematicFX.setVisualOptions(opts);for(const c of craters)for(const name of ['subway-waterfall-north','subway-waterfall-south']){const m=c.subwayGroup?.userData.animatedParts?.[name];if(m)m.visible=cinematicFX.waterVisualsEnabled();}return result;},
+   waterVisualAudit:()=>({enabled:cinematicFX.waterVisualsEnabled(),...cinematicFX.stats(),waterfalls:craters.flatMap(c=>['subway-waterfall-north','subway-waterfall-south'].map(n=>c.subwayGroup?.userData.animatedParts?.[n]).filter(Boolean)).map(m=>({name:m.name,visible:m.visible})),waterOnly:craters.filter(c=>c.waterOnly).length,subway:craters.filter(c=>c.isSubway).length,waterShots:shots.filter(s=>s.water).length,runoff:streetWaterRunoff.getStats(),suppression:schoolFire.map(f=>f.suppression)}),
    getOwnedCinematicEffects:(owner=null)=>cinematicFX.ownedEffects(owner),
    getBuildingSlots:()=>buildingRegistry.getBuildingSlots(),
    swapBuildingModel:(id,source,opts)=>buildingRegistry.swapBuildingModel(id,source,opts),
