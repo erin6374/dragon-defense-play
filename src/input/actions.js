@@ -1,6 +1,6 @@
 // Engine-neutral actions; later map gamepad, arcade encoders and touch to the same names.
-export const ACTIONS=Object.freeze({LEFT:'moveLeft',RIGHT:'moveRight',UP:'moveUp',DOWN:'moveDown',FIRE:'fire',GAS:'releaseGas',PAUSE:'pause',DEBUG:'debug'});
-export const KEY_BINDINGS=Object.freeze({KeyA:ACTIONS.LEFT,ArrowLeft:ACTIONS.LEFT,KeyD:ACTIONS.RIGHT,ArrowRight:ACTIONS.RIGHT,KeyW:ACTIONS.UP,ArrowUp:ACTIONS.UP,KeyS:ACTIONS.DOWN,ArrowDown:ACTIONS.DOWN,Space:ACTIONS.FIRE,KeyF:ACTIONS.GAS,KeyP:ACTIONS.PAUSE,F3:ACTIONS.DEBUG});
+export const ACTIONS=Object.freeze({LEFT:'moveLeft',RIGHT:'moveRight',UP:'moveUp',DOWN:'moveDown',FIRE:'fire',GAS:'releaseGas',DASH:'dash',WIND:'wind',PAUSE:'pause',DEBUG:'debug'});
+export const KEY_BINDINGS=Object.freeze({KeyA:ACTIONS.LEFT,ArrowLeft:ACTIONS.LEFT,KeyD:ACTIONS.RIGHT,ArrowRight:ACTIONS.RIGHT,KeyW:ACTIONS.UP,ArrowUp:ACTIONS.UP,KeyS:ACTIONS.DOWN,ArrowDown:ACTIONS.DOWN,Space:ACTIONS.FIRE,KeyF:ACTIONS.GAS,ShiftLeft:ACTIONS.DASH,ShiftRight:ACTIONS.DASH,KeyE:ACTIONS.WIND,KeyP:ACTIONS.PAUSE,F3:ACTIONS.DEBUG});
 // An action stays held until its final physical source is released.
 export function createInputState(){
  const pressed=new Set(), sources=new Map();

@@ -412,6 +412,8 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t){
   else if(S==='wind')kick('pitch',2.4);
   else if(S==='gas')kick('pitch',-1.2);
   else if(S==='inhale')kick('pitch',-.9);
+  else if(S==='burst'){kick('pitch',-2.2);kick('flare',-2);}
+  else if(S==='brake'){kick('pitch',2.0);kick('flare',2.4);}
   else if(S==='takeoff')kick('flare',3.5);
   else if(S==='land')kick('flare',-2.5);
   if(prevState==='land'||S==='land')kick('bob',-1.6);
@@ -419,7 +421,7 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t){
  prevState=S;
  // ---- slow, state-dependent targets (these are what produce the transitions)
  const powerT=S==='hover'?1:S==='takeoff'?1.25:S==='flight'?.6:S==='hit'?.85:S==='bank'?.5:S==='land'?.55:
-  S==='inhale'?.3:S==='wind'?.42:S==='fire'?.38:S==='gas'?.4:S==='glide'?.07:S==='idle'?.05:.1;
+  S==='inhale'?.3:S==='wind'?.42:S==='fire'?.38:S==='gas'?.4:S==='burst'?.18:S==='brake'?.82:S==='glide'?.07:S==='idle'?.05:.1;
  const rateT=S==='idle'?1.4:S==='hover'?5.2:S==='takeoff'?6:S==='flight'?4.4:S==='glide'?2.2:S==='bank'?4.2:
   S==='hit'?6.2:S==='land'?5:S==='ground-turn'?2:4.6;
  const power=sp('power',powerT,2.2,1);
@@ -427,15 +429,15 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t){
  flap+=dt*rate;breath+=dt*sp('breathRate',airborne?2.4:1.65,.6,1);tailPh+=dt*(1.15+.6*power);
  const bank=sp('bank',S==='bank'?.35*dir:0,3.4,.72);
  const transition=Math.min(1,Math.max(0,poseElapsed/.6));
- const landingBrake=sp('landB',S==='land'?1-transition:0,5,.9);
+ const landingBrake=sp('landB',S==='land'||S==='brake'?1-transition:0,5,.9);
  const groundTurn=sp('gturn',S==='ground-turn'?Math.sin(Math.PI*Math.min(1,Math.max(0,poseElapsed)/.8)):0,6,.9);
  // Fidgets fade out while banking/turning so left and right turns stay mirror-symmetric.
  const lifeK=Math.max(0,1-Math.abs(bank)/.35-groundTurn),calm=calm0*lifeK;
  const inhale=sp('inhale',S==='inhale'?1:0,5.5,.8),windB=sp('windB',S==='wind'?1:0,6,.55);
  const gas=sp('gas',S==='gas'?1:0,5,.8),fire=sp('fire',S==='fire'?1:0,7,.5);
- const tuck=sp('tuck',S==='flight'||S==='glide'||S==='bank'||S==='takeoff'?1:S==='land'?0:S==='hover'?.28:airborne?.55:0,2.4,.9);
+ const tuck=sp('tuck',S==='flight'||S==='glide'||S==='bank'||S==='takeoff'||S==='burst'?1:S==='land'?0:S==='hover'?.28:airborne?.55:0,2.4,.9);
  const braced=sp('braced',S==='wind'?.26:S==='inhale'?.15:0,5,.7);
- const fireFold=sp('fireF',S==='fire'?.25:0,7,.55);
+ const fireFold=sp('fireF',S==='fire'?.25:S==='burst'?.46:0,7,.55);
  const poseGlide=sp('pGlide',S==='glide'?1:0,2.6,1),poseIdle=sp('pIdle',S==='idle'?1:0,2.4,1);
  const poseLand=sp('pLand',S==='land'?1:0,4,.9),poseGT=sp('pGT',S==='ground-turn'?1:0,5,.9);
  const roll=sp('roll',0,2.6,.2),pitchK=sp('pitch',0,2.4,.25),flare=sp('flare',0,3,.3),bobK=sp('bob',0,3.2,.35);

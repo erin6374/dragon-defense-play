@@ -4,7 +4,7 @@
 // The laboratory and upcoming gameplay renderer must honor these state names.
 export const PAULO_POSES = Object.freeze([
   'idle','hover','flight','glide','bank','ground-turn','inhale',
-  'wind','fire','gas','hit','land','takeoff'
+  'wind','fire','gas','hit','land','takeoff','burst','brake'
 ]);
 
 /**
@@ -20,6 +20,8 @@ export function choosePauloPose(signals = {}) {
   if(signals.gasAttack) return 'gas';
   if(signals.windCharging) return 'inhale';
   if(signals.fireAttack) return 'fire';
+  if(signals.burst) return 'burst';
+  if(signals.braking) return 'brake';
   if(signals.landing) return 'land';
   // A grounded direction reversal uses a rear-up/pivot instead of an aerial bank.
   if(signals.turning && (signals.perched || signals.active === false)) return 'ground-turn';
