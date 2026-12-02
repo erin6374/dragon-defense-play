@@ -24,7 +24,8 @@ function runTests(inputSource,gameSource){
   const get=new Function('window','document','renderer','input','ACTIONS','performance',hold+`
    let dragonEnabled=true,freeFlightMode=false,sandboxTool='',dragonStun=0,elapsed=0,fireStreamUntil=0,megaFireBreathUntil=0,rapidFireUntil=0;
    let attacks=0,shots=0,gas=0;
-   function aim(){} function releaseWind(){if(holdOwner!==null){attacks++;cancelBreathHold();}}
+   function aim(){} const flightBurst={brake(){}};
+   function releaseWind(){if(holdOwner!==null){attacks++;cancelBreathHold();}}
    function shoot(){shots++;} function gasAttack(){gas++;} function togglePause(){} const profiler={toggle(){}};
    `+events+`
    return {snapshot:()=>({holdOwner,holdStart,gasHolding,activeMouseButtons,attacks,shots,gas}),input,window,document,canvas:renderer.domElement};`)(win,doc,{domElement:canvas},state,ACTIONS,{now:()=>1000});

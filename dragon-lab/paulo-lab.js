@@ -39,7 +39,9 @@ const descriptions={
  gas:'Lower head and torso; a distinct abdominal compression differentiates gas from fire.',
  hit:'Rapid recoil and wing correction, then a damped return to stable flight.',
  land:'Hind legs lower, wings open as air brakes, and the body settles toward the ground.',
- takeoff:'Crouch, extend hind legs, then perform a large first downstroke.'
+ takeoff:'Crouch, extend hind legs, then perform a large first downstroke.',
+ burst:'Tuck the wings and drive forward.',
+ brake:'Flare the wings to shed burst speed.'
 };
 const poses=document.querySelector('#poses'),description=document.querySelector('#description');
 let state='hover',speed=1,time=0,paused=false,bankDirection=1;

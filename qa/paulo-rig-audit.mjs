@@ -113,7 +113,7 @@ export function assertPauloRig(assert,reusableRig){
       'outer wing membranes are visibly brighter than the wing roots');
     assert.equal(reusableRig.tail,7,'shared geometry retains seven tail joints');
     assert.deepEqual(reusableRig.toothCount,[12,12],'shared geometry retains animated teeth');
-    assert.equal(reusableRig.visits.length,13,'independent factory supports all animation states');
+    assert.equal(reusableRig.visits.length,15,'independent factory supports all animation states');
     assert.ok(reusableRig.visits.every(p=>Number.isFinite(p.jaw)&&Number.isFinite(p.chest)),
       'standalone rig produces finite jaw and chest transforms');
     assert.equal(reusableRig.breath.visibleEmitters,0,
