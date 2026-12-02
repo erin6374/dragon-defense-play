@@ -31,7 +31,7 @@ async function reset(page){
  });
 }
 async function response(page){
- await reset(page);await render(page);
+ await reset(page);
  await page.keyboard.down('KeyD');await step(page,6);
  const launch=(await state(page)).velocity[0];
  await step(page,12);await page.keyboard.up('KeyD');await step(page,12);
@@ -108,9 +108,10 @@ try{
   await step(page,120);await step(page,60);
   await practice.click();await render(page);
   const point=await page.evaluate(()=>{
-   const [x,y]=window.__DD_QA.inputEvidence().practice[0].position;
+   const [x,y,z]=window.__DD_QA.inputEvidence().practice[0].position;
    const {innerWidth:w,innerHeight:h}=window;
-   const p=new window.__DD_THREE.Vector3(x+4,y,0).project(window.__DD_CAMERA);
+   window.__DD_CAMERA.updateMatrixWorld(true);
+   const p=new window.__DD_THREE.Vector3(x,y,z).project(window.__DD_CAMERA);
    return [(p.x+1)*w/2,(1-p.y)*h/2];
   });
   await page.mouse.move(...point);
@@ -167,6 +168,9 @@ try{
   assert.ok((await state(page)).velocity[0]>0);
  });
  assert.deepEqual(report.errors,[]);
+}catch(error){
+ report.errors.push(String(error));
+ throw error;
 }finally{
  await writeFile(out+'/report.json',JSON.stringify(report,null,2)+'\n');
  await browser.close();

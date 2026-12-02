@@ -3708,6 +3708,8 @@ function syncWindMouth(){
  windVisual.position.copy(gustOrigin);
  windVisual.quaternion.setFromUnitVectors(breathXAxis,gustDirection);
 }
+const galeAimPlane=new THREE.Plane(new THREE.Vector3(0,0,1),0);
+const galeAimPoint=new THREE.Vector3();
 function gustCooldownReset(){windCooldown=GALE.recharge;gustId++;}
 function releaseWind(){
  if(!holdStart)return;
@@ -3716,7 +3718,11 @@ function releaseWind(){
  if(!canUsePauloManeuvers())return;
  if(tapFires&&heldMs<270){shoot();return;}
  if(heldMs<GALE.readyMs||windCooldown>0){message(windCooldown>0?'WIND RECHARGING':'HOLD LONGER TO INHALE');return;}
- gustDirection.copy(pointer).sub(getBreathMouthWorld());
+ ray.setFromCamera(aimNdc,camera);
+ galeAimPlane.constant=-dragon.position.z;
+ // Use the flight lane for aerial aim and retain the world aim plane for dives at the street.
+ const laneAim=pointer.y>=dragon.position.y-8?ray.ray.intersectPlane(galeAimPlane,galeAimPoint):null;
+ gustDirection.copy(laneAim??pointer).sub(getBreathMouthWorld());
  if(gustDirection.lengthSq()<.01)gustDirection.set(facing,0,0);
  else gustDirection.normalize();
  syncWindMouth();
@@ -5623,6 +5629,7 @@ function spawnFlightPractice(){
  const existing=meteors.findIndex(m=>m.flightPractice);
  if(existing>=0)remove(meteors,existing);
  sandboxTool='fly';
+ setInspectionCamera('street');
  document.getElementById('dd-tb-meteor-tool').classList.remove('active');
  document.getElementById('dd-tb-ignite')?.classList.remove('active');
  toggleDragon(true);
