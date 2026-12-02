@@ -1,11 +1,18 @@
 // Optional T01 sandbox presentation; never changes damage or campaign state.
-import {T01_BAYS,T01_IDS} from './t01-destruction-kit.js';
+import {T01_BAYS,T01_IDS,T01_ADDITIONAL_IDS} from './t01-destruction-kit.js';
 import {VIEWER_TO_GAME_X as DX,VIEWER_TO_GAME_Z as DZ} from '../simulation/viewer-parcels.js';
 export function t01InspectionPose(record){
  const s=T01_BAYS[record.id];if(!s)return null;
  const [a,b,c,d]=s.bay,x=(a+b)/2+DX,z=(c+d)/2+DZ,span=Math.max(b-a,d-c,10);
- const direction=s.type==='rowhouse'&&record.address.includes('PARK AVE')?1:-1;
- return {x,z,position:[x+span*.22,Math.min(24,record.height*.72+span*.5),z+direction*(span*1.65+4)],target:[x,record.height*.32,z]};
+ // Preserve street-facing rowhouse orientation. For large footprints use
+ // the closest exterior z crossing at the bay center rather than looking
+ // through the entire campus from a fixed side. Geometry-only heuristic.
+ const localX=(a+b)/2,localZ=(c+d)/2,edges=[];
+ for(const [outer] of record.polys)for(let i=1;i<outer.length;i++){const [u,v]=outer[i-1],[p,q]=outer[i];if((u<=localX&&p>localX)||(p<=localX&&u>localX))edges.push(v+(q-v)*(localX-u)/(p-u));}
+ const nearPlus=Math.min(Infinity,...edges.filter(v=>v>localZ).map(v=>v-localZ)),nearMinus=Math.min(Infinity,...edges.filter(v=>v<localZ).map(v=>localZ-v));
+ const direction=s.type==='rowhouse'?(record.address.includes('PARK AVE')?1:-1):(nearPlus<nearMinus?1:-1);
+ const boundary=direction>0?nearPlus:nearMinus,offset=Number.isFinite(boundary)?Math.max(span*1.2+4,boundary+span*.95+4):span*1.65+4;
+ return {x,z,direction,position:[x+span*.22,Math.min(24,record.height*.72+span*.5),z+direction*offset],target:[x,record.height*.32,z]};
 }
 export function chooseT01Strike(record,trace){
  const s=T01_BAYS[record?.id];if(!s)return null;
@@ -17,7 +24,11 @@ export function chooseT01Strike(record,trace){
    const hit=trace({x,y:80,z},{x,y:.7,z});
    if(hit?.kind!=='expansion'||hit.building?.id!==record.id)continue;
    // Favor highest actual roof/shell contact, then bay-local placement.
-   const score=hit.point.y*4-Math.hypot(x-pose.x,z-pose.z)*.06;
+   // The first actual impact should be near the inspection-facing facade,
+   // not hidden at the center of a deep roof. Subsequent hits still seek
+   // the highest surviving shell contact, preserving owner selection.
+   const intact=(hit.building.damage??0)===0,aimZ=intact?(pose.direction>0?d+DZ:c+DZ):pose.z;
+   const score=hit.point.y*4-Math.hypot(x-pose.x,z-aimZ)*(intact?.65:.06);
    if(!best||score>best.score)best={x,z,score};
   }
   return best;
@@ -34,7 +45,7 @@ export function installT01Controls(doc,records,{focus,drop,street}){
  const setInspection=on=>toolbar.classList.toggle('t01-inspection',on);
  const wrap=doc.createElement('div');wrap.id='dd-t01-controls';wrap.style.cssText='display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:4px;border:1px solid #63829b;border-radius:6px;background:#142437;';
  const select=doc.createElement('select');select.id='dd-t01-owner';select.setAttribute('aria-label','Neighborhood destruction building');select.style.cssText='max-width:190px;background:#152840;color:white;padding:4px;border:1px solid #4a759c;border-radius:5px;';
- for(const id of T01_IDS){const r=records.find(r=>r.id===id);if(!r)continue;const o=doc.createElement('option');o.value=id;o.textContent=r.address+' · '+T01_BAYS[id].type;select.append(o);}
+ for(const [label,ids] of [['Original 12 buildings',T01_IDS.slice(0,12)],['New destruction sites',T01_ADDITIONAL_IDS]]){const group=doc.createElement('optgroup');group.label=label;for(const id of ids){const r=records.find(r=>r.id===id);if(!r)continue;const o=doc.createElement('option');o.value=id;o.textContent=r.address+' · '+T01_BAYS[id].type;group.append(o);}select.append(group);}
  const button=(id,label,fn)=>{const b=doc.createElement('button');b.id=id;b.type='button';b.className='dd-tb-btn';b.textContent=label;b.addEventListener('click',fn);return b;};
  const status=doc.createElement('output');status.id='dd-t01-status';status.style.cssText='color:#dceaff;font-size:11px;min-width:100px;';status.textContent='Destruction practice';
  const inspect=button('dd-t01-focus','Inspect building',()=>focus(select.value));

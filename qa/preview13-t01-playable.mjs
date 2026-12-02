@@ -18,18 +18,17 @@ try{
  assert.equal(new URL(page.url()).searchParams.has('qa'),false);
  await page.locator('#start-sandbox-direct').click({timeout:30000});
  await page.locator('#dd-t01-owner').waitFor({state:'visible',timeout:30000});
- assert.equal(await page.locator('#dd-t01-owner option').count(),12);
- const id='park13-1000689';await page.locator('#dd-t01-owner').selectOption(id);
+ assert.equal(await page.locator('#dd-t01-owner option').count(),24);
+ const id='park13-1000688';await page.locator('#dd-t01-owner').selectOption(id);
  await page.locator('#dd-t01-focus').click();
  assert.ok(await page.locator('#dd-sandbox-toolbar').evaluate(e=>e.classList.contains('t01-inspection')&&e.getBoundingClientRect().width<280),'compact side panel');
  assert.equal(await page.locator('#dd-tb-meteor-tool').isVisible(),false);assert.ok(await page.locator('#dd-t01-repair').isVisible());
  async function waitDamage(n){await page.waitForFunction(({id,n})=>{const s=document.getElementById('dd-t01-status');return s?.dataset.owner===id&&s.dataset.damage===String(n);},{id,n},{timeout:180000});report.stages.push(n);}
  await waitDamage(0);await page.screenshot({path:out+'/intact.png'});
  await page.locator('#dd-t01-small').click();await waitDamage(5);await page.screenshot({path:out+'/partial.png'});
- // Full terminal UI path passed on parent 8c043c28; this polish-only
- // fixture checks compact inspection, two live hits, neighbor and repair.
- await page.locator('#dd-t01-large').click();await waitDamage(20);await page.screenshot({path:out+'/damage-20.png'});
- const other='park13-1000729';await page.locator('#dd-t01-owner').selectOption(other);
+ // Actual ordinary UI collapse for a newly enrolled owner.
+ for(const damage of [20,35,50,65,80,95,100]){await page.locator('#dd-t01-large').click();await waitDamage(damage);if([20,50,100].includes(damage))await page.screenshot({path:out+'/damage-'+damage+'.png'});}
+ const other='park13-1003376';await page.locator('#dd-t01-owner').selectOption(other);
  await page.waitForFunction(id=>{const s=document.getElementById('dd-t01-status');return s?.dataset.owner===id&&s.dataset.damage==='0';},other,{timeout:30000});
  await page.screenshot({path:out+'/adjacent-intact.png'});
  await page.locator('#dd-t01-owner').selectOption(id);await page.locator('#dd-t01-repair').click();await waitDamage(0);await page.screenshot({path:out+'/repaired.png'});
