@@ -14,6 +14,7 @@ import {mountOriginalSchoolFBX} from './school-original-fbx.mjs';
 import {buildingEvidence,mappingInventory,facadeViewpoint,MAPPING_VERSION,REVIEW_ISSUES} from './map-accuracy.mjs';
 import {openingProfile,openingSurvey,OPENING_SURVEY_VERSION} from './opening-survey-15.mjs';
 import {chooseBuiltEvidence} from './chronology-policy-20.mjs';
+import {buildExpandedNeighborhoodLayer} from './expanded-neighborhood.mjs';
 const search=new URLSearchParams(location.search);
 const previous=search.has('previous'),review13=search.has('review13'),qaClose=search.has('qaClose'),qaReview=search.has('qaReview'),qaOblique=search.has('qaOblique');
 const {makeFrontages}=await import(previous?'./frontage-before.js':review13?'./mapped-geometry-review13.js':'./mapped-geometry.js?build=v21.1.33');
@@ -143,6 +144,13 @@ try{
  const renderer=new T.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
  const scene=new T.Scene();scene.background=new T.Color(0xafc5cc);scene.add(new T.HemisphereLight(0xfff6e1,0xa8b2ad,2));
  const light=new T.DirectionalLight(0xfff1db,2.4);light.position.set(-45,72,62);scene.add(light);
+ let expandedLayer=null;
+ if(search.get('expanded')!=='0'){
+  try{
+   const expData=await fetch('./expanded-neighborhood-data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null);
+   if(expData)expandedLayer=buildExpandedNeighborhoodLayer(T,scene,expData);
+  }catch(expErr){console.warn('[BroadStreetViewer] expanded neighborhood skipped:',expErr);}
+ }
  const schoolRow=sourcedRows.find(b=>b.school);
  // Replace the RC86 procedural school with the original Revit FBX, exactly once.
  // The opening survey renderer already skips school; do not build another copy.
@@ -172,12 +180,31 @@ try{
  };
  $('rear').onclick=()=>{reverse=!reverse;overhead=false;$('top').textContent="Top down";$('rear').textContent=reverse?"View from Broad":"View from Watts";render()};
  reflectionSky(renderer);
- const graphics=()=>{applyGraphics(scene,$('night').checked,$('rooms').checked,$('brick').checked,$('cutaway').checked);render()};
+ const graphics=()=>{applyGraphics(scene,$('night').checked,$('rooms').checked,$('brick').checked,$('cutaway').checked);expandedLayer?.setNight($('night').checked,$('rooms').checked);render()};
  for(const id of ['night','rooms','brick','cutaway'])$(id).onchange=graphics;
  graphics();
  let visibleWidth=70, first3D=true;
  render=()=>{const w=canvas.clientWidth||500,h=canvas.clientHeight||320;renderer.setSize(w,h,false);const reviewH=selected.id==='1005656'?28:selected.h;const displayFront=Number.isFinite(selected.provisionalStreetFront)?selected.provisionalStreetFront:selected.front;visibleWidth=schoolBlock?schoolBlockWidth:qaReview?Math.max(selected.id==='1005655'?34:22,(selected.w+5)*1.18,(reviewH+4)*w/h):qaClose?22:(wide?slider.max-slider.min+35:Math.max(58,49*w/h));visibleWidth*=zoomFactor;const half=visibleWidth/2;camera.left=-half;camera.right=half;camera.top=half*h/w;camera.bottom=-camera.top;camera.updateProjectionMatrix();const x=schoolBlock?schoolBlockCenter:wide?(Number(slider.min)+Number(slider.max))/2:position;camera.position.set(x+(wide?0:12),schoolBlock?62:wide?150:34,95);if(reverse)camera.position.set(x-12,wide?150:36,-171);if(watts)camera.position.set(x,wide?40:11,-74);const shopsReview=qaReview&&['1005509','shops-north-inspection'].includes(selected.id);const residenceEntryReview=qaReview&&selected.id==='1546778'&&search.has('qaEntry');const mittenEntryReview=qaReview&&selected.id==='1001853'&&search.has('qaEntry');if(mittenEntryReview){visibleWidth=16;camera.left=-8;camera.right=8;camera.top=8*h/w;camera.bottom=-8*h/w;camera.updateProjectionMatrix();}const fixtureReview=qaReview&&search.has('qaFixture'),fixtureX=Number(search.get('qaFixture'));if(fixtureReview&&Number.isFinite(fixtureX)){camera.left=-13;camera.right=13;camera.top=13*h/w;camera.bottom=-camera.top;camera.updateProjectionMatrix();}const groundReview=qaReview&&search.has('qaGround');const groundView=({'1003022':[-141,-61,111],'1005655':[-63,-48,76],'1073318':[-669,-49,85],'1007134':[-228.3,-29,42],'1001853':[234.5,-46.5,72]})[selected.id];if(groundReview&&groundView){camera.left=-groundView[2]/2;camera.right=groundView[2]/2;camera.top=groundView[2]*h/w/2;camera.bottom=-camera.top;camera.updateProjectionMatrix();}const roofReview=qaReview&&search.has('qaRoof');const targetZ=groundReview&&groundView?groundView[1]:roofReview?selected.z:shopsReview?-99:residenceEntryReview?-102.5:mittenEntryReview?-27.2:qaReview?displayFront:qaClose?selected.front:(watts?-102:-36);if(fixtureReview&&Number.isFinite(fixtureX))camera.position.set(fixtureX+8,10,16);else if(groundReview&&groundView)camera.position.set(groundView[0],180,targetZ+8);else if(roofReview)camera.position.set(x+8,reviewH+135,targetZ+22);else if(shopsReview)camera.position.set(x+(qaOblique?-25:0),reviewH*.53+4,-143);else if(residenceEntryReview)camera.position.set(196.3+(qaOblique?-10:0),reviewH*.53+(qaOblique?5:0),-128);else if(mittenEntryReview)camera.position.set(280+(qaOblique?6:0),4.5,-3);else if(qaReview){const setback=['1079073','1050167','1003022'].includes(String(selected.id));if(setback)camera.position.set(x+(qaOblique?-8:0),reviewH*.53+(qaOblique?6:2),displayFront+18);else camera.position.set(x+(qaOblique?38:0),reviewH*.53+(qaOblique?16:2),displayFront+65);}else if(qaClose)camera.position.set(x+2,selected.h*.52+4.2,selected.front+38);else if(overhead)camera.position.set(x,200,targetZ+.01);camera.lookAt(fixtureReview&&Number.isFinite(fixtureX)?fixtureX:groundReview&&groundView?groundView[0]:mittenEntryReview?280:x,fixtureReview?3.8:groundReview?0:roofReview?reviewH:mittenEntryReview?3.7:qaReview?reviewH*.50:qaClose?selected.h*.5:(watts?5:(wide?2:8)),fixtureReview?-17:targetZ);if(watts&&search.has('qaWatts')){const secondary=['park-2210','park-church'].includes(selected.id);const ww=wide?slider.max-slider.min+18:Math.max(secondary?selected.w+10:22,secondary?24*w/h:14*w/h);visibleWidth=ww;camera.left=-ww/2;camera.right=ww/2;camera.top=ww*h/w/2;camera.bottom=-camera.top;camera.updateProjectionMatrix();const z=wide?-98:secondary&&overhead?selected.z:selected.front-1;if(overhead)camera.position.set(x,180,z+.01);else camera.position.set(x+(wide?0:4),wide?38:9,-72);camera.lookAt(x,overhead?0:5,z);}line.scale.x=selected.w;line.material.color.setHex((selected.estimated||selected.provisionalFrontage)?0xff974a:0xffc748);
- line.position.set(selected.x,.15,displayFront+.7);renderer.render(scene,camera);window.BSVFallback?.notify3DReady();if(first3D){first3D=false;requestAnimationFrame(render)}const status=$('scene-status');if(status)status.hidden=true};
+ line.position.set(selected.x,.15,displayFront+.7);expandedLayer?.updateLOD(x,targetZ,visibleWidth);renderer.render(scene,camera);window.BSVFallback?.notify3DReady();if(first3D){first3D=false;requestAnimationFrame(render)}const status=$('scene-status');if(status)status.hidden=true};
+ window.__BSV_QA={
+  expandedStats:()=>expandedLayer?.stats()??null,
+  renderView:({pos,target,night:n=false,rooms:rm=true,fov=52})=>{
+   const nightEl=$('night'),roomsEl=$('rooms');
+   if(nightEl)nightEl.checked=Boolean(n);
+   if(roomsEl)roomsEl.checked=Boolean(rm);
+   applyGraphics(scene,Boolean(n),Boolean(rm),$('brick').checked,$('cutaway').checked);
+   expandedLayer?.setNight(Boolean(n),Boolean(rm));
+   const w=canvas.clientWidth||1280,h=canvas.clientHeight||720;
+   const pCam=new T.PerspectiveCamera(fov,w/h,0.5,2400);
+   pCam.position.set(pos[0],pos[1],pos[2]);
+   pCam.lookAt(target[0],target[1],target[2]);
+   expandedLayer?.updateLOD(target[0],target[2],Math.hypot(pos[0]-target[0],pos[1]-target[1],pos[2]-target[2])*1.8);
+   const t0=performance.now();
+   renderer.render(scene,pCam);
+   const renderMs=+(performance.now()-t0).toFixed(2);
+   return {renderMs,renderInfo:{...renderer.info.render},memory:{...renderer.info.memory},expandedStats:expandedLayer?.stats()??null};
+  }
+ };
  $('top').onclick=()=>{overhead=!overhead;$('top').textContent=overhead?'Street angle':'Top down';render()};let drag;canvas.onpointerdown=e=>{drag={x:e.clientX,p:position,scale:visibleWidth/canvas.clientWidth,mid:schoolBlock?schoolBlockCenter:wide?(+slider.min+Number(slider.max))/2:position};canvas.setPointerCapture(e.pointerId)};
  canvas.onpointermove=e=>{if(drag&&Math.abs(e.clientX-drag.x)>3)update(drag.p-(reverse&&!overhead?-1:1)*(e.clientX-drag.x)*drag.scale)};
  canvas.onpointerup=e=>{if(drag&&Math.abs(e.clientX-drag.x)<=3){const rect=canvas.getBoundingClientRect();const x=drag.mid+(reverse&&!overhead?-1:1)*(e.clientX-rect.left-rect.width/2)*drag.scale;update(rows.reduce((a,b)=>Math.abs(a.x-x)<Math.abs(b.x-x)?a:b).x)}drag=null};canvas.onpointercancel=()=>drag=null;
