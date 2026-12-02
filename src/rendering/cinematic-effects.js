@@ -45,6 +45,7 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
  const windOrigin=new T.Vector3(),windDirection=new T.Vector3(1,0,0);
  let windStrength=0;
  let structureSmokeEnabled=options.structureSmoke!==false,ruptureSprayEnabled=options.ruptureSpray===true;
+ let farStructureSmokeEnabled=options.farStructureSmoke===true,smokeDarkness=0;
 
  // Pre-allocated scratch objects to completely eliminate runtime garbage collection
  const _v1=new T.Vector3(),_v2=new T.Vector3(),_v3=new T.Vector3(),_v4=new T.Vector3();
@@ -104,6 +105,7 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
  const defaultDustColor=new T.Color(0xbab09e);
  const brickDustColor=new T.Color(0xb2533e);
  const hazeSmokeColor=new T.Color(0xb0b8c2);
+ const farNightSmokeColor=new T.Color(0x9da8b8);
 
  const flame=pool(220,new T.MeshBasicMaterial({map:bank.images.flame,color:0xffffff,transparent:true,opacity:.95,depthWrite:false,blending:T.AdditiveBlending}));
  const smoke=pool(450,new T.MeshBasicMaterial({map:bank.images.smoke,color:0xffffff,transparent:true,opacity:.85,depthWrite:false}));
@@ -495,7 +497,9 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
 
   const fastTrail=style==='meteor';
   const flameCount=fastTrail?3:5;
-  const smokeCount=fastTrail?5:structureSmokeEnabled?structureSmokeCount(camera.position.distanceTo(pos)):0;
+  const distance=fastTrail?0:camera.position.distanceTo(pos);
+  const smokeCount=fastTrail?5:structureSmokeEnabled?structureSmokeCount(distance):0;
+  const far=farStructureSmokeProfile(distance,smokeDarkness,!fastTrail&&farStructureSmokeEnabled);
 
   for(let i=0;i<flameCount&&flame.n<flame.capacity;i++){
    const t=age*(1.7+i*.19)+i*2.3;
@@ -518,7 +522,8 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
    const wandering=Math.sin(age*0.7+i*1.8)*size*(fastTrail?.25:.55);
    // Compact, fuller lower plume: the old structure sheets extended far above the source
    // and multiplied a low-alpha atlas by a steep second attenuation. Preserve meteor trail.
-   const scale=fastTrail?size*(.85+t*.30):Math.min(18,size*(2.0+progress*5.0));
+   const baseScale=fastTrail?size*(.85+t*.30):Math.min(18,size*(2.0+progress*5.0));
+   const scale=far.weight?Math.min(20,baseScale*far.scale):baseScale;
    const y=fastTrail?.5+t*.80:1.2+Math.min(32,progress*size*14);
    const highWind=fastTrail?0:progress*4.0;
 
@@ -532,7 +537,8 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
    const alt=Math.max(0,_v1.y-pos.y);
    const altFade=Math.max(0.20,1-progress*.78);
    const altitudeDissipation=fastTrail?1.0:altFade;
-   const puffAlpha=Math.sin(Math.pow(progress,0.60)*Math.PI)*(fastTrail?.20:(.98-.28*suppression)*altitudeDissipation)*(1-windAtFire*.55);
+   const baseAlpha=Math.sin(Math.pow(progress,0.60)*Math.PI)*(fastTrail?.20:(.98-.28*suppression)*altitudeDissipation)*(1-windAtFire*.55);
+   const puffAlpha=far.weight?Math.min(.92,baseAlpha*far.alpha):baseAlpha;
    const sootLerp=Math.min(1.0,Math.max(0.0,sootFactor));
 
    if(sootLerp>0.04){
@@ -540,6 +546,7 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
    }else{
     _col1.copy(defaultSmokeColor);
    }
+   if(far.nightTint)_col1.lerp(farNightSmokeColor,far.nightTint);
    smoke.add(_v1,scale,scale*(fastTrail?1.20:1.28),puffAlpha,Math.sin(i*1.2+age*.25)*0.5,_col1,owner);
   }
  }
@@ -605,12 +612,14 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
   // Structure plume switch takes effect on the next begin/fire cycle. Steam and meteor smoke remain.
   setVisualOptions(opts={}){
    if(typeof opts.structureSmoke==='boolean')structureSmokeEnabled=opts.structureSmoke;
+   if(typeof opts.farStructureSmoke==='boolean')farStructureSmokeEnabled=opts.farStructureSmoke;
    if(typeof opts.ruptureSpray==='boolean'){
     ruptureSprayEnabled=opts.ruptureSpray;
     if(!ruptureSprayEnabled){for(const p of waterParticles)if(p.active&&p.rupture)p.active=false;if(spray.removeOwned('rupture-spray'))spray.flush(camera);}
    }
    return {structureSmoke:structureSmokeEnabled,ruptureSpray:ruptureSprayEnabled};
   },
+  setStructureSmokeLighting(darkness){smokeDarkness=Number.isFinite(darkness)?Math.max(0,Math.min(1,darkness)):0;},
   ownedEffects(owner=null){const matches=p=>p.active&&p.owner!=null&&(owner===null||p.owner===owner);return {smoke:puffs.filter(matches).length,dust:dustPuffs.filter(matches).length};},
   getWaterParticleCount:()=>waterParticles.filter(p=>p.active).length,
   flush(renderCamera=camera){for(const p of pools)p.flush(renderCamera);},
@@ -629,7 +638,7 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
    drawBatches:pools.length,
    activeWaterParticles:waterParticles.filter(p=>p.active).length,
    activeRuptureParticles:waterParticles.filter(p=>p.active&&p.rupture).length,
-   structureSmokeEnabled,ruptureSprayEnabled,
+   structureSmokeEnabled,ruptureSprayEnabled,farStructureSmokeEnabled,
    activeDustPuffs:dustPuffs.filter(d=>d.active).length,
    activeBrickDustPuffs:dustPuffs.filter(d=>d.active&&d.col===brickDustColor).length,
    activeSparks:sparkPuffs.filter(s=>s.active).length,
@@ -642,3 +651,11 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
 
 // Camera distance in game metres. Keep the existing shared batch; no added draw calls.
 export function structureSmokeCount(distance){return distance<70?10:distance<140?6:4;}
+
+// T04.2: smooth distance compensation inside the existing structure pool.
+// Near, meteor, steam, dust and water treatment stay exactly unchanged.
+export function farStructureSmokeProfile(distance,darkness,enabled){
+ const x=enabled&&Number.isFinite(distance)?Math.max(0,Math.min(1,(distance-70)/110)):0;
+ const weight=x*x*(3-2*x),d=Number.isFinite(darkness)?Math.max(0,Math.min(1,darkness)):0;
+ return {weight,scale:1+weight*.22,alpha:1+weight*.55,nightTint:weight*d*.50};
+}
