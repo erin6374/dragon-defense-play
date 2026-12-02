@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - work/preview12-gameplay
+      - work/preview12-gameplay-g07-recovery
     paths:
       - 'qa/preview12-wave-objectives-browser.mjs'
       - 'src/game.js'
@@ -17,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   objectives:
-    if: github.ref == 'refs/heads/work/preview12-gameplay'
+    if: github.ref == 'refs/heads/work/preview12-gameplay' || github.ref == 'refs/heads/work/preview12-gameplay-g07-recovery'
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
@@ -50,7 +51,7 @@ jobs:
           done
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/integration-qa/node_modules/playwright-core/index.mjs"
           node qa/preview12-wave-objectives-browser.mjs
-      - name: Retain input screenshots and report
+      - name: Retain objective screenshots and report
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -62,7 +63,7 @@ jobs:
           retention-days: 14
 
   input:
-    if: github.ref == 'refs/heads/work/preview12-gameplay'
+    if: github.ref == 'refs/heads/work/preview12-gameplay' || github.ref == 'refs/heads/work/preview12-gameplay-g07-recovery'
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
@@ -105,7 +106,7 @@ jobs:
           retention-days: 14
 
   opening:
-    if: github.ref == 'refs/heads/work/preview12-gameplay'
+    if: github.ref == 'refs/heads/work/preview12-gameplay' || github.ref == 'refs/heads/work/preview12-gameplay-g07-recovery'
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
@@ -146,7 +147,7 @@ jobs:
           retention-days: 14
 
   breath:
-    if: github.ref == 'refs/heads/work/preview12-gameplay'
+    if: github.ref == 'refs/heads/work/preview12-gameplay' || github.ref == 'refs/heads/work/preview12-gameplay-g07-recovery'
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
@@ -189,7 +190,7 @@ jobs:
           retention-days: 14
 
   threat:
-    if: github.ref == 'refs/heads/work/preview12-gameplay'
+    if: github.ref == 'refs/heads/work/preview12-gameplay' || github.ref == 'refs/heads/work/preview12-gameplay-g07-recovery'
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
