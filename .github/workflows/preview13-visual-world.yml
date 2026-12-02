@@ -1,0 +1,47 @@
+name: T04 playable visual world checkpoint
+on:
+  push:
+    branches: ['work/preview13-visual-world']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  world:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact source and focused profile plus smoke bounds
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --check src/game.js
+          node tests/t04-visual-world.mjs
+          node tests/preview12-dust-wave.mjs
+          node tests/preview12-effects-repair.mjs
+          node tests/preview12-effects-smoke.mjs
+      - run: npm install --prefix "$RUNNER_TEMP/t04-qa" --no-save playwright-core@1.56.1
+      - name: Matched production scene views and measured software render
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 > t04-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do if curl -fsS http://127.0.0.1:8765/build-info.json >/dev/null; then break; fi; sleep 1; done
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/t04-qa/node_modules/playwright-core/index.mjs"
+          node qa/t04-visual-world.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t04-world-${{ github.sha }}
+          path: |
+            t04-world-output/
+            t04-server.log
+          retention-days: 14
