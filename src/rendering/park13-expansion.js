@@ -1,6 +1,7 @@
 // Park-to-13th integration pilot: pinned Viewer geometry, independent of damageable parcels.
 import {createPark13Fragments} from './park13-fragments.js';
 import {createPark13Rubble} from './park13-rubble.js';
+import {createT01Rubble,T01_BAYS} from './t01-destruction-kit.js';
 import {buildPark13Breach,createPark13BreachTracer} from './park13-breach.js';
 import {renderPark13Record} from '../../broad-street/park13-integration/park13-background.mjs';
 import {VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z} from '../simulation/viewer-parcels.js';
@@ -314,7 +315,7 @@ export function park13AerialRoofTone(record,h,color,base){
  const ref=AERIAL_ROOF_TONES[record.id];
  return !record.provisionalOnly&&ref?.address===record.address&&color===0x737471&&Math.abs(h-.15)<1e-8&&Math.abs(base-(record.height-.06))<1e-8?ref.color:color;
 }
-export function createPark13Expansion(T,data,{onOwnerCommitted=null}={}){
+export function createPark13Expansion(T,data,{onOwnerCommitted=null,t01DestructionPreview=false}={}){
  const root=new T.Group();root.name='Park-to-13th GIS expansion candidate';root.position.set(VIEWER_TO_GAME_X,0,VIEWER_TO_GAME_Z);
  const architecture=new T.Group();architecture.name='Pinned source architecture';root.add(architecture);
  const material=new Map(),volumes=new Map(),details=new Map(),dummy=new T.Object3D(),cube=new T.BoxGeometry(1,1,1);
@@ -327,7 +328,7 @@ export function createPark13Expansion(T,data,{onOwnerCommitted=null}={}){
   const p=polys.flat(2),xs=p.map(v=>v[0]),zs=p.map(v=>v[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs);
   const collision={id:record.id,name:record.address,polys,x:(minX+maxX)/2,z:(minZ+maxZ)/2,w:maxX-minX,d:maxZ-minZ,h:record.height,damage:0,expansion:true};
   collisionParcels.push(collision);
-  const owner={id:record.id,record,collision,damage:0,volumes:[],details:[],impacts:[]};owners.set(record.id,owner);
+  const owner={id:record.id,record,collision,damage:0,volumes:[],details:[],impacts:[],t01:!!(t01DestructionPreview&&T01_BAYS[record.id])};owners.set(record.id,owner);
   let aerialRoofCaps=0;
   const stats=renderPark13Record(record,{
    block(poly,h,c,base=0){
@@ -404,7 +405,7 @@ export function createPark13Expansion(T,data,{onOwnerCommitted=null}={}){
  const breachMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide});
  const breachMesh=new T.Mesh(new T.BufferGeometry(),breachMaterial);breachMesh.name='Park13 exposed structure';breachMesh.visible=false;root.add(breachMesh);
  const fragments=createPark13Fragments(T);root.add(fragments.mesh);
- const rubble=createPark13Rubble(T);root.add(rubble.root);
+ const rubble=t01DestructionPreview?createT01Rubble(T):createPark13Rubble(T);root.add(rubble.root);
  let breachBatchDepth=0,breachDirty=false,breachRebuilds=0,breachCapacity=0,breachAllocations=0,breachNormalTriangles=0;
  const pendingPresentation=new Set();
  // Bound decorative boxes below the worst-case roof: same cap/hinge and maximum

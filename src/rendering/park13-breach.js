@@ -6,7 +6,9 @@ export function buildPark13Breach(T,owner,deform){
  let removed=0,interiorTriangles=0,reliefRemoved=0;
  const clippedDetails=new Set();
  const dist=(a,p)=>Math.hypot(a[0]-p.x,(a[1]-p.y)*.8,a[2]-p.z);
- const radius=p=>p.radius*Math.min(.75,.30+Math.sqrt(p.budget)*.8);
+ // T01 opens a wider local facade breach on explicitly selected owners;
+ // the actual rendered shell still supplies the authoritative triangle tracer.
+ const radius=p=>p.radius*(owner.t01?Math.min(.90,.44+Math.sqrt(p.budget)*.95):Math.min(.75,.30+Math.sqrt(p.budget)*.8));
  const deformed=v=>[v[0],deform(v[1],v[0],v[2]),v[2]];
  function emit(a,b,c,tint,rendered=null){
   color.setHex(tint);
