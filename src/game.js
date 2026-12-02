@@ -12,6 +12,8 @@ import {fireballMeteorDamage,meteorSplitPlan,openingMeteorWave,getWave1SpawnConf
 import {selectMeteorWarning} from './simulation/meteor-warning.js';
 import {occupiesCrossStreet,CROSS_STREET_X,CROSS_STREETS,BROAD_LANES,BROAD_CENTER,BROAD_X,isBroadRoad} from './simulation/road-corridors.js';
 import {loadViewerGrid,containsParcel,ownsSchoolFootprint} from './simulation/viewer-parcels.js';
+import {T01_BAYS} from './rendering/t01-destruction-kit.js';
+import {t01InspectionPose,chooseT01Strike,installT01Controls} from './rendering/t01-sandbox.js';
 import {traceMeteorCollision} from './simulation/meteor-collision.js';
 import {buildRoadVehicle,setRoadVehicleNight,buildHelicopter,buildPerson,animatePerson,captureVehicleResources,releaseVehicleResources} from './rendering/realistic-vehicles.js';
 import {advanceSpeed,trafficTarget,trafficNeighborCandidates,maximumTrafficLength} from './simulation/traffic-dynamics.js';
@@ -5227,7 +5229,9 @@ function applyDiagnosticSystem(key,on){
 let freeFlightMode=false;
 let subwayCamActive=false;
 let basementCamActive=false;
+let t01InspectId=null,t01Controls=null;
 function setInspectionCamera(mode='street'){
+ t01InspectId=null;
  const available=craters.some(c=>c.isSubway&&c.life>0&&c.subwayGroup);
  if(mode==='subway'&&!available)return false;
  subwayCamActive=mode==='subway';
@@ -5544,6 +5548,22 @@ function toggleFreeFlight(enable){
  }
 }
 
+// T01-only sandbox affordance: choose a real owner and launch one ordinary
+// production meteor at an actual shell contact. No direct damage mutation.
+function focusT01Owner(id){
+ if(!t01DestructionPreview||!freeFlightMode||!T01_BAYS[id])return false;
+ const record=park13Data?.records.find(r=>r.id===id);if(!record)return false;
+ setInspectionCamera('street');t01InspectId=id;t01Controls?.update(id,neighborhood.park13.damageOf(id)??0);message('T01 INSPECTION — '+record.address);return true;
+}
+function dropT01Meteor(id,size){
+ if(!focusT01Owner(id))return false;
+ if(neighborhood.park13.damageOf(id)>=1){message('BUILDING ALREADY COLLAPSED — REPAIR BLOCK TO REPEAT');return false;}
+ if(meteors.some(m=>m.t01OwnerId===id&&!m.grounded&&!m.crunched)){message('WAIT FOR THE CURRENT TEST METEOR TO LAND');return false;}
+ if(meteors.filter(m=>m.t01OwnerId&&!m.grounded&&!m.crunched).length>=3){message('T01 TEST METEOR LIMIT REACHED');return false;}
+ const record=park13Data.records.find(r=>r.id===id),point=chooseT01Strike(record,(start,end)=>traceMeteorCollision(start,end,neighborhood.targetBuildings,schoolBounds,schoolDamage<1,neighborhood.park13.collisionParcels));
+ if(!point){message('NO REMAINING SHELL CONTACT AT THIS BUILDING');return false;}
+ spawnTestMeteorAt(point.x,.7,point.z,size,'iron');meteors.at(-1).t01OwnerId=id;return true;
+}
 function spawnTestMeteorAt(hitX,hitY,hitZ,size=3.6,kind='molten'){
  const mesh=createPlayableRock(size);
  if(kind==='iron')mesh.material=ironMeteorMaterial;
@@ -6021,6 +6041,7 @@ function initUnifiedSettingsEvents(){
 }
 
 initUnifiedSettingsEvents();
+if(t01DestructionPreview&&park13Data)t01Controls=installT01Controls(document,park13Data.records,{focus:focusT01Owner,drop:dropT01Meteor,street:()=>setInspectionCamera('street')});
 
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
@@ -7133,7 +7154,11 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
 
  const subwayView=subwayCamActive?craters.findLast(c=>c.isSubway&&c.life>0&&c.subwayGroup):null;
  if(subwayCamActive&&!subwayView)setInspectionCamera('street');
- if(subwayView){
+ // T01 inspection is sandbox-only and exits through existing camera reset.
+ const t01Record=freeFlightMode&&t01InspectId?park13Data?.records.find(r=>r.id===t01InspectId):null;
+ const t01Pose=t01Record?t01InspectionPose(t01Record):null;
+ if(t01Pose){camera.position.set(...t01Pose.position);camera.lookAt(...t01Pose.target);targetZoom=1;t01Controls?.update(t01Record.id,neighborhood.park13.damageOf(t01Record.id)??0);}
+ else if(subwayView){
   camera.position.set(subwayView.x,Math.max(2.5,subwayView.radius*.8),subwayView.z+subwayView.radius*.6);
   camera.lookAt(subwayView.x,(subwayView.subwayGroup.userData.floodBaseY??-5.4)+2.2,subwayView.z);
   targetZoom=1;
@@ -7156,7 +7181,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
 
  // Softened, non-disorienting Dutch tilt (clamped to [-0.012, 0.012])
  const targetDutchTilt=THREE.MathUtils.clamp(-flightRoll*0.008-(dragonVelX*0.0003),-0.012,0.012);
- if(!subwayView&&!basementCamActive)camera.rotation.z+=targetDutchTilt;
+ if(!subwayView&&!basementCamActive&&!t01Pose)camera.rotation.z+=targetDutchTilt;
 
  const nextZoom=THREE.MathUtils.lerp(camera.zoom,targetZoom,1-Math.exp(-cameraDt*(introZoomProgress<1||waveClearZoomBlend>0.08?3.5:2.5)));
  if(resized||Math.abs(nextZoom-camera.zoom)>.0001){camera.zoom=nextZoom;camera.updateProjectionMatrix();}
