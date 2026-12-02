@@ -30,6 +30,7 @@ try{
  });
  assert.equal(setup.ids.length,24);assert.equal(setup.stats.eligible,24);assert.equal(setup.stats.active,0);report.setup=setup;
  const reps=new Set([setup.ids[0],setup.ids[10],setup.ids[12],setup.ids[21],setup.ids[23]]);
+ const art=new Set(['park13-1000688','park13-1000916','park13-1002344']);
  async function capture(id,name,side=null){
   const image=await page.evaluate(({id,side})=>{
    const q=window.__DD_QA,T=window.__DD_THREE,f=window.__T01_FIXTURES.find(p=>p.id===id),cam=new T.PerspectiveCamera(48,960/540,.1,900),span=f.span;
@@ -51,6 +52,7 @@ try{
    return null;
   },id);
   assert.ok(side,'no eligible facade '+id);assert.equal(side.applied.result?.id,id);assert.ok(Math.abs(side.state.damage-.05)<.002,id+' budget');assert.equal(side.state.proxy,'breach-triangles');assert.ok(side.interior?.visible&&!side.interior.error,id+' interior visible');rec.side={start:side.start,end:side.end,hit:side.hit};rec.partial=compact(side.state);rec.initialInterior=side.interior;
+  if(art.has(id))assert.ok(side.state.rubble.count>0,id+' partial persistent debris');
   if(rec.type==='campus')assert.ok(side.state.damage===.05||Math.abs(side.state.damage-.05)<.002);
   if(reps.has(id)){rec.partialRender=await capture(id,'partial');rec.partialFacing=await capture(id,'partial-facing',rec.side);}
   for(let strike=0;strike<8;strike++){
@@ -68,6 +70,7 @@ try{
    assert.ok(Math.abs(hit.after.damage-Math.min(1,hit.before.damage+.15))<.002,id+' progression');assert.equal(hit.after.id,id);assert.equal(hit.after.collisionId,id);assert.ok(hit.after.ownerStable);assert.equal(hit.after.damage,hit.after.collisionDamage);assert.equal(hit.health,setup.health);assert.equal(hit.school,setup.school);
    assert.deepEqual([...hit.others].sort(),setup.ids.slice(0,report.fixtures.length-1).sort(),id+' isolation');
    if(hit.interior.visible){assert.ok(hit.interior.presentation.bounds.max[1]<=hit.interior.presentation.ceiling+1e-6);assert.ok(hit.interior.visibleFloors<=side.interior.visibleFloors);}
+   if(art.has(id)){const prior=JSON.parse(hit.before.rubble.signature),next=JSON.parse(hit.after.rubble.signature);assert.ok(next.length>=prior.length&&JSON.stringify(next.slice(0,prior.length))===JSON.stringify(prior),id+' persistent debris prefix');if(Math.abs(hit.after.damage-.20)<.002||Math.abs(hit.after.damage-.80)<.002)await capture(id,'damage-'+Math.round(hit.after.damage*100)+'-facing',rec.side);}
    if(reps.has(id)&&Math.abs(hit.after.damage-.50)<.002){rec.severe=await capture(id,'damage-50');rec.severeFacing=await capture(id,'damage-50-facing',rec.side);}
    if(reps.has(id)&&Math.abs(hit.after.damage-.95)<.002)rec.nearTerminal=await capture(id,'damage-95-facing',rec.side);
    if(hit.after.damage===1){rec.terminal=compact(hit.after);rec.terminalInterior=hit.interior;if(reps.has(id)){rec.terminalRender=await capture(id,'terminal');rec.terminalFacing=await capture(id,'terminal-facing',rec.side);}break;}
@@ -90,6 +93,7 @@ try{
  assert.equal(rehit.hit?.id,setup.ids[12]);assert.ok(rehit.state.damage>0&&rehit.room.visible);report.rehit=compact(rehit.state);
  const reset=await page.evaluate(ids=>{const q=window.__DD_QA;q.repairAllBuildings();const repaired=ids.map(id=>q.park13OwnerState(id));q.start(1);return {repaired,stats:q.park13ExpansionStats(),interiors:q.t01PresentationStats(),school:q.getSchoolDamage(),health:q.neighborhoodHealth()};},setup.ids);
  assert.ok(reset.repaired.every(s=>s.damage===0&&s.rubble.count===0&&s.proxy==='intact-prism'));assert.equal(reset.stats.rubble.pieces,0);assert.equal(reset.stats.fragments.active,0);assert.equal(reset.interiors.active,0);report.reset={stats:reset.stats,interiors:reset.interiors,school:reset.school,health:reset.health};
+ for(const id of art)await capture(id,'repair-facing',report.fixtures.find(f=>f.id===id).side);
  // Baseline rollback behavior remains available on same exact branch. No
  // experimental kit in ordinary Park13 mode; comparable initial scene.
  await page.close();const legacy=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});

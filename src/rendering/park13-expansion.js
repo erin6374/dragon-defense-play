@@ -1,7 +1,7 @@
 // Park-to-13th integration pilot: pinned Viewer geometry, independent of damageable parcels.
 import {createPark13Fragments} from './park13-fragments.js';
 import {createPark13Rubble} from './park13-rubble.js';
-import {createT01Rubble,T01_BAYS} from './t01-destruction-kit.js';
+import {createT01Rubble,T01_BAYS,isT01Art,t01RuinProfile,t01RuinHeight,t01RuinCeiling} from './t01-destruction-kit.js';
 import {buildPark13Breach,createPark13BreachTracer} from './park13-breach.js';
 import {renderPark13Record} from '../../broad-street/park13-integration/park13-background.mjs';
 import {VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z} from '../simulation/viewer-parcels.js';
@@ -328,7 +328,7 @@ export function createPark13Expansion(T,data,{onOwnerCommitted=null,t01Destructi
   const p=polys.flat(2),xs=p.map(v=>v[0]),zs=p.map(v=>v[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs);
   const collision={id:record.id,name:record.address,polys,x:(minX+maxX)/2,z:(minZ+maxZ)/2,w:maxX-minX,d:maxZ-minZ,h:record.height,damage:0,expansion:true};
   collisionParcels.push(collision);
-  const owner={id:record.id,record,collision,damage:0,volumes:[],details:[],impacts:[],t01:!!(t01DestructionPreview&&T01_BAYS[record.id])};owners.set(record.id,owner);
+  const owner={id:record.id,record,collision,damage:0,volumes:[],details:[],impacts:[],t01:!!(t01DestructionPreview&&T01_BAYS[record.id]),ruinProfile:t01DestructionPreview&&isT01Art(record.id)?t01RuinProfile(record):null};owners.set(record.id,owner);
   let aerialRoofCaps=0;
   const stats=renderPark13Record(record,{
    block(poly,h,c,base=0){
@@ -410,7 +410,7 @@ export function createPark13Expansion(T,data,{onOwnerCommitted=null,t01Destructi
  const pendingPresentation=new Set();
  // Bound decorative boxes below the worst-case roof: same cap/hinge and maximum
  // possible dent from the authoritative deformation, without inventing supports.
- function publishPresentation(){if(!onOwnerCommitted||breachBatchDepth)return;for(const id of pendingPresentation){const o=owners.get(id),h=o.record.height,d=o.damage,cap=h*(1-.75*d),hinge=Math.max(0,cap-h*.28),dent=h*.24*o.impacts.reduce((s,p)=>s+p.budget,0);const ceiling=d===1?0:d===0?h:Math.max(0,cap-Math.min(dent,Math.max(0,cap-hinge)*.8));onOwnerCommitted(ownerState(id),ceiling);}pendingPresentation.clear();}
+ function publishPresentation(){if(!onOwnerCommitted||breachBatchDepth)return;for(const id of pendingPresentation){const o=owners.get(id),h=o.record.height,d=o.damage,cap=h*(1-.75*d),hinge=Math.max(0,cap-h*.28),dent=h*.24*o.impacts.reduce((s,p)=>s+p.budget,0);const ceiling=o.ruinProfile?t01RuinCeiling(h,d):d===1?0:d===0?h:Math.max(0,cap-Math.min(dent,Math.max(0,cap-hinge)*.8));onOwnerCommitted(ownerState(id),ceiling);}pendingPresentation.clear();}
  // Cache flat normals from the exact float32 positions used for collision
  // and rendering. Unchanged parcels never recompute their normals.
  function prepareBreach(b){
@@ -453,13 +453,14 @@ export function createPark13Expansion(T,data,{onOwnerCommitted=null,t01Destructi
  }
  function setDamage(id,value){const o=owners.get(id);if(!o||!Number.isFinite(value))return false;const d=Math.max(0,Math.min(1,value));if(d===o.damage)return true;
   if(d===0){o.impacts.length=0;fragments.clearOwner(id);}
-  rubble.set(o.record,d===1);
-  o.damage=d;const h=d===1?.025:1-.75*d;o.collision.damage=d;o.collision.h=o.record.height*h;
+  rubble.set(o.record,d===1,d);
+  o.damage=d;const h=d===1?.025:o.ruinProfile?1-.12*d:1-.75*d;o.collision.damage=d;o.collision.h=o.record.height*h;
   const height=o.record.height;
-  const deform=(y,x,z)=>park13DamageHeight(y,x,z,height,d,o.impacts);
+  const deform=(y,x,z)=>o.ruinProfile?t01RuinHeight(y,x,z,height,d,o.ruinProfile,o.impacts[0]):park13DamageHeight(y,x,z,height,d,o.impacts);
   const breach=buildPark13Breach(T,o,deform),hadBreach=breaches.has(id);
   if(breach){
    prepareBreach(breach);breaches.set(id,breach);
+   if(o.ruinProfile){let top=0;for(let i=1;i<breach.positions.length;i+=3)top=Math.max(top,breach.positions[i]);o.collision.h=top;}
    o.collision.traceBreach=createPark13BreachTracer(breach.positions,VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z);
   }else{
    breaches.delete(id);delete o.collision.traceBreach;

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from '../vendor/three/build/three.module.js';
 import {intersectionArea} from '../broad-street/park13-integration/park13-polygon-overlap.mjs';
-import {T01_BAYS,T01_IDS,T01_RUBBLE_CAP,T01_INTERIOR_CAP,T01_ORIGINAL_IDS,T01_ADDITIONAL_IDS,t01RubbleBays,rectangle,buildT01Layout,t01VisibleParts,makeT01Rubble,createT01Rubble,createT01InteriorAdapter} from '../src/rendering/t01-destruction-kit.js';
+import {T01_BAYS,T01_IDS,T01_RUBBLE_CAP,T01_INTERIOR_CAP,T01_ORIGINAL_IDS,T01_ADDITIONAL_IDS,T01_ART_IDS,isT01Art,t01RuinProfile,t01RuinHeight,t01RuinCeiling,t01RubbleBays,rectangle,buildT01Layout,t01VisibleParts,makeT01Rubble,createT01Rubble,createT01InteriorAdapter} from '../src/rendering/t01-destruction-kit.js';
 const read=n=>JSON.parse(readFileSync(new URL('../broad-street/park13-integration/'+n,import.meta.url),'utf8'));
 const rows=['park13-GIS-precise-20261127.json','park13-southern-20261127.json'].flatMap(n=>read(n).records);
 const roads=['park13-public-realm-20261127.json','park13-southern-realm-full-20261127.json','park13-diamond-seam-20261127.json','park13-campus-links-20261127.json'].flatMap(n=>{const j=read(n);return [...(j.roads??[]),...(j.roadJoints??[]),...(j.roadSeams??[])];});
@@ -23,10 +23,19 @@ for(const id of T01_IDS){const r=rows.find(x=>x.id===id),l=buildT01Layout(r),[a,
  check(l.components.filter(p=>p.componentId.startsWith('t01:deck-edge-')).length===l.levels*2,id+' contacting deck edges');
  const p=makeT01Rubble(r);check(p.length>=24*zones.length&&p.length<=112*zones.length,id+' piece budget');
  check(JSON.stringify(p)===JSON.stringify(makeT01Rubble(r)),id+' deterministic');
- check(p.every(v=>{const rad=Math.hypot(v.w,v.d)/2;return zones.some(([a,b,c,d])=>v.x-rad>=a-1e-6&&v.x+rad<=b+1e-6&&v.z-rad>=c-1e-6&&v.z+rad<=d+1e-6);}),id+' rubble containment');
+ check(p.every(v=>{const rad=isT01Art(id)?Math.hypot(v.w,v.h,v.d)/2:Math.hypot(v.w,v.d)/2;return zones.some(([a,b,c,d])=>v.x-rad>=a-1e-6&&v.x+rad<=b+1e-6&&v.z-rad>=c-1e-6&&v.z+rad<=d+1e-6);}),id+' rubble containment');
  check(zones.every(([a,b,c,d])=>p.some(v=>v.x>a&&v.x<b&&v.z>c&&v.z<d)),id+' each rubble zone populated');
  check(new Set(p.map(v=>v.kind)).size>=2,id+' varied rubble');
  check(interior.setCeiling(id,r.height*.9)&&interior.applyOwnerSnapshot({id,damage:.05,proxy:'breach-triangles'})&&interior.describe(id).visible,id+' exposure');
+ if(isT01Art(id)){
+  const profile=t01RuinProfile(r),first={x:profile.minX,z:profile.minZ};
+  for(let i=0;i<=8;i++)for(let j=0;j<=8;j++){
+   const x=profile.minX+(profile.maxX-profile.minX)*i/8,z=profile.minZ+(profile.maxZ-profile.minZ)*j/8;
+   let last=r.height;for(const d of [0,.05,.20,.50,.80,.95,1]){const y=t01RuinHeight(r.height,x,z,r.height,d,profile,first);check(y<=last+1e-8&&y>=0,id+' monotonic silhouette');last=y;}
+  }
+  let prev=[];for(const d of [.05,.2,.5,.8,.95,1]){rubble.set(r,d===1,d);const current=JSON.parse(rubble.describe(id).signature);check(current.length>=prev.length&&JSON.stringify(current.slice(0,prev.length))===JSON.stringify(prev),id+' persistent debris prefix');prev=current;}
+  check(t01RuinCeiling(r.height,.95)>0,id+' retained lower room');
+ }
  rubble.set(r,true);report.push({id,type:l.type,levels:l.levels,parts:l.components.length,rubble:p.length,zones:zones.length,maxY:rubble.describe(id).maxY});
 }
 check(rubble.stats().owners===24&&rubble.stats().pieces<=T01_RUBBLE_CAP&&rubble.stats().drawObjects<=3,'all owner rubble cap');
