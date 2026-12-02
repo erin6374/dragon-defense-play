@@ -41,6 +41,8 @@ import {snapshotSchoolMesh,captureSchoolComparison,captureSchoolViews} from './r
 import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
 import {ArchitecturalVoxels} from './architectural-voxels.js';
 import {createCinematicLighting} from './rendering/cinematic-lighting.js';
+import {visualWorldProfile} from './rendering/visual-world.js';
+let visualWorldEnabled=new URLSearchParams(location.search).get('visualWorld')==='1';
 import {createPowerGrid} from './rendering/power-grid.js';
 import {createBuildingElectricalShorts} from './rendering/building-electrical-shorts.js';
 import {createOrbitalTheater} from './rendering/orbital-theater.js';
@@ -313,6 +315,9 @@ const skyTarget=new THREE.Color(skySteps[0]);
 const sunsetSunColor=new THREE.Color(0xffc59a);
 const nightSunColor=new THREE.Color(0x8faad9);
 const nightAmbientColor=new THREE.Color(0xb5c5dd);
+const t04DayAir=new THREE.Color(0xa4bac9),t04NightAir=new THREE.Color(0x37465a);
+const t04SavedSun=new THREE.Color(),t04SavedAmbient=new THREE.Color();let t04SavedSunIntensity=0,t04SavedAmbientIntensity=0;
+const t04DaySun=new THREE.Color(0xffe0b5),t04NightSun=new THREE.Color(0x9ab8ea),t04DayAmbient=new THREE.Color(0xc9dcee),t04NightAmbient=new THREE.Color(0x8ca5cd),t04Tint=new THREE.Color();
 let displayedPhase=0,displayedDarkness=0;
 function updateAtmosphere(){const p=dayPhase(wave)*(skySteps.length-1),i=Math.floor(p);skyTarget.setHex(skySteps[Math.min(i,skySteps.length-1)]);if(i<skySteps.length-1)skyTarget.lerp(new THREE.Color(skySteps[i+1]),p-i);}
 // Emissive window cards remain dark in daylight; individual rooms light up after dusk.
@@ -7110,9 +7115,10 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  const altRatio=THREE.MathUtils.clamp((dragon.position.y-44)/(flightCeiling-44),0,1);
  skyline.scale.set(4.35,2.80,1.15);
  skyline.position.y=-18-Math.pow(altRatio,0.95)*58.0;
- const baseFog=.00105+displayedDarkness*.00020;
- scene.fog.density=baseFog*(1.0+Math.pow(altRatio,1.2)*1.4);
- skylineAirUniforms.opacity.value=.14+altRatio*.22;
+ const worldLook=visualWorldProfile(displayedDarkness,altRatio,visualWorldEnabled,!trainingMissions?.isActive()&&!subwayCamActive&&!basementCamActive&&!cinematicActive);
+ scene.fog.density=worldLook.fogDensity;
+ skylineAirUniforms.opacity.value=worldLook.skylineOpacity;
+ if(visualWorldEnabled){scene.fog.color.copy(scene.background);t04Tint.copy(t04DayAir).lerp(t04NightAir,displayedDarkness);scene.fog.color.lerp(t04Tint,worldLook.weight*.58);}
  neighborhood.foreground.position.x=-cameraScrollX*.035;
  const skyAscent=THREE.MathUtils.clamp((dragon.position.y-32)/110,0,1);
  const isNearPavement=dragonLeavingRoof&&dragon.position.y<=2.25;
@@ -7142,11 +7148,11 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
   targetZoom=1;
  }else{
   const cameraZ=streetView.z+Math.pow(altRatio,1.1)*24.0;
-  camera.position.set(streetView.x+cameraScrollX+jitter,streetView.y+follow+pavementFollow*0.4,cameraZ);
+  camera.position.set(streetView.x+cameraScrollX+jitter,streetView.y+follow+pavementFollow*0.4+worldLook.cameraY,cameraZ);
 
   const heroBlend=waveClearZoomBlend*0.25;
   const heroLookX=THREE.MathUtils.lerp(cameraScrollX,dragon.position.x*0.35,heroBlend);
-  const baseLookY=streetView.targetY+follow+pavementFollow*0.4+pitchLift*0.5+verticalVelocityLead;
+  const baseLookY=streetView.targetY+follow+pavementFollow*0.4+pitchLift*0.5+verticalVelocityLead+worldLook.cameraTargetY;
   const heroLookY=THREE.MathUtils.lerp(baseLookY,dragon.position.y*0.25+baseLookY*0.75,heroBlend);
   const heroLookZ=THREE.MathUtils.lerp(streetView.targetZ,dragon.position.z,heroBlend);
 
@@ -7189,7 +7195,14 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  if(useCrowdBatch)crowdRenderer.update(crowd,captureCamera||camera,performanceLab.isEnabled('pedestrians'));
  const renderStartUTC=Date.now();const renderStart=performance.now();
  const renderCamera=captureCamera||camera;
- northBroadModels.renderCuller.render(renderCamera,()=>debrisRenderBatch.render(debris,()=>renderer.render(scene,renderCamera),{enabled:debrisBatchEnabled,shadows:renderer.shadowMap.enabled}),{enabled:parcelRenderCullEnabled,shadows:renderer.shadowMap.enabled});const renderMs=performance.now()-renderStart;const renderEndUTC=Date.now();if(renderMs>=100){diagnosticFrames.rendererBlocks100++;diagnosticFrames.maxRendererBlockMs=Math.max(diagnosticFrames.maxRendererBlockMs,renderMs);diagnosticFrames.lastRendererBlockUTC=renderEndUTC;}window.__DD_LAST_RENDER_UTC=renderEndUTC;diagnosticFrames.rendered++;diagnosticFrames.lastRenderUTC=window.__DD_LAST_RENDER_UTC;const captureStart=performance.now();captureLab.afterRender();const captureEnd=performance.now();
+ // Reversible lighting grade: restore the authoritative lighting state after each frame.
+ const grade=worldLook.lightWeight;
+ if(grade){t04SavedSun.copy(sun.color);t04SavedAmbient.copy(ambience.color);t04SavedSunIntensity=sun.intensity;t04SavedAmbientIntensity=ambience.intensity;
+  sun.color.lerp(t04Tint.copy(t04DaySun).lerp(t04NightSun,displayedDarkness),grade*.58);
+  ambience.color.lerp(t04Tint.copy(t04DayAmbient).lerp(t04NightAmbient,displayedDarkness),grade*.62);
+  sun.intensity*=1+grade*.10*(1-displayedDarkness);ambience.intensity*=1+grade*.10*displayedDarkness;
+ }
+ try{northBroadModels.renderCuller.render(renderCamera,()=>debrisRenderBatch.render(debris,()=>renderer.render(scene,renderCamera),{enabled:debrisBatchEnabled,shadows:renderer.shadowMap.enabled}),{enabled:parcelRenderCullEnabled,shadows:renderer.shadowMap.enabled});}finally{if(grade){sun.color.copy(t04SavedSun);ambience.color.copy(t04SavedAmbient);sun.intensity=t04SavedSunIntensity;ambience.intensity=t04SavedAmbientIntensity;}}const renderMs=performance.now()-renderStart;const renderEndUTC=Date.now();if(renderMs>=100){diagnosticFrames.rendererBlocks100++;diagnosticFrames.maxRendererBlockMs=Math.max(diagnosticFrames.maxRendererBlockMs,renderMs);diagnosticFrames.lastRendererBlockUTC=renderEndUTC;}window.__DD_LAST_RENDER_UTC=renderEndUTC;diagnosticFrames.rendered++;diagnosticFrames.lastRenderUTC=window.__DD_LAST_RENDER_UTC;const captureStart=performance.now();captureLab.afterRender();const captureEnd=performance.now();
  const setupMs=simStart-present,cameraAudioMs=prepareStart-simStart-simMs,prepareMs=renderStart-prepareStart,captureMs=captureEnd-captureStart;
  if(hostMetricTime>=1){
   window.__DD_GAME_METRICS={wave,fps:Math.round(hostMetricFrames/hostMetricTime*10)/10,drawCalls:renderer.info.render.calls,
@@ -7274,6 +7287,8 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
  const qaDragonCamera=new THREE.PerspectiveCamera(42,16/9,.1,250);
  window.__DD_SCENE=scene;window.__DD_RENDERER=renderer;window.__DD_CAMERA=camera;window.__DD_THREE=THREE;
 window.__DD_QA={snap,
+  setVisualWorld:(on)=>{visualWorldEnabled=!!on;scene.fog.color.copy(scene.background);return visualWorldEnabled;},
+  visualWorld:()=>({enabled:visualWorldEnabled,fogDensity:scene.fog.density,fogColor:scene.fog.color.getHex(),skylineOpacity:skylineAirUniforms.opacity.value}),
   inspectSchool:()=>getBuildingInspectorInfo(neighborhood.school),
   advanceSimulation:(frames=1)=>{for(let i=0;i<Math.min(120,frames);i++)update(1/60);},
   verifyMeteorImpact:(x,y,z,size)=>{damage(x,z,y,{size,kind:'iron'});return snap();},
