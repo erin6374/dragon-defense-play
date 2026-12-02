@@ -45,7 +45,6 @@ import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
 import {ArchitecturalVoxels} from './architectural-voxels.js';
 import {createCinematicLighting} from './rendering/cinematic-lighting.js';
 import {visualWorldProfile} from './rendering/visual-world.js';
-let visualWorldEnabled=new URLSearchParams(location.search).get('visualWorld')==='1';
 import {createPowerGrid} from './rendering/power-grid.js';
 import {createBuildingElectricalShorts} from './rendering/building-electrical-shorts.js';
 import {createOrbitalTheater} from './rendering/orbital-theater.js';
@@ -79,6 +78,10 @@ import {syncThermalCraterLights,collectCraterResources,releaseCraterResources,cr
 import {craterProfile,craterFootprintsOverlap,isDesignatedTrainReveal,FICTIONAL_TRAIN_SLOT} from './simulation/crater-profile.js';
 
 import {createVisualMaterials,enhanceDragon,enhanceCar,enhanceHelicopter,createCinematicWeather} from './rendering/cinematic-assets.js';
+const previewOptions=new URLSearchParams(location.search);
+const c01Preview=previewOptions.get('c01')==='1';
+const t01DestructionPreview=(previewOptions.get('t01')??(c01Preview?'1':'0'))==='1';
+let visualWorldEnabled=previewOptions.get('visualWorld')==='1';
 const mobileVisual=window.matchMedia('(pointer:coarse)').matches;
 let visualPreset=mobileVisual?'mobile':'balanced';
 // The result screen replaces #panel, so its initial controls cannot own
@@ -136,6 +139,19 @@ function applyVisualPreset(){
 const buildStamp=`v${GAME_VERSION} · ${BUILD_ID}`;
 for(const id of ['game-build','hud-version','start-build']){
  const node=document.getElementById(id);if(node)node.textContent=buildStamp;
+}
+const previewControls=document.getElementById('c01-options');
+if(previewControls&&c01Preview){
+ previewControls.hidden=false;
+ for(const [id,key,label,enabled] of [
+  ['c01-destruction','t01','Destruction kit',t01DestructionPreview],
+  ['c01-world','visualWorld','Cinematic atmosphere',visualWorldEnabled]
+ ]){
+  const link=document.getElementById(id),url=new URL(location.href);
+  url.searchParams.set(key,enabled?'0':'1');
+  link.href=url.href;
+  link.textContent=label+(enabled?' on':' off');
+ }
 }
 const visualBank=createVisualMaterials(THREE);
 const scene=new THREE.Scene();
@@ -416,8 +432,7 @@ function seeded(seed){let s=seed>>>0;return()=>((s=(Math.imul(1664525,s)+1013904
 import {buildNeighborhood} from './neighborhood.js';
 import {loadPark13Expansion} from './rendering/park13-expansion.js';
 const viewerGrid=await loadViewerGrid();
-const t01DestructionPreview=new URLSearchParams(location.search).get('t01')==='1';
-const park13Data=t01DestructionPreview||new URLSearchParams(location.search).get('park13')==='1'?await loadPark13Expansion():null;
+const park13Data=c01Preview||t01DestructionPreview||previewOptions.get('park13')==='1'?await loadPark13Expansion():null;
 const neighborhood=buildNeighborhood({scene,staticGroup,block,material,visualBank,grid:viewerGrid,park13Data,park13TreesPreview:new URLSearchParams(location.search).get('park13trees')==='preview',park13InteriorPreview:new URLSearchParams(location.search).get('park13Interiors')==='1',t01DestructionPreview});
 // The school is drawn by the FBX ONLY when available. No second window/card facade.
 const northBroadModels=createViewerCityModels(scene,neighborhood.city);
@@ -2138,7 +2153,7 @@ function seedChapterTrafficAndCrowd(chapterNum){
  }
 }
 function freezeResponder(c){if(!freezeResponderForGas(c))return false;score+=65;return true;}
-function gasAttack(){if(dragonStun>0||!active||paused||gasCooldown>0)return;gasCooldown=1.15;gasPose=.65;
+function gasAttack(){if(t01InspectId||dragonStun>0||!active||paused||gasCooldown>0)return;gasCooldown=1.15;gasPose=.65;
  if(trainingMissions?.isActive()&&trainingMissions.getStats().step===5&&Math.hypot(dragon.position.x+12,dragon.position.y-1.5)<12)trainingMissions.disableCruiser();
  const rear=dragon.position.clone().add(new THREE.Vector3(-facing*1.2,-.35,0));
  // Large gas plume drifts outward, then descends and settles near street level.
@@ -3663,8 +3678,11 @@ window.addEventListener('pointermove',aim,{passive:true});
 renderer.domElement.addEventListener('pointerdown',aim);
 window.addEventListener('pointerdown',aim,{passive:true});
 let holdStart=0;let holdOwner=null;
+function sandboxBlocksWeapons(){
+ return freeFlightMode&&(t01InspectId!==null||sandboxTool==='meteor');
+}
 function canUsePauloManeuvers(){
- return dragonEnabled&&active&&!paused&&!cinematicActive&&dragonStun<=0&&(!freeFlightMode||sandboxTool!=='meteor');
+ return dragonEnabled&&active&&!paused&&!cinematicActive&&dragonStun<=0&&!sandboxBlocksWeapons();
 }
 function startFlightBurst(){
  if(!canUsePauloManeuvers()||!flightBurst.launch(Number(input.isDown(ACTIONS.RIGHT))-Number(input.isDown(ACTIONS.LEFT))||facing))return;
@@ -3746,7 +3764,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch')return;
  activeMouseButtons=e.buttons;
  aim(e);
- if(!dragonEnabled||(freeFlightMode&&sandboxTool==='meteor'))return;
+ if(!dragonEnabled||sandboxBlocksWeapons())return;
  if(dragonStun>0){
   dragonStun=Math.max(0,dragonStun-0.22);
   flashAt(dragon.position.x,dragon.position.y,dragon.position.z,0.9);
@@ -3769,7 +3787,7 @@ function syncMouseButtons(e){
 function finishMouseRelease(e){
  if(!syncMouseButtons(e))return;
  if(e.button===0&&holdOwner==='mouse'){
-  if(dragonEnabled&&(!freeFlightMode||sandboxTool!=='meteor'))releaseWind();
+  if(dragonEnabled&&!sandboxBlocksWeapons())releaseWind();
   else cancelBreathHold();
  }
 }
@@ -3784,7 +3802,7 @@ window.addEventListener('pointercancel',e=>{
  if(!input.isDown(ACTIONS.GAS))cancelGasHold();
  if(holdOwner==='mouse')cancelBreathHold();
 },{capture:true});
-window.addEventListener('keydown',e=>{const action=input.keyDown(e.code);if(action)e.preventDefault();if(e.repeat)return;if(dragonStun>0){dragonStun=Math.max(0,dragonStun-0.22);flashAt(dragon.position.x,dragon.position.y,dragon.position.z,0.9);sound('warning');if(dragonStun<=0){recoveryLift=2.5;dragonGroundImpact=false;message('PAULO BREAKS FREE FROM SHOCK!');}else message(`ELECTRICAL SHOCK — TAP KEYS TO BREAK FREE (${dragonStun.toFixed(1)}s)`);}if(action===ACTIONS.FIRE)shoot();if(action===ACTIONS.DASH)startFlightBurst();if(action===ACTIONS.WIND&&canUsePauloManeuvers())startBreathHold('keyboard-wind');if(action===ACTIONS.PAUSE)togglePause();if(action===ACTIONS.GAS){gasHolding=true;gasAttack();}if(action===ACTIONS.DEBUG)profiler.toggle();});
+window.addEventListener('keydown',e=>{const action=input.keyDown(e.code);if(action)e.preventDefault();if(e.repeat)return;if(dragonStun>0){dragonStun=Math.max(0,dragonStun-0.22);flashAt(dragon.position.x,dragon.position.y,dragon.position.z,0.9);sound('warning');if(dragonStun<=0){recoveryLift=2.5;dragonGroundImpact=false;message('PAULO BREAKS FREE FROM SHOCK!');}else message(`ELECTRICAL SHOCK — TAP KEYS TO BREAK FREE (${dragonStun.toFixed(1)}s)`);}if(action===ACTIONS.FIRE)shoot();if(action===ACTIONS.DASH)startFlightBurst();if(action===ACTIONS.WIND&&canUsePauloManeuvers())startBreathHold('keyboard-wind');if(action===ACTIONS.PAUSE)togglePause();if(action===ACTIONS.GAS&&!t01InspectId){gasHolding=true;gasAttack();}if(action===ACTIONS.DEBUG)profiler.toggle();});
 window.addEventListener('keyup',e=>{const action=input.keyUp(e.code);if(action===ACTIONS.WIND&&holdOwner==='keyboard-wind')releaseWind();if(action===ACTIONS.GAS&&(activeMouseButtons&2)===0)cancelGasHold();});
 window.addEventListener('blur',()=>{activeMouseButtons=0;cancelGasHold();input.clear();cancelBreathHold();flightBurst.brake();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){activeMouseButtons=0;cancelGasHold();input.clear();cancelBreathHold();flightBurst.brake();}});
@@ -3823,7 +3841,7 @@ const policeShotGeometry=new THREE.SphereGeometry(.16,7,5);
 const groundShotGeometry=new THREE.SphereGeometry(.16,6,4);
 const policeShotMaterial=new THREE.MeshBasicMaterial({color:0xffdf73,transparent:true,opacity:.9});
 function updateDragonWind(dt){
- breathMeter.hidden=!dragonEnabled||(freeFlightMode&&sandboxTool==='meteor');
+ breathMeter.hidden=!dragonEnabled||sandboxBlocksWeapons();
  if(!dragonEnabled){
   windCooldown=0;gustTime=0;windActive=false;
   if(windVisual)windVisual.visible=false;
@@ -3898,7 +3916,7 @@ function applyStreetGust(dt,origin,dx,dz,progress,vehicles=cars,people=crowd){
  windDustPool.end();windLitterPool.end();
  return foliageBend;
 }
-function shoot(){if(!dragonEnabled||(freeFlightMode&&sandboxTool==='meteor')||dragonStun>0||!active||paused||cooldown>0)return;
+function shoot(){if(!dragonEnabled||sandboxBlocksWeapons()||dragonStun>0||!active||paused||cooldown>0)return;
 const isWet=waterDisable>0;
 const isMega=!isWet&&(elapsed<megaFireBreathUntil);
 const isStream=!isWet&&(elapsed<fireStreamUntil);
@@ -5271,6 +5289,7 @@ let basementCamActive=false;
 let t01InspectId=null,t01Controls=null;
 function setInspectionCamera(mode='street'){
  t01InspectId=null;
+ t01Controls?.setInspection(false);
  const available=craters.some(c=>c.isSubway&&c.life>0&&c.subwayGroup);
  if(mode==='subway'&&!available)return false;
  subwayCamActive=mode==='subway';
@@ -5596,7 +5615,16 @@ function toggleFreeFlight(enable){
 function focusT01Owner(id){
  if(!t01DestructionPreview||!freeFlightMode||!T01_BAYS[id])return false;
  const record=park13Data?.records.find(r=>r.id===id);if(!record)return false;
- setInspectionCamera('street');t01InspectId=id;t01Controls?.update(id,neighborhood.park13.damageOf(id)??0);message('T01 INSPECTION — '+record.address);return true;
+ setInspectionCamera('street');
+ t01InspectId=id;
+ flightBurst.brake();
+ cancelBreathHold();
+ cancelGasHold();
+ activeMouseButtons=0;
+ t01Controls?.setInspection(true);
+ t01Controls?.update(id,neighborhood.park13.damageOf(id)??0);
+ message('BUILDING INSPECTION — '+record.address);
+ return true;
 }
 function dropT01Meteor(id,size){
  if(!focusT01Owner(id))return false;
@@ -5823,7 +5851,7 @@ scene.add(sandboxReticle);
 
 function updateSandboxReticle(e){
  const inspCard=document.getElementById('dd-inspector-card');
- if(!freeFlightMode){
+ if(!freeFlightMode||t01InspectId){
   sandboxReticle.visible=false;
   if(inspCard)inspCard.hidden=true;
   currentHoveredBuilding=null;currentHoveredBuildingInfo=null;
@@ -5899,7 +5927,7 @@ window.addEventListener('wheel',e=>{
 
 
 window.addEventListener('pointerdown',e=>{
- if(!freeFlightMode||sandboxTool!=='meteor')return;
+ if(!freeFlightMode||t01InspectId||sandboxTool!=='meteor')return;
  if(e.target.closest('#dd-unified-settings')||e.target.closest('#dd-sandbox-toolbar')||e.target.closest('#bottom')||e.target.closest('#hud')||e.target.closest('#performance-lab-panel'))return;
  if(sandboxReticle.visible){
   const pt=sandboxReticle.position;
@@ -6073,6 +6101,12 @@ function initUnifiedSettingsEvents(){
  document.getElementById('dd-tb-flight-practice')?.addEventListener('click',spawnFlightPractice);
  document.getElementById('dd-tb-practice-tools')?.addEventListener('click',()=>{
   document.getElementById('dd-sandbox-toolbar').classList.remove('flight-practice');
+  const target=meteors.findIndex(m=>m.flightPractice);
+  if(target>=0)remove(meteors,target);
+  flightBurst.brake();
+  cancelBreathHold();
+  cancelGasHold();
+  selectMeteorTool();
  });
  document.getElementById('sandbox-btn')?.addEventListener('click',()=>toggleFreeFlight());
  document.getElementById('dd-tb-dragon')?.addEventListener('click',()=>toggleDragon());
@@ -6213,8 +6247,8 @@ if(active&&!paused){
   pointer.set(THREE.MathUtils.clamp(aimIntersection.x,-maxAimX,maxAimX),THREE.MathUtils.clamp(aimIntersection.y,-12,flightCeiling+35),0);
  }
 }
-if(targetingReticle){targetingReticle.rotation.z+=dt*1.2;const pulse=1+Math.sin(elapsed*7)*.08;targetingReticle.scale.set(pulse,pulse,pulse);targetingReticle.position.set(pointer.x,pointer.y,1.5);targetingReticle.visible=active&&!paused;}
- const isFiringContinuous=(elapsed<rapidFireUntil||elapsed<fireStreamUntil||elapsed<megaFireBreathUntil);const firePressed=input.isDown(ACTIONS.FIRE)||(activeMouseButtons&1)!==0;if(isFiringContinuous&&cooldown<=0&&firePressed&&dragonEnabled&&(!freeFlightMode||sandboxTool!=='meteor'))shoot();soundEngine.setFlameStreamAudio(isFiringContinuous&&firePressed,elapsed<megaFireBreathUntil);updateMeteorRadar(dt);
+if(targetingReticle){targetingReticle.rotation.z+=dt*1.2;const pulse=1+Math.sin(elapsed*7)*.08;targetingReticle.scale.set(pulse,pulse,pulse);targetingReticle.position.set(pointer.x,pointer.y,1.5);targetingReticle.visible=active&&!paused&&!t01InspectId;}
+ const isFiringContinuous=(elapsed<rapidFireUntil||elapsed<fireStreamUntil||elapsed<megaFireBreathUntil);const firePressed=input.isDown(ACTIONS.FIRE)||(activeMouseButtons&1)!==0;if(isFiringContinuous&&cooldown<=0&&firePressed&&dragonEnabled&&!sandboxBlocksWeapons())shoot();soundEngine.setFlameStreamAudio(isFiringContinuous&&firePressed,elapsed<megaFireBreathUntil);updateMeteorRadar(dt);
  // Mouse right button, F key or the GAS HUD button activate gas; prolonged fire never does.
 
  dragonMeteorTimer-=dt;if(!freeFlightMode&&!settling&&wave>4&&wave<15&&dragonMeteorTimer<=0&&(!rallyLoop||remaining>0)){spawnDragonMeteor();dragonMeteorTimer=waveBudget(wave,readCampaignDifficulty()).hunterMinInterval+Math.random()*3;}
@@ -7216,7 +7250,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  const altRatio=THREE.MathUtils.clamp((dragon.position.y-44)/(flightCeiling-44),0,1);
  skyline.scale.set(4.35,2.80,1.15);
  skyline.position.y=-18-Math.pow(altRatio,0.95)*58.0;
- const worldLook=visualWorldProfile(displayedDarkness,altRatio,visualWorldEnabled,!trainingMissions?.isActive()&&!subwayCamActive&&!basementCamActive&&!cinematicActive);
+ const worldLook=visualWorldProfile(displayedDarkness,altRatio,visualWorldEnabled,!trainingMissions?.isActive()&&!subwayCamActive&&!basementCamActive&&!cinematicActive&&!t01InspectId);
  scene.fog.density=worldLook.fogDensity;
  skylineAirUniforms.opacity.value=worldLook.skylineOpacity;
  if(visualWorldEnabled){scene.fog.color.copy(scene.background);t04Tint.copy(t04DayAir).lerp(t04NightAir,displayedDarkness);scene.fog.color.lerp(t04Tint,worldLook.weight*.58);}

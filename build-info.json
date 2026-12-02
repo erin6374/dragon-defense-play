@@ -1,8 +1,8 @@
 {
   "project": "Dragon Defense — Integration Preview",
   "version": "5.5.0-integration.11",
-  "build": "combined-preview.11-rc174-bsv21.1.69-park13-pilot",
-  "timestamp": "2026-11-28T09:01:00Z",
+  "build": "preview13-c01-rc174-bsv21.1.69",
+  "timestamp": "2026-12-02T03:52:21Z",
   "sources": {
     "gameplay": {
       "version": "5.5.0-rc.174",
@@ -40,7 +40,14 @@
       "scope": "opt-in Park-to-13th integration; 165 new parcel-owned progressive destruction targets; original 122 campaign parcels retained; campus links integrated; held 2438 N Clarion unmodeled"
     }
   },
-  "releaseStatus": "unreleased opt-in expansion candidate; full browser regressions, visual review, native GPU acceptance and packaging gates pending",
+  "releaseStatus": "private Preview 13 C01 checkpoint",
+  "checkpoint": {
+    "assignment": "P13-D02-combined-preview",
+    "foundation": "aff3bfa692ee924ad913caf1437954b28db63ed0",
+    "T01": "acf64b05b591e8cb290e8fbfa3ed928b220cd985",
+    "T02": "2cb52d285386ca975dc29c9f56d15cabcf02a7bc",
+    "T04.1": "cfc084b864a16d2914ffdfa5ef08f437cf5a6125"
+  },
   "developmentSnapshot": "4319c92d7679a6451e935decc23db9d222b30c73",
   "verification": {
     "priorPreview10": {

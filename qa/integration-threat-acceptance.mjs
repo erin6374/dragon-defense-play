@@ -13,7 +13,7 @@ try{
  browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1,serviceWorkers:'block'});
  page.on('pageerror',e=>report.errors.push(String(e)));
- await page.goto(new URL('?qa=1&motion=1',process.argv[2]||'http://127.0.0.1:8765/').href,{waitUntil:'domcontentloaded'});
+ await page.goto(new URL('?qa=1&motion=1'+(process.env.C01_COMBINED==='1'?'&c01=1&visualWorld=1':''),process.argv[2]||'http://127.0.0.1:8765/').href,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:180000});
  const evidence=await page.evaluate(()=>{
   const q=window.__DD_QA,start=q.start(6);if(!start.ok)throw Error(start.error);

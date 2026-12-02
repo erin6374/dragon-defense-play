@@ -26,7 +26,7 @@ try{
  context=await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1,hasTouch:true,serviceWorkers:'block'});
  page=await context.newPage();page.on('pageerror',e=>report.errors.push(String(e)));
  cdp=await context.newCDPSession(page);
- await page.goto(new URL('?qa=1&motion=1',process.argv[2]||'http://127.0.0.1:8765/').href,{waitUntil:'domcontentloaded'});
+ await page.goto(new URL('?qa=1&motion=1'+(process.env.C01_COMBINED==='1'?'&c01=1&visualWorld=1':''),process.argv[2]||'http://127.0.0.1:8765/').href,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:180000});
  await start();
  await record('Keyboard aliases retain actual flight after first key release',async()=>{

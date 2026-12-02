@@ -22,7 +22,7 @@ function runTests(inputSource,gameSource){
   doc.getElementById=id=>buttons[id]??=makeTarget();
   const state=createInputState();
   const get=new Function('window','document','renderer','input','ACTIONS','performance',hold+`
-   let dragonEnabled=true,freeFlightMode=false,sandboxTool='',dragonStun=0,elapsed=0,fireStreamUntil=0,megaFireBreathUntil=0,rapidFireUntil=0;
+   let dragonEnabled=true,freeFlightMode=false,sandboxTool='',t01InspectId=null,dragonStun=0,elapsed=0,fireStreamUntil=0,megaFireBreathUntil=0,rapidFireUntil=0;
    let attacks=0,shots=0,gas=0;
    function aim(){} const flightBurst={brake(){}};
    function releaseWind(){if(holdOwner!==null){attacks++;cancelBreathHold();}}

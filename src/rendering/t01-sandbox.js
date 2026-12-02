@@ -31,25 +31,22 @@ export function installT01Controls(doc,records,{focus,drop,street}){
  // Keep the focused building visible: the legacy toolbar collapses to a
  // narrow side panel only while the T01 inspection camera is active.
  const style=doc.createElement('style');style.textContent='#dd-sandbox-toolbar.t01-inspection{left:12px;top:106px;transform:none;width:min(245px,calc(100vw - 24px));max-height:calc(100vh - 136px);overflow:auto;padding:6px;justify-content:flex-start}#dd-sandbox-toolbar.t01-inspection > :not(#dd-t01-controls){display:none!important}#dd-sandbox-toolbar.t01-inspection #dd-t01-controls{width:100%;box-sizing:border-box;justify-content:flex-start}#dd-sandbox-toolbar.t01-inspection #dd-t01-owner{width:100%;max-width:100%!important}#dd-sandbox-toolbar:not(.t01-inspection) .t01-focused-only{display:none!important}';doc.head.append(style);
- const compact=on=>toolbar.classList.toggle('t01-inspection',!!on);
- const activate=id=>{if(focus(id))compact(true);};
- const strike=(id,size)=>{if(drop(id,size))compact(true);};
- new MutationObserver(()=>{if(toolbar.hidden)compact(false);}).observe(toolbar,{attributes:true,attributeFilter:['hidden']});
+ const setInspection=on=>toolbar.classList.toggle('t01-inspection',on);
  const wrap=doc.createElement('div');wrap.id='dd-t01-controls';wrap.style.cssText='display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:4px;border:1px solid #63829b;border-radius:6px;background:#142437;';
  const select=doc.createElement('select');select.id='dd-t01-owner';select.setAttribute('aria-label','Neighborhood destruction building');select.style.cssText='max-width:190px;background:#152840;color:white;padding:4px;border:1px solid #4a759c;border-radius:5px;';
  for(const id of T01_IDS){const r=records.find(r=>r.id===id);if(!r)continue;const o=doc.createElement('option');o.value=id;o.textContent=r.address+' · '+T01_BAYS[id].type;select.append(o);}
  const button=(id,label,fn)=>{const b=doc.createElement('button');b.id=id;b.type='button';b.className='dd-tb-btn';b.textContent=label;b.addEventListener('click',fn);return b;};
- const status=doc.createElement('output');status.id='dd-t01-status';status.style.cssText='color:#dceaff;font-size:11px;min-width:100px;';status.textContent='T01 preview';
- const inspect=button('dd-t01-focus','Inspect building',()=>activate(select.value));
- const small=button('dd-t01-small','Small meteor',()=>strike(select.value,1.35));
- const large=button('dd-t01-large','Large meteor',()=>strike(select.value,3.6));
- const back=button('dd-t01-street','Street view',()=>{street();compact(false);});
- const repair=button('dd-t01-repair','Repair block',()=>{doc.getElementById('dd-tb-repair')?.click();activate(select.value);});repair.classList.add('t01-focused-only','success');
- const exit=button('dd-t01-exit','Exit sandbox',()=>{compact(false);doc.getElementById('dd-tb-exit')?.click();});exit.classList.add('t01-focused-only','danger');
+ const status=doc.createElement('output');status.id='dd-t01-status';status.style.cssText='color:#dceaff;font-size:11px;min-width:100px;';status.textContent='Destruction practice';
+ const inspect=button('dd-t01-focus','Inspect building',()=>focus(select.value));
+ const small=button('dd-t01-small','Small meteor',()=>drop(select.value,1.35));
+ const large=button('dd-t01-large','Large meteor',()=>drop(select.value,3.6));
+ const back=button('dd-t01-street','Street view',street);
+ const repair=button('dd-t01-repair','Repair block',()=>{doc.getElementById('dd-tb-repair')?.click();focus(select.value);});repair.classList.add('t01-focused-only','success');
+ const exit=button('dd-t01-exit','Exit sandbox',()=>doc.getElementById('dd-tb-exit')?.click());exit.classList.add('t01-focused-only','danger');
  status.setAttribute('aria-live','polite');
- select.addEventListener('change',()=>activate(select.value));
+ select.addEventListener('change',()=>focus(select.value));
  wrap.append(select,inspect,small,large,back,repair,exit,status);
  toolbar.prepend(wrap);
  function update(id,damage){const n=Math.round(damage*100);if(status.dataset.owner===id&&status.dataset.damage===String(n))return;status.dataset.owner=id;status.dataset.damage=String(n);status.textContent=n===100?'Collapsed · rubble remains':'Damage: '+n+'%';}
- return {update};
+ return {setInspection,update};
 }

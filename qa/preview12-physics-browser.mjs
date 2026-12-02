@@ -13,7 +13,7 @@ try{
  const page=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
  page.on('pageerror',e=>report.errors.push(String(e)));
  await page.addInitScript(()=>{let s=20261130;Math.random=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);});
- await page.goto('http://127.0.0.1:8765/?qa=1&motion=1&benchmark=1&park13=1',{waitUntil:'domcontentloaded'});
+ await page.goto('http://127.0.0.1:8765/?qa=1&motion=1&benchmark=1&park13=1'+(process.env.C01_COMBINED==='1'?'&c01=1&visualWorld=1':''),{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady&&window.__DD_QA.park13ExpansionStats()?.buildings===165,undefined,{timeout:180000});
  await page.addStyleTag({content:'#dd-sandbox-toolbar,#dd-inspector-card,#bottom,#hud,#dd-insp-card,#performance-lab-panel{visibility:hidden!important}'});
  for(const fixture of [

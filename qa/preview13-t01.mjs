@@ -13,7 +13,7 @@ try{
  const page=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
  page.on('pageerror',e=>report.errors.push(String(e)));
  await page.addInitScript(()=>{let s=20261201;Math.random=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);});
- await page.goto('http://127.0.0.1:8765/?qa=1&motion=1&t01=1',{waitUntil:'domcontentloaded'});
+ await page.goto('http://127.0.0.1:8765/?qa=1&motion=1&t01=1'+(process.env.C01_COMBINED==='1'?'&c01=1&visualWorld=1':''),{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady&&window.__DD_QA.park13ExpansionStats()?.buildings===165,undefined,{timeout:180000});
  const setup=await page.evaluate(async()=>{
   const q=window.__DD_QA,{T01_IDS,T01_BAYS}=await import('/src/rendering/t01-destruction-kit.js'),{VIEWER_TO_GAME_X:dx,VIEWER_TO_GAME_Z:dz}=await import('/src/simulation/viewer-parcels.js');

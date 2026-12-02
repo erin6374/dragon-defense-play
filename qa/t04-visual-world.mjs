@@ -7,7 +7,7 @@ const report={commit:process.env.GITHUB_SHA,baseline:'aff3bfa692ee924ad913caf143
 try{
  browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const page=await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1,serviceWorkers:'block'});page.on('pageerror',e=>report.errors.push(String(e)));
- await page.goto('http://127.0.0.1:8765/?qa=1&motion=1&park13=1&visualWorld=1',{waitUntil:'domcontentloaded'});
+ await page.goto('http://127.0.0.1:8765/?qa=1&motion=1&park13=1&visualWorld=1'+(process.env.C01_COMBINED==='1'?'&c01=1':''),{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:180000});
  assert.equal(await page.evaluate(()=>window.__DD_QA.visualWorld().enabled),true);
  for(const wave of [1,11]){
