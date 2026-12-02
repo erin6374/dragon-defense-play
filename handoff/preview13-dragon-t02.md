@@ -18,3 +18,11 @@ The dragon module handles lateral response and burst timing. The existing simula
 ## Reproduce browser evidence
 
 Run the checkpoint and an I06 checkout on separate local ports. With Playwright installed, set `PLAYWRIGHT_MODULE` to its `index.mjs` and run `node qa/preview13-paulo-flight-browser.mjs http://127.0.0.1:3000/ http://127.0.0.1:3001/`. Set `CHROMIUM_EXECUTABLE` when using system Chromium. The test saves fixed-step response metrics and gameplay captures. Its SwiftShader timing samples describe the test machine's software renderer. Human play and target-hardware performance remain open.
+
+## T02.2 gas wake
+
+Fly low and build horizontal speed. When **GAS WAKE READY** appears, tap **F**, right-click, or tap **Gas**. Paulo lays a compact cloud behind his direction of travel. The wake descends faster and dissipates sooner than the ordinary plume. Its 2.5-second recharge rewards timing the pass. At slower speeds or higher altitude the same control still deploys the ordinary cloud. A confirmed responder stall uses the existing contact, score and recovery rules.
+
+Burst now distinguishes braking, contact, coasting and map-edge recovery. Gale shows its active time, wing recovery and recharge. Both recoveries allow steering. The gas wake threshold and timing are provisional.
+
+To reproduce the input-driven wake drill, use the same Playwright setup and run `node qa/preview13-paulo-wake-browser.mjs http://127.0.0.1:3000/`. The fixture positions two ordinary production responders. The player must fly and release gas with real inputs.
