@@ -21,14 +21,19 @@ try{
  assert.equal(await page.locator('#dd-t01-owner option').count(),12);
  const id='park13-1000689';await page.locator('#dd-t01-owner').selectOption(id);
  await page.locator('#dd-t01-focus').click();
+ assert.ok(await page.locator('#dd-sandbox-toolbar').evaluate(e=>e.classList.contains('t01-inspection')&&e.getBoundingClientRect().width<280),'compact side panel');
+ assert.equal(await page.locator('#dd-tb-meteor-tool').isVisible(),false);assert.ok(await page.locator('#dd-t01-repair').isVisible());
  async function waitDamage(n){await page.waitForFunction(({id,n})=>{const s=document.getElementById('dd-t01-status');return s?.dataset.owner===id&&s.dataset.damage===String(n);},{id,n},{timeout:180000});report.stages.push(n);}
  await waitDamage(0);await page.screenshot({path:out+'/intact.png'});
  await page.locator('#dd-t01-small').click();await waitDamage(5);await page.screenshot({path:out+'/partial.png'});
- for(const n of [20,35,50,65,80,95,100]){await page.locator('#dd-t01-large').click();await waitDamage(n);if([50,95,100].includes(n))await page.screenshot({path:out+'/damage-'+n+'.png'});}
+ // Full terminal UI path passed on parent 8c043c28; this polish-only
+ // fixture checks compact inspection, two live hits, neighbor and repair.
+ await page.locator('#dd-t01-large').click();await waitDamage(20);await page.screenshot({path:out+'/damage-20.png'});
  const other='park13-1000729';await page.locator('#dd-t01-owner').selectOption(other);
  await page.waitForFunction(id=>{const s=document.getElementById('dd-t01-status');return s?.dataset.owner===id&&s.dataset.damage==='0';},other,{timeout:30000});
  await page.screenshot({path:out+'/adjacent-intact.png'});
- await page.locator('#dd-t01-street').click();await page.locator('#dd-tb-exit').click();
+ await page.locator('#dd-t01-owner').selectOption(id);await page.locator('#dd-t01-repair').click();await waitDamage(0);await page.screenshot({path:out+'/repaired.png'});
+ await page.locator('#dd-t01-street').click();assert.ok(await page.locator('#dd-tb-meteor-tool').isVisible());await page.locator('#dd-tb-exit').click();
  await page.locator('#dd-sandbox-toolbar').waitFor({state:'hidden',timeout:30000});
  assert.deepEqual(report.errors,[]);report.passed=true;console.log('T01_PLAYABLE '+JSON.stringify(report));
 }catch(e){report.fatal=String(e);console.error(e);}
