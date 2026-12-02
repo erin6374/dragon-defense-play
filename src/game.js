@@ -408,8 +408,9 @@ function seeded(seed){let s=seed>>>0;return()=>((s=(Math.imul(1664525,s)+1013904
 import {buildNeighborhood} from './neighborhood.js';
 import {loadPark13Expansion} from './rendering/park13-expansion.js';
 const viewerGrid=await loadViewerGrid();
-const park13Data=new URLSearchParams(location.search).get('park13')==='1'?await loadPark13Expansion():null;
-const neighborhood=buildNeighborhood({scene,staticGroup,block,material,visualBank,grid:viewerGrid,park13Data,park13TreesPreview:new URLSearchParams(location.search).get('park13trees')==='preview',park13InteriorPreview:new URLSearchParams(location.search).get('park13Interiors')==='1'});
+const t01DestructionPreview=new URLSearchParams(location.search).get('t01')==='1';
+const park13Data=t01DestructionPreview||new URLSearchParams(location.search).get('park13')==='1'?await loadPark13Expansion():null;
+const neighborhood=buildNeighborhood({scene,staticGroup,block,material,visualBank,grid:viewerGrid,park13Data,park13TreesPreview:new URLSearchParams(location.search).get('park13trees')==='preview',park13InteriorPreview:new URLSearchParams(location.search).get('park13Interiors')==='1',t01DestructionPreview});
 // The school is drawn by the FBX ONLY when available. No second window/card facade.
 const northBroadModels=createViewerCityModels(scene,neighborhood.city);
 const parcelRenderCullEnabled=new URLSearchParams(location.search).get('parcelCull')!=='0';
@@ -7455,6 +7456,7 @@ window.__DD_QA={snap,
   // Pending gameplay/fire queues are deliberately not mutated.
   park13RepairOwner:id=>{const ok=neighborhood.park13?.repairOwner(id)??false;if(ok)cinematicFX.clearBuildingEffects(`expansion:${id}`);return ok;},
   park13InteriorState:id=>neighborhood.park13InteriorState(id),
+  t01PresentationStats:()=>neighborhood.t01PresentationStats(),
   park13InteriorLOD:(id,lod)=>neighborhood.park13InteriorLOD(id,lod),
   park13ProbeContact:(start,end)=>{const h=traceMeteorCollision(start,end,neighborhood.targetBuildings,schoolBounds,schoolDamage<1,neighborhood.park13?.collisionParcels);return h?{kind:h.kind,id:h.building?.id??null,point:h.point}:null;},
   park13TraceImpact:(start,end,size=4)=>run('park13TraceImpact',()=>{

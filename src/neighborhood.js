@@ -14,6 +14,7 @@ import { groundWindStrength } from './simulation/ground-wind.js';
 import { roads } from '../broad-street/district.js';
 import {createPark13Expansion} from './rendering/park13-expansion.js';
 import {createInteriorVisibilityAdapter} from './rendering/interior-visibility-adapter.js';
+import {createT01InteriorAdapter} from './rendering/t01-destruction-kit.js';
 
 // Register only existing, explicitly named foliage; never move fixtures or
 // invent vegetation to satisfy a wind test. Cache real world-space anchors.
@@ -45,7 +46,7 @@ export function createWindPlanting(T,roots){
  };
 }
 
-export function buildNeighborhood({scene,staticGroup,block,material,visualBank,grid,park13Data=null,park13TreesPreview=false,park13InteriorPreview=false}) {
+export function buildNeighborhood({scene,staticGroup,block,material,visualBank,grid,park13Data=null,park13TreesPreview=false,park13InteriorPreview=false,t01DestructionPreview=false}) {
  const roadSurface=createBroadStreetSurface();
  const site=createBlockGround();
  const junctions=createJunctionApproaches(grid.streets);
@@ -127,18 +128,19 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
  const inspectionBounds={minX:northEdge-105,maxX:southEdge+24};
  const longRange=createDistantNeighborhood({root:contextRoot,flameTexture:visualBank.images.flame,
   context:{rearEdge,crossStreetX,northEdge,expansionZones:park13Data?.zones,expansionSurfaceZones:park13Data?.surfaceZones,expansionStreetCoreZones:park13Data?.streetCoreZones}});
- const interiors=park13Data&&park13InteriorPreview?createInteriorVisibilityAdapter(THREE,park13Data.records):null;
+ const interiors=park13Data?(t01DestructionPreview?createT01InteriorAdapter(THREE,park13Data.records):park13InteriorPreview?createInteriorVisibilityAdapter(THREE,park13Data.records):null):null;
  // A09 matrices already use game metres. Sibling of translated expansion root.
  if(interiors)staticGroup.add(interiors.root);
  let interiorError=null;
  const onOwnerCommitted=interiors?(snapshot,ceiling)=>{if(interiorError)return;try{if(!interiors.describe(snapshot.id))return;if(!interiors.setCeiling(snapshot.id,ceiling)||!interiors.applyOwnerSnapshot(snapshot))throw Error('Invalid interior snapshot');}catch(e){interiorError=String(e);interiors.root.visible=false;}}:null;
- const park13=park13Data?createPark13Expansion(THREE,park13Data,{onOwnerCommitted}):null;
+ const park13=park13Data?createPark13Expansion(THREE,park13Data,{onOwnerCommitted,t01DestructionPreview}):null;
  if(park13)staticGroup.add(park13.root);
  return {
   city,school,updateWindPlanting,vegetationPreviewStats:()=>preview?{...preview.stats,hiddenOriginalMeshes:preview.hiddenOriginalMeshes,wind:previewWind,approximate:true}:null,windPlantingCount:planting.count,windPlantingSites:planting.sites,publicLandscapeTreeCount:landscape.userData.treeCount,schoolGroup:city.groups.school,targetBuildings:buildings,buildings,windowSurfaces:[],
   foreground,longRange,park13,activeAt,inspectionBounds,
   park13InteriorState:id=>interiors?{...interiors.describe(id),presentation:interiors.presentation(id),enabled:interiors.root.visible,error:interiorError}:null,
   park13InteriorLOD:(id,lod)=>interiors?.setLOD(id,lod)??false,
+  t01PresentationStats:()=>t01DestructionPreview?interiors?.stats()??null:null,
   bounds:buildings.filter(b=>!b.background).map(b=>[b.x-b.w/2,b.x+b.w/2]),
   batchStats:{mappedBuildings:buildings.length,drawBatches:city.stats().drawBatches},
   impact(x,y,z,radius=6.6,emit=()=>{},strength=1){return city.impact(activeAt(x,z),new THREE.Vector3(x,y,z),radius,strength);},

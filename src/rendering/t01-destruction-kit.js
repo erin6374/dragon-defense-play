@@ -1,0 +1,203 @@
+// T01: source-bounded visual presentation only. No structural support,
+// physical debris bodies, or new collision proxies. All bays were derived
+// from exact GIS footprint rectangles, not surveyed floorplans.
+import {intersectionArea} from '../../broad-street/park13-integration/park13-polygon-overlap.mjs';
+import {VIEWER_TO_GAME_X as DX,VIEWER_TO_GAME_Z as DZ} from '../simulation/viewer-parcels.js';
+export const T01_BAYS=Object.freeze({
+ "park13-1012856": {
+  "type": "rowhouse",
+  "bay": [
+   -627.70319,
+   -624.50941,
+   -186.27149,
+   -178.44149
+  ]
+ },
+ "park13-1025843": {
+  "type": "rowhouse",
+  "bay": [
+   -622.86117,
+   -619.33317,
+   -186.67516,
+   -178.84516
+  ]
+ },
+ "park13-1026029": {
+  "type": "rowhouse",
+  "bay": [
+   -618.75379,
+   -615.46772,
+   -186.44727,
+   -178.61727
+  ]
+ },
+ "park13-1000689": {
+  "type": "rowhouse",
+  "bay": [
+   -241.13916,
+   -236.93916,
+   -135.5393,
+   -126.5393
+  ]
+ },
+ "park13-1000729": {
+  "type": "rowhouse",
+  "bay": [
+   -246.00281,
+   -241.80281,
+   -135.57101,
+   -126.57101
+  ]
+ },
+ "park13-1000690": {
+  "type": "rowhouse",
+  "bay": [
+   -236.30977,
+   -232.10977,
+   -135.50608,
+   -126.50608
+  ]
+ },
+ "park13-1000728": {
+  "type": "compact-block",
+  "bay": [
+   -266.28806,
+   -256.28806,
+   -183.81529,
+   -173.81529
+  ]
+ },
+ "park13-1006625": {
+  "type": "compact-block",
+  "bay": [
+   -288.96796,
+   -278.96796,
+   -183.61755,
+   -173.61755
+  ]
+ },
+ "park13-1006626": {
+  "type": "compact-block",
+  "bay": [
+   -246.91678,
+   -239.18482,
+   -184.92299,
+   -174.92299
+  ]
+ },
+ "park13-1502953": {
+  "type": "compact-block",
+  "bay": [
+   -329.61451,
+   -319.61451,
+   -181.3244,
+   -171.43204
+  ]
+ },
+ "park13-1003184": {
+  "type": "campus",
+  "bay": [
+   99.05341,
+   113.05341,
+   -179.04928,
+   -167.04928
+  ]
+ },
+ "park13-1007541": {
+  "type": "campus",
+  "bay": [
+   271.39599,
+   285.39599,
+   -178.61091,
+   -166.61091
+  ]
+ }
+});
+export const T01_IDS=Object.freeze(Object.keys(T01_BAYS));
+const BUDGET=Object.freeze({rowhouse:54,'compact-block':81,campus:112});
+export const T01_RUBBLE_CAP=T01_IDS.reduce((n,id)=>n+BUDGET[T01_BAYS[id].type],0);
+export const T01_INTERIOR_CAP=12*5*5;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function seed(id){let s=2166136261;for(const ch of id)s=Math.imul(s^ch.charCodeAt(0),16777619);return ()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);}
+export const rectangle=(a,b,c,d)=>[[[[a,c],[b,c],[b,d],[a,d],[a,c]]]];
+export function buildT01Layout(record){
+ const s=T01_BAYS[record?.id];if(!s||!record.replaceable||record.provisionalOnly||record.school)return null;
+ const [a,b,c,d]=s.bay,w=b-a,zlen=d-c,x=(a+b)/2,z=(c+d)/2,h=record.height;
+ if(!Number.isFinite(h)||h<4||Math.abs(intersectionArea(rectangle(a,b,c,d),record.polys)-w*zlen)>1e-5)throw Error('T01 bay invalid '+record.id);
+ const levels=clamp(Math.round(h/(s.type==='rowhouse'?3.35:3.8)),2,5),pitch=h/levels,parts=[];
+ const add=(id,role,level,cx,y,cz,sx,sy,sz,color)=>parts.push({componentId:'t01:'+id+':'+level,buildingId:record.id,role,level,centerM:[cx+DX,y,cz+DZ],sizeM:[sx,sy,sz],color,evidenceStatus:'schematic-visual-only',physicsMapping:null,supportComponentIds:[],attachmentComponentIds:[],collisionProxyId:null,destructionGroupId:null});
+ const colors=s.type==='rowhouse'?[0xb99b77,0xd0c1a6,0x9d7560]:s.type==='compact-block'?[0x9c9b91,0xc6c6b5,0x83786a]:[0xb3aaa0,0xd9d5cc,0x8f9998];
+ for(let f=0;f<levels;f++){
+  const base=f*pitch,ph=Math.min(pitch-.24,2.75);
+  add('deck','slab',f,x,base+.12,z,w,.24,zlen,colors[0]);
+  // Actual geometric contact with the slab; visual-only nonstructural partitions.
+  const width=(w-.85)*.5;
+  if(width>.25){add('left-room','partition',f,a+width/2,base+.23+ph/2,c+zlen*.56,width,ph,.13,colors[1]);add('right-room','partition',f,b-width/2,base+.23+ph/2,c+zlen*.56,width,ph,.13,colors[1]);}
+  add('side-room','partition',f,a+w*.20,base+.23+ph*.5,c+zlen*.78,.13,ph,zlen*.39,colors[2]);
+  add('furnishing','visual-fixture',f,b-w*.21,base+.58,c+zlen*.79,Math.min(w*.28,1.2),.68,Math.min(zlen*.19,1.25),s.type==='rowhouse'?0x7e5338:0x52666a);
+ }
+ return {id:record.id,type:s.type,bay:s.bay.slice(),height:h,levels,components:parts};
+}
+export function t01VisibleParts(layout,damage,ceiling,lod='near'){
+ if(!Number.isFinite(damage)||damage<=0||damage>=1||!Number.isFinite(ceiling)||ceiling<=0)return [];
+ // Authored visual stage rule: upper storeys disappear progressively;
+ // surviving components compress with the conservative shell ceiling.
+ // This is NOT a structural support or material-strength calculation.
+ const remaining=Math.max(1,Math.ceil(layout.levels*(1-damage*.95))),ratio=Math.min(1,ceiling/layout.height);
+ return layout.components.filter(c=>c.level<remaining&&(lod!=='far'||c.role==='slab')).map(c=>({...c,centerM:[c.centerM[0],c.centerM[1]*ratio,c.centerM[2]],sizeM:[c.sizeM[0],c.sizeM[1]*ratio,c.sizeM[2]]}));
+}
+export function createT01InteriorAdapter(T,records){
+ const root=new T.Group();root.name='T01 visual rooms and staged floor loss (game metres)';
+ const states=new Map(),matrix=new T.Matrix4(),color=new T.Color();
+ const mesh=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({roughness:.9}),T01_INTERIOR_CAP);
+ mesh.name='T01 owner-local room batch';mesh.count=0;mesh.visible=false;mesh.frustumCulled=false;mesh.raycast=()=>{};root.add(mesh);
+ for(const record of records){const layout=buildT01Layout(record);if(layout){if(states.has(record.id))throw Error('T01 duplicate '+record.id);states.set(record.id,{layout,damage:0,proxy:'intact-prism',ceiling:layout.height,lod:'near',active:[]});}}
+ if(states.size!==T01_IDS.length)throw Error('T01 owner inventory incomplete');
+ function sync(){
+  let n=0;
+  for(const s of states.values()){
+   s.active=s.proxy==='breach-triangles'?t01VisibleParts(s.layout,s.damage,s.ceiling,s.lod):[];
+   for(const p of s.active){if(n>=T01_INTERIOR_CAP)throw Error('T01 interior cap');matrix.makeScale(...p.sizeM);matrix.setPosition(...p.centerM);mesh.setMatrixAt(n,matrix);mesh.setColorAt(n++,color.setHex(p.color));}
+  }
+  mesh.count=n;mesh.visible=n>0;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+ }
+ function setCeiling(id,value){const s=states.get(id);if(!s||!Number.isFinite(value)||value<0)return false;s.ceiling=value;return true;}
+ function applyOwnerSnapshot(v){const s=states.get(v?.id);if(!s||!Number.isFinite(v.damage)||v.damage<0||v.damage>1||!['intact-prism','breach-triangles','terminal-disabled'].includes(v.proxy)||(v.damage===1)!==(v.proxy==='terminal-disabled')||(v.damage===0&&v.proxy==='breach-triangles'))return false;s.damage=v.damage;s.proxy=v.proxy;sync();return true;}
+ function setLOD(id,lod){const s=states.get(id);if(!s||!['near','far'].includes(lod))return false;s.lod=lod;sync();return true;}
+ function describe(id){const s=states.get(id);if(!s)return null;return {id,type:s.layout.type,damage:s.damage,proxy:s.proxy,lod:s.lod,visible:s.active.length>0,visibleMeshes:s.active.length?1:0,instances:s.active.length,componentIds:s.layout.components.filter(c=>s.lod!=='far'||c.role==='slab').map(c=>c.componentId),geometryRevision:'T01.1',originalFloors:s.layout.levels,visibleFloors:new Set(s.active.filter(c=>c.role==='slab').map(c=>c.level)).size};}
+ function presentation(id){const s=states.get(id);if(!s)return null;const ps=s.active,bounds=ps.length?{min:[0,1,2].map(i=>Math.min(...ps.map(p=>p.centerM[i]-p.sizeM[i]/2))),max:[0,1,2].map(i=>Math.max(...ps.map(p=>p.centerM[i]+p.sizeM[i]/2)))}:null;return {ceiling:s.ceiling,activeComponentIds:ps.map(p=>p.componentId),bounds,rootWorld:root.getWorldPosition(new T.Vector3()).toArray(),allocations:T01_INTERIOR_CAP};}
+ return {root,setCeiling,applyOwnerSnapshot,setLOD,describe,presentation,stats:()=>({eligible:states.size,active:mesh.count,capacity:T01_INTERIOR_CAP,drawObjects:mesh.visible?1:0,triangles:mesh.count*12})};
+}
+export function makeT01Rubble(record){
+ const layout=buildT01Layout(record);if(!layout)return [];
+ const [a,b,c,d]=layout.bay,w=b-a,zlen=d-c,random=seed(record.id),kind=layout.type;
+ const nx=kind==='rowhouse'?4:kind==='compact-block'?7:8,nz=kind==='rowhouse'?9:7,dx=w/nx,dz=zlen/nz;
+ const pieces=[],colors=kind==='rowhouse'?[0x98674e,0xb48e70,0x704c3b,0x99928b,0xc6b3a1,0x5e5a55]:[0x918d80,0xb8b2a4,0x656462,0x9e7860,0xc8bfb0,0x756f65];
+ const baseY=record.height*.025,scale=kind==='rowhouse'?.7:kind==='compact-block'?1.1:1.4;
+ function add(x,z,y,ww,hh,dd,yaw,shape){pieces.push({x,z,y,w:ww,h:hh,d:dd,yaw,kind:shape,color:colors[Math.floor(random()*colors.length)]});}
+ const bases=[];
+ for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+  const x=a+(i+.5+(random()-.5)*.22)*dx,z=c+(j+.5+(random()-.5)*.22)*dz;
+  const s=Math.min(dx,dz)*(.58+random()*.36),ww=s*(.9+random()*.12),dd=s*(.55+random()*.38),hh=scale*(.26+random()*.56);
+  // The circumscribed box radius is kept inside the prevalidated bay.
+  const rad=Math.hypot(ww,dd)*.5;if(x-rad<a||x+rad>b||z-rad<c||z+rad>d)continue;
+  const yaw=random()*Math.PI*2;
+  add(x,z,baseY+hh/2,ww,hh,dd,yaw,'block');bases.push({x,z,ww,dd,hh,yaw,peak:Math.sin((i+.5)*Math.PI/nx)*Math.sin((j+.5)*Math.PI/nz)+random()*.4});
+ }
+ bases.sort((a,b)=>b.peak-a.peak);
+ const target=BUDGET[kind];
+ // Stack smaller visual chunks on real base box tops; no physics body or
+ // assertion of surveyed structural failure. Dense mounds at owner-local bays.
+ for(const p of bases){if(pieces.length>=target)break;const hh=scale*(.22+random()*.63);add(p.x,p.z,baseY+p.hh+hh/2,p.ww*.68,hh,p.dd*.68,p.yaw+.3,pieces.length%2?'angular':'chunk');p.top=hh;}
+ for(const p of bases){if(pieces.length>=target)break;if(!p.top)continue;const hh=scale*(.20+random()*.40);add(p.x,p.z,baseY+p.hh+p.top+hh/2,p.ww*.42,hh,p.dd*.42,p.yaw+.6,'angular');}
+ return pieces;
+}
+export function createT01Rubble(T){
+ const root=new T.Group(),owners=new Map(),dummy=new T.Object3D(),tint=new T.Color(),mat=new T.MeshStandardMaterial({color:0xffffff,roughness:1});root.name='T01 persistent owner-local rubble piles';
+ const meshes={block:new T.InstancedMesh(new T.BoxGeometry(1,1,1),mat,T01_RUBBLE_CAP),angular:new T.InstancedMesh(new T.TetrahedronGeometry(.5),mat,T01_RUBBLE_CAP),chunk:new T.InstancedMesh(new T.DodecahedronGeometry(.5,0),mat,T01_RUBBLE_CAP)};
+ for(const [kind,m] of Object.entries(meshes)){m.name='T01 rubble '+kind;m.count=0;m.visible=false;m.frustumCulled=false;m.raycast=()=>{};root.add(m);}
+ function sync(){const counts={block:0,angular:0,chunk:0};for(const id of [...owners.keys()].sort())for(const p of owners.get(id)){const m=meshes[p.kind],i=counts[p.kind]++;if(i>=T01_RUBBLE_CAP)throw Error('T01 rubble cap');dummy.position.set(p.x,p.y,p.z);dummy.rotation.set(0,p.yaw,0);dummy.scale.set(p.w,p.h,p.d);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,tint.setHex(p.color));}for(const [kind,m] of Object.entries(meshes)){m.count=counts[kind];m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;}}
+ function set(record,terminal){if(!T01_BAYS[record.id])return;if(terminal){if(owners.has(record.id))return;owners.set(record.id,makeT01Rubble(record));}else if(!owners.delete(record.id))return;sync();}
+ function clear(){owners.clear();sync();}
+ return {root,set,clear,describe:id=>{const p=owners.get(id)??[];return {count:p.length,signature:JSON.stringify(p),kinds:[...new Set(p.map(x=>x.kind))],maxY:p.reduce((n,v)=>Math.max(n,v.y+v.h/2),0)};},stats:()=>({owners:owners.size,pieces:Object.values(meshes).reduce((n,m)=>n+m.count,0),capacity:T01_RUBBLE_CAP,allocatedInstances:T01_RUBBLE_CAP*3,drawObjects:Object.values(meshes).filter(m=>m.visible).length,triangles:Object.values(meshes).reduce((n,m)=>n+m.count*(m.geometry.index?.count??m.geometry.attributes.position.count)/3,0),collisionBodies:0})};
+}
