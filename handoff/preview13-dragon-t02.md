@@ -26,3 +26,11 @@ Fly low and build horizontal speed. When **GAS WAKE READY** appears, tap **F**, 
 Burst now distinguishes braking, contact, coasting and map-edge recovery. Gale shows its active time, wing recovery and recharge. Both recoveries allow steering. The gas wake threshold and timing are provisional.
 
 To reproduce the input-driven wake drill, use the same Playwright setup and run `node qa/preview13-paulo-wake-browser.mjs http://127.0.0.1:3000/`. The fixture positions two ordinary production responders. The player must fly and release gas with real inputs.
+
+## T02.3 pavement movement
+
+Hold **S** or touch **Down** until Paulo touches the street. Use **A/D**, arrow keys, or the touch arrows to walk, then build into a trot and run. Reverse direction to brake and rear up into a turn. Use **W**, **Up**, or **Burst** to take off. At the school, the existing roof perch is still reachable.
+
+Pavement speed drives the four-leg stride. The rig solves joint angles for stance and swing targets after applying the body pose. Vehicle contact slows and displaces cars along the road, with a suspension rock as the impulse fades. A contact earns no points and costs no school health. This uses the existing flat street flight lane. Roofs and other terrain still use their existing rules.
+
+Run `node qa/preview13-paulo-ground-browser.mjs http://127.0.0.1:3000/` with the Playwright setup above. Set `GROUND_CAPTURE_DIR` to save the landing, gait, contact, turn and takeoff frames. The browser fixture sets a starting altitude and stages a regular moving car. Steering, touchdown and contact use production inputs and simulation.

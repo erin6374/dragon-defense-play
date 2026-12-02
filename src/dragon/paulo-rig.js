@@ -1,3 +1,4 @@
+import {groundStep} from './paulo-ground.js';
 // Paulo v5.4 original procedural dragon factory.
 // Deliberately independent of DOM, canvas, renderer, camera, and gameplay
 // simulation. The game owns collision, attacks, input, health and timing.
@@ -568,10 +569,39 @@ function seekPose(time,state,bankDirection=1){
   for(const material of materials)material.dispose();
   return {geometries:geometries.size,materials:materials.size};
  }
+ const ankleTarget=new THREE.Vector3(),hipWorld=new THREE.Vector3();
+ function placePavementFeet({x,heading,phase,speed,turn,blend}){
+  if(blend<=0)return;
+  const scale=root.getWorldScale(ankleTarget).y;
+  const gait=Math.min(1,speed/13);
+  const moving=speed>.1;
+  for(const leg of legs){
+   const {hip,knee,foot,fore,side}=leg;
+   const walkOffset=fore?(side>0?.75:.25):(side>0?.5:0);
+   const trotOffset=(fore===(side>0))?.5:0;
+   const offset=THREE.MathUtils.lerp(walkOffset,trotOffset,THREE.MathUtils.clamp((speed-6)/4,0,1));
+   const step=groundStep(phase,offset,moving,gait);
+   hip.getWorldPosition(hipWorld);
+   const nominalX=x+heading*((hip.position.x+.14)*scale-.30);
+   const rearLift=fore?turn*.50:0;
+   ankleTarget.set(nominalX+heading*step.offset,.20*scale+step.lift+rearLift,hipWorld.z);
+   torso.worldToLocal(ankleTarget).sub(hip.position);
+   const upper=Math.hypot(knee.position.x,knee.position.y);
+   const lower=Math.hypot(foot.position.x,foot.position.y);
+   const length=Math.min(upper+lower-.0001,Math.hypot(ankleTarget.x,ankleTarget.y));
+   const bend=(fore?-1:1)*Math.acos(THREE.MathUtils.clamp((length*length-upper*upper-lower*lower)/(2*upper*lower),-1,1));
+   const first=Math.atan2(ankleTarget.x,-ankleTarget.y)-Math.atan2(lower*Math.sin(bend),upper+lower*Math.cos(bend));
+   const second=first+bend;
+   hip.rotation.z=THREE.MathUtils.lerp(hip.rotation.z,first-Math.atan2(knee.position.x,-knee.position.y),blend);
+   knee.rotation.z=THREE.MathUtils.lerp(knee.rotation.z,second-hip.rotation.z-Math.atan2(foot.position.x,-foot.position.y),blend);
+   foot.rotation.z=THREE.MathUtils.lerp(foot.rotation.z,-root.rotation.z-hip.rotation.z-knee.rotation.z,blend);
+   leg.planted=blend===1&&step.planted&&rearLift<.01;
+  }
+ }
  return {
   root,rigMarkers,wings,legs,tailProfile,membranePanels,plateIndex,
   upperTeeth,lowerTeeth,breathPreview,head,jaw,mouthAnchor,neck,chest,
-  applyPose,seekPose,dispose,
+  applyPose,seekPose,dispose,placePavementFeet,
   membraneDeformation(){
    const p=membranePanels[0],off=((MRAD>>1)*(MSEG+1)+(MSEG>>1))*3+1;
    return {rest:p.rest[off],current:p.mesh.geometry.attributes.position.array[off]};

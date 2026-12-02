@@ -1,3 +1,4 @@
+import {PAVEMENT_HEIGHT,stepGroundSpeed,advanceGroundPhase} from './dragon/paulo-ground.js';
 ﻿import {GALE,GAS_WAKE,canLayGasWake,createFlightBurst,stepLateralFlight} from './dragon/paulo-flight.js';
 import {createSoundEngine} from './audio/sound-engine.js';
 import {renderPixelRatio} from './rendering/render-budget.js';
@@ -1185,7 +1186,11 @@ function isDragonAtBoardEdge(x){
  return x<=minX+22||x>=maxX-22;
 }
 const flightBurst=createFlightBurst();
+let paved=false, pavementPhase=0, pavementBlend=0, landingTime=0, takeoffTime=0, groundTurnTime=0;
+let lastGroundStep=0;
+const pavementContacts=new WeakSet();
 function perchDragon(rest=false){
+ paved=false;pavementPhase=pavementBlend=landingTime=takeoffTime=groundTurnTime=0;
  flightBurst.brake();
  dragonLeavingRoof=false;
  dragonVelX=0;dragonVelY=0;flightRoll=0;flightYaw=0;diveEnergy=0;
@@ -3415,15 +3420,10 @@ function updateWorld(dt){
   c.dragonBumpCooldown=Math.max(0,(c.dragonBumpCooldown||0)-dt);
    c.bumpImpulse=Math.max(0,(c.bumpImpulse||0)-dt*2.5);
    c.root.rotation.z=THREE.MathUtils.lerp(c.root.rotation.z,(c.bumpRoll||0)*c.bumpImpulse,Math.min(1,dt*8));
-   // Ground vehicle collision with dragon does NOT cost a life: rocks on suspension with sparks
-   if(dragon.position.y<2.8&&Math.abs(c.root.position.x-dragon.position.x)<3.2&&Math.abs(c.root.position.z-dragon.position.z)<2.6&&c.dragonBumpCooldown<=0){
-    c.dragonBumpCooldown=.8;
-    c.bumpImpulse=1.2;
-    c.bumpRoll=(c.root.position.x>dragon.position.x?.38:-.38);
-    c.speed*=.4;
-    emitImpact(c.root.position.x,1.1,c.root.position.z,32,.45);
-    sound('impact');
-    message('VEHICLE BUMPED BY DRAGON');
+   if(c.pavementKick){
+    c.root.position.x+=c.pavementKick*dt;
+    c.pavementKick*=Math.max(0,1-dt*8);
+    if(Math.abs(c.pavementKick)<.05)c.pavementKick=0;
    }
  }
 }
@@ -6250,7 +6250,20 @@ if(isBoosting){
   gasClouds.push({mesh:m,life:1.1+Math.random()*.6,v:new THREE.Vector3(-boostDirX*(8+Math.random()*6),-2-Math.random()*2,(Math.random()-.5)*2),age:0});
  }
 }
-if(dragonLeavingRoof&&dragonStun<=0){
+if(dragonStun>0||dragon.position.y>PAVEMENT_HEIGHT+.06)paved=false;
+if(paved&&(rise>0||dashDirection)){
+ paved=false;takeoffTime=.32;groundTurnTime=0;
+ if(dashDirection&&!rise)dragonVelY=8;
+}
+if(paved){
+ const previousX=dragon.position.x;
+ dragonVelX=stepGroundSpeed(dragonVelX,move,isBoosting,dt);
+ dragon.position.x=clampDragonX(previousX+dragonVelX*dt);
+ const distance=dragon.position.x-previousX;
+ dragonVelX=distance/dt;
+ pavementPhase=advanceGroundPhase(pavementPhase,distance);
+ dragonVelY=0;dragon.position.y=PAVEMENT_HEIGHT;
+}else if(dragonLeavingRoof&&dragonStun<=0){
  dragonVelX=stepLateralFlight(dragonVelX,move,isBoosting,dashDirection,dragon.position.y>280,dt);
  // Shed burst speed on recovery without locking steering or imposing a stun.
  if(flightBurst.recovering)dragonVelX=THREE.MathUtils.clamp(dragonVelX,-38,38);
@@ -6291,6 +6304,11 @@ const nextFlightX=dragon.position.x+dragonVelX*dt;
   }
  }
  dragon.position.y=THREE.MathUtils.clamp(dragon.position.y+dragonVelY*dt,1.35,flightCeiling);if(orbitalTheater?.group){orbitalTheater.group.visible=(dragon.position.y>60||wave>=15);}
+ if(dragon.position.y<=PAVEMENT_HEIGHT&&dragonVelY<0&&!dashDirection){
+  paved=true;pavementPhase=0;landingTime=.25;
+  dragonVelX=THREE.MathUtils.clamp(dragonVelX,-13,13);
+  sound('dragonStep',{x:dragon.position.x});
+ }
  if(dragon.position.y>=flightCeiling||dragon.position.y<=1.35){dragonVelY=0;diveEnergy=0;}
  const roofY=schoolBounds.max.y+2.4;
  const isOverRoof=Math.abs(dragon.position.x)<7.5&&Math.abs(dragon.position.z-(schoolBounds.max.z-1.8))<4.5;
@@ -6305,14 +6323,22 @@ const nextFlightX=dragon.position.x+dragonVelX*dt;
  dragon.position.x=clampDragonX(dragon.position.x+dragonVelX*dt);
  dragon.position.y=THREE.MathUtils.clamp(dragon.position.y+dragonVelY*dt,1.3,flightCeiling);
 }
+const previousFacing=facing;
 if(dragonVelX>1.2&&facing!==1){facing=1;turnTime=.28;}
 else if(dragonVelX<-1.2&&facing!==-1){facing=-1;turnTime=.28;}
+if(paved&&facing!==previousFacing){groundTurnTime=.36;pavementPhase=0;}
+groundTurnTime=Math.max(0,groundTurnTime-dt);
+landingTime=Math.max(0,landingTime-dt);
+takeoffTime=Math.max(0,takeoffTime-dt);
+pavementBlend=paved?1:Math.max(0,pavementBlend-dt*8);
+const groundRear=Math.sin(Math.PI*groundTurnTime/.36);
 turnTime=Math.max(0,turnTime-dt);
 const turning=turnTime>0?Math.sin(Math.PI*(turnTime/.28)):0;
 const BASE_DRAGON_SCALE=1.10; // 10% larger dragon as requested
 dragon.scale.x=THREE.MathUtils.lerp(dragon.scale.x,facing*BASE_DRAGON_SCALE,Math.min(1,dt*17));
 dragon.scale.y=THREE.MathUtils.lerp(dragon.scale.y,BASE_DRAGON_SCALE,Math.min(1,dt*8));
 dragon.scale.z=BASE_DRAGON_SCALE;
+if(paved)dragon.scale.x=facing*BASE_DRAGON_SCALE;
 const targetRoll=THREE.MathUtils.clamp(-dragonVelX*.022-move*.21,-.92,.92);
 flightRoll=THREE.MathUtils.lerp(flightRoll,targetRoll,Math.min(1,dt*8.5));
 const atBoardEdge=isDragonAtBoardEdge(dragon.position.x);
@@ -6391,50 +6417,44 @@ const isSoaring=isBoosting||isCoasting;
 const flapFreq=recoveryLift>0?20:(isClimbing?7.5:(isDiving?2.2:(isSoaring?3.4:5.2)));
 const flapAmp=isDiving?0.08:(isSoaring?0.16:(isClimbing?0.42:0.32));
 const soarDihedral=isDiving?0.26:(isSoaring?-0.18:0);
-const isOnPavement=dragonLeavingRoof&&dragon.position.y<=2.25;
+const isOnPavement=paved;
 if(isOnPavement){
- const trotCycle=elapsed*11.0+Math.abs(dragon.position.x)*1.8;
+ dragon.rotation.set(0,0,0);
+ flightPitch=flightYaw=flightRoll=rearUpBlend=restBlend=0;
  for(const w of wings){
-  w.pivot.rotation.x=w.sign*0.10;
-  w.pivot.rotation.z=w.sign*0.68;
+  w.pivot.rotation.x=w.sign*.10;
+  w.pivot.rotation.z=w.sign*.68;
  }
- if(pauloPreviewRig){
-  const moving=Math.abs(dragonVelX)>1.0;
-  pauloPreviewRig.legs.forEach(({hip,knee,foot,fore,side})=>{
-   const legSign=(fore?1:-1)*(side==='left'?1:-1);
-   const swing=moving?Math.sin(trotCycle*legSign):0;
-   hip.rotation.z=-0.50+swing*0.42;
-   knee.rotation.z=0.45+Math.max(0,-swing)*0.50;
-   foot.rotation.z=-0.22-swing*0.30;
-  });
- }
- if(Math.abs(dragonVelX)>1.8&&Math.sin(trotCycle)>0.88){
+ const stepIndex=Math.floor(pavementPhase*4);
+ if(stepIndex!==lastGroundStep&&Math.abs(dragonVelX)>1.8){
   sound('dragonStep',{x:dragon.position.x});
-  emitTrail(new THREE.Vector3(dragon.position.x,0.45,dragon.position.z),false);
+  if(performanceLab.isEnabled('particles'))emitTrail(new THREE.Vector3(dragon.position.x,.25,dragon.position.z),false);
  }
- if(Math.abs(dragonVelX)>10.0&&Math.random()<dt*18){
-  emitImpact(dragon.position.x+(facing||1)*1.8,0.5,dragon.position.z,14,0.3);
- }
- for(const c of cars){
-  if(c.life>0&&Math.abs(c.root.position.x-dragon.position.x)<4.8&&Math.abs(c.root.position.z-dragon.position.z)<3.8){
-   const pushDir=Math.sign(c.root.position.x-dragon.position.x)||1;
-   // Shift car into adjacent roadway lane or curb shoulder (different Z plane) so it immediately clears Paulo's path with zero stutter!
-   const planeShift=(c.root.position.z>=dragon.position.z?1:-1)*(6.0+Math.random()*2.0);
-   c.root.position.z+=planeShift;
-   c.laneZ=c.root.position.z;
-   c.root.position.x+=pushDir*2.8;
-   c.root.rotation.z+=pushDir*0.22;
-   c.root.rotation.y+=(Math.random()-.5)*0.35;
-   c.speed*=0.4;
-   sound('carCrunch',{x:c.root.position.x});
-   shake=Math.max(shake,0.22);
-   flashAt(c.root.position.x,1.2,c.root.position.z,1.8);
-  }else if(c.life>0&&Math.abs(c.root.position.x-dragon.position.x)<14.0&&Math.abs(c.root.position.z-dragon.position.z)<4.0){
-   c.braking=true;
-   c.speed=Math.max(0,c.speed-dt*18.0);
+ lastGroundStep=stepIndex;
+ if(dragonEnabled&&performanceLab.isEnabled('traffic'))for(const car of cars){
+  if(car.life<=0||car.destroyed||car.burning||car.frozen)continue;
+  const dx=car.root.position.x-dragon.position.x;
+  const reach=(car.length||4)*.5+1.35;
+  if(Math.abs(car.root.position.z-dragon.position.z)>2.8||Math.abs(dx)>reach+6){
+   pavementContacts.delete(car);continue;
+  }
+  const closingSpeed=dragonVelX-(car.crossStreet?0:car.dir*car.speed);
+  car.braking=true;
+  car.speed=Math.max(0,car.speed-dt*12);
+  if(!pavementContacts.has(car)&&Math.abs(dx)<=reach&&Math.abs(closingSpeed)>1.5&&dx*closingSpeed>0&&car.dragonBumpCooldown<=0){
+   pavementContacts.add(car);
+   car.dragonBumpCooldown=.8;
+   car.pavementKick=Math.sign(dx)*5.5;
+   car.bumpImpulse=.75;
+   car.bumpRoll=Math.sign(dx)*.20;
+   car.speed*=.45;
+   if(performanceLab.isEnabled('particles'))emitImpact(car.root.position.x,1.1,car.root.position.z,15,.3);
+   sound('skid',{x:car.root.position.x});
+   message('VEHICLE BUMPED BY PAULO');
+   shake=Math.max(shake,.14);
   }
  }
- panicCrowdAt(dragon.position.x,dragon.position.z,24);
+ if(Math.abs(dragonVelX)>1.5)panicCrowdAt(dragon.position.x,dragon.position.z,24);
 }else{
  for(const w of wings){
   w.pivot.rotation.x=w.sign*(Math.sin(elapsed*flapFreq)*flapAmp+soarDihedral+(shocked?Math.sin(elapsed*25)*.35:0)+turning*.28+(gasPose>0?-.22:0));
@@ -6484,10 +6504,15 @@ pauloPoseDriver?.update(dt,{
  stunned:dragonStun>0,recovering:recoveryLift>0,windGust:gustTime>0,
  gasAttack:gasPose>0,galeSettling:gustTime<=0&&windCooldown>GALE.recharge-GALE.duration-GALE.settle,windCharging:holdStart>0&&windCooldown<=0,
  fireAttack:elapsed<pauloFirePoseUntil,
+ landing:paved&&landingTime>0, groundTurning:paved&&groundTurnTime>0, ground:paved, takingOff:takeoffTime>0,
  turning:turnTime>0,moving:Math.abs(dragonVelX)>1.5,rising:Math.abs(dragonVelY)>2.0,
  gliding:isSoaring||isDiving,
  perched:!dragonLeavingRoof,horizontal:move||Math.sign(dragonVelX),facing
 });
+if(pavementBlend>0&&pauloPreviewRig){
+ pauloPreviewRig.placePavementFeet({x:dragon.position.x,heading:facing,phase:pavementPhase,
+  speed:Math.abs(dragonVelX),turn:groundRear,blend:paved?1:pavementBlend*Math.max(0,1-(dragon.position.y-PAVEMENT_HEIGHT)*2)});
+}
 if(!dragonLeavingRoof&&pauloPreviewRig&&!isOnPavement){
  pauloPreviewRig.legs.forEach(({hip,knee,foot,fore})=>{
   hip.rotation.z=fore?-.78:-.38;knee.rotation.z=fore?-.42:.58;foot.rotation.z=fore?.35:-.20;
@@ -8199,7 +8224,7 @@ window.__DD_QA={snap,
   triggerHelicopterCrash:(variant=1)=>run('triggerHelicopterCrash',()=>{spawnHelicopter(variant);const h=helicopters.at(-1);if(h)crashHelicopter(h);return snap()}),
   stageFirefighter:()=>run('stageFirefighter',()=>{ignite(0,3,3);spawnHelicopter(2);const h=helicopters[helicopters.length-1];h.root.position.set(0,16,3);return snap()}),
   start:(at=1)=>run('start',()=>{setCampaignStartWave(at);reset();if(cinematicActive)closeChapterTransition();return snap()}),
-  move:(x,y=10)=>run('move',()=>{dragon.position.set(clampDragonX(x),THREE.MathUtils.clamp(y,1.35,flightCeiling),15);dragonVelX=0;dragonVelY=0;diveEnergy=0;dragonLeavingRoof=true;return snap()}),
+  move:(x,y=10)=>run('move',()=>{paved=false;pavementBlend=0;dragon.position.set(clampDragonX(x),THREE.MathUtils.clamp(y,1.35,flightCeiling),15);dragonVelX=0;dragonVelY=0;diveEnergy=0;dragonLeavingRoof=true;return snap()}),
   campaignBoundaries:()=>CAMPAIGN_CHAPTERS.map(c=>({start:c.start,title:c.title,previousIsChapterEnd:c.start>1&&isChapterEnd(c.start-1)})),
   advanceOrdinaryWave:()=>run('advanceOrdinaryWave',()=>{if(!active||wave>=15||isChapterEnd(wave))throw Error('QA ordinary-wave transition requires active non-chapter boundary wave');const before=snap();wave++;between=0;updateHud();newWave();return {before,after:snap()}}),
   stageRallyLoop:()=>run('stageRallyLoop',()=>{
@@ -8373,6 +8398,14 @@ window.__DD_QA={snap,
    schoolDestructionStats:()=>({schoolDamage,hp,schoolFragmentsCount:schoolFragments.count}),
    setDragonFullSpeed:(vx=22,vy=0)=>{dragonVelX=vx;dragonVelY=vy;dragonLeavingRoof=true;},
    // QA-only read-only input evidence; production input handlers own all mutations.
+   pavementEvidence:()=>{
+    const sole=new THREE.Vector3();
+    return {paved,phase:pavementPhase,x:dragon.position.x,y:dragon.position.y,speed:dragonVelX,
+     facing,turn:groundTurnTime,landing:landingTime,takeoff:takeoffTime,hp,score,
+     feet:pauloPreviewRig?.legs.map(leg=>({planted:paved&&leg.planted,position:leg.foot.localToWorld(sole.set(.2,-.20,0)).toArray()})),
+     cars:cars.map(c=>({x:c.root.position.x,z:c.root.position.z,lane:c.laneZ,kick:c.pavementKick||0}))
+    };
+   },
    gasWakeEvidence:()=>({
     clouds:gasClouds.filter(c=>c.wakeFeedback).length,
     responders:cars.filter(c=>c.police).map(c=>({x:c.root.position.x,frozen:!!c.frozen})),
