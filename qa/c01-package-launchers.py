@@ -1,4 +1,4 @@
-"""Boot the extracted C01 package through both Windows commands."""
+"""Boot the extracted combined preview through both Windows commands."""
 import hashlib
 import json
 import os
@@ -17,7 +17,10 @@ manifest_bytes = (game / "PACKAGE-MANIFEST.json").read_bytes()
 manifest = json.loads(manifest_bytes)
 assert report["integrityPassed"]
 assert manifest["commit"] == report["commit"] == os.environ["QA_SOURCE_SHA"]
-assert manifest["build"] == "preview13-c01-rc174-bsv21.1.69"
+source_info = json.loads((ROOT / "build-info.json").read_text(encoding="utf-8"))
+for key in ("version", "build"):
+    assert manifest[key] == source_info[key]
+preview_query = "c02" if manifest["build"].startswith("preview13-c02-") else "c01"
 print("Runtime manifest SHA-256:", hashlib.sha256(manifest_bytes).hexdigest(), flush=True)
 
 for expansion in (False, True):
@@ -45,7 +48,7 @@ for expansion in (False, True):
                 time.sleep(.25)
             if not url:
                 raise RuntimeError(log.read_text(encoding="utf-8", errors="replace"))
-            query = {"c01": ["1"]}
+            query = {preview_query: ["1"]}
             if expansion:
                 query["park13"] = ["1"]
             assert parse_qs(urlsplit(url).query) == query, url
@@ -63,7 +66,7 @@ for expansion in (False, True):
             subprocess.run(["node", str(ROOT / "qa/preview13-c01-browser.mjs"), url, "--smoke-only"],
                            check=True, timeout=210, cwd=log.parent)
             print(f"PASS {name} via {'cmd.exe' if os.name == 'nt' else 'Python on Linux'}"
-                  f" — {urlsplit(url).query}, C01 menu, exact runtime bytes and JS MIME.", flush=True)
+                  f" — {urlsplit(url).query}, combined menu, exact runtime bytes and JS MIME.", flush=True)
         finally:
             if os.name == "nt":
                 subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],

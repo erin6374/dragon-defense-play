@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const url=new URL(process.argv[2]||'http://127.0.0.1:8765/?c01=1');
 const smokeOnly=process.argv.includes('--smoke-only');
-const build='preview13-c01-rc174-bsv21.1.69';
-const version='5.5.0-integration.11';
+const c02=url.searchParams.get('c02')==='1';
+const {build,version}=c02
+ ?JSON.parse(await readFile(new URL('../build-info.json',import.meta.url),'utf8'))
+ :{build:'preview13-c01-rc174-bsv21.1.69',version:'5.5.0-integration.11'};
+const ownerCount=c02?24:12;
 const out=process.env.C01_OUTPUT||'c01-output';
 const browser=await chromium.launch({
  ...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{channel:process.env.C01_BROWSER||'chrome'}),
@@ -22,7 +25,8 @@ async function boot(address){
  await page.goto(address.href,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_BOOT_OK===true,undefined,{timeout:150000});
  assert.deepEqual(await page.evaluate(()=>window.__DD_BUILD_INFO),{version,build});
- assert.match(await page.locator('#start-build').innerText(),/preview13-c01/);
+ assert.match(build,c02?/^preview13-c02-/:/^preview13-c01-/);
+ assert.ok((await page.locator('#start-build').innerText()).includes(build));
 }
 const action=id=>page.locator('#'+id).click({force:true,timeout:60000});
 const render=()=>page.evaluate(()=>window.__DD_QA.stepFrame(1,0));
@@ -38,7 +42,7 @@ try{
   assert.equal(await page.locator('#c01-world').innerText(),'Cinematic atmosphere off');
   if(smokeOnly){
    await action('start-sandbox-direct');
-   assert.equal(await page.locator('#dd-t01-owner option').count(),12);
+   assert.equal(await page.locator('#dd-t01-owner option').count(),ownerCount);
    assert.ok(await page.locator('#dd-tb-flight-practice').isVisible());
    const modules=['src/game.js','src/dragon/paulo-flight.js','src/rendering/t01-destruction-kit.js',
     'src/rendering/visual-world.js','broad-street/park13-integration/park13-background.mjs'];
@@ -97,7 +101,7 @@ try{
    assert.ok(xAfter>xBefore+.25,JSON.stringify({xBefore,xAfter}));
    await render();
    const s=await page.evaluate(()=>({fog:window.__DD_QA.visualWorld(),kit:window.__DD_QA.t01PresentationStats()}));
-   assert.ok(s.fog.enabled&&s.fog.fogDensity>.0015);assert.equal(s.kit.eligible,12);
+   assert.ok(s.fog.enabled&&s.fog.fogDensity>.0015);assert.equal(s.kit.eligible,ownerCount);
    return {launchSpeed:moved.velocity[0],burst:burst.burst,xBefore,xAfter,fog:s.fog.fogDensity};
   });
   await check('Practice releases its target and controls before owner inspection',async()=>{

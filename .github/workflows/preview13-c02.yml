@@ -1,0 +1,95 @@
+name: Preview 13 C02 staging compatibility
+on:
+  push:
+    branches: ['staging/preview13-c02']
+permissions:
+  contents: read
+concurrency:
+  group: preview13-c02-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  QA_SOURCE_SHA: ${{ github.sha }}
+jobs:
+  combined:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [flight-input, destruction, world-threat, school-crater]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run scoped combined browser checks
+        env:
+          C02_SUITE: ${{ matrix.suite }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
+          node qa/check-build-info.mjs
+          npm install --prefix "$RUNNER_TEMP/c02" --no-save playwright-core@1.56.1
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/c02/node_modules/playwright-core/index.mjs"
+          export C01_COMBINED=1
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/c02-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/build-info.json >/dev/null; then break; fi
+            sleep 1
+          done
+          case "$C02_SUITE" in
+            flight-input)
+              node tests/preview12-input-contract.mjs
+              node tests/preview12-easy-opening.mjs
+              node qa/preview13-c01-browser.mjs 'http://127.0.0.1:8765/?c02=1'
+              node qa/preview13-paulo-wake-browser.mjs 'http://127.0.0.1:8765/?c02=1&visualWorld=1'
+              node qa/preview12-input-browser.mjs
+              ;;
+            destruction)
+              node tests/t01-destruction.mjs
+              node tests/a10-interior-visibility.mjs
+              node qa/preview13-t01.mjs
+              node qa/preview13-t01-playable.mjs
+              ;;
+            world-threat)
+              node tests/t04-visual-world.mjs
+              node tests/t04-visual-world-2.mjs
+              node tests/preview12-dust-wave.mjs
+              node tests/preview12-effects-repair.mjs
+              node tests/preview12-effects-smoke.mjs
+              node tests/preview12-radar-contract.mjs
+              node qa/t04-visual-world.mjs
+              node qa/t04-smoke-world.mjs
+              node qa/integration-threat-acceptance.mjs
+              ;;
+            school-crater)
+              node tests/preview12-physics-contact.mjs
+              node qa/preview12-physics-browser.mjs
+              node qa/preview12-crater-browser.mjs
+              ;;
+          esac
+  windows-server:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check the exact-source Windows loopback server
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ((git rev-parse HEAD) -ne $env:QA_SOURCE_SHA) { throw 'C02 source mismatch' }
+          python qa/windows-preview-server-test.py

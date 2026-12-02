@@ -79,8 +79,8 @@ import {craterProfile,craterFootprintsOverlap,isDesignatedTrainReveal,FICTIONAL_
 
 import {createVisualMaterials,enhanceDragon,enhanceCar,enhanceHelicopter,createCinematicWeather} from './rendering/cinematic-assets.js';
 const previewOptions=new URLSearchParams(location.search);
-const c01Preview=previewOptions.get('c01')==='1';
-const t01DestructionPreview=(previewOptions.get('t01')??(c01Preview?'1':'0'))==='1';
+const combinedPreview=previewOptions.get('c02')==='1'||previewOptions.get('c01')==='1';
+const t01DestructionPreview=(previewOptions.get('t01')??(combinedPreview?'1':'0'))==='1';
 let visualWorldEnabled=previewOptions.get('visualWorld')==='1';
 const mobileVisual=window.matchMedia('(pointer:coarse)').matches;
 let visualPreset=mobileVisual?'mobile':'balanced';
@@ -141,7 +141,7 @@ for(const id of ['game-build','hud-version','start-build']){
  const node=document.getElementById(id);if(node)node.textContent=buildStamp;
 }
 const previewControls=document.getElementById('c01-options');
-if(previewControls&&c01Preview){
+if(previewControls&&combinedPreview){
  previewControls.hidden=false;
  for(const [id,key,label,enabled] of [
   ['c01-destruction','t01','Destruction kit',t01DestructionPreview],
@@ -432,7 +432,7 @@ function seeded(seed){let s=seed>>>0;return()=>((s=(Math.imul(1664525,s)+1013904
 import {buildNeighborhood} from './neighborhood.js';
 import {loadPark13Expansion} from './rendering/park13-expansion.js';
 const viewerGrid=await loadViewerGrid();
-const park13Data=c01Preview||t01DestructionPreview||previewOptions.get('park13')==='1'?await loadPark13Expansion():null;
+const park13Data=combinedPreview||t01DestructionPreview||previewOptions.get('park13')==='1'?await loadPark13Expansion():null;
 const neighborhood=buildNeighborhood({scene,staticGroup,block,material,visualBank,grid:viewerGrid,park13Data,park13TreesPreview:new URLSearchParams(location.search).get('park13trees')==='preview',park13InteriorPreview:new URLSearchParams(location.search).get('park13Interiors')==='1',t01DestructionPreview});
 // The school is drawn by the FBX ONLY when available. No second window/card facade.
 const northBroadModels=createViewerCityModels(scene,neighborhood.city);

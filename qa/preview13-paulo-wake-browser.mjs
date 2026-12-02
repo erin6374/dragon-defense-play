@@ -11,7 +11,10 @@ try{
  async function open(url){
   const page=await browser.newPage({viewport:{width:960,height:540},hasTouch:true,serviceWorkers:'block'});
   page.on('pageerror',e=>errors.push(String(e)));
-  await page.goto(new URL('?qa=1&motion=1',url).href);
+  const destination=new URL(url);
+  destination.searchParams.set('qa','1');
+  destination.searchParams.set('motion','1');
+  await page.goto(destination.href);
   await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:120000});
   return page;
  }

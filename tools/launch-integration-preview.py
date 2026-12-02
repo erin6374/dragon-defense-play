@@ -20,12 +20,12 @@ def main():
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--park13", action="store_true", help="Enable the experimental Park-to-13th expansion")
-    parser.add_argument("--preview13", action="store_true", help="Launch the C01 combined checkpoint")
+    parser.add_argument("--preview13", action="store_true", help="Launch the Preview 13 C02 combined build")
     args = parser.parse_args()
     with create_server(args.port) as server:
         options = {}
         if args.preview13:
-            options["c01"] = 1
+            options["c02"] = 1
         if args.park13:
             options["park13"] = 1
         url = f"http://127.0.0.1:{server.server_port}/"
