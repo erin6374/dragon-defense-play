@@ -13,10 +13,12 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[1]
 report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 game = Path(report["extractedRoot"])
-manifest = json.loads((game / "PACKAGE-MANIFEST.json").read_text(encoding="utf-8"))
+manifest_bytes = (game / "PACKAGE-MANIFEST.json").read_bytes()
+manifest = json.loads(manifest_bytes)
 assert report["integrityPassed"]
 assert manifest["commit"] == report["commit"] == os.environ["QA_SOURCE_SHA"]
 assert manifest["build"] == "preview13-c01-rc174-bsv21.1.69"
+print("Runtime manifest SHA-256:", hashlib.sha256(manifest_bytes).hexdigest(), flush=True)
 
 for expansion in (False, True):
     name = "PLAY-PARK13-PREVIEW.cmd" if expansion else "PLAY-INTEGRATION-PREVIEW.cmd"

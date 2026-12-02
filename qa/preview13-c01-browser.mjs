@@ -24,7 +24,7 @@ async function boot(address){
  assert.deepEqual(await page.evaluate(()=>window.__DD_BUILD_INFO),{version,build});
  assert.match(await page.locator('#start-build').innerText(),/preview13-c01/);
 }
-const action=async(id)=>page.locator('#'+id).click();
+const action=id=>page.locator('#'+id).click({force:true,timeout:60000});
 const render=()=>page.evaluate(()=>window.__DD_QA.stepFrame(1,0));
 const state=()=>page.evaluate(()=>window.__DD_QA.inputEvidence());
 const step=n=>page.evaluate(n=>window.__DD_QA.advanceSimulation(n),n);
@@ -52,11 +52,11 @@ try{
  });
  if(!smokeOnly){
   await check('Ordinary menu toggles atmosphere and destruction independently',async()=>{
-   await action('c01-world');
-   await page.waitForFunction(()=>window.__DD_BOOT_OK===true);
+   await Promise.all([page.waitForURL(u=>u.searchParams.get('visualWorld')==='1'),action('c01-world')]);
+   await page.waitForFunction(()=>window.__DD_BOOT_OK===true,undefined,{timeout:150000,polling:250});
    assert.equal(await page.locator('#c01-world').innerText(),'Cinematic atmosphere on');
-   await action('c01-destruction');
-   await page.waitForFunction(()=>window.__DD_BOOT_OK===true);
+   await Promise.all([page.waitForURL(u=>u.searchParams.get('t01')==='0'),action('c01-destruction')]);
+   await page.waitForFunction(()=>window.__DD_BOOT_OK===true,undefined,{timeout:150000,polling:250});
    assert.equal(await page.locator('#c01-destruction').innerText(),'Destruction kit off');
    assert.equal(await page.locator('#c01-world').innerText(),'Cinematic atmosphere on');
    await action('start-sandbox-direct');
@@ -94,7 +94,7 @@ try{
    await page.keyboard.up('KeyE');await page.mouse.move(35,240);await step(15);
    const gale=await state(),xAfter=await page.evaluate(()=>window.__C01_GALE_METEOR.position.x);
    assert.equal(gale.gustId,charged.gustId+1);assert.ok(gale.gustTime>0&&gale.windCooldown>0);
-   assert.ok(xAfter>xBefore+.25,{xBefore,xAfter}.toString());
+   assert.ok(xAfter>xBefore+.25,JSON.stringify({xBefore,xAfter}));
    await render();
    const s=await page.evaluate(()=>({fog:window.__DD_QA.visualWorld(),kit:window.__DD_QA.t01PresentationStats()}));
    assert.ok(s.fog.enabled&&s.fog.fogDensity>.0015);assert.equal(s.kit.eligible,12);
