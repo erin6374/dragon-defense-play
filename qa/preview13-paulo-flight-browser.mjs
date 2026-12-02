@@ -97,6 +97,8 @@ try{
  await check('Sandbox burst intercept spends a charge and leaves school health alone',async()=>{
   const before=await hp();
   await practice.click();
+  assert.ok(await page.locator('#dd-tb-practice-tools').isVisible());
+  assert.ok(await page.locator('#dd-tb-meteor-tool').isHidden());
   assert.equal((await state(page)).practice.length,1);
   await page.keyboard.press('Shift');
   await step(page,11);

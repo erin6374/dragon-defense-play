@@ -318,6 +318,16 @@ body.cinematic-hud #wind-meter{bottom:9px!important;left:9px!important;min-width
   padding: 6px 12px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 18px rgba(56, 189, 248, 0.25);
 }
+#dd-sandbox-toolbar.flight-practice > :not(#dd-tb-flight-practice, #dd-tb-practice-tools, #dd-tb-exit) {
+  display: none;
+}
+#dd-sandbox-toolbar:not(.flight-practice) > #dd-tb-practice-tools {
+  display: none;
+}
+#wind-meter { bottom: 102px; }
+@media(pointer:coarse),(max-width:850px) {
+  #wind-meter { bottom: 148px; }
+}
 #dd-sandbox-toolbar[hidden] {
   display: none !important;
 }
@@ -623,6 +633,7 @@ body.cinematic-hud #bottom #sandbox-btn {
   <button id="dd-tb-music" type="button" class="dd-tb-btn active" title="Toggle background music on/off">🎵 Music: ON</button>
   <button id="dd-tb-sfx" type="button" class="dd-tb-btn active" title="Toggle sound effects on/off">🔊 SFX: ON</button>
   <button id="dd-tb-flight-practice" type="button" class="dd-tb-btn" title="Spawn one harmless meteor ahead of Paulo">Flight Practice</button>
+  <button id="dd-tb-practice-tools" type="button" class="dd-tb-btn">Sandbox Tools</button>
   <button id="dd-tb-meteor-tool" type="button" class="dd-tb-btn active" title="Click on any building or street to drop a test meteor">🎯 Test Meteor</button>
   <button id="dd-tb-ignite" type="button" class="dd-tb-btn" title="Click on any building or street to ignite an untended fire">🔥 Ignite Fire</button>
   <select id="dd-tb-meteor-size" title="Meteor impact size" style="padding:4px 6px;background:#152840;color:#fff;border:1px solid #4a759c;border-radius:6px;font-size:11px">

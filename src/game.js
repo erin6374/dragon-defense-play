@@ -3688,7 +3688,7 @@ const windLitterPool=new InstancedParticlePool({THREE,parent:scene,
  capacity:16});
 const windDebrisPoint=new THREE.Vector3();
 function clearWindDebris(){windDustPool.clear();windLitterPool.clear();}
-const breathMeter=document.createElement('div');breathMeter.id='wind-meter';breathMeter.style.cssText='position:fixed;left:14px;bottom:102px;z-index:12;color:#e5faff;background:#09202cbf;border:1px solid #8cd8e6;border-radius:8px;padding:6px 10px;font:700 12px system-ui;pointer-events:none;min-width:170px';
+const breathMeter=document.createElement('div');breathMeter.id='wind-meter';breathMeter.style.cssText='position:fixed;left:14px;z-index:12;color:#e5faff;background:#09202cbf;border:1px solid #8cd8e6;border-radius:8px;padding:6px 10px;font:700 12px system-ui;pointer-events:none;min-width:170px';
 breathMeter.innerHTML='<div id="breath-label">WIND READY</div><div style="height:9px;background:#163946;border-radius:7px;overflow:hidden;margin-top:5px"><div id="breath-fill" style="height:100%;width:100%;background:linear-gradient(90deg,#5cbed6,#d4f8ff);transition:width .08s linear"></div></div><div id="dash-label" style="margin-top:5px">DASH READY</div>';
 document.body.appendChild(breathMeter);
 const breathLabel=breathMeter.querySelector('#breath-label'),breathFill=breathMeter.querySelector('#breath-fill');
@@ -5525,7 +5525,10 @@ function toggleFreeFlight(enable){
  if(next===freeFlightMode)return;
  freeFlightMode=next;
  const toolbar=document.getElementById('dd-sandbox-toolbar');
- if(toolbar)toolbar.hidden=!freeFlightMode;
+ if(toolbar){
+  toolbar.hidden=!freeFlightMode;
+  toolbar.classList.remove('flight-practice');
+ }
  const flightToggle=document.getElementById('dd-sandbox-flight-toggle');
  if(flightToggle){
   flightToggle.textContent=freeFlightMode?'✈️ Free-Flight: ON':'✈️ Free-Flight: OFF';
@@ -5629,6 +5632,7 @@ function spawnFlightPractice(){
  const existing=meteors.findIndex(m=>m.flightPractice);
  if(existing>=0)remove(meteors,existing);
  sandboxTool='fly';
+ document.getElementById('dd-sandbox-toolbar').classList.add('flight-practice');
  setInspectionCamera('street');
  document.getElementById('dd-tb-meteor-tool').classList.remove('active');
  document.getElementById('dd-tb-ignite')?.classList.remove('active');
@@ -6041,6 +6045,9 @@ function initUnifiedSettingsEvents(){
 
  // Bottom Bar Sandbox Button
  document.getElementById('dd-tb-flight-practice')?.addEventListener('click',spawnFlightPractice);
+ document.getElementById('dd-tb-practice-tools')?.addEventListener('click',()=>{
+  document.getElementById('dd-sandbox-toolbar').classList.remove('flight-practice');
+ });
  document.getElementById('sandbox-btn')?.addEventListener('click',()=>toggleFreeFlight());
  document.getElementById('dd-tb-dragon')?.addEventListener('click',()=>toggleDragon());
  document.getElementById('dd-tb-subway-cam')?.addEventListener('click',()=>toggleSubwayCam());
