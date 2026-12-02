@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
-const mode=process.argv[2]||'baseline',source=process.argv[3],out='legacy-'+mode+'-output';await mkdir(out,{recursive:true});
+const mode=process.argv[2]||'baseline',baseline=mode.startsWith('baseline'),source=process.argv[3],out='legacy-'+mode+'-output';await mkdir(out,{recursive:true});
 const report={mode,source,fixtures:[],errors:[],passed:false};
 let browser;
 try{
@@ -11,9 +11,9 @@ try{
  const page=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
  page.on('pageerror',e=>report.errors.push(String(e)));
  await page.addInitScript(()=>{let s=20261202;Math.random=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);});
- await page.goto('http://127.0.0.1:8765/?qa=1&motion=1&'+(mode==='baseline'?'c01=1':'t01=1'),{waitUntil:'domcontentloaded'});
+ await page.goto('http://127.0.0.1:8765/?qa=1&motion=1&'+(baseline?'c01=1':'t01=1'),{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:180000});
- const ids=['1000951','1007131','1542243','1050174','1005656','1547386'];
+ const ids=mode==='baseline-large'?['1050174','1007131','1542243']:['1000951','1007131','1542243','1050174','1005656','1547386'];
  const points=await page.evaluate(ids=>{
   const q=window.__DD_QA;q.start(1);q.toggleFreeFlight(true);q.toggleDragon(false);q.setMusicMuted(true);q.setSfxMuted(true);q.repairAllBuildings();
   const list=q.getCity().buildings;
@@ -25,7 +25,7 @@ try{
  for(const f of points){if(f.error){report.fixtures.push(f);continue;}
  const before=await page.evaluate(id=>{const q=window.__DD_QA;q.repairAllBuildings();q.clearMeteors();return window.legacyState(id);},f.id);
  const result={...f,before,hits:[]};report.fixtures.push(result);await capture(f,'intact');
- const sizes=mode==='baseline'?[1.35,3.6]:[1.35,3.6,3.6,3.6,3.6,3.6,3.6,3.6];
+ const sizes=mode==='baseline-large'?[8]:mode==='baseline'?[1.35,3.6]:[1.35,3.6,3.6];
  for(const size of sizes){
  const hit=await page.evaluate(({f,size})=>{const q=window.__DD_QA,ls=window.legacyState,other=q.getCity().buildings.filter(b=>b.id!==f.id).map(b=>[b.id,b.damage]),before=ls(f.id);q.clearMeteors();
  const spawn=q.spawnTestMeteorAt(f.x,Math.max(.7,f.h*.55),f.z,size,'iron');if(!spawn.ok)throw Error(spawn.error);
@@ -35,7 +35,7 @@ try{
  if(mode==='candidate'){assert.ok(hit.after.damage>=hit.before.damage);assert.ok(hit.trace.every((s,i)=>!i||s.damage>=hit.trace[i-1].damage-1e-8));assert.equal(hit.school,0);assert.equal(hit.others.length,0);if(result.hits.length===1)assert.ok(hit.after.damage<.97&&hit.after.visible,'one-hit collapse');}
  if(hit.after.damage>=.999)break;
  }
- const after=await page.evaluate(id=>{const q=window.__DD_QA;const before=window.legacyState(id);for(let i=0;i<4;i++)q.advanceSimulation(120);return {before,after:window.legacyState(id)};},f.id);result.persistence=after;
+ const after=await page.evaluate(({id,x,z,h})=>{const q=window.__DD_QA,T=window.__DD_THREE;const before=window.legacyState(id),trace=[];q.clearMeteors();if(before.damage>=.999)q.spawnTestMeteorAt(x,Math.max(.7,h*.55),z,1.35,'iron');const cam=new T.PerspectiveCamera(48,960/540,.1,900);cam.position.set(x+8,h+12,z+25);cam.lookAt(x,h*.35,z);for(let i=0;i<32;i++){q.advanceSimulation(15);q.renderFrame(cam,0);trace.push(window.legacyState(id));}return {before,after:window.legacyState(id),visibleFrames:trace.filter(s=>s.visible).length,minDamage:Math.min(...trace.map(s=>s.damage)),maxAttached:Math.max(...trace.map(s=>s.attached))};},f);result.persistence=after;
  if(mode==='candidate'){assert.equal(after.after.damage,after.before.damage);assert.equal(after.after.visible,after.before.visible);assert.ok(after.after.damage>=.999&&!after.after.visible,'terminal not reached');}
  result.repair=await page.evaluate(id=>{window.__DD_QA.repairAllBuildings();return window.legacyState(id);},f.id);await capture(f,'repair');
  if(mode==='candidate'){assert.equal(result.repair.damage,0);assert.equal(result.repair.visible,true);}
