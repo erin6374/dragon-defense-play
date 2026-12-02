@@ -1,6 +1,7 @@
 import {distanceToBox,supportedFloors,integrateFragment,verticalExtent,nearestSupports,createStructuralImpactIndex} from '../simulation/structural-dynamics.js';
 import {containsParcel} from '../simulation/viewer-parcels.js';
 import {interiorProfile,interiorFurnishings} from '../simulation/interior-profiles.js';
+import {legacyDamageTarget,legacyStructuralLimit} from '../simulation/legacy-building-damage.js';
 // Physical components, not an opaque backing volume. All static and broken pieces
 // share instanced draw batches. This is a bounded game simulation, not an engineering solver.
 
@@ -117,6 +118,7 @@ export function createStructuralCity(THREE,scene,bank){
   if(b.viewerParcel)b.stories=b.interiorProfile.stories;
   b.floorHeight=b.h/b.stories;b.fallenFloors=new Set();buildings.push(b);
   if(o.viewerParcel){
+   b.structuralDetached=0;
    b.hideIntactGeometry=true;
    b.exposedFloors=new Set();
    const thick=.24;
@@ -423,8 +425,14 @@ export function createStructuralCity(THREE,scene,bank){
   b.supportRevision=(b.supportRevision??0)+1;
   supportWork.add(b);
  }
+ // Imported parcels use a single committed damage gauge. Their schematic
+ // proxy topology is not evidence of real load-bearing capacity; it may
+ // shed only the number of structural parts authorized by that gauge.
+ const structuralPart=p=>['column','slab','wall','facade','roof'].includes(p.type);
+ function canDetach(p){const b=p.building;return !b.viewerParcel||!structuralPart(p)||b.damage>=1||b.structuralDetached<legacyStructuralLimit(b.structuralParts.length,b.damage);}
  function detach(p,origin,power=1,blast=false){
-  if(p.state!=='attached'||p.type==='foundation')return 0;
+  if(p.state!=='attached'||p.type==='foundation'||!canDetach(p))return 0;
+  if(p.building.viewerParcel&&structuralPart(p))p.building.structuralDetached++;
   scheduleSupport(p.building);
   if(p.type==='window'){p.state='removed';write(p);fragmentBurst(p.position,14,true,power);return 1}
   p.state='falling';p.age=0;
@@ -458,8 +466,18 @@ export function createStructuralCity(THREE,scene,bank){
   if(p.type==='furniture')fragmentBurst(p.position,3,false,power*0.8);
   return 1;
  }
- function impact(b,point,radius=5,strength=1){
+ function commitViewerDamage(b,value){
+  if(!b?.viewerParcel||!Number.isFinite(value))return false;
+  const next=legacyDamageTarget(b.damage,value,b.fullCollapseReconciled);
+  const changed=next!==b.damage;
+  b.damage=next;b.pressure=Math.max(b.pressure,next);
+  if(next===1){forceDamage(b,1);supportWork.delete(b);}
+  else if(changed)scheduleSupport(b);
+  return changed;
+ }
+ function impact(b,point,radius=5,strength=1,{budget=null}={}){
   if(!b||b.damage>=1)return 0;let removed=0;
+  if(b.viewerParcel){const amount=budget===null?Math.min(.15,Math.max(0,strength)*.10):Math.max(0,Number.isFinite(budget)?budget:0);if(amount>0)commitViewerDamage(b,b.damage+amount);if(b.damage>=1)return 1;}
   const origin = (point?.isVector3 || typeof point?.clone === 'function') ? point : new THREE.Vector3(point?.x||0, point?.y||0, point?.z||0);
   const resistance=b.school?14.0:3.8;
   const isRoofHit = origin.y >= b.h - 2.8;
@@ -482,8 +500,8 @@ export function createStructuralCity(THREE,scene,bank){
      removed += detach(p, origin, strength, true);
    }
   }
-  b.pressure=Math.min(1,b.pressure+strength*(b.school?0.04:0.18));
-  if(!b.school){let lost=0;for(const p of b.structuralParts)if(p.state!=='attached')lost++;b.damage=Math.max(b.damage,lost/b.structuralParts.length);}
+  if(!b.viewerParcel){b.pressure=Math.min(1,b.pressure+strength*(b.school?0.04:0.18));
+   if(!b.school){let lost=0;for(const p of b.structuralParts)if(p.state!=='attached')lost++;b.damage=Math.max(b.damage,lost/b.structuralParts.length);}}
   b.collapseClock=0;
   // Pressure changes can also trigger a previously weakened structure.
   scheduleSupport(b);
@@ -493,7 +511,8 @@ export function createStructuralCity(THREE,scene,bank){
  }
  function forceDamage(b,value){
   if(!b)return;
-  const target=Math.max(0,Math.min(1,value));b.pressure=Math.max(b.pressure,target);b.damage=Math.max(b.damage,target);
+  if(!Number.isFinite(value))return;
+  const target=b.viewerParcel?legacyDamageTarget(b.damage,value,b.fullCollapseReconciled):Math.max(0,Math.min(1,value));b.pressure=Math.max(b.pressure,target);b.damage=Math.max(b.damage,target);
   // School health is a cumulative gauge, NOT a list of entire floors to tear
   // away. Its physical structural pieces already fracture at the actual meteor
   // impact in impact(); the separate source-FBX damage mask and rebuild model
@@ -555,7 +574,8 @@ export function createStructuralCity(THREE,scene,bank){
      if(!b.school&&isTopRoof&&!catastrophic&&(support[p.floor]||p.supports?.some(c=>c.state==='attached')))continue;
     if(!b.school&&(catastrophic||!support[p.floor]||p.supports?.length&&p.supports.every(c=>c.state!=='attached'))){
      p.failureAt??=time+0.8+p.floor*0.5+Math.random()*0.5;
-     if(time>=p.failureAt){detach(p,p.position,.45);if(++shed>=12){pendingFailure=true;break}}
+     if(!canDetach(p))continue;
+     if(time>=p.failureAt){if(detach(p,p.position,.45)&&++shed>=12){pendingFailure=true;break}}
      else pendingFailure=true;
     }
     else if(p.type==='frame'&&p.original.position.z>b.front-.1){
@@ -569,11 +589,11 @@ export function createStructuralCity(THREE,scene,bank){
    }
    lostCount=0;for(const p of b.structuralParts)if(p.state!=='attached')lostCount++;
    const lost=lostCount/b.structuralParts.length;
-   if(!b.school){
+   if(!b.school&&!b.viewerParcel){
     b.damage=Math.max(b.damage,lost);
     if(lost>.97)forceDamage(b,1);
    }
-   if(!pendingFailure&&revision===b.supportRevision)supportWork.delete(b);
+   if(b.fullCollapseReconciled||(!pendingFailure&&revision===b.supportRevision))supportWork.delete(b);
   }
   for(const p of moving){p.age+=dt;const oldBottom=p.position.y-p.size.y*.5;const b=p.building;const insideB=b&&Math.abs(p.position.x-b.x)<b.w*0.48&&Math.abs(p.position.z-b.z)<b.d*0.48;const basementDepth=insideB?1.8:0;const ground=(.08-basementDepth)+(pile.get(pileKey(p.position))||0),incoming=-p.velocity.y;const asleep=integrateFragment(p,dt,ground);if(incoming>4&&p.position.y-verticalExtent(p)<ground+.03){dustBurst(p.position,Math.min(2,p.mass*.1));if(!p.fractured&&(p.mass>2.5||p.type==='partition')){p.fractured=true;fragmentBurst(p.position,18,false,.4,2.8);p.size.multiplyScalar(p.type==='partition'?.45:.65);p.position.y=ground+verticalExtent(p);colorPart(p,new THREE.Color(0x807367));}}
    // Floor collisions: falling heavy slabs break supports below them; furniture lands.
@@ -586,7 +606,7 @@ export function createStructuralCity(THREE,scene,bank){
   let dustChanged=false;
   for(let i=0;i<dust.length;i++){const d=dust[i];if(!d)continue;dustChanged=true;d.age+=dt;if(d.age>=d.life){dustMesh.setMatrixAt(i,zero);markStructuralRange(dustMesh.instanceMatrix,i,16);dust[i]=null;continue}d.position.addScaledVector(d.v,dt);d.v.multiplyScalar(Math.max(0,1-dt*.25));dummy.position.copy(d.position);dummy.rotation.set(-.15,.26,0);dummy.scale.setScalar(d.size*(1+d.age*.6));dummy.updateMatrix();dustMesh.setMatrixAt(i,dummy.matrix);dustAlpha.setX(i,Math.min(1,d.age*8)*(1-d.age/d.life));markStructuralRange(dustAlpha,i,1);markStructuralRange(dustMesh.instanceMatrix,i,16);}if(dustChanged){let count=dust.length;while(count>0&&!dust[count-1])count--;dustMesh.count=count;}
  }
- function restore(){moving.clear();supportWork.clear();supportPasses=0;impactQueries=impactBaselineCandidates=impactCandidates=0;pile.clear();contact.count=0;contactCursor=0;dust.length=0;dustCursor=0;dustMesh.count=0;for(let i=0;i<96;i++)dustMesh.setMatrixAt(i,zero);dustMesh.instanceMatrix.needsUpdate=true;for(const b of buildings){b.damage=0;b.pressure=0;b.collapseClock=0;b.supportRevision=0;b.fullCollapseReconciled=false;b.fallenFloors?.clear();b.exposedFloors?.clear();b.fireDamage=0;b.radiantHeat=0;b.nextFireDamageAt=0;b.fireCollapsed=false;b.roofBreached=false;}for(const p of parts){p.failureAt=undefined;p.fractured=false;p.size.copy(p.original.size);colorPart(p,white);p.state='attached';p.health=p.initialHealth;p.age=0;p.spin.set(0,0,0);p.position.copy(p.original.position);p.rotation.copy(p.original.rotation);p.velocity.set(0,0,0);write(p)}for(const bucket of buckets.values()){bucket.broken.visible=false;bucket.mesh.visible=bucket.intactSlots?bucket.intactSlots.count()>0:bucket.parts.some(p=>!p.building.viewerParcel);}chips.length=0;activeChips.clear();chipCursor=0;for(const [i,m] of chipMeshes.entries()){m.visible=false;m.count=0;chipRenderSlots[i].reset();}}
+ function restore(){moving.clear();supportWork.clear();supportPasses=0;impactQueries=impactBaselineCandidates=impactCandidates=0;pile.clear();contact.count=0;contactCursor=0;dust.length=0;dustCursor=0;dustMesh.count=0;for(let i=0;i<96;i++)dustMesh.setMatrixAt(i,zero);dustMesh.instanceMatrix.needsUpdate=true;for(const b of buildings){b.damage=0;b.pressure=0;b.collapseClock=0;b.supportRevision=0;b.fullCollapseReconciled=false;b.structuralDetached=0;b.fallenFloors?.clear();b.exposedFloors?.clear();b.fireDamage=0;b.radiantHeat=0;b.nextFireDamageAt=0;b.fireCollapsed=false;b.roofBreached=false;}for(const p of parts){p.failureAt=undefined;p.fractured=false;p.size.copy(p.original.size);colorPart(p,white);p.state='attached';p.health=p.initialHealth;p.age=0;p.spin.set(0,0,0);p.position.copy(p.original.position);p.rotation.copy(p.original.rotation);p.velocity.set(0,0,0);write(p)}for(const bucket of buckets.values()){bucket.broken.visible=false;bucket.mesh.visible=bucket.intactSlots?bucket.intactSlots.count()>0:bucket.parts.some(p=>!p.building.viewerParcel);}chips.length=0;activeChips.clear();chipCursor=0;for(const [i,m] of chipMeshes.entries()){m.visible=false;m.count=0;chipRenderSlots[i].reset();}}
  function fireAnchorHeight(point){const b=buildings.find(b=>Math.abs(point.x-b.x)<b.w*.5&&Math.abs(point.z-b.z)<b.d*.5+1);if(!b)return point.y;let y=.35;for(const p of b.slabs)if(p.state==='attached'&&p.position.y<point.y+.3&&Math.abs(p.position.x-point.x)<p.size.x*.6&&Math.abs(p.position.z-point.z)<p.size.z*.6+1)y=Math.max(y,p.position.y+.4);return Math.min(point.y,y);}
  function setIntactBuildingVisible(buildingName,visible){
   const b=buildings.find(x=>x.name===buildingName);if(!b)return false;
@@ -594,9 +614,9 @@ export function createStructuralCity(THREE,scene,bank){
   for(const p of b.parts)write(p);
   return true;
  }
- return {fireAnchorHeight,buildings,groups,addBuilding,finalize,impact,forceDamage,update,restore,fragmentBurst,setIntactBuildingVisible,exposeInterior,
+ return {fireAnchorHeight,buildings,groups,addBuilding,finalize,impact,commitViewerDamage,forceDamage,update,restore,fragmentBurst,setIntactBuildingVisible,exposeInterior,
   setAtmosphere(darkness){materials.room.emissiveIntensity=.05+darkness*.55;materials.glass.color.setHex(0x7d9ea9).lerp(new THREE.Color(0xd4b184),darkness*.35)},
   setParticlesEnabled(on){particlesEnabled=!!on;dustMesh.visible=!!on},
   setRubbleVisible(on){rubbleVisible=on;contact.visible=on;for(const [i,m] of chipMeshes.entries())m.visible=on&&chips.slice(i*1600,(i+1)*1600).some(Boolean)},
-  stats:()=>({buildings:buildings.length,components:parts.length,drawBatches:buckets.size*2+5,structuralInstancesSubmitted:[...buckets.values()].reduce((n,b)=>n+(b.mesh.visible?b.mesh.count:0)+(b.broken.visible?b.broken.count:0),0),opaqueInstanceCapacity:[...buckets.values()].reduce((n,b)=>n+(b.intactSlots?b.parts.length*2:0),0),activeFragments:moving.size,smallDebris:chips.filter(Boolean).length,submittedDebrisInstances:chipMeshes.reduce((n,m)=>n+(m.visible?m.count:0),0),submittedDustInstances:dustMesh.count,submittedContactInstances:contact.count,activeSmallDebris:activeChips.size,pendingSupportBuildings:supportWork.size,supportPasses,impactQueries,impactBaselineCandidates,impactCandidates,collapsed:buildings.filter(b=>b.damage>=.97).length,attached:parts.filter(p=>p.state==='attached').length,types:Object.fromEntries(['slab','partition','stair','furniture','window'].map(t=>[t,parts.filter(p=>p.type===t).length]))})};
+  stats:()=>({buildings:buildings.length,components:parts.length,drawBatches:buckets.size*2+5,structuralInstancesSubmitted:[...buckets.values()].reduce((n,b)=>n+(b.mesh.visible?b.mesh.count:0)+(b.broken.visible?b.broken.count:0),0),opaqueInstanceCapacity:[...buckets.values()].reduce((n,b)=>n+(b.intactSlots?b.parts.length*2:0),0),activeFragments:moving.size,smallDebris:chips.filter(Boolean).length,submittedDebrisInstances:chipMeshes.reduce((n,m)=>n+(m.visible?m.count:0),0),submittedDustInstances:dustMesh.count,submittedContactInstances:contact.count,activeSmallDebris:activeChips.size,pendingSupportBuildings:supportWork.size,supportPasses,impactQueries,impactBaselineCandidates,impactCandidates,collapsed:buildings.filter(b=>b.damage>=(b.viewerParcel?1:.97)).length,attached:parts.filter(p=>p.state==='attached').length,types:Object.fromEntries(['slab','partition','stair','furniture','window'].map(t=>[t,parts.filter(p=>p.type===t).length]))})};
 }

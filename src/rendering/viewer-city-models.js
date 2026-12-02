@@ -22,12 +22,12 @@ export function createParcelRenderCuller(T,entries) {
     if(!model?.visible||!info||info.model!==model||!info.bounds)continue;
     stats.eligible++;
     if(frustum.intersectsBox(info.bounds))continue;
-    hidden.push(model);model.visible=false;
+    hidden.push({entry,model});model.visible=false;
     stats.culled++;stats.skippedObjects+=info.objects;
    }
    return draw();
   }finally{
-   for(const model of hidden)model.visible=true;
+   for(const {entry,model} of hidden)model.visible=entry.model===model&&(entry.targetBuilding?.damage??entry.damage??0)<1&&!entry.targetBuilding?.fullCollapseReconciled;
    hidden.length=0;
   }
  }
@@ -63,19 +63,21 @@ export function createViewerCityModels(scene,city) {
     }
   }
   function rebindImpactMask(e){
-    if(e.damage>=.97||!e.impactHistory?.length)return;
+    if(e.damage>=1||!e.impactHistory?.length)return;
     e.impactMask=createParcelDamageMask(THREE,e.model,e.worldBounds);
     for(const strike of e.impactHistory)e.impactMask.stamp(strike.point,strike.radius,strike.strength);
   }
-  function apply(entry,damage) {
-    // Repair restores the original materials and removes only this parcel's mask.
-    if(damage<entry.damage){
-      clearImpactMask(entry);
-      entry.collapseRequested=false;
+  function apply(entry,damage,repair=false) {
+    // Rendering is a projection of the owner state. A stale lower snapshot
+    // is never a repair; reconcile the authority, not only its visibility.
+    if(repair){clearImpactMask(entry);entry.collapseRequested=false;}
+    else if(damage<entry.damage||entry.targetBuilding.fullCollapseReconciled&&damage<1){
+      city.commitViewerDamage(entry.targetBuilding,Math.max(entry.damage,entry.targetBuilding.fullCollapseReconciled?1:0));
+      damage=entry.targetBuilding.damage;
     }
     entry.damage=damage;
-    entry.model.visible=damage<.97;
-    if(!entry.model.visible)clearImpactMask(entry);
+    entry.model.visible=damage<1;
+    if(!entry.model.visible&&entry.impactMask)clearImpactMask(entry);
   }
   function update() {
     for(const e of entries)if(e.damage!==e.targetBuilding.damage)apply(e,e.targetBuilding.damage);
@@ -89,19 +91,19 @@ export function createViewerCityModels(scene,city) {
   }
   function impact(point,radius,strength){
     if(!point||![point.x,point.y,point.z].every(Number.isFinite))return 0;
-    const e=entries.find(e=>e.targetBuilding.damage<.97&&containsParcel(e.targetBuilding,point.x,point.z));
+    const e=entries.find(e=>e.targetBuilding.damage<1&&containsParcel(e.targetBuilding,point.x,point.z));
     return e?impactBuilding(e.def.id,point,radius,strength):0;
   }
-  function impactBuilding(id,point,radius=5,strength=1,ownsSweep=false){
+  function impactBuilding(id,point,radius=5,strength=1,ownsSweep=false,budget=null){
     if(!point||![point.x,point.y,point.z,radius,strength].every(Number.isFinite)||radius<=0||strength<=0)return 0;
     const e=findEntry(id);
     // A penetrating meteor retains its original parcel owner. Never redirect
     // damage to an adjacent footprint, even if geometry overlaps.
     const containsContact=ownsSweep?touchesParcel:containsParcel;
-    if(!e||e.targetBuilding.damage>=.97||!containsContact(e.targetBuilding,point.x,point.z))return 0;
-    city.impact(e.targetBuilding,point,radius,strength);
+    if(!e||e.targetBuilding.damage>=1||!containsContact(e.targetBuilding,point.x,point.z))return 0;
+    city.impact(e.targetBuilding,point,radius,strength,{budget});
     apply(e,e.targetBuilding.damage);
-    if(e.damage<.97)stampImpact(e,point,radius,strength);
+    if(e.damage<1)stampImpact(e,point,radius,strength);
     return 1;
   }
   return {
@@ -111,13 +113,13 @@ export function createViewerCityModels(scene,city) {
       if(!e)return null;
       // A crunching meteor can request collapse every simulation tick. Only
       // run the expensive structural detach pass once until a repair/reset.
-      if(e.collapseRequested&&e.targetBuilding.damage>=.97)
+      if(e.collapseRequested&&e.targetBuilding.damage>=1)
         return {id:e.def.id,damage:e.targetBuilding.damage};
       const result=damageBuilding(e.def.id,1);
       e.collapseRequested=true;
       return result;
     },
-    restore(){for(const e of entries){clearImpactMask(e);apply(e,0);e.collapseRequested=false;}},
+    restore(){for(const e of entries)apply(e,0,true);},
     getStats(){return {loadedCount:entries.length,totalModels:entries.length,
       models:entries.map(e=>({id:e.def.id, address:e.def.address, loaded:true,
         architectureSource:e.architectureSource, worldBounds:e.worldBounds, damage:e.damage, localizedStrikes:e.impactMask?.strikes()??0}))};}
