@@ -106,7 +106,7 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
  city.finalize();
  const buildings=city.buildings.filter(b=>!b.school);
  const foreground=new THREE.Group();
- const activeAt=(x,z)=>buildings.find(b=>b.damage<.97&&containsParcel(b,x,z));
+ const activeAt=(x,z)=>buildings.find(b=>b.damage<1&&!b.fullCollapseReconciled&&containsParcel(b,x,z));
 
  // Park/Liacouras marks the rear of the surveyed map. Continue cross
  // streets from the imported endpoints into the RC residential grid.

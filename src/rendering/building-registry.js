@@ -280,7 +280,7 @@ export class BuildingAssetRegistry {
         entry.facadeCracks.visible = true;
         if (entry.facadeCracksMat) entry.facadeCracksMat.opacity = Math.min(1.0, entry.damage * 1.5);
       }
-      if (entry.damage >= 0.97) {
+      if (entry.damage >= 1 || entry.targetBuilding?.fullCollapseReconciled) {
         newMesh.visible = false;
         if (entry.rubbleProxy) entry.rubbleProxy.visible = true;
       }

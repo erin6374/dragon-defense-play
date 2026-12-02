@@ -430,6 +430,7 @@ function seeded(seed){let s=seed>>>0;return()=>((s=(Math.imul(1664525,s)+1013904
 // 2200 block of N Broad Street. X is north (+), Z is west/front (+).
 // Street alignment and nearby building dimensions are not survey-verified.
 import {buildNeighborhood} from './neighborhood.js';
+import {legacyMeteorBudget} from './simulation/legacy-building-damage.js';
 import {loadPark13Expansion} from './rendering/park13-expansion.js';
 const viewerGrid=await loadViewerGrid();
 const park13Data=combinedPreview||t01DestructionPreview||previewOptions.get('park13')==='1'?await loadPark13Expansion():null;
@@ -633,11 +634,11 @@ function updateFires(dt){
     bldg.nextFireDamageAt=elapsed+.7;
     const bFires=schoolFire.filter(sf=>containsParcel(bldg,sf.root.position.x,sf.root.position.z)).length;
     const burnRate=(.012+Math.min(bFires,6)*.007)*unsuppressed;
-    bldg.fireDamage=(bldg.fireDamage||0)+burnRate;
-    bldg.damage=Math.max(bldg.damage||0,bldg.fireDamage);
+    bldg.fireDamage=Math.min(1,(bldg.fireDamage||0)+burnRate);
+    neighborhood.city.commitViewerDamage(bldg,Math.max(bldg.damage||0,bldg.fireDamage));
     // Periodically weaken and detach localized structural parts
     if(Math.random()<0.38){
-     northBroadModels.impactBuilding(bldg.id,f.root.position,2.8,0.24);
+     northBroadModels.impactBuilding(bldg.id,f.root.position,2.8,0.24,false,0);
      debrisPiece(f.root.position.clone().add(new THREE.Vector3((Math.random()-.5)*1.6,-0.5,(Math.random()-.5)*1.6)),Math.random()<0.3?'glass':'brick',f.root.position);
     }
     // RC167: Radiative heat transfer between adjacent burning buildings within 12m radius
@@ -664,7 +665,7 @@ function updateFires(dt){
     }
 
     // Catastrophic collapse from untended fire & neighborhood fire cascade
-    if(!bldg.fireCollapsed&&(bldg.fireDamage>=0.70||bldg.damage>=0.96)){
+    if(!bldg.fireCollapsed&&(bldg.fireDamage>=0.70||bldg.damage>=1)){
      bldg.fireCollapsed=true;
      damageOrCollapseNorthBroad(bldg, 1.0, true);
      cinematicFX.demolitionDustWave(
@@ -2304,7 +2305,7 @@ function escalateBackgroundNeighborhood(dt,random=Math.random){
   if(landing?.far)farReserved.add(landing.far.id);
   if(landing?.expansion)expansionReserved.add(landing.expansion.id);
  }
- const backs=neighborhood.targetBuildings.filter(b=>b.background&&b.damage<.97&&
+ const backs=neighborhood.targetBuildings.filter(b=>b.background&&b.damage<1&&
   !nearReserved.has(b.id)&&containsParcel(b,b.x,b.z));
  const count=health<20?3:health<50?2:1;
  for(let i=0;i<count&&distantStreaks.length<65;i++){
@@ -4835,7 +4836,7 @@ function damage(x,z,y=7,meteor=null){
  if(effectiveTarget){
   for(const p of crowd)if(Math.abs(p.g.position.x-targetX)<25)p.dx=p.g.position.x<targetX?-1:1;
   const before=effectiveTarget.damage;
-  northBroadModels.impactBuilding(effectiveTarget.id,new THREE.Vector3(targetX,targetY,hitZ),Math.min(blastRadius,8),Math.min(blastStrength,3),Boolean(owner));
+  northBroadModels.impactBuilding(effectiveTarget.id,new THREE.Vector3(targetX,targetY,hitZ),Math.min(blastRadius,8),Math.min(blastStrength,3),Boolean(owner),meteor?.crunched?0:legacyMeteorBudget(meteor?.size??1.8));
   lost=effectiveTarget.damage>before?1:0;
   cinematicFX.dustBurst(new THREE.Vector3(targetX,targetY,hitZ),Math.min(2.5,blastStrength*1.2),{brick:true,count:16,owner:`building:${effectiveTarget.id}`});
   if(lost>0){emitMeteorShrapnel(new THREE.Vector3(targetX,targetY,hitZ),Math.min(4,lost*.3+1.2));for(let j=0;performanceLab.isEnabled('particles')&&j<Math.min(14,lost*3)&&impactParticles.length<210;j++)impactParticles.push({pool:5,position:new THREE.Vector3(targetX+(Math.random()-.5)*2,targetY+(Math.random()-.5)*1.4,hitZ+.3),velocity:new THREE.Vector3((Math.random()-.5)*7,2+Math.random()*5,(Math.random()-.5)*5),scale:.04+Math.random()*.12,life:.7+Math.random()*.5,ttl:1.2,smoke:false});}flashAt(targetX,targetY,hitZ,4.2);panicCrowdAt(targetX,hitZ,38);
@@ -6922,6 +6923,8 @@ if(m.grounded){
    const stepDmg=penetrationDamageStep(m.crunchMaxBudget,m.crunchDamageBudget,m.crunchStartY,stopY,meteorStart.y,currY);
    m.crunchDamageBudget=Math.max(0,(m.crunchDamageBudget||0)-stepDmg);
    m.crunchDamageDealt=(m.crunchDamageDealt||0)+stepDmg;
+   // Apply each actual descent step once, including concurrent impacts.
+   if(!isSchool&&b&&stepDmg>0)neighborhood.city.commitViewerDamage(b,b.damage+stepDmg);
 
    // Sectional floor-by-floor coring destruction: punch localized holes every ~2.8m of vertical descent
    const punchInterval=2.8;
@@ -6940,7 +6943,7 @@ if(m.grounded){
       isMassive:!!(m.isMassive||sz>=3.8)
      });
     }else if(b){
-     northBroadModels.impactBuilding(b.id,m.mesh.position,punchRad,0.38,true);
+     northBroadModels.impactBuilding(b.id,m.mesh.position,punchRad,0.38,true,0);
     }
 
     // Physical furniture spillout tumbling out through facade openings onto the street
@@ -6960,9 +6963,7 @@ if(m.grounded){
      if(hp===0){gameOver();break;}
     }
    }else if(b){
-    // Physical impacts already update the damage ratio. Reconcile against
-    // the original health and cumulative budget instead of charging twice.
-    b.damage=Math.max(b.damage||0,Math.min(1.0,m.crunchInitialDamage+m.crunchDamageDealt));
+    // Visual coring is not a second health budget.
     if(b.damage>=1.0){
      northBroadModels?.collapseBuilding?.(b.id||b.name);
     }
@@ -7082,7 +7083,7 @@ if(m.grounded){
    const sz=m.size||1;
    const maxMeteorDmg=hitSchool
     ? schoolMeteorBudget(sz)
-    : (sz>=8.0?1.0:(sz>=4.5?0.85:(sz>=3.0?0.50:(sz>=1.8?0.25:0.10))));
+    : legacyMeteorBudget(sz);
    m.crunchMaxBudget=maxMeteorDmg;
    m.crunchDamageBudget=maxMeteorDmg;
    m.crunchDamageDealt=0;
@@ -7103,7 +7104,7 @@ if(m.grounded){
    // Keep penetration within its original building footprint.
    m.crunchStopY=Math.min(m.crunchStopY,m.crunchStartY-.01);
    m.vel.set(0,-16.0,0);
-   if(hitBuilding)northBroadModels.impactBuilding(hitBuilding.id,m.mesh.position,Math.max(1.5,sz*1.4),.45,true);
+   if(hitBuilding)northBroadModels.impactBuilding(hitBuilding.id,m.mesh.position,Math.min(8,Math.max(1.5,sz*1.4)),.45,true,0);
    if(hitSchool)carveSchool(m.mesh.position.x,sweepHit.y,m.mesh.position.z,Math.min(3.8,Math.max(1.4,sz*.52)),.38,m.kind,16);
    cinematicFX.burst(m.mesh.position,Math.max(0.4,sz*0.7));
    sound('impact',{x:m.mesh.position.x});

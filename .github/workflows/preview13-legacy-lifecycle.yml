@@ -1,0 +1,85 @@
+name: Preview 13 legacy Broad lifecycle
+on:
+  push:
+    branches: ['work/preview13-destruction']
+    paths:
+      - 'qa/preview13-legacy-lifecycle.mjs'
+      - '.github/workflows/preview13-legacy-lifecycle.yml'
+      - 'src/rendering/structural-city.js'
+      - 'src/rendering/viewer-city-models.js'
+      - 'src/game.js'
+      - 'src/simulation/legacy-building-damage.js'
+      - 'tests/preview13-legacy-damage.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    if: false # Exact immutable C01 evidence runs already launched separately.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: overlay
+      - uses: actions/checkout@v4
+        with:
+          ref: 7c742f75d38bd4e02a4f4f5c021d7d877302f637
+          path: baseline
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact C01 read-only runtime reproduction
+        run: |
+          set -euo pipefail
+          test "$(git -C baseline rev-parse HEAD)" = "7c742f75d38bd4e02a4f4f5c021d7d877302f637"
+          npm install --prefix "$RUNNER_TEMP/legacy-qa" --no-save playwright-core@1.56.1
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/legacy-qa/node_modules/playwright-core/index.mjs"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory baseline > legacy-baseline-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do if curl -fsS http://127.0.0.1:8765/build-info.json >/dev/null; then break; fi; sleep 1; done
+          node overlay/qa/preview13-legacy-lifecycle.mjs baseline-large 7c742f75d38bd4e02a4f4f5c021d7d877302f637
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: legacy-c01-${{ github.sha }}
+          path: |
+            legacy-baseline-large-output/
+            legacy-baseline-server.log
+
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact candidate legacy runtime
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = "${{ github.sha }}"
+          node candidate/tests/preview13-legacy-damage.mjs
+          npm install --prefix "$RUNNER_TEMP/legacy-qa" --no-save playwright-core@1.56.1
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/legacy-qa/node_modules/playwright-core/index.mjs"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory candidate > legacy-candidate-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do if curl -fsS http://127.0.0.1:8765/build-info.json >/dev/null; then break; fi; sleep 1; done
+          node candidate/qa/preview13-legacy-lifecycle.mjs candidate ${{ github.sha }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: legacy-candidate-${{ github.sha }}
+          path: |
+            legacy-candidate-output/
+            legacy-candidate-server.log
