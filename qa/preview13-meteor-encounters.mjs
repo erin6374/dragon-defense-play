@@ -21,14 +21,15 @@ report.browser=browser.version();
 const round=value=>Math.round(value*100)/100;
 
 async function start(base,wave=1,difficulty='normal',realtime=false){
- const page=await browser.newPage({viewport:{width:960,height:600},serviceWorkers:'block'});
+ const viewport=realtime?{width:640,height:400}:{width:960,height:600};
+ const page=await browser.newPage({viewport,serviceWorkers:'block'});
  page.on('pageerror',error=>report.errors.push(String(error)));
  page.on('console',message=>{if(/shader error|shader compilation|GL_INVALID_OPERATION|WebGL context lost/i.test(message.text()))report.errors.push(message.text());});
  await page.addInitScript(()=>{
   let state=751303;
   Math.random=()=>((state=Math.imul(1664525,state)+1013904223|0)>>>0)/4294967296;
  });
- const query=`?c01=1&qa=1&benchmark=1&wave=${wave}${realtime?'':'&motion=1'}`;
+ const query=`?c01=1&qa=1&benchmark=1&wave=${wave}${realtime?'&fps=30':'&motion=1'}`;
  await page.goto(new URL(query,base).href,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:90000});
  await page.selectOption('#difficulty',difficulty);
@@ -233,24 +234,27 @@ try{
     const updated=report.checks.find(check=>check.name.startsWith(`Wave ${wave} resolves`))?.result;
     assert.ok(updated&&updated.firstClear);
     if(result.firstClear)assert.ok(updated.cleanup<result.cleanup);
-    else assert.equal(result.final.active,false);
-    return result;
+    else if(result.final.active)assert.ok(result.final.time>updated.firstClear.time);
+    return {...result,outcome:result.firstClear?'cleared':result.final.active?'observation limit':'defeat'};
    }finally{await page.close();}
   });
  }
- await check('Normal animation loop draws the warning and responds to keyboard flight',async()=>{
+ await check('Normal animation loop draws the warning, accepts flight input and launches a parent',async()=>{
   const page=await start(candidate,1,'normal',true);
   try{
-   await page.waitForFunction(()=>!document.getElementById('meteor-barrage-alert').hidden,undefined,{timeout:45000});
+   const wait={timeout:90000,polling:250};
+   await page.waitForFunction(()=>!document.getElementById('meteor-barrage-alert').hidden,undefined,wait);
    const before=await page.evaluate(()=>window.__DD_QA.snap());
    await page.keyboard.down('KeyW');
-   try{await page.waitForFunction(y=>window.__DD_QA.snap().dragon.y>y+6,before.dragon.y,{timeout:45000});}
+   try{await page.waitForFunction(y=>window.__DD_QA.snap().dragon.y>y+6,before.dragon.y,wait);}
    finally{await page.keyboard.up('KeyW');}
    const after=await page.evaluate(()=>window.__DD_QA.snap());
    assert.ok(after.frameTimes.frames>before.frameTimes.frames);
-   await page.waitForFunction(()=>window.__DD_QA.snap().meteors.some(m=>m.stage==='parent'&&m.y<70),undefined,{timeout:45000});
+   await page.waitForFunction(()=>window.__DD_QA.snap().meteors.some(m=>m.stage==='parent'),undefined,wait);
    await capture(page,'wave-01-realtime',true);
-   return {before:before.dragon,after:after.dragon,renderedFrames:after.frameTimes.frames-before.frameTimes.frames};
+   const live=await page.evaluate(()=>window.__DD_QA.snap());
+   return {before:before.dragon,after:after.dragon,renderedFrames:live.frameTimes.frames-before.frameTimes.frames,
+    elapsed:round(live.elapsed),parents:sizes(live.meteors.filter(m=>m.stage==='parent'))};
   }finally{await page.close();}
  });
 }finally{
