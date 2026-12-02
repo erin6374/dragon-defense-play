@@ -8,11 +8,12 @@ const off=s=>{assert.equal(s.enabled,false);assert.equal(s.activeWaterParticles,
 try{
  browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const page=await browser.newPage({viewport:{width:800,height:450},deviceScaleFactor:1,serviceWorkers:'block'});page.on('pageerror',e=>report.errors.push(String(e)));
+ await page.addInitScript(()=>{let seed=20261202;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);});
  await page.goto((process.env.WATER_URL||'http://127.0.0.1:8765/')+'?qa=1&motion=1',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:180000});
  const run=async(name,fn,validate)=>{const s=await page.evaluate(fn);validate(s);report.checks.push({name,result:s});console.log('T043 '+name+' '+JSON.stringify(s));};
- await run('ordinary game default and meteor road crater',()=>{
-  const q=window.__DD_QA;q.start(1);q.closeCinematic();q.cinematicStage('quiet');q.clearMeteors();q.spawnTestMeteorAt(35,12,16.25,4,'iron');q.advanceSimulation(120);q.renderFrame(null,0);return {...q.waterVisualAudit(),craters:q.getCraters().length};
+ await run('ordinary game default and meteor road crater',async()=>{
+  const q=window.__DD_QA,{isBroadRoad}=await import('/src/simulation/road-corridors.js');q.start(1);q.closeCinematic();q.cinematicStage('quiet');q.clearMeteors();let point=null;for(let u=45;u<180;u+=5){const x=-u,z=16.25;if(isBroadRoad(x,z)&&q.park13ProbeContact({x,y:30,z},{x,y:0,z})?.kind==='ground'){point={x,z};break;}}if(!point)throw Error('No verified ground fixture');const start=q.spawnTestMeteorAt(point.x,.7,point.z,3.6,'iron');if(!start.ok)throw Error(start.error);let steps=0;while(!q.getCraters().length&&steps++<16)q.advanceSimulation(15);q.renderFrame(null,0);return {...q.waterVisualAudit(),point,steps,craters:q.getCraters().length};
  },s=>{off(s);assert.ok(s.craters>0,'meteor did not produce crater');});
  await run('water main and subway flood, emergency suppression retained',()=>{
   const q=window.__DD_QA;q.triggerWaterMain(0,16.25,4.2);q.runPresetSubway();q.igniteAt(0,2,16.25);const before=q.waterVisualAudit();q.advanceSimulation(12);q.renderFrame(null,0);return {before,after:q.waterVisualAudit(),puddle:q.hasAsphaltWaterPuddle(),train:q.getSubwayCarsCount()};
