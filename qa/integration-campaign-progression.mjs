@@ -8,6 +8,7 @@ const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
 const out='integration-campaign-output';
 await mkdir(out,{recursive:true});
 const base=new URL(process.argv[2]||'http://127.0.0.1:8765/');
+base.searchParams.set('qa','1');
 const report={commit:process.env.GITHUB_SHA||null,scope:'assisted campaign progression, actual browser and production wave/settlement functions; not unassisted gameplay',waves:[],boundaries:[],errors:[]};
 async function assertResultLayer(page){
  const result=await page.evaluate(()=>{
@@ -26,7 +27,7 @@ try{
  browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const page=await browser.newPage({viewport:{width:960,height:540},acceptDownloads:true,serviceWorkers:'block'});
  page.on('pageerror',e=>report.errors.push(String(e)));
- await page.goto(new URL('?qa=1',base).href,{waitUntil:'domcontentloaded'});
+ await page.goto(base.href,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady&&window.__DD_QA.snap().frameTimes.frames>=2,undefined,{timeout:180000});
  await page.locator('#start-training').click({timeout:90000});
  assert.ok(await page.evaluate(()=>window.__DD_QA.trainingStats().active),'Training UI failed to start');

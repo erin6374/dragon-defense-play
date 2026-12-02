@@ -6,10 +6,16 @@ const out=process.env.WATER_OUTPUT||'t043-water-output';await mkdir(out,{recursi
 const report={candidate:process.env.GITHUB_SHA,base:process.env.WATER_BASE||'feature branch',scope:'Assisted production game paths, default URL without visual options, software renderer, not human play',checks:[],errors:[]};let browser;
 const off=s=>{assert.equal(s.enabled,false);assert.equal(s.activeWaterParticles,0);assert.equal(s.waterBillboards,0);assert.equal(s.renderedWaterBillboards,0);assert.ok(s.waterfalls.every(w=>!w.visible));};
 try{
- browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ browser=await chromium.launch({
+  ...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{channel:'chrome'}),
+  args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']
+ });
  const page=await browser.newPage({viewport:{width:800,height:450},deviceScaleFactor:1,serviceWorkers:'block'});page.on('pageerror',e=>report.errors.push(String(e)));
  await page.addInitScript(()=>{let seed=20261202;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);});
- await page.goto((process.env.WATER_URL||'http://127.0.0.1:8765/')+'?qa=1&motion=1',{waitUntil:'domcontentloaded'});
+ const url=new URL(process.env.WATER_URL||'http://127.0.0.1:8765/');
+ url.searchParams.set('qa','1');
+ url.searchParams.set('motion','1');
+ await page.goto(url.href,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:180000});
  const run=async(name,fn,validate)=>{const s=await page.evaluate(fn);validate(s);report.checks.push({name,result:s});console.log('T043 '+name+' '+JSON.stringify(s));};
  await run('ordinary game default and meteor road crater',async()=>{

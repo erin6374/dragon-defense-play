@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [flight-input, destruction, world-threat, school-crater]
+        suite: [flight-input, grounded-dragon, destruction, destruction-ui, legacy-lifecycle, water, world-threat, school-crater, progression]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,11 +52,24 @@ jobs:
               node qa/preview13-paulo-wake-browser.mjs 'http://127.0.0.1:8765/?c02=1&visualWorld=1'
               node qa/preview12-input-browser.mjs
               ;;
+            grounded-dragon)
+              node qa/preview13-paulo-ground-browser.mjs 'http://127.0.0.1:8765/?c02=1&visualWorld=1'
+              ;;
             destruction)
               node tests/t01-destruction.mjs
               node tests/a10-interior-visibility.mjs
               node qa/preview13-t01.mjs
+              ;;
+            destruction-ui)
               node qa/preview13-t01-playable.mjs
+              ;;
+            legacy-lifecycle)
+              node tests/preview13-legacy-damage.mjs
+              LEGACY_URL='http://127.0.0.1:8765/?c02=1&visualWorld=1' node qa/preview13-legacy-lifecycle.mjs candidate "$QA_SOURCE_SHA"
+              ;;
+            water)
+              node tests/t043-water-visuals.mjs
+              WATER_BASE='C02 combined' WATER_URL='http://127.0.0.1:8765/?c02=1' node qa/t043-water-browser.mjs
               ;;
             world-threat)
               node tests/t04-visual-world.mjs
@@ -74,11 +87,16 @@ jobs:
               node qa/preview12-physics-browser.mjs
               node qa/preview12-crater-browser.mjs
               ;;
+            progression)
+              node qa/integration-campaign-progression.mjs 'http://127.0.0.1:8765/?c02=1'
+              ;;
           esac
-  windows-server:
+  windows-launchers:
     runs-on: windows-2025
-    timeout-minutes: 10
+    timeout-minutes: 18
     steps:
+      - name: Preserve Git file bytes across platforms
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
@@ -87,10 +105,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check the exact-source Windows loopback server
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify both Windows commands from an extracted test archive
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           if ((git rev-parse HEAD) -ne $env:QA_SOURCE_SHA) { throw 'C02 source mismatch' }
+          node qa/check-build-info.mjs
           python qa/windows-preview-server-test.py
+          npm install --prefix "$env:RUNNER_TEMP/c02" --no-save playwright-core@1.56.1
+          $env:PLAYWRIGHT_MODULE = "$env:RUNNER_TEMP/c02/node_modules/playwright-core/index.mjs"
+          $env:C01_BROWSER = 'msedge'
+          python tools/package-integration-preview.py --output "$env:RUNNER_TEMP/c02-test" --extract "$env:RUNNER_TEMP/C02 extracted"
+          python qa/c01-package-launchers.py "$env:RUNNER_TEMP/c02-test/package-report.json"

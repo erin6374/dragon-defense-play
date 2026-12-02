@@ -1,9 +1,9 @@
 # Dragon Defense Preview 13 C02 staging
 
-Runtime `5.5.0-integration.11` (RC174), build `preview13-c02-intake1-rc174-bsv21.1.69`.
-This is the first compatibility stage. The Director is reviewing intake for the
-new playtest requests. Windows ZIP and authenticated browser delivery are held
-until the approved intake and playtest gates are complete.
+Runtime `5.5.0-integration.11` (RC174), build `preview13-c02-intake2-rc174-bsv21.1.69`.
+The second compatibility stage covers legacy building damage, grounded movement,
+and suppression of visible water spray. Windows ZIP and authenticated browser
+delivery are held for the remaining intake and playtest gates.
 
 ## Run a staging checkout on Windows
 
@@ -19,12 +19,19 @@ Hold **E**, left mouse, or touch **Fire** until **Gale Ready — Release**,
 then release to deflect a threat along your aim. Tap **Space**, left mouse,
 or touch **Fire** for a fireball. Use **F**, right mouse, or **Gas** for gas.
 Fly low and fast to lay a wake behind Paulo when **Gas Wake Ready** appears.
+Hold **S** or touch **Down** to land. Move horizontally to walk, trot, or run.
+Climb with **W** or touch **Up**, or use **Burst** to take off.
 
 **Director Sandbox** has two ways to try the new features. Use **Flight Practice**
 for a harmless target, then **Sandbox Tools** to return to meteor tools.
 Choose one of 24 expansion buildings, inspect it, and drop successive meteors to
 see room exposure and persistent rubble. **Repair block** restores the sandbox
 buildings. **Exit sandbox** starts a fresh defense session.
+
+Legacy Broad Street buildings now apply progressive damage and keep their ruins
+until repair or reset. The reference-driven rubble update covers three pilot
+buildings. Water spray and visible subway waterfalls start off. Fire suppression
+and street runoff still operate.
 
 The start menu switches **Destruction kit** on or off and lets you opt into
 **Cinematic atmosphere**. Changes reload the start menu. The opt-in grade

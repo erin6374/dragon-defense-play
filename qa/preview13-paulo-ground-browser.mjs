@@ -10,7 +10,10 @@ try{
  const page=await browser.newPage({viewport:{width:960,height:540},hasTouch:true,serviceWorkers:'block'});
  const errors=[];
  page.on('pageerror',e=>errors.push(String(e)));
- await page.goto(new URL('?qa=1&motion=1',process.argv[2]||'http://127.0.0.1:3000/').href);
+ const url=new URL(process.argv[2]||'http://127.0.0.1:3000/');
+ url.searchParams.set('qa','1');
+ url.searchParams.set('motion','1');
+ await page.goto(url.href);
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:120000});
  const read=()=>page.evaluate(()=>window.__DD_QA.pavementEvidence());
  const step=n=>page.evaluate(n=>window.__DD_QA.advanceSimulation(n),n);
