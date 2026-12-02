@@ -171,16 +171,16 @@ class PreviewServerTest(unittest.TestCase):
         self.assertIsNone(metrics['documentHasFocus'])
 
     def test_launcher_opens_preview_with_access_to_performance_lab(self):
-        launcher = (SCRIPT.parents[1] / 'PLAY-PREVIEW.cmd').read_text()
+        launcher = (SCRIPT.parents[1] / 'PLAY-PREVIEW.cmd').read_text(encoding='utf-8')
         self.assertIn('PLAY-INTEGRATION-PREVIEW.cmd', launcher)
-        integration = (SCRIPT.parents[1] / 'PLAY-INTEGRATION-PREVIEW.cmd').read_text()
+        integration = (SCRIPT.parents[1] / 'PLAY-INTEGRATION-PREVIEW.cmd').read_text(encoding='utf-8')
         self.assertIn('launch-integration-preview.py', integration)
-        launch_script = (SCRIPT.parents[1] / 'tools/launch-integration-preview.py').read_text()
+        launch_script = (SCRIPT.parents[1] / 'tools/launch-integration-preview.py').read_text(encoding='utf-8')
         self.assertIn('http://127.0.0.1:{server.server_port}/', launch_script)
-        game = (SCRIPT.parents[1] / 'src/game.js').read_text()
+        game = (SCRIPT.parents[1] / 'src/game.js').read_text(encoding='utf-8')
         self.assertIn('if(!schoolQA && (location.hostname', game)
         self.assertNotIn('const q=window.__DD_QA?.snap(),m=window.__DD_GAME_METRICS', game)
-        ui = (SCRIPT.parents[1] / 'src/rendering/system-monitor-ui.js').read_text()
+        ui = (SCRIPT.parents[1] / 'src/rendering/system-monitor-ui.js').read_text(encoding='utf-8')
         self.assertNotIn("fetch('./__game_telemetry'", ui)
 
 
