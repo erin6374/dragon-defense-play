@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import * as T from '../vendor/three/build/three.module.js';
+import {createCinematicEffects} from '../src/rendering/cinematic-effects.js';
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(),tex=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1),a=new T.Vector3(0,2,0),b=new T.Vector3(10,2,0),dir=new T.Vector3(0,1,0);
+const fx=createCinematicEffects(T,scene,cam,{images:{smoke:tex,flame:tex,dust:tex}});
+const emit=()=>{fx.water(a,b);fx.waterJet(a,.1,{rate:3});fx.waterJet(a,.1,{rate:3,rupture:true});fx.waterSpray(a,dir,.1,{rate:3});fx.waterSpray(a,dir,.1,{rate:3,rupture:true});fx.begin(.03);fx.flush();};
+const off=()=>{const s=fx.stats();assert.equal(s.waterVisualsEnabled,false);assert.equal(s.activeWaterParticles,0);assert.equal(s.waterBillboards,0);assert.equal(s.renderedWaterBillboards,0);};
+emit();off();assert.equal(fx.stats().blockedWaterCalls,5);
+fx.setVisualOptions({ruptureSpray:true});emit();off();assert.equal(fx.stats().blockedWaterCalls,10);
+fx.setVisualOptions({waterVisuals:true});emit();assert.ok(fx.stats().activeWaterParticles>0&&fx.stats().renderedWaterBillboards>0);
+fx.fire(a,3,1,0,'structure',0,'a');fx.steamBurst(a);fx.dustBurst(b,1,{count:4,owner:'b'});fx.begin(.1);fx.fire(a,3,1,0,'structure',0,'a');fx.flush();const prior=fx.stats();assert.ok(prior.smokePuffs>0&&prior.activeDustPuffs>0&&prior.waterBillboards>0);
+fx.setVisualOptions({waterVisuals:false});off();assert.equal(fx.stats().smokePuffs,prior.smokePuffs);assert.equal(fx.stats().activeDustPuffs,prior.activeDustPuffs);emit();off();fx.reset();emit();off();
+fx.setVisualOptions({structureSmoke:false,farStructureSmoke:true,ruptureSpray:true});emit();off();
+console.log('PASS default off all five water emission variants, legacy rupture flag cannot bypass, explicit opt-in, immediate residual removal, smoke/steam/dust isolation, reset and no implicit reactivation');

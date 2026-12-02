@@ -2,6 +2,10 @@ name: T04 playable visual world checkpoint
 on:
   push:
     branches: ['work/preview13-visual-world']
+    paths:
+      - 'src/rendering/visual-world.js'
+      - 'qa/t04-visual-world.mjs'
+      - 'qa/t04-smoke-world.mjs'
   workflow_dispatch:
 permissions:
   contents: read

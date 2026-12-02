@@ -1,0 +1,62 @@
+name: T04.3 mandatory water visual gate
+on:
+  push:
+    branches: ['work/preview13-visual-world']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  water:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [feature, c01-derived]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Native pool and prior smoke/repair checks
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --check src/game.js
+          node tests/t043-water-visuals.mjs
+          node tests/preview12-effects-smoke.mjs
+          node tests/preview12-effects-repair.mjs
+          node tests/t04-visual-world-2.mjs
+      - run: npm install --prefix "$RUNNER_TEMP/t04-qa" --no-save playwright-core@1.56.1
+      - name: Prepare exact C01-derived isolated worktree
+        if: matrix.source == 'c01-derived'
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/c01" 7c742f75d38bd4e02a4f4f5c021d7d877302f637
+          test "$(git -C "$RUNNER_TEMP/c01" rev-parse HEAD)" = "7c742f75d38bd4e02a4f4f5c021d7d877302f637"
+          node qa/t043-c01-overlay.mjs "$RUNNER_TEMP/c01/src/game.js"
+          cp src/rendering/cinematic-effects.js "$RUNNER_TEMP/c01/src/rendering/cinematic-effects.js"
+          node --check "$RUNNER_TEMP/c01/src/game.js"
+      - name: Actual game water visual checks
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE"
+          if [ "${{ matrix.source }}" = c01-derived ]; then root="$RUNNER_TEMP/c01"; fi
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$root" > t043-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do if curl -fsS http://127.0.0.1:8765/build-info.json >/dev/null; then break; fi; sleep 1; done
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/t04-qa/node_modules/playwright-core/index.mjs"
+          export WATER_BASE="${{ matrix.source }}"
+          node qa/t043-water-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t043-water-${{ matrix.source }}-${{ github.sha }}
+          path: |
+            t043-water-output/
+            t043-server.log
+          retention-days: 14
