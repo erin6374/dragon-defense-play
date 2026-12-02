@@ -55,10 +55,11 @@ export function createPowerGrid(THREE, scene, {batchSparks=true}={}) {
     color: 0x99eeff
   });
 
-  const poleXCoords = [-210, -165, -120, -75, -30, 25, 75, 120, 165, 210];
+  // Keep utility poles along sidewalk inner margins, clear of traffic lanes (10..23) and Tech Freire School facade
+  const poleXCoords = [-205, -165, -134, -78, -42, 32, 72, 122, 168, 214];
   const curbs = [
-    { z: 13.5, name: 'east' },
-    { z: 34.8, name: 'west' }
+    { z: 3.05, name: 'east' },
+    { z: 31.45, name: 'west' }
   ];
 
   const poles = [];
@@ -70,39 +71,32 @@ export function createPowerGrid(THREE, scene, {batchSparks=true}={}) {
   const transformerGeo = new THREE.CylinderGeometry(0.32, 0.30, 0.95, 10);
   const insulatorGeo = new THREE.CylinderGeometry(0.06, 0.08, 0.16, 6);
 
-  // Build utility poles along both curbs
+  const poleMatrices = [];
+  const crossarmMatrices = [];
+  const insulatorMatrices = [];
+  const transformerMatrices = [];
+  const m4 = new THREE.Matrix4();
+  const addStaticMatrix = (target, mx, my, mz) => {
+    target.push(m4.makeTranslation(mx, my, mz).clone());
+  };
+
+  // Build utility poles along both sidewalk margins
   for (const curb of curbs) {
     for (let i = 0; i < poleXCoords.length; i++) {
       const x = poleXCoords[i];
       const z = curb.z;
 
-      // Skip poles that obstruct school entrance
-      if (curb.name === 'east' && Math.abs(x) < 14) continue;
+      // Skip poles that obstruct school frontage
+      if (curb.name === 'east' && Math.abs(x) < 28) continue;
 
-      const poleMesh = new THREE.Mesh(poleGeo, woodPoleMat);
-      poleMesh.position.set(x, poleHeight * 0.5 - 0.2, z);
-      poleMesh.castShadow = true;
-      group.add(poleMesh);
+      const centerY = poleHeight * 0.5 - 0.2;
+      addStaticMatrix(poleMatrices, x, centerY, z);
+      addStaticMatrix(crossarmMatrices, x, centerY + poleHeight * 0.5 - 0.6, z);
+      addStaticMatrix(crossarmMatrices, x, centerY + poleHeight * 0.5 - 1.4, z);
 
-      // Top Crossarm
-      const crossarmTop = new THREE.Mesh(crossarmGeo, crossarmMat);
-      crossarmTop.position.set(0, poleHeight * 0.5 - 0.6, 0);
-      poleMesh.add(crossarmTop);
-
-      // Secondary Crossarm
-      const crossarmBot = new THREE.Mesh(crossarmGeo, crossarmMat);
-      crossarmBot.position.set(0, poleHeight * 0.5 - 1.4, 0);
-      poleMesh.add(crossarmBot);
-
-      // Insulators on crossarms
       for (const offset of [-0.95, 0, 0.95]) {
-        const insTop = new THREE.Mesh(insulatorGeo, insulatorMat);
-        insTop.position.set(offset, 0.12, 0);
-        crossarmTop.add(insTop);
-
-        const insBot = new THREE.Mesh(insulatorGeo, insulatorMat);
-        insBot.position.set(offset, 0.12, 0);
-        crossarmBot.add(insBot);
+        addStaticMatrix(insulatorMatrices, x + offset, centerY + poleHeight * 0.5 - 0.48, z);
+        addStaticMatrix(insulatorMatrices, x + offset, centerY + poleHeight * 0.5 - 1.28, z);
       }
 
       // Add transformer canister on alternating poles
@@ -110,9 +104,7 @@ export function createPowerGrid(THREE, scene, {batchSparks=true}={}) {
       let transformerPos = null;
       if ((i + (curb.name === 'west' ? 1 : 0)) % 2 === 0) {
         hasTransformer = true;
-        const trans = new THREE.Mesh(transformerGeo, transformerMat);
-        trans.position.set(0.38, poleHeight * 0.5 - 2.1, 0.18);
-        poleMesh.add(trans);
+        addStaticMatrix(transformerMatrices, x + 0.38, centerY + poleHeight * 0.5 - 2.1, z + 0.18);
         transformerPos = new THREE.Vector3(x + 0.38, poleHeight - 2.3, z + 0.18);
       }
 
@@ -127,6 +119,21 @@ export function createPowerGrid(THREE, scene, {batchSparks=true}={}) {
       });
     }
   }
+
+  const addInstancedPart = (name, geo, mat, matrices, castShadow = false) => {
+    if (!matrices.length) return null;
+    const im = new THREE.InstancedMesh(geo, mat, matrices.length);
+    im.name = name;
+    im.castShadow = castShadow;
+    for (let i = 0; i < matrices.length; i++) im.setMatrixAt(i, matrices[i]);
+    im.instanceMatrix.needsUpdate = true;
+    group.add(im);
+    return im;
+  };
+  addInstancedPart('power-grid-poles', poleGeo, woodPoleMat, poleMatrices, true);
+  addInstancedPart('power-grid-crossarms', crossarmGeo, crossarmMat, crossarmMatrices, false);
+  addInstancedPart('power-grid-insulators', insulatorGeo, insulatorMat, insulatorMatrices, false);
+  addInstancedPart('power-grid-transformers', transformerGeo, transformerMat, transformerMatrices, false);
 
   // Create catenary sagging powerline cables connecting adjacent poles
   const lines = [];
@@ -170,8 +177,8 @@ export function createPowerGrid(THREE, scene, {batchSparks=true}={}) {
     }
   }
 
-  // Overhead cross-street powerline crossings (susquehanna, dauphin, diamond)
-  const crossStreetX = [-120, -30, 75, 165];
+  // Overhead cross-street powerline crossings aligned with flanking block poles
+  const crossStreetX = [-134, -42, 72, 168];
   for (const cx of crossStreetX) {
     const eastPole = poles.find(p => p.curb === 'east' && Math.abs(p.x - cx) < 8);
     const westPole = poles.find(p => p.curb === 'west' && Math.abs(p.x - cx) < 8);

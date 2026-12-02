@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceAnchors": {
+    "viewerToGameOffset": [
+      255.88,
+      0,
+      22.06
+    ],
+    "nearStaticYOffset": -0.34,
+    "broadExtentsGameX": [
+      -460.12,
+      641.88
+    ],
+    "junctionCount": 7,
+    "drivewayCount": 3,
+    "review38ExcludedFixtures": 8
+  },
+  "validation": {
+    "ok": true,
+    "checks": 946,
+    "failures": []
+  },
+  "runtimeGameTotals": {
+    "source": "Chrome WebGL window.__DD_QA.envRealismStats() on live neighborhood.targetBuildings",
+    "totalPlacements": 870,
+    "uniqueAssetTypes": 40,
+    "byCategory": {
+      "street-infra": 360,
+      "surface-realism": 70,
+      "neighborhood": 346,
+      "parked-vehicle": 94
+    },
+    "totalDrawObjects": 381,
+    "totalInstances": 1968,
+    "trianglesLod0": 143856,
+    "validationOk": true
+  },
+  "inventory": {
+    "totalPlacements": 946,
+    "uniqueAssetTypes": 40,
+    "byCategory": {
+      "street-infra": 360,
+      "surface-realism": 70,
+      "neighborhood": 420,
+      "parked-vehicle": 96
+    },
+    "byAsset": {
+      "traffic-signal-mast": 14,
+      "street-name-sign": 14,
+      "ped-signal-post": 14,
+      "curb-ramp-tactile": 34,
+      "road-arrow-straight": 14,
+      "road-arrow-left": 14,
+      "streetlight-phila": 66,
+      "bus-shelter-septa": 5,
+      "bus-stop-sign": 5,
+      "road-bus-zone": 5,
+      "fire-hydrant": 26,
+      "curb-paint-red": 26,
+      "parking-kiosk-ppa": 17,
+      "parking-sign": 30,
+      "manhole-cover": 36,
+      "storm-drain": 66,
+      "asphalt-patch": 44,
+      "trash-bin-bigbelly": 30,
+      "dumpster-commercial": 5,
+      "loading-zone": 3,
+      "fence-chainlink": 10,
+      "fence-ornamental": 9,
+      "gate-metal": 2,
+      "bollard-safety": 38,
+      "barrier-jersey": 7,
+      "rooftop-vent": 92,
+      "hvac-ground": 34,
+      "rooftop-hvac": 25,
+      "entrance-steps": 10,
+      "ada-ramp": 9,
+      "tree-grate": 52,
+      "tree-broadleaf": 52,
+      "planter-urban": 6,
+      "wheel-stop": 32,
+      "lot-ada-symbol": 4,
+      "parked-sedan": 37,
+      "parked-pickup": 18,
+      "parked-suv": 24,
+      "parked-van": 7,
+      "parked-truck": 10
+    }
+  }
+}
