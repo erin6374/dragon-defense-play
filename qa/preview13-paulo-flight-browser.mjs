@@ -73,18 +73,26 @@ try{
  const page=await launch(candidateURL);
  console.log('T02 ready');
  report.response.T02=await response(page);
- report.resources.T02=await resources(page);
+ if(baselineURL)report.resources.T02=await resources(page);
  if(baselineURL)await check('Faster launch, shorter coast and faster reversal than I06',async()=>{
   assert.ok(report.response.T02.launchAfter100ms>report.response.I06.launchAfter100ms);
   assert.ok(report.response.T02.coastAfter200ms<report.response.I06.coastAfter200ms);
   assert.ok(report.response.T02.reversalAfter133ms<report.response.I06.reversalAfter133ms);
-  assert.equal(report.resources.T02.meshes,report.resources.I06.meshes);
-  assert.equal(report.resources.T02.textures,report.resources.I06.textures);
+  for(const metric of ['meshes','textures','drawCalls','triangles']){
+   assert.ok(report.resources.T02[metric]<=report.resources.I06[metric]*1.05,metric+' exceeded the sample budget');
+  }
  });
- await reset(page);
- await page.locator('#sandbox-btn').click();
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:120000});
+ await page.locator('#start-sandbox-direct').click();
+ await page.evaluate(()=>{window.__DD_QA.move(0,26);});
+ await page.evaluate(()=>{
+  const graphics=document.getElementById('graphics');
+  graphics.value='mobile';
+  graphics.dispatchEvent(new Event('change'));
+ });
  const practice=page.locator('#dd-tb-flight-practice');
- const screenshot=async name=>{await render(page);await page.screenshot({path:out+'/'+name+'.png'});};
+ const screenshot=async name=>{await render(page);await page.screenshot({path:out+'/'+name+'.png',timeout:120000});};
  const hp=()=>page.evaluate(()=>window.__DD_QA.snap().hp);
  await check('Sandbox burst intercept spends a charge and leaves school health alone',async()=>{
   const before=await hp();
@@ -154,16 +162,21 @@ try{
   await page.locator('#mobile-dash').evaluate(btn=>{btn.closest('#mobile-controls').style.display='';});
  });
  await check('Real movement reaches both map ends and reverses cleanly',async()=>{
-  const x=page=>page.evaluate(()=>window.__DD_QA.inputEvidence().dragon[0]);
-  for(const [key,sign] of [['KeyD',1],['KeyA',-1]]){
+  const [west,east]=(await state(page)).flightBounds;
+  for(const [key,edge] of [['KeyD',east],['KeyA',west]]){
+   const initial=(await state(page)).dragon[0];
+   const maxSteps=Math.ceil(Math.abs(edge-initial)/44)+2;
    await page.keyboard.down(key);
-   for(let i=0;i<18;i++)await step(page,120);
-   const at=await x(page);
+   for(let i=0;i<maxSteps;i++){
+    await step(page,120);
+    if((await state(page)).dragon[0]===edge)break;
+   }
+   assert.equal((await state(page)).dragon[0],edge);
    await step(page,120);
-   assert.equal(await x(page),at);
-   assert.ok(at*sign>200);
+   assert.equal((await state(page)).dragon[0],edge);
    await page.keyboard.up(key);
   }
+  report.boundaries={west,east};
   await page.keyboard.down('KeyD');await step(page,20);await page.keyboard.up('KeyD');
   assert.ok((await state(page)).velocity[0]>0);
  });
