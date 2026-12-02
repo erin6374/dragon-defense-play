@@ -1,0 +1,56 @@
+name: Preview 13 T01.3 art comparison
+on:
+  push:
+    branches: ['work/preview13-destruction']
+    paths:
+      - 'qa/preview13-t013-art-compare.mjs'
+      - '.github/workflows/preview13-t013-art-compare.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: overlay
+      - uses: actions/checkout@v4
+        with:
+          ref: e7fd53eb3ea05629e6a223280e4bd24259810898
+          path: candidate
+          lfs: true
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a037bce894f0da7d10b8d4309b6e6f100fd80830
+          path: baseline
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Matched actual runtime and captures
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = "e7fd53eb3ea05629e6a223280e4bd24259810898"
+          test "$(git -C baseline rev-parse HEAD)" = "a037bce894f0da7d10b8d4309b6e6f100fd80830"
+          npm install --prefix "$RUNNER_TEMP/qa" --no-save playwright-core@1.56.1
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/qa/node_modules/playwright-core/index.mjs"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory candidate > candidate.log 2>&1 &
+          a=$!
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory baseline > baseline.log 2>&1 &
+          b=$!
+          trap 'kill "$a" "$b" 2>/dev/null || true' EXIT
+          for i in {1..30}; do if curl -fsS http://127.0.0.1:8765/build-info.json >/dev/null && curl -fsS http://127.0.0.1:8766/build-info.json >/dev/null; then break; fi; sleep 1; done
+          node overlay/qa/preview13-t013-art-compare.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t013-art-comparison-${{ github.sha }}
+          path: |
+            t013-art-comparison/
+            candidate.log
+            baseline.log
