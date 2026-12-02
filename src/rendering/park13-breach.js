@@ -8,7 +8,9 @@ export function buildPark13Breach(T,owner,deform){
  const dist=(a,p)=>Math.hypot(a[0]-p.x,(a[1]-p.y)*.8,a[2]-p.z);
  // T01 opens a wider local facade breach on explicitly selected owners;
  // the actual rendered shell still supplies the authoritative triangle tracer.
- const radius=p=>p.radius*(owner.t01?Math.min(.94,.58+Math.sqrt(p.budget)*.92):Math.min(.75,.30+Math.sqrt(p.budget)*.8));
+ // Enlarge only the early/small hit aperture; preserve the previously tested
+ // larger-hit radius so thin terminal-stage shells retain real collision contact.
+ const radius=p=>p.radius*(owner.t01?(p.budget<=.050001?Math.min(.94,.58+Math.sqrt(p.budget)*.92):Math.min(.90,.44+Math.sqrt(p.budget)*.95)):Math.min(.75,.30+Math.sqrt(p.budget)*.8));
  const deformed=v=>[v[0],deform(v[1],v[0],v[2]),v[2]];
  function emit(a,b,c,tint,rendered=null){
   color.setHex(tint);
