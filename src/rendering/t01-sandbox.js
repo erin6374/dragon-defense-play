@@ -4,8 +4,15 @@ import {VIEWER_TO_GAME_X as DX,VIEWER_TO_GAME_Z as DZ} from '../simulation/viewe
 export function t01InspectionPose(record){
  const s=T01_BAYS[record.id];if(!s)return null;
  const [a,b,c,d]=s.bay,x=(a+b)/2+DX,z=(c+d)/2+DZ,span=Math.max(b-a,d-c,10);
- const direction=s.type==='rowhouse'&&record.address.includes('PARK AVE')?1:-1;
- return {x,z,position:[x+span*.22,Math.min(24,record.height*.72+span*.5),z+direction*(span*1.65+4)],target:[x,record.height*.32,z]};
+ // Preserve street-facing rowhouse orientation. For large footprints use
+ // the closest exterior z crossing at the bay center rather than looking
+ // through the entire campus from a fixed side. Geometry-only heuristic.
+ const localX=(a+b)/2,localZ=(c+d)/2,edges=[];
+ for(const [outer] of record.polys)for(let i=1;i<outer.length;i++){const [u,v]=outer[i-1],[p,q]=outer[i];if((u<=localX&&p>localX)||(p<=localX&&u>localX))edges.push(v+(q-v)*(localX-u)/(p-u));}
+ const nearPlus=Math.min(Infinity,...edges.filter(v=>v>localZ).map(v=>v-localZ)),nearMinus=Math.min(Infinity,...edges.filter(v=>v<localZ).map(v=>localZ-v));
+ const direction=s.type==='rowhouse'?(record.address.includes('PARK AVE')?1:-1):(nearPlus<nearMinus?1:-1);
+ const boundary=direction>0?nearPlus:nearMinus,offset=Number.isFinite(boundary)?Math.max(span*1.2+4,boundary+span*.95+4):span*1.65+4;
+ return {x,z,direction,position:[x+span*.22,Math.min(24,record.height*.72+span*.5),z+direction*offset],target:[x,record.height*.32,z]};
 }
 export function chooseT01Strike(record,trace){
  const s=T01_BAYS[record?.id];if(!s)return null;
@@ -17,7 +24,11 @@ export function chooseT01Strike(record,trace){
    const hit=trace({x,y:80,z},{x,y:.7,z});
    if(hit?.kind!=='expansion'||hit.building?.id!==record.id)continue;
    // Favor highest actual roof/shell contact, then bay-local placement.
-   const score=hit.point.y*4-Math.hypot(x-pose.x,z-pose.z)*.06;
+   // The first actual impact should be near the inspection-facing facade,
+   // not hidden at the center of a deep roof. Subsequent hits still seek
+   // the highest surviving shell contact, preserving owner selection.
+   const intact=(hit.building.damage??0)===0,aimZ=intact?(pose.direction>0?d+DZ:c+DZ):pose.z;
+   const score=hit.point.y*4-Math.hypot(x-pose.x,z-aimZ)*(intact?.65:.06);
    if(!best||score>best.score)best={x,z,score};
   }
   return best;

@@ -4,6 +4,8 @@ on:
     branches: ['work/preview13-destruction']
     paths:
       - 'src/rendering/t01-sandbox.js'
+      - 'src/rendering/t01-destruction-kit.js'
+      - 'src/rendering/park13-breach.js'
       - 'src/game.js'
       - 'qa/preview13-t01-playable.mjs'
       - 'qa/preview13-t01-perf.mjs'
