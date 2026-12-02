@@ -56,10 +56,10 @@ try{
  });
  if(!smokeOnly){
   await check('Ordinary menu toggles atmosphere and destruction independently',async()=>{
-   await Promise.all([page.waitForURL(u=>u.searchParams.get('visualWorld')==='1'),action('c01-world')]);
+   await Promise.all([page.waitForURL(u=>u.searchParams.get('visualWorld')==='1',{waitUntil:'commit'}),action('c01-world')]);
    await page.waitForFunction(()=>window.__DD_BOOT_OK===true,undefined,{timeout:150000,polling:250});
    assert.equal(await page.locator('#c01-world').innerText(),'Cinematic atmosphere on');
-   await Promise.all([page.waitForURL(u=>u.searchParams.get('t01')==='0'),action('c01-destruction')]);
+   await Promise.all([page.waitForURL(u=>u.searchParams.get('t01')==='0',{waitUntil:'commit'}),action('c01-destruction')]);
    await page.waitForFunction(()=>window.__DD_BOOT_OK===true,undefined,{timeout:150000,polling:250});
    assert.equal(await page.locator('#c01-destruction').innerText(),'Destruction kit off');
    assert.equal(await page.locator('#c01-world').innerText(),'Cinematic atmosphere on');
