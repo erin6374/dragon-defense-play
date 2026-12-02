@@ -28,8 +28,8 @@ try{
   });
   return {ids:T01_IDS,types:T01_IDS.map(id=>T01_BAYS[id].type),health:q.neighborhoodHealth(),school:q.getSchoolDamage(),stats:q.t01PresentationStats()};
  });
- assert.equal(setup.ids.length,12);assert.equal(setup.stats.eligible,12);assert.equal(setup.stats.active,0);report.setup=setup;
- const reps=new Set([setup.ids[0],setup.ids[6],setup.ids[10]]);
+ assert.equal(setup.ids.length,24);assert.equal(setup.stats.eligible,24);assert.equal(setup.stats.active,0);report.setup=setup;
+ const reps=new Set([setup.ids[0],setup.ids[10],setup.ids[12],setup.ids[21],setup.ids[23]]);
  async function capture(id,name,side=null){
   const image=await page.evaluate(({id,side})=>{
    const q=window.__DD_QA,T=window.__DD_THREE,f=window.__T01_FIXTURES.find(p=>p.id===id),cam=new T.PerspectiveCamera(48,960/540,.1,900),span=f.span;
@@ -51,6 +51,7 @@ try{
    return null;
   },id);
   assert.ok(side,'no eligible facade '+id);assert.equal(side.applied.result?.id,id);assert.ok(Math.abs(side.state.damage-.05)<.002,id+' budget');assert.equal(side.state.proxy,'breach-triangles');assert.ok(side.interior?.visible&&!side.interior.error,id+' interior visible');rec.side={start:side.start,end:side.end,hit:side.hit};rec.partial=compact(side.state);rec.initialInterior=side.interior;
+  if(rec.type==='campus')assert.ok(side.state.damage===.05||Math.abs(side.state.damage-.05)<.002);
   if(reps.has(id)){rec.partialRender=await capture(id,'partial');rec.partialFacing=await capture(id,'partial-facing',rec.side);}
   for(let strike=0;strike<8;strike++){
    const hit=await page.evaluate(id=>{
@@ -71,22 +72,22 @@ try{
    if(reps.has(id)&&Math.abs(hit.after.damage-.95)<.002)rec.nearTerminal=await capture(id,'damage-95-facing',rec.side);
    if(hit.after.damage===1){rec.terminal=compact(hit.after);rec.terminalInterior=hit.interior;if(reps.has(id)){rec.terminalRender=await capture(id,'terminal');rec.terminalFacing=await capture(id,'terminal-facing',rec.side);}break;}
   }
-  assert.equal(rec.terminal?.damage,1,id+' terminal');assert.equal(rec.terminal.proxy,'terminal-disabled');assert.ok(rec.terminal.rubble.count>=24,id+' rubble');assert.ok(rec.terminal.rubble.kinds.length>=2);assert.equal(rec.terminalInterior.visible,false);
+  assert.equal(rec.terminal?.damage,1,id+' terminal');assert.equal(rec.terminal.proxy,'terminal-disabled');assert.ok(rec.terminal.rubble.count>=(rec.type==='campus'?200:24),id+' rubble');assert.ok(rec.terminal.rubble.kinds.length>=2);assert.equal(rec.terminalInterior.visible,false);
   // First three and next three owners are adjacent rowhouse sets. Capture all
   // after each cluster is terminal while unrelated owners remain intact.
-  if(report.fixtures.length===3||report.fixtures.length===6){const center=setup.ids[report.fixtures.length-2];rec.cluster=await capture(center,'three-adjacent-terminal');}
+  if([3,6,15,18,21].includes(report.fixtures.length)){const center=setup.ids[report.fixtures.length-2];rec.cluster=await capture(center,'three-adjacent-terminal');}
  }
  const persisted=await page.evaluate(ids=>{
   const q=window.__DD_QA;q.clearMeteors();const before=ids.map(id=>q.park13OwnerState(id));for(let i=0;i<4;i++)q.advanceSimulation(120);
   return {before,after:ids.map(id=>q.park13OwnerState(id)),stats:q.park13ExpansionStats(),interiors:q.t01PresentationStats(),school:q.getSchoolDamage(),health:q.neighborhoodHealth()};
  },setup.ids);
- assert.equal(persisted.stats.rubble.owners,12);assert.ok(persisted.stats.rubble.pieces<=persisted.stats.rubble.capacity&&persisted.stats.rubble.drawObjects<=3);assert.equal(persisted.stats.rubble.collisionBodies,0);assert.equal(persisted.interiors.active,0);
- for(let i=0;i<12;i++){assert.equal(persisted.before[i].rubble.signature,persisted.after[i].rubble.signature);assert.equal(persisted.after[i].fragments,0);}
+ assert.equal(persisted.stats.rubble.owners,24);assert.ok(persisted.stats.rubble.pieces<=persisted.stats.rubble.capacity&&persisted.stats.rubble.drawObjects<=3);assert.equal(persisted.stats.rubble.collisionBodies,0);assert.equal(persisted.interiors.active,0);
+ for(let i=0;i<24;i++){assert.equal(persisted.before[i].rubble.signature,persisted.after[i].rubble.signature);assert.equal(persisted.after[i].fragments,0);}
  report.persistence={stats:persisted.stats,interiors:persisted.interiors,owners:persisted.after.map(compact)};
- const repair=await page.evaluate(ids=>{const q=window.__DD_QA,a=q.park13OwnerState(ids[1]),ok=q.park13RepairOwner(ids[0]),b=q.park13OwnerState(ids[1]),first=q.park13OwnerState(ids[0]);return {ok,a,b,first,room:q.park13InteriorState(ids[0])};},setup.ids);
+ const repair=await page.evaluate(ids=>{const q=window.__DD_QA,a=q.park13OwnerState(ids[13]),ok=q.park13RepairOwner(ids[12]),b=q.park13OwnerState(ids[13]),first=q.park13OwnerState(ids[12]);return {ok,a,b,first,room:q.park13InteriorState(ids[12])};},setup.ids);
  assert.ok(repair.ok);assert.deepEqual(repair.a,repair.b);assert.equal(repair.first.damage,0);assert.equal(repair.first.rubble.count,0);assert.equal(repair.room.visible,false);report.repair={first:compact(repair.first),neighbor:compact(repair.b)};
- const rehit=await page.evaluate(s=>{const q=window.__DD_QA,r=q.park13TraceImpact(s.start,s.end,1.35);return {hit:r.result,state:q.park13OwnerState(s.hit.id),room:q.park13InteriorState(s.hit.id)};},report.fixtures[0].side);
- assert.equal(rehit.hit?.id,setup.ids[0]);assert.ok(rehit.state.damage>0&&rehit.room.visible);report.rehit=compact(rehit.state);
+ const rehit=await page.evaluate(s=>{const q=window.__DD_QA,r=q.park13TraceImpact(s.start,s.end,1.35);return {hit:r.result,state:q.park13OwnerState(s.hit.id),room:q.park13InteriorState(s.hit.id)};},report.fixtures[12].side);
+ assert.equal(rehit.hit?.id,setup.ids[12]);assert.ok(rehit.state.damage>0&&rehit.room.visible);report.rehit=compact(rehit.state);
  const reset=await page.evaluate(ids=>{const q=window.__DD_QA;q.repairAllBuildings();const repaired=ids.map(id=>q.park13OwnerState(id));q.start(1);return {repaired,stats:q.park13ExpansionStats(),interiors:q.t01PresentationStats(),school:q.getSchoolDamage(),health:q.neighborhoodHealth()};},setup.ids);
  assert.ok(reset.repaired.every(s=>s.damage===0&&s.rubble.count===0&&s.proxy==='intact-prism'));assert.equal(reset.stats.rubble.pieces,0);assert.equal(reset.stats.fragments.active,0);assert.equal(reset.interiors.active,0);report.reset={stats:reset.stats,interiors:reset.interiors,school:reset.school,health:reset.health};
  // Baseline rollback behavior remains available on same exact branch. No

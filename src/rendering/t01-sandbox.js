@@ -1,5 +1,5 @@
 // Optional T01 sandbox presentation; never changes damage or campaign state.
-import {T01_BAYS,T01_IDS} from './t01-destruction-kit.js';
+import {T01_BAYS,T01_IDS,T01_ADDITIONAL_IDS} from './t01-destruction-kit.js';
 import {VIEWER_TO_GAME_X as DX,VIEWER_TO_GAME_Z as DZ} from '../simulation/viewer-parcels.js';
 export function t01InspectionPose(record){
  const s=T01_BAYS[record.id];if(!s)return null;
@@ -37,7 +37,7 @@ export function installT01Controls(doc,records,{focus,drop,street}){
  new MutationObserver(()=>{if(toolbar.hidden)compact(false);}).observe(toolbar,{attributes:true,attributeFilter:['hidden']});
  const wrap=doc.createElement('div');wrap.id='dd-t01-controls';wrap.style.cssText='display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:4px;border:1px solid #63829b;border-radius:6px;background:#142437;';
  const select=doc.createElement('select');select.id='dd-t01-owner';select.setAttribute('aria-label','Neighborhood destruction building');select.style.cssText='max-width:190px;background:#152840;color:white;padding:4px;border:1px solid #4a759c;border-radius:5px;';
- for(const id of T01_IDS){const r=records.find(r=>r.id===id);if(!r)continue;const o=doc.createElement('option');o.value=id;o.textContent=r.address+' · '+T01_BAYS[id].type;select.append(o);}
+ for(const [label,ids] of [['Original 12 buildings',T01_IDS.slice(0,12)],['New destruction sites',T01_ADDITIONAL_IDS]]){const group=doc.createElement('optgroup');group.label=label;for(const id of ids){const r=records.find(r=>r.id===id);if(!r)continue;const o=doc.createElement('option');o.value=id;o.textContent=r.address+' · '+T01_BAYS[id].type;group.append(o);}select.append(group);}
  const button=(id,label,fn)=>{const b=doc.createElement('button');b.id=id;b.type='button';b.className='dd-tb-btn';b.textContent=label;b.addEventListener('click',fn);return b;};
  const status=doc.createElement('output');status.id='dd-t01-status';status.style.cssText='color:#dceaff;font-size:11px;min-width:100px;';status.textContent='T01 preview';
  const inspect=button('dd-t01-focus','Inspect building',()=>activate(select.value));
