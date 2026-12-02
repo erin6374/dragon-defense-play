@@ -3399,9 +3399,12 @@ function updateWorld(dt){
   militaryOccupation.applyGas(c.mesh.position,5.6,7);
   if(wave===15)finalSquadron.applyGas(c.mesh.position,6.0);
   for(const car of cars)if(performanceLab.isEnabled('traffic')&&car.emergency&&!car.frozen&&car.life>0&&Math.abs(car.root.position.x-c.mesh.position.x)<5.6&&Math.abs(car.root.position.z-c.mesh.position.z)<22&&c.mesh.position.y<7.2){
-   if(applyGasPlumeToResponder(c,car,freezeResponder)&&c.wakeFeedback&&!c.wakeFeedback.confirmed){
-    c.wakeFeedback.confirmed=true;
-    message('GAS WAKE — RESPONDER STALLED');
+   if(applyGasPlumeToResponder(c,car,freezeResponder)&&c.wakeFeedback){
+    updateHud();
+    if(!c.wakeFeedback.confirmed){
+     c.wakeFeedback.confirmed=true;
+     message('GAS WAKE — RESPONDER STALLED');
+    }
    }
   }
   if(c.life<=0){releaseGasSprite(c.mesh);gasClouds.splice(i,1)}
