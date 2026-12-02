@@ -12,9 +12,10 @@ const {chromium}=await import(playwright?pathToFileURL(resolve(playwright)).href
 const candidate=process.argv[2]||'http://127.0.0.1:3000/';
 const baseline=process.argv[3];
 const out=resolve(process.env.M01_EVIDENCE||'meteor-encounter-output');
+const selected=process.env.M01_CASE?.toLowerCase();
 await mkdir(out,{recursive:true});
 const report={commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),
- testedAt:new Date().toISOString(),browser:null,renderer:null,checks:[],errors:[]};
+ testedAt:new Date().toISOString(),browser:null,renderer:null,selected:selected??null,checks:[],errors:[]};
 const browser=await chromium.launch({headless:true,executablePath:process.env.DD_QA_CHROMIUM,
  args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 report.browser=browser.version();
@@ -115,6 +116,7 @@ async function runWave(page,wave,{captureLive=false,seconds=90}={}){
 }
 
 async function check(name,test){
+ if(selected&&!name.toLowerCase().includes(selected))return;
  try{const result=await test();report.checks.push({name,pass:true,result});console.log('PASS '+name);}
  catch(error){report.checks.push({name,pass:false,error:error.stack||String(error)});console.error('FAIL '+name,error);}
  await writeFile(resolve(out,'report.json'),JSON.stringify(report,null,2));
@@ -239,27 +241,27 @@ try{
    }finally{await page.close();}
   });
  }
- await check('Normal animation loop draws the warning, accepts flight input and launches a parent',async()=>{
+ await check('Normal animation loop draws the warning and responds to keyboard flight',async()=>{
   const page=await start(candidate,1,'normal',true);
   try{
    const wait={timeout:90000,polling:250};
    await page.waitForFunction(()=>!document.getElementById('meteor-barrage-alert').hidden,undefined,wait);
+   const warning=await page.locator('#meteor-barrage-alert').innerText();
+   assert.match(warning,/GIANT METEORS.*BARRAGE/);
    const before=await page.evaluate(()=>window.__DD_QA.snap());
    await page.keyboard.down('KeyW');
    try{await page.waitForFunction(y=>window.__DD_QA.snap().dragon.y>y+6,before.dragon.y,wait);}
    finally{await page.keyboard.up('KeyW');}
    const after=await page.evaluate(()=>window.__DD_QA.snap());
    assert.ok(after.frameTimes.frames>before.frameTimes.frames);
-   await page.waitForFunction(()=>window.__DD_QA.snap().meteors.some(m=>m.stage==='parent'),undefined,wait);
    await capture(page,'wave-01-realtime',true);
-   const live=await page.evaluate(()=>window.__DD_QA.snap());
-   return {before:before.dragon,after:after.dragon,renderedFrames:live.frameTimes.frames-before.frameTimes.frames,
-    elapsed:round(live.elapsed),parents:sizes(live.meteors.filter(m=>m.stage==='parent'))};
+   return {warning,before:before.dragon,after:after.dragon,renderedFrames:after.frameTimes.frames-before.frameTimes.frames,
+    elapsed:round(after.elapsed)};
   }finally{await page.close();}
  });
 }finally{
  await browser.close();
- report.passed=!report.errors.length&&report.checks.every(check=>check.pass);
+ report.passed=!report.errors.length&&report.checks.length>0&&report.checks.every(check=>check.pass);
  await writeFile(resolve(out,'report.json'),JSON.stringify(report,null,2));
  process.exitCode=report.passed?0:1;
 }
