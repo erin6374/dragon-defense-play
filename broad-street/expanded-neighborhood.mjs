@@ -65,8 +65,8 @@ function mergeColoredGeometries(T, geos) {
   return out;
 }
 
-/** Build vertex-colored ExtrudeGeometry for a building polygon with subtle base AO & roof shade. */
-function buildColoredExtrusion(T, ring, height, wallHex, roofHex, baseY = 0) {
+/** Build vertex-colored ExtrudeGeometry for a building polygon with subtle base AO, plinth & masonry coursing. */
+function buildColoredExtrusion(T, ring, height, wallHex, roofHex, baseY = 0, trimHex = null) {
   if (!ring || ring.length < 3 || height <= 0) return null;
   const shape = new T.Shape();
   shape.moveTo(ring[0][0], -ring[0][1]);
@@ -84,6 +84,7 @@ function buildColoredExtrusion(T, ring, height, wallHex, roofHex, baseY = 0) {
   const cols = new Float32Array(pos.count * 3);
   const wc = new T.Color(wallHex);
   const rc = new T.Color(roofHex);
+  const tc = trimHex !== null ? new T.Color(trimHex) : wc;
 
   for (let i = 0; i < pos.count; i++) {
     const ny = nrm.getY(i);
@@ -93,13 +94,18 @@ function buildColoredExtrusion(T, ring, height, wallHex, roofHex, baseY = 0) {
       cols[i * 3 + 1] = rc.g;
       cols[i * 3 + 2] = rc.b;
     } else {
-      // Subtle grounded darkening at sidewalk level + slight sun/eave lift
-      const ao = py < 1.2 ? 0.84 : py > height - 0.8 ? 1.05 : 1.0;
+      // Subtle grounded plinth + masonry coursing modulation + directional shade
+      const isPlinth = trimHex !== null && py < 1.05 && height >= 6.0;
+      const ao = py < 1.1 ? 0.86 : py > height - 0.8 ? 1.05 : 1.0;
       const sideShade = Math.abs(nrm.getZ(i)) > 0.6 ? 0.94 : 1.0;
-      const mul = ao * sideShade;
-      cols[i * 3] = Math.min(1, wc.r * mul);
-      cols[i * 3 + 1] = Math.min(1, wc.g * mul);
-      cols[i * 3 + 2] = Math.min(1, wc.b * mul);
+      const courseMod = 1.0 + 0.024 * Math.sin(py * 9.5) + 0.015 * Math.sin(py * 2.0);
+      const mul = ao * sideShade * courseMod;
+      const baseR = isPlinth ? wc.r * 0.62 + tc.r * 0.38 : wc.r;
+      const baseG = isPlinth ? wc.g * 0.62 + tc.g * 0.38 : wc.g;
+      const baseB = isPlinth ? wc.b * 0.62 + tc.b * 0.38 : wc.b;
+      cols[i * 3] = Math.min(1, baseR * mul);
+      cols[i * 3 + 1] = Math.min(1, baseG * mul);
+      cols[i * 3 + 2] = Math.min(1, baseB * mul);
     }
   }
   geo.setAttribute('color', new T.BufferAttribute(cols, 3));
@@ -214,6 +220,7 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
         winMatrices: [],
         litWinMatrices: [],
         trimTransforms: [],
+        sashTransforms: [],
         stoopTransforms: [],
         doorTransforms: [],
         bayTransforms: [],
@@ -367,15 +374,15 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
   for (const b of dataset.buildings) {
     const secKey = sectorFor(b.cx, b.cz);
     const sec = sectorMap.get(secKey);
-    const roofHex = b.kind === 'church' ? 0x454952 : roofShades[b.seed % roofShades.length];
+    const roofHex = b.roofColor || (b.kind === 'church' ? 0x454952 : roofShades[b.seed % roofShades.length]);
 
-    const ext = buildColoredExtrusion(T, b.p, b.h, b.c, roofHex, 0);
+    const ext = buildColoredExtrusion(T, b.p, b.h, b.c, roofHex, 0, b.zone === 'A' ? b.tc : null);
     if (ext) sec.wallGeos.push(ext);
 
     const res = populateBuildingTemplates(b, sec, { pushTr, ringSignedArea, pointInRing, isEdgeAbuttingNeighbor });
     if (res.refinedZoneA) zoneATemplatedCount++;
-    if (b.zone === 'A' && isLandmarkCandidateV2(b)) zoneALandmarkCount++;
-    if (b.zone === 'A' && b.kind === 'accessory') zoneAAccessoryCount++;
+    else if (b.zone === 'A' && isLandmarkCandidateV2(b)) zoneALandmarkCount++;
+    else if (b.zone === 'A' && b.kind === 'accessory') zoneAAccessoryCount++;
     if (res.templatedRowhouse) rowhousesTemplatedCount++;
   }
   const zoneARefinedCount = zoneATemplatedCount + zoneALandmarkCount + zoneAAccessoryCount;
@@ -405,6 +412,7 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
     addInst('windows', dayGlassMat, sec.winMatrices, false);
     addInst('windows-lit', litGlassMat, sec.litWinMatrices, false);
     addInst('trim-lintels', trimMat, sec.trimTransforms, true);
+    addInst('window-sashes', trimMat, sec.sashTransforms, true);
     addInst('doors', trimMat, sec.doorTransforms, true);
     addInst('stoops', trimMat, sec.stoopTransforms, true);
     addInst('oriel-bays', trimMat, sec.bayTransforms, true);

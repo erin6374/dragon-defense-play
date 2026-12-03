@@ -115,7 +115,7 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
     for (let i = 0; i < b.p.length; i++) {
       const [ax, az] = b.p[i], [bx, bz] = b.p[(i + 1) % b.p.length];
       const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz);
-      if (len < 3.6) continue;
+      if (len < 2.4) continue;
       const mx = (ax + bx) * 0.5, mz = (az + bz) * 0.5;
       if (isEdgeAbuttingNeighbor?.(b, mx, mz)) continue;
       if (skipEdgeFn?.(ax, az, bx, bz, len)) continue;
@@ -178,7 +178,7 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
         sillColor: 0xe3d6bd,
         frameColor: 0x3b444c,
         beltLevel: 4.9,
-        skipEdgeFn: (ax, az, bx, bz) => Math.max(az, bz) > 48 // Rear stagehouse wall has fewer office windows
+        skipEdgeFn: (ax, az, bx, bz) => az > 61 && bz > 61
       });
 
       // Broad St & Dauphin St fluted vertical Art Deco pilasters & green/gold chevron spandrels
