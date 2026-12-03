@@ -11,6 +11,9 @@ import { buildChinookHelicopter, buildPerson, animatePerson } from '../rendering
 
 export function createEvacuationChapter({
   scene,
+  beginCrash,
+  flyCrash,
+  landCrash,
   message,
   sound,
   ignite,
@@ -40,7 +43,7 @@ export function createEvacuationChapter({
   let isSecondary = false;
   let currentRun = 1; // 1 to 6
   const TOTAL_RUNS = 6;
-  let phase = 'idle'; // 'idle', 'loading', 'escort', 'crashed', 'fires', 'complete'
+  let phase = 'idle'; // idle, loading, escort, crashing, crashed, fires, complete
   let phaseTimer = 0;
   let totalEscaped = 0;
   let totalCrashed = 0;
@@ -49,8 +52,16 @@ export function createEvacuationChapter({
   // Foreground Chinook
   const foregroundRoot = new THREE.Group();
   foregroundRoot.visible = false;
+  foregroundRoot.name = 'helicopter-escort-chinook';
   scene.add(foregroundRoot);
   const foregroundChinook = buildChinookHelicopter(THREE, foregroundRoot);
+  const crashRotors = [[foregroundChinook.rotorFront, 'y', 1], [foregroundChinook.rotorAft, 'y', -1]];
+  const rearExit = [
+    {inside: [-4.65, .48, -.20], outside: [-6.8, 0, -.30]},
+    {inside: [-4.78, .48, .24], outside: [-6.9, 0, .43]},
+    {inside: [-4.65, .48, -.20], outside: [-6.7, 0, -1.28]},
+    {inside: [-4.78, .48, .24], outside: [-6.8, 0, 1.36]}
+  ];
 
   // Civilians boarding group
   const civilianGroup = new THREE.Group();
@@ -64,12 +75,9 @@ export function createEvacuationChapter({
       mesh: person,
       startX: (i % 2 === 0 ? -1 : 1) * (18 + Math.random() * 12),
       startZ: 20 + Math.random() * 8,
-      targetX: -4.8, // ramp door
-      targetZ: 18.0,
       speed: 3.5 + Math.random() * 2.0,
       progress: 0,
-      boarded: false,
-      escaping: false
+      boarded: false
     });
   }
 
@@ -98,10 +106,10 @@ export function createEvacuationChapter({
   // State tracking for the active foreground chopper
   let chopperPos = new THREE.Vector3(0, 1.0, 18.0);
   let chopperVel = new THREE.Vector3(0, 0, 0);
-  let chopperHp = 100;
   let rotorSpeed = 0;
   let dir = 1; // 1 = flying right, -1 = flying left
-  let smokeTimer = 0;
+  let crash = null;
+  let contactedAt = 0;
 
   function start() {
     active = true;
@@ -135,7 +143,7 @@ export function createEvacuationChapter({
     phase = 'loading';
     phaseTimer = 0;
     escortThreatTimer = 1.2;
-    chopperHp = 100;
+    crash = null;
     dir = runNum % 2 === 1 ? 1 : -1;
 
     // Place Chinook on street
@@ -144,6 +152,9 @@ export function createEvacuationChapter({
     foregroundRoot.position.copy(chopperPos);
     foregroundRoot.rotation.set(0, dir > 0 ? 0 : Math.PI, 0);
     foregroundRoot.visible = true;
+    foregroundChinook.rampGroup.rotation.z = 0;
+    foregroundChinook.rotorFront.rotation.x = 0;
+    foregroundChinook.rotorAft.rotation.z = 0;
     foregroundChinook.rampDoor.rotation.z = -0.35; // open ramp
     rotorSpeed = 8.0; // idling rotors
 
@@ -152,7 +163,6 @@ export function createEvacuationChapter({
     civilians.forEach((c, i) => {
       c.progress = 0;
       c.boarded = false;
-      c.escaping = false;
       c.startX = (dir > 0 ? -1 : 1) * (14 + i * 2.2);
       c.startZ = 22 + (i % 3) * 3;
       c.mesh.position.set(c.startX, 0.2, c.startZ);
@@ -197,47 +207,41 @@ export function createEvacuationChapter({
   }
 
   function crashChopper() {
-    if (phase === 'crashed') return;
-    phase = 'crashed';
+    if (!active || phase !== 'escort') return false;
+    phase = 'crashing';
     phaseTimer = 0;
     totalCrashed++;
+    crash = beginCrash(foregroundRoot, chopperVel);
     sound('crash');
     sound('evacuationCrowd');
-
-    // Emergency autorotation hard touchdown on pavement
-    chopperVel.set(dir * 4.0, -8.0, 0);
-
-    // Fuselage stays intact! Emergency doors blow open and people stream out safely
-    setTimeout(() => {
-      chopperVel.set(0, 0, 0);
-      chopperPos.y = 1.0;
-      foregroundRoot.position.copy(chopperPos);
-      foregroundChinook.rampDoor.rotation.z = -0.35; // ramp bursts open
-
-      // Civilians stream out on foot safely to rowhouses
-      civilianGroup.visible = true;
-      civilians.forEach((c, i) => {
-        c.mesh.position.copy(chopperPos).add(new THREE.Vector3(-4.8 * dir, 0, (Math.random() - 0.5) * 2));
-        c.mesh.visible = true;
-        c.escaping = true;
-        c.targetX = (dir > 0 ? -1 : 1) * (25 + Math.random() * 15);
-      });
-
-      if (onChopperCrashed) onChopperCrashed(currentRun, isSecondary);
-      if (isSecondary) {
-        message(`⚠️ SECONDARY TRANSPORT DOWNED! SURVIVORS EVACUATED TO ROWHOUSES (-300 PTS)`);
-      } else {
-        message(`⚠️ CHOPPER DAMAGED! PASSENGERS EVACUATED SAFELY ON FOOT (-300 PTS)`);
-        showEvacNotice(`⚠️ <b style="color:#f87171">DOWNED:</b> CHOPPER HARD LANDING — CIVILIANS ESCAPING SAFELY (-300 PTS)`, 4.0);
-      }
-    }, 600);
+    return true;
   }
 
-  function safeEscape() {
+  function contactGround() {
+    phase = 'crashed';
+    contactedAt = phaseTimer;
+    chopperVel.set(0, 0, 0);
+    foregroundChinook.rampGroup.rotation.z = .38;
+    foregroundChinook.rampDoor.rotation.z = 0;
+    foregroundChinook.rotorFront.rotation.x = .24;
+    foregroundChinook.rotorAft.rotation.z = -.37;
+    const wreck = foregroundRoot.clone();
+    foregroundRoot.visible = false;
+    landCrash(crash, wreck, rearExit);
+
+    onChopperCrashed?.(currentRun, isSecondary);
+    message(isSecondary ? 'SECONDARY TRANSPORT DOWNED — CREW EVACUATING (-300 PTS)' :
+      'CHINOOK HARD LANDING — PASSENGERS EVACUATING (-300 PTS)');
+    showEvacNotice('<b style="color:#f87171">TRANSPORT DOWN:</b> EMERGENCY EVACUATION (-300 PTS)', 4.0);
+  }
+
+  function safeEscape(allowLoading = false) {
+    if (!active || phase !== 'escort' && !(allowLoading && phase === 'loading')) return false;
     phase = 'safe_escaped';
     phaseTimer = 0;
     totalEscaped++;
     foregroundRoot.visible = false;
+    civilianGroup.visible = false;
     sound('bonus');
     sound('fanfare');
 
@@ -256,6 +260,7 @@ export function createEvacuationChapter({
         completeChapter();
       }
     }
+    return true;
   }
 
   function startFiresPhase() {
@@ -289,9 +294,11 @@ export function createEvacuationChapter({
     if (!active) return;
 
     // 1. Animate Foreground Chinook Tandem Rotors & Aviation Lights
-    const spinSpeed = (rotorSpeed || 14.0) * dt;
-    foregroundChinook.rotorFront.rotation.y += spinSpeed;
-    foregroundChinook.rotorAft.rotation.y -= spinSpeed; // Contra-rotating
+    if (phase === 'loading' || phase === 'escort') {
+      const spinSpeed = rotorSpeed * dt;
+      foregroundChinook.rotorFront.rotation.y += spinSpeed;
+      foregroundChinook.rotorAft.rotation.y -= spinSpeed;
+    }
 
     // Blinking anti-collision strobe & glowing cockpit illumination
     if (foregroundChinook.beaconFront) {
@@ -380,36 +387,20 @@ export function createEvacuationChapter({
         }
       }
 
-      // Check safe escape past board edge or into upper stratosphere (completely off-screen)
-      if (Math.abs(chopperPos.x) > 275.0 || chopperPos.y > 95.0) {
+      // Check safe escape past board edge or into upper stratosphere.
+      if (phase === 'escort' && (Math.abs(chopperPos.x) > 275.0 || chopperPos.y > 95.0)) {
         safeEscape();
       }
     }
-    // --- CRASHED PHASE (Emergency landing, people running away safely) ---
+    else if (phase === 'crashing') {
+      const touched = flyCrash(crash, foregroundRoot, dt, crashRotors);
+      chopperPos.copy(foregroundRoot.position);
+      if (touched) contactGround();
+    }
     else if (phase === 'crashed') {
-      chopperPos.addScaledVector(chopperVel, dt);
-      if (chopperPos.y <= 1.0) {
-        chopperPos.y = 1.0;
-        chopperVel.set(0, 0, 0);
-      }
-      foregroundRoot.position.copy(chopperPos);
-
-      // Trailing black smoke from damaged rotor
-      smokeTimer -= dt;
-      if (smokeTimer <= 0) {
-        smokeTimer = 0.12;
-        flashAt(chopperPos.x + 3.8 * dir, chopperPos.y + 3.2, chopperPos.z, 0.4);
-      }
-
-      // Civilians running away safely on foot
-      civilians.forEach((c, i) => {
-        if (c.escaping) {
-          c.mesh.position.x += dir * -4.5 * dt;
-          animatePerson(c.mesh, elapsed * 14.0 + i, true, true);
-        }
-      });
-
-      if (phaseTimer >= 5.5) {
+      // Keep the same inter-run gate, and give a high-altitude crash time
+      // to reach the surface before the next mission phase can begin.
+      if (phaseTimer >= Math.max(5.5, contactedAt + 2.7)) {
         if (isSecondary) {
           active = false;
           foregroundRoot.visible = false;
@@ -439,6 +430,8 @@ export function createEvacuationChapter({
     currentRun = 1;
     totalEscaped = 0;
     totalCrashed = 0;
+    crash = null;
+    contactedAt = 0;
     escortThreatTimer = 1.0;
     foregroundRoot.visible = false;
     civilianGroup.visible = false;
@@ -458,6 +451,8 @@ export function createEvacuationChapter({
       totalEscaped,
       totalCrashed,
       chopperPos: chopperPos.toArray(),
+      attitude: foregroundRoot.rotation.toArray().slice(0, 3),
+      crashId: crash?.id ?? null,
       isShieldActive: active && !isSecondary && (phase === 'loading' || phase === 'escort')
     };
   }
