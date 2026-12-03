@@ -100,7 +100,12 @@ scene.traverse(obj => {
   }
 });
 assert.equal(nonFinite, 0, `Found ${nonFinite} non-finite matrices`);
-assert.ok(meshCount < 320, `Expected tight 30-sector batching < 320 meshes across ${dataset.buildings.length} buildings, got ${meshCount}`);
+assert.ok(meshCount < 420, `Expected tight 30-sector batching < 420 meshes across ${dataset.buildings.length} buildings, got ${meshCount}`);
+
+const st = expanded.stats();
+assert.ok(st.zoneARefinedCount >= 150, `Milestone 2 requires >= 150 refined Zone A buildings, got ${st.zoneARefinedCount}`);
+assert.ok(st.landmarksReconstructedCount >= 30, `Milestone 3 requires >= 30 reconstructed landmarks, got ${st.landmarksReconstructedCount}`);
+assert.ok(st.rowhousesTemplatedCount >= 500, `Milestone 4 requires >= 500 templated rowhouses, got ${st.rowhousesTemplatedCount}`);
 
 // LOD overview & night toggle checks
 expanded.updateLOD(-256, 0, 800);
@@ -154,7 +159,11 @@ console.log(JSON.stringify({
   pass: true,
   addedBuildings: dataset.buildings.length,
   zones: dataset.counts.zones,
+  zoneARefinedCount: st.zoneARefinedCount,
+  rowhousesTemplatedCount: st.rowhousesTemplatedCount,
+  landmarksReconstructedCount: st.landmarksReconstructedCount,
   roadSegments: dataset.roads.length,
+  railSegments: (dataset.railways || []).length,
   openSpaces: dataset.openSpaces.length,
   meshCount,
   instancedCount,

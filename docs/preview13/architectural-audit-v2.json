@@ -4,14 +4,14 @@
   "expandedCount": 8681,
   "netAdditionalBuildings": 5709,
   "completenessSummary": {
-    "typological-architectural-model": 2456,
+    "typological-architectural-model": 2460,
     "surveyed-footprint-and-height-only": 6124,
-    "partially-photo-verified-architecture": 93,
+    "partially-photo-verified-architecture": 89,
     "substantially-photo-verified-exterior": 8
   },
   "anomaliesDetected": {
     "vacantLandDemolishedRemovedCount": 69,
-    "classificationCorrectionsCount": 40,
+    "classificationCorrectionsCount": 41,
     "storyCorrectionsCount": 466,
     "roofCorrectionsCount": 2477
   },
@@ -682,6 +682,13 @@
       "from": "urban-block",
       "to": "rowhouse",
       "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1002368",
+      "address": "1727 N 17TH ST",
+      "from": "landmark-station",
+      "to": "institutional",
+      "reason": "Police 22nd District"
     },
     {
       "id": "li-1000279",

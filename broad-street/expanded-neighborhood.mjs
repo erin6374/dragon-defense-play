@@ -13,6 +13,8 @@
 
 import { createEnvironmentalMaterialBank } from '../src/rendering/environment/environmental-atlases.js';
 import { applyEnvironmentalSurfaceRealism } from '../src/rendering/environment/surface-realism.js';
+import { populateBuildingTemplates } from './philadelphia-rowhouse-system.mjs';
+import { buildNeighborhoodLandmarksV2 } from './neighborhood-landmarks-v2.mjs';
 
 const SECTOR_COLS = [
   { id: 'X0-lehigh', minX: -1260, maxX: -840 },
@@ -214,6 +216,10 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
         trimTransforms: [],
         stoopTransforms: [],
         doorTransforms: [],
+        bayTransforms: [],
+        awningTransforms: [],
+        ironTransforms: [],
+        roofPitchTransforms: [],
         roofUnitMatrices: []
       });
     }
@@ -251,6 +257,16 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
     color: 0x9aa09a,
     roughness: 0.65,
     metalness: 0.28
+  });
+  const ironRailingMat = new T.MeshStandardMaterial({
+    color: 0x22262b,
+    roughness: 0.52,
+    metalness: 0.55
+  });
+  const awningMat = new T.MeshStandardMaterial({
+    color: 0xffffff,
+    roughness: 0.85,
+    metalness: 0.02
   });
   const roadMat = new T.MeshStandardMaterial({
     name: 'expanded-asphalt',
@@ -309,6 +325,9 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
   landmarkGroup.name = 'expanded-landmarks';
   root.add(landmarkGroup);
 
+  let zoneARefinedCount = 0;
+  let rowhousesTemplatedCount = 0;
+
   for (const b of dataset.buildings) {
     const secKey = sectorFor(b.cx, b.cz);
     const sec = sectorMap.get(secKey);
@@ -317,138 +336,19 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
     const ext = buildColoredExtrusion(T, b.p, b.h, b.c, roofHex, 0);
     if (ext) sec.wallGeos.push(ext);
 
-    // Zone C keeps pure batched extruded shells + occasional tall-tower glass bands
-    if (b.zone === 'C') {
-      if (b.h >= 24 && b.p.length >= 4) {
-        // Horizontal architectural spandrel ring on tall Zone C landmarks (SERC / Gladfelter / Eng)
-        const areaSign = ringSignedArea(b.p) >= 0 ? 1 : -1;
-        for (let i = 0; i < b.p.length; i++) {
-          const [ax, az] = b.p[i], [bx, bz] = b.p[(i + 1) % b.p.length];
-          const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz);
-          if (len < 12) continue;
-          const yaw = -Math.atan2(dz, dx);
-          const nx = (dz / len) * areaSign, nz = (-dx / len) * areaSign;
-          for (let lv = 2; lv < b.stories - 1; lv += 2) {
-            const wy = (lv + 0.5) * (b.h / b.stories);
-            pushTr(
-              sec.winMatrices,
-              (ax + bx) * 0.5 + nx * 0.12,
-              wy,
-              (az + bz) * 0.5 + nz * 0.12,
-              len * 0.86,
-              1.35,
-              0.18,
-              yaw
-            );
-          }
-        }
-      }
-      continue;
-    }
-
-    // Zone A & B architectural detailing:
-    // Parapet trim lip & roof equipment on Zone A / B commercial, institutional, multi-story
-    if (b.zone === 'A' || b.kind !== 'rowhouse') {
-      const areaSign = ringSignedArea(b.p) >= 0 ? 1 : -1;
-      for (let i = 0; i < b.p.length; i++) {
-        const [ax, az] = b.p[i], [bx, bz] = b.p[(i + 1) % b.p.length];
-        const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz);
-        if (len < 3.0) continue;
-        const yaw = -Math.atan2(dz, dx);
-        const nx = (dz / len) * areaSign, nz = (-dx / len) * areaSign;
-        const mx = (ax + bx) * 0.5, mz = (az + bz) * 0.5;
-
-        // Top masonry cornice / coping on primary & wide edges
-        if (len >= 3.6) {
-          pushTr(sec.trimTransforms, mx + nx * 0.12, b.h - 0.12, mz + nz * 0.12, len + 0.12, 0.34, 0.28, yaw, b.tc);
-        }
-
-        // Only add multi-story fenestration on exterior street-facing / exposed edges
-        const isPartyWallGuess = b.kind === 'rowhouse' && len > Math.min(b.w, b.d) * 1.45;
-        if (isPartyWallGuess) continue;
-
-        const baySpacing = b.kind === 'institutional' || b.kind === 'commercial' ? 3.2 : 2.15;
-        const bays = Math.min(12, Math.max(1, Math.floor((len - 0.8) / baySpacing)));
-        const levels = Math.min(11, Math.max(1, b.stories));
-        const floorH = b.h / levels;
-        const isBroadSide = Math.abs(nz) > 0.65 || len > 9.5;
-        if (!isBroadSide && b.zone === 'B') continue;
-
-        for (let lv = 0; lv < levels; lv++) {
-          const wy = (lv + 0.54) * floorH;
-          if (lv === 0 && (b.kind === 'commercial' || b.kind === 'mixed-apartment')) {
-            // Storefront transom band + ground display glass
-            pushTr(sec.winMatrices, mx + nx * 0.10, floorH * 0.45, mz + nz * 0.10, Math.min(len * 0.82, bays * baySpacing), floorH * 0.64, 0.16, yaw);
-            pushTr(sec.trimTransforms, mx + nx * 0.16, floorH * 0.86, mz + nz * 0.16, len * 0.90, 0.26, 0.32, yaw, b.ac);
-            continue;
-          }
-          for (let k = 0; k < bays; k++) {
-            const t = (k + 0.5) / bays;
-            const px = ax + dx * t, pz = az + dz * t;
-            const winW = Math.min(1.18, (len / bays) * 0.50);
-            const winH = Math.min(1.75, floorH * 0.52);
-            const isLit = ((b.seed + lv * 7 + k * 13) % 5) === 0;
-            pushTr(isLit ? sec.litWinMatrices : sec.winMatrices, px + nx * 0.08, wy, pz + nz * 0.08, winW, winH, 0.14, yaw);
-            if (b.zone === 'A') {
-              // Limestone / stone window lintel header & sill on Zone A facades
-              pushTr(sec.trimTransforms, px + nx * 0.11, wy + winH * 0.54, pz + nz * 0.11, winW * 1.12, 0.14, 0.18, yaw, b.tc);
-            }
-          }
-        }
-
-        // Rowhouse ground-floor entrance steps & door in Zone A
-        if (b.zone === 'A' && b.kind === 'rowhouse' && len >= 3.4 && len <= 7.8) {
-          const dShift = (b.seed % 2 === 0 ? -0.26 : 0.26) * len;
-          const dxDoor = mx + (dx / len) * dShift, dzDoor = mz + (dz / len) * dShift;
-          pushTr(sec.doorTransforms, dxDoor + nx * 0.09, 1.15, dzDoor + nz * 0.09, 0.96, 2.25, 0.18, yaw, b.ac);
-          pushTr(sec.stoopTransforms, dxDoor + nx * 0.52, 0.26, dzDoor + nz * 0.52, 1.35, 0.52, 0.88, yaw, 0xb8b2a5);
-        }
-      }
-    }
-
-    // Rooftop HVAC & mechanical bulkheads on larger Zone A/B structures (strictly inside footprint)
-    if (b.area >= 220 && b.h >= 6.0 && b.kind !== 'church') {
-      if (pointInRing(b.cx, b.cz, b.p)) {
-        pushTr(sec.roofUnitMatrices, b.cx, b.h + 0.52, b.cz, Math.min(3.4, b.w * 0.24), 1.04, Math.min(3.0, b.d * 0.22));
-      }
-      const rx2 = b.cx + b.w * 0.14, rz2 = b.cz - b.d * 0.14;
-      if (b.area >= 700 && pointInRing(rx2, rz2, b.p)) {
-        pushTr(sec.roofUnitMatrices, rx2, b.h + 0.85, rz2, Math.min(4.8, b.w * 0.20), 1.7, Math.min(4.4, b.d * 0.20));
-      }
-    }
-
-    // Specific Recognizable Landmarks (Uptown Theater, Churches, Broad Station)
-    if (b.kind === 'landmark-theater') {
-      // 2240-48 N BROAD ST — Historic Uptown Theater Art Deco Pylon Tower + Cantilevered Marquee over Broad St sidewalk
-      const frontEdgeZ = Math.min(...b.p.map(pt => pt[1]));
-      const frontCenterX = b.p.filter(pt => pt[1] < frontEdgeZ + 6).reduce((s, pt, _, a) => s + pt[0] / a.length, 0) || b.cx;
-      const tower = new T.Mesh(new T.BoxGeometry(3.4, 8.2, 4.4), new T.MeshStandardMaterial({ color: 0xd6c7ae, roughness: 0.72 }));
-      tower.position.set(frontCenterX, b.h + 3.6, frontEdgeZ + 5.0);
-      const blade = new T.Mesh(new T.BoxGeometry(0.68, 12.5, 1.5), marqueeGlowMat);
-      blade.position.set(frontCenterX, Math.min(b.h - 2.0, 22.0), frontEdgeZ + 0.6);
-      const marquee = new T.Mesh(new T.BoxGeometry(11.5, 1.45, 3.2), marqueeGlowMat);
-      marquee.position.set(frontCenterX, 4.4, frontEdgeZ - 0.8);
-      landmarkGroup.add(tower, blade, marquee);
-    } else if (b.kind === 'church' && b.zone !== 'C') {
-      // Corner spire anchored safely inside the church footprint
-      let sx = b.cx - b.w * 0.20, sz = b.cz + b.d * 0.20;
-      if (!pointInRing(sx, sz, b.p)) { sx = b.cx; sz = b.cz; }
-      if (pointInRing(sx, sz, b.p)) {
-        const spireBase = new T.Mesh(new T.BoxGeometry(3.0, 4.0, 3.0), new T.MeshStandardMaterial({ color: b.tc, roughness: 0.85 }));
-        spireBase.position.set(sx, b.h + 1.9, sz);
-        const spireCone = new T.Mesh(new T.ConeGeometry(2.0, 5.2, 4), new T.MeshStandardMaterial({ color: 0x3b4048, roughness: 0.75 }));
-        spireCone.rotation.y = Math.PI * 0.25;
-        spireCone.position.set(sx, b.h + 6.4, sz);
-        landmarkGroup.add(spireBase, spireCone);
-      }
-    } else if (b.kind === 'landmark-station') {
-      // 2601 N Broad St Station — Classical limestone cornice portico columns
-      const southZ = Math.max(...b.p.map(pt => pt[1]));
-      const entablature = new T.Mesh(new T.BoxGeometry(20.0, 2.2, 3.0), new T.MeshStandardMaterial({ color: 0xcfc7b4, roughness: 0.8 }));
-      entablature.position.set(b.cx, 11.2, southZ + 0.8);
-      landmarkGroup.add(entablature);
-    }
+    const res = populateBuildingTemplates(b, sec, { pushTr, ringSignedArea, pointInRing });
+    if (res.refinedZoneA) zoneARefinedCount++;
+    if (res.templatedRowhouse) rowhousesTemplatedCount++;
   }
+
+  const landmarksSystem = buildNeighborhoodLandmarksV2(T, landmarkGroup, dataset.buildings, {
+    pointInRing,
+    ringSignedArea,
+    pushTr,
+    makeBatch,
+    mergeColoredGeometries,
+    mats: { marqueeGlowMat }
+  });
 
   // Finalize batched sector meshes & InstancedMeshes
   for (const sec of sectorMap.values()) {
@@ -467,6 +367,10 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
     addInst('trim-lintels', trimMat, sec.trimTransforms, true);
     addInst('doors', trimMat, sec.doorTransforms, true);
     addInst('stoops', trimMat, sec.stoopTransforms, true);
+    addInst('oriel-bays', trimMat, sec.bayTransforms, true);
+    addInst('awnings', awningMat, sec.awningTransforms, true);
+    addInst('iron-railings', ironRailingMat, sec.ironTransforms, false);
+    addInst('roof-mansards', trimMat, sec.roofPitchTransforms, true);
     addInst('roof-equipment', roofUnitMat, sec.roofUnitMatrices, false);
   }
 
@@ -675,6 +579,7 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
     const d = isNight ? 1 : 0;
     litGlassMat.emissiveIntensity = isNight && roomsOn ? 0.92 : 0.0;
     marqueeGlowMat.emissiveIntensity = isNight ? 1.45 : 0.25;
+    landmarksSystem.setNight(isNight);
     bank.mats.streetLuminaire.emissiveIntensity = 0.2 + d * 2.2;
     headlampMat.emissiveIntensity = 0.1 + d * 1.4;
     taillampMat.emissiveIntensity = 0.1 + d * 1.1;
@@ -699,7 +604,11 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
       return {
         addedBuildings: dataset.counts.totalAddedBuildings,
         zones: dataset.counts.zones,
+        zoneARefinedCount,
+        rowhousesTemplatedCount,
+        landmarksReconstructedCount: landmarksSystem.reconstructedCount,
         roadSegments: dataset.counts.roadSegments,
+        railSegments: (dataset.railways || []).length,
         openSpaces: dataset.counts.openSpaces,
         parkedWestBroad: parkedWestCount,
         sectorCount: sectorMap.size,
@@ -708,7 +617,10 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
       };
     },
     dispose() {
+      landmarksSystem.dispose();
       bank.dispose();
+      ironRailingMat.dispose();
+      awningMat.dispose();
       vehicleBodyMat.dispose();
       vehicleGlassMat.dispose();
       tireMat.dispose();
