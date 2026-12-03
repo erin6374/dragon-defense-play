@@ -8,11 +8,13 @@
  * almost zero draw-call cost.
  */
 
+import { isLandmarkCandidateV2 } from './neighborhood-landmarks-v2.mjs';
+
 const AWNING_COLORS = [0x8b2e2e, 0x264b3b, 0x243b59, 0x6f4b2a, 0x3b3d42, 0x7a3822];
 const PORCH_ROOF_COLORS = [0x4c4842, 0x58524b, 0x454a46, 0x5f4238];
 
 export function populateBuildingTemplates(b, sec, helpers) {
-  const { pushTr, ringSignedArea, pointInRing } = helpers;
+  const { pushTr, ringSignedArea, pointInRing, isEdgeAbuttingNeighbor } = helpers;
 
   // Zone C renders batched vertex-colored footprints + tall tower spandrels
   if (b.zone === 'C') {
@@ -96,13 +98,15 @@ export function populateBuildingTemplates(b, sec, helpers) {
     }
 
     const isCorridorCom = b.kind === 'commercial' || b.kind === 'mixed-apartment' || family === 'corner-mixed-3s';
-    const isMonumentLandmark = b.kind === 'church' || b.kind === 'landmark-station';
+    const isMonumentLandmark = isLandmarkCandidateV2(b);
 
     // Determine Zone B sampling to avoid rendering hidden courtyard facades inside deep blocks
     const facesBroadOrPrimary = Math.abs(nz) > 0.55 || len > 8.5;
     if (!isZoneA && isRow && !facesBroadOrPrimary) continue;
-    // Churches & stations receive bespoke stained-glass lancets / classical colonnades in neighborhood-landmarks-v2
+    // Bespoke landmarks receive dedicated architectural geometry in neighborhood-landmarks-v2
     if (isMonumentLandmark) continue;
+    // Skip party walls directly abutting an adjacent building footprint
+    if (isEdgeAbuttingNeighbor?.(b, mx, mz)) continue;
 
     // -------------------------------------------------------------------
     // Bay spacing, Storefronts, Awnings & Floor Fenestration

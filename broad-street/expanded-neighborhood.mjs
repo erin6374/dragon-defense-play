@@ -14,7 +14,7 @@
 import { createEnvironmentalMaterialBank } from '../src/rendering/environment/environmental-atlases.js';
 import { applyEnvironmentalSurfaceRealism } from '../src/rendering/environment/surface-realism.js';
 import { populateBuildingTemplates } from './philadelphia-rowhouse-system.mjs';
-import { buildNeighborhoodLandmarksV2 } from './neighborhood-landmarks-v2.mjs';
+import { buildNeighborhoodLandmarksV2, isLandmarkCandidateV2 } from './neighborhood-landmarks-v2.mjs';
 
 const SECTOR_COLS = [
   { id: 'X0-lehigh', minX: -1260, maxX: -840 },
@@ -325,7 +325,43 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
   landmarkGroup.name = 'expanded-landmarks';
   root.add(landmarkGroup);
 
-  let zoneARefinedCount = 0;
+  // Spatial neighbor grid for fast party-wall / abutting-edge detection
+  const neighborGrid = new Map();
+  for (const b of dataset.buildings) {
+    const gx = Math.floor(b.cx / 40), gz = Math.floor(b.cz / 40);
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dz = -1; dz <= 1; dz++) {
+        const k = `${gx + dx},${gz + dz}`;
+        if (!neighborGrid.has(k)) neighborGrid.set(k, []);
+        neighborGrid.get(k).push(b);
+      }
+    }
+  }
+  const distPtSeg = (px, pz, ax, az, bx, bz) => {
+    const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
+    if (l2 < 1e-8) return Math.hypot(px - ax, pz - az);
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / l2));
+    return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+  };
+  const isEdgeAbuttingNeighbor = (b, mx, mz) => {
+    const k = `${Math.floor(b.cx / 40)},${Math.floor(b.cz / 40)}`;
+    const list = neighborGrid.get(k);
+    if (!list) return false;
+    for (const n of list) {
+      if (n.id === b.id) continue;
+      if (Math.hypot(n.cx - b.cx, n.cz - b.cz) > Math.max(b.w, b.d) + Math.max(n.w, n.d) + 2) continue;
+      if (Math.abs(n.h - b.h) > 6.5 && n.h < b.h - 4.0) continue; // Upper stories above low neighbor stay visible
+      for (let j = 0; j < n.p.length; j++) {
+        const [ax, az] = n.p[j], [bx, bz] = n.p[(j + 1) % n.p.length];
+        if (distPtSeg(mx, mz, ax, az, bx, bz) < 0.72) return true;
+      }
+    }
+    return false;
+  };
+
+  let zoneATemplatedCount = 0;
+  let zoneALandmarkCount = 0;
+  let zoneAAccessoryCount = 0;
   let rowhousesTemplatedCount = 0;
 
   for (const b of dataset.buildings) {
@@ -336,10 +372,13 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
     const ext = buildColoredExtrusion(T, b.p, b.h, b.c, roofHex, 0);
     if (ext) sec.wallGeos.push(ext);
 
-    const res = populateBuildingTemplates(b, sec, { pushTr, ringSignedArea, pointInRing });
-    if (res.refinedZoneA) zoneARefinedCount++;
+    const res = populateBuildingTemplates(b, sec, { pushTr, ringSignedArea, pointInRing, isEdgeAbuttingNeighbor });
+    if (res.refinedZoneA) zoneATemplatedCount++;
+    if (b.zone === 'A' && isLandmarkCandidateV2(b)) zoneALandmarkCount++;
+    if (b.zone === 'A' && b.kind === 'accessory') zoneAAccessoryCount++;
     if (res.templatedRowhouse) rowhousesTemplatedCount++;
   }
+  const zoneARefinedCount = zoneATemplatedCount + zoneALandmarkCount + zoneAAccessoryCount;
 
   const landmarksSystem = buildNeighborhoodLandmarksV2(T, landmarkGroup, dataset.buildings, {
     pointInRing,
@@ -347,6 +386,7 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
     pushTr,
     makeBatch,
     mergeColoredGeometries,
+    isEdgeAbuttingNeighbor,
     mats: { marqueeGlowMat }
   });
 
@@ -409,20 +449,43 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
     pushTr(walkTransforms, x + 120, 0.072, 8.4, 240, 0.145, 4.4, 0);
   }
 
-  // Railway Corridors & Viaduct Embankments (SEPTA Regional Rail / North Broad / North Phila)
+  // Railway Corridors, North Broad Underpass & Viaduct Embankments (SEPTA / Reading)
   const railBedTransforms = [];
   const railSteelTransforms = [];
+  const railGirderTransforms = [];
+  const railPierTransforms = [];
   for (const rl of (dataset.railways || [])) {
     const mx = (rl.x0 + rl.x1) * 0.5, mz = (rl.z0 + rl.z1) * 0.5;
     const len = Math.hypot(rl.x1 - rl.x0, rl.z1 - rl.z0);
     if (len < 1.5) continue;
     const yaw = Math.atan2(rl.x1 - rl.x0, rl.z1 - rl.z0);
     const nx = Math.cos(yaw), nz = -Math.sin(yaw);
-    const bedY = rl.bridge ? 5.2 : 0.16;
-    const bedH = rl.bridge ? 0.72 : 0.14;
+    // Reading Main Line passes UNDER North Broad St at North Broad Station (x in [-1110, -920], crossing Broad z in [-14, +14])
+    const crossesBroadSpan = !rl.bridge && mx > -1115 && mx < -915 &&
+      (Math.min(Math.abs(rl.z0), Math.abs(rl.z1)) < 16 || rl.z0 * rl.z1 <= 0);
+    if (crossesBroadSpan) {
+      // Render stone portal parapet walls flanking Broad St instead of surface tracks over asphalt
+      for (const sideZ of [-14.2, 14.2]) {
+        const t = (sideZ - rl.z0) / (rl.z1 - rl.z0 || 1e-6);
+        if (t >= 0 && t <= 1) {
+          pushTr(railPierTransforms, rl.x0 + (rl.x1 - rl.x0) * t, 0.55, sideZ, 6.2, 1.1, 0.65, 0);
+        }
+      }
+      continue;
+    }
+    const bedY = rl.bridge ? 5.2 : 0.14;
+    const bedH = rl.bridge ? 0.72 : 0.10;
     pushTr(railBedTransforms, mx, bedY, mz, 3.8, bedH, len + 0.4, yaw);
     pushTr(railSteelTransforms, mx + nx * 0.72, bedY + bedH * 0.5 + 0.06, mz + nz * 0.72, 0.14, 0.12, len + 0.2, yaw);
     pushTr(railSteelTransforms, mx - nx * 0.72, bedY + bedH * 0.5 + 0.06, mz - nz * 0.72, 0.14, 0.12, len + 0.2, yaw);
+    if (rl.bridge) {
+      // Flanking steel plate-girder webs + concrete support piers outside roadway centerline
+      pushTr(railGirderTransforms, mx + nx * 2.05, bedY + 0.35, mz + nz * 2.05, 0.22, 1.42, len + 0.3, yaw);
+      pushTr(railGirderTransforms, mx - nx * 2.05, bedY + 0.35, mz - nz * 2.05, 0.22, 1.42, len + 0.3, yaw);
+      if (Math.abs(mz) > 12.5 && len >= 8) {
+        pushTr(railPierTransforms, mx, (bedY - bedH * 0.5) * 0.5 - 0.1, mz, 3.4, bedY - bedH * 0.5 + 0.2, 1.15, yaw);
+      }
+    }
   }
 
   const streetsGroup = new T.Group();
@@ -432,13 +495,19 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
   const stripeBatch = makeBatch(T, 'expanded-road-stripes', unitBox, stripeMat, stripeTransforms, false);
   const railBedMat = new T.MeshStandardMaterial({ color: 0x5d5a53, roughness: 0.94, metalness: 0.05 });
   const railSteelMat = new T.MeshStandardMaterial({ color: 0x3b4046, roughness: 0.52, metalness: 0.65 });
+  const railGirderMat = new T.MeshStandardMaterial({ color: 0x363b40, roughness: 0.62, metalness: 0.45 });
+  const railPierMat = new T.MeshStandardMaterial({ color: 0x8d887e, roughness: 0.90, metalness: 0.04 });
   const railBedBatch = makeBatch(T, 'expanded-rail-ballast', unitBox, railBedMat, railBedTransforms, false);
   const railSteelBatch = makeBatch(T, 'expanded-rail-tracks', unitBox, railSteelMat, railSteelTransforms, false);
+  const railGirderBatch = makeBatch(T, 'expanded-rail-girders', unitBox, railGirderMat, railGirderTransforms, false);
+  const railPierBatch = makeBatch(T, 'expanded-rail-piers', unitBox, railPierMat, railPierTransforms, false);
   if (walkBatch) streetsGroup.add(walkBatch);
   if (roadBatch) streetsGroup.add(roadBatch);
   if (stripeBatch) streetsGroup.add(stripeBatch);
   if (railBedBatch) streetsGroup.add(railBedBatch);
   if (railSteelBatch) streetsGroup.add(railSteelBatch);
+  if (railGirderBatch) streetsGroup.add(railGirderBatch);
+  if (railPierBatch) streetsGroup.add(railPierBatch);
   root.add(streetsGroup);
 
   // Merge Open Spaces (parks, sports courts, vacant parcels, parking lots) by ground material
@@ -484,7 +553,7 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
 
   // West Broad St Philadelphia Streetlights & Trees (z ~ +6.6 sidewalk, avoiding intersections)
   const crossApproxX = [-688, -544, -370, -196, -24, 152, 328];
-  const nearCrossX = (px) => crossApproxX.some(cx => Math.abs(px - cx) < 16);
+  const nearCrossX = (px) => crossApproxX.some(cx => Math.abs(px - cx) < 16) || (px >= -308 && px <= -285);
   for (let x = -710; x <= 370; x += 26) {
     if (nearCrossX(x)) continue;
     pushTr(lampPostTransforms, x, 3.25, 6.6, 0.16, 6.5, 0.16, 0);
@@ -605,6 +674,9 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
         addedBuildings: dataset.counts.totalAddedBuildings,
         zones: dataset.counts.zones,
         zoneARefinedCount,
+        zoneATemplatedCount,
+        zoneALandmarkCount,
+        zoneAAccessoryCount,
         rowhousesTemplatedCount,
         landmarksReconstructedCount: landmarksSystem.reconstructedCount,
         roadSegments: dataset.counts.roadSegments,
@@ -641,6 +713,8 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
       stripeMat.dispose();
       railBedMat.dispose();
       railSteelMat.dispose();
+      railGirderMat.dispose();
+      railPierMat.dispose();
       marqueeGlowMat.dispose();
       baseTerrainMat.dispose();
       root.clear();
