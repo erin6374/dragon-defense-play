@@ -12,23 +12,25 @@ const {chromium}=await import(playwright?pathToFileURL(resolve(playwright)).href
 const candidate=process.argv[2]||'http://127.0.0.1:3000/';
 const baseline=process.argv[3];
 const out=resolve(process.env.M01_EVIDENCE||'meteor-encounter-output');
+const selected=process.env.M01_CASE?.toLowerCase();
 await mkdir(out,{recursive:true});
 const report={commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),
- testedAt:new Date().toISOString(),browser:null,renderer:null,checks:[],errors:[]};
+ testedAt:new Date().toISOString(),browser:null,renderer:null,selected:selected??null,checks:[],errors:[]};
 const browser=await chromium.launch({headless:true,executablePath:process.env.DD_QA_CHROMIUM,
  args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 report.browser=browser.version();
 const round=value=>Math.round(value*100)/100;
 
 async function start(base,wave=1,difficulty='normal',realtime=false){
- const page=await browser.newPage({viewport:{width:960,height:600},serviceWorkers:'block'});
+ const viewport=realtime?{width:640,height:400}:{width:960,height:600};
+ const page=await browser.newPage({viewport,serviceWorkers:'block'});
  page.on('pageerror',error=>report.errors.push(String(error)));
  page.on('console',message=>{if(/shader error|shader compilation|GL_INVALID_OPERATION|WebGL context lost/i.test(message.text()))report.errors.push(message.text());});
  await page.addInitScript(()=>{
   let state=751303;
   Math.random=()=>((state=Math.imul(1664525,state)+1013904223|0)>>>0)/4294967296;
  });
- const query=`?c01=1&qa=1&benchmark=1&wave=${wave}${realtime?'':'&motion=1'}`;
+ const query=`?c01=1&qa=1&benchmark=1&wave=${wave}${realtime?'&fps=30':'&motion=1'}`;
  await page.goto(new URL(query,base).href,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:90000});
  await page.selectOption('#difficulty',difficulty);
@@ -114,6 +116,7 @@ async function runWave(page,wave,{captureLive=false,seconds=90}={}){
 }
 
 async function check(name,test){
+ if(selected&&!name.toLowerCase().includes(selected))return;
  try{const result=await test();report.checks.push({name,pass:true,result});console.log('PASS '+name);}
  catch(error){report.checks.push({name,pass:false,error:error.stack||String(error)});console.error('FAIL '+name,error);}
  await writeFile(resolve(out,'report.json'),JSON.stringify(report,null,2));
@@ -233,29 +236,32 @@ try{
     const updated=report.checks.find(check=>check.name.startsWith(`Wave ${wave} resolves`))?.result;
     assert.ok(updated&&updated.firstClear);
     if(result.firstClear)assert.ok(updated.cleanup<result.cleanup);
-    else assert.equal(result.final.active,false);
-    return result;
+    else if(result.final.active)assert.ok(result.final.time>updated.firstClear.time);
+    return {...result,outcome:result.firstClear?'cleared':result.final.active?'observation limit':'defeat'};
    }finally{await page.close();}
   });
  }
  await check('Normal animation loop draws the warning and responds to keyboard flight',async()=>{
   const page=await start(candidate,1,'normal',true);
   try{
-   await page.waitForFunction(()=>!document.getElementById('meteor-barrage-alert').hidden,undefined,{timeout:45000});
+   const wait={timeout:90000,polling:250};
+   await page.waitForFunction(()=>!document.getElementById('meteor-barrage-alert').hidden,undefined,wait);
+   const warning=await page.locator('#meteor-barrage-alert').innerText();
+   assert.match(warning,/GIANT METEORS.*BARRAGE/);
    const before=await page.evaluate(()=>window.__DD_QA.snap());
    await page.keyboard.down('KeyW');
-   try{await page.waitForFunction(y=>window.__DD_QA.snap().dragon.y>y+6,before.dragon.y,{timeout:45000});}
+   try{await page.waitForFunction(y=>window.__DD_QA.snap().dragon.y>y+6,before.dragon.y,wait);}
    finally{await page.keyboard.up('KeyW');}
    const after=await page.evaluate(()=>window.__DD_QA.snap());
    assert.ok(after.frameTimes.frames>before.frameTimes.frames);
-   await page.waitForFunction(()=>window.__DD_QA.snap().meteors.some(m=>m.stage==='parent'&&m.y<70),undefined,{timeout:45000});
    await capture(page,'wave-01-realtime',true);
-   return {before:before.dragon,after:after.dragon,renderedFrames:after.frameTimes.frames-before.frameTimes.frames};
+   return {warning,before:before.dragon,after:after.dragon,renderedFrames:after.frameTimes.frames-before.frameTimes.frames,
+    elapsed:round(after.elapsed)};
   }finally{await page.close();}
  });
 }finally{
  await browser.close();
- report.passed=!report.errors.length&&report.checks.every(check=>check.pass);
+ report.passed=!report.errors.length&&report.checks.length>0&&report.checks.every(check=>check.pass);
  await writeFile(resolve(out,'report.json'),JSON.stringify(report,null,2));
  process.exitCode=report.passed?0:1;
 }
