@@ -18,6 +18,8 @@
  *     Gothic stone tower, Sullivan Hall, James S. White Hall, Duckrey, Stanton, Alliance
  */
 
+import { emitSunocoCanopyProps } from './corridor-architecture-v4.mjs';
+
 function makePrismaticGable(T, cx, baseY, cz, width, rise, depth, yaw, colorHex) {
   const s = new T.Shape();
   s.moveTo(-width * 0.5, 0);
@@ -61,7 +63,7 @@ function makeLandmarkSignCanvas(T, w, h, drawFn) {
 export function isLandmarkCandidateV2(b) {
   const label = `${b.name || ''} ${b.address || ''}`.toUpperCase();
   if (b.kind === 'landmark-theater' || b.kind === 'landmark-station') return true;
-  if (b.id === 'li-1067443') return true; // E.A. Wright Bank Note Company Building (2527-37 N Broad St)
+  if (b.id === 'li-1067443' || b.id === 'li-1071545' || b.id === 'li-1005865' || b.id === 'li-1004814') return true;
   if (b.kind === 'church') return true;
   if (b.kind === 'school' && (b.area >= 300 || /STANTON|DUCKREY|ELVERSON|ALLIANCE|ACADEMY/.test(label))) return true;
   if (b.kind === 'institutional' && (b.area >= 380 || /SHUSTERMAN|SULLIVAN|WHITE HALL|LIACOURAS|MESSIAH|LIBRARY|PAVILION/.test(label))) return true;
@@ -591,15 +593,20 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
           const px = ax + dx * t, pz = az + dz * t;
           const lH = Math.min(b.h * 0.46, 4.6);
           const lY = Math.min(b.h * 0.54, 6.5);
-          // Stone Gothic window frame + authentic deep leaded stained glass + central stone tracery mullion
+          // Stone Gothic window frame + authentic deep leaded stained glass + central stone tracery mullion + arched stone hood mold
+          const glassTone = (k % 3 === 0) ? 0x3b4e68 : ((k % 3 === 1) ? 0x4b3f58 : 0x374c45);
           pushTr(boxStoneTr, px + nx * 0.08, lY, pz + nz * 0.08, 1.38, lH + 0.32, 0.22, yaw, b.tc);
-          pushTr(boxStainedTr, px + nx * 0.15, lY, pz + nz * 0.15, 1.04, lH, 0.14, yaw, 0x384b62);
+          pushTr(boxStainedTr, px + nx * 0.15, lY, pz + nz * 0.15, 1.04, lH, 0.14, yaw, glassTone);
           pushTr(boxStoneTr, px + nx * 0.19, lY, pz + nz * 0.19, 0.10, lH, 0.12, yaw, b.tc);
+          pushTr(boxStoneTr, px + nx * 0.16, lY + lH * 0.54, pz + nz * 0.16, 1.54, 0.20, 0.28, yaw, b.tc);
         }
         if (len >= 9.0) {
           for (let k = 0; k <= lancets; k++) {
             const t = k / lancets;
-            pushTr(boxStoneTr, ax + dx * t + nx * 0.22, b.h * 0.45, az + dz * t + nz * 0.22, 0.46, b.h * 0.88, 0.44, yaw, b.tc);
+            const bxP = ax + dx * t + nx * 0.22, bzP = az + dz * t + nz * 0.22;
+            pushTr(boxStoneTr, bxP, b.h * 0.45, bzP, 0.46, b.h * 0.88, 0.44, yaw, b.tc);
+            // Sloped stone buttress weathering cap
+            pushTr(boxStoneTr, bxP, b.h * 0.90, bzP, 0.56, 0.22, 0.54, yaw, b.tc);
           }
         }
         if (!longestNave || len > longestNave.len) {
@@ -622,6 +629,8 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
         const stepW = Math.min(5.0, len * 0.44);
         pushTr(boxStoneTr, mx + nx * 0.75, 0.42, mz + nz * 0.75, stepW, 0.84, 1.50, yaw, b.tc);
         pushTr(boxDarkTr, mx + nx * 0.14, 1.95, mz + nz * 0.14, Math.min(2.6, stepW * 0.62), 3.1, 0.26, yaw, 0x4d2a24);
+        // Carved stone Gothic portal surround & hood molding
+        pushTr(boxStoneTr, mx + nx * 0.22, 3.65, mz + nz * 0.22, Math.min(3.3, stepW * 0.74), 0.34, 0.42, yaw, b.tc);
         pushTr(boxIronTr, mx + nx * 0.75, 1.02, mz + nz * 0.75, stepW + 0.15, 0.48, 0.10, yaw);
         if (isTall && !isMosque && b.h >= 11) {
           pushTr(drumStoneTr, mx + nx * 0.16, b.h * 0.72, mz + nz * 0.16, 1.28, 0.24, 1.28, yaw, b.tc);
@@ -687,22 +696,85 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
       continue;
     }
 
-    if (/WHITE HALL/.test(label)) {
-      // James S. White Hall (2112-50 N Broad): 4-5 story Temple brick + stone plinth + Broad lobby
+    if (b.id === 'li-1071545' || /SUNOCO/.test(label)) {
+      // Sunoco (2634-44 N Broad St): brick Food Mart + navy/amber canopy fascia wrap + open forecourt pump islands
       addWindowGridOnEdges(b, {
-        levels: 5,
-        bayStep: 3.3,
-        winW: 1.55,
-        winH: 1.95,
+        levels: 1,
+        bayStep: 3.4,
+        winW: 2.1,
+        winH: 2.35,
+        mullions: true,
+        sillColor: 0xd0d4d8,
+        frameColor: 0x1b3868
+      });
+      emitSunocoCanopyProps(b, { boxStoneTr, boxDarkTr, boxAluminumTr, boxGlowTr, pushTr });
+      continue;
+    }
+
+    if (b.id === 'li-1005865' || /CARNELL HALL/.test(label)) {
+      // Carnell Hall (1801-35 N Broad, 1929 William Harold Lee): 12-story Wissahickon schist & limestone Collegiate Gothic tower <= 66.49m
+      addWindowGridOnEdges(b, {
+        levels: 12,
+        bayStep: 3.4,
+        winW: 1.65,
+        winH: 2.35,
+        mullions: true,
+        sillColor: 0xd4ccb8,
+        frameColor: 0x2f373f,
+        buttressColor: 0x7d7870,
+        beltLevel: 7.4
+      });
+      const broadZ = Math.max(...b.p.map((pt) => pt[1])); // maxZ = Broad Street side (east parcel at z < 0)
+      pushTr(boxStoneTr, b.cx, 3.7, broadZ + 0.18, b.w * 0.84, 7.4, 0.42, 0, 0xcfc6b2);
+      pushTr(boxStoneTr, b.cx, b.h * 0.84, b.cz, b.w + 0.35, 0.44, b.d + 0.35, 0, 0xd4ccb8);
+      // Recessed Collegiate Gothic parapet & pinnacle crown strictly <= b.h (66.49m)
+      pushTr(boxStoneTr, b.cx, b.h - 1.15, b.cz, b.w * 0.56, 2.30, b.d * 0.56, 0, 0xbab19f);
+      pushTr(boxDarkTr, b.cx, b.h - 0.18, b.cz, b.w * 0.58, 0.36, b.d * 0.58, 0, 0x454950);
+      continue;
+    }
+
+    if (b.id === 'li-1071658' || /BUS GARAGE/.test(label)) {
+      // 2600 N Broad St Bus Garage (2600-20 N Broad, late 1950s depot): rhythmic concrete piers & recessed roll-up bus bays
+      addWindowGridOnEdges(b, {
+        levels: 2,
+        bayStep: 6.2,
+        winW: 3.6,
+        winH: 2.0,
+        mullions: true,
+        sillColor: 0xc2bcb0,
+        frameColor: 0x384148,
+        buttressColor: 0x9b9588,
+        beltLevel: 5.6
+      });
+      const eastBroadEdgeZ = Math.min(...b.p.map((pt) => pt[1]));
+      pushTr(boxStoneTr, b.cx, 6.2, eastBroadEdgeZ - 0.16, b.w * 0.92, 0.45, 0.40, 0, 0xc7c0b2);
+      for (let bx = -24; bx <= 24; bx += 12) {
+        pushTr(boxDarkTr, b.cx + bx, 2.5, eastBroadEdgeZ - 0.14, 5.4, 4.9, 0.32, 0, 0x2e343a);
+        pushTr(boxAluminumTr, b.cx + bx, 4.95, eastBroadEdgeZ - 0.22, 5.6, 0.24, 0.36, 0);
+      }
+      continue;
+    }
+
+    if (/WHITE HALL|ROCK HALL|KLEIN LAW|TEMPLE STUDENT/.test(label)) {
+      // Temple North Broad Campus Buildings (White Hall, Rock Hall, Klein Law, Student Services)
+      const isWhiteHall = /WHITE HALL/.test(label);
+      const levels = isWhiteHall ? 5 : Math.min(9, Math.max(4, b.stories || 5));
+      addWindowGridOnEdges(b, {
+        levels,
+        bayStep: isWhiteHall ? 3.3 : 3.5,
+        winW: 1.65,
+        winH: 2.05,
         mullions: true,
         sillColor: 0xd3cab6,
-        frameColor: 0x3f474e,
+        frameColor: 0x3b444b,
         beltLevel: 3.6
       });
-      const broadZ = Math.min(...b.p.map((pt) => pt[1]));
-      pushTr(boxStoneTr, b.cx, 1.8, broadZ - 0.15, b.w * 0.55, 3.6, 0.38, 0, 0xc9c0ac);
-      pushTr(boxGlassTr, b.cx, 1.9, broadZ - 0.30, 14.0, 3.1, 0.25, 0, 0x3b5360);
-      pushTr(boxAluminumTr, b.cx, 3.65, broadZ - 1.1, 14.8, 0.32, 2.0, 0);
+      const isWestSide = b.cz >= 0;
+      const broadZ = isWestSide ? Math.min(...b.p.map((pt) => pt[1])) : Math.max(...b.p.map((pt) => pt[1]));
+      const broadDir = isWestSide ? -1 : 1;
+      pushTr(boxStoneTr, b.cx, 1.8, broadZ + broadDir * 0.15, b.w * 0.58, 3.6, 0.38, 0, 0xc9c0ac);
+      pushTr(boxGlassTr, b.cx, 1.9, broadZ + broadDir * 0.28, Math.min(14.0, b.w * 0.42), 3.1, 0.24, 0, 0x3b5360);
+      pushTr(boxAluminumTr, b.cx, 3.65, broadZ + broadDir * 0.95, Math.min(14.8, b.w * 0.45), 0.32, 1.9, 0);
       continue;
     }
 

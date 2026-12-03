@@ -145,6 +145,18 @@ test('Evidence catalog enforces zero unsupported photo-verified claims & reconci
   const actualExclCount = ds.buildings.filter((b) => excl.has(String(b.id).replace(/^li-/, '')) || excl.has(String(b.bin || ''))).length;
   assert.equal(actualExclCount, 164);
 
+  // Verify exact reconciliation between catalog records & dataset refined tiers (no 698 vs 699 drift)
+  const refinedTiers = new Set([
+    'substantially-photo-verified-exterior',
+    'partially-photo-verified-architecture',
+    'surveyed-gis-and-assessment-refined',
+    'surveyed-gis-typological-refined'
+  ]);
+  const preservedIds = new Set(['li-1049207', 'li-1049203']);
+  const datasetRefinedSum = ds.buildings.filter((b) => refinedTiers.has(b.tier) && !preservedIds.has(b.id)).length;
+  assert.equal(catalog.individuallyReviewedRefinedCount, datasetRefinedSum, 'Catalog count must equal sum of non-preserved refined tiers in dataset');
+  assert.equal(catalog.downgradedUnsupportedPhotoClaims, 0);
+
   // Verify portability manifest reflects v3.1 ground datum & preserved Park 2429/2431
   assert.equal(portability.schemaVersion, '3.1.0');
   assert.equal(portability.coordinateContract.gameSpace.groundDatumY, -0.34);

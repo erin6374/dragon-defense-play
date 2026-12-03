@@ -1,21 +1,21 @@
 {
   "schemaVersion": "3.1.0",
-  "generatedAt": "2026-12-03T15:59:52.543Z",
+  "generatedAt": "2026-12-03T16:59:13.134Z",
   "totalDatasetBuildings": 8681,
-  "individuallyReviewedRefinedCount": 698,
-  "downgradedUnsupportedPhotoClaims": 88,
+  "individuallyReviewedRefinedCount": 738,
+  "downgradedUnsupportedPhotoClaims": 0,
   "breakdownByScope": {
-    "landmarksReconstructed": 122,
+    "landmarksReconstructed": 125,
     "primaryNorthBroadZoneA": 49,
     "crossStreetsZoneA": 527,
-    "assessedOrCornerZoneA": 0
+    "assessedOrCornerZoneA": 37
   },
   "datasetCompletenessSummary": {
-    "surveyed-gis-typological-refined": 686,
-    "surveyed-footprint-and-height-only": 6121,
-    "typological-architectural-model": 1861,
-    "substantially-photo-verified-exterior": 9,
-    "partially-photo-verified-architecture": 4
+    "surveyed-gis-typological-refined": 723,
+    "surveyed-footprint-and-height-only": 6122,
+    "typological-architectural-model": 1821,
+    "substantially-photo-verified-exterior": 10,
+    "partially-photo-verified-architecture": 5
   },
   "honestyPolicy": "Strict zero-inflation provenance: ONLY landmarks with verified external NRHP, Preservation Alliance, Temple archive, PHC designation, or Hidden City photographic evidence carry photo-verified tiers. All GIS + OPA / OSM typologically calibrated buildings carry honest surveyed-gis-and-assessment-refined or surveyed-gis-typological-refined tiers.",
   "records": [
@@ -49,10 +49,10 @@
       "heightMeters": 9.74,
       "areaSqM": 555,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (7b3c34), sash mullions, flat-parapet cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (LT International Beauty School)",
+      "refinementSummary": "LT International Beauty School storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 8d4c3c & recessed upper-floor window depth"
     },
     {
       "id": "li-1544665",
@@ -212,6 +212,24 @@
       "refinementSummary": "Calibrated masonry (7b3c34), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
     },
     {
+      "id": "li-1006707",
+      "bin": "1006707",
+      "address": "UNADDRESSED PARCEL",
+      "name": "Bagel Hut",
+      "zone": "B",
+      "kind": "accessory",
+      "family": "rear-accessory",
+      "roofType": "flat-parapet",
+      "stories": 1,
+      "heightMeters": 2.6,
+      "areaSqM": 16.5,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (c6beac), sash mullions, flat-parapet cornice, transom/porch & roof coping"
+    },
+    {
       "id": "li-1007658",
       "bin": "1007658",
       "address": "1430 W SUSQUEHANNA AVE",
@@ -224,10 +242,10 @@
       "heightMeters": 11.47,
       "areaSqM": 109.4,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (725849), sash mullions, flat-parapet cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (Tree House Books)",
+      "refinementSummary": "Tree House Books storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 915442 & recessed upper-floor window depth"
     },
     {
       "id": "li-1048515",
@@ -301,6 +319,7 @@
       "id": "li-1546951",
       "bin": "1546951",
       "address": "2500 N BROAD ST",
+      "name": "2500 N Broad Retail",
       "zone": "A",
       "kind": "commercial",
       "family": "corner-mixed-3s",
@@ -309,10 +328,10 @@
       "heightMeters": 7.72,
       "areaSqM": 607.9,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (8d4c3c), sash mullions, flat-parapet cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (2500 N Broad Retail)",
+      "refinementSummary": "2500 N Broad Retail storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 945242 & recessed upper-floor window depth"
     },
     {
       "id": "li-1026166",
@@ -382,6 +401,24 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (847e72), sash mullions, mansard-cornice cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1547103",
+      "bin": "1547103",
+      "address": "1726-50 N 13TH ST",
+      "name": "Ritter Hall",
+      "zone": "B",
+      "kind": "apartment",
+      "family": "midrise-apartment",
+      "roofType": "stepped-parapet",
+      "stories": 4,
+      "heightMeters": 20.56,
+      "areaSqM": 2750.1,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (9c5742), sash mullions, stepped-parapet cornice, transom/porch & roof coping"
     },
     {
       "id": "li-1007239",
@@ -521,10 +558,10 @@
       "heightMeters": 10.81,
       "areaSqM": 272.8,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (8d4c3c), sash mullions, flat-parapet cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (Tribe Cafe)",
+      "refinementSummary": "Tribe Cafe storefront profile: Warm brick cafe storefront with burgundy-bronze canopy & amber lit dining interior, masonry 9b5a44 & recessed upper-floor window depth"
     },
     {
       "id": "li-1048760",
@@ -682,6 +719,23 @@
       "refinementSummary": "Calibrated masonry (8f4b3b), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
     },
     {
+      "id": "li-1074641",
+      "bin": "1074641",
+      "address": "2534 N 15TH ST",
+      "zone": "B",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "roofType": "mansard-cornice",
+      "stories": 4,
+      "heightMeters": 12.29,
+      "areaSqM": 82.9,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (847e72), sash mullions, mansard-cornice cornice, transom/porch & roof coping"
+    },
+    {
       "id": "li-1067728",
       "bin": "1067728",
       "address": "1845 W HUNTINGDON ST",
@@ -700,6 +754,24 @@
       "refinementSummary": "Calibrated masonry (847e72), sash mullions, gable cornice, transom/porch & roof coping"
     },
     {
+      "id": "li-1071545",
+      "bin": "1071545",
+      "address": "2634-44 N BROAD ST",
+      "name": "Sunoco",
+      "zone": "C",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "roofType": "flat-parapet",
+      "stories": 1,
+      "heightMeters": 5.89,
+      "areaSqM": 414.4,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 66,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (Sunoco)",
+      "refinementSummary": "Sunoco storefront profile: North Broad corner Sunoco station with Food Mart glazing & steel-pier canopy over fuel islands, masonry b9b4a8 & recessed upper-floor window depth"
+    },
+    {
       "id": "li-1081122",
       "bin": "1081122",
       "address": "1523-49 W CUMBERLAND ST",
@@ -716,6 +788,23 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (847e72), sash mullions, stepped-parapet cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1048634",
+      "bin": "1048634",
+      "address": "2426 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "roofType": "bracketed-cornice",
+      "stories": 2,
+      "heightMeters": 7.61,
+      "areaSqM": 51.1,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (9c5742), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
     },
     {
       "id": "li-1046525",
@@ -821,6 +910,23 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (8f4b3b), sash mullions, mansard-cornice cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1074642",
+      "bin": "1074642",
+      "address": "2532 N 15TH ST",
+      "zone": "B",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "roofType": "mansard-cornice",
+      "stories": 4,
+      "heightMeters": 12.05,
+      "areaSqM": 42.6,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (847e72), sash mullions, mansard-cornice cornice, transom/porch & roof coping"
     },
     {
       "id": "li-1032413",
@@ -943,6 +1049,23 @@
       "refinementSummary": "Calibrated masonry (8f4b3b), sash mullions, mansard-cornice cornice, transom/porch & roof coping"
     },
     {
+      "id": "li-1074646",
+      "bin": "1074646",
+      "address": "2530 N 15TH ST",
+      "zone": "B",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "roofType": "mansard-cornice",
+      "stories": 4,
+      "heightMeters": 12.29,
+      "areaSqM": 88.3,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (847e72), sash mullions, mansard-cornice cornice, transom/porch & roof coping"
+    },
+    {
       "id": "li-1080359",
       "bin": "1080359",
       "address": "2441 N 15TH ST",
@@ -1026,6 +1149,23 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (847e72), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1049225",
+      "bin": "1049225",
+      "address": "2430 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "roofType": "bracketed-cornice",
+      "stories": 2,
+      "heightMeters": 7.65,
+      "areaSqM": 39.6,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (7b3c34), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
     },
     {
       "id": "li-1019259",
@@ -1302,6 +1442,23 @@
       "refinementSummary": "Calibrated masonry (847e72), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
     },
     {
+      "id": "li-1036307",
+      "bin": "1036307",
+      "address": "1501 W SERGEANT ST",
+      "zone": "B",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "roofType": "bracketed-cornice",
+      "stories": 3,
+      "heightMeters": 8.3,
+      "areaSqM": 62.8,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (847e72), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
       "id": "li-1068851",
       "bin": "1068851",
       "address": "2413 N 15TH ST",
@@ -1351,6 +1508,23 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (847e72), sash mullions, flat-parapet cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1037486",
+      "bin": "1037486",
+      "address": "1503 W SERGEANT ST",
+      "zone": "B",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "roofType": "bracketed-cornice",
+      "stories": 3,
+      "heightMeters": 8.47,
+      "areaSqM": 50.1,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (9c5742), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
     },
     {
       "id": "li-1050469",
@@ -1473,6 +1647,23 @@
       "refinementSummary": "Calibrated masonry (735746), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
     },
     {
+      "id": "li-1049223",
+      "bin": "1049223",
+      "address": "2442 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "roofType": "bracketed-cornice",
+      "stories": 2,
+      "heightMeters": 7.88,
+      "areaSqM": 33.5,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (c6beac), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
       "id": "li-1045723",
       "bin": "1045723",
       "address": "2418 N 15TH ST",
@@ -1570,10 +1761,10 @@
       "heightMeters": 6.64,
       "areaSqM": 191.8,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (b99d77), sash mullions, flat-parapet cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (Dunkin')",
+      "refinementSummary": "Dunkin' storefront profile: Corner 2-story Broad retail shopfront with Dunkin' orange/magenta fascia & warm lit dining interior, masonry 8d5240 & recessed upper-floor window depth"
     },
     {
       "id": "li-1053592",
@@ -1695,6 +1886,23 @@
       "refinementSummary": "Calibrated masonry (735746), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
     },
     {
+      "id": "li-1046719",
+      "bin": "1046719",
+      "address": "2408 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "roofType": "gable",
+      "stories": 2,
+      "heightMeters": 7.55,
+      "areaSqM": 40.5,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (847e72), sash mullions, gable cornice, transom/porch & roof coping"
+    },
+    {
       "id": "li-1026165",
       "bin": "1026165",
       "address": "2410 N 13TH ST",
@@ -1727,6 +1935,40 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (c6beac), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1049224",
+      "bin": "1049224",
+      "address": "2428 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "roofType": "gable",
+      "stories": 2,
+      "heightMeters": 7.54,
+      "areaSqM": 41.6,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (735746), sash mullions, gable cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1048636",
+      "bin": "1048636",
+      "address": "2440 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "roofType": "bracketed-cornice",
+      "stories": 2,
+      "heightMeters": 7.78,
+      "areaSqM": 35,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (735746), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
     },
     {
       "id": "li-1022737",
@@ -1935,6 +2177,23 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (8f4b3b), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1030003",
+      "bin": "1030003",
+      "address": "2528 N 15TH ST",
+      "zone": "B",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "roofType": "mansard-cornice",
+      "stories": 4,
+      "heightMeters": 12.17,
+      "areaSqM": 95.4,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (847e72), sash mullions, mansard-cornice cornice, transom/porch & roof coping"
     },
     {
       "id": "li-1063654",
@@ -2277,6 +2536,23 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (b09673), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1015114",
+      "bin": "1015114",
+      "address": "1300-24 W LEHIGH AVE",
+      "zone": "B",
+      "kind": "commercial",
+      "family": "corner-mixed-3s",
+      "roofType": "flat-parapet",
+      "stories": 1,
+      "heightMeters": 5.31,
+      "areaSqM": 184.2,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (725849), sash mullions, flat-parapet cornice, transom/porch & roof coping"
     },
     {
       "id": "li-1054926",
@@ -2689,6 +2965,23 @@
       "refinementSummary": "Calibrated masonry (b09673), sash mullions, gable cornice, transom/porch & roof coping"
     },
     {
+      "id": "li-1067444",
+      "bin": "1067444",
+      "address": "2523-25 N BROAD ST",
+      "zone": "B",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "roofType": "flat-parapet",
+      "stories": 3,
+      "heightMeters": 10.25,
+      "areaSqM": 1013.8,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (7c4134), sash mullions, flat-parapet cornice, transom/porch & roof coping"
+    },
+    {
       "id": "li-1079197",
       "bin": "1079197",
       "address": "2301-63 N 13TH ST",
@@ -2735,10 +3028,10 @@
       "heightMeters": 14.68,
       "areaSqM": 138.1,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (8d4c3c), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (Tribe Cafe North Annex)",
+      "refinementSummary": "Tribe Cafe North Annex storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 844c3d & recessed upper-floor window depth"
     },
     {
       "id": "li-1531016",
@@ -2753,10 +3046,10 @@
       "heightMeters": 14.92,
       "areaSqM": 130.5,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (7c4134), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (Ultimate Grooming II)",
+      "refinementSummary": "Ultimate Grooming II storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 8c4e3e & recessed upper-floor window depth"
     },
     {
       "id": "li-1079195",
@@ -2776,6 +3069,40 @@
       "refinementSummary": "Calibrated masonry (9c5742), sash mullions, gable cornice, transom/porch & roof coping"
     },
     {
+      "id": "li-1053427",
+      "bin": "1053427",
+      "address": "2436 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "roofType": "bracketed-cornice",
+      "stories": 2,
+      "heightMeters": 7.81,
+      "areaSqM": 49.4,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (735746), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1077799",
+      "bin": "1077799",
+      "address": "1502 W FIRTH ST",
+      "zone": "B",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "roofType": "bracketed-cornice",
+      "stories": 2,
+      "heightMeters": 8.09,
+      "areaSqM": 50.2,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (7b3c34), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
       "id": "li-1048761",
       "bin": "1048761",
       "address": "2405 N PARK AVE",
@@ -2791,6 +3118,23 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (8f4b3b), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1065575",
+      "bin": "1065575",
+      "address": "1500 W FIRTH ST",
+      "zone": "B",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "roofType": "bracketed-cornice",
+      "stories": 3,
+      "heightMeters": 8.19,
+      "areaSqM": 57.8,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (847e72), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
     },
     {
       "id": "li-1043480",
@@ -2825,6 +3169,23 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (735746), sash mullions, mansard-cornice cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1049220",
+      "bin": "1049220",
+      "address": "2404 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "roofType": "gable",
+      "stories": 2,
+      "heightMeters": 7.5,
+      "areaSqM": 41.2,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (7b3c34), sash mullions, gable cornice, transom/porch & roof coping"
     },
     {
       "id": "li-1054731",
@@ -3139,16 +3500,16 @@
       "name": "2600 N. Broad St. Bus Garage",
       "zone": "B",
       "kind": "garage",
-      "family": "institutional-civic",
+      "family": "corridor-commercial",
       "roofType": "flat-parapet",
       "stories": 4,
       "heightMeters": 13.49,
       "areaSqM": 6632.1,
-      "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 76,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (8f4b3b), sash mullions, flat-parapet cornice, transom/porch & roof coping"
+      "evidenceSource": "Late-1950s UPS / School District of Philadelphia Broad Street Bus Depot industrial facility survey & historical aerials",
+      "refinementSummary": "2600 N Broad St Bus Garage (2600-20 N Broad): Reinforced concrete fleet maintenance hall with rhythmic structural piers, clerestory glazing & rolled vehicle bays."
     },
     {
       "id": "li-1000618",
@@ -3221,6 +3582,23 @@
       "refinementSummary": "Calibrated masonry (8f4b3b), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
     },
     {
+      "id": "li-1023424",
+      "bin": "1023424",
+      "address": "1502 W SERGEANT ST",
+      "zone": "B",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "roofType": "bracketed-cornice",
+      "stories": 2,
+      "heightMeters": 8.09,
+      "areaSqM": 55.6,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (847e72), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
       "id": "li-1079079",
       "bin": "1079079",
       "address": "2300-60 N 13TH ST",
@@ -3250,10 +3628,10 @@
       "heightMeters": 10.35,
       "areaSqM": 221.9,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (725849), sash mullions, flat-parapet cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (Ultimate Grooming)",
+      "refinementSummary": "Ultimate Grooming storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 7b4235 & recessed upper-floor window depth"
     },
     {
       "id": "li-1502950",
@@ -3271,6 +3649,23 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (847e72), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1080347",
+      "bin": "1080347",
+      "address": "2538 N 15TH ST",
+      "zone": "B",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "roofType": "mansard-cornice",
+      "stories": 4,
+      "heightMeters": 12.07,
+      "areaSqM": 70.6,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (847e72), sash mullions, mansard-cornice cornice, transom/porch & roof coping"
     },
     {
       "id": "li-1043478",
@@ -3373,6 +3768,23 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (b09673), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1049226",
+      "bin": "1049226",
+      "address": "2434 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "roofType": "bracketed-cornice",
+      "stories": 2,
+      "heightMeters": 7.63,
+      "areaSqM": 41.1,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (9c5742), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
     },
     {
       "id": "li-1053580",
@@ -4199,6 +4611,23 @@
       "refinementSummary": "Calibrated masonry (7b3c34), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
     },
     {
+      "id": "li-1049227",
+      "bin": "1049227",
+      "address": "2432 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "roofType": "gable",
+      "stories": 2,
+      "heightMeters": 7.46,
+      "areaSqM": 38.8,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (9c5742), sash mullions, gable cornice, transom/porch & roof coping"
+    },
+    {
       "id": "li-1508516",
       "bin": "1508516",
       "address": "2243 N 15TH ST",
@@ -4348,10 +4777,10 @@
       "heightMeters": 5.24,
       "areaSqM": 195.8,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (a45f46), sash mullions, flat-parapet cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (Bright Minds)",
+      "refinementSummary": "Bright Minds storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry b59b78 & recessed upper-floor window depth"
     },
     {
       "id": "li-1542242",
@@ -4369,6 +4798,23 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (c6beac), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1049221",
+      "bin": "1049221",
+      "address": "2422 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "roofType": "bracketed-cornice",
+      "stories": 2,
+      "heightMeters": 7.67,
+      "areaSqM": 41.8,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (9c5742), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
     },
     {
       "id": "li-1055088",
@@ -4555,10 +5001,10 @@
       "heightMeters": 11.44,
       "areaSqM": 299.8,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (b99d77), sash mullions, flat-parapet cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (Hijaaz)",
+      "refinementSummary": "Hijaaz storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 844b3c & recessed upper-floor window depth"
     },
     {
       "id": "li-1068853",
@@ -4627,6 +5073,23 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (735746), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1047512",
+      "bin": "1047512",
+      "address": "2400 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "roofType": "bracketed-cornice",
+      "stories": 2,
+      "heightMeters": 7.75,
+      "areaSqM": 80.3,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (b09673), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
     },
     {
       "id": "li-1058001",
@@ -4794,10 +5257,10 @@
       "heightMeters": 12.27,
       "areaSqM": 138.8,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (b99d77), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (Temple Rainbow Retail)",
+      "refinementSummary": "Temple Rainbow Retail storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 844738 & recessed upper-floor window depth"
     },
     {
       "id": "li-1000588",
@@ -5153,10 +5616,10 @@
       "heightMeters": 12.12,
       "areaSqM": 301.8,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (a45f46), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (7-Eleven)",
+      "refinementSummary": "7-Eleven storefront profile: Convenience corner storefront with green/orange tri-band fascia & bright retail interior, masonry 925443 & recessed upper-floor window depth"
     },
     {
       "id": "li-1007161",
@@ -5171,10 +5634,10 @@
       "heightMeters": 12.54,
       "areaSqM": 158,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (83888c), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (Captain Hook's)",
+      "refinementSummary": "Captain Hook's storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 8a4d3e & recessed upper-floor window depth"
     },
     {
       "id": "li-1001220",
@@ -5295,6 +5758,23 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (847e72), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1049222",
+      "bin": "1049222",
+      "address": "2420 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "roofType": "gable",
+      "stories": 2,
+      "heightMeters": 7.52,
+      "areaSqM": 39.7,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (9c5742), sash mullions, gable cornice, transom/porch & roof coping"
     },
     {
       "id": "li-1055049",
@@ -5483,6 +5963,23 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (9c5742), sash mullions, mansard-cornice cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1046720",
+      "bin": "1046720",
+      "address": "2418 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "roofType": "gable",
+      "stories": 2,
+      "heightMeters": 7.43,
+      "areaSqM": 39.1,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (7b3c34), sash mullions, gable cornice, transom/porch & roof coping"
     },
     {
       "id": "li-1044067",
@@ -6011,10 +6508,10 @@
       "heightMeters": 12.02,
       "areaSqM": 170.6,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (b99d77), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (Captain Hook's West)",
+      "refinementSummary": "Captain Hook's West storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 824739 & recessed upper-floor window depth"
     },
     {
       "id": "li-1536710",
@@ -6046,10 +6543,10 @@
       "heightMeters": 16.2,
       "areaSqM": 105.7,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (725849), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (Temple Rainbow)",
+      "refinementSummary": "Temple Rainbow storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 8d4c3c & recessed upper-floor window depth"
     },
     {
       "id": "li-1525347",
@@ -6205,6 +6702,23 @@
       "refinementSummary": "Calibrated masonry (b09673), sash mullions, mansard-cornice cornice, transom/porch & roof coping"
     },
     {
+      "id": "li-1046721",
+      "bin": "1046721",
+      "address": "2416 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "roofType": "bracketed-cornice",
+      "stories": 2,
+      "heightMeters": 7.6,
+      "areaSqM": 54.9,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (7b3c34), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
       "id": "li-1514226",
       "bin": "1514226",
       "address": "2257 N PARK AVE",
@@ -6234,10 +6748,10 @@
       "heightMeters": 10.62,
       "areaSqM": 264,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (83888c), sash mullions, flat-parapet cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (Cure Discount Pharmacy)",
+      "refinementSummary": "Cure Discount Pharmacy storefront profile: Pharmacy teal-green fascia, bright interior aisles & masonry pilaster shopfront, masonry 8f5543 & recessed upper-floor window depth"
     },
     {
       "id": "li-1079498",
@@ -6746,10 +7260,10 @@
       "heightMeters": 11.71,
       "areaSqM": 1141.9,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (83888c), sash mullions, flat-parapet cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (K&L Fresh Donuts)",
+      "refinementSummary": "K&L Fresh Donuts storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 995843 & recessed upper-floor window depth"
     },
     {
       "id": "li-1005030",
@@ -8953,10 +9467,10 @@
       "heightMeters": 11.75,
       "areaSqM": 292.3,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (b99d77), sash mullions, flat-parapet cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (Temple Rainbow Shop)",
+      "refinementSummary": "Temple Rainbow Shop storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 965643 & recessed upper-floor window depth"
     },
     {
       "id": "li-1029747",
@@ -9330,10 +9844,10 @@
       "heightMeters": 16.02,
       "areaSqM": 127,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (725849), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (Eli Chinese & American)",
+      "refinementSummary": "Eli Chinese & American storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 995944 & recessed upper-floor window depth"
     },
     {
       "id": "li-1001214",
@@ -9918,6 +10432,24 @@
       "refinementSummary": "Calibrated masonry (847e72), sash mullions, gable cornice, transom/porch & roof coping"
     },
     {
+      "id": "li-1004814",
+      "bin": "1004814",
+      "address": "1715 N BROAD ST",
+      "name": "Rock Hall",
+      "zone": "B",
+      "kind": "mixed-apartment",
+      "family": "corridor-commercial",
+      "roofType": "bracketed-cornice",
+      "stories": 6,
+      "heightMeters": 20.22,
+      "areaSqM": 1001.7,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (b99d77), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
       "id": "li-1003967",
       "bin": "1003967",
       "address": "2115 N 13TH ST",
@@ -10334,10 +10866,46 @@
       "heightMeters": 11.62,
       "areaSqM": 75.8,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (83888c), sash mullions, flat-parapet cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (Tree House Books Studio)",
+      "refinementSummary": "Tree House Books Studio storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 864c3d & recessed upper-floor window depth"
+    },
+    {
+      "id": "li-1546934",
+      "bin": "1546934",
+      "address": "2508-10 N BROAD ST",
+      "name": "2508-10 N Broad Retail",
+      "zone": "B",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "roofType": "flat-parapet",
+      "stories": 2,
+      "heightMeters": 8.84,
+      "areaSqM": 980,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 66,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (2508-10 N Broad Retail)",
+      "refinementSummary": "2508-10 N Broad Retail storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 7b4135 & recessed upper-floor window depth"
+    },
+    {
+      "id": "li-1546940",
+      "bin": "1546940",
+      "address": "2512 N BROAD ST",
+      "name": "2512 N Broad Retail",
+      "zone": "B",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "roofType": "flat-parapet",
+      "stories": 3,
+      "heightMeters": 10.19,
+      "areaSqM": 529.1,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 66,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (2512 N Broad Retail)",
+      "refinementSummary": "2512 N Broad Retail storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry b09472 & recessed upper-floor window depth"
     },
     {
       "id": "li-1000590",
@@ -10461,6 +11029,24 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (c6beac), sash mullions, mansard-cornice cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1073049",
+      "bin": "1073049",
+      "address": "2532-34 N BROAD ST",
+      "name": "2532-34 N Broad Mixed",
+      "zone": "B",
+      "kind": "mixed-apartment",
+      "family": "corridor-commercial",
+      "roofType": "bracketed-cornice",
+      "stories": 4,
+      "heightMeters": 14.62,
+      "areaSqM": 2132.9,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 66,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (2532-34 N Broad Mixed)",
+      "refinementSummary": "2532-34 N Broad Mixed storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 8e5342 & recessed upper-floor window depth"
     },
     {
       "id": "li-1022817",
@@ -10863,6 +11449,23 @@
       "refinementSummary": "Calibrated masonry (9c5742), sash mullions, flat-parapet cornice, transom/porch & roof coping"
     },
     {
+      "id": "li-1049336",
+      "bin": "1049336",
+      "address": "2402 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "roofType": "gable",
+      "stories": 2,
+      "heightMeters": 7.51,
+      "areaSqM": 39.5,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (b09673), sash mullions, gable cornice, transom/porch & roof coping"
+    },
+    {
       "id": "li-1056743",
       "bin": "1056743",
       "address": "2411 N CARLISLE ST",
@@ -10948,6 +11551,23 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (7b3c34), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1067442",
+      "bin": "1067442",
+      "address": "2519R-21 N BROAD ST",
+      "zone": "B",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "roofType": "flat-parapet",
+      "stories": 2,
+      "heightMeters": 7.36,
+      "areaSqM": 304.2,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (83888c), sash mullions, flat-parapet cornice, transom/porch & roof coping"
     },
     {
       "id": "li-1003294",
@@ -11500,10 +12120,10 @@
       "heightMeters": 13.5,
       "areaSqM": 130,
       "completenessTier": "surveyed-gis-typological-refined",
-      "completenessPct": 58,
+      "completenessPct": 66,
       "opaAssessment": null,
-      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
-      "refinementSummary": "Calibrated masonry (8d4c3c), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (Eli Commercial)",
+      "refinementSummary": "Eli Commercial storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 8c513f & recessed upper-floor window depth"
     },
     {
       "id": "li-1006782",
@@ -11824,6 +12444,42 @@
       "refinementSummary": "Calibrated masonry (c6beac), sash mullions, gable cornice, transom/porch & roof coping"
     },
     {
+      "id": "li-1005865",
+      "bin": "1005865",
+      "address": "1801-35 N BROAD ST",
+      "name": "Carnell Hall",
+      "zone": "B",
+      "kind": "mixed-apartment",
+      "family": "institutional-civic",
+      "roofType": "stepped-parapet",
+      "stories": 10,
+      "heightMeters": 66.49,
+      "areaSqM": 2543.2,
+      "completenessTier": "substantially-photo-verified-exterior",
+      "completenessPct": 86,
+      "opaAssessment": null,
+      "evidenceSource": "William Harold Lee (1929 Conwell/Carnell Hall) + Temple University Archives & Bryn Mawr/PhillyBuildings Collegiate Gothic exterior photos",
+      "refinementSummary": "Carnell Hall (1801-35 N Broad): 12-story Wissahickon schist & Indiana limestone Collegiate Gothic tower <= 66.49m with 2-story limestone base & Gothic parapet crown."
+    },
+    {
+      "id": "li-1006776",
+      "bin": "1006776",
+      "address": "1801-35 N BROAD ST",
+      "name": "Speakman Hall",
+      "zone": "B",
+      "kind": "mixed-apartment",
+      "family": "corner-mixed-3s",
+      "roofType": "bracketed-cornice",
+      "stories": 3,
+      "heightMeters": 42.49,
+      "areaSqM": 5312.7,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 58,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
+      "refinementSummary": "Calibrated masonry (725849), sash mullions, bracketed-cornice cornice, transom/porch & roof coping"
+    },
+    {
       "id": "li-1002739",
       "bin": "1002739",
       "address": "1821-39 CECIL B MOORE AVE",
@@ -12033,6 +12689,42 @@
       "opaAssessment": null,
       "evidenceSource": "LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration",
       "refinementSummary": "Calibrated masonry (8f4b3b), sash mullions, gable cornice, transom/porch & roof coping"
+    },
+    {
+      "id": "li-1546929",
+      "bin": "1546929",
+      "address": "2520-22 N BROAD ST",
+      "name": "2520-22 N Broad Retail",
+      "zone": "B",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "roofType": "flat-parapet",
+      "stories": 2,
+      "heightMeters": 9.68,
+      "areaSqM": 862.9,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 66,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (2520-22 N Broad Retail)",
+      "refinementSummary": "2520-22 N Broad Retail storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 794d3f & recessed upper-floor window depth"
+    },
+    {
+      "id": "li-1546936",
+      "bin": "1546936",
+      "address": "2514-18 N BROAD ST",
+      "name": "2514-18 N Broad Retail",
+      "zone": "B",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "roofType": "flat-parapet",
+      "stories": 3,
+      "heightMeters": 11.35,
+      "areaSqM": 1280.6,
+      "completenessTier": "surveyed-gis-typological-refined",
+      "completenessPct": 66,
+      "opaAssessment": null,
+      "evidenceSource": "LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (2514-18 N Broad Retail)",
+      "refinementSummary": "2514-18 N Broad Retail storefront profile: translucent reflective glazing, lit interior core, brand fascia/awning, masonry 8b4c3d & recessed upper-floor window depth"
     }
   ]
 }

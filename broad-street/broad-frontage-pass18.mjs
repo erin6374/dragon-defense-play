@@ -21,7 +21,8 @@ function sign(T,scene,label,x,y,z,w,h,bg,fg,angle=0){
  const cv=document.createElement('canvas');cv.width=1024;cv.height=160;const ctx=cv.getContext('2d');if(!ctx)return;
  ctx.fillStyle=bg;ctx.fillRect(0,0,1024,160);ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 110px Arial,sans-serif';ctx.fillText(label,512,83,994);
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
- const obj=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex}));obj.position.set(x,y,z);obj.rotation.y=angle;obj.name='pass18-photo-sign-'+label;scene.add(obj);
+ const mat=T.MeshStandardMaterial?new T.MeshStandardMaterial({map:tex,roughness:0.74,metalness:0.04}):new T.MeshBasicMaterial({map:tex});
+ const obj=new T.Mesh(new T.PlaneGeometry(w,h),mat);obj.position.set(x,y,z);obj.rotation.y=angle;obj.name='pass18-photo-sign-'+label;scene.add(obj);
 }
 export function renderPass18(row,{T,box,block,mesh,scene}){
  const id=String(row.id);if(!PASS18_IDS.has(id))return false;

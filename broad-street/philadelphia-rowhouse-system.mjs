@@ -10,6 +10,7 @@
  *   - Authentic rear/alley & exposed corner-flank elevations (skipping party walls cleanly)
  */
 import { isLandmarkCandidateV2 } from './neighborhood-landmarks-v2.mjs';
+import { CORRIDOR_COMMERCIAL_SPECS, emitCorridorStorefront, emitWindowInteriorDepth } from './corridor-architecture-v4.mjs';
 
 const AWNING_COLORS = [0x8b2e2e, 0x264b3b, 0x243b59, 0x6f4b2a, 0x3b3d42, 0x7a3822];
 const PORCH_ROOF_COLORS = [0x4c4842, 0x58524b, 0x454a46, 0x5f4238];
@@ -86,6 +87,7 @@ export function populateBuildingTemplates(b, sec, helpers) {
   const hasBay = (flags & 4) !== 0 || family === 'bay-window-brownstone-3s';
   const isRow = b.kind === 'rowhouse';
   const isZoneA = b.zone === 'A';
+  const inPlayableCorridor = isZoneA || (b.cx >= -920 && b.cx <= 620 && Math.abs(b.cz) <= 155);
   const isAccessory = b.kind === 'accessory';
   const sashHex = b.sash || 0xe4dfd2;
 
@@ -101,7 +103,7 @@ export function populateBuildingTemplates(b, sec, helpers) {
   const areaSign = ringSignedArea(b.p) >= 0 ? 1 : -1;
   const levels = Math.min(11, Math.max(1, b.stories || 2));
   const floorH = b.h / levels;
-  const isCorridorCom = b.kind === 'commercial' || b.kind === 'mixed-apartment' || family === 'corner-mixed-3s' || family === 'corridor-commercial';
+  const isCorridorCom = b.kind === 'commercial' || b.kind === 'mixed-apartment' || Boolean(CORRIDOR_COMMERCIAL_SPECS[b.id]) || family === 'corner-mixed-3s' || family === 'corridor-commercial';
 
   // Identify longest/front-facing street edge so front porches/storefronts only face streets, not rear alleys
   let bestFrontIdx = -1;
@@ -179,10 +181,13 @@ export function populateBuildingTemplates(b, sec, helpers) {
             const px = ax + dx * t, pz = az + dz * t;
             const isLit = ((b.seed + lv * 7 + k * 13) % 4) === 0;
             const litTone = isLit ? LIT_ROOM_TONES[(b.seed + lv + k) % LIT_ROOM_TONES.length] : undefined;
-            pushTr(isLit ? sec.litWinMatrices : sec.winMatrices, px + nx * 0.08, wy, pz + nz * 0.08, 0.92, 1.28, 0.12, yaw, litTone);
+            pushTr(isLit ? sec.litWinMatrices : sec.winMatrices, px + nx * 0.08, wy, pz + nz * 0.08, 0.92, 1.28, 0.10, yaw, litTone);
+            if (inPlayableCorridor) {
+              emitWindowInteriorDepth(b, sec, { px, wy, pz, nx, nz, depthOff: 0.08, winW: 0.92, winH: 1.28, yaw, lv, k, isLit, pushTr });
+            }
             pushTr(sec.trimTransforms, px + nx * 0.10, wy + 0.66, pz + nz * 0.10, 1.06, 0.12, 0.15, yaw, b.tc);
-            if (isZoneA) {
-              pushTr(sec.sashTransforms, px + nx * 0.10, wy, pz + nz * 0.10, 0.88, 0.06, 0.14, yaw, sashHex);
+            if (inPlayableCorridor) {
+              pushTr(sec.sashTransforms, px + nx * 0.14, wy, pz + nz * 0.14, 0.88, 0.06, 0.12, yaw, sashHex);
             }
           }
         }
@@ -226,30 +231,7 @@ export function populateBuildingTemplates(b, sec, helpers) {
     for (let lv = 0; lv < levels; lv++) {
       const wy = (lv + 0.54) * floorH;
       if (lv === 0 && isCorridorCom && isPrimaryFront) {
-        // Commercial ground-floor storefront: masonry bulkhead + transom bar + mullions + recessed door + awning
-        const glW = Math.min(len * 0.86, bays * baySpacing);
-        const sfH = Math.min(3.3, floorH * 0.72);
-        // Granite / masonry bulkhead knee wall
-        pushTr(sec.trimTransforms, mx + nx * 0.10, 0.30, mz + nz * 0.10, len * 0.90, 0.60, 0.22, yaw, 0x3b3f44);
-        // Plate-glass storefront band
-        pushTr(sec.winMatrices, mx + nx * 0.10, 0.60 + sfH * 0.44, mz + nz * 0.10, glW, sfH * 0.78, 0.16, yaw);
-        // Transom bar + vertical storefront mullions
-        pushTr(sec.sashTransforms, mx + nx * 0.14, 0.60 + sfH * 0.68, mz + nz * 0.14, glW + 0.04, 0.08, 0.18, yaw, sashHex);
-        const mCols = Math.max(2, Math.min(6, bays + 1));
-        for (let mc = 0; mc <= mCols; mc++) {
-          const mt = (mc / mCols - 0.5) * glW;
-          const ux = dx / len, uz = dz / len;
-          pushTr(sec.sashTransforms, mx + ux * mt + nx * 0.14, 0.60 + sfH * 0.44, mz + uz * mt + nz * 0.14, 0.07, sfH * 0.80, 0.18, yaw, sashHex);
-        }
-        // Belt cornice + dark bronze/slate commercial signboard fascia above storefront
-        pushTr(sec.trimTransforms, mx + nx * 0.15, floorH * 0.92, mz + nz * 0.15, len * 0.94, 0.26, 0.32, yaw, b.tc);
-        pushTr(sec.trimTransforms, mx + nx * 0.14, floorH * 0.81, mz + nz * 0.14, glW * 0.82, 0.34, 0.20, yaw, 0x2a2f36);
-        // Commercial entrance door + threshold step
-        pushTr(sec.doorTransforms, mx + nx * 0.12, 1.15, mz + nz * 0.12, 1.35, 2.30, 0.20, yaw, b.ac);
-        if (isZoneA || b.seed % 2 === 0) {
-          const awnCol = AWNING_COLORS[b.seed % AWNING_COLORS.length];
-          pushTr(sec.awningTransforms, mx + nx * 0.62, floorH * 0.76, mz + nz * 0.62, glW * 0.90, 0.38, 1.15, yaw, awnCol);
-        }
+        emitCorridorStorefront(b, em, sec, { pushTr, isZoneA: inPlayableCorridor, bays, baySpacing, sashHex });
         continue;
       }
 
@@ -272,17 +254,20 @@ export function populateBuildingTemplates(b, sec, helpers) {
         const winDepthOff = inBay ? 0.69 : 0.08;
         const isLit = ((b.seed + lv * 7 + k * 13) % 4) === 0;
         const litTone = isLit ? LIT_ROOM_TONES[(b.seed + lv + k) % LIT_ROOM_TONES.length] : undefined;
-        pushTr(isLit ? sec.litWinMatrices : sec.winMatrices, px + nx * winDepthOff, wy, pz + nz * winDepthOff, winW, winH, 0.12, yaw, litTone);
+        pushTr(isLit ? sec.litWinMatrices : sec.winMatrices, px + nx * winDepthOff, wy, pz + nz * winDepthOff, winW, winH, 0.10, yaw, litTone);
+        if (inPlayableCorridor) {
+          emitWindowInteriorDepth(b, sec, { px, wy, pz, nx, nz, depthOff: winDepthOff, winW, winH, yaw, lv, k, isLit, pushTr });
+        }
 
-        if (isZoneA || (isRow && lv >= 1 && b.seed % 2 === 0)) {
+        if (inPlayableCorridor || (isRow && lv >= 1 && b.seed % 2 === 0)) {
           // Outer stone/brick lintel & projecting sill
           pushTr(sec.trimTransforms, px + nx * (winDepthOff + 0.03), wy + winH * 0.54, pz + nz * (winDepthOff + 0.03), winW * 1.16, 0.15, 0.18, yaw, b.tc);
-          if (isZoneA) {
+          if (inPlayableCorridor) {
             pushTr(sec.trimTransforms, px + nx * (winDepthOff + 0.04), wy - winH * 0.53, pz + nz * (winDepthOff + 0.04), winW * 1.12, 0.11, 0.18, yaw, b.tc);
-            // Double-hung horizontal meeting rail + vertical mullion sash frame!
-            pushTr(sec.sashTransforms, px + nx * (winDepthOff + 0.04), wy, pz + nz * (winDepthOff + 0.04), winW * 0.96, 0.055, 0.14, yaw, sashHex);
+            // Double-hung horizontal meeting rail + vertical mullion sash frame cleanly over glass & blinds!
+            pushTr(sec.sashTransforms, px + nx * (winDepthOff + 0.06), wy, pz + nz * (winDepthOff + 0.06), winW * 0.96, 0.055, 0.12, yaw, sashHex);
             if (!isRow || winW >= 0.85) {
-              pushTr(sec.sashTransforms, px + nx * (winDepthOff + 0.04), wy, pz + nz * (winDepthOff + 0.04), 0.05, winH * 0.96, 0.14, yaw, sashHex);
+              pushTr(sec.sashTransforms, px + nx * (winDepthOff + 0.06), wy, pz + nz * (winDepthOff + 0.06), 0.05, winH * 0.96, 0.12, yaw, sashHex);
             }
           }
         }

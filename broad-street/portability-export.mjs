@@ -47,7 +47,7 @@ function landmarkEnvelopeFor(b) {
 
 const portabilityRecords = dataset.buildings.map((b) => {
   const env = landmarkEnvelopeFor(b);
-  const geomSig = `v3.1|${b.h}|${env.shellH}|${env.peakH}|${b.fm || 'default'}|${b.rf || 'flat'}|${b.flags || 0}|${b.c}|${b.tc}|${b.ac}|${b.sash || 0}|${JSON.stringify(b.p)}`;
+  const geomSig = `v4.0|${b.h}|${env.shellH}|${env.peakH}|${b.fm || 'default'}|${b.rf || 'flat'}|${b.flags || 0}|${b.c}|${b.tc}|${b.ac}|${b.sash || 0}|${JSON.stringify(b.p)}`;
   const isComplex = b.area > 500 || b.p.length > 6 || b.kind.startsWith('landmark-') || b.kind === 'church';
   const ev = evidenceById.get(b.id);
   return {
@@ -113,8 +113,8 @@ const portabilityRecords = dataset.buildings.map((b) => {
 
 const manifest = {
   schemaVersion: '3.1.0',
-  sourceBranch: 'work/preview13-architectural-refinement',
-  baseCandidateRollbackRef: 'work/preview13-consolidated-showcase@d08724b7b3908bef7e3df8e29405ad8fc812ed19',
+  sourceBranch: 'work/preview13-corridor-refinement',
+  baseCandidateRollbackRef: 'work/preview13-architectural-refinement@5ed35816784e07941879e5cb308873790e493638',
   coordinateContract: {
     viewerSpace: {
       upAxis: 'Y',

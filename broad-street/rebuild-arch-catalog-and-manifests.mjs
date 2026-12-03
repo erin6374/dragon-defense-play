@@ -17,6 +17,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isLandmarkCandidateV2 } from './neighborhood-landmarks-v2.mjs';
+import { CORRIDOR_COMMERCIAL_SPECS } from './corridor-architecture-v4.mjs';
 import { assessments } from './assessment.js';
 import { viewerParcels, VIEWER_TO_GAME_X, VIEWER_TO_GAME_Z } from '../src/simulation/viewer-parcels.js';
 import { preparePark13Expansion } from '../src/rendering/park13-expansion.js';
@@ -106,6 +107,18 @@ const VERIFIED_PHOTO_EVIDENCE = {
     source: 'Temple University News dedication photos (Edward H. Rosen Hillel Center, 1441 W Norris St, Nov 2009)',
     note: 'Rosen Hillel Center (1441 W Norris): Contemporary 4-story brick & limestone student center with institutional curtain glazing (no church spire/cross).',
     c: 0x9a5946, tc: 0xd6cdb8, ac: 0x353c43, rf: 'flat-parapet', fm: 'institutional-civic', sash: 0x383e45, roof: 0x505458
+  },
+  'li-1005865': {
+    tier: 'substantially-photo-verified-exterior', pct: 86,
+    source: 'William Harold Lee (1929 Conwell/Carnell Hall) + Temple University Archives & Bryn Mawr/PhillyBuildings Collegiate Gothic exterior photos',
+    note: 'Carnell Hall (1801-35 N Broad): 12-story Wissahickon schist & Indiana limestone Collegiate Gothic tower <= 66.49m with 2-story limestone base & Gothic parapet crown.',
+    c: 0x7e786f, tc: 0xd4ccb8, ac: 0x2f373f, rf: 'stepped-parapet', fm: 'institutional-civic', sash: 0x2f373f, roof: 0x454950
+  },
+  'li-1071658': {
+    tier: 'partially-photo-verified-architecture', pct: 76,
+    source: 'Late-1950s UPS / School District of Philadelphia Broad Street Bus Depot industrial facility survey & historical aerials',
+    note: '2600 N Broad St Bus Garage (2600-20 N Broad): Reinforced concrete fleet maintenance hall with rhythmic structural piers, clerestory glazing & rolled vehicle bays.',
+    c: 0x87837a, tc: 0xc7c0b2, ac: 0x2e343a, rf: 'flat-parapet', fm: 'corridor-commercial', sash: 0x384148, roof: 0x565a5e
   }
 };
 
@@ -149,16 +162,18 @@ for (const b of dataset.buildings) {
 
   const isPrimaryBroad = isZoneA && /N BROAD ST/i.test(addrUpper);
   const isCrossCorridor = isZoneA && /SUSQUEHANNA|DAUPHIN|DIAMOND|YORK|CUMBERLAND|NORRIS|HAGERT|LETTERLY|CARLISLE|N 15TH|N 13TH|N PARK/i.test(addrUpper);
+  const isPlayableCorridor = b.cx >= -920 && b.cx <= 620 && Math.abs(b.cz) <= 155;
   const isAssessedZoneA = isZoneA && Boolean(assessment);
   const isZoneACornerOrLarge = isZoneA && (b.area >= 90 || b.kind === 'urban-block' || b.kind === 'commercial' || b.kind === 'mixed-apartment');
-  const isReviewed = Boolean(curEvidence || isLandmark || isPrimaryBroad || isCrossCorridor || isAssessedZoneA || isZoneACornerOrLarge);
+  const corridorSpec = CORRIDOR_COMMERCIAL_SPECS[b.id] || null;
+  const isReviewed = Boolean(curEvidence || corridorSpec || isLandmark || isPrimaryBroad || isCrossCorridor || isPlayableCorridor || isAssessedZoneA || isZoneACornerOrLarge);
 
   if (!isReviewed) {
-    // Ensure non-reviewed buildings NEVER retain stale photo-verified inflation
-    if (/photo/i.test(b.tier || '')) {
-      downgradedFakePhotoClaims++;
-      b.tier = assessment ? 'surveyed-gis-and-assessment-refined' : 'surveyed-gis-typological-refined';
-      b.pct = assessment ? 62 : 56;
+    // Reconcile tier counts strictly: non-reviewed parcels must NEVER retain refined/photo tiers outside the catalog
+    if (/photo|surveyed-gis-and-assessment-refined|surveyed-gis-typological-refined/i.test(b.tier || '')) {
+      if (/photo/i.test(b.tier || '')) downgradedFakePhotoClaims++;
+      b.tier = 'surveyed-footprint-and-height-only';
+      b.pct = assessment ? 48 : 42;
     }
     continue;
   }
@@ -201,10 +216,10 @@ for (const b of dataset.buildings) {
       ? BROAD_COMMERCIAL_PALETTES
       : ROWHOUSE_PALETTES;
     const pal = palList[(b.seed + Math.round(b.area)) % palList.length];
-    b.c = pal.c;
-    b.tc = pal.tc;
-    b.ac = pal.ac;
-    b.sash = pal.sash;
+    b.c = corridorSpec?.wallHex ?? pal.c;
+    b.tc = corridorSpec?.trimHex ?? pal.tc;
+    b.ac = corridorSpec?.awningHex ?? pal.ac;
+    b.sash = corridorSpec ? 0x2c3238 : pal.sash;
     b.roofColor = pal.roof;
     b.flags = (b.flags || 0) | 8;
 
@@ -216,14 +231,14 @@ for (const b of dataset.buildings) {
     // Strict provenance honesty: without direct external photographic/NRHP citation, NEVER classify as photo-verified!
     if (/photo/i.test(b.tier || '')) downgradedFakePhotoClaims++;
     b.tier = assessment ? 'surveyed-gis-and-assessment-refined' : 'surveyed-gis-typological-refined';
-    b.pct = assessment ? 64 : 58;
+    b.pct = corridorSpec ? (assessment ? 72 : 66) : (assessment ? 64 : 58);
   }
 
   catalogEntries.push({
     id: b.id,
     bin: b.bin,
     address: b.address,
-    name: b.name || undefined,
+    name: b.name || corridorSpec?.name || undefined,
     zone: b.zone,
     kind: b.kind,
     family: b.fm,
@@ -240,12 +255,16 @@ for (const b of dataset.buildings) {
     } : null,
     evidenceSource: curEvidence
       ? curEvidence.source
-      : (assessment
-        ? 'LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + aerial footprint alignment'
-        : 'LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration'),
+      : (corridorSpec
+        ? `LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (${corridorSpec.name})`
+        : (assessment
+          ? 'LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + aerial footprint alignment'
+          : 'LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration')),
     refinementSummary: curEvidence
       ? curEvidence.note
-      : `Calibrated masonry (${b.c.toString(16)}), sash mullions, ${b.rf} cornice, transom/porch & roof coping`
+      : (corridorSpec
+        ? `${corridorSpec.name} storefront profile: ${corridorSpec.note || 'translucent reflective glazing, lit interior core, brand fascia/awning'}, masonry ${b.c.toString(16)} & recessed upper-floor window depth`
+        : `Calibrated masonry (${b.c.toString(16)}), sash mullions, ${b.rf} cornice, transom/porch & roof coping`)
   });
 }
 
@@ -254,6 +273,16 @@ const tierCounts = {};
 for (const b of dataset.buildings) {
   const t = b.tier || 'surveyed-footprint-and-height-only';
   tierCounts[t] = (tierCounts[t] || 0) + 1;
+}
+const REFINED_TIERS = new Set([
+  'substantially-photo-verified-exterior',
+  'partially-photo-verified-architecture',
+  'surveyed-gis-and-assessment-refined',
+  'surveyed-gis-typological-refined'
+]);
+const refinedDatasetSum = dataset.buildings.filter((b) => REFINED_TIERS.has(b.tier) && !PRESERVED_PARK_IDS.has(b.id)).length;
+if (refinedDatasetSum !== catalogEntries.length) {
+  throw new Error(`Tier reconciliation mismatch: dataset refined sum (${refinedDatasetSum}) != catalogEntries (${catalogEntries.length})`);
 }
 
 writeFileSync(path.join(REPO, 'broad-street/expanded-neighborhood-data.json'), JSON.stringify(dataset));

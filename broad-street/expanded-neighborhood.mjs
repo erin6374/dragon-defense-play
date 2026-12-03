@@ -13,6 +13,7 @@
 
 import { populateBuildingTemplates } from './philadelphia-rowhouse-system.mjs';
 import { buildNeighborhoodLandmarksV2, isLandmarkCandidateV2 } from './neighborhood-landmarks-v2.mjs';
+import { buildCorridorStreetscapeExtras } from './corridor-architecture-v4.mjs';
 
 function createStandaloneEnvBank(T) {
   const mats = {
@@ -292,7 +293,10 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
         awningTransforms: [],
         ironTransforms: [],
         roofPitchTransforms: [],
-        roofUnitMatrices: []
+        roofUnitMatrices: [],
+        shopInteriorTransforms: [],
+        shopGlassTransforms: [],
+        blindBackingTransforms: []
       });
     }
   }
@@ -321,7 +325,10 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
     awningTransforms: [],
     ironTransforms: [],
     roofPitchTransforms: [],
-    roofUnitMatrices: []
+    roofUnitMatrices: [],
+    shopInteriorTransforms: [],
+    shopGlassTransforms: [],
+    blindBackingTransforms: []
   };
   corridorOccluderBucket.shellGroup.name = 'shells';
   corridorOccluderBucket.detailGroup.name = 'details';
@@ -342,8 +349,23 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
   });
   const dayGlassMat = new T.MeshStandardMaterial({
     color: 0x3b4d58,
-    roughness: 0.17,
-    metalness: 0.10
+    roughness: 0.14,
+    metalness: 0.20
+  });
+  const shopGlassMat = new T.MeshStandardMaterial({
+    color: 0x45606c,
+    roughness: 0.12,
+    metalness: 0.26,
+    transparent: true,
+    opacity: 0.62,
+    depthWrite: false
+  });
+  const shopInteriorMat = new T.MeshStandardMaterial({
+    color: 0xffffff,
+    emissive: 0xffd794,
+    emissiveIntensity: 0.28,
+    roughness: 0.75,
+    metalness: 0.02
   });
   const litGlassMat = new T.MeshStandardMaterial({
     color: 0xffffff,
@@ -398,6 +420,8 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
     patchMat(vertexWallMat, 'masonry', false);
     patchMat(groundPadMat, 'ground', false);
     patchMat(dayGlassMat, 'glass', false);
+    patchMat(shopGlassMat, 'glass', false);
+    patchMat(shopInteriorMat, 'litGlass', false);
     patchMat(litGlassMat, 'litGlass', false);
     patchMat(trimMat, 'masonry', false);
     patchMat(roofUnitMat, 'masonry', false);
@@ -409,6 +433,8 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
         corridorMats = {
         vertexWallMat: patchMat(vertexWallMat.clone(), 'masonry', true),
         dayGlassMat: patchMat(dayGlassMat.clone(), 'glass', true),
+        shopGlassMat: patchMat(shopGlassMat.clone(), 'glass', true),
+        shopInteriorMat: patchMat(shopInteriorMat.clone(), 'litGlass', true),
         litGlassMat: patchMat(litGlassMat.clone(), 'litGlass', true),
         trimMat: patchMat(trimMat.clone(), 'masonry', true),
         roofUnitMat: patchMat(roofUnitMat.clone(), 'masonry', true),
@@ -593,7 +619,7 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
     const isCor = sec === corridorOccluderBucket && !!corridorMats;
     const mBank = isCor
       ? corridorMats
-      : { vertexWallMat, dayGlassMat, litGlassMat, trimMat, roofUnitMat, ironRailingMat, awningMat };
+      : { vertexWallMat, dayGlassMat, shopGlassMat, shopInteriorMat, litGlassMat, trimMat, roofUnitMat, ironRailingMat, awningMat };
     const mergedShell = mergeColoredGeometries(T, sec.wallGeos);
     if (mergedShell) {
       const m = new T.Mesh(mergedShell, mBank.vertexWallMat);
@@ -605,6 +631,9 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
       if (im) targetGroup.add(im);
     };
     addInst('windows', mBank.dayGlassMat, sec.winMatrices, false);
+    addInst('window-blinds', mBank.trimMat, sec.blindBackingTransforms, true);
+    addInst('shop-interiors', mBank.shopInteriorMat, sec.shopInteriorTransforms, true, sec.litGroup || sec.detailGroup);
+    addInst('shop-glass', mBank.shopGlassMat, sec.shopGlassTransforms, false);
     addInst('windows-lit', mBank.litGlassMat, sec.litWinMatrices, true, sec.litGroup || sec.detailGroup);
     addInst('trim-lintels', mBank.trimMat, sec.trimTransforms, true);
     addInst('window-sashes', mBank.trimMat, sec.sashTransforms, true);
@@ -864,6 +893,15 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
   if (lotFenceBatch) root.add(lotFenceBatch);
   if (lotStripeBatch) root.add(lotStripeBatch);
 
+  const corridorStreetscape = buildCorridorStreetscapeExtras(T, root, dataset, {
+    buildGroundPatch,
+    pushTr,
+    makeBatch,
+    mergeColoredGeometries,
+    patchMat,
+    unitBox
+  });
+
   // Apply optional surface-realism shader or crater discard patch
   if (gameIntegration?.craterPatchFn) {
     gameIntegration.craterPatchFn(roadMat, 'expanded-road-crater');
@@ -1058,6 +1096,9 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
     const activeGlow = d > 0.18 && roomsOn ? Math.max(0, (d - 0.18) / 0.82) : 0;
     litGlassMat.emissiveIntensity = activeGlow * 1.60;
     if (corridorMats?.litGlassMat) corridorMats.litGlassMat.emissiveIntensity = activeGlow * 1.60;
+    shopInteriorMat.emissiveIntensity = 0.28 + d * 1.35;
+    if (corridorMats?.shopInteriorMat) corridorMats.shopInteriorMat.emissiveIntensity = 0.28 + d * 1.35;
+    corridorStreetscape?.setNight?.(d);
     marqueeGlowMat.emissiveIntensity = 0.25 + d * 1.45;
     if (corridorMats?.marqueeGlowMat) corridorMats.marqueeGlowMat.emissiveIntensity = 0.25 + d * 1.45;
     landmarksSystem.setNight(d);
@@ -1128,7 +1169,10 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
       vertexWallMat.dispose();
       groundPadMat.dispose();
       dayGlassMat.dispose();
+      shopGlassMat.dispose();
+      shopInteriorMat.dispose();
       litGlassMat.dispose();
+      corridorStreetscape?.dispose?.();
       trimMat.dispose();
       roofUnitMat.dispose();
       roadMat.dispose();

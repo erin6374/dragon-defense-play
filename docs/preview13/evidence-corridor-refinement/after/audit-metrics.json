@@ -1,0 +1,78 @@
+{
+  "capturedAt": "2026-12-03T16:55:50.951Z",
+  "errors": [],
+  "metrics": [
+    {
+      "id": "01-mcdonalds-2109-broad",
+      "label": "McDonald's (2109-21 N Broad) & Parking/Drive-thru",
+      "drawCalls": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "02-archwell-cvs-2131-broad",
+      "label": "ArchWell / Former Rite Aid (2131 N Broad) & Temple Rainbow (2152-58)",
+      "drawCalls": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "03-autozone-2431-broad",
+      "label": "AutoZone (2431-45 N Broad), Ruth Williams (2413) & Shell (2401)",
+      "drawCalls": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "04-west-broad-commercial-2300",
+      "label": "West Broad Commercial (2256-2356 N Broad: Salon, Eli, Cure Pharmacy, Tribe, Dunkin')",
+      "drawCalls": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "05-west-broad-2500-sunoco",
+      "label": "North Broad 2500-2644 Commercial (2500 N Broad, LT Beauty School, Station, Sunoco)",
+      "drawCalls": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "06-churches-institutions-corridor",
+      "label": "Corridor Churches & Institutions (2503 Broad, Dauphin, White Hall, Temple)",
+      "drawCalls": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "07-rowhouse-porch-stoop-close",
+      "label": "West Broad / 15th / Susquehanna Rowhouse Porches, Bays & Transoms",
+      "drawCalls": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "08-interior-glazing-storefronts-dusk",
+      "label": "Interior Depth, Storefront Glazing & Lit Window Rooms at Dusk",
+      "drawCalls": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "09-streetscape-lots-alleys-ground",
+      "label": "Sidewalks, Curbs, Alleys & Vacant/Parking Lot Contact",
+      "drawCalls": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "10-flight-corridor-day",
+      "label": "Playable Dragon Flight View Looking North-South along Broad",
+      "drawCalls": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "11-night-corridor-emergency",
+      "label": "Playable Night Emergency Corridor View",
+      "drawCalls": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "12-aerial-corridor-overview",
+      "label": "Aerial Panorama of Full Playable Broad Corridor",
+      "drawCalls": null,
+      "waterLeakCount": 0
+    }
+  ]
+}
