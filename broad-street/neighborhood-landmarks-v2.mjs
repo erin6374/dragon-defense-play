@@ -278,9 +278,16 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
       pushTr(boxDarkTr, px, 2.1, pz + 0.25, 8.6, 4.2, 0.6, 0, 0x262425);
       pushTr(boxGlassTr, px, 1.9, pz + 0.05, 6.8, 3.4, 0.25, 0, 0x354d58);
       pushTr(boxTerracottaTr, px, 2.2, pz - 0.12, 1.4, 3.8, 0.45, 0, 0xc7923a); // Ticket booth center pier
-      // Auditorium fly-loft stagehouse volume on rear roof
+      // Auditorium fly-loft stagehouse volume on rear roof + Carlisle St brick pilasters & stage-exit doors
       pushTr(boxBrickTr, b.cx, b.h + 2.0, b.cz + 13.5, Math.min(20.0, b.w * 0.62), 4.0, Math.min(16.0, b.d * 0.28), 0, 0x7c5a46);
       pushTr(boxDarkTr, b.cx, b.h + 4.15, b.cz + 13.5, Math.min(20.4, b.w * 0.63), 0.32, Math.min(16.4, b.d * 0.29), 0, 0x45494e);
+      for (const pxCar of [-307.5, -301.5, -295.5, -289.5]) {
+        pushTr(boxTerracottaTr, pxCar, b.h * 0.50, 65.82, 0.72, b.h * 0.96, 0.38, 0, 0xd4c7ab);
+      }
+      for (const dxExit of [-304.5, -292.5]) {
+        pushTr(boxDarkTr, dxExit, 1.35, 65.86, 1.65, 2.65, 0.24, 0, 0x2f353a);
+        pushTr(boxStoneTr, dxExit, 2.75, 65.88, 1.85, 0.20, 0.30, 0, 0xd8ceb8);
+      }
       continue;
     }
 

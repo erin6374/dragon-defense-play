@@ -302,6 +302,11 @@ export function populateBuildingTemplates(b, sec, helpers) {
     }
   }
 
+  if (isZoneA && !addedStreetDetail && pointInRing(b.cx, b.cz, b.p)) {
+    pushTr(sec.roofUnitMatrices, b.cx, b.h + 0.28, b.cz, Math.min(2.2, b.w * 0.32), 0.56, Math.min(2.0, b.d * 0.32));
+    addedStreetDetail = true;
+  }
+
   return {
     refinedZoneA: isZoneA && addedStreetDetail,
     templatedRowhouse: isRow && addedStreetDetail

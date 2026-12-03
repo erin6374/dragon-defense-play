@@ -376,7 +376,7 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
     const sec = sectorMap.get(secKey);
     const roofHex = b.roofColor || (b.kind === 'church' ? 0x454952 : roofShades[b.seed % roofShades.length]);
 
-    const ext = buildColoredExtrusion(T, b.p, b.h, b.c, roofHex, 0, b.zone === 'A' ? b.tc : null);
+    const ext = buildColoredExtrusion(T, b.p, b.h + 0.26, b.c, roofHex, -0.26, b.zone === 'A' ? b.tc : null);
     if (ext) sec.wallGeos.push(ext);
 
     const res = populateBuildingTemplates(b, sec, { pushTr, ringSignedArea, pointInRing, isEdgeAbuttingNeighbor });
@@ -423,30 +423,79 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
   }
 
   // -------------------------------------------------------------------------
-  // 2. EXPANDED STREETS, SIDEWALKS & REAL OPEN SPACES (Parks, Pitches, Lots)
+  // 2. EXPANDED STREETS, SIDEWALKS (INTERSECTION-TRIMMED) & REAL OPEN SPACES
   // -------------------------------------------------------------------------
   const roadTransforms = [];
   const walkTransforms = [];
   const stripeTransforms = [];
 
+  // Index road endpoints to detect cross-street intersections vs collinear block continuations
+  const roadEndGrid = new Map();
+  const addRoadEnd = (x, z, ux, uz, w) => {
+    const k = `${Math.round(x / 3)},${Math.round(z / 3)}`;
+    if (!roadEndGrid.has(k)) roadEndGrid.set(k, []);
+    roadEndGrid.get(k).push({ x, z, ux, uz, w });
+  };
+  for (const r of dataset.roads) {
+    const len = Math.hypot(r.x1 - r.x0, r.z1 - r.z0);
+    if (len < 1.0) continue;
+    const ux = (r.x1 - r.x0) / len, uz = (r.z1 - r.z0) / len;
+    addRoadEnd(r.x0, r.z0, ux, uz, r.w);
+    addRoadEnd(r.x1, r.z1, ux, uz, r.w);
+  }
+  const crossRoadHalfWidthAt = (px, pz, ux, uz) => {
+    const gx = Math.round(px / 3), gz = Math.round(pz / 3);
+    let maxW = 0;
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dz = -1; dz <= 1; dz++) {
+        const list = roadEndGrid.get(`${gx + dx},${gz + dz}`);
+        if (!list) continue;
+        for (const e of list) {
+          if (Math.hypot(e.x - px, e.z - pz) > 4.0) continue;
+          const dot = Math.abs(e.ux * ux + e.uz * uz);
+          if (dot < 0.72) maxW = Math.max(maxW, e.w * 0.5 + 0.4);
+        }
+      }
+    }
+    return maxW;
+  };
+
   for (const r of dataset.roads) {
     const mx = (r.x0 + r.x1) * 0.5, mz = (r.z0 + r.z1) * 0.5;
     if (inPreservedBroadRoad(mx, mz) && /Broad/i.test(r.name)) continue;
     const len = Math.hypot(r.x1 - r.x0, r.z1 - r.z0);
+    if (len < 0.5) continue;
     const yaw = Math.atan2(r.x1 - r.x0, r.z1 - r.z0);
-    // Road asphalt slab cleanly at topY = 0.120 (above aerial 0.10 & open spaces 0.112)
-    pushTr(roadTransforms, mx, 0.065, mz, r.w, 0.11, len + 0.6, yaw);
+    // Grounded road asphalt slab seated into baseTerrain (-0.24) with topY = 0.120
+    pushTr(roadTransforms, mx, -0.06, mz, r.w, 0.36, len + 0.8, yaw);
 
-    // Flanking left/right concrete sidewalk curbs (never spanning across the asphalt!)
+    // Flanking left/right concrete sidewalk curbs (trimmed cleanly at cross-street intersections!)
     const outsideAerialRoad = mx < -718 || mx > 388 || mz < -112 || mz > 6;
     if (outsideAerialRoad && r.w >= 9.0 && len >= 8) {
-      const nx = Math.cos(yaw), nz = -Math.sin(yaw);
-      const off = r.w * 0.5 + 1.35;
-      pushTr(walkTransforms, mx + nx * off, 0.066, mz + nz * off, 2.7, 0.145, len + 0.2, yaw);
-      pushTr(walkTransforms, mx - nx * off, 0.066, mz - nz * off, 2.7, 0.145, len + 0.2, yaw);
+      const ux = (r.x1 - r.x0) / len, uz = (r.z1 - r.z0) / len;
+      const trim0 = crossRoadHalfWidthAt(r.x0, r.z0, ux, uz);
+      const trim1 = crossRoadHalfWidthAt(r.x1, r.z1, ux, uz);
+      const walkLen = len - trim0 - trim1;
+      if (walkLen >= 2.2) {
+        const shift = (trim0 - trim1) * 0.5;
+        const wmx = mx + ux * shift, wmz = mz + uz * shift;
+        const nx = Math.cos(yaw), nz = -Math.sin(yaw);
+        const off = r.w * 0.5 + 1.35;
+        // Grounded sidewalk topY = 0.140, bottom = -0.22 (meets baseTerrain cleanly)
+        pushTr(walkTransforms, wmx + nx * off, -0.04, wmz + nz * off, 2.7, 0.36, walkLen + 0.1, yaw);
+        pushTr(walkTransforms, wmx - nx * off, -0.04, wmz - nz * off, 2.7, 0.36, walkLen + 0.1, yaw);
+      }
       if (r.w >= 13.0 && len >= 14) {
         for (let d = -len * 0.35; d <= len * 0.35; d += 9.0) {
           pushTr(stripeTransforms, mx + Math.sin(yaw) * d, 0.128, mz + Math.cos(yaw) * d, 0.16, 0.015, 3.6, yaw);
+        }
+      }
+      // Subtle crosswalk bars at major Zone A intersections
+      if (Math.abs(mx) < 550 && Math.abs(mz) < 280 && trim0 > 3.5 && len >= 14) {
+        const cx = r.x0 + ux * (trim0 + 0.9), cz = r.z0 + uz * (trim0 + 0.9);
+        for (let s = -r.w * 0.36; s <= r.w * 0.36; s += 1.1) {
+          const nx = Math.cos(yaw), nz = -Math.sin(yaw);
+          pushTr(stripeTransforms, cx + nx * s, 0.126, cz + nz * s, 0.42, 0.014, 1.55, yaw);
         }
       }
     }
@@ -454,7 +503,7 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
 
   // Add complete continuous West Broad Sidewalk slab along extended Broad corridor (`z ~ +6..+10.5`)
   for (let x = -1240; x < 920; x += 240) {
-    pushTr(walkTransforms, x + 120, 0.072, 8.4, 240, 0.145, 4.4, 0);
+    pushTr(walkTransforms, x + 120, -0.03, 8.4, 240, 0.34, 4.4, 0);
   }
 
   // Railway Corridors, North Broad Underpass & Viaduct Embankments (SEPTA / Reading)
@@ -534,7 +583,7 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
   for (const op of dataset.openSpaces) {
     if (inPreservedBroadRoad(op.cx, op.cz)) continue;
     const hex = parkColors[op.kind] ?? 0x67715c;
-    const pad = buildGroundPatch(T, op.p, hex, op.kind === 'parking-lot' ? 0.110 : 0.114, 0.045);
+    const pad = buildGroundPatch(T, op.p, hex, op.kind === 'parking-lot' ? 0.110 : 0.114, 0.36);
     if (pad) openGeos.push(pad);
   }
   const mergedOpen = mergeColoredGeometries(T, openGeos);
@@ -559,14 +608,29 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
   const trunkGeo = new T.CylinderGeometry(0.14, 0.19, 3.1, 7);
   const crownGeo = new T.IcosahedronGeometry(1.75, 1);
 
-  // West Broad St Philadelphia Streetlights & Trees (z ~ +6.6 sidewalk, avoiding intersections)
+  // West Broad St Philadelphia Streetlights & Trees (z ~ +6.6 sidewalk, avoiding intersections & buildings)
   const crossApproxX = [-688, -544, -370, -196, -24, 152, 328];
-  const nearCrossX = (px) => crossApproxX.some(cx => Math.abs(px - cx) < 16) || (px >= -308 && px <= -285);
+  const nearCrossX = (px) => crossApproxX.some(cx => Math.abs(px - cx) < 16) || (px >= -314 && px <= -280);
+  const propClearOfBuildings = (px, pz) => {
+    const k = `${Math.floor(px / 40)},${Math.floor(pz / 40)}`;
+    const list = neighborGrid.get(k);
+    if (!list) return true;
+    for (const b of list) {
+      if (pointInRing(px, pz, b.p)) return false;
+      for (let j = 0; j < b.p.length; j++) {
+        const [ax, az] = b.p[j], [bx, bz] = b.p[(j + 1) % b.p.length];
+        if (distPtSeg(px, pz, ax, az, bx, bz) < 1.35) return false;
+      }
+    }
+    return true;
+  };
   for (let x = -710; x <= 370; x += 26) {
     if (nearCrossX(x)) continue;
-    pushTr(lampPostTransforms, x, 3.25, 6.6, 0.16, 6.5, 0.16, 0);
-    pushTr(lampLuminaireTransforms, x, 6.45, 6.1, 0.72, 0.16, 0.34, 0);
-    if ((Math.abs(x) % 52) < 26) {
+    if (propClearOfBuildings(x, 6.6)) {
+      pushTr(lampPostTransforms, x, 3.25, 6.6, 0.16, 6.5, 0.16, 0);
+      pushTr(lampLuminaireTransforms, x, 6.45, 6.1, 0.72, 0.16, 0.34, 0);
+    }
+    if ((Math.abs(x) % 52) < 26 && propClearOfBuildings(x + 12, 6.8)) {
       pushTr(treeTrunkTransforms, x + 12, 1.65, 6.8, 1, 1, 1, 0);
       pushTr(treeCanopyTransforms, x + 12, 3.85, 6.8, 1.0, 0.92, 1.0, (x % 6) * 0.5, 0x4b6a3b);
     }
