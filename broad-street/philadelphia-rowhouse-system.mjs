@@ -13,25 +13,67 @@ import { isLandmarkCandidateV2 } from './neighborhood-landmarks-v2.mjs';
 
 const AWNING_COLORS = [0x8b2e2e, 0x264b3b, 0x243b59, 0x6f4b2a, 0x3b3d42, 0x7a3822];
 const PORCH_ROOF_COLORS = [0x4c4842, 0x58524b, 0x454a46, 0x5f4238];
+const LIT_ROOM_TONES = [0xffcf78, 0xffe4ad, 0xf2b55c, 0xcce2ff];
 
 export function populateBuildingTemplates(b, sec, helpers) {
   const { pushTr, ringSignedArea, pointInRing, isEdgeAbuttingNeighbor } = helpers;
 
-  // Zone C renders batched vertex-colored footprints + tall tower spandrels
+  // Zone C renders batched footprints + realistic high-rise/mid-rise facade articulation,
+  // lit night windows, corner pilasters & rooftop penthouse mechanical bulkheads
   if (b.zone === 'C') {
-    if (b.h >= 24 && b.p.length >= 4) {
+    const levelsC = Math.max(1, b.stories || Math.round(b.h / 3.2));
+    const floorHC = b.h / levelsC;
+    if (b.h >= 12.5 && b.p.length >= 4) {
       const areaSign = ringSignedArea(b.p) >= 0 ? 1 : -1;
       for (let i = 0; i < b.p.length; i++) {
         const [ax, az] = b.p[i], [bx, bz] = b.p[(i + 1) % b.p.length];
         const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz);
-        if (len < 12) continue;
+        if (len < 4.5) continue;
+        const mx = (ax + bx) * 0.5, mz = (az + bz) * 0.5;
+        if (isEdgeAbuttingNeighbor?.(b, mx, mz)) continue;
         const yaw = -Math.atan2(dz, dx);
         const nx = (dz / len) * areaSign, nz = (-dx / len) * areaSign;
-        for (let lv = 2; lv < b.stories - 1; lv += 2) {
-          const wy = (lv + 0.5) * (b.h / b.stories);
-          pushTr(sec.winMatrices, (ax + bx) * 0.5 + nx * 0.12, wy, (az + bz) * 0.5 + nz * 0.12, len * 0.86, 1.35, 0.18, yaw);
+        const ux = dx / len, uz = dz / len;
+
+        // Top parapet cornice + mid-height belt band on tall slabs
+        pushTr(sec.trimTransforms, mx + nx * 0.14, b.h - 0.22, mz + nz * 0.14, len + 0.14, 0.36, 0.28, yaw, b.tc || 0x8d887e);
+        if (b.h >= 20) {
+          pushTr(sec.trimTransforms, mx + nx * 0.12, b.h * 0.52, mz + nz * 0.12, len + 0.10, 0.24, 0.22, yaw, b.tc || 0x8d887e);
+          // Corner masonry pilasters breaking flat box silhouettes
+          for (const side of [-0.47, 0.47]) {
+            pushTr(sec.trimTransforms, mx + ux * (len * side) + nx * 0.12, b.h * 0.5, mz + uz * (len * side) + nz * 0.12, 0.55, b.h * 0.96, 0.26, yaw, b.tc || 0x7a756c);
+          }
+        }
+
+        // Individualized bay window grid + seeded night lit rooms (~24% lit)
+        const stepM = b.h >= 20 ? 3.4 : 3.0;
+        const cols = Math.min(10, Math.max(1, Math.floor((len - 1.2) / stepM)));
+        const winW = Math.min(1.35, (len / cols) * 0.52);
+        const winH = Math.min(1.65, floorHC * 0.52);
+        const lvStep = b.h >= 26 ? 2 : 1;
+        for (let lv = 1; lv < levelsC; lv += lvStep) {
+          const wy = (lv + 0.54) * floorHC;
+          if (wy > b.h - 0.8) continue;
+          for (let c = 0; c < cols; c++) {
+            const t = ((c + 0.5) / cols - 0.5) * (len - 1.0);
+            const wx = mx + ux * t + nx * 0.09, wz = mz + uz * t + nz * 0.09;
+            const isLit = ((b.seed + lv * 11 + c * 17 + i * 5) % 4) === 0;
+            const litTone = isLit ? LIT_ROOM_TONES[(b.seed + lv + c) % LIT_ROOM_TONES.length] : undefined;
+            pushTr(isLit ? sec.litWinMatrices : sec.winMatrices, wx, wy, wz, winW, winH, 0.14, yaw, litTone);
+          }
         }
       }
+    }
+    // Rooftop stepped mechanical penthouse / bulkheads / HVAC to eliminate flat box skylines
+    if (b.h >= 14 && b.area >= 220 && pointInRing(b.cx, b.cz, b.p)) {
+      const phW = Math.min(6.2, b.w * 0.42), phD = Math.min(5.6, b.d * 0.42), phH = b.h >= 24 ? 3.2 : 1.7;
+      pushTr(sec.roofUnitMatrices, b.cx, b.h + phH * 0.5, b.cz, phW, phH, phD, 0);
+      if (b.h >= 22) {
+        pushTr(sec.trimTransforms, b.cx, b.h + phH + 0.12, b.cz, phW + 0.24, 0.24, phD + 0.24, 0, b.tc || 0x76746e);
+      }
+    } else if (b.area >= 95 && b.h >= 6.0 && Math.abs(b.cx) < 820 && Math.abs(b.cz) < 520 && (b.seed % 3 !== 0) && pointInRing(b.cx, b.cz, b.p)) {
+      const uh = 0.55 + (b.seed % 3) * 0.32;
+      pushTr(sec.roofUnitMatrices, b.cx, b.h + uh * 0.5, b.cz, Math.min(2.6, b.w * 0.28), uh, Math.min(2.4, b.d * 0.28), 0);
     }
     return { refinedZoneA: false, templatedRowhouse: false };
   }
@@ -124,18 +166,24 @@ export function populateBuildingTemplates(b, sec, helpers) {
       }
     }
 
-    // Exposed long flank / alley-side elevations in Zone A
+    // Exposed long flank / alley-side elevations in Zone A + Broad/Park-adjacent Zone B buildings
+    // (eliminates blank tan/grey side walls facing Broad St in North/South oblique views)
     if (isLongSide) {
-      if (isZoneA && len >= 7.0) {
-        const rearBays = Math.min(4, Math.max(1, Math.floor((len - 2.0) / 4.2)));
-        for (let lv = 0; lv < Math.min(levels, 4); lv++) {
+      const exposedNearCorridor = !isZoneA && Math.abs(b.cz) < 185 && len >= 6.5;
+      if ((isZoneA || exposedNearCorridor) && len >= 6.5) {
+        const rearBays = Math.min(5, Math.max(2, Math.floor((len - 1.5) / 3.8)));
+        for (let lv = 0; lv < Math.min(levels, 5); lv++) {
           const wy = (lv + 0.54) * floorH;
           for (let k = 0; k < rearBays; k++) {
             const t = (k + 0.5) / rearBays;
             const px = ax + dx * t, pz = az + dz * t;
-            pushTr(sec.winMatrices, px + nx * 0.07, wy, pz + nz * 0.07, 0.88, 1.25, 0.12, yaw);
-            pushTr(sec.trimTransforms, px + nx * 0.10, wy + 0.66, pz + nz * 0.10, 1.02, 0.12, 0.15, yaw, b.tc);
-            pushTr(sec.sashTransforms, px + nx * 0.10, wy, pz + nz * 0.10, 0.86, 0.06, 0.14, yaw, sashHex);
+            const isLit = ((b.seed + lv * 7 + k * 13) % 4) === 0;
+            const litTone = isLit ? LIT_ROOM_TONES[(b.seed + lv + k) % LIT_ROOM_TONES.length] : undefined;
+            pushTr(isLit ? sec.litWinMatrices : sec.winMatrices, px + nx * 0.08, wy, pz + nz * 0.08, 0.92, 1.28, 0.12, yaw, litTone);
+            pushTr(sec.trimTransforms, px + nx * 0.10, wy + 0.66, pz + nz * 0.10, 1.06, 0.12, 0.15, yaw, b.tc);
+            if (isZoneA) {
+              pushTr(sec.sashTransforms, px + nx * 0.10, wy, pz + nz * 0.10, 0.88, 0.06, 0.14, yaw, sashHex);
+            }
           }
         }
         addedStreetDetail = true;
@@ -143,8 +191,8 @@ export function populateBuildingTemplates(b, sec, helpers) {
       continue;
     }
 
-    // Zone B courtyard sampling skip
-    const facesBroadOrPrimary = Math.abs(nz) > 0.55 || len > 8.5;
+    // Zone B courtyard sampling skip (keep all Broad/Park corridor faces active)
+    const facesBroadOrPrimary = Math.abs(nz) > 0.52 || Math.abs(b.cz) < 185 || len > 7.5;
     if (!isZoneA && isRow && !facesBroadOrPrimary) continue;
 
     // -------------------------------------------------------------------
@@ -192,8 +240,9 @@ export function populateBuildingTemplates(b, sec, helpers) {
           const ux = dx / len, uz = dz / len;
           pushTr(sec.sashTransforms, mx + ux * mt + nx * 0.14, 0.60 + sfH * 0.44, mz + uz * mt + nz * 0.14, 0.07, sfH * 0.80, 0.18, yaw, sashHex);
         }
-        // Belt cornice above ground floor
+        // Belt cornice + dark bronze/slate commercial signboard fascia above storefront
         pushTr(sec.trimTransforms, mx + nx * 0.15, floorH * 0.92, mz + nz * 0.15, len * 0.94, 0.26, 0.32, yaw, b.tc);
+        pushTr(sec.trimTransforms, mx + nx * 0.14, floorH * 0.81, mz + nz * 0.14, glW * 0.82, 0.34, 0.20, yaw, 0x2a2f36);
         // Commercial entrance door + threshold step
         pushTr(sec.doorTransforms, mx + nx * 0.12, 1.15, mz + nz * 0.12, 1.35, 2.30, 0.20, yaw, b.ac);
         if (isZoneA || b.seed % 2 === 0) {
@@ -219,8 +268,9 @@ export function populateBuildingTemplates(b, sec, helpers) {
         const winW = isRow ? Math.min(0.98, (len / bays) * 0.46) : Math.min(1.18, (len / bays) * 0.50);
         const winH = (b.kind === 'industrial') ? Math.min(2.25, floorH * 0.62) : Math.min(1.68, floorH * 0.52);
         const winDepthOff = (buildBoxBay && lv >= 1 && Math.abs(t - 0.5) < 0.32) ? 0.70 : 0.08;
-        const isLit = ((b.seed + lv * 7 + k * 13) % 5) === 0;
-        pushTr(isLit ? sec.litWinMatrices : sec.winMatrices, px + nx * winDepthOff, wy, pz + nz * winDepthOff, winW, winH, 0.12, yaw);
+        const isLit = ((b.seed + lv * 7 + k * 13) % 4) === 0;
+        const litTone = isLit ? LIT_ROOM_TONES[(b.seed + lv + k) % LIT_ROOM_TONES.length] : undefined;
+        pushTr(isLit ? sec.litWinMatrices : sec.winMatrices, px + nx * winDepthOff, wy, pz + nz * winDepthOff, winW, winH, 0.12, yaw, litTone);
 
         if (isZoneA || (isRow && lv >= 1 && b.seed % 2 === 0)) {
           // Outer stone/brick lintel & projecting sill

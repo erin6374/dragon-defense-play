@@ -648,11 +648,33 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
   const brickMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, metalness: 0.03 });
   const terracottaMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.52, metalness: 0.08 });
   const aluMat = new T.MeshStandardMaterial({ color: 0x9aa3aa, roughness: 0.42, metalness: 0.58 });
-  const glassMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.22, metalness: 0.24 });
-  const litGlassMat = new T.MeshStandardMaterial({ color: 0x2d3f4a, emissive: 0xffe09a, emissiveIntensity: 0.0, roughness: 0.22, metalness: 0.18 });
+  const glassMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.17, metalness: 0.10 });
+  const litGlassMat = new T.MeshStandardMaterial({ color: 0x2d3f4a, emissive: 0xffe09a, emissiveIntensity: 0.0, roughness: 0.22, metalness: 0.15 });
   const stainedMat = new T.MeshStandardMaterial({ color: 0x5c7aa6, emissive: 0x6f8ec9, emissiveIntensity: 0.08, roughness: 0.28, metalness: 0.15 });
   const ironMat = new T.MeshStandardMaterial({ color: 0x22262a, roughness: 0.55, metalness: 0.55 });
   const gableMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0.04 });
+
+  const patchFn = ctx.onPatchMaterial;
+  if (patchFn) {
+    const cf = !!ctx.corridorFade;
+    patchFn(stoneMat, 'masonry', cf);
+    patchFn(darkMat, 'masonry', cf);
+    patchFn(brickMat, 'masonry', cf);
+    patchFn(terracottaMat, 'masonry', cf);
+    patchFn(aluMat, 'masonry', cf);
+    patchFn(glassMat, 'glass', cf);
+    patchFn(litGlassMat, 'litGlass', cf);
+    patchFn(stainedMat, 'litGlass', cf);
+    patchFn(ironMat, 'masonry', cf);
+    patchFn(gableMat, 'masonry', cf);
+    if (mats?.marqueeGlowMat && !mats.marqueeGlowMat._exp3Patched && !cf) {
+      mats.marqueeGlowMat._exp3Patched = true;
+      patchFn(mats.marqueeGlowMat, 'litGlass', false);
+    }
+    for (const sm of landmarkSignMats) {
+      patchFn(sm, 'litGlass', cf);
+    }
+  }
 
   const batches = [
     makeBatch(T, 'landmarks-stone', unitBox, stoneMat, boxStoneTr, true),
@@ -687,9 +709,9 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
     setNight(isNight) {
       const d = typeof isNight === 'number' ? Math.max(0, Math.min(1, isNight)) : isNight ? 1 : 0;
       const glow = d > 0.18 ? (d - 0.18) / 0.82 : 0;
-      stainedMat.emissiveIntensity = 0.08 + glow * 0.77;
-      litGlassMat.emissiveIntensity = glow * 0.88;
-      for (const sm of landmarkSignMats) sm.emissiveIntensity = 0.25 + d * 1.00;
+      stainedMat.emissiveIntensity = 0.08 + glow * 1.15;
+      litGlassMat.emissiveIntensity = glow * 1.50;
+      for (const sm of landmarkSignMats) sm.emissiveIntensity = 0.25 + d * 1.35;
     },
     dispose() {
       unitBox.dispose();

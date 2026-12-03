@@ -78,8 +78,20 @@ function mergeColoredGeometries(T, geos) {
   return out;
 }
 
+/** Normalize masonry tones away from harsh neon/pastel extremes into authentic weathered Philadelphia tones. */
+function normalizeMasonryHex(T, hex, seed = 0) {
+  const c = new T.Color(hex || 0x8d5748);
+  const hsl = { h: 0, s: 0, l: 0 };
+  c.getHSL(hsl);
+  const jitter = ((seed % 11) - 5) * 0.009;
+  hsl.s = Math.min(0.46, hsl.s * 0.88);
+  hsl.l = Math.max(0.20, Math.min(0.56, hsl.l + jitter));
+  c.setHSL(hsl.h, hsl.s, hsl.l);
+  return c;
+}
+
 /** Build vertex-colored ExtrudeGeometry for a building polygon with subtle base AO, plinth & masonry coursing. */
-function buildColoredExtrusion(T, ring, height, wallHex, roofHex, baseY = 0, trimHex = null) {
+function buildColoredExtrusion(T, ring, height, wallHex, roofHex, baseY = 0, trimHex = null, seed = 0) {
   if (!ring || ring.length < 3 || height <= 0) return null;
   const shape = new T.Shape();
   shape.moveTo(ring[0][0], -ring[0][1]);
@@ -95,7 +107,7 @@ function buildColoredExtrusion(T, ring, height, wallHex, roofHex, baseY = 0, tri
   const pos = geo.attributes.position;
   const nrm = geo.attributes.normal;
   const cols = new Float32Array(pos.count * 3);
-  const wc = new T.Color(wallHex);
+  const wc = normalizeMasonryHex(T, wallHex, seed);
   const rc = new T.Color(roofHex);
   const tc = trimHex !== null ? new T.Color(trimHex) : wc;
 
@@ -187,14 +199,43 @@ function makeBatch(T, name, geo, mat, transforms, withColors = false) {
   const col = new T.Color();
   for (let i = 0; i < transforms.length; i++) {
     im.setMatrixAt(i, transforms[i].m);
-    if (withColors && transforms[i].c !== undefined) {
-      im.setColorAt(i, col.setHex(transforms[i].c));
+    if (withColors) {
+      im.setColorAt(i, col.setHex(transforms[i].c !== undefined ? transforms[i].c : 0xffe09a));
     }
   }
   im.instanceMatrix.needsUpdate = true;
   if (im.instanceColor) im.instanceColor.needsUpdate = true;
   im.computeBoundingSphere();
   return im;
+}
+
+function createClusteredCrownGeo(T) {
+  const lobeA = new T.IcosahedronGeometry(1.45, 1);
+  lobeA.scale(1.12, 0.88, 1.08);
+  const lobeB = new T.IcosahedronGeometry(1.18, 1);
+  lobeB.translate(0.75, -0.22, 0.42);
+  const lobeC = new T.IcosahedronGeometry(1.12, 1);
+  lobeC.translate(-0.70, -0.18, 0.35);
+  const geos = [lobeA, lobeB, lobeC].map((g) => (g.index ? g.toNonIndexed() : g));
+  let total = 0;
+  for (const g of geos) total += g.attributes.position.count;
+  const pos = new Float32Array(total * 3);
+  const nrm = new Float32Array(total * 3);
+  let off = 0;
+  for (const g of geos) {
+    pos.set(g.attributes.position.array, off * 3);
+    nrm.set(g.attributes.normal.array, off * 3);
+    off += g.attributes.position.count;
+    g.dispose();
+  }
+  lobeA.dispose();
+  lobeB.dispose();
+  lobeC.dispose();
+  const merged = new T.BufferGeometry();
+  merged.setAttribute('position', new T.BufferAttribute(pos, 3));
+  merged.setAttribute('normal', new T.BufferAttribute(nrm, 3));
+  merged.computeBoundingSphere();
+  return merged;
 }
 
 /**
@@ -224,7 +265,9 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
       shellGroup.name = 'shells';
       const detailGroup = new T.Group();
       detailGroup.name = 'details';
-      group.add(shellGroup, detailGroup);
+      const litGroup = new T.Group();
+      litGroup.name = 'night-windows';
+      group.add(shellGroup, detailGroup, litGroup);
       root.add(group);
       sectorMap.set(key, {
         key,
@@ -237,6 +280,7 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
         group,
         shellGroup,
         detailGroup,
+        litGroup,
         wallGeos: [],
         winMatrices: [],
         litWinMatrices: [],
@@ -281,7 +325,9 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
   };
   corridorOccluderBucket.shellGroup.name = 'shells';
   corridorOccluderBucket.detailGroup.name = 'details';
-  corridorOccluderGroup.add(corridorOccluderBucket.shellGroup, corridorOccluderBucket.detailGroup);
+  corridorOccluderBucket.litGroup = new T.Group();
+  corridorOccluderBucket.litGroup.name = 'night-windows';
+  corridorOccluderGroup.add(corridorOccluderBucket.shellGroup, corridorOccluderBucket.detailGroup, corridorOccluderBucket.litGroup);
 
   // Materials (consolidated shared bank)
   const vertexWallMat = new T.MeshStandardMaterial({
@@ -296,15 +342,15 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
   });
   const dayGlassMat = new T.MeshStandardMaterial({
     color: 0x3b4d58,
-    roughness: 0.25,
-    metalness: 0.22
+    roughness: 0.17,
+    metalness: 0.10
   });
   const litGlassMat = new T.MeshStandardMaterial({
-    color: 0x3b4d58,
-    emissive: 0xffe09a,
+    color: 0xffffff,
+    emissive: 0xffe4a8,
     emissiveIntensity: 0.0,
-    roughness: 0.25,
-    metalness: 0.15
+    roughness: 0.22,
+    metalness: 0.12
   });
   const trimMat = new T.MeshStandardMaterial({
     color: 0xffffff,
@@ -312,9 +358,9 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
     metalness: 0.04
   });
   const roofUnitMat = new T.MeshStandardMaterial({
-    color: 0x9aa09a,
-    roughness: 0.65,
-    metalness: 0.28
+    color: 0x7d8280,
+    roughness: 0.72,
+    metalness: 0.22
   });
   const ironRailingMat = new T.MeshStandardMaterial({
     color: 0x22262b,
@@ -334,7 +380,7 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
   });
   const sidewalkMat = new T.MeshStandardMaterial({
     name: 'expanded-concrete',
-    color: 0xbcb9ad,
+    color: 0xb0ada1,
     roughness: 0.92,
     metalness: 0.02
   });
@@ -345,6 +391,33 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
     emissiveIntensity: 0.25,
     roughness: 0.4
   });
+
+  const patchMat = gameIntegration?.onPatchMaterial;
+  let corridorMats = null;
+  if (patchMat) {
+    patchMat(vertexWallMat, 'masonry', false);
+    patchMat(groundPadMat, 'ground', false);
+    patchMat(dayGlassMat, 'glass', false);
+    patchMat(litGlassMat, 'litGlass', false);
+    patchMat(trimMat, 'masonry', false);
+    patchMat(roofUnitMat, 'masonry', false);
+    patchMat(ironRailingMat, 'masonry', false);
+    patchMat(awningMat, 'masonry', false);
+    patchMat(roadMat, 'asphalt', false);
+    patchMat(sidewalkMat, 'concrete', false);
+    if (gameIntegration?.smoothCorridorEye) {
+        corridorMats = {
+        vertexWallMat: patchMat(vertexWallMat.clone(), 'masonry', true),
+        dayGlassMat: patchMat(dayGlassMat.clone(), 'glass', true),
+        litGlassMat: patchMat(litGlassMat.clone(), 'litGlass', true),
+        trimMat: patchMat(trimMat.clone(), 'masonry', true),
+        roofUnitMat: patchMat(roofUnitMat.clone(), 'masonry', true),
+        ironRailingMat: patchMat(ironRailingMat.clone(), 'masonry', true),
+        awningMat: patchMat(awningMat.clone(), 'masonry', true),
+        marqueeGlowMat: patchMat(marqueeGlowMat.clone(), 'litGlass', true)
+      };
+    }
+  }
 
   // Base expanded Philadelphia terrain platform well below existing aerial (y=+0.10)
   const baseTerrainMat = new T.MeshStandardMaterial({
@@ -401,7 +474,7 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
   // -------------------------------------------------------------------------
   // 1. BUILDINGS (Zones A, B, C) & SIGNATURE LANDMARKS
   // -------------------------------------------------------------------------
-  const roofShades = [0x505358, 0x5c5e62, 0x46484d, 0x625e57];
+  const roofShades = [0x32353b, 0x3d4047, 0x46423d, 0x2b2e34, 0x51413a, 0x42474a];
   const landmarkGroup = new T.Group();
   landmarkGroup.name = 'expanded-landmarks';
   root.add(landmarkGroup);
@@ -468,9 +541,9 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
     if (inCamCorridor) corridorLandmarkBuildings.push(b);
     else mainLandmarkBuildings.push(b);
 
-    const roofHex = b.roofColor || (b.kind === 'church' ? 0x454952 : roofShades[b.seed % roofShades.length]);
+    const roofHex = b.roofColor || (b.kind === 'church' ? 0x3e424a : roofShades[b.seed % roofShades.length]);
 
-    const ext = buildColoredExtrusion(T, b.p, b.h + 0.26, b.c, roofHex, -0.26, b.zone === 'A' ? b.tc : null);
+    const ext = buildColoredExtrusion(T, b.p, b.h + 0.26, b.c, roofHex, -0.26, b.zone === 'A' ? b.tc : null, b.seed || 0);
     if (ext) sec.wallGeos.push(ext);
 
     const res = populateBuildingTemplates(b, sec, { pushTr, ringSignedArea, pointInRing, isEdgeAbuttingNeighbor });
@@ -488,7 +561,9 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
     makeBatch,
     mergeColoredGeometries,
     isEdgeAbuttingNeighbor,
-    mats: { marqueeGlowMat }
+    mats: { marqueeGlowMat },
+    onPatchMaterial: patchMat,
+    corridorFade: false
   });
   const corridorLandmarksSystem = corridorLandmarkBuildings.length
     ? buildNeighborhoodLandmarksV2(T, corridorOccluderGroup, corridorLandmarkBuildings, {
@@ -498,7 +573,9 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
         makeBatch,
         mergeColoredGeometries,
         isEdgeAbuttingNeighbor,
-        mats: { marqueeGlowMat }
+        mats: { marqueeGlowMat: corridorMats?.marqueeGlowMat || marqueeGlowMat },
+        onPatchMaterial: patchMat,
+        corridorFade: !!gameIntegration?.smoothCorridorEye
       })
     : null;
 
@@ -508,27 +585,31 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
     allBuckets.push(corridorOccluderBucket);
   }
   for (const sec of allBuckets) {
+    const isCor = sec === corridorOccluderBucket && !!corridorMats;
+    const mBank = isCor
+      ? corridorMats
+      : { vertexWallMat, dayGlassMat, litGlassMat, trimMat, roofUnitMat, ironRailingMat, awningMat };
     const mergedShell = mergeColoredGeometries(T, sec.wallGeos);
     if (mergedShell) {
-      const m = new T.Mesh(mergedShell, vertexWallMat);
+      const m = new T.Mesh(mergedShell, mBank.vertexWallMat);
       m.name = `sector-shells-${sec.key}`;
       sec.shellGroup.add(m);
     }
-    const addInst = (name, mat, list, useColor = false) => {
+    const addInst = (name, mat, list, useColor = false, targetGroup = sec.detailGroup) => {
       const im = makeBatch(T, `${name}-${sec.key}`, unitBox, mat, list, useColor);
-      if (im) sec.detailGroup.add(im);
+      if (im) targetGroup.add(im);
     };
-    addInst('windows', dayGlassMat, sec.winMatrices, false);
-    addInst('windows-lit', litGlassMat, sec.litWinMatrices, false);
-    addInst('trim-lintels', trimMat, sec.trimTransforms, true);
-    addInst('window-sashes', trimMat, sec.sashTransforms, true);
-    addInst('doors', trimMat, sec.doorTransforms, true);
-    addInst('stoops', trimMat, sec.stoopTransforms, true);
-    addInst('oriel-bays', trimMat, sec.bayTransforms, true);
-    addInst('awnings', awningMat, sec.awningTransforms, true);
-    addInst('iron-railings', ironRailingMat, sec.ironTransforms, false);
-    addInst('roof-mansards', trimMat, sec.roofPitchTransforms, true);
-    addInst('roof-equipment', roofUnitMat, sec.roofUnitMatrices, false);
+    addInst('windows', mBank.dayGlassMat, sec.winMatrices, false);
+    addInst('windows-lit', mBank.litGlassMat, sec.litWinMatrices, true, sec.litGroup || sec.detailGroup);
+    addInst('trim-lintels', mBank.trimMat, sec.trimTransforms, true);
+    addInst('window-sashes', mBank.trimMat, sec.sashTransforms, true);
+    addInst('doors', mBank.trimMat, sec.doorTransforms, true);
+    addInst('stoops', mBank.trimMat, sec.stoopTransforms, true);
+    addInst('oriel-bays', mBank.trimMat, sec.bayTransforms, true);
+    addInst('awnings', mBank.awningMat, sec.awningTransforms, true);
+    addInst('iron-railings', mBank.ironRailingMat, sec.ironTransforms, false);
+    addInst('roof-mansards', mBank.trimMat, sec.roofPitchTransforms, true);
+    addInst('roof-equipment', mBank.roofUnitMat, sec.roofUnitMatrices, false);
   }
 
   // -------------------------------------------------------------------------
@@ -682,19 +763,19 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
   // Merge Open Spaces (parks, sports courts, vacant parcels, parking lots) by ground material
   const openGeos = [];
   const parkColors = {
-    'park-lawn': 0x4c6e42,
-    playground: 0x5c7c4a,
-    'community-garden': 0x4a6b3d,
-    'pitch-basketball': 0x3b5d6c,
-    'pitch-tennis': 0x3c694f,
-    'pitch-baseball': 0x5c7d48,
-    'pitch-american_football': 0x48703d,
-    'parking-lot': 0x3d4145,
-    'vacant-lot': 0x737760
+    'park-lawn': 0x3e5436,
+    playground: 0x485c3d,
+    'community-garden': 0x3a5234,
+    'pitch-basketball': 0x394b57,
+    'pitch-tennis': 0x375544,
+    'pitch-baseball': 0x4a5e3c,
+    'pitch-american_football': 0x3f5737,
+    'parking-lot': 0x3a3d42,
+    'vacant-lot': 0x5d604e
   };
   for (const op of dataset.openSpaces) {
     if (inPreservedBroadRoad(op.cx, op.cz)) continue;
-    const hex = parkColors[op.kind] ?? 0x67715c;
+    const hex = parkColors[op.kind] ?? 0x525947;
     const pad = buildGroundPatch(T, op.p, hex, op.kind === 'parking-lot' ? 0.110 : 0.114, 0.36);
     if (pad) openGeos.push(pad);
   }
@@ -717,13 +798,23 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
   // 3. REUSE ENVIRONMENTAL ASSET BANK ALONG WEST BROAD & PARKS
   // -------------------------------------------------------------------------
   const bank = envBankFactory ? envBankFactory(T, scene) : createStandaloneEnvBank(T);
+  if (patchMat) {
+    patchMat(baseTerrainMat, 'ground', false);
+    patchMat(railBedMat, 'masonry', false);
+    patchMat(railSteelMat, 'masonry', false);
+    patchMat(railGirderMat, 'masonry', false);
+    patchMat(railPierMat, 'masonry', false);
+    patchMat(bank.mats.foliage, 'foliage', false);
+    patchMat(bank.mats.woodBark, 'masonry', false);
+  }
   const treeTrunkTransforms = [];
   const treeCanopyTransforms = [];
   const lampPostTransforms = [];
   const lampLuminaireTransforms = [];
+  const treeFoliageShades = [0x3a5330, 0x476036, 0x55683c, 0x2f4627];
 
-  const trunkGeo = new T.CylinderGeometry(0.14, 0.19, 3.1, 7);
-  const crownGeo = new T.IcosahedronGeometry(1.75, 1);
+  const trunkGeo = new T.CylinderGeometry(0.14, 0.21, 3.1, 7);
+  const crownGeo = createClusteredCrownGeo(T);
 
   // West Broad St Philadelphia Streetlights & Trees (z ~ +6.6 sidewalk, avoiding intersections & buildings)
   const crossApproxX = [-688, -544, -370, -196, -24, 152, 328];
@@ -757,9 +848,10 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
   // Trees in parks & playgrounds
   for (const op of dataset.openSpaces) {
     if (!op.kind.startsWith('park') && op.kind !== 'playground' && op.kind !== 'community-garden') continue;
-    for (const [ox, oz] of [[-8, -6], [7, 5], [-5, 9]]) {
+    for (const [ti, [ox, oz]] of [[-8, -6], [7, 5], [-5, 9]].entries()) {
+      const shade = treeFoliageShades[Math.abs(Math.round(op.cx + ox + ti)) % treeFoliageShades.length];
       pushTr(treeTrunkTransforms, op.cx + ox, 1.65, op.cz + oz, 1, 1, 1, 0);
-      pushTr(treeCanopyTransforms, op.cx + ox, 3.85, op.cz + oz, 1.1, 0.95, 1.1, ox * 0.3, 0x456537);
+      pushTr(treeCanopyTransforms, op.cx + ox, 3.85, op.cz + oz, 1.05, 0.92, 1.05, ox * 0.45, shade);
     }
   }
 
@@ -848,7 +940,7 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
     const camera = lodOpts?.camera ?? null;
     const showCorridor = lodOpts?.showCorridor ?? true;
 
-    corridorOccluderGroup.visible = !!showCorridor;
+    corridorOccluderGroup.visible = !!(showCorridor || gameIntegration?.smoothCorridorEye);
     lastCorridorVisible = corridorOccluderGroup.visible;
 
     let hasFrustum = false;
@@ -874,9 +966,11 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
       }
       sec.group.visible = visible;
       sec.detailGroup.visible = visible && !wideOverview && dist < detailDist;
+      if (sec.litGroup) sec.litGroup.visible = visible && dist < 1150;
     }
     if (corridorOccluderGroup.visible) {
       corridorOccluderBucket.detailGroup.visible = !wideOverview;
+      if (corridorOccluderBucket.litGroup) corridorOccluderBucket.litGroup.visible = true;
     }
     parkedGroup.visible = !wideOverview && !gameIntegration?.preserveBroadCorridor;
   };
@@ -884,17 +978,19 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
   const setNight = (isNight, roomsOn = true) => {
     const d = typeof isNight === 'number' ? Math.max(0, Math.min(1, isNight)) : isNight ? 1 : 0;
     const activeGlow = d > 0.18 && roomsOn ? Math.max(0, (d - 0.18) / 0.82) : 0;
-    litGlassMat.emissiveIntensity = activeGlow * 0.92;
-    marqueeGlowMat.emissiveIntensity = 0.25 + d * 1.20;
+    litGlassMat.emissiveIntensity = activeGlow * 1.60;
+    if (corridorMats?.litGlassMat) corridorMats.litGlassMat.emissiveIntensity = activeGlow * 1.60;
+    marqueeGlowMat.emissiveIntensity = 0.25 + d * 1.45;
+    if (corridorMats?.marqueeGlowMat) corridorMats.marqueeGlowMat.emissiveIntensity = 0.25 + d * 1.45;
     landmarksSystem.setNight(d);
     corridorLandmarksSystem?.setNight(d);
-    bank.mats.streetLuminaire.emissiveIntensity = 0.2 + d * 2.2;
-    headlampMat.emissiveIntensity = 0.1 + d * 1.4;
-    taillampMat.emissiveIntensity = 0.1 + d * 1.1;
+    bank.mats.streetLuminaire.emissiveIntensity = 0.2 + d * 2.4;
+    headlampMat.emissiveIntensity = 0.1 + d * 1.5;
+    taillampMat.emissiveIntensity = 0.1 + d * 1.2;
     baseTerrainMat.color.setRGB(
-      0.60 - d * 0.37,
-      0.584 - d * 0.345,
-      0.533 - d * 0.275
+      0.56 - d * 0.35,
+      0.544 - d * 0.325,
+      0.495 - d * 0.255
     );
     onNight?.(d);
   };
@@ -966,6 +1062,9 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
       railPierMat.dispose();
       marqueeGlowMat.dispose();
       baseTerrainMat.dispose();
+      if (corridorMats) {
+        for (const m of Object.values(corridorMats)) m.dispose();
+      }
       root.clear();
     }
   };

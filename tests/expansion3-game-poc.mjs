@@ -90,23 +90,25 @@ test('Expansion III game adapter mounts at exact single offset, retires placehol
   assert.equal(st0.addedBuildings, 8681 - 162);
   assert.equal(st0.parkedWestBroad, 0, 'West Broad parked fleet skipped in preserved C02 corridor');
 
-  // 5. Low street camera hides West-side occluders (25 <= Z_game <= 165) and frustum-culls far West behind camera
+  // 5. Low street camera enables smooth sightline wedge dissolve on West corridor and frustum-culls behind camera
   const cam = new THREE.PerspectiveCamera(52, 16 / 9, 1, 2100);
   cam.position.set(19, 34, 114);
   cam.lookAt(0, 24, -8);
   cam.updateMatrixWorld(true);
   adapter.updateFrame({ camera: cam, visualPreset: 'balanced', darkness: 0, brownout: 1 });
   const stStreet = adapter.stats();
-  assert.equal(stStreet.corridorOccluderVisible, false, 'West corridor occluder hidden during street-level camera');
+  assert.equal(stStreet.corridorSightlineFadeActive, true, 'West corridor uses smooth perspective wedge dissolve in street play');
+  assert.equal(stStreet.corridorClimbReveal, 0);
   assert.ok(stStreet.frustumCulledSectors > 0, 'Sectors behind street camera are frustum-culled');
 
-  // 6. High-altitude / aerial camera restores West corridor visibility cleanly
+  // 6. High-altitude / aerial camera smoothly restores full West corridor solidity
   cam.position.set(0, 125, 95);
   cam.lookAt(0, 0, -40);
   cam.updateMatrixWorld(true);
   adapter.updateFrame({ camera: cam, visualPreset: 'cinematic', darkness: 0.85, brownout: 0.9 });
   const stAerial = adapter.stats();
-  assert.equal(stAerial.corridorOccluderVisible, true, 'West corridor restored in aerial camera view');
+  assert.equal(stAerial.corridorSightlineFadeActive, false, 'West corridor sightline cutout disabled above 92m aerial altitude');
+  assert.equal(stAerial.corridorClimbReveal, 1);
 
   // 7. Visibility toggle & dispose cleanly restore placeholders
   adapter.setVisible(false);

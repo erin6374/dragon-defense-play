@@ -1,0 +1,323 @@
+{
+  "query": "c02=1&benchmark=1&qa=1&motion=1&expansion3=1",
+  "errors": [],
+  "records": [
+    {
+      "id": "01-street-level-day",
+      "ms": 12.4,
+      "exp3": {
+        "addedBuildings": 8517,
+        "datasetTotalBuildings": 8681,
+        "excludedDestructibleCount": 164,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 464,
+        "zoneATemplatedCount": 449,
+        "zoneALandmarkCount": 15,
+        "zoneAAccessoryCount": 0,
+        "rowhousesTemplatedCount": 1694,
+        "landmarksReconstructedCount": 117,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 0,
+        "sectorCount": 30,
+        "visibleSectors": 13,
+        "detailedSectors": 7,
+        "frustumCulledSectors": 17,
+        "corridorOccluderVisible": false,
+        "mountedInGame": true,
+        "alignmentOffset": [
+          255.88,
+          -0.34,
+          22.06
+        ],
+        "excludedForegroundBins": 204,
+        "prewarmTexturesUploaded": 121,
+        "prewarmMs": 1954.5,
+        "autoAssignDamageOwner": false
+      },
+      "metrics": null
+    },
+    {
+      "id": "02-dragon-flight-day",
+      "ms": 4.9,
+      "exp3": {
+        "addedBuildings": 8517,
+        "datasetTotalBuildings": 8681,
+        "excludedDestructibleCount": 164,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 464,
+        "zoneATemplatedCount": 449,
+        "zoneALandmarkCount": 15,
+        "zoneAAccessoryCount": 0,
+        "rowhousesTemplatedCount": 1694,
+        "landmarksReconstructedCount": 117,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 0,
+        "sectorCount": 30,
+        "visibleSectors": 11,
+        "detailedSectors": 5,
+        "frustumCulledSectors": 19,
+        "corridorOccluderVisible": false,
+        "mountedInGame": true,
+        "alignmentOffset": [
+          255.88,
+          -0.34,
+          22.06
+        ],
+        "excludedForegroundBins": 204,
+        "prewarmTexturesUploaded": 121,
+        "prewarmMs": 1954.5,
+        "autoAssignDamageOwner": false
+      },
+      "metrics": null
+    },
+    {
+      "id": "03-north-facing-broad",
+      "ms": 15.2,
+      "exp3": {
+        "addedBuildings": 8517,
+        "datasetTotalBuildings": 8681,
+        "excludedDestructibleCount": 164,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 464,
+        "zoneATemplatedCount": 449,
+        "zoneALandmarkCount": 15,
+        "zoneAAccessoryCount": 0,
+        "rowhousesTemplatedCount": 1694,
+        "landmarksReconstructedCount": 117,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 0,
+        "sectorCount": 30,
+        "visibleSectors": 9,
+        "detailedSectors": 6,
+        "frustumCulledSectors": 21,
+        "corridorOccluderVisible": false,
+        "mountedInGame": true,
+        "alignmentOffset": [
+          255.88,
+          -0.34,
+          22.06
+        ],
+        "excludedForegroundBins": 204,
+        "prewarmTexturesUploaded": 121,
+        "prewarmMs": 1954.5,
+        "autoAssignDamageOwner": false
+      }
+    },
+    {
+      "id": "04-south-facing-broad",
+      "ms": 43.2,
+      "exp3": {
+        "addedBuildings": 8517,
+        "datasetTotalBuildings": 8681,
+        "excludedDestructibleCount": 164,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 464,
+        "zoneATemplatedCount": 449,
+        "zoneALandmarkCount": 15,
+        "zoneAAccessoryCount": 0,
+        "rowhousesTemplatedCount": 1694,
+        "landmarksReconstructedCount": 117,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 0,
+        "sectorCount": 30,
+        "visibleSectors": 19,
+        "detailedSectors": 4,
+        "frustumCulledSectors": 11,
+        "corridorOccluderVisible": false,
+        "mountedInGame": true,
+        "alignmentOffset": [
+          255.88,
+          -0.34,
+          22.06
+        ],
+        "excludedForegroundBins": 204,
+        "prewarmTexturesUploaded": 121,
+        "prewarmMs": 1954.5,
+        "autoAssignDamageOwner": false
+      }
+    },
+    {
+      "id": "05-park13-midground",
+      "ms": 3.7,
+      "exp3": {
+        "addedBuildings": 8517,
+        "datasetTotalBuildings": 8681,
+        "excludedDestructibleCount": 164,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 464,
+        "zoneATemplatedCount": 449,
+        "zoneALandmarkCount": 15,
+        "zoneAAccessoryCount": 0,
+        "rowhousesTemplatedCount": 1694,
+        "landmarksReconstructedCount": 117,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 0,
+        "sectorCount": 30,
+        "visibleSectors": 9,
+        "detailedSectors": 4,
+        "frustumCulledSectors": 21,
+        "corridorOccluderVisible": false,
+        "mountedInGame": true,
+        "alignmentOffset": [
+          255.88,
+          -0.34,
+          22.06
+        ],
+        "excludedForegroundBins": 204,
+        "prewarmTexturesUploaded": 121,
+        "prewarmMs": 1954.5,
+        "autoAssignDamageOwner": false
+      }
+    },
+    {
+      "id": "06-aerial-overview",
+      "ms": 1.8,
+      "exp3": {
+        "addedBuildings": 8517,
+        "datasetTotalBuildings": 8681,
+        "excludedDestructibleCount": 164,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 464,
+        "zoneATemplatedCount": 449,
+        "zoneALandmarkCount": 15,
+        "zoneAAccessoryCount": 0,
+        "rowhousesTemplatedCount": 1694,
+        "landmarksReconstructedCount": 117,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 0,
+        "sectorCount": 30,
+        "visibleSectors": 11,
+        "detailedSectors": 0,
+        "frustumCulledSectors": 19,
+        "corridorOccluderVisible": true,
+        "mountedInGame": true,
+        "alignmentOffset": [
+          255.88,
+          -0.34,
+          22.06
+        ],
+        "excludedForegroundBins": 204,
+        "prewarmTexturesUploaded": 121,
+        "prewarmMs": 1954.5,
+        "autoAssignDamageOwner": false
+      },
+      "metrics": null
+    },
+    {
+      "id": "07-night-street-flight",
+      "ms": 4.8,
+      "exp3": {
+        "addedBuildings": 8517,
+        "datasetTotalBuildings": 8681,
+        "excludedDestructibleCount": 164,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 464,
+        "zoneATemplatedCount": 449,
+        "zoneALandmarkCount": 15,
+        "zoneAAccessoryCount": 0,
+        "rowhousesTemplatedCount": 1694,
+        "landmarksReconstructedCount": 117,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 0,
+        "sectorCount": 30,
+        "visibleSectors": 12,
+        "detailedSectors": 6,
+        "frustumCulledSectors": 18,
+        "corridorOccluderVisible": false,
+        "mountedInGame": true,
+        "alignmentOffset": [
+          255.88,
+          -0.34,
+          22.06
+        ],
+        "excludedForegroundBins": 204,
+        "prewarmTexturesUploaded": 121,
+        "prewarmMs": 1954.5,
+        "autoAssignDamageOwner": false
+      },
+      "metrics": null
+    },
+    {
+      "id": "08-night-aerial-corridor",
+      "ms": 3.2,
+      "exp3": {
+        "addedBuildings": 8517,
+        "datasetTotalBuildings": 8681,
+        "excludedDestructibleCount": 164,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 464,
+        "zoneATemplatedCount": 449,
+        "zoneALandmarkCount": 15,
+        "zoneAAccessoryCount": 0,
+        "rowhousesTemplatedCount": 1694,
+        "landmarksReconstructedCount": 117,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 0,
+        "sectorCount": 30,
+        "visibleSectors": 11,
+        "detailedSectors": 0,
+        "frustumCulledSectors": 19,
+        "corridorOccluderVisible": true,
+        "mountedInGame": true,
+        "alignmentOffset": [
+          255.88,
+          -0.34,
+          22.06
+        ],
+        "excludedForegroundBins": 204,
+        "prewarmTexturesUploaded": 121,
+        "prewarmMs": 1954.5,
+        "autoAssignDamageOwner": false
+      },
+      "metrics": null
+    }
+  ]
+}

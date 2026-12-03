@@ -16,6 +16,7 @@
  */
 import { buildExpandedNeighborhoodLayer } from '../../broad-street/expanded-neighborhood.mjs';
 import { VIEWER_TO_GAME_X, VIEWER_TO_GAME_Z } from '../simulation/viewer-parcels.js';
+import { createExpansion3VisualUniforms, patchExpansion3Material } from './expansion3-atmosphere-exp.js';
 
 export async function loadExpansion3Dataset(fetcher = fetch) {
   const url = new URL('../../broad-street/expanded-neighborhood-data.json', import.meta.url);
@@ -46,12 +47,20 @@ export function createExpansion3GameAdapter({
   neighborhood,
   dataset,
   park13Data = null,
-  patchCraterDiscardShader = null
+  patchCraterDiscardShader = null,
+  atmosEnabled = null
 }) {
   const excludedBinIds = buildExpansion3ExclusionSet({
     buildings: neighborhood?.buildings || [],
     park13Data
   });
+
+  const queryAtmos = typeof location !== 'undefined'
+    ? new URLSearchParams(location.search).get('exp3Atmos') !== '0'
+    : true;
+  const exp3AtmosOn = atmosEnabled !== null ? !!atmosEnabled : queryAtmos;
+  const visualUniforms = createExpansion3VisualUniforms(THREE);
+  visualUniforms.uAtmosEnabled.value = exp3AtmosOn ? 1.0 : 0.0;
 
   const layer = buildExpandedNeighborhoodLayer(THREE, scene, dataset, {
     mountParent: staticGroup || scene,
@@ -59,7 +68,9 @@ export function createExpansion3GameAdapter({
     gameIntegration: {
       preserveBroadCorridor: true,
       cameraCorridorCutout: true,
-      craterPatchFn: patchCraterDiscardShader || null
+      smoothCorridorEye: true,
+      craterPatchFn: patchCraterDiscardShader || null,
+      onPatchMaterial: (mat, role, corridorFade = false) => patchExpansion3Material(mat, role, visualUniforms, { corridorFade })
     }
   });
 
@@ -108,15 +119,26 @@ export function createExpansion3GameAdapter({
     if (!layer.root.visible) return;
 
     const lod = PRESET_LOD[visualPreset] || PRESET_LOD.balanced;
-    const camX = (camera?.position?.x ?? 0) - VIEWER_TO_GAME_X;
-    const camZ = (camera?.position?.z ?? 114) - VIEWER_TO_GAME_Z;
-    const camY = camera?.position?.y ?? 34;
+    const camWorldX = camera?.position?.x ?? 19;
+    const camWorldY = camera?.position?.y ?? 34;
+    const camWorldZ = camera?.position?.z ?? 114;
+    const camX = camWorldX - VIEWER_TO_GAME_X;
+    const camZ = camWorldZ - VIEWER_TO_GAME_Z;
 
-    // Hide the 414 West-side corridor buildings (25 <= Z_game <= 165) when the street camera
-    // sits at low altitude on the West side (+Z) looking East, so Broad St / School / Paulo /
-    // traffic / pedestrians remain unobstructed. Re-enable in overhead / aerial / reverse views.
-    const showCorridor = Boolean(forceWestCorridor || camY >= 85 || (camera?.position?.z ?? 114) < 35);
-    const viewSpan = camY >= 95 ? 700 : 120;
+    // Update smooth sightline aperture + atmospheric horizon uniforms in game world space
+    visualUniforms.uCamPos.value.set(camWorldX, camWorldY, camWorldZ);
+    visualUniforms.uDarkness.value = Math.max(0, Math.min(1, darkness));
+    if (scene?.fog?.color) {
+      visualUniforms.uHazeColor.value.copy(scene.fog.color);
+    } else {
+      visualUniforms.uHazeColor.value.setHex(darkness > 0.5 ? 0x182133 : 0x9ab8cf);
+    }
+    const corridorSightlineOpen = !forceWestCorridor && camWorldY < 92 && camWorldZ >= 22;
+    visualUniforms.uCorridorEye.value.set(camWorldX, camWorldY, camWorldZ, corridorSightlineOpen ? 1.0 : 0.0);
+
+    // Keep West corridor group mounted for smooth wedge reveal, while updating frustum + distance LOD
+    const showCorridor = Boolean(forceWestCorridor || camWorldY >= 56 || camWorldZ < 60 || true);
+    const viewSpan = camWorldY >= 95 ? 700 : 120;
 
     layer.updateLOD(camX, camZ, viewSpan, {
       detailDist: lod.detailDist,
@@ -235,6 +257,10 @@ export function createExpansion3GameAdapter({
       }
     },
     stats() {
+      const climbReveal = Math.max(
+        0,
+        Math.min(1, (visualUniforms.uCorridorEye.value.y - 56) / (92 - 56))
+      );
       return {
         ...layer.stats(),
         mountedInGame: true,
@@ -242,6 +268,9 @@ export function createExpansion3GameAdapter({
         excludedForegroundBins: excludedBinIds.size,
         prewarmTexturesUploaded,
         prewarmMs: lastPrewarmMs,
+        atmosEnabled: visualUniforms.uAtmosEnabled.value > 0.5,
+        corridorSightlineFadeActive: visualUniforms.uCorridorEye.value.w > 0.5,
+        corridorClimbReveal: +climbReveal.toFixed(3),
         autoAssignDamageOwner: false
       };
     },
