@@ -542,8 +542,13 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
     else mainLandmarkBuildings.push(b);
 
     const roofHex = b.roofColor || (b.kind === 'church' ? 0x3e424a : roofShades[b.seed % roofShades.length]);
+    // Landmark-accurate roof envelopes so stepped towers, ziggurats, pediments & chimneys peak INSIDE surveyed b.h
+    let shellH = b.h;
+    if (b.id === 'li-1000272') shellH = Math.min(b.h, 23.6);       // Uptown 4-story office + auditorium main roof; ziggurat reaches 32.07m
+    else if (b.id === 'li-1067440') shellH = Math.min(b.h, 15.2);  // North Broad Station Classical waiting hall; pediment/monitor <= 23.99m
+    else if (b.id === 'li-1067443') shellH = Math.min(b.h, 24.8);  // E.A. Wright 6-story factory loft; stack/penthouse <= 36.17m
 
-    const ext = buildColoredExtrusion(T, b.p, b.h + 0.26, b.c, roofHex, -0.26, b.zone === 'A' ? b.tc : null, b.seed || 0);
+    const ext = buildColoredExtrusion(T, b.p, shellH + 0.26, b.c, roofHex, -0.26, b.zone === 'A' ? b.tc : null, b.seed || 0);
     if (ext) sec.wallGeos.push(ext);
 
     const res = populateBuildingTemplates(b, sec, { pushTr, ringSignedArea, pointInRing, isEdgeAbuttingNeighbor });
@@ -714,11 +719,15 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
     const crossesBroadSpan = !rl.bridge && mx > -1115 && mx < -915 &&
       (Math.min(Math.abs(rl.z0), Math.abs(rl.z1)) < 16 || rl.z0 * rl.z1 <= 0);
     if (crossesBroadSpan) {
-      // Render stone portal parapet walls flanking Broad St instead of surface tracks over asphalt
+      // Render carved limestone portal parapet walls & corner granite pylons flanking Broad St underpass
       for (const sideZ of [-14.2, 14.2]) {
         const t = (sideZ - rl.z0) / (rl.z1 - rl.z0 || 1e-6);
         if (t >= 0 && t <= 1) {
-          pushTr(railPierTransforms, rl.x0 + (rl.x1 - rl.x0) * t, 0.55, sideZ, 6.2, 1.1, 0.65, 0);
+          const px = rl.x0 + (rl.x1 - rl.x0) * t;
+          pushTr(railPierTransforms, px, 0.70, sideZ, 7.2, 1.40, 0.72, 0);
+          pushTr(railGirderTransforms, px, 1.46, sideZ, 7.6, 0.22, 0.90, 0);
+          pushTr(railPierTransforms, px - 3.6, 1.05, sideZ, 0.95, 2.10, 1.05, 0);
+          pushTr(railPierTransforms, px + 3.6, 1.05, sideZ, 0.95, 2.10, 1.05, 0);
         }
       }
       continue;
@@ -762,6 +771,9 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
 
   // Merge Open Spaces (parks, sports courts, vacant parcels, parking lots) by ground material
   const openGeos = [];
+  const lotFenceIronTr = [];
+  const lotCurbStoneTr = [];
+  const lotStripeWhiteTr = [];
   const parkColors = {
     'park-lawn': 0x3e5436,
     playground: 0x485c3d,
@@ -770,14 +782,66 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
     'pitch-tennis': 0x375544,
     'pitch-baseball': 0x4a5e3c,
     'pitch-american_football': 0x3f5737,
-    'parking-lot': 0x3a3d42,
-    'vacant-lot': 0x5d604e
+    'parking-lot': 0x34373c,
+    'vacant-lot': 0x4b5640
   };
   for (const op of dataset.openSpaces) {
     if (inPreservedBroadRoad(op.cx, op.cz)) continue;
-    const hex = parkColors[op.kind] ?? 0x525947;
-    const pad = buildGroundPatch(T, op.p, hex, op.kind === 'parking-lot' ? 0.110 : 0.114, 0.36);
+    const isNearCorridor = Math.abs(op.cz) < 220 && op.cx > -950 && op.cx < 650;
+    const baseHex = parkColors[op.kind] ?? 0x525947;
+    // Slight realistic parcel variation for vacant meadow/gravel lots
+    const hex = op.kind === 'vacant-lot' && ((Math.round(Math.abs(op.cx + op.cz)) % 3) === 0)
+      ? 0x535c47
+      : baseHex;
+    const pad = buildGroundPatch(T, op.p, hex, op.kind === 'parking-lot' ? 0.112 : 0.116, 0.36);
     if (pad) openGeos.push(pad);
+
+    // Street-level completeness (Milestone 4): curb aprons, wheel stops / stall striping, and lot perimeter fencing
+    if (isNearCorridor && Array.isArray(op.p) && op.p.length >= 3) {
+      if (op.kind === 'parking-lot') {
+        const minX = Math.min(...op.p.map((p) => p[0])), maxX = Math.max(...op.p.map((p) => p[0]));
+        const minZ = Math.min(...op.p.map((p) => p[1])), maxZ = Math.max(...op.p.map((p) => p[1]));
+        const spanX = maxX - minX, spanZ = maxZ - minZ;
+        if (spanX >= 9 && spanZ >= 9) {
+          // Perimeter concrete wheel-curb borders + realistic parking stall paint lines
+          for (let i = 0; i < op.p.length; i++) {
+            const [ax, az] = op.p[i], [bx, bz] = op.p[(i + 1) % op.p.length];
+            const len = Math.hypot(bx - ax, bz - az);
+            if (len < 4.0) continue;
+            const yaw = -Math.atan2(bz - az, bx - ax);
+            pushTr(lotCurbStoneTr, (ax + bx) * 0.5, 0.15, (az + bz) * 0.5, len, 0.14, 0.22, yaw, 0xb6b2a6);
+          }
+          const stalls = Math.min(12, Math.floor((spanX - 4) / 3.1));
+          for (let s = 1; s < stalls; s++) {
+            const sx = minX + 2.0 + s * 3.1;
+            pushTr(lotStripeWhiteTr, sx, 0.122, minZ + 3.4, 0.12, 0.02, 4.4, 0);
+            if (spanZ >= 18) pushTr(lotStripeWhiteTr, sx, 0.122, maxZ - 3.4, 0.12, 0.02, 4.4, 0);
+          }
+        }
+      } else if (op.kind === 'vacant-lot' && op.area >= 45) {
+        // Low post-and-rail wood/chainlink edge along street-facing perimeter + concrete sidewalk apron
+        let bestEdge = null;
+        for (let i = 0; i < op.p.length; i++) {
+          const [ax, az] = op.p[i], [bx, bz] = op.p[(i + 1) % op.p.length];
+          const len = Math.hypot(bx - ax, bz - az);
+          const mz = (az + bz) * 0.5;
+          if (len >= 3.8 && (!bestEdge || Math.abs(mz) < Math.abs(bestEdge.mz))) {
+            bestEdge = { ax, az, bx, bz, len, mz };
+          }
+        }
+        if (bestEdge) {
+          const { ax, az, bx, bz, len } = bestEdge;
+          const yaw = -Math.atan2(bz - az, bx - ax);
+          const posts = Math.min(8, Math.max(2, Math.round(len / 2.8) + 1));
+          pushTr(lotCurbStoneTr, (ax + bx) * 0.5, 0.14, (az + bz) * 0.5, len, 0.12, 0.22, yaw, 0xb3afa3);
+          pushTr(lotFenceIronTr, (ax + bx) * 0.5, 0.92, (az + bz) * 0.5, len, 0.06, 0.05, yaw, 0x3b4046);
+          for (let p = 0; p < posts; p++) {
+            const t = p / Math.max(1, posts - 1);
+            pushTr(lotFenceIronTr, ax + (bx - ax) * t, 0.58, az + (bz - az) * t, 0.09, 1.04, 0.09, yaw, 0x3b4046);
+          }
+        }
+      }
+    }
   }
   const mergedOpen = mergeColoredGeometries(T, openGeos);
   if (mergedOpen) {
@@ -785,6 +849,20 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
     openMesh.name = 'expanded-open-spaces-and-parks';
     root.add(openMesh);
   }
+  const lotCurbMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.90, metalness: 0.02 });
+  const lotFenceMat = new T.MeshStandardMaterial({ color: 0x3b4046, roughness: 0.65, metalness: 0.45 });
+  const lotStripeMat = new T.MeshStandardMaterial({ color: 0xd8d4c6, roughness: 0.85, metalness: 0.02 });
+  if (patchMat) {
+    patchMat(lotCurbMat, 'masonry', false);
+    patchMat(lotFenceMat, 'masonry', false);
+    patchMat(lotStripeMat, 'masonry', false);
+  }
+  const lotCurbBatch = makeBatch(T, 'expanded-lot-curbs', unitBox, lotCurbMat, lotCurbStoneTr, true);
+  const lotFenceBatch = makeBatch(T, 'expanded-lot-fences', unitBox, lotFenceMat, lotFenceIronTr, false);
+  const lotStripeBatch = makeBatch(T, 'expanded-lot-parking-stripes', unitBox, lotStripeMat, lotStripeWhiteTr, false);
+  if (lotCurbBatch) root.add(lotCurbBatch);
+  if (lotFenceBatch) root.add(lotFenceBatch);
+  if (lotStripeBatch) root.add(lotStripeBatch);
 
   // Apply optional surface-realism shader or crater discard patch
   if (gameIntegration?.craterPatchFn) {
@@ -1062,6 +1140,9 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
       railPierMat.dispose();
       marqueeGlowMat.dispose();
       baseTerrainMat.dispose();
+      lotCurbMat.dispose();
+      lotFenceMat.dispose();
+      lotStripeMat.dispose();
       if (corridorMats) {
         for (const m of Object.values(corridorMats)) m.dispose();
       }

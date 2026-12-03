@@ -1,0 +1,2896 @@
+{
+  "schemaVersion": "2.0.0",
+  "auditedExistingCount": 2972,
+  "expandedCount": 8681,
+  "netAdditionalBuildings": 5709,
+  "completenessSummary": {
+    "typological-architectural-model": 2460,
+    "surveyed-footprint-and-height-only": 6124,
+    "partially-photo-verified-architecture": 89,
+    "substantially-photo-verified-exterior": 8
+  },
+  "anomaliesDetected": {
+    "vacantLandDemolishedRemovedCount": 69,
+    "classificationCorrectionsCount": 41,
+    "storyCorrectionsCount": 466,
+    "roofCorrectionsCount": 2477
+  },
+  "vacantLandDemolishedRemoved": [
+    {
+      "id": "li-1001910",
+      "address": "1816 N 15TH ST",
+      "vacantAddress": "1801-15 N 16TH ST",
+      "vacantDesc": "VAC LAND RESID. ACRE+",
+      "zone": "B"
+    },
+    {
+      "id": "li-1044065",
+      "address": "2340 N 16TH ST",
+      "vacantAddress": "2340 N 16TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1025781",
+      "address": "2315 N BOUVIER ST",
+      "vacantAddress": "2315 N BOUVIER ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1552168",
+      "address": "2214 N CAMAC ST",
+      "vacantAddress": "2214 N CAMAC ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1055130",
+      "address": "2347 N CARLISLE ST",
+      "vacantAddress": "2347 N CARLISLE ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "A"
+    },
+    {
+      "id": "li-1059943",
+      "address": "2443 N BOUVIER ST",
+      "vacantAddress": "2443 N BOUVIER ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1061707",
+      "address": "2409 N BOUVIER ST",
+      "vacantAddress": "2409 N BOUVIER ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1052500",
+      "address": "1626 W CUMBERLAND ST",
+      "vacantAddress": "1628 W CUMBERLAND ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1064158",
+      "address": "2426 N SYDENHAM ST",
+      "vacantAddress": "2426 N SYDENHAM ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1049340",
+      "address": "2401 N 13TH ST",
+      "vacantAddress": "2401 N 13TH ST",
+      "vacantDesc": "VAC LAND INDUS. ACRE+",
+      "zone": "A"
+    },
+    {
+      "id": "li-1012883",
+      "address": "1251 W FIRTH ST",
+      "vacantAddress": "1251 W FIRTH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1059931",
+      "address": "2436 N COLORADO ST",
+      "vacantAddress": "2436 N COLORADO ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1079077",
+      "address": "1232 W YORK ST",
+      "vacantAddress": "1232 W YORK ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1052302",
+      "address": "2347 N CARLISLE ST",
+      "vacantAddress": "2347 N CARLISLE ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "A"
+    },
+    {
+      "id": "li-1029748",
+      "address": "1230 W YORK ST",
+      "vacantAddress": "1230 W YORK ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1037742",
+      "address": "2534 N CHADWICK ST",
+      "vacantAddress": "2534 N CHADWICK ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1044498",
+      "address": "1225 W CUMBERLAND ST",
+      "vacantAddress": "1225 W CUMBERLAND ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1049205",
+      "address": "2415 N PARK AVE",
+      "vacantAddress": "2415 N PARK AVE",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "A"
+    },
+    {
+      "id": "li-1033438",
+      "address": "2318 N 17TH ST",
+      "vacantAddress": "2318 N 17TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1057062",
+      "address": "2359 N FAWN ST",
+      "vacantAddress": "2359 N FAWN ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1055325",
+      "address": "2350 N 12TH ST",
+      "vacantAddress": "2350 N 12TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1013660",
+      "address": "2404 N CHADWICK ST",
+      "vacantAddress": "2404 N CHADWICK ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1024554",
+      "address": "2514 N COLORADO ST",
+      "vacantAddress": "2514 N COLORADO ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1027540",
+      "address": "2432 N BOUVIER ST",
+      "vacantAddress": "2432 N BOUVIER ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1519819",
+      "address": "2262 N 16TH ST",
+      "vacantAddress": "2262 N 16TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1048675",
+      "address": "1508 W BOSTON ST",
+      "vacantAddress": "1508 W BOSTON ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1068845",
+      "address": "2409 N 15TH ST",
+      "vacantAddress": "2409 N 15TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "A"
+    },
+    {
+      "id": "li-1061259",
+      "address": "2433 N BOUVIER ST",
+      "vacantAddress": "2433 N BOUVIER ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1030920",
+      "address": "1230 W YORK ST",
+      "vacantAddress": "1230 W YORK ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1079076",
+      "address": "2342 N FAWN ST",
+      "vacantAddress": "2340 N FAWN ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1033122",
+      "address": "2301 N COLORADO ST",
+      "vacantAddress": "2301 N COLORADO ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1068847",
+      "address": "2407 N 15TH ST",
+      "vacantAddress": "2407 N 15TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "A"
+    },
+    {
+      "id": "li-1045183",
+      "address": "2471 N COLORADO ST",
+      "vacantAddress": "2471 N COLORADO ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1059151",
+      "address": "2338 N FAWN ST",
+      "vacantAddress": "2338 N FAWN ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1033130",
+      "address": "2300 N 17TH ST",
+      "vacantAddress": "2300 N 17TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1074595",
+      "address": "2343 N SYDENHAM ST",
+      "vacantAddress": "2343 N SYDENHAM ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1027557",
+      "address": "2457 N 18TH ST",
+      "vacantAddress": "2457 N 18TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1008076",
+      "address": "2140 N CARLISLE ST",
+      "vacantAddress": "2140 N CARLISLE ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "A"
+    },
+    {
+      "id": "li-1536694",
+      "address": "2275 N CHADWICK ST",
+      "vacantAddress": "2275 N CHADWICK ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1542225",
+      "address": "2274 N BANCROFT ST",
+      "vacantAddress": "2274 N BANCROFT ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1011137",
+      "address": "1542 W YORK ST",
+      "vacantAddress": "1542 W YORK ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1005960",
+      "address": "2211 N BANCROFT ST",
+      "vacantAddress": "2211 N BANCROFT ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1011136",
+      "address": "1545 W DAUPHIN ST",
+      "vacantAddress": "1545 W DAUPHIN ST",
+      "vacantDesc": "VAC LAND COMM. < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1056760",
+      "address": "2361 N CAMAC ST",
+      "vacantAddress": "2361 N CAMAC ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1057076",
+      "address": "2351 N FAWN ST",
+      "vacantAddress": "2351 N FAWN ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1525337",
+      "address": "2256 N 16TH ST",
+      "vacantAddress": "2256 N 16TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1536704",
+      "address": "1530 W DAUPHIN ST",
+      "vacantAddress": "1530 W DAUPHIN ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1005961",
+      "address": "1644 W SUSQUEHANNA AVE",
+      "vacantAddress": "1644 W SUSQUEHANNA AVE",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1005962",
+      "address": "1642 W SUSQUEHANNA AVE",
+      "vacantAddress": "1642 W SUSQUEHANNA AVE",
+      "vacantDesc": "VAC LAND COMM. < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1001646",
+      "address": "1621 EDGLEY ST",
+      "vacantAddress": "1621 EDGLEY ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1005967",
+      "address": "1618 W SUSQUEHANNA AVE",
+      "vacantAddress": "1618 W SUSQUEHANNA AVE",
+      "vacantDesc": "VAC LAND COMM. < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1525336",
+      "address": "2250 N 16TH ST",
+      "vacantAddress": "2248 N 16TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1000877",
+      "address": "1815 WILLINGTON ST",
+      "vacantAddress": "1815 WILLINGTON ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-3000035",
+      "address": "1225 W DAUPHIN ST",
+      "vacantAddress": "1225 W DAUPHIN ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-3000163",
+      "address": "1825 N 17TH ST",
+      "vacantAddress": "1825 N 17TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-3000167",
+      "address": "1841 N 17TH ST",
+      "vacantAddress": "1841 N 17TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1547373",
+      "address": "2137 N 15TH ST",
+      "vacantAddress": "2137 N 15TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "A"
+    },
+    {
+      "id": "li-1547374",
+      "address": "1602 W SUSQUEHANNA AVE",
+      "vacantAddress": "1602 W SUSQUEHANNA AVE",
+      "vacantDesc": "VAC LAND COMM. < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1525326",
+      "address": "2265 N 17TH ST",
+      "vacantAddress": "2265 N 17TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1548372",
+      "address": "2124 N 16TH ST",
+      "vacantAddress": "2124 N 16TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1549790",
+      "address": "1641 FRENCH ST",
+      "vacantAddress": "1641 FRENCH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1050691",
+      "address": "2326-30 N BROAD ST",
+      "vacantAddress": "2326-30 N BROAD ST",
+      "vacantDesc": "PARKING LOT COMMERCIAL",
+      "zone": "A"
+    },
+    {
+      "id": "li-1044499",
+      "address": "1229 W CUMBERLAND ST",
+      "vacantAddress": "1229 W CUMBERLAND ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1048635",
+      "address": "2438 N CLARION ST",
+      "vacantAddress": "2438 N CLARION ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "A"
+    },
+    {
+      "id": "li-1536703",
+      "address": "2247 N 16TH ST",
+      "vacantAddress": "2247 N 16TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1004874",
+      "address": "2246 N CAMAC ST",
+      "vacantAddress": "2246 N CAMAC ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1061715",
+      "address": "2463 N BOUVIER ST",
+      "vacantAddress": "2463 N BOUVIER ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1001580",
+      "address": "1851 N 17TH ST",
+      "vacantAddress": "1851 N 17TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-2000182",
+      "address": "2249 N 12TH ST",
+      "vacantAddress": "2249 N 12TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    }
+  ],
+  "classificationCorrectionsSample": [
+    {
+      "id": "li-1074077",
+      "address": "2514-18 N BROAD ST",
+      "from": "institutional",
+      "to": "school",
+      "reason": "LT International Beauty School, Inc"
+    },
+    {
+      "id": "li-1007658",
+      "address": "1430 W SUSQUEHANNA AVE",
+      "from": "rowhouse",
+      "to": "commercial",
+      "reason": "Tree House Books"
+    },
+    {
+      "id": "li-1048515",
+      "address": "2316 N CARLISLE ST",
+      "from": "rowhouse",
+      "to": "urban-block",
+      "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1002344",
+      "address": "2118-60 N 13TH ST",
+      "from": "institutional",
+      "to": "school",
+      "reason": "Philadelphia Military Academy at Elverson"
+    },
+    {
+      "id": "li-1081122",
+      "address": "1523-49 W CUMBERLAND ST",
+      "from": "institutional",
+      "to": "school",
+      "reason": "Edwin M. Stanton Middle School"
+    },
+    {
+      "id": "li-1015115",
+      "address": "1300-24 W LEHIGH AVE",
+      "from": "urban-block",
+      "to": "commercial",
+      "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1074598",
+      "address": "2339 N SYDENHAM ST",
+      "from": "accessory",
+      "to": "urban-block",
+      "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1061055",
+      "address": "1605 W DAUPHIN ST",
+      "from": "rowhouse",
+      "to": "church",
+      "reason": "The Church of Our Lord Jesus Christ"
+    },
+    {
+      "id": "li-1015114",
+      "address": "1300-24 W LEHIGH AVE",
+      "from": "urban-block",
+      "to": "commercial",
+      "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1021874",
+      "address": "2353 N 16TH ST",
+      "from": "accessory",
+      "to": "urban-block",
+      "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1058436",
+      "address": "2300-60 N 13TH ST",
+      "from": "urban-block",
+      "to": "rowhouse",
+      "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1044068",
+      "address": "1609-21 W DAUPHIN ST",
+      "from": "accessory",
+      "to": "commercial",
+      "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1074716",
+      "address": "2348-52 N 15TH ST",
+      "from": "accessory",
+      "to": "urban-block",
+      "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1054693",
+      "address": "2501-61 N 15TH ST",
+      "from": "urban-block",
+      "to": "industrial",
+      "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1001655",
+      "address": "1817-59 N 16TH ST",
+      "from": "urban-block",
+      "to": "industrial",
+      "reason": "Amos Playground Building"
+    },
+    {
+      "id": "li-1058427",
+      "address": "2300-60 N 13TH ST",
+      "from": "urban-block",
+      "to": "rowhouse",
+      "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1005787",
+      "address": "1701 DIAMOND ST",
+      "from": "urban-block",
+      "to": "rowhouse",
+      "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1000626",
+      "address": "1716 W SUSQUEHANNA AVE",
+      "from": "rowhouse",
+      "to": "church",
+      "reason": "Ambassador Seed of Love Church"
+    },
+    {
+      "id": "li-1029751",
+      "address": "2301-63 N 13TH ST",
+      "from": "urban-block",
+      "to": "rowhouse",
+      "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1061054",
+      "address": "1609-21 W DAUPHIN ST",
+      "from": "urban-block",
+      "to": "commercial",
+      "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1000916",
+      "address": "1319-21 W SUSQUEHANNA AVE",
+      "from": "urban-block",
+      "to": "church",
+      "reason": "Makkah Masjid"
+    },
+    {
+      "id": "li-1044067",
+      "address": "1614 W YORK ST",
+      "from": "rowhouse",
+      "to": "school",
+      "reason": "Stanton"
+    },
+    {
+      "id": "li-1520211",
+      "address": "1101 W SUSQUEHANNA AVE",
+      "from": "urban-block",
+      "to": "commercial",
+      "reason": "Penrose Playground Building"
+    },
+    {
+      "id": "li-1000497",
+      "address": "2200 N 17TH ST",
+      "from": "urban-block",
+      "to": "rowhouse",
+      "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1013328",
+      "address": "1525-27 W DAUPHIN ST",
+      "from": "urban-block",
+      "to": "commercial",
+      "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1079501",
+      "address": "2301-63 N 13TH ST",
+      "from": "urban-block",
+      "to": "rowhouse",
+      "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1002368",
+      "address": "1727 N 17TH ST",
+      "from": "landmark-station",
+      "to": "institutional",
+      "reason": "Police 22nd District"
+    },
+    {
+      "id": "li-1000279",
+      "address": "2220 N BROAD ST",
+      "from": "commercial",
+      "to": "industrial",
+      "reason": "PAK auto tags insurance"
+    },
+    {
+      "id": "li-1058438",
+      "address": "2300-60 N 13TH ST",
+      "from": "urban-block",
+      "to": "rowhouse",
+      "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1001862",
+      "address": "1441 W NORRIS ST",
+      "from": "institutional",
+      "to": "church",
+      "reason": "Edward H. Rosen Hillel Center for Jewish Life"
+    },
+    {
+      "id": "li-1004953",
+      "address": "1437 W NORRIS ST",
+      "from": "institutional",
+      "to": "church",
+      "reason": "Edward G. Rosen Center for Jewish Life (Temple University Hillel)"
+    },
+    {
+      "id": "li-1055148",
+      "address": "1213 W DAUPHIN ST",
+      "from": "rowhouse",
+      "to": "commercial",
+      "reason": "Family Block"
+    },
+    {
+      "id": "li-1550412",
+      "address": "1430 W SUSQUEHANNA AVE",
+      "from": "rowhouse",
+      "to": "commercial",
+      "reason": "Tree House Books"
+    },
+    {
+      "id": "li-1003184",
+      "address": "2024-48 N 13TH ST",
+      "from": "apartment",
+      "to": "landmark-theater",
+      "reason": "Tomlinson Theater/Randall Theater"
+    },
+    {
+      "id": "li-1002594",
+      "address": "1421 W SUSQUEHANNA AVE",
+      "from": "urban-block",
+      "to": "commercial",
+      "reason": "footprint-metrics"
+    },
+    {
+      "id": "li-1531421",
+      "address": "1501-43 DIAMOND ST",
+      "from": "institutional",
+      "to": "school",
+      "reason": "Tanner G. Duckrey School"
+    },
+    {
+      "id": "li-1007495",
+      "address": "1901-51 N 17TH ST",
+      "from": "institutional",
+      "to": "school",
+      "reason": "George Washington Carver High School of Engineering and Science"
+    },
+    {
+      "id": "li-1007541",
+      "address": "1901-47 N PARK AVE",
+      "from": "apartment",
+      "to": "institutional",
+      "reason": "New Library"
+    },
+    {
+      "id": "li-1000446",
+      "address": "1700-08 W SUSQUEHANNA AVE",
+      "from": "urban-block",
+      "to": "commercial",
+      "reason": "Diamond Park Apartments"
+    },
+    {
+      "id": "li-1001027",
+      "address": "1835-99 N 12TH ST",
+      "from": "accessory",
+      "to": "urban-block",
+      "reason": "Food Stands"
+    },
+    {
+      "id": "li-2000795",
+      "address": "1412-26 W DAUPHIN ST",
+      "from": "apartment",
+      "to": "mixed-apartment",
+      "reason": "footprint-metrics"
+    }
+  ],
+  "storyCorrectionsSample": [
+    {
+      "id": "li-1007938",
+      "address": "2000-58 N 11TH ST",
+      "from": 4,
+      "to": 3,
+      "h": 11.96
+    },
+    {
+      "id": "li-1074587",
+      "address": "2316-20 N 15TH ST",
+      "from": 2,
+      "to": 1,
+      "h": 5.57
+    },
+    {
+      "id": "li-1006389",
+      "address": "2236 N 12TH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.29
+    },
+    {
+      "id": "li-1525351",
+      "address": "2242 N CARLISLE ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.27
+    },
+    {
+      "id": "li-1544663",
+      "address": "1526 FONTAIN ST",
+      "from": 3,
+      "to": 4,
+      "h": 11.68
+    },
+    {
+      "id": "li-1001635",
+      "address": "1629 EDGLEY ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.28
+    },
+    {
+      "id": "li-1043761",
+      "address": "2335 N SMEDLEY ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.18
+    },
+    {
+      "id": "li-1030396",
+      "address": "2311 N 18TH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.31
+    },
+    {
+      "id": "li-1045275",
+      "address": "2315 N 18TH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.28
+    },
+    {
+      "id": "li-1048515",
+      "address": "2316 N CARLISLE ST",
+      "from": 3,
+      "to": 2,
+      "h": 8.39
+    },
+    {
+      "id": "li-1525325",
+      "address": "2255 N 17TH ST",
+      "from": 3,
+      "to": 4,
+      "h": 11.67
+    },
+    {
+      "id": "li-1007232",
+      "address": "1835-99 N 12TH ST",
+      "from": 17,
+      "to": 16,
+      "h": 56.41
+    },
+    {
+      "id": "li-1000689",
+      "address": "2221 N PARK AVE",
+      "from": 3,
+      "to": 4,
+      "h": 11.37
+    },
+    {
+      "id": "li-1544662",
+      "address": "1625 FONTAIN ST",
+      "from": 4,
+      "to": 5,
+      "h": 14.8
+    },
+    {
+      "id": "li-1048760",
+      "address": "1316 W CUMBERLAND ST",
+      "from": 3,
+      "to": 4,
+      "h": 11.4
+    },
+    {
+      "id": "li-1055139",
+      "address": "2333 N CARLISLE ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.24
+    },
+    {
+      "id": "li-1001126",
+      "address": "2000 N BROAD ST",
+      "from": 4,
+      "to": 3,
+      "h": 12.3
+    },
+    {
+      "id": "li-1074717",
+      "address": "2338-40 N 15TH ST",
+      "from": 2,
+      "to": 1,
+      "h": 5.18
+    },
+    {
+      "id": "li-1052291",
+      "address": "2337 N CARLISLE ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.34
+    },
+    {
+      "id": "li-1027825",
+      "address": "2529 N 17TH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.24
+    },
+    {
+      "id": "li-1519821",
+      "address": "2251 N SYDENHAM ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.3
+    },
+    {
+      "id": "li-1045523",
+      "address": "2540 N SYDENHAM ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.19
+    },
+    {
+      "id": "li-1049062",
+      "address": "2527 N COLORADO ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.28
+    },
+    {
+      "id": "li-1080341",
+      "address": "2534 N 16TH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.34
+    },
+    {
+      "id": "li-1015115",
+      "address": "1300-24 W LEHIGH AVE",
+      "from": 2,
+      "to": 1,
+      "h": 5.25
+    },
+    {
+      "id": "li-1037939",
+      "address": "2522 N BOUVIER ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.22
+    },
+    {
+      "id": "li-1004570",
+      "address": "1541 FONTAIN ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.19
+    },
+    {
+      "id": "li-1038343",
+      "address": "1513 W SERGEANT ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.22
+    },
+    {
+      "id": "li-1022970",
+      "address": "1515 W FIRTH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.33
+    },
+    {
+      "id": "li-1019394",
+      "address": "2517 N BANCROFT ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.33
+    },
+    {
+      "id": "li-1027703",
+      "address": "2512 N CHADWICK ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.18
+    },
+    {
+      "id": "li-1022356",
+      "address": "2523 N BOUVIER ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.28
+    },
+    {
+      "id": "li-1027538",
+      "address": "2442 N BOUVIER ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.21
+    },
+    {
+      "id": "li-1077424",
+      "address": "1237 W HUNTINGDON ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.29
+    },
+    {
+      "id": "li-1027554",
+      "address": "2437 N 18TH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.27
+    },
+    {
+      "id": "li-1028678",
+      "address": "1507 W SERGEANT ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.23
+    },
+    {
+      "id": "li-1075275",
+      "address": "1235 W HUNTINGDON ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.35
+    },
+    {
+      "id": "li-1038342",
+      "address": "1505 W SERGEANT ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.24
+    },
+    {
+      "id": "li-1079009",
+      "address": "2520 N BOUVIER ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.23
+    },
+    {
+      "id": "li-1008741",
+      "address": "1432 W LETTERLY ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.26
+    },
+    {
+      "id": "li-1012091",
+      "address": "1509 W FIRTH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.34
+    },
+    {
+      "id": "li-1065626",
+      "address": "1227 W HUNTINGDON ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.35
+    },
+    {
+      "id": "li-1023419",
+      "address": "1511 W FIRTH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.18
+    },
+    {
+      "id": "li-1026021",
+      "address": "2506 N COLORADO ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.2
+    },
+    {
+      "id": "li-1040985",
+      "address": "2458 N 17TH ST",
+      "from": 3,
+      "to": 4,
+      "h": 11.34
+    },
+    {
+      "id": "li-1065239",
+      "address": "1229 W HUNTINGDON ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.34
+    },
+    {
+      "id": "li-1065053",
+      "address": "1221 W HUNTINGDON ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.32
+    },
+    {
+      "id": "li-1065622",
+      "address": "1225 W HUNTINGDON ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.22
+    },
+    {
+      "id": "li-1054168",
+      "address": "1620 W CUMBERLAND ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.35
+    },
+    {
+      "id": "li-1067439",
+      "address": "1301 W CUMBERLAND ST",
+      "from": 6,
+      "to": 5,
+      "h": 18.86
+    },
+    {
+      "id": "li-1065353",
+      "address": "1223 W HUNTINGDON ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.34
+    },
+    {
+      "id": "li-1025829",
+      "address": "2433 N 17TH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.2
+    },
+    {
+      "id": "li-1069421",
+      "address": "2429 N 15TH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.35
+    },
+    {
+      "id": "li-1012092",
+      "address": "1507 W FIRTH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.19
+    },
+    {
+      "id": "li-1062248",
+      "address": "2419 N 16TH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.2
+    },
+    {
+      "id": "li-1013531",
+      "address": "2411 N 17TH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.34
+    },
+    {
+      "id": "li-1066704",
+      "address": "2427 N 15TH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.27
+    },
+    {
+      "id": "li-1045722",
+      "address": "2420 N 15TH ST",
+      "from": 3,
+      "to": 4,
+      "h": 11.35
+    },
+    {
+      "id": "li-1045403",
+      "address": "2343 N 18TH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.34
+    },
+    {
+      "id": "li-1037820",
+      "address": "2501 N 18TH ST",
+      "from": 3,
+      "to": 4,
+      "h": 11.52
+    },
+    {
+      "id": "li-1025834",
+      "address": "2443 N 17TH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.22
+    },
+    {
+      "id": "li-1036307",
+      "address": "1501 W SERGEANT ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.3
+    },
+    {
+      "id": "li-1019367",
+      "address": "2512 N 16TH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.32
+    },
+    {
+      "id": "li-1062261",
+      "address": "2417 N 16TH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.2
+    },
+    {
+      "id": "li-1032663",
+      "address": "2346-60 N 17TH ST",
+      "from": 7,
+      "to": 6,
+      "h": 22.72
+    },
+    {
+      "id": "li-1061711",
+      "address": "2403 N BOUVIER ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.19
+    },
+    {
+      "id": "li-1028677",
+      "address": "1522 W HAZZARD ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.19
+    },
+    {
+      "id": "li-1037250",
+      "address": "2517 N 18TH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.21
+    },
+    {
+      "id": "li-1037487",
+      "address": "1518 W HAZZARD ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.3
+    },
+    {
+      "id": "li-1016260",
+      "address": "2333 N 17TH ST",
+      "from": 3,
+      "to": 4,
+      "h": 11.67
+    },
+    {
+      "id": "li-1045723",
+      "address": "2418 N 15TH ST",
+      "from": 3,
+      "to": 4,
+      "h": 11.33
+    },
+    {
+      "id": "li-1016388",
+      "address": "2347 N 17TH ST",
+      "from": 3,
+      "to": 4,
+      "h": 11.52
+    },
+    {
+      "id": "li-1050690",
+      "address": "2353 N CARLISLE ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.28
+    },
+    {
+      "id": "li-1053578",
+      "address": "2441 N CARLISLE ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.18
+    },
+    {
+      "id": "li-1016259",
+      "address": "2331 N 17TH ST",
+      "from": 3,
+      "to": 4,
+      "h": 11.7
+    },
+    {
+      "id": "li-1021872",
+      "address": "2341 N 16TH ST",
+      "from": 3,
+      "to": 4,
+      "h": 11.63
+    },
+    {
+      "id": "li-1015507",
+      "address": "2330 N SMEDLEY ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.31
+    },
+    {
+      "id": "li-1015511",
+      "address": "2332 N SMEDLEY ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.25
+    },
+    {
+      "id": "li-1028004",
+      "address": "2431 N 18TH ST",
+      "from": 2,
+      "to": 3,
+      "h": 8.24
+    },
+    {
+      "id": "li-1032662",
+      "address": "2344 N 17TH ST",
+      "from": 3,
+      "to": 4,
+      "h": 11.33
+    }
+  ],
+  "priorityQueueCount": 620,
+  "priorityQueueTop150": [
+    {
+      "id": "li-1546951",
+      "address": "2500 N BROAD ST",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corner-mixed-3s",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1050692",
+      "address": "2304 N BROAD ST",
+      "name": "Tribe Cafe",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1001126",
+      "address": "2000 N BROAD ST",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corner-mixed-3s",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1052295",
+      "address": "2344-56 N BROAD ST",
+      "name": "Dunkin'",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corner-mixed-3s",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1067441",
+      "address": "2503 N BROAD ST",
+      "name": "Evangelistic United Church",
+      "zone": "A",
+      "kind": "church",
+      "family": "gothic-stone-church",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1052296",
+      "address": "2342 N BROAD ST",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1078419",
+      "address": "2338 N BROAD ST",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1050689",
+      "address": "2312 N BROAD ST",
+      "name": "Tribe Cafe",
+      "zone": "A",
+      "kind": "mixed-apartment",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1531016",
+      "address": "2258 N BROAD ST",
+      "name": "ultimate grooming salon",
+      "zone": "A",
+      "kind": "mixed-apartment",
+      "family": "corner-mixed-3s",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1525353",
+      "address": "2256 N BROAD ST",
+      "name": "ultimate grooming salon",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corner-mixed-3s",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1052298",
+      "address": "2316-24 N BROAD ST",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1519829",
+      "address": "2252-54 N BROAD ST",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corner-mixed-3s",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1508752",
+      "address": "2218 N BROAD ST",
+      "name": "bright minds bright beginnings",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1000277",
+      "address": "2216 N BROAD ST",
+      "name": "Hijaaz",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1002672",
+      "address": "2156 N BROAD ST",
+      "name": "Temple Rainbow",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1006772",
+      "address": "2034-42 N BROAD ST",
+      "name": "7-Eleven",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1007161",
+      "address": "2228 N BROAD ST",
+      "name": "captain hook's",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1052297",
+      "address": "2316-24 N BROAD ST",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1003021",
+      "address": "2016-18 N BROAD ST",
+      "zone": "A",
+      "kind": "mixed-apartment",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1508955",
+      "address": "2226 N BROAD ST",
+      "name": "captain hook's",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1002634",
+      "address": "2152-54 N BROAD ST",
+      "name": "Temple Rainbow",
+      "zone": "A",
+      "kind": "mixed-apartment",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1050694",
+      "address": "2304 N BROAD ST",
+      "name": "Cure Discount Pharmacy",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1000278",
+      "address": "2200 N BROAD ST",
+      "name": "K&L fresh donuts and coffee",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corner-mixed-3s",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1052300",
+      "address": "2316-24 N BROAD ST",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1002496",
+      "address": "2152-54 N BROAD ST",
+      "zone": "A",
+      "kind": "mixed-apartment",
+      "family": "corner-mixed-3s",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1000286",
+      "address": "2224 N BROAD ST",
+      "name": "captain hook's",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1052299",
+      "address": "2316-24 N BROAD ST",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1005346",
+      "address": "1830 N BROAD ST",
+      "name": "Pavilion Indoor Practice Facility",
+      "zone": "A",
+      "kind": "institutional",
+      "family": "modern-curtain-wall",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1007663",
+      "address": "2014 N BROAD ST",
+      "name": "Yummy Pho",
+      "zone": "A",
+      "kind": "mixed-apartment",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1000280",
+      "address": "2222 N BROAD ST",
+      "name": "city wireless",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1000279",
+      "address": "2220 N BROAD ST",
+      "name": "PAK auto tags insurance",
+      "zone": "A",
+      "kind": "industrial",
+      "family": "industrial-brick-loft",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1052301",
+      "address": "2314 N BROAD ST",
+      "zone": "A",
+      "kind": "mixed-apartment",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1005625",
+      "address": "1801-35 N BROAD ST",
+      "name": "Shusterman Hall",
+      "zone": "A",
+      "kind": "institutional",
+      "family": "modern-curtain-wall",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1002660",
+      "address": "2158 N BROAD ST",
+      "name": "Temple Rainbow",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corner-mixed-3s",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1004525",
+      "address": "1830 N BROAD ST",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1525354",
+      "address": "2260 N BROAD ST",
+      "name": "Eli Chinese and American",
+      "zone": "A",
+      "kind": "mixed-apartment",
+      "family": "corner-mixed-3s",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1004260",
+      "address": "1830 N BROAD ST",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1005113",
+      "address": "2002 N BROAD ST",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1005139",
+      "address": "2004 N BROAD ST",
+      "zone": "A",
+      "kind": "mixed-apartment",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1003053",
+      "address": "2020 N BROAD ST",
+      "zone": "A",
+      "kind": "mixed-apartment",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1004027",
+      "address": "2002 N BROAD ST",
+      "zone": "A",
+      "kind": "mixed-apartment",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1000365",
+      "address": "2230 N BROAD ST",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1001064",
+      "address": "1801-35 N BROAD ST",
+      "name": "Barrack Hall",
+      "zone": "A",
+      "kind": "mixed-apartment",
+      "family": "corner-mixed-3s",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1055129",
+      "address": "2336 N BROAD ST",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1049231",
+      "address": "2332 N BROAD ST",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1050693",
+      "address": "2300-02 N BROAD ST",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corner-mixed-3s",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1003486",
+      "address": "2024-28 N BROAD ST",
+      "name": "Messiah College",
+      "zone": "A",
+      "kind": "institutional",
+      "family": "institutional-civic",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1537115",
+      "address": "2012 N BROAD ST",
+      "name": "Owl's Nest",
+      "zone": "A",
+      "kind": "mixed-apartment",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1502951",
+      "address": "2262 N BROAD ST",
+      "name": "Eli Chinese and American",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corner-mixed-3s",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1001180",
+      "address": "2022 N BROAD ST",
+      "zone": "A",
+      "kind": "mixed-apartment",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1000797",
+      "address": "1801-35 N BROAD ST",
+      "name": "Sullivan Hall",
+      "zone": "A",
+      "kind": "institutional",
+      "family": "institutional-civic",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1007664",
+      "address": "2010 N BROAD ST",
+      "name": "Owl's Nest",
+      "zone": "A",
+      "kind": "mixed-apartment",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1003843",
+      "address": "2000 N BROAD ST",
+      "name": "Alpha Epsilon Pi",
+      "zone": "A",
+      "kind": "mixed-apartment",
+      "family": "corner-mixed-3s",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-2000709",
+      "address": "2008 N BROAD ST",
+      "zone": "A",
+      "kind": "mixed-apartment",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 155
+    },
+    {
+      "id": "li-1048517",
+      "address": "2313R N 15TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1048515",
+      "address": "2316 N CARLISLE ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1067439",
+      "address": "1301 W CUMBERLAND ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1029746",
+      "address": "2301-63 N 13TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1006624",
+      "address": "2201-65 N 13TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1008734",
+      "address": "2435 N 15TH ST",
+      "zone": "A",
+      "kind": "accessory",
+      "family": "rear-accessory",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1043350",
+      "address": "2317 N 15TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1029749",
+      "address": "2301-63 N 13TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1079500",
+      "address": "2301-63 N 13TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1053426",
+      "address": "1302-12 W CUMBERLAND ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1531020",
+      "address": "2201-65 N 13TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1536708",
+      "address": "2233 N 15TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1029632",
+      "address": "2301-63 N 13TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1006352",
+      "address": "1500 DIAMOND ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1058428",
+      "address": "2300-60 N 13TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1004016",
+      "address": "2013 N CARLISLE ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1006626",
+      "address": "2212-60 N 13TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1002104",
+      "address": "2201-65 N 13TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1000841",
+      "address": "2229 N 15TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1029747",
+      "address": "2301-63 N 13TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1006628",
+      "address": "2201-65 N 13TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1006625",
+      "address": "2212-60 N 13TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1058425",
+      "address": "2300-60 N 13TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1502953",
+      "address": "2212-60 N 13TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1002102",
+      "address": "2201-65 N 13TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1002594",
+      "address": "1421 W SUSQUEHANNA AVE",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1006627",
+      "address": "2201-65 N 13TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1000728",
+      "address": "2212-60 N 13TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1000593",
+      "address": "2210 N 15TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1000840",
+      "address": "2221 N 15TH ST",
+      "zone": "A",
+      "kind": "urban-block",
+      "family": "urban-infill",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-2000795",
+      "address": "1412-26 W DAUPHIN ST",
+      "zone": "A",
+      "kind": "mixed-apartment",
+      "family": "corridor-commercial",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 133
+    },
+    {
+      "id": "li-1004896",
+      "address": "1801-59 N 13TH ST",
+      "name": "The Hut",
+      "zone": "A",
+      "kind": "accessory",
+      "family": "rear-accessory",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 115
+    },
+    {
+      "id": "li-1007658",
+      "address": "1430 W SUSQUEHANNA AVE",
+      "name": "Tree House Books",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 115
+    },
+    {
+      "id": "li-1002344",
+      "address": "2118-60 N 13TH ST",
+      "name": "Philadelphia Military Academy at Elverson",
+      "zone": "A",
+      "kind": "school",
+      "family": "courtyard-school-masonry",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 115
+    },
+    {
+      "id": "li-1055088",
+      "address": "2440 N 15TH ST",
+      "name": "Jubilee Commandment Keepers",
+      "zone": "A",
+      "kind": "church",
+      "family": "gothic-stone-church",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 115
+    },
+    {
+      "id": "li-1065693",
+      "address": "1501 W CUMBERLAND ST",
+      "name": "House of God Church",
+      "zone": "A",
+      "kind": "church",
+      "family": "gothic-stone-church",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 115
+    },
+    {
+      "id": "li-1000916",
+      "address": "1319-21 W SUSQUEHANNA AVE",
+      "name": "Makkah Masjid",
+      "zone": "A",
+      "kind": "church",
+      "family": "gothic-stone-church",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 115
+    },
+    {
+      "id": "li-1550412",
+      "address": "1430 W SUSQUEHANNA AVE",
+      "name": "Tree House Books",
+      "zone": "A",
+      "kind": "commercial",
+      "family": "corridor-commercial",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 115
+    },
+    {
+      "id": "li-1050687",
+      "address": "1410 W YORK ST",
+      "name": "Church of God At Mt Sinai",
+      "zone": "A",
+      "kind": "church",
+      "family": "gothic-stone-church",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 115
+    },
+    {
+      "id": "li-1007541",
+      "address": "1901-47 N PARK AVE",
+      "name": "New Library",
+      "zone": "A",
+      "kind": "institutional",
+      "family": "institutional-civic",
+      "completenessTier": "partially-photo-verified-architecture",
+      "completenessPct": 70,
+      "priorityScore": 115
+    },
+    {
+      "id": "li-1007659",
+      "address": "1426 W SUSQUEHANNA AVE",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1043482",
+      "address": "1417 W DAUPHIN ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "setback-row",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1508514",
+      "address": "2248-52 N 15TH ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1050696",
+      "address": "2325 N CARLISLE ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1525351",
+      "address": "2242 N CARLISLE ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "setback-row",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1053706",
+      "address": "2423 N CARLISLE ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "stone-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1053708",
+      "address": "2425 N CARLISLE ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "stone-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1026166",
+      "address": "2404 N 13TH ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-3000681",
+      "address": "2048 N CARLISLE ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-3000682",
+      "address": "2044 N CARLISLE ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1000689",
+      "address": "2221 N PARK AVE",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1048760",
+      "address": "1316 W CUMBERLAND ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1055139",
+      "address": "2333 N CARLISLE ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1043356",
+      "address": "1440 W YORK ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1008735",
+      "address": "2439 N 15TH ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1052291",
+      "address": "2337 N CARLISLE ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1048634",
+      "address": "2426 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1080356",
+      "address": "1503 W CUMBERLAND ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1032407",
+      "address": "1428 W CUMBERLAND ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1029365",
+      "address": "1432 W CUMBERLAND ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1032413",
+      "address": "2453 N 15TH ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1079071",
+      "address": "2321 N PARK AVE",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1012076",
+      "address": "1434 W LETTERLY ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1080357",
+      "address": "1420 W CUMBERLAND ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1008742",
+      "address": "1436 W LETTERLY ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1008736",
+      "address": "1424 W LETTERLY ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1080359",
+      "address": "2441 N 15TH ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1012079",
+      "address": "1426 W LETTERLY ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1008741",
+      "address": "1432 W LETTERLY ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1068850",
+      "address": "1436 W HAGERT ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "setback-row",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1067764",
+      "address": "1434 W HAGERT ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "setback-row",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1049225",
+      "address": "2430 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1068358",
+      "address": "1428 W HAGERT ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "setback-row",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1066703",
+      "address": "1432 W HAGERT ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "setback-row",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1050949",
+      "address": "2422 N 15TH ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1049207",
+      "address": "2429 N PARK AVE",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1050750",
+      "address": "2445 N PARK AVE",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1053593",
+      "address": "2459 N CARLISLE ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1069421",
+      "address": "2429 N 15TH ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1069321",
+      "address": "1430 W HAGERT ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "setback-row",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1012821",
+      "address": "1420 W LETTERLY ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1049219",
+      "address": "2443 N PARK AVE",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1066704",
+      "address": "2427 N 15TH ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1045722",
+      "address": "2420 N 15TH ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1026175",
+      "address": "2414 N 13TH ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1049213",
+      "address": "2411 N PARK AVE",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1068851",
+      "address": "2413 N 15TH ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1032411",
+      "address": "2451 N 15TH ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1071098",
+      "address": "2416 N CARLISLE ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "stone-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1050469",
+      "address": "2421 N CARLISLE ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1026158",
+      "address": "2444 N 13TH ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1053591",
+      "address": "2457 N CARLISLE ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "bay-window-brownstone-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1026170",
+      "address": "2445 N CLARION ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "italianate-brick-3s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1068828",
+      "address": "2425 N 15TH ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1048674",
+      "address": "2410 N 15TH ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    },
+    {
+      "id": "li-1032412",
+      "address": "2449 N 15TH ST",
+      "zone": "A",
+      "kind": "rowhouse",
+      "family": "porch-front-2s",
+      "completenessTier": "typological-architectural-model",
+      "completenessPct": 52,
+      "priorityScore": 108
+    }
+  ]
+}

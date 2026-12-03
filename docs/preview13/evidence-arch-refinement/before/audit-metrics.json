@@ -1,0 +1,86 @@
+{
+  "capturedAt": "2026-12-03T15:51:21.471Z",
+  "errors": [],
+  "metrics": [
+    {
+      "id": "01-uptown-theater-day",
+      "label": "Uptown Theater (2240-48 N Broad)",
+      "drawCalls": null,
+      "triangles": null,
+      "expansion3": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "02-pma-elverson-day",
+      "label": "PMA at Elverson (2118-60 N 13th)",
+      "drawCalls": null,
+      "triangles": null,
+      "expansion3": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "03-north-broad-station-day",
+      "label": "North Broad Station & Reading Viaduct (2601 N Broad)",
+      "drawCalls": null,
+      "triangles": null,
+      "expansion3": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "04-broad-churches-day",
+      "label": "Evangelistic United Church (2503 N Broad)",
+      "drawCalls": null,
+      "triangles": null,
+      "expansion3": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "05-dauphin-churches-day",
+      "label": "New Psalmist & Moore Memorial Churches (1409-25 W Dauphin)",
+      "drawCalls": null,
+      "triangles": null,
+      "expansion3": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "06-zone-a-corridor-tech-freire",
+      "label": "Tech Freire Surroundings & White Hall / Temple Broad",
+      "drawCalls": null,
+      "triangles": null,
+      "expansion3": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "07-rowhouse-blocks-day",
+      "label": "Representative North Broad & Susquehanna Rowhouses",
+      "drawCalls": null,
+      "triangles": null,
+      "expansion3": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "08-street-lots-ground-day",
+      "label": "Street-Level Contact, Sidewalks & Vacant/Parking Lots",
+      "drawCalls": null,
+      "triangles": null,
+      "expansion3": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "09-temple-norris-hillel-day",
+      "label": "Temple Campus (Shusterman/Sullivan/Hillel) Zero-Spire Audit",
+      "drawCalls": null,
+      "triangles": null,
+      "expansion3": null,
+      "waterLeakCount": 0
+    },
+    {
+      "id": "10-uptown-corridor-night",
+      "label": "Night Uptown Theater & Broad Corridor",
+      "drawCalls": null,
+      "triangles": null,
+      "expansion3": null,
+      "waterLeakCount": 0
+    }
+  ]
+}

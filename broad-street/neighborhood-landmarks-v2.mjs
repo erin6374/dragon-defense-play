@@ -61,6 +61,7 @@ function makeLandmarkSignCanvas(T, w, h, drawFn) {
 export function isLandmarkCandidateV2(b) {
   const label = `${b.name || ''} ${b.address || ''}`.toUpperCase();
   if (b.kind === 'landmark-theater' || b.kind === 'landmark-station') return true;
+  if (b.id === 'li-1067443') return true; // E.A. Wright Bank Note Company Building (2527-37 N Broad St)
   if (b.kind === 'church') return true;
   if (b.kind === 'school' && (b.area >= 300 || /STANTON|DUCKREY|ELVERSON|ALLIANCE|ACADEMY/.test(label))) return true;
   if (b.kind === 'institutional' && (b.area >= 380 || /SHUSTERMAN|SULLIVAN|WHITE HALL|LIACOURAS|MESSIAH|LIBRARY|PAVILION/.test(label))) return true;
@@ -165,22 +166,24 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
 
     // -----------------------------------------------------------------
     // 1. UPTOWN THEATER (2240-48 N BROAD ST, li-1000272)
-    //    Art Deco terracotta facade, chamfered Broad St prow, stepped
-    //    ziggurat tower, chevron frieze, illuminated UPTOWN blade & marquee
+    //    Main 4-story office & auditorium roof sits at 23.6m; stepped Art Deco
+    //    terracotta ziggurat tower peaks INSIDE surveyed height b.h (32.07m)
     // -----------------------------------------------------------------
     if (b.kind === 'landmark-theater' && /UPTOWN/.test(label)) {
       const px = -295.52, pz = 8.46; // Exact Broad St chamfered prow vertex
-      // Ground-floor cream/green terracotta base + Art Deco pilasters along Broad & Dauphin
-      addWindowGridOnEdges(b, {
+      const officeH = Math.min(b.h, 23.6);
+      const uptownB = { ...b, h: officeH };
+      // Window grid ONLY on the 4-story Broad/Dauphin front pavilion (never blank rear auditorium walls)
+      addWindowGridOnEdges(uptownB, {
         levels: 4,
         bayStep: 3.1,
-        winW: 1.55,
-        winH: 2.05,
+        winW: 1.48,
+        winH: 1.95,
         mullions: true,
         sillColor: 0xe3d6bd,
         frameColor: 0x3b444c,
         beltLevel: 4.9,
-        skipEdgeFn: (ax, az, bx, bz) => az > 61 && bz > 61
+        skipEdgeFn: (ax, az, bx, bz) => Math.max(az, bz) > 25.5
       });
 
       // Broad St & Dauphin St fluted vertical Art Deco pilasters & green/gold chevron spandrels
@@ -189,29 +192,34 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
         [-290.0, 9.5, -0.20], [-284.5, 10.6, -0.20]
       ];
       for (const [x, z, yaw] of broadPiers) {
-        pushTr(boxTerracottaTr, x, b.h * 0.52, z, 0.92, b.h * 0.96, 0.65, yaw, 0xdfd1b4);
-        pushTr(boxTerracottaTr, x, b.h - 1.1, z, 1.08, 1.55, 0.78, yaw, 0x3e6b5c); // Art Deco green glazed cap
-        pushTr(boxTerracottaTr, x, b.h - 2.1, z, 1.02, 0.36, 0.74, yaw, 0xc7923a); // Gold chevron band
+        pushTr(boxTerracottaTr, x, officeH * 0.51, z, 0.92, officeH * 0.97, 0.65, yaw, 0xdfd1b4);
+        pushTr(boxTerracottaTr, x, officeH - 0.95, z, 1.08, 1.35, 0.78, yaw, 0x3e6b5c); // Art Deco green glazed cap
+        pushTr(boxTerracottaTr, x, officeH - 1.85, z, 1.02, 0.34, 0.74, yaw, 0xc7923a); // Gold chevron band
       }
       // Broad St & corner polychrome chevron frieze under main cornice
-      pushTr(boxTerracottaTr, -295.5, b.h - 1.35, 9.8, 22.0, 1.15, 0.60, 0, 0x3e6b5c);
-      pushTr(boxTerracottaTr, -295.5, b.h - 2.10, 9.8, 22.0, 0.34, 0.62, 0, 0xc7923a);
-      pushTr(boxTerracottaTr, -295.5, b.h - 0.55, 9.8, 22.4, 0.42, 0.66, 0, 0xe8dcc2);
+      pushTr(boxTerracottaTr, -295.5, officeH - 1.15, 9.8, 22.0, 1.05, 0.60, 0, 0x3e6b5c);
+      pushTr(boxTerracottaTr, -295.5, officeH - 1.85, 9.8, 22.0, 0.32, 0.62, 0, 0xc7923a);
+      pushTr(boxTerracottaTr, -295.5, officeH - 0.45, 9.8, 22.4, 0.40, 0.66, 0, 0xe8dcc2);
 
-      // Stepped Art Deco ziggurat corner tower anchored into roof above prow
-      pushTr(boxTerracottaTr, px, b.h + 2.6, pz + 4.8, 7.6, 5.6, 6.2, 0, 0xdfd1b4);
-      pushTr(boxTerracottaTr, px, b.h + 6.4, pz + 4.8, 5.0, 2.6, 4.4, 0, 0xe8dcc2);
-      pushTr(boxTerracottaTr, px, b.h + 8.3, pz + 4.8, 2.8, 1.6, 2.8, 0, 0xc7923a);
+      // Front Art Deco Corner Massing (0..23.6m cream terracotta block framing Broad St prow)
+      pushTr(boxTerracottaTr, px, officeH * 0.50, pz + 6.2, 23.0, officeH, 11.0, 0, 0xd8c8a9);
+      // Stepped Art Deco ziggurat corner tower anchored ON TOP of 23.6m office roof -> peak = b.h (32.07m)!
+      const tier1H = Math.max(2.2, (b.h - officeH) * 0.54);
+      const tier2H = Math.max(1.4, (b.h - officeH) * 0.30);
+      const tier3H = Math.max(0.9, b.h - officeH - tier1H - tier2H);
+      pushTr(boxTerracottaTr, px, officeH + tier1H * 0.5, pz + 4.8, 7.6, tier1H, 6.2, 0, 0xdfd1b4);
+      pushTr(boxTerracottaTr, px, officeH + tier1H + tier2H * 0.5, pz + 4.8, 5.0, tier2H, 4.4, 0, 0xe8dcc2);
+      pushTr(boxTerracottaTr, px, officeH + tier1H + tier2H + tier3H * 0.5, pz + 4.8, 2.8, tier3H, 2.8, 0, 0xc7923a);
       // Fluted bronze tower fins
       for (const sx of [-2.4, -1.2, 1.2, 2.4]) {
-        pushTr(boxDarkTr, px + sx, b.h + 2.7, pz + 1.85, 0.30, 5.4, 0.45, 0, 0x3c3631);
+        pushTr(boxDarkTr, px + sx, officeH + tier1H * 0.52, pz + 1.85, 0.30, tier1H * 0.96, 0.45, 0, 0x3c3631);
       }
 
       // Iconic vertical UPTOWN blade sign attached via structural struts to corner tower
-      pushTr(boxDarkTr, px, 19.5, pz + 0.1, 0.56, 15.2, 1.5, 0, 0x2a2f35); // Vertical spine
-      pushTr(boxDarkTr, px, 25.5, pz + 1.0, 0.34, 0.34, 1.9, 0, 0x2a2f35); // Upper strut
-      pushTr(boxDarkTr, px, 13.5, pz + 1.0, 0.34, 0.34, 1.9, 0, 0x2a2f35); // Lower strut
-      pushTr(boxGlowTr, px, 19.5, pz - 0.68, 0.62, 14.6, 0.24, 0, 0xe5a23a); // Glowing Broad-facing crest
+      pushTr(boxDarkTr, px, 16.5, pz + 0.1, 0.56, 13.8, 1.5, 0, 0x2a2f35); // Vertical spine
+      pushTr(boxDarkTr, px, 21.8, pz + 1.0, 0.34, 0.34, 1.9, 0, 0x2a2f35); // Upper strut
+      pushTr(boxDarkTr, px, 11.2, pz + 1.0, 0.34, 0.34, 1.9, 0, 0x2a2f35); // Lower strut
+      pushTr(boxGlowTr, px, 16.5, pz - 0.68, 0.62, 13.2, 0.24, 0, 0xe5a23a); // Glowing Broad-facing crest
       const bladeTex = makeLandmarkSignCanvas(T, 256, 1024, (c, w, h) => {
         c.fillStyle = '#8d2022';
         c.fillRect(0, 0, w, h);
@@ -234,21 +242,19 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
           roughness: 0.38
         });
         landmarkSignMats.push(bladeMat);
-        // Angled slightly toward Broad Street traffic so UPTOWN reads clearly from both approaches
         for (const [sx, sz, yaw] of [[-0.30, -0.1, -Math.PI * 0.36], [0.30, -0.1, Math.PI * 0.36]]) {
-          const m = new T.Mesh(new T.PlaneGeometry(1.65, 14.2), bladeMat);
-          m.position.set(px + sx, 19.5, pz + sz);
+          const m = new T.Mesh(new T.PlaneGeometry(1.65, 12.8), bladeMat);
+          m.position.set(px + sx, 16.5, pz + sz);
           m.rotation.y = yaw;
           m.name = 'uptown-vertical-blade';
           signMeshes.push(m);
         }
       }
 
-      // Broad Street Entrance Marquee (anchored directly to Broad wall, no floating thin stick)
+      // Broad Street Entrance Marquee
       pushTr(boxDarkTr, px, 4.95, pz - 1.35, 13.4, 1.45, 3.3, 0, 0x2c2827);
       pushTr(boxTerracottaTr, px, 5.75, pz - 1.35, 13.8, 0.26, 3.55, 0, 0xc7923a);
-      pushTr(boxGlowTr, px, 4.35, pz - 1.35, 12.6, 0.16, 2.8, 0, 0xf2c97d); // Lit marquee soffit
-      // Marquee illuminated attraction board facing Broad St (-Z)
+      pushTr(boxGlowTr, px, 4.35, pz - 1.35, 12.6, 0.16, 2.8, 0, 0xf2c97d);
       const marqTex = makeLandmarkSignCanvas(T, 1024, 192, (c, w, h) => {
         c.fillStyle = '#f6eed9';
         c.fillRect(0, 0, w, h);
@@ -276,15 +282,15 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
         mFront.name = 'uptown-marquee-front';
         signMeshes.push(mFront);
       }
-      // Recessed ticket lobby, bronze/glass entrance doors & terrazzo vestibule floor
+      // Recessed ticket lobby & bronze entrance
       pushTr(boxDarkTr, px, 2.1, pz + 0.25, 8.6, 4.2, 0.6, 0, 0x262425);
       pushTr(boxGlassTr, px, 1.9, pz + 0.05, 6.8, 3.4, 0.25, 0, 0x354d58);
-      pushTr(boxTerracottaTr, px, 2.2, pz - 0.12, 1.4, 3.8, 0.45, 0, 0xc7923a); // Ticket booth center pier
-      // Auditorium fly-loft stagehouse volume on rear roof + Carlisle St brick pilasters & stage-exit doors
-      pushTr(boxBrickTr, b.cx, b.h + 2.0, b.cz + 13.5, Math.min(20.0, b.w * 0.62), 4.0, Math.min(16.0, b.d * 0.28), 0, 0x7c5a46);
-      pushTr(boxDarkTr, b.cx, b.h + 4.15, b.cz + 13.5, Math.min(20.4, b.w * 0.63), 0.32, Math.min(16.4, b.d * 0.29), 0, 0x45494e);
+      pushTr(boxTerracottaTr, px, 2.2, pz - 0.12, 1.4, 3.8, 0.45, 0, 0xc7923a);
+      // Auditorium fly-loft stagehouse volume on rear roof peaking INSIDE b.h (<= 27.6m)
+      pushTr(boxBrickTr, b.cx, officeH + 1.8, b.cz + 14.5, Math.min(20.0, b.w * 0.62), 3.6, Math.min(16.0, b.d * 0.28), 0, 0x7c5a46);
+      pushTr(boxDarkTr, b.cx, officeH + 3.75, b.cz + 14.5, Math.min(20.4, b.w * 0.63), 0.30, Math.min(16.4, b.d * 0.29), 0, 0x45494e);
       for (const pxCar of [-307.5, -301.5, -295.5, -289.5]) {
-        pushTr(boxTerracottaTr, pxCar, b.h * 0.50, 65.82, 0.72, b.h * 0.96, 0.38, 0, 0xd4c7ab);
+        pushTr(boxBrickTr, pxCar, officeH * 0.50, 65.82, 0.72, officeH * 0.96, 0.38, 0, 0x9b7960);
       }
       for (const dxExit of [-304.5, -292.5]) {
         pushTr(boxDarkTr, dxExit, 1.35, 65.86, 1.65, 2.65, 0.24, 0, 0x2f353a);
@@ -295,23 +301,23 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
 
     // -----------------------------------------------------------------
     // 2. NORTH BROAD STREET STATION (2601 N BROAD ST, li-1067440)
-    //    Trumbauer/Abele Classical Revival: pink granite plinth, 6 Doric
-    //    columns, entablature, true triangular pediment + clock, concourse arches
+    //    Classical Revival waiting room (15.2m) + triangular pediment + train concourse (<= 23.99m)
     // -----------------------------------------------------------------
     if (b.kind === 'landmark-station') {
       const southZ = Math.max(...b.p.map((pt) => pt[1])); // Facing Broad St (+Z)
+      const hallH = Math.min(b.h, 15.2);
       const frontSpan = Math.min(28.0, b.w * 0.72);
       // Milford pink granite base plinth + broad Broad St entrance stairs
-      pushTr(boxStoneTr, b.cx, 1.0, southZ + 0.85, frontSpan + 4.0, 2.0, 4.4, 0, 0xb89f96);
+      pushTr(boxStoneTr, b.cx, 1.0, southZ + 0.85, frontSpan + 6.0, 2.0, 4.4, 0, 0xb89f96);
       for (let st = 0; st < 4; st++) {
         pushTr(boxStoneTr, b.cx, 0.22 + st * 0.22, southZ + 2.8 - st * 0.45, frontSpan * 0.78, 0.24, 0.65, 0, 0xc4b0a7);
       }
-      // Indiana limestone cornice & pilasters on all sides + classical concourse windows
-      addWindowGridOnEdges(b, {
-        levels: 2,
-        bayStep: 4.5,
-        winW: 2.1,
-        winH: 5.4,
+      // Tall classical arched station bays (single-story monumental proportions inside 15.2m hall)
+      addWindowGridOnEdges({ ...b, h: hallH }, {
+        levels: 1,
+        bayStep: 4.8,
+        winW: 2.25,
+        winH: 7.2,
         mullions: true,
         sillColor: 0xd8d0bc,
         frameColor: 0x3b4448,
@@ -340,9 +346,37 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
         pushTr(boxGlassTr, b.cx + dx, 5.9, southZ + 0.25, 2.8, 6.8, 0.25, 0, 0x3b5360);
         pushTr(boxGlowTr, b.cx + dx, 7.8, southZ + 0.30, 2.4, 2.2, 0.12, 0, 0xf2d18a);
       }
-      // Vaulted concourse skylight monitor
-      pushTr(boxDarkTr, b.cx, b.h + 1.1, b.cz, Math.min(b.w * 0.54, 22.0), 2.2, Math.min(b.d * 0.48, 16.0), 0, 0x4e585f);
-      pushTr(boxGlassTr, b.cx, b.h + 1.4, b.cz, Math.min(b.w * 0.48, 19.0), 1.4, Math.min(b.d * 0.42, 13.5), 0, 0x5c7f91);
+      // Stepped upper concourse headhouse & skylight clerestory peaking inside b.h (<= 22.8m)
+      pushTr(boxStoneTr, b.cx, hallH + 2.6, b.cz - 3.0, Math.min(b.w * 0.72, 34.0), 5.2, Math.min(b.d * 0.56, 20.0), 0, 0xd1c7b2);
+      pushTr(boxDarkTr, b.cx, hallH + 6.1, b.cz - 3.0, Math.min(b.w * 0.52, 22.0), 1.8, Math.min(b.d * 0.40, 14.0), 0, 0x4e585f);
+      pushTr(boxGlassTr, b.cx, hallH + 6.3, b.cz - 3.0, Math.min(b.w * 0.46, 19.0), 1.1, Math.min(b.d * 0.34, 12.0), 0, 0x5c7f91);
+      continue;
+    }
+
+    // -----------------------------------------------------------------
+    // 2B. E.A. WRIGHT BANK NOTE COMPANY BUILDING (2527-37 N BROAD ST, li-1067443)
+    //     1913 Philadelphia Register: 6-story red brick + concrete frame (24.8m),
+    //     rusticated terracotta base, industrial sash bays, & tan "WRIGHT" smokestack (<= 36.17m)
+    // -----------------------------------------------------------------
+    if (b.id === 'li-1067443') {
+      const loftH = Math.min(b.h, 24.8);
+      addWindowGridOnEdges({ ...b, h: loftH }, {
+        levels: 6,
+        bayStep: 3.6,
+        winW: 2.05,
+        winH: 2.25,
+        mullions: true,
+        sillColor: 0xd4ccb8,
+        frameColor: 0x353b40,
+        buttressColor: 0xc8bfa9,
+        beltLevel: 3.6
+      });
+      // Elevated elevator/tank house + circular tan-brick "WRIGHT" chimney inside b.h (<= 35.8m)
+      pushTr(boxBrickTr, b.cx - 4.0, loftH + 1.8, b.cz + 4.0, 9.5, 3.6, 8.5, 0, 0x8f483a);
+      pushTr(boxStoneTr, b.cx - 4.0, loftH + 3.7, b.cz + 4.0, 9.9, 0.28, 8.9, 0, 0xd4ccb8);
+      const stackH = Math.max(4.0, Math.min(10.8, b.h - loftH - 0.3));
+      pushTr(colStoneTr, b.cx + 12.0, loftH + stackH * 0.5, b.cz - 6.0, 2.35, stackH, 2.35, 0, 0xb99d77);
+      pushTr(drumStoneTr, b.cx + 12.0, loftH + stackH - 0.35, b.cz - 6.0, 1.35, 0.45, 1.35, 0, 0x6f4337);
       continue;
     }
 
@@ -380,7 +414,7 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
         const merlons = Math.max(2, Math.floor(len / 3.8));
         for (let m = 0; m < merlons; m++) {
           const t = (m + 0.5) / merlons;
-          pushTr(boxStoneTr, ax + dx * t + nx * 0.08, b.h + 0.34, az + dz * t + nz * 0.08, 1.35, 0.68, 0.42, yaw, 0xd4cab6);
+          pushTr(boxStoneTr, ax + dx * t + nx * 0.08, b.h + 0.24, az + dz * t + nz * 0.08, 1.35, 0.48, 0.42, yaw, 0xd4cab6);
         }
       }
       // Projecting Central Tudor Gothic Entrance Pavilion on N 13th St front (minX)
@@ -388,25 +422,27 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
       const portalZ = westFacePt ? Math.max(minZ + 12, Math.min(maxZ - 12, b.cz)) : b.cz;
       const portalX = minX;
       if (pointInRing(portalX + 2.0, portalZ, b.p)) {
-        pushTr(boxBrickTr, portalX - 0.45, b.h * 0.54, portalZ, 1.4, b.h * 1.06, 8.6, 0, 0x8f4e3e);
+        pushTr(boxBrickTr, portalX - 0.45, b.h * 0.515, portalZ, 1.4, b.h * 1.03, 8.6, 0, 0x8f4e3e);
         pushTr(boxStoneTr, portalX - 0.85, 3.2, portalZ, 1.2, 6.2, 4.8, 0, 0xd4cab6);
         pushTr(boxDarkTr, portalX - 1.15, 2.2, portalZ, 0.65, 4.0, 2.8, 0, 0x2d241f);
         pushTr(boxStoneTr, portalX - 1.15, 0.35, portalZ, 2.4, 0.70, 5.6, 0, 0xc4b9a4);
       }
 
-      // Collegiate cupola lantern
-      pushTr(boxStoneTr, b.cx, b.h + 1.5, b.cz, 5.4, 3.0, 5.4, 0, 0xd1c7b2);
-      pushTr(drumStoneTr, b.cx, b.h + 4.1, b.cz, 1.9, 2.6, 1.9, 0, 0xdcd3bf);
-      pushTr(spireDarkTr, b.cx, b.h + 6.5, b.cz, 2.15, 2.9, 2.15, 0, 0x3b4d46);
+      // Low recessed mechanical/stair bulkheads inside castellated parapet (NRHP #88002231: Elverson has NO cupola/spire!)
+      pushTr(boxBrickTr, b.cx - 12.0, b.h - 0.14, b.cz - 4.0, 5.2, 0.80, 4.4, 0, 0x8a4a3b);
+      pushTr(boxStoneTr, b.cx - 12.0, b.h + 0.32, b.cz - 4.0, 5.5, 0.14, 4.7, 0, 0xd1c7b2);
+      pushTr(boxStoneTr, b.cx, b.h - 1.15, minZ + 0.12, b.w * 0.88, 0.34, 0.28, 0, 0xd4cab6);
+      pushTr(boxStoneTr, b.cx, b.h - 1.15, maxZ - 0.12, b.w * 0.88, 0.34, 0.28, 0, 0xd4cab6);
 
-      // OPEN Wrought-Iron Picket Perimeter Fence (replaces solid black box!)
-      const fencePad = 2.6;
+      // Reconciled Open Wrought-Iron Picket Perimeter Fence following surveyed parcel perimeter margins
+      // Defers South Courtyard segment (x in [-140, -116] along maxZ) cleanly to DD-10 T04.4 PMA placements
+      const fencePad = 1.05;
       const fx0 = minX - fencePad, fx1 = maxX + fencePad, fz0 = minZ - fencePad, fz1 = maxZ + fencePad;
       const drawFenceSegment = (x0, z0, x1, z1, hasGate = false) => {
         const dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz);
+        if (len < 3.0) return;
         const yaw = -Math.atan2(dz, dx);
         const piers = Math.max(2, Math.round(len / 6.0));
-        // Continuous low limestone base curb
         pushTr(boxStoneTr, (x0 + x1) * 0.5, 0.14, (z0 + z1) * 0.5, len, 0.28, 0.24, yaw, 0xc6bba7);
         for (let p = 0; p <= piers; p++) {
           const t = p / piers;
@@ -414,12 +450,10 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
           pushTr(boxBrickTr, px, 1.15, pz, 0.56, 2.30, 0.56, yaw, 0x8f4e3e);
           pushTr(boxStoneTr, px, 2.40, pz, 0.68, 0.22, 0.68, yaw, 0xd4cab6);
         }
-        // Top & bottom horizontal iron rails
         for (const ry of [0.38, 1.92]) {
           pushTr(boxIronTr, (x0 + x1) * 0.5, ry, (z0 + z1) * 0.5, len, 0.06, 0.06, yaw);
         }
-        // Individual open vertical pickets every ~0.28m (leaving middle gate span arched/distinct)
-        const count = Math.floor(len / 0.30);
+        const count = Math.floor(len / 0.32);
         for (let k = 1; k < count; k++) {
           const t = k / count;
           if (hasGate && Math.abs(t - 0.5) < 0.04) continue;
@@ -428,29 +462,94 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
           pushTr(boxIronTr, px, 0.28 + hPicket * 0.5, pz, 0.045, hPicket, 0.045, yaw);
         }
       };
-      drawFenceSegment(fx0, fz0, fx1, fz0, false);
-      drawFenceSegment(fx0, fz1, fx1, fz1, true);
-      drawFenceSegment(fx0, fz0, fx0, fz1, true);
-      drawFenceSegment(fx1, fz0, fx1, fz1, false);
+      drawFenceSegment(fx0, fz0, fx1, fz0, false); // North Dauphin frontage setback
+      drawFenceSegment(fx0, fz1, -140.5, fz1, false); // South Susquehanna west courtyard edge
+      drawFenceSegment(-115.5, fz1, fx1, fz1, false); // South Susquehanna east court edge (leaves -140..-116 for T04.4 piers/gate!)
+      drawFenceSegment(fx0, fz0, fx0, fz1, true); // West N 13th St entrance setback
+      drawFenceSegment(fx1, fz0, fx1, fz1, false); // East Clarissa/Warnock setback
 
       // Campus flagpole on stone plinth
-      pushTr(boxStoneTr, minX - fencePad - 1.2, 0.35, b.cz + 6.0, 1.1, 0.70, 1.1, 0, 0xd4cab6);
-      pushTr(boxAluminumTr, minX - fencePad - 1.2, 7.2, b.cz + 6.0, 0.14, 14.0, 0.14, 0);
+      pushTr(boxStoneTr, minX - fencePad - 0.9, 0.35, b.cz + 6.0, 1.1, 0.70, 1.1, 0, 0xd4cab6);
+      pushTr(boxAluminumTr, minX - fencePad - 0.9, 7.2, b.cz + 6.0, 0.14, 14.0, 0.14, 0);
       continue;
     }
 
     // -----------------------------------------------------------------
-    // 4. NEIGHBORHOOD CHURCHES & MOSQUES (70 churches/mosques across A/B/C)
-    //    Pitched gable roofs, corner towers, buttresses, framed stained-glass
-    //    lancets, rose windows, and street-verified entrance steps ONLY
+    // 4. NEIGHBORHOOD CHURCHES, SYNAGOGUES & MOSQUES (70 buildings)
+    //    Property-verified silhouettes: separates synagogues/Hillel, mosques,
+    //    admin offices, narrow storefront rowhouse churches, confirmed spireless
+    //    Gothic (Church of the Advocate), mid-century modern (Bright Hope),
+    //    and verified corner-tower sanctuaries cleanly without generic cones.
     // -----------------------------------------------------------------
     if (b.kind === 'church') {
       const isMosque = /MASJID/.test(label);
-      const isSynagogue = /HILLEL|SYNAGOGUE|TEMPLE/.test(label);
-      const isTall = b.h >= 7.0;
+      const isJewishFacility = /HILLEL|SYNAGOGUE|CHABAD/.test(label);
+      const isAdminOffice = /ADMINISTRATION/.test(label);
+      const isRowStorefront = b.area < 210 || Math.min(b.w, b.d) < 9.5;
+      const isModernistSanctuary = /BRIGHT HOPE/.test(label);
+      const isSpirelessSanctuary = /ADVOCATE|EVANGELISTIC UNITED|MOORE'S MEMORIAL|ZOE BIBLE|CALVARY|IGLESIA/.test(label);
+      const hasVerifiedCornerTower = !isJewishFacility && !isMosque && !isAdminOffice && !isRowStorefront && !isSpirelessSanctuary && !isModernistSanctuary
+        && b.area >= 420 && Math.min(b.w, b.d) >= 16.0 && b.h >= 12.5
+        && /NEW PSALMIST|TRIUNE|EMMANUEL|BETHEL PRESBYTERIAN|ROME EMMANUEL|MORRIS CHAPEL|EPIPHANY|BIBLE WAY|HIGHWAY TEMPLE/.test(label);
 
-      if (isTall) {
-        // Place tower near street-facing front corner inside footprint
+      // Admin office / Temple Rosen Hillel center: institutional brick/limestone + multi-pane windows (never Christian spires/lancets)
+      if (isAdminOffice || isJewishFacility) {
+        addWindowGridOnEdges(b, {
+          levels: Math.min(4, Math.max(2, b.stories || 3)),
+          bayStep: 3.1,
+          winW: isJewishFacility && b.area >= 240 ? 1.85 : 1.15,
+          winH: isJewishFacility && b.area >= 240 ? 2.10 : 1.55,
+          mullions: true,
+          sillColor: b.tc || 0xd4cab6,
+          frameColor: 0x383e45,
+          beltLevel: b.h >= 11 ? 3.4 : null
+        });
+        continue;
+      }
+
+      // Narrow rowhouse/storefront churches: clean cornice coping, stone portal surround & muted clerestory/parlor windows (ZERO spires/towers)
+      if (isRowStorefront) {
+        addWindowGridOnEdges(b, {
+          levels: Math.min(3, Math.max(2, b.stories || 2)),
+          bayStep: 2.6,
+          winW: 1.05,
+          winH: 1.55,
+          mullions: true,
+          sillColor: b.tc || 0xd4cab6,
+          frameColor: 0x3b4046,
+          beltLevel: 2.9
+        });
+        continue;
+      }
+
+      if (isModernistSanctuary) {
+        // 1964 Bright Hope Baptist Church mid-century sanctuary: limestone piers, clean flat roofline, modern corner beacon fin
+        addWindowGridOnEdges(b, {
+          levels: 2,
+          bayStep: 4.4,
+          winW: 1.65,
+          winH: 3.4,
+          mullions: true,
+          sillColor: 0xd8d2c4,
+          frameColor: 0x333940,
+          buttressColor: 0xc9c2b2,
+          beltLevel: 1.4
+        });
+        if (pointInRing(b.cx - b.w * 0.30, b.cz - b.d * 0.25, b.p)) {
+          const mx = b.cx - b.w * 0.30, mz = b.cz - b.d * 0.25;
+          pushTr(boxStoneTr, mx, b.h + 2.1, mz, 2.2, 4.2, 1.4, 0, 0xd8d2c4);
+          pushTr(boxGlowTr, mx, b.h + 4.3, mz, 0.14, 1.25, 0.14, 0, 0xe8d49b);
+          pushTr(boxGlowTr, mx, b.h + 4.5, mz, 0.70, 0.14, 0.14, 0, 0xe8d49b);
+        }
+        continue;
+      }
+
+      const isTall = b.h >= 10.5;
+      if (isMosque && isTall && pointInRing(b.cx, b.cz, b.p)) {
+        const tw = Math.min(4.4, Math.max(3.0, Math.min(b.w, b.d) * 0.24));
+        pushTr(drumStoneTr, b.cx, b.h + 0.55, b.cz, tw * 0.44, 1.1, tw * 0.44, 0, 0xd6cdb8);
+        pushTr(domeTr, b.cx, b.h + 1.05, b.cz, tw * 0.50, tw * 0.46, tw * 0.50, 0, 0x3b6e5c);
+      } else if (hasVerifiedCornerTower) {
         let sx = b.cx, sz = b.cz;
         const candidates = [
           [b.cx - b.w * 0.22, b.cz + b.d * 0.22],
@@ -462,22 +561,12 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
           if (pointInRing(cx0, cz0, b.p)) { sx = cx0; sz = cz0; break; }
         }
         if (pointInRing(sx, sz, b.p)) {
-          const tw = Math.min(4.6, Math.max(2.6, Math.min(b.w, b.d) * 0.26));
-          const towerH = Math.min(9.5, b.h * 0.52);
+          const tw = Math.min(4.2, Math.max(2.6, Math.min(b.w, b.d) * 0.20));
+          const towerH = Math.min(6.4, b.h * 0.34);
           pushTr(boxStoneTr, sx, b.h + towerH * 0.5 - 0.3, sz, tw, towerH, tw, 0, b.tc);
-          // Louvered belfry openings on tower faces
-          pushTr(boxDarkTr, sx, b.h + towerH * 0.62, sz, tw + 0.12, towerH * 0.36, tw * 0.42, 0, 0x2b3036);
-          pushTr(boxDarkTr, sx, b.h + towerH * 0.62, sz, tw * 0.42, towerH * 0.36, tw + 0.12, 0, 0x2b3036);
-          if (isMosque) {
-            pushTr(drumStoneTr, sx, b.h + towerH + 0.4, sz, tw * 0.44, 1.3, tw * 0.44, 0, 0xd6cdb8);
-            pushTr(domeTr, sx, b.h + towerH + 1.0, sz, tw * 0.50, tw * 0.48, tw * 0.50, 0, 0x3b6e5c);
-          } else if (isSynagogue) {
-            pushTr(boxStoneTr, sx, b.h + towerH + 0.3, sz, tw * 1.08, 0.55, tw * 1.08, 0, 0xd8d0bc);
-          } else {
-            pushTr(spireDarkTr, sx, b.h + towerH + 3.4, sz, tw * 0.58, 7.0, tw * 0.58, 0, 0x383e46);
-            pushTr(boxGlowTr, sx, b.h + towerH + 7.5, sz, 0.14, 1.35, 0.14, 0, 0xd9c282);
-            pushTr(boxGlowTr, sx, b.h + towerH + 7.75, sz, 0.72, 0.14, 0.14, 0, 0xd9c282);
-          }
+          pushTr(boxDarkTr, sx, b.h + towerH * 0.62, sz, tw + 0.12, towerH * 0.34, tw * 0.42, 0, 0x2b3036);
+          pushTr(boxDarkTr, sx, b.h + towerH * 0.62, sz, tw * 0.42, towerH * 0.34, tw + 0.12, 0, 0x2b3036);
+          pushTr(spireDarkTr, sx, b.h + towerH + 2.4, sz, tw * 0.54, 4.9, tw * 0.54, 0, 0x383e46);
         }
       }
 
@@ -495,17 +584,16 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
         const yaw = -Math.atan2(dz, dx);
         const nx = (dz / len) * areaSign, nz = (-dx / len) * areaSign;
 
-        // Stone parapet coping + stepped buttresses
         pushTr(boxStoneTr, mx + nx * 0.12, b.h - 0.22, mz + nz * 0.12, len + 0.10, 0.40, 0.34, yaw, b.tc);
         const lancets = Math.min(6, Math.max(2, Math.floor(len / 3.5)));
         for (let k = 0; k < lancets; k++) {
           const t = (k + 0.5) / lancets;
           const px = ax + dx * t, pz = az + dz * t;
-          const lH = Math.min(b.h * 0.48, 4.8);
-          const lY = Math.min(b.h * 0.56, 6.8);
-          // Stone Gothic window frame + stained-glass pane + central stone tracery mullion
-          pushTr(boxStoneTr, px + nx * 0.08, lY, pz + nz * 0.08, 1.42, lH + 0.34, 0.22, yaw, b.tc);
-          pushTr(boxStainedTr, px + nx * 0.15, lY, pz + nz * 0.15, 1.08, lH, 0.14, yaw, 0x4b6d9c);
+          const lH = Math.min(b.h * 0.46, 4.6);
+          const lY = Math.min(b.h * 0.54, 6.5);
+          // Stone Gothic window frame + authentic deep leaded stained glass + central stone tracery mullion
+          pushTr(boxStoneTr, px + nx * 0.08, lY, pz + nz * 0.08, 1.38, lH + 0.32, 0.22, yaw, b.tc);
+          pushTr(boxStainedTr, px + nx * 0.15, lY, pz + nz * 0.15, 1.04, lH, 0.14, yaw, 0x384b62);
           pushTr(boxStoneTr, px + nx * 0.19, lY, pz + nz * 0.19, 0.10, lH, 0.12, yaw, b.tc);
         }
         if (len >= 9.0) {
@@ -517,30 +605,27 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
         if (!longestNave || len > longestNave.len) {
           longestNave = { len, yaw };
         }
-        // Prefer edge facing Broad St / primary street (smaller |mz| or larger street score) for the ONE entrance
         const broadBias = Math.abs(nz) * 4.0 - Math.abs(mz) * 0.01;
         if (len < Math.max(b.w, b.d) * 0.82 && (!primaryFront || broadBias > primaryFront.score)) {
           primaryFront = { mx, mz, nx, nz, len, yaw, score: broadBias };
         }
       }
 
-      // True pitched slate gable roof along nave axis (if footprint fits cleanly)
-      if (isTall && !isMosque && longestNave && b.area >= 140) {
+      if (isTall && !isMosque && longestNave && b.area >= 220) {
         const spanW = Math.min(b.w, b.d) * 0.86;
         const spanD = Math.min(Math.max(b.w, b.d) * 0.84, longestNave.len * 0.86);
-        gableGeos.push(makePrismaticGable(T, b.cx, b.h - 0.05, b.cz, spanW, Math.min(4.6, spanW * 0.26), spanD, longestNave.yaw + Math.PI * 0.5, 0x464b54));
+        gableGeos.push(makePrismaticGable(T, b.cx, b.h - 0.05, b.cz, spanW, Math.min(4.2, spanW * 0.24), spanD, longestNave.yaw + Math.PI * 0.5, 0x42474f));
       }
 
-      // ONE verified street-facing Gothic portal + entrance steps + rose medallion
       if (primaryFront) {
         const { mx, mz, nx, nz, len, yaw } = primaryFront;
         const stepW = Math.min(5.0, len * 0.44);
         pushTr(boxStoneTr, mx + nx * 0.75, 0.42, mz + nz * 0.75, stepW, 0.84, 1.50, yaw, b.tc);
         pushTr(boxDarkTr, mx + nx * 0.14, 1.95, mz + nz * 0.14, Math.min(2.6, stepW * 0.62), 3.1, 0.26, yaw, 0x4d2a24);
         pushTr(boxIronTr, mx + nx * 0.75, 1.02, mz + nz * 0.75, stepW + 0.15, 0.48, 0.10, yaw);
-        if (isTall && !isMosque && b.h >= 10) {
+        if (isTall && !isMosque && b.h >= 11) {
           pushTr(drumStoneTr, mx + nx * 0.16, b.h * 0.72, mz + nz * 0.16, 1.28, 0.24, 1.28, yaw, b.tc);
-          pushTr(boxStainedTr, mx + nx * 0.22, b.h * 0.72, mz + nz * 0.22, 1.72, 1.72, 0.14, yaw, 0x6b87b8);
+          pushTr(boxStainedTr, mx + nx * 0.22, b.h * 0.72, mz + nz * 0.22, 1.68, 1.68, 0.14, yaw, 0x3b4f69);
         }
       }
       continue;
@@ -595,7 +680,10 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
         buttressColor: isModern ? null : 0x8c4e3e,
         beltLevel: 2.2
       });
-      pushTr(boxAluminumTr, b.cx, b.h + 1.8, b.cz, Math.min(b.w * 0.55, 24), 3.6, Math.min(b.d * 0.55, 20), 0);
+      pushTr(isModern ? boxAluminumTr : boxBrickTr, b.cx, b.h + 0.9, b.cz, Math.min(b.w * 0.44, 18), 1.8, Math.min(b.d * 0.44, 16), 0, isModern ? undefined : 0x8a4b3d);
+      if (!isModern) {
+        pushTr(boxStoneTr, b.cx, b.h + 1.88, b.cz, Math.min(b.w * 0.44, 18) + 0.35, 0.24, Math.min(b.d * 0.44, 16) + 0.35, 0, 0xd4cbb7);
+      }
       continue;
     }
 
@@ -650,7 +738,7 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
   const aluMat = new T.MeshStandardMaterial({ color: 0x9aa3aa, roughness: 0.42, metalness: 0.58 });
   const glassMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.17, metalness: 0.10 });
   const litGlassMat = new T.MeshStandardMaterial({ color: 0x2d3f4a, emissive: 0xffe09a, emissiveIntensity: 0.0, roughness: 0.22, metalness: 0.15 });
-  const stainedMat = new T.MeshStandardMaterial({ color: 0x5c7aa6, emissive: 0x6f8ec9, emissiveIntensity: 0.08, roughness: 0.28, metalness: 0.15 });
+  const stainedMat = new T.MeshStandardMaterial({ color: 0x3b4d63, emissive: 0x4b5f80, emissiveIntensity: 0.04, roughness: 0.32, metalness: 0.12 });
   const ironMat = new T.MeshStandardMaterial({ color: 0x22262a, roughness: 0.55, metalness: 0.55 });
   const gableMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0.04 });
 

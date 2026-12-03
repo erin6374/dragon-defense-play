@@ -35,8 +35,19 @@ function fnv1aHash(str) {
   return 'fnv1a-' + (h >>> 0).toString(16).padStart(8, '0');
 }
 
+const GAME_GROUND_Y = -0.34;
+
+function landmarkEnvelopeFor(b) {
+  if (b.id === 'li-1000272') return { shellH: Math.min(b.h, 23.6), peakH: b.h, note: 'Stepped Art Deco ziggurat peaks inside b.h (32.07m)' };
+  if (b.id === 'li-1067440') return { shellH: Math.min(b.h, 15.2), peakH: Math.min(b.h, 22.8), note: 'Classical hall 15.2m + clerestory <= 23.99m' };
+  if (b.id === 'li-1067443') return { shellH: Math.min(b.h, 24.8), peakH: Math.min(b.h, 35.8), note: '6-story E.A. Wright loft 24.8m + east chimney <= 36.17m' };
+  if (b.id === 'li-1002344') return { shellH: b.h, peakH: +(b.h + 0.42).toFixed(2), note: 'Elverson NRHP #88002231 castellated parapet + low bulkhead (cupola removed)' };
+  return { shellH: b.h, peakH: b.h, note: 'Extruded to surveyed b.h' };
+}
+
 const portabilityRecords = dataset.buildings.map((b) => {
-  const geomSig = `${b.h}|${b.rf || 'flat'}|${JSON.stringify(b.p)}`;
+  const env = landmarkEnvelopeFor(b);
+  const geomSig = `v3.1|${b.h}|${env.shellH}|${env.peakH}|${b.fm || 'default'}|${b.rf || 'flat'}|${b.flags || 0}|${b.c}|${b.tc}|${b.ac}|${b.sash || 0}|${JSON.stringify(b.p)}`;
   const isComplex = b.area > 500 || b.p.length > 6 || b.kind.startsWith('landmark-') || b.kind === 'church';
   const ev = evidenceById.get(b.id);
   return {
@@ -54,7 +65,7 @@ const portabilityRecords = dataset.buildings.map((b) => {
     individuallyReviewedV3: Boolean(ev),
     evidenceSource: ev?.evidenceSource || undefined,
     geometryHash: fnv1aHash(geomSig),
-    dimensionsMeters: { w: b.w, d: b.d, h: b.h, areaSqM: b.area, stories: b.stories, foundationBaseY: -0.26 },
+    dimensionsMeters: { w: b.w, d: b.d, h: b.h, envelopeShellMeters: env.shellH, peakRenderedMeters: env.peakH, envelopeNote: env.note, areaSqM: b.area, stories: b.stories, foundationBaseY: -0.26 },
     viewerTransform: {
       coordinateSpace: 'viewer',
       offsetApplied: false,
@@ -66,7 +77,7 @@ const portabilityRecords = dataset.buildings.map((b) => {
       coordinateSpace: 'game-offset-applied',
       offsetApplied: true,
       x: +(b.cx + OFFSET_X).toFixed(2),
-      y: 0,
+      y: GAME_GROUND_Y,
       z: +(b.cz + OFFSET_Z).toFixed(2)
     },
     unityTransform: {
@@ -101,9 +112,9 @@ const portabilityRecords = dataset.buildings.map((b) => {
 });
 
 const manifest = {
-  schemaVersion: '3.0.0',
-  sourceBranch: 'work/preview13-neighborhood-expansion-v3',
-  baseCandidateRollbackRef: 'work/preview13-neighborhood-expansion-v2@daabb356b1aa7127aa46f1c81a2b2634d91b8590',
+  schemaVersion: '3.1.0',
+  sourceBranch: 'work/preview13-architectural-refinement',
+  baseCandidateRollbackRef: 'work/preview13-consolidated-showcase@d08724b7b3908bef7e3df8e29405ad8fc812ed19',
   coordinateContract: {
     viewerSpace: {
       upAxis: 'Y',
@@ -112,12 +123,16 @@ const manifest = {
       originLon: dataset.calibration.originLon,
       bearingDegrees: dataset.calibration.bearingDegrees,
       rmseMeters: dataset.calibration.rmseMeters,
-      offsetApplied: false
+      offsetApplied: false,
+      groundDatumY: 0,
+      baseTerrainY: -0.24
     },
     gameSpace: {
-      translationFromViewer: [OFFSET_X, 0, OFFSET_Z],
+      translationFromViewer: [OFFSET_X, GAME_GROUND_Y, OFFSET_Z],
       offsetApplied: true,
-      doubleApplicationGuard: 'Consume EITHER viewerTransform (adding [255.88,0,22.06] once) OR gameTransform (already shifted). Never add translation twice.'
+      groundDatumY: GAME_GROUND_Y,
+      baseTerrainY: -0.58,
+      doubleApplicationGuard: 'Consume EITHER viewerTransform (adding [255.88,-0.34,22.06] once for game alignment) OR gameTransform (already shifted). Never add translation twice.'
     },
     unitySpace: {
       upAxis: 'Y',

@@ -166,10 +166,10 @@ export function populateBuildingTemplates(b, sec, helpers) {
       }
     }
 
-    // Exposed long flank / alley-side elevations in Zone A + Broad/Park-adjacent Zone B buildings
+    // Exposed long flank / alley-side elevations in Zone A + Broad/Park/16th visible corridor Zone B buildings
     // (eliminates blank tan/grey side walls facing Broad St in North/South oblique views)
     if (isLongSide) {
-      const exposedNearCorridor = !isZoneA && Math.abs(b.cz) < 185 && len >= 6.5;
+      const exposedNearCorridor = !isZoneA && Math.abs(b.cz) < 260 && b.cx > -920 && b.cx < 620 && len >= 6.5;
       if ((isZoneA || exposedNearCorridor) && len >= 6.5) {
         const rearBays = Math.min(5, Math.max(2, Math.floor((len - 1.5) / 3.8)));
         for (let lv = 0; lv < Math.min(levels, 5); lv++) {
@@ -191,8 +191,8 @@ export function populateBuildingTemplates(b, sec, helpers) {
       continue;
     }
 
-    // Zone B courtyard sampling skip (keep all Broad/Park corridor faces active)
-    const facesBroadOrPrimary = Math.abs(nz) > 0.52 || Math.abs(b.cz) < 185 || len > 7.5;
+    // Zone B courtyard sampling skip (keep visible North/South & Broad/13th/16th corridor faces detailed)
+    const facesBroadOrPrimary = Math.abs(nz) > 0.45 || Math.abs(b.cz) < 260 || len > 7.2;
     if (!isZoneA && isRow && !facesBroadOrPrimary) continue;
 
     // -------------------------------------------------------------------
@@ -210,13 +210,14 @@ export function populateBuildingTemplates(b, sec, helpers) {
 
     // Optional projecting Philadelphia 2nd-story Oriel Box Bay (front street only!)
     const buildBoxBay = isRow && hasBay && levels >= 2 && isNarrowRowFront && isPrimaryFront;
+    const bayT = (b.seed % 2 === 0) ? 0.67 : 0.33;
+    const bayW = buildBoxBay ? Math.min(2.25, len * 0.44) : 0;
     if (buildBoxBay) {
-      const bayShift = ((b.seed % 2 === 0) ? 0.17 : -0.17) * len;
+      const bayShift = (bayT - 0.5) * len;
       const ux = dx / len, uz = dz / len;
       const bxCenter = mx + ux * bayShift, bzCenter = mz + uz * bayShift;
       const bayH = floorH * Math.max(1.0, levels - 1) - 0.35;
       const bayY = floorH + bayH * 0.5;
-      const bayW = Math.min(2.25, len * 0.44);
       pushTr(sec.bayTransforms, bxCenter + nx * 0.34, bayY, bzCenter + nz * 0.34, bayW, bayH, 0.68, yaw, b.c);
       pushTr(sec.trimTransforms, bxCenter + nx * 0.40, floorH + bayH - 0.06, bzCenter + nz * 0.40, bayW + 0.14, 0.22, 0.76, yaw, b.tc);
       pushTr(sec.trimTransforms, bxCenter + nx * 0.38, floorH + 0.06, bzCenter + nz * 0.38, bayW + 0.12, 0.18, 0.72, yaw, b.tc);
@@ -267,7 +268,8 @@ export function populateBuildingTemplates(b, sec, helpers) {
         const px = ax + dx * t, pz = az + dz * t;
         const winW = isRow ? Math.min(0.98, (len / bays) * 0.46) : Math.min(1.18, (len / bays) * 0.50);
         const winH = (b.kind === 'industrial') ? Math.min(2.25, floorH * 0.62) : Math.min(1.68, floorH * 0.52);
-        const winDepthOff = (buildBoxBay && lv >= 1 && Math.abs(t - 0.5) < 0.32) ? 0.70 : 0.08;
+        const inBay = buildBoxBay && lv >= 1 && Math.abs((t - bayT) * len) <= bayW * 0.45;
+        const winDepthOff = inBay ? 0.69 : 0.08;
         const isLit = ((b.seed + lv * 7 + k * 13) % 4) === 0;
         const litTone = isLit ? LIT_ROOM_TONES[(b.seed + lv + k) % LIT_ROOM_TONES.length] : undefined;
         pushTr(isLit ? sec.litWinMatrices : sec.winMatrices, px + nx * winDepthOff, wy, pz + nz * winDepthOff, winW, winH, 0.12, yaw, litTone);
@@ -287,7 +289,7 @@ export function populateBuildingTemplates(b, sec, helpers) {
       }
     }
 
-    // Grounded Front Porch OR Multi-Stepped Stoop + Slender Tubular Wrought-Iron Handrails
+    // Grounded Front Porch OR Multi-Stepped Stoop + Transom Door + Slender Wrought-Iron Handrails
     if (isRow && isNarrowRowFront && isPrimaryFront) {
       const doorShift = (b.seed % 2 === 0 ? -0.27 : 0.27) * len;
       const ux = dx / len, uz = dz / len;
@@ -297,35 +299,43 @@ export function populateBuildingTemplates(b, sec, helpers) {
         const porchD = 1.60;
         const porchW = len * 0.88;
         const roofCol = PORCH_ROOF_COLORS[b.seed % PORCH_ROOF_COLORS.length];
+        const halfMasonryPorch = (b.seed % 3) === 0;
         // Masonry porch foundation deck + centered concrete front steps meeting sidewalk
         pushTr(sec.stoopTransforms, mx + nx * (porchD * 0.5), 0.30, mz + nz * (porchD * 0.5), porchW, 0.60, porchD, yaw, 0xb5afa2);
         pushTr(sec.stoopTransforms, mx + nx * (porchD + 0.32), 0.15, mz + nz * (porchD + 0.32), Math.min(1.5, porchW * 0.36), 0.30, 0.64, yaw, 0xc2bcb0);
         // Porch roof + fascia cornice
         pushTr(sec.roofPitchTransforms, mx + nx * (porchD * 0.54), floorH + 0.16, mz + nz * (porchD * 0.54), porchW + 0.18, 0.20, porchD + 0.22, yaw, roofCol);
         pushTr(sec.trimTransforms, mx + nx * (porchD * 0.54), floorH + 0.02, mz + nz * (porchD * 0.54), porchW + 0.22, 0.12, porchD + 0.26, yaw, 0xdcd6c8);
-        // Brick/stone porch pier pedestals + tapered painted columns + balustrade rails
+        // Brick/stone porch pier pedestals (with optional West/North Philly brick knee wall) + tapered columns
+        if (halfMasonryPorch) {
+          pushTr(sec.stoopTransforms, mx + nx * (porchD - 0.14), 0.82, mz + nz * (porchD - 0.14), porchW * 0.82, 0.48, 0.22, yaw, b.c);
+          pushTr(sec.trimTransforms, mx + nx * (porchD - 0.14), 1.09, mz + nz * (porchD - 0.14), porchW * 0.85, 0.08, 0.28, yaw, b.tc);
+        }
         for (const pSide of [-0.42, 0.42]) {
           const px = mx + ux * (porchW * pSide) + nx * (porchD - 0.16);
           const pz = mz + uz * (porchW * pSide) + nz * (porchD - 0.16);
           pushTr(sec.stoopTransforms, px, 0.88, pz, 0.32, 0.56, 0.32, yaw, b.c);
           pushTr(sec.trimTransforms, px, 1.16 + (floorH - 1.16) * 0.5, pz, 0.16, Math.max(0.8, floorH - 1.16), 0.16, yaw, 0xe4dfd2);
         }
-        pushTr(sec.ironTransforms, mx + nx * (porchD - 0.16), 1.05, mz + nz * (porchD - 0.16), porchW * 0.84, 0.05, 0.05, yaw);
-        pushTr(sec.ironTransforms, mx + nx * (porchD - 0.16), 0.72, mz + nz * (porchD - 0.16), porchW * 0.84, 0.04, 0.04, yaw);
+        if (!halfMasonryPorch) {
+          pushTr(sec.ironTransforms, mx + nx * (porchD - 0.16), 1.05, mz + nz * (porchD - 0.16), porchW * 0.84, 0.05, 0.05, yaw);
+          pushTr(sec.ironTransforms, mx + nx * (porchD - 0.16), 0.72, mz + nz * (porchD - 0.16), porchW * 0.84, 0.04, 0.04, yaw);
+        }
         pushTr(sec.doorTransforms, dxDoor + nx * 0.09, 1.45, dzDoor + nz * 0.09, 0.96, 2.20, 0.16, yaw, b.ac);
+        pushTr(sec.winMatrices, dxDoor + nx * 0.10, 2.74, dzDoor + nz * 0.10, 0.92, 0.34, 0.14, yaw);
       } else if (len >= 3.2) {
-        // Multi-stepped brownstone/limestone stoop + slender tubular iron railings + transom door
+        // Multi-stepped brownstone/limestone stoop + glazed transom door + tubular iron railings
         pushTr(sec.doorTransforms, dxDoor + nx * 0.09, 1.38, dzDoor + nz * 0.09, 0.96, 2.25, 0.18, yaw, b.ac);
+        pushTr(sec.winMatrices, dxDoor + nx * 0.10, 2.70, dzDoor + nz * 0.10, 0.92, 0.34, 0.14, yaw);
+        pushTr(sec.trimTransforms, dxDoor + nx * 0.11, 2.94, dzDoor + nz * 0.11, 1.12, 0.14, 0.18, yaw, b.tc);
         pushTr(sec.stoopTransforms, dxDoor + nx * 0.45, 0.26, dzDoor + nz * 0.45, 1.34, 0.52, 0.65, yaw, 0xb8b2a5);
         pushTr(sec.stoopTransforms, dxDoor + nx * 0.92, 0.13, dzDoor + nz * 0.92, 1.34, 0.26, 0.36, yaw, 0xc2bcb0);
         if (isZoneA) {
-          // Slender tubular iron side rails + newel posts (never thick black blocks!)
           for (const side of [-0.62, 0.62]) {
             pushTr(sec.ironTransforms, dxDoor + ux * side + nx * 0.62, 0.92, dzDoor + uz * side + nz * 0.62, 0.045, 0.045, 0.92, yaw);
             pushTr(sec.ironTransforms, dxDoor + ux * side + nx * 1.02, 0.58, dzDoor + uz * side + nz * 1.02, 0.045, 0.70, 0.045, yaw);
             pushTr(sec.ironTransforms, dxDoor + ux * side + nx * 0.25, 0.72, dzDoor + uz * side + nz * 0.25, 0.045, 0.50, 0.045, yaw);
           }
-          // Basement half-window opposite stoop
           pushTr(sec.winMatrices, mx - ux * doorShift + nx * 0.08, 0.38, mz - uz * doorShift + nz * 0.08, 0.90, 0.46, 0.14, yaw);
           pushTr(sec.sashTransforms, mx - ux * doorShift + nx * 0.11, 0.38, mz - uz * doorShift + nz * 0.11, 0.88, 0.045, 0.14, yaw, sashHex);
         }

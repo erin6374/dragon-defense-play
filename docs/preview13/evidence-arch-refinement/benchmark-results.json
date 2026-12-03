@@ -1,0 +1,73 @@
+{
+  "measuredAt": "2026-12-03T16:08:07.665Z",
+  "results": {
+    "baselineConsolidatedBalanced": {
+      "label": "baseline-balanced",
+      "errors": 0,
+      "samples": 67,
+      "fpsEst": 46.5,
+      "frameMsP50": 21.5,
+      "frameMsP95": 50.2,
+      "renderMsP95": 23.5,
+      "drawCallsMedian": 1442,
+      "drawCallsPeak": 1480,
+      "checks": {
+        "trafficActive": true,
+        "schoolDamagedProperly": true,
+        "interceptWorked": true,
+        "waterSuppressed": true
+      }
+    },
+    "refinementBalanced": {
+      "label": "refinement-balanced",
+      "errors": 0,
+      "samples": 60,
+      "fpsEst": 54.6,
+      "frameMsP50": 18.3,
+      "frameMsP95": 65.2,
+      "renderMsP95": 16.3,
+      "drawCallsMedian": 1456,
+      "drawCallsPeak": 1488,
+      "checks": {
+        "trafficActive": true,
+        "schoolDamagedProperly": true,
+        "interceptWorked": true,
+        "waterSuppressed": true
+      }
+    },
+    "refinementMobile": {
+      "label": "refinement-mobile",
+      "errors": 0,
+      "samples": 59,
+      "fpsEst": 49.8,
+      "frameMsP50": 20.1,
+      "frameMsP95": 57,
+      "renderMsP95": 19.6,
+      "drawCallsMedian": 1450,
+      "drawCallsPeak": 1484,
+      "checks": {
+        "trafficActive": true,
+        "schoolDamagedProperly": true,
+        "interceptWorked": true,
+        "waterSuppressed": true
+      }
+    },
+    "refinementCinematic": {
+      "label": "refinement-cinematic",
+      "errors": 0,
+      "samples": 57,
+      "fpsEst": 41,
+      "frameMsP50": 24.4,
+      "frameMsP95": 63.5,
+      "renderMsP95": 24.6,
+      "drawCallsMedian": 1455,
+      "drawCallsPeak": 1488,
+      "checks": {
+        "trafficActive": true,
+        "schoolDamagedProperly": true,
+        "interceptWorked": true,
+        "waterSuppressed": true
+      }
+    }
+  }
+}
