@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile, writeFile} from 'node:fs/promises';
 import {registerHooks} from 'node:module';
+import {gzipSync} from 'node:zlib';
 import * as T from '../vendor/three/build/three.module.js';
 
 // Resolve the same vendored Three.js URL as the browser import map.
@@ -16,6 +17,7 @@ const {mergeGeometries} = await import('../vendor/three/examples/jsm/utils/Buffe
 const assets = new URL('../assets/models/t044/', import.meta.url);
 const manifest = JSON.parse(await readFile(new URL('placements.json', assets)));
 const output = new URL('models/packed.glb', assets);
+const compressedOutput = new URL('models/packed.glb.gz', assets);
 const loader = new GLTFLoader().register(() => ({
   name: 'T044TextureMetadata',
   // Geometry parsing needs no pixel decode. Texture descriptors and the
@@ -208,10 +210,14 @@ const binHeader = Buffer.alloc(8);
 binHeader.writeUInt32LE(byteLength);
 binHeader.write('BIN\0', 4);
 const packed = Buffer.concat([header, metadata, jsonPadding, binHeader, ...parts]);
+const compressed = gzipSync(packed, {level: 9});
 if (process.argv.includes('--verify')) {
   assert.ok(packed.equals(await readFile(output)), 'Packed T04.4 GLB differs');
+  assert.ok(compressed.equals(await readFile(compressedOutput)), 'Compressed T04.4 GLB differs');
 } else {
   await writeFile(output, packed);
+  await writeFile(compressedOutput, compressed);
 }
-console.log(JSON.stringify({bytes: packed.length, sha256: sha(packed), sectors: sectors.length,
+console.log(JSON.stringify({bytes: packed.length, sha256: sha(packed),
+  gzipBytes: compressed.length, gzipSha256: sha(compressed), sectors: sectors.length,
   draws: thresholds.map((_, tier) => sectors.reduce((sum, sector) => sum + sector.tiers[tier].draws, 0))}));

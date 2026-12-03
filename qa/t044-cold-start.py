@@ -25,6 +25,7 @@ def cold_case(playwright, server, output, errors, *, geometry=True, prewarm=Fals
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.add_init_script(f"""let t044Seed={SEED};
             Math.random=()=>((t044Seed=(Math.imul(t044Seed,1664525)+1013904223)>>>0)/4294967296);
+            performance.setResourceTimingBufferSize(4096);
             window.t044LongTasks=[];
             new PerformanceObserver(list=>t044LongTasks.push(...list.getEntries().map(
               ({{startTime,duration}})=>({{startTime,duration}})))).observe({{type:'longtask',buffered:true}});
@@ -57,8 +58,29 @@ def cold_case(playwright, server, output, errors, *, geometry=True, prewarm=Fals
         label = "packed" if load["loadMs"] is not None else "original"
         day = helpers["capture"](page, output, label + "-day", 1, photos, 12)
         night = helpers["capture"](page, output, label + "-night", 5, photos, 12)
+        incremental = page.evaluate("""()=>{
+          const layer=__DD_SCENE.getObjectByName('T04.4 five-site architecture');
+          if(!layer)return null;
+          const q=__DD_QA,r=__DD_RENDERER,gl=r.getContext();
+          const draw=visible=>{
+            layer.visible=visible;
+            const start=performance.now();
+            q.renderFrame(null,0);gl.finish();
+            return {ms:performance.now()-start,draws:r.info.render.calls};
+          };
+          const result={on:[],off:[]};
+          try {
+            for(let warm=0;warm<3;warm++){draw(true);draw(false);}
+            for(let pair=0;pair<12;pair++){
+              if(pair%2){result.on.push(draw(true));result.off.push(draw(false));}
+              else{result.off.push(draw(false));result.on.push(draw(true));}
+            }
+          } finally {layer.visible=true;}
+          return result;
+        }""")
         assert "RTX 3060" in day["renderer"] and "Direct3D11" in day["renderer"], day["renderer"]
-        return {"browser": browser.version, "load": load, "prep": prep, "day": day, "night": night}
+        return {"browser": browser.version, "load": load, "prep": prep, "day": day, "night": night,
+                "incrementalNightPlayer": incremental}
     finally:
         browser.close()
 
@@ -85,10 +107,16 @@ def summarize(rows):
                     "draws": int(statistics.median(f["draws"] for f in frames)),
                     "triangles": int(statistics.median(f["triangles"] for f in frames)),
                 }
+        stable_deltas = [statistics.median(on["ms"] - off["ms"] for on, off in
+                                          zip(run["on"], run["off"], strict=True))
+                         for row in group if (run := row["incrementalNightPlayer"])]
         result[variant] = {
             "runs": len(group), "medianAssetsObservedAtMs": round(statistics.median(startup), 1),
             "resourceRequests": [len(r["load"]["assets"]) for r in group],
-            "medianEncodedBytes": statistics.median(sum(e["encoded"] for e in r["load"]["assets"]) for r in group),
+            "medianTransferBytes": statistics.median(sum(e["transfer"] for e in r["load"]["assets"]) for r in group),
+            "medianDistinctEncodedBytes": statistics.median(sum({e["path"]: e["encoded"] for e in
+                                                                 r["load"]["assets"]}.values()) for r in group),
+            "medianIncrementalNightPlayerMs": round(statistics.median(stable_deltas), 2) if stable_deltas else None,
             "medianFirstDayMaximumMs": round(statistics.median(first), 1), "maxFirstDayMs": round(max(first), 1),
             "firstDayViewsOver100Ms": sum(v["first"]["synced"] > 100
                                         for row in group for v in row["day"]["views"].values()),
@@ -114,11 +142,12 @@ def main():
         "flags": FLAGS, "errors": [], "runs": [], "matrix": [],
     }
     order = random.Random(SEED)
+    pair_order = [index % 2 for index in range(args.pairs)]
+    order.shuffle(pair_order)
     try:
         with sync_playwright() as p:
-            for pair in range(args.pairs):
-                variants = list(servers)
-                order.shuffle(variants)
+            for pair, reverse in enumerate(pair_order):
+                variants = list(reversed(servers)) if reverse else list(servers)
                 for variant in variants:
                     print(f"Fresh pair {pair + 1}/{args.pairs} {variant}", flush=True)
                     run = cold_case(p, servers[variant], args.output, report["errors"], photos=not pair)

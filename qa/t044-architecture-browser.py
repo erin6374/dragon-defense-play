@@ -37,7 +37,7 @@ def server_for(path):
     return server
 
 
-def open_game(browser, server, errors, route=FRAME_ROUTE, block=None):
+def open_game(browser, server, errors, route=FRAME_ROUTE, block=None, disable_decompression=False):
     page = browser.new_page(viewport={"width": 960, "height": 540}, device_scale_factor=1, service_workers="block")
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.add_init_script(
@@ -45,6 +45,8 @@ def open_game(browser, server, errors, route=FRAME_ROUTE, block=None):
     )
     if block:
         page.route(block, lambda route: route.abort())
+    if disable_decompression:
+        page.add_init_script("Object.defineProperty(window,'DecompressionStream',{value:undefined});")
     page.goto(f"http://127.0.0.1:{server.server_port}{route}", wait_until="domcontentloaded")
     page.wait_for_function("() => window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady", timeout=120000)
     page.evaluate("() => __DD_QA.t044Ready?.()")
@@ -365,7 +367,7 @@ def main():
                               return __DD_QA.park13ProbeContact({x,y:30,z},{x,y:-1,z});
                             })""", raw["records"])
                     page.close()
-            failed = open_game(browser, servers["candidate"], report["errors"], block="**/t044/models/packed.glb")
+            failed = open_game(browser, servers["candidate"], report["errors"], block="**/t044/models/packed.glb*")
             report["fallback"] = failed.evaluate("""()=>{
               const q=__DD_QA,s=q.t044Stats();
               return {state:s.state,error:s.error,attached:!!__DD_SCENE.getObjectByName('T04.4 five-site architecture'),
@@ -382,6 +384,15 @@ def main():
             }""")
             assert report["textureFallback"] == {"state": "fallback", "objects": 0, "attached": False}
             failed_texture.close()
+            compatibility = open_game(browser, servers["candidate"], report["errors"], disable_decompression=True)
+            report["uncompressed"] = compatibility.evaluate("""()=>({
+              state:__DD_QA.t044Stats().state, loaded:__DD_QA.t044Stats().records.length,
+              requests:performance.getEntriesByType('resource').filter(e=>e.name.includes('/models/packed.glb'))
+                .map(e=>new URL(e.name).pathname)
+            })""")
+            assert report["uncompressed"] == {"state": "ready", "loaded": 25,
+                                                "requests": ["/assets/models/t044/models/packed.glb"]}
+            compatibility.close()
             ordinary = open_game(browser, servers["candidate"], report["errors"], "/?qa=1")
             ordinary.locator("#start").click()
             ordinary.wait_for_function("() => __DD_QA.snap().active")
@@ -394,6 +405,18 @@ def main():
             })""")
             assert report["ordinary"] == {"active": True, "loaded": 25, "water": False, "expanded": False}
             ordinary.close()
+            opt_in = open_game(browser, servers["candidate"], report["errors"], "/?qa=1&perf01=1")
+            opt_in.locator("#start").click()
+            opt_in.wait_for_function("() => __DD_QA.snap().active")
+            opt_in.evaluate("() => __DD_QA.t044Perf01Ready()")
+            opt_in.wait_for_function("() => window.__DD_LAST_RENDER_UTC > 0")
+            report["ordinaryPrewarmed"] = opt_in.evaluate("""()=>({
+              active:__DD_QA.snap().active, loaded:__DD_QA.t044Stats().records.length,
+              warmup:__DD_QA.t044Perf01Stats()
+            })""")
+            assert report["ordinaryPrewarmed"]["active"] and report["ordinaryPrewarmed"]["loaded"] == 25
+            assert report["ordinaryPrewarmed"]["warmup"]["state"] == "ready"
+            opt_in.close()
             if args.perf01:
                 shared = open_game(browser, servers["candidate"], report["errors"])
                 report["perf01Shared"] = shared_warmup(shared, args.perf01.resolve())

@@ -3,7 +3,23 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VIEWER_TO_GAME_X, VIEWER_TO_GAME_Z} from '../simulation/viewer-parcels.js';
 
 const PACK = new URL('../../assets/models/t044/models/packed.glb', import.meta.url);
+const COMPRESSED_PACK = new URL(PACK.href + '.gz');
 const MAX_PROP_DISTANCE = 280;
+
+async function loadPack(manager) {
+  const loader = new GLTFLoader(manager);
+  if (typeof DecompressionStream !== 'function') return loader.loadAsync(PACK.href);
+  const response = await fetch(COMPRESSED_PACK);
+  if (!response.ok) throw new Error('T04.4 sector pack HTTP ' + response.status);
+  const wire = await response.arrayBuffer();
+  // Some static servers decode an HTTP Content-Encoding before handing the
+  // bytes to fetch. The gzip signature distinguishes that case.
+  const magic = new Uint8Array(wire, 0, Math.min(wire.byteLength, 2));
+  const packed = magic[0] === 0x1f && magic[1] === 0x8b
+    ? await new Response(new Blob([wire]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+    : wire;
+  return loader.parseAsync(packed, new URL('.', PACK).href);
+}
 
 function parkingApron({ring, top, id}) {
   const shape = new T.Shape(ring.slice(0, -1).map(([x, z]) => new T.Vector2(x, -z)));
@@ -47,7 +63,7 @@ export function createT044Architecture(parent, enabled) {
     let scene;
     manager.onError = url => { failed ??= url; };
     try {
-      ({scene} = await new GLTFLoader(manager).loadAsync(PACK.href));
+      ({scene} = await loadPack(manager));
       if (state === 'disposed') {
         release(scene);
         return;
