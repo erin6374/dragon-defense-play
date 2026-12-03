@@ -196,15 +196,16 @@ export function optimizeStaticSubtree(T, root, {
     const cz = Math.floor(center.z / cellSize);
 
     if (isPlainOpaqueColorMaterial(T, mat)) {
-      const rKey = Math.round((mat.roughness ?? 0.9) * 10);
-      const mKey = Math.round((mat.metalness ?? 0.0) * 10);
+      // Preserve exact roughness & metalness parity (no coarse quantization, per DD-13)
+      const rKey = +(mat.roughness ?? 0.9).toFixed(3);
+      const mKey = +(mat.metalness ?? 0.0).toFixed(3);
       const key = `${rKey}|${mKey}|${mat.side}|${cx},${cz}`;
       if (!colorBuckets.has(key)) {
         colorBuckets.set(key, {
           mat: new T.MeshStandardMaterial({
             vertexColors: true,
-            roughness: rKey / 10,
-            metalness: mKey / 10,
+            roughness: rKey,
+            metalness: mKey,
             side: mat.side
           }),
           items: []
@@ -313,14 +314,63 @@ export function optimizeStaticSubtree(T, root, {
 }
 
 /**
- * Compiles GPU shaders eagerly across scene to prevent first-pan WebGL stalls.
+ * Pre-uploads all scene textures (including south-district CanvasTextures) via
+ * `renderer.initTexture()`, compiles GPU shader programs across north, south, and
+ * corridor frustums, and runs 1x1 offscreen render passes to eliminate lazy cold-frame stalls.
  */
 export function prewarmViewerShaders(T, renderer, scene) {
   if (!renderer?.compile) return 0;
   const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+
+  // 1. Eagerly upload every Texture across all scene materials (prevents 19-texture south stall)
+  const texSeen = new Set();
+  const visRestore = [];
+  const texSlots = ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'bumpMap', 'alphaMap', 'aoMap', 'envMap'];
+  scene.traverse((obj) => {
+    if (obj.visible === false && (obj.name === 'details' || obj.name?.startsWith('env-sector-') || obj.name === 'expanded-west-broad-parked-vehicles')) {
+      visRestore.push(obj);
+      obj.visible = true;
+    }
+    const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
+    for (const mat of mats) {
+      if (!mat) continue;
+      for (const slot of texSlots) {
+        const tex = mat[slot];
+        if (tex && !texSeen.has(tex)) {
+          texSeen.add(tex);
+          try {
+            renderer.initTexture?.(tex);
+          } catch {}
+        }
+      }
+    }
+  });
+
+  // 2. Compile & upload buffers across south, north, and street-corridor frustums on the default framebuffer
+  // (using a 1x1 scissor so exact sRGB/MSAA output shader variants & VBOs upload without disturbing the viewport)
+  const camPoses = [
+    [[-440, 120, 40], [80, 5, -25]],
+    [[120, 95, -35], [-680, 5, 10]],
+    [[-372, 11, -6], [-308, 8, 16]],
+    [[122, 15, -10], [76, 9, 24]]
+  ];
   const warmCam = new T.PerspectiveCamera(65, 16 / 9, 0.5, 2500);
-  warmCam.position.set(-440, 120, 40);
-  warmCam.lookAt(80, 5, -25);
-  renderer.compile(scene, warmCam);
+  const prevTarget = renderer.getRenderTarget?.() ?? null;
+  const prevScissorTest = renderer.getScissorTest?.() ?? false;
+  try {
+    renderer.setRenderTarget?.(null);
+    renderer.setScissorTest?.(true);
+    renderer.setScissor?.(0, 0, 1, 1);
+    for (const [pos, target] of camPoses) {
+      warmCam.position.set(pos[0], pos[1], pos[2]);
+      warmCam.lookAt(target[0], target[1], target[2]);
+      renderer.compile(scene, warmCam);
+      renderer.render?.(scene, warmCam);
+    }
+  } finally {
+    renderer.setScissorTest?.(prevScissorTest);
+    renderer.setRenderTarget?.(prevTarget);
+    for (const obj of visRestore) obj.visible = false;
+  }
   return typeof performance !== 'undefined' ? +(performance.now() - t0).toFixed(2) : 0;
 }

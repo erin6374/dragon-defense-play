@@ -1,6 +1,7 @@
 {
-  "schemaVersion": "2.0.0",
+  "schemaVersion": "3.0.0",
   "baselineRef": "work/preview13-viewer-neighborhood-expansion@491d13baef1a8d68cc0e12c4fe7c06f767e24e15",
+  "expansionIIRollbackRef": "work/preview13-neighborhood-expansion-v2@daabb356b1aa7127aa46f1c81a2b2634d91b8590",
   "environmentalRealismRef": "work/preview13-environmental-realism@2cc70c8f5c943207d6b5876c7c38bb94b0afbfea",
   "preservedViewerRecords": {
     "mappedDataRows": 40,
@@ -8,12 +9,94 @@
     "overlapsWithExpanded": 0,
     "modifiedExistingRecords": 0
   },
+  "zoneA626vs616Reconciliation": {
+    "totalZoneABuildings": 628,
+    "checkpoint2Count_626": {
+      "count": 626,
+      "explanation": "At commit 4b7805a4, populateBuildingTemplates() emitted rowhouse/trim openings onto the 10 Zone A churches (616 + 10 = 626), while skipping the 2 Zone A accessory parcels (li-1004896, li-1008734)."
+    },
+    "finalExpansionIICount_616": {
+      "count": 616,
+      "explanation": "At commit daabb356, commit added `if (isMonumentLandmark) continue;` inside populateBuildingTemplates() to stop rowhouse windows from overlapping church stained-glass lancets. That excluded the 10 Zone A churches from zoneARefinedCount (626 - 10 = 616), even though all 10 Zone A churches were reconstructed in neighborhood-landmarks-v2.mjs."
+    },
+    "expansionIIIReconciledTotal_628": {
+      "templatedAndCorridorZoneA": 616,
+      "monumentChurchZoneA": 10,
+      "refinedAccessoryZoneA": 2,
+      "totalZoneARefined": 628,
+      "churchIds": [
+        {
+          "id": "li-1067441",
+          "address": "2503 N BROAD ST",
+          "name": "Evangelistic United Church"
+        },
+        {
+          "id": "li-1052293",
+          "address": "1409-13 W DAUPHIN ST",
+          "name": "New Psalmist Baptist Church"
+        },
+        {
+          "id": "li-1003577",
+          "address": "1420 W SUSQUEHANNA AVE",
+          "name": "Greater Agape Deliverance International Church"
+        },
+        {
+          "id": "li-1055088",
+          "address": "2440 N 15TH ST",
+          "name": "Jubilee Commandment Keepers"
+        },
+        {
+          "id": "li-1065693",
+          "address": "1501 W CUMBERLAND ST",
+          "name": "House of God Church"
+        },
+        {
+          "id": "li-1000916",
+          "address": "1319-21 W SUSQUEHANNA AVE",
+          "name": "Makkah Masjid"
+        },
+        {
+          "id": "li-1001862",
+          "address": "1441 W NORRIS ST",
+          "name": "Edward H. Rosen Hillel Center for Jewish Life"
+        },
+        {
+          "id": "li-1004953",
+          "address": "1437 W NORRIS ST",
+          "name": "Edward G. Rosen Center for Jewish Life (Temple University Hillel)"
+        },
+        {
+          "id": "li-1048514",
+          "address": "1421-25 W DAUPHIN ST",
+          "name": "Moore's Memorial Baptist"
+        },
+        {
+          "id": "li-1050687",
+          "address": "1410 W YORK ST",
+          "name": "Church of God At Mt Sinai"
+        }
+      ],
+      "accessoryIds": [
+        {
+          "id": "li-1004896",
+          "address": "1801-59 N 13TH ST",
+          "name": "The Hut"
+        },
+        {
+          "id": "li-1008734",
+          "address": "2435 N 15TH ST",
+          "name": ""
+        }
+      ]
+    }
+  },
   "deltaSummary": {
     "previousAddedCount": 2972,
     "currentAddedCount": 8681,
     "retainedStableIds": 2903,
     "newlySurveyedAdded": 5778,
     "removedDemolishedOverOfficialVacantLand": 69,
+    "individuallyReviewedRefinedV3": 317,
     "classificationRefinements": 41,
     "storyRefinements": 466
   },

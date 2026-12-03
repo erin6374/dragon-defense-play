@@ -1,25 +1,30 @@
 /**
- * Game & Unity Portability Exporter + DD-09 Reconciliation Diff (Milestone 8)
+ * Game & Unity Portability Exporter + DD-09 Reconciliation Diff (Expansion III)
  *
  * Exports `broad-street/architecture-portability-manifest.json` and
  * `docs/preview13/dd09-reconciliation-diff.json` with stable source IDs,
  * deterministic geometry hashes, explicit Viewer-space vs already-shifted
  * game-space coordinates (`[255.88, 0, 22.06]`), LOD tiers, collision proxy
- * recommendations, Unity static metadata, and strict preservation of existing
- * T01/T04 damage ownership contracts.
+ * recommendations, Unity static metadata, Zone A 626/616/628 reconciliation,
+ * and strict preservation of existing T01/T04 damage ownership contracts.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const REPO = path.resolve(new URL('..', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1'));
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dataset = JSON.parse(readFileSync(path.join(REPO, 'broad-street/expanded-neighborhood-data.json'), 'utf8'));
 const mapped = JSON.parse(readFileSync(path.join(REPO, 'broad-street/mapped-data.json'), 'utf8'));
 const audit = JSON.parse(readFileSync(path.join(REPO, 'docs/preview13/architectural-audit-v2.json'), 'utf8'));
+const zoneAReconcile = JSON.parse(readFileSync(path.join(REPO, 'docs/preview13/zone-a-reconciliation-v3.json'), 'utf8'));
+const evidenceCatalog = JSON.parse(readFileSync(path.join(REPO, 'docs/preview13/zone-a-evidence-catalog-v3.json'), 'utf8'));
 const { buildings: districtBuildings } = await import('./district.js');
 
 const OFFSET_X = 255.88;
 const OFFSET_Z = 22.06;
+
+const evidenceById = new Map(evidenceCatalog.records.map((r) => [r.id, r]));
 
 function fnv1aHash(str) {
   let h = 2166136261;
@@ -33,6 +38,7 @@ function fnv1aHash(str) {
 const portabilityRecords = dataset.buildings.map((b) => {
   const geomSig = `${b.h}|${b.rf || 'flat'}|${JSON.stringify(b.p)}`;
   const isComplex = b.area > 500 || b.p.length > 6 || b.kind.startsWith('landmark-') || b.kind === 'church';
+  const ev = evidenceById.get(b.id);
   return {
     id: b.id,
     bin: b.bin,
@@ -45,8 +51,10 @@ const portabilityRecords = dataset.buildings.map((b) => {
     completenessTier: b.tier || 'typological-architectural-model',
     completenessPct: b.pct ?? 50,
     confidence: b.confidence,
+    individuallyReviewedV3: Boolean(ev),
+    evidenceSource: ev?.evidenceSource || undefined,
     geometryHash: fnv1aHash(geomSig),
-    dimensionsMeters: { w: b.w, d: b.d, h: b.h, areaSqM: b.area, stories: b.stories },
+    dimensionsMeters: { w: b.w, d: b.d, h: b.h, areaSqM: b.area, stories: b.stories, foundationBaseY: -0.26 },
     viewerTransform: {
       coordinateSpace: 'viewer',
       offsetApplied: false,
@@ -61,10 +69,18 @@ const portabilityRecords = dataset.buildings.map((b) => {
       y: 0,
       z: +(b.cz + OFFSET_Z).toFixed(2)
     },
+    unityTransform: {
+      coordinateSpace: 'unity-left-handed-y-up',
+      x: b.cx,
+      y: 0,
+      z: -b.cz
+    },
     materials: {
       primaryColorHex: '#' + b.c.toString(16).padStart(6, '0'),
       accentColorHex: '#' + b.ac.toString(16).padStart(6, '0'),
       trimColorHex: '#' + b.tc.toString(16).padStart(6, '0'),
+      sashColorHex: b.sash ? '#' + b.sash.toString(16).padStart(6, '0') : undefined,
+      roofColorHex: b.roofColor ? '#' + b.roofColor.toString(16).padStart(6, '0') : undefined,
       facadeCategory: b.fm || b.kind
     },
     lodMetadata: {
@@ -85,8 +101,9 @@ const portabilityRecords = dataset.buildings.map((b) => {
 });
 
 const manifest = {
-  schemaVersion: '2.0.0',
-  sourceBranch: 'work/preview13-neighborhood-expansion-v2',
+  schemaVersion: '3.0.0',
+  sourceBranch: 'work/preview13-neighborhood-expansion-v3',
+  baseCandidateRollbackRef: 'work/preview13-neighborhood-expansion-v2@daabb356b1aa7127aa46f1c81a2b2634d91b8590',
   coordinateContract: {
     viewerSpace: {
       upAxis: 'Y',
@@ -106,11 +123,14 @@ const manifest = {
       upAxis: 'Y',
       units: 'meters',
       pivot: 'ground-y0',
-      handednessNote: 'Left-handed Unity coordinates invert Z (or convert Viewer [x,y,z] -> Unity [x,y,-z]) relative to Three.js right-handed glTF/Extrude space.'
+      foundationSkirtMeters: 0.26,
+      handednessNote: 'Left-handed Unity coordinates invert Z (Viewer [x,y,z] -> Unity [x,y,-z]) relative to Three.js right-handed glTF/Extrude space.'
     }
   },
   counts: {
     exportedAddedBuildings: portabilityRecords.length,
+    individuallyReviewedV3: evidenceCatalog.individuallyReviewedRefinedCount,
+    reconciledZoneATotal: zoneAReconcile.zoneACountReconciliation.totalZoneABuildings,
     preservedMappedRows: mapped.rows.length,
     preservedDistrictRows: districtBuildings.length,
     zones: dataset.counts.zones
@@ -122,26 +142,22 @@ const manifestOut = path.join(REPO, 'broad-street/architecture-portability-manif
 writeFileSync(manifestOut, JSON.stringify(manifest));
 console.log(`PORTABILITY MANIFEST WRITTEN ${manifestOut} (${(readFileSync(manifestOut).length / 1024).toFixed(1)} KB, ${portabilityRecords.length} records)`);
 
-// Build DD-09 Machine-Readable Reconciliation Diff vs 491d13b baseline
+// Build DD-09 Machine-Readable Reconciliation Diff vs 491d13b & daabb356
 let prevIds = new Set();
-let prevBins = new Map();
 try {
   const prevRaw = execFileSync('git', ['-C', REPO, 'show', '491d13baef1a8d68cc0e12c4fe7c06f767e24e15:docs/preview13/neighborhood-geographic-inventory.json'], { maxBuffer: 32 * 1024 * 1024 }).toString('utf8');
   const prev = JSON.parse(prevRaw);
-  for (const b of prev.addedBuildings || []) {
-    prevIds.add(b.id);
-    prevBins.set(b.bin, b);
-  }
+  for (const b of prev.addedBuildings || []) prevIds.add(b.id);
 } catch {}
 
-const curIds = new Set(dataset.buildings.map(b => b.id));
-const addedVs491 = dataset.buildings.filter(b => !prevIds.has(b.id)).map(b => b.id);
-const retainedIds = dataset.buildings.filter(b => prevIds.has(b.id)).map(b => b.id);
+const addedVs491 = dataset.buildings.filter((b) => !prevIds.has(b.id)).map((b) => b.id);
+const retainedIds = dataset.buildings.filter((b) => prevIds.has(b.id)).map((b) => b.id);
 const removedVs491 = audit.vacantLandDemolishedRemoved || [];
 
 const dd09Diff = {
-  schemaVersion: '2.0.0',
+  schemaVersion: '3.0.0',
   baselineRef: 'work/preview13-viewer-neighborhood-expansion@491d13baef1a8d68cc0e12c4fe7c06f767e24e15',
+  expansionIIRollbackRef: 'work/preview13-neighborhood-expansion-v2@daabb356b1aa7127aa46f1c81a2b2634d91b8590',
   environmentalRealismRef: 'work/preview13-environmental-realism@2cc70c8f5c943207d6b5876c7c38bb94b0afbfea',
   preservedViewerRecords: {
     mappedDataRows: mapped.rows.length,
@@ -149,12 +165,14 @@ const dd09Diff = {
     overlapsWithExpanded: 0,
     modifiedExistingRecords: 0
   },
+  zoneA626vs616Reconciliation: zoneAReconcile.zoneACountReconciliation,
   deltaSummary: {
     previousAddedCount: prevIds.size,
     currentAddedCount: dataset.buildings.length,
     retainedStableIds: retainedIds.length,
     newlySurveyedAdded: addedVs491.length,
     removedDemolishedOverOfficialVacantLand: removedVs491.length,
+    individuallyReviewedRefinedV3: evidenceCatalog.individuallyReviewedRefinedCount,
     classificationRefinements: audit.anomaliesDetected?.classificationCorrectionsCount || 0,
     storyRefinements: audit.anomaliesDetected?.storyCorrectionsCount || 0
   },

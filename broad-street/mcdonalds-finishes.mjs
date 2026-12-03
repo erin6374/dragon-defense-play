@@ -3,14 +3,22 @@
  * Browser-only textures; source/Node tests continue to use real box geometry.
  */
 export const MCD_FINISH_REV='MCD-FINAL-PHOTO-GUIDED-20261123';
-function makeTexture(T,w,h,paint){
+const texCache=new WeakMap();
+function getCache(T){let m=texCache.get(T);if(!m){m=new Map();texCache.set(T,m);}return m;}
+function makeTexture(T,w,h,paint,cacheKey=null){
  if(typeof document==='undefined'||!T?.CanvasTexture)return null;
- const c=document.createElement('canvas');c.width=w;c.height=h;
+ const cache=cacheKey?getCache(T):null;
+ if(cache&&cache.has(cacheKey))return cache.get(cacheKey);
+ const scale=0.5,cw=Math.max(64,Math.round(w*scale)),ch=Math.max(64,Math.round(h*scale));
+ const c=document.createElement('canvas');c.width=cw;c.height=ch;
  const ctx=c.getContext('2d');if(!ctx||typeof ctx.createLinearGradient!=='function'||typeof ctx.save!=='function')return null;
+ if(typeof ctx.scale==='function')ctx.scale(scale,scale);
  paint(ctx,w,h);
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
  tex.wrapS=tex.wrapT=T.ClampToEdgeWrapping;
- tex.anisotropy=8;return tex;
+ tex.anisotropy=4;
+ if(cache)cache.set(cacheKey,tex);
+ return tex;
 }
 function fnv(n){n=Math.imul(n^0x9e3779b9,0x85ebca6b);n^=n>>>13;n=Math.imul(n,0xc2b2ae35);return (n^(n>>>16))>>>0;}
 /** Dark warm brown clay-brick bond, subdued variation, mortar and micro-noise. */
@@ -48,7 +56,7 @@ export function makeStorefrontGlassTexture(T,{panes=3,door=false}={}){return mak
  for(let k=1;k<panes;k++){const x=k*w/panes;ctx.fillStyle='#293738';ctx.fillRect(x-5,0,10,h);ctx.fillStyle='rgba(216,222,215,.22)';ctx.fillRect(x+3,0,2,h);}
  ctx.fillStyle='#a6acab';ctx.fillRect(0,0,w,8);ctx.fillRect(0,h-9,w,9);ctx.fillRect(0,0,8,h);ctx.fillRect(w-8,0,8,h);
  if(door){ctx.fillStyle='rgba(15,32,36,.7)';ctx.fillRect(w*.46,0,12,h);ctx.fillStyle='#bdc6c2';ctx.fillRect(w*.40,h*.45,8,h*.14);}
-});}
+},`glass:${panes}:${door?1:0}`);}
 function plane(T,scene,texture,{name,x,y,z,w,h,yaw=0,roughness=.70,metalness=.06,opacity=1}){
  if(!scene||!texture)return null;
  const material=new T.MeshStandardMaterial({map:texture,roughness,metalness,transparent:opacity<1,opacity,side:T.FrontSide,depthWrite:opacity>=1});

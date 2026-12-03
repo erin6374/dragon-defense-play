@@ -121,8 +121,8 @@ expanded.setNight(false, true);
 const VIEWER_TO_GAME_X = 255.88;
 const VIEWER_TO_GAME_Z = 22.06;
 const t044Manifest = {
-  schemaVersion: '2.0.0',
-  purpose: 'T04.4 / DD-10 Game-Side Integration Placement Manifest',
+  schemaVersion: '3.0.0',
+  purpose: 'T04.4 / DD-10 Game-Side Integration Placement Manifest (Expansion III)',
   coordinateSpace: 'game-offset-applied',
   offsetApplied: true,
   viewerToGameOffset: [VIEWER_TO_GAME_X, 0, VIEWER_TO_GAME_Z],
@@ -131,6 +131,8 @@ const t044Manifest = {
   summary: {
     totalAddedBuildings: dataset.buildings.length,
     zones: dataset.counts.zones,
+    zoneARefinedCount: st.zoneARefinedCount,
+    landmarksReconstructedCount: st.landmarksReconstructedCount,
     roadSegments: dataset.roads.length,
     openSpaces: dataset.openSpaces.length
   },
