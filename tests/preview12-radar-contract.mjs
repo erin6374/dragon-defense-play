@@ -10,10 +10,14 @@ function runRadarTests(warningSource,gameSource){
  const calls=[],ctx=new Proxy({},{get(t,k){return k in t?t[k]:(...args)=>calls.push([k,...args]);},set(t,k,v){t[k]=v;calls.push([k,v]);return true;}});
  const api=new Function('radarCtx','calls','selectMeteorWarning','school',`
  let radarTick=0,freeFlightMode=false,training=false,rallyLoop=false,between=0,waveStats=[];
+ const active=true,paused=false,tacticalTrialActive=false,chapterSettlement={active:false};
+ const meteorAlert={},meteorAlertTitle={},meteorAlertTiming={},meteorEncounter={};
+ let incoming=null;const meteorBarrageWarning=()=>incoming;
+ const setHudText=(node,text)=>{node.textContent=text;};
  const trainingMissions={isActive:()=>training},impactMarker=null,dragon={position:{x:0,y:10}},neighborhood={school,targetBuildings:[]},containsParcel=()=>false;
  let meteors=[];const warnCrowd=()=>{};function drawRallyRecap(){}
  `+gameSource.slice(start,end)+`
- return {project:projectRadarThreat,draw(objects,mode='normal'){meteors=objects;freeFlightMode=mode==='sandbox';training=mode==='training';calls.length=0;updateMeteorRadar(.2);return calls.slice();}};
+ return {project:projectRadarThreat,alert:meteorAlert,draw(objects,mode='normal'){meteors=objects;freeFlightMode=mode==='sandbox';training=mode==='training';incoming=mode==='barrage'?{number:1,total:2,parents:3,eta:2}:null;calls.length=0;updateMeteorRadar(.2);return calls.slice();}};
  `)(ctx,calls,selectMeteorWarning,school);
  const results=[],test=(name,fn)=>{fn();results.push(name);},o={x:0,y:0},close=(a,b)=>Math.abs(a-b)<1e-9;
  test('local scale and center',()=>{const p=api.project({x:20,y:10},o),q=api.project(o,o);check(p.x===95&&p.y===60.5&&!p.offRange&&q.x===80&&q.y===68,'local');});
@@ -27,6 +31,7 @@ function runRadarTests(warningSource,gameSource){
  test('radar retains category colors, shapes, warning and ETA',()=>{const m=meteor(1,40),blue=meteor(2,25,{isPowerup:'blue_fireball',target:{x:30,y:0,z:20}}),hunter=meteor(-2,26,{dragonHunter:true}),c=api.draw([m,blue,hunter]);check(c.some(x=>x[0]==='fillText'&&x[1]==='SCHOOL IMPACT'),'label');check(c.some(x=>x[0]==='fillText'&&x[1]==='2s'),'eta');for(const color of ['#ff7a32','#60a5fa','#ff5252'])check(c.some(x=>x[0]==='fillStyle'&&x[1]===color),'color');check(c.filter(x=>x[0]==='closePath').length===2,'shapes');check(c.some(x=>x[0]==='fillText'&&x[1].includes('POWERUP')&&x[1].includes('HUNTER')),'legend');});
  test('off-range chevrons point outward in every quadrant',()=>{for(const [x,y] of [[300,300],[-300,300],[-300,-300],[300,-300]]){const c=api.draw([meteor(x,y,{dragonHunter:true})]),p=api.project({x,y},{x:0,y:10});check(c.some(v=>v[0]==='lineTo'&&close(v[1],p.x+p.ux*7)&&close(v[2],p.y+p.uy*7)),'tip');check(close(Math.hypot(p.x+p.ux*7-80,p.y+p.uy*7-68),52),'radius');}});
  test('priority ring drawn last over overlapping markers',()=>{const c=api.draw([meteor(0,40),meteor(0,40,{dragonHunter:true})]);check(c.findIndex(v=>v[0]==='strokeStyle'&&v[1]==='#fff2ce')>c.map(v=>v[0]).lastIndexOf('fill'),'order');});
+ test('barrage pre-warning and giant ring use separate cues',()=>{const c=api.draw([meteor(0,180,{encounterStage:'parent'})],'barrage');check(!api.alert.hidden&&c.some(v=>v[0]==='fillText'&&v[1]==='BARRAGE 1/2'),'barrage');check(c.some(v=>v[0]==='strokeStyle'&&v[1]==='#ffd570'),'giant ring');});
  test('resolved and malformed radar marks suppressed',()=>{const c=api.draw([meteor(0,40,{crunching:true}),meteor(0,40,{harmless:true}),meteor(0,40,{grounded:true}),meteor(0,40,{mesh:null})]);check(!c.some(v=>v[0]==='fill'),'dot');check(c.some(v=>v[0]==='fillText'&&v[1]==='INCOMING RADAR'),'header');});
  test('sandbox and academy retain warning suppression',()=>{for(const mode of ['sandbox','training']){const c=api.draw([meteor(0,40)],mode);check(c.some(v=>v[0]==='fillText'&&v[1]==='INCOMING RADAR')&&!c.some(v=>v[0]==='strokeStyle'&&v[1]==='#fff2ce'),'mode');}});
  return results;
