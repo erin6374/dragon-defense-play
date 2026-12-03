@@ -3460,7 +3460,7 @@ function updateWorld(dt){
    if(!h.crashing){
     for(const b of blasts){
      if(h.root.position.distanceTo(b.mesh.position)>=b.r+1.5)continue;
-     if(crashHelicopter(h)){
+     if(crashHelicopter(h)&&b.playerFire){
       score=Math.max(0,score-250);message('HELICOPTER HIT! -250');updateHud();
      }
      break;
@@ -8469,9 +8469,9 @@ window.__DD_QA={snap,
    h.root.position.set(...position);
    h.dir=1;h.heading=0;h.root.rotation.y=0;
    h.vel.set(5,0,0);h.travelVelocity.copy(h.vel);
-   if(source==='blast'){
+   if(source==='blast'||source==='impact-blast'){
     score=1000;updateHud();
-    for(let i=0;i<3;i++)blast(position[0],position[1]+i*.18,position[2],4,true);
+    for(let i=0;i<3;i++)blast(position[0],position[1]+i*.18,position[2],4,source==='blast');
    }else{
     const meteor=spawnMeteor(()=>.78,{kind:'stone',size:2.4});
     if(!meteor)throw Error('Meteor slot unavailable');

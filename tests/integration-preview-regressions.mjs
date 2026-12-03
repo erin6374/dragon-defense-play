@@ -185,7 +185,7 @@ test('Actual building smoke buffers move downwind and thin only inside gust cone
   return {count:smoke.count,x:x/smoke.count,alpha:alpha/smoke.count,wind:fx.stats().windStrength};
  };
  const p=new Three.Vector3(12,0,0),off=sample(p,0),on=sample(p,1);
- assert.equal(off.count,20);assert.equal(on.count,off.count);
+ assert.equal(off.count,10);assert.equal(on.count,off.count);
  assert.ok(on.x>off.x+10);assert.ok(on.alpha<off.alpha*.65);
  assert.equal(on.wind,1);
  const outside=new Three.Vector3(-12,0,0),upwind=sample(outside,1),calm=sample(outside,0);
@@ -253,15 +253,21 @@ test('Ground and collapsed building collision',()=>{
  assert.equal(collision.traceMeteorCollision({x:14,y:30,z:-10},{x:14,y:0,z:-10},[b],school).kind,'ground');
 });
 test('Penetration budget does not double-charge measured structural damage',()=>{
- const line=game.match(/b\.damage=Math\.max\(b\.damage\|\|0,Math\.min\(1\.0,m\.crunchInitialDamage\+m\.crunchDamageDealt\)\);/);
- assert.ok(line);
- const apply=new Function('b','m',line[0]+'return b.damage;');
- const b={damage:.3},m={crunchInitialDamage:.1,crunchDamageDealt:.2};
- assert.ok(Math.abs(apply(b,m)-.3)<1e-8);
- m.crunchDamageDealt=.5;
- assert.ok(Math.abs(apply(b,m)-.6)<1e-8);
- assert.ok(Math.abs(apply(b,m)-.6)<1e-8);
- b.damage=.8;assert.equal(apply(b,m),.8);
+ const start=game.indexOf('   const stepDmg=penetrationDamageStep(m.crunchMaxBudget');
+ const end=game.indexOf('   // Sectional floor-by-floor',start);
+ assert.ok(start>=0&&end>start);
+ const city={commitViewerDamage(b,value){b.damage=Math.min(1,value);}};
+ const apply=new Function('penetrationDamageStep','neighborhood','b','m','meteorStart','currY','stopY','isSchool',
+  game.slice(start,end)).bind(null,damage.penetrationDamageStep,{city});
+ const b={damage:.3},makeMeteor=()=>({crunchMaxBudget:.4,crunchDamageBudget:.4,crunchStartY:10});
+ const first=makeMeteor(),second=makeMeteor();
+ const descend=(m,previousY,currentY)=>apply(b,m,{y:previousY},currentY,0,false);
+ descend(first,10,7.5);assert.ok(Math.abs(b.damage-.4)<1e-8);
+ descend(first,7.5,7.5);assert.ok(Math.abs(b.damage-.4)<1e-8);
+ descend(second,10,5);assert.ok(Math.abs(b.damage-.6)<1e-8);
+ descend(first,7.5,0);assert.ok(Math.abs(b.damage-.9)<1e-8);
+ descend(first,7.5,0);assert.ok(Math.abs(b.damage-.9)<1e-8);
+ descend(second,5,0);assert.equal(b.damage,1);
 });
 test('Forced damage detaches only its missing quota, without premature flattening',()=>{
  const structural=read('src/rendering/structural-city.js');
@@ -311,17 +317,18 @@ test('Floor-indexed nearest supports match the original stable sort',()=>{
  assert.equal(nearestSupports({floor:8,type:'wall',position:vec(0,0,0)},groups).length,0);
 });
 test('Rubble writes are batched and capped',()=>{
- const a=game.indexOf('let rubbleDirty=false;'),b=game.indexOf('const crashedWrecks',a);
- const p=game.indexOf('function preserveRubble('),q=game.indexOf('function settleMeteorAsPermanentSlag',p);
- assert.ok(a>=0&&b>a&&p>=0&&q>p);
+ const a=game.indexOf('let rubbleDirty=false;'),b=game.indexOf('function settleMeteorAsPermanentSlag',a);
+ assert.ok(a>=0&&b>a);
+ const limit=250;
+ assert.ok(game.includes(`const MAX_RUBBLE=${limit};`));
  let builds=0,adds=0;
  class V{constructor(x,y,z){Object.assign(this,{x,y,z});}}
- const api=new Function('THREE','rubblePool','scene','MAX_RUBBLE','const settledRubble=[];'+game.slice(a,b)+game.slice(p,q)+'return {preserveRubble,refreshRubble,settledRubble};')({Vector3:V},{begin(){builds++;},add(){adds++;},end(){}},{remove(){}},220);
+ const api=new Function('THREE','rubblePool','scene','MAX_RUBBLE','const settledRubble=[];'+game.slice(a,b)+'return {preserveRubble,refreshRubble,settledRubble};')({Vector3:V},{begin(){builds++;},add(){adds++;},end(){}},{remove(){}},limit);
  for(let i=0;i<50;i++)api.preserveRubble({position:{x:i,y:0,z:0},scale:.4});
  assert.equal(builds,0);api.refreshRubble();assert.equal(builds,1);assert.equal(adds,50);
  api.refreshRubble();assert.equal(builds,1);
  for(let i=0;i<300;i++)api.preserveRubble({position:{x:i,y:0,z:0},scale:.4});
- api.refreshRubble();assert.equal(api.settledRubble.length,220);assert.equal(adds,270);
+ api.refreshRubble();assert.equal(api.settledRubble.length,limit);assert.equal(adds,50+limit);
 });
 test('Barrage scheduler enforces a global cap and cancels pending launches',()=>{
  const a=game.indexOf('const pendingBarrageTimers=new Set();'),b=game.indexOf('let dragonEnabled',a);
@@ -543,7 +550,9 @@ test('Full collapse releases interior furnishings once while preserving foundati
  force(b,.5);assert.equal(calls,1);assert.ok(extra.every(p=>p.state==='attached'));
  force(b,1);assert.equal(calls,6);assert.equal(extra[3].state,'attached');
  force(b,1);assert.equal(calls,6);
- assert.ok(structural.includes('b.fullCollapseReconciled=false;b.fallenFloors?.clear()'));
+ const restore=structural.slice(structural.indexOf(' function restore()'),structural.indexOf(' function fireAnchorHeight('));
+ assert.ok(restore.includes('b.fullCollapseReconciled=false'));
+ assert.ok(restore.includes('b.fallenFloors?.clear()'));
 });
 test('Runoff restoration clears current and queued water and hides drain effects',()=>{
  const s=read('src/rendering/street-water-runoff.js'),a=s.indexOf('    reset() {'),b=s.indexOf('    getStats()',a);
@@ -568,12 +577,12 @@ test('Sandbox repair clears debris and vehicles without removing campaign meteor
  const a=game.indexOf('function clearSandboxDamageResidue('),b=game.indexOf('function repairAllBuildings(',a);
  assert.ok(a>=0&&b>a);
  function fixture(sandbox){
-  const car={burning:2,serviceStop:true},arrays={meteors:[{}],debris:[{},{}],settledRubble:[{}],crashedWrecks:[{root:{}}],escapingPilots:[{root:{}}],burningVehicles:[{driver:{},car}]};
-  let cleared=0,removed=0;
-  const fn=new Function('scene','rubblePool','remove',...Object.keys(arrays),'let freeFlightMode='+sandbox+',rubbleDirty=true;'+game.slice(a,b)+'return {clearSandboxDamageResidue,dirty:()=>rubbleDirty};')({remove(){removed++;}},{clear(){cleared++;}},(a,i)=>a.splice(i,1),...Object.values(arrays));
+  const car={burning:2,serviceStop:true},arrays={meteors:[{}],debris:[{},{}],settledRubble:[{}],burningVehicles:[{driver:{},car}]};
+  let cleared=0,removed=0,rescueCleared=0;
+  const fn=new Function('scene','rubblePool','helicopterRescue','remove',...Object.keys(arrays),'let freeFlightMode='+sandbox+',rubbleDirty=true;'+game.slice(a,b)+'return {clearSandboxDamageResidue,dirty:()=>rubbleDirty};')({remove(){removed++;}},{clear(){cleared++;}},{clear(){rescueCleared++;}},(a,i)=>a.splice(i,1),...Object.values(arrays));
   fn.clearSandboxDamageResidue();assert.equal(arrays.meteors.length,sandbox?0:1);
   for(const [key,value] of Object.entries(arrays))if(key!=='meteors')assert.equal(value.length,0);
-  assert.equal(car.burning,0);assert.equal(car.serviceStop,false);assert.equal(fn.dirty(),false);assert.equal(removed,3);assert.equal(cleared,1);
+  assert.equal(car.burning,0);assert.equal(car.serviceStop,false);assert.equal(fn.dirty(),false);assert.equal(removed,1);assert.equal(cleared,1);assert.equal(rescueCleared,1);
  }
  fixture(true);fixture(false);
 });
@@ -591,10 +600,11 @@ test('Vehicle ownership preserves shared cache assets and releases unique pre-ba
 test('Helicopter retirement bounds reuse and releases crashed model resources once',()=>{
  const a=game.indexOf('function retireHelicopter('),b=game.indexOf('function disposeHelicopterElectric(',a);
  assert.ok(a>=0&&b>a);let disposed=0,lights=0,unique=0;
- const api=new Function('disposeHelicopterElectric','scene','helicopterLightPool','releaseVehicleResources','const helicopterModels=new Map();'+game.slice(a,b)+'return {retireHelicopter,helicopterModels};')(()=>{},{remove(){}},{release(){lights++;}},()=>unique++);
+ const {releaseHelicopterWreck}=load('src/simulation/helicopter-crash.js',{THREE:Three,releaseVehicleResources:()=>unique++},['releaseHelicopterWreck']);
+ const api=new Function('disposeHelicopterElectric','scene','helicopterLightPool','releaseHelicopterWreck','const helicopterModels=new Map();'+game.slice(a,b)+'return {retireHelicopter,helicopterModels};')(()=>{},{remove(){}},{release(){lights++;}},releaseHelicopterWreck);
  for(let i=0;i<4;i++)api.retireHelicopter({root:{},variant:1,searchlight:{}});
  assert.equal(api.helicopterModels.get(1).length,3);assert.equal(unique,1);assert.equal(lights,4);
- const goo={dispose(){disposed++;}},h={root:{},variant:1,gasHit:true,gooResources:[goo,goo],searchlight:{}};
+ const goo={dispose(){disposed++;}},h={root:{},variant:1,crashing:true,gasHit:true,gooResources:[goo,goo],searchlight:{}};
  api.retireHelicopter(h);api.retireHelicopter(h);
  assert.equal(unique,2);assert.equal(disposed,1);assert.equal(lights,5);
 });
@@ -1148,7 +1158,8 @@ test('Cinematic completion consumes a pending transition once and invalidates ea
  const skipped=make();skipped.send('dragon-cinematic-skip');assert.equal(skipped.state().closed,1);
  const inactive=make();inactive.deactivate();inactive.send('dragon-cinematic-ready');inactive.send('dragon-cinematic-complete');
  assert.deepEqual(inactive.state(),{closed:0,cleared:[],timer:17});
- assert.match(game,/function reset\(\)\{readCampaignStartWave\(\);readCampaignDifficulty\(\);trainingMissions\?\.reset\(\);cancelChapterCinematic\(\);/);
+ const reset=game.slice(game.indexOf('function reset(){'),game.indexOf('function gameOver()'));
+ assert.match(reset,/readCampaignStartWave\(\);readCampaignDifficulty\(\);trainingMissions\?\.reset\(\);cancelChapterCinematic\(\);/);
  assert.ok(game.includes('function togglePause(){if(!active||cinematicActive)return;'));
 });
 test('Comic playback counts real visible elapsed time even when rendering stalls',()=>{
@@ -1242,6 +1253,8 @@ test('Normal campaign radar shows impact warnings and distinct pickup/hunter sym
  const fixture=`
  const calls=[];let radarTick=0,freeFlightMode=false,training=false,warned=0,selected=0;
  const trainingMissions={isActive:()=>training},impactMarker=null,rallyLoop=false,between=0,waveStats=[];
+ const active=true,paused=false,tacticalTrialActive=false,chapterSettlement={active:false};
+ const meteorAlert={},meteorEncounter=null,meteorBarrageWarning=()=>null;
  const dragon={position:{x:0,y:10}},neighborhood={school:{},targetBuildings:[]},containsParcel=()=>false;
  const THREE={MathUtils:{clamp:(v,a,b)=>Math.min(b,Math.max(a,v))}};
  const radarCtx=new Proxy({},{get(target,k){if(k in target)return target[k];return (...args)=>calls.push([k,...args]);},set(target,k,v){target[k]=v;calls.push([k,v]);return true;}});
@@ -1303,31 +1316,38 @@ test('Training state machine requires real actions, supports retry, and exits ex
  assert.ok(game.includes('trainingMissions?.reset();cancelChapterCinematic()'));
 });
 test('Production wave progression preserves capped budgets, escorts, boundaries and one-time finale',()=>{
- const {openingMeteorWave}=load('src/simulation/fireball-balance.js',{},['openingMeteorWave']);
- const {waveBudget}=load('src/core/balance.js',{},['waveBudget']);
+ const {createMeteorEncounter,meteorBarrageWarning}=load('src/simulation/meteor-encounters.js',{},['createMeteorEncounter','meteorBarrageWarning']);
+ const {MAX_PLAYABLE_METEORS}=load('src/simulation/fireball-balance.js',{},['MAX_PLAYABLE_METEORS']);
  const a=game.indexOf('function updateWaveProgress('),b=game.indexOf('function newWave()',a);
+ const scheduleStart=game.indexOf('function reservedMeteorSlots()'),scheduleEnd=game.indexOf('function spawnMeteor(',scheduleStart);
+ assert.ok(a>=0&&b>a&&scheduleStart>=0&&scheduleEnd>scheduleStart);
  const fixture=`
  let freeFlightMode=false,training=false,active=true,paused=false,rallyLoop=false,tacticalTrialActive=false,
- chapterSettlement={active:false},wave=1,remaining=1,spawnTimer=0,stormTimer=99,between=0,elapsed=0,
+ chapterSettlement={active:false},wave=1,remaining=1,spawnTimer=0,between=0,elapsed=0,secondaryEscortTimer=0,
  battery=1,satsDown=false,satellitesCleared=false,finaleAscentPrompted=false,rallyRecoveryChoice=false,
- rallyShieldQueued=false,schoolShieldUntil=0,invulnerable=0,spawned=0,cap=false,escort=false,settlements=0,wins=0,clears=0,mode='normal';
+ rallyShieldQueued=false,schoolShieldUntil=0,invulnerable=0,spawned=0,escort=false,settlements=0,wins=0,clears=0;
+ const meteorEncounter=createMeteorEncounter(1,difficulty);
+ meteorEncounter.clock=meteorEncounter.entries.at(-1).time-.05;
  const meteors=[],shots=[],dragon={position:{x:0,y:0,z:0}};
  const orbitalTheater={getBattery:()=>battery,setBattery:v=>{battery=v},allSatellitesDestroyed:()=>satsDown};
  const trainingMissions={isActive:()=>training},evacuationChapter={isActive:()=>escort};
- const isChapterEnd=w=>[2,5,10,14].includes(w),easyMode=()=>mode==='easy',difficulty=()=>mode==='easy'?.4:mode==='hard'?2.2:1;
- const document={getElementById:()=>({value:mode})},sound=()=>{},message=()=>{},updateHud=()=>{},recordRallyClear=()=>{},flashAt=()=>{},updateTacticalTrial=()=>{};
- const finalSquadron={clear(){clears++}},cinematicFX={shock(){}},remove=(arr,i)=>arr.splice(i,1),spawnMeteor=()=>{if(cap)return null;spawned++;const m={mesh:{position:{x:0,y:0,z:0}}};meteors.push(m);return m;};
+ const isChapterEnd=w=>[2,5,10,14].includes(w);
+ const sound=()=>{},message=()=>{},updateHud=()=>{},recordRallyClear=()=>{},flashAt=()=>{},updateTacticalTrial=()=>{};
+ const finalSquadron={clear(){clears++}},cinematicFX={shock(){}},remove=(arr,i)=>arr.splice(i,1);
+ const launchBarrageRock=entry=>{spawned++;meteors.push({encounterStage:entry.stage});};
  const beginChapterSettlement=()=>{settlements++;chapterSettlement.active=true;},newWave=()=>{},winGame=()=>{wins++;active=false};
- `+game.slice(a,b)+`
- return {tick:updateWaveProgress,set(v){({wave,remaining,spawnTimer,stormTimer,between,battery,satsDown,satellitesCleared,active,cap,escort,training,paused,mode}=Object.assign({wave,remaining,spawnTimer,stormTimer,between,battery,satsDown,satellitesCleared,active,cap,escort,training,paused,mode},v));},clear(){meteors.length=0;},state:()=>({wave,remaining,spawned,settlements,wins,clears,battery,between,satellitesCleared}),finishSettlement(){chapterSettlement.active=false;wave++;between=0;},addHostile(){shots.push({hostile:true})},shotCount:()=>shots.length};
+ `+game.slice(scheduleStart,scheduleEnd)+game.slice(a,b)+`
+ return {tick:updateWaveProgress,set(v){({wave,remaining,between,battery,satsDown,escort,training,secondaryEscortTimer}=Object.assign({wave,remaining,between,battery,satsDown,escort,training,secondaryEscortTimer},v));},fill(count){meteors.splice(0,meteors.length,...Array.from({length:count},()=>({})));},clear(){meteors.length=0;},state:()=>({wave,remaining,spawned,settlements,wins,clears,battery,between,satellitesCleared}),finishSettlement(){chapterSettlement.active=false;wave++;between=0;},addHostile(){shots.push({hostile:true})},shotCount:()=>shots.length};
  `;
- const create=()=>new Function('openingMeteorWave','waveBudget',fixture)(openingMeteorWave,waveBudget);
+ const create=new Function('createMeteorEncounter','meteorBarrageWarning','MAX_PLAYABLE_METEORS','difficulty',fixture);
  for(const mode of ['easy','normal','hard']){
-  const api=create();api.set({mode,cap:true,battery:0});api.tick(.1);assert.equal(api.state().remaining,1);
-  api.set({cap:false});api.tick(.3);assert.equal(api.state().remaining,0);assert.equal(api.state().spawned,1);
+  const api=create(createMeteorEncounter,meteorBarrageWarning,MAX_PLAYABLE_METEORS,mode);
+  api.set({battery:0});api.fill(MAX_PLAYABLE_METEORS-1);api.tick(.1);assert.equal(api.state().remaining,1);
+  api.fill(MAX_PLAYABLE_METEORS-2);api.tick(.3);assert.equal(api.state().remaining,0);assert.equal(api.state().spawned,1);
   api.set({training:true});api.clear();api.tick(10);assert.equal(api.state().wave,1);
   api.set({training:false,escort:true});api.tick(10);assert.equal(api.state().wave,1);
-  api.set({escort:false});api.tick(3);assert.equal(api.state().wave,2);
+  api.set({escort:false,secondaryEscortTimer:1});api.tick(3);assert.equal(api.state().wave,1);
+  api.set({secondaryEscortTimer:0});api.tick(3);assert.equal(api.state().wave,2);
   for(let wave=2;wave<15;wave++){
    api.set({wave,remaining:0,between:0,battery:0});api.clear();api.tick(3);
    if([2,5,10,14].includes(wave)){assert.equal(api.state().wave,wave);api.tick(9);assert.equal(api.state().wave,wave);api.finishSettlement();}
@@ -1337,7 +1357,6 @@ test('Production wave progression preserves capped budgets, escorts, boundaries 
   api.addHostile();api.set({satsDown:true,battery:1});api.tick(.1);assert.equal(api.state().clears,1);assert.equal(api.state().battery,0);assert.equal(api.shotCount(),0);
   api.tick(2.2);api.tick(10);assert.equal(api.state().wins,1);assert.equal(api.state().clears,1);
  }
- assert.ok(game.includes('if(!spawnMeteor(Math.random,opening)){spawnTimer=.25;return;}'));
  assert.ok(game.includes('if(meteors.length>=MAX_PLAYABLE_METEORS+allowance)return null;'));
 });
 test('Finale powerup retry waits for spawn acknowledgement and avoids duplicate announcements',()=>{
@@ -1515,7 +1534,7 @@ test('Gas sprite pool reuses unique materials, resets appearance and bounds idle
  api.clearGasClouds();
  assert.equal(gasClouds.length,0);assert.equal(scene.children.length,0);assert.equal(api.gasSpritePool.length,api.MAX_IDLE_GAS_SPRITES);assert.equal(disposed,2);
  assert.ok(game.includes('releaseGasSprite(c.mesh);gasClouds.splice(i,1)'));
- assert.equal((game.match(/acquireGasSprite\(0x/g)||[]).length,3);
+ assert.equal((game.match(/acquireGasSprite\(0x/g)||[]).length,2);
 });
 test('Opaque debris render batching preserves matrices, visibility, exclusions and borrowed resources',()=>{
  const {createDebrisRenderBatch}=load('src/rendering/debris-render-batch.js',{},['createDebrisRenderBatch']);

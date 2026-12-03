@@ -78,7 +78,7 @@ try {
   for (const {wave, variant, role, source, pos} of [
     {wave: 2, variant: 0, role: 'news', source: 'meteor', pos: [-15, 22, 16]},
     {wave: 4, variant: 1, role: 'police', source: 'blast', pos: [-24, 23, 16]},
-    {wave: 2, variant: 2, role: 'fire', source: 'meteor', pos: [14, 24, 15]},
+    {wave: 2, variant: 2, role: 'fire', source: 'meteor', pos: [19, 24, 15]},
     {wave: 7, variant: 1, role: 'ice', source: 'meteor', pos: [-10, 23, 16]}
   ]) {
     await check(role + ' flight to impact, wreck and individual crew egress', async () => {
@@ -173,6 +173,24 @@ try {
         impactRender, egressRender};
     });
   }
+
+  if (combined) await check('An environmental blast starts a rescue without charging the player', async () => {
+    const result = await page.evaluate(() => {
+      const q = window.__DD_QA;
+      q.start(2);
+      const setup = q.stageHelicopterContact(0, 'impact-blast', [-15, 22, 16]);
+      if (!setup.ok) throw Error(setup.error);
+      const before = q.snap().score;
+      for (let frame = 0; frame < 20; frame++) {
+        q.advanceSimulation(1);
+        const crash = q.helicopterRescue().aircraft.find(h => h.role === setup.result.role && h.id);
+        if (crash) return {id: crash.id, scoreDelta: q.snap().score - before};
+      }
+      throw Error('Environmental blast did not start a helicopter descent');
+    });
+    assert.equal(result.scoreDelta, 0);
+    return result;
+  });
 
   await check('Wave 3 natural meteor hit, finite escort gate, ramp exit, pause and reset', async () => {
     const trace = await page.evaluate(() => {

@@ -399,6 +399,6 @@ export function createHelicopterRescue({scene, smokeMap, roofAt, groundBlocked, 
 }
 
 export function releaseHelicopterWreck(root, extraResources = []) {
-  for (const resource of extraResources) resource.dispose();
+  for (const resource of new Set(extraResources)) resource.dispose();
   releaseVehicleResources(root);
 }

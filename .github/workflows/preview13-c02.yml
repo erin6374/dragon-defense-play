@@ -72,6 +72,7 @@ jobs:
               WATER_BASE='C02 combined' WATER_URL='http://127.0.0.1:8765/?c02=1' node qa/t043-water-browser.mjs
               ;;
             world-threat)
+              node tests/integration-preview-regressions.mjs
               node tests/t04-visual-world.mjs
               node tests/t04-visual-world-2.mjs
               node tests/preview12-dust-wave.mjs
