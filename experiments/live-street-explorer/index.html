@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dragon Defense | Live Street Explorer 0.1.0</title>
+<script type="importmap">{"imports":{"three":"../../vendor/three/build/three.module.js","three/addons/":"../../vendor/three/examples/jsm/"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#172432;color:white;font:14px system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}canvas{display:block;touch-action:none}#panel{position:fixed;top:10px;left:10px;right:10px;max-width:520px;background:#122334e8;border:1px solid #607a90;border-radius:12px;padding:12px;z-index:2}h1{margin:0 0 4px;font-size:18px}small{display:block;color:#b7cfdf;overflow-wrap:anywhere}button,select{background:#2e455b;color:white;border:1px solid #91a9bb;border-radius:8px;padding:9px;font:inherit;touch-action:none}#status{margin:7px 0}#pad{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:16px;display:none;grid-template-columns:repeat(3,58px);gap:5px;z-index:3}#pad button{height:58px;font-size:21px;user-select:none}#pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}#hint{position:fixed;right:12px;bottom:14px;background:#122334cc;padding:8px;border-radius:8px;max-width:42%;pointer-events:none}#cross{position:fixed;left:50%;top:50%;width:12px;height:12px;transform:translate(-50%,-50%);color:white;pointer-events:none;text-shadow:0 0 3px black} @media(pointer:coarse){#pad{display:grid}#panel{font-size:12px}#hint{bottom:20px}}
+</style></head><body>
+<div id="panel"><h1>Live Street Explorer · v0.1.0</h1><small>Architecture: BSV 21.1.69 / C01 · 7c742f75 · mapped-data bf8cfeb1</small><small>Independent offline world · no live host connected</small><div id="status" role="status">Loading existing architecture…</div><div><label>Quality <select id="quality"><option value="low">Mobile</option><option value="medium">Balanced</option><option value="high">High</option></select></label> <button id="reset">Return to school</button> <button id="lock">Mouse look</button></div><small id="metrics"></small></div>
+<div id="cross">+</div><div id="pad" aria-label="Walking controls"><button data-key="KeyW" aria-label="Forward">↑</button><button data-key="KeyA" aria-label="Left">←</button><button data-key="KeyS" aria-label="Back">↓</button><button data-key="KeyD" aria-label="Right">→</button></div>
+<div id="hint">WASD / arrows · mouse or drag to look · Shift to walk faster. Touch: arrows + drag the scene.</div>
+<script type="module">
+import * as T from 'three';
+import {makeFrontages} from '../../broad-street/mapped-geometry.js';
+import {createBroadStreetSurface,streetPlan} from '../../broad-street/broad-street-surface-review35.mjs';
+import {createJunctionApproaches} from '../../broad-street/junction-approaches-review36.mjs';
+import {createBlockGround,groundPlan} from '../../broad-street/block-ground-review37.mjs';
+import {loadViewerGrid,viewerParcels,schoolGameEnvelope,VIEWER_TO_GAME_X as OX,VIEWER_TO_GAME_Z as OZ} from '../../src/simulation/viewer-parcels.js';
+import {loadSchoolPlayMesh} from '../../src/rendering/school-play-mesh.js';
+import {fitSchoolHorizontalEnvelope} from '../../src/rendering/school-fit.js';
+import {BROAD_EXTENTS} from '../../broad-street/broad-street-grid-data.mjs';
+function inRing(x,z,ring){let inside=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [ax,az]=ring[i],[bx,bz]=ring[j];if((az>z)!==(bz>z)&&x<(bx-ax)*(z-az)/(bz-az)+ax)inside=!inside;}return inside;}
+function makeCollider(polys,radius=.32){const entries=polys.map(poly=>{let points=poly.flat();return {poly,minX:Math.min(...points.map(p=>p[0]))-radius,maxX:Math.max(...points.map(p=>p[0]))+radius,minZ:Math.min(...points.map(p=>p[1]))-radius,maxZ:Math.max(...points.map(p=>p[1]))+radius};});return (x,z)=>entries.some(({poly,minX,maxX,minZ,maxZ})=>{if(x<minX||x>maxX||z<minZ||z>maxZ)return false;const [outer,...holes]=poly;if(inRing(x,z,outer)&&!holes.some(r=>inRing(x,z,r)))return true;return poly.some(r=>r.some(([ax,az],i)=>{const [bx,bz]=r[(i+1)%r.length],dx=bx-ax,dz=bz-az;const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));return (x-ax-t*dx)**2+(z-az-t*dz)**2<radius*radius;}));});}
+function walkStep(p,dx,dz,blocked,bounds){const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.15));let x=p.x,z=p.z;for(let i=0;i<n;i++){const nx=Math.max(bounds[0],Math.min(bounds[1],x+dx/n)),nz=Math.max(bounds[2],Math.min(bounds[3],z+dz/n));if(!blocked(nx,z))x=nx;if(!blocked(x,nz))z=nz;}return {x,z};}
+function movement(yaw,forward,strafe,speed,dt){const n=Math.max(1,Math.hypot(forward,strafe));return {dx:(-Math.sin(yaw)*forward+Math.cos(yaw)*strafe)*speed*dt/n,dz:(-Math.cos(yaw)*forward-Math.sin(yaw)*strafe)*speed*dt/n};}
+const $=id=>document.getElementById(id), status=$('status'), keys=new Set(), touchKeys=new Map();
+const spawn={x:0,z:16.25},bounds=[BROAD_EXTENTS[0]+OX,BROAD_EXTENTS[1]+OX,-105,100],eye=1.65;
+let p={...spawn},yaw=0,pitch=0,blocked=()=>true,ready=false,last=0,frames=0,elapsed=0,schoolLoaded=false;
+// Future adapter consumes immutable snapshots in the same game-space metres.
+// No host data, network connection or shared interface modification in 0.1.0.
+const worldIdentity=Object.freeze({schema:'lse-experiment/1',mapCommit:'7c742f75d38bd4e02a4f4f5c021d7d877302f637',mapBlob:'bf8cfeb1cba91afc042862c87fc48e6148a67856',axis:'game X along Broad, Y up, Z across',viewerOffset:[OX,0,OZ],units:'metres',authoritativeHost:false});
+window.__LSE_WORLD=worldIdentity;
+const scene=new T.Scene();scene.background=new T.Color(0xb7d2e2);scene.fog=new T.Fog(0xb7d2e2,65,160);
+const camera=new T.PerspectiveCamera(70,innerWidth/innerHeight,.08,180);camera.rotation.order='YXZ';
+let renderer;
+try{renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});}catch(err){status.textContent='WebGL initialization failed: '+err.message;throw err;}
+document.body.prepend(renderer.domElement);renderer.outputColorSpace=T.SRGBColorSpace;
+scene.add(new T.HemisphereLight(0xeaf6ff,0x77716b,2.3));const sun=new T.DirectionalLight(0xffefd8,2.0);sun.position.set(-30,60,40);scene.add(sun);
+const plane=new T.Mesh(new T.PlaneGeometry(1300,300),new T.MeshLambertMaterial({color:0xa6a394}));plane.rotation.x=-Math.PI/2;plane.position.set(90,-.36,0);scene.add(plane);
+const surfaceParts=[...streetPlan().filter(q=>!/yellow|dash|edge|joint|crosswalk|stop-line/.test(q.kind)),...groundPlan().filter(q=>['road','walk','lot'].includes(q.kind))];
+function floorAt(x,z){const vx=x-OX,vz=z-OZ;let y=0;for(const q of surfaceParts){if(vx>=q.x0&&vx<=q.x1&&vz>=q.z0&&vz<=q.z1){let top=q.top;if(q.lowAt==='left'||q.lowAt==='right'){const t=(vx-q.x0)/(q.x1-q.x0);top=.135+(q.top-.135)*(q.lowAt==='left'?t:1-t);}else if(q.lowAt==='rear'||q.lowAt==='front'){const t=(vz-q.z0)/(q.z1-q.z0);top=.135+(q.top-.135)*(q.lowAt==='rear'?t:1-t);}y=Math.max(y,top);}}return y;}
+function quality(){const q=$('quality').value,far=q==='low'?125:q==='medium'?230:380;renderer.setPixelRatio(Math.min(devicePixelRatio||1,q==='low'?.85:q==='medium'?1.15:1.65));camera.far=far;scene.fog.near=far*.52;scene.fog.far=far;resize();}
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/Math.max(1,innerHeight);camera.updateProjectionMatrix();}
+$('quality').value=matchMedia('(pointer:coarse)').matches?'low':'medium';$('quality').onchange=quality;addEventListener('resize',resize);quality();
+function reset(){p={...spawn};yaw=0;pitch=0;keys.clear();touchKeys.clear();}
+$('reset').onclick=reset;
+$('lock').onclick=()=>renderer.domElement.requestPointerLock?.();
+if(matchMedia('(pointer:coarse)').matches)$('lock').hidden=true;
+function look(dx,dy){yaw-=dx*.0028;pitch=Math.max(-1.35,Math.min(1.35,pitch-dy*.0028));}
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement)look(e.movementX,e.movementY);});
+let pointer=null,px=0,py=0;const canvas=renderer.domElement;
+canvas.addEventListener('pointerdown',e=>{if(pointer!==null||document.pointerLockElement===canvas)return;pointer=e.pointerId;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId!==pointer||document.pointerLockElement===canvas)return;look(e.clientX-px,e.clientY-py);px=e.clientX;py=e.clientY;});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{if(e.pointerId===pointer)pointer=null;});
+for(const btn of document.querySelectorAll('[data-key]')){btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);touchKeys.set(e.pointerId,btn.dataset.key);});for(const event of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(event,e=>touchKeys.delete(e.pointerId));}
+const codes=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']);
+addEventListener('keydown',e=>{if(codes.has(e.code)&&!['SELECT','BUTTON','INPUT'].includes(e.target?.tagName)){e.preventDefault();keys.add(e.code);}});
+addEventListener('keyup',e=>keys.delete(e.code));function clear(){keys.clear();touchKeys.clear();pointer=null;}addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
+function frame(t){requestAnimationFrame(frame);const dt=last?Math.min(.05,(t-last)/1000):0;last=t;
+ if(ready){const active=k=>keys.has(k)||Array.from(touchKeys.values()).includes(k), f=+(active('KeyW')||active('ArrowUp'))-+(active('KeyS')||active('ArrowDown')),s=+(active('KeyD')||active('ArrowRight'))-+(active('KeyA')||active('ArrowLeft'));const {dx,dz}=movement(yaw,f,s,active('ShiftLeft')||active('ShiftRight')?5:2.4,dt);p=walkStep(p,dx,dz,blocked,bounds);}
+ camera.position.set(p.x,floorAt(p.x,p.z)+eye,p.z);camera.rotation.set(pitch,yaw,0,'YXZ');renderer.render(scene,camera);
+ frames++;elapsed+=dt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS (clamped sample) · '+renderer.info.render.calls+' draws · '+p.x.toFixed(1)+', '+p.z.toFixed(1)+' m';frames=0;elapsed=0;}}
+requestAnimationFrame(frame);
+(async()=>{try{const {rows,streets}=await loadViewerGrid();const parcels=viewerParcels(rows),s=schoolGameEnvelope(rows);
+const schoolPoly=[[[s.minX,s.minZ],[s.maxX,s.minZ],[s.maxX,s.maxZ],[s.minX,s.maxZ]]];
+blocked=makeCollider([...parcels.flatMap(q=>q.polys),schoolPoly]);
+if(blocked(spawn.x,spawn.z))throw Error('Pinned map spawn obstructed');
+const root=new T.Group();root.position.set(OX,0,OZ);
+// The Viewer source builds existing architecture and municipal road references.
+makeFrontages(root,rows,streets,{hideTrees:true});
+root.add(createBroadStreetSurface(),createJunctionApproaches(streets),createBlockGround());scene.add(root);
+status.textContent='Loading original school play mesh…';
+try{const {model}=await loadSchoolPlayMesh(()=>{});const target={min:{x:s.minX,z:s.minZ},max:{x:s.maxX,z:s.maxZ}};const fit=fitSchoolHorizontalEnvelope(new T.Box3().setFromObject(model),target);model.scale.x*=fit.scale;model.scale.z*=fit.scale;model.position.x=model.position.x*fit.scale+fit.x;model.position.z=model.position.z*fit.scale+fit.z;scene.add(model);schoolLoaded=true;}catch(err){console.warn(err);const fallback=new T.Mesh(new T.BoxGeometry(s.w,s.h,s.d),new T.MeshLambertMaterial({color:0x8b8076}));fallback.position.set(s.x,s.h/2,s.z);scene.add(fallback);}
+ready=true;status.textContent='Ready · '+parcels.length+' source parcel records · '+(schoolLoaded?'school mesh loaded':'school envelope fallback');
+window.__LSE_INSPECT=()=>({ready,schoolLoaded,position:{...p},eyeHeight:eye,quality:$('quality').value,parcelCount:parcels.length,worldIdentity});
+}catch(err){status.textContent='Map failed to load: '+err.message;console.error(err);}})();
+</script></body></html>
