@@ -2,7 +2,7 @@
 // visible body parts in shared geometry batches instead of one draw per limb.
 export function createCrowdRenderer(THREE,scene){
  const batches=new Map(),partsByPerson=new WeakMap();
- const material=new THREE.MeshStandardMaterial({color:0xffffff,metalness:.15,roughness:.55});
+ const material=new THREE.MeshStandardMaterial({color:0xffffff,metalness:.03,roughness:.84});
  const frustum=new THREE.Frustum(),viewProjection=new THREE.Matrix4();
  const bounds=new THREE.Sphere();
  const center=new THREE.Vector3();

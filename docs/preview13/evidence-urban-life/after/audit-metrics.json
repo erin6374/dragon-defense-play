@@ -1,0 +1,174 @@
+{
+  "query": "c02=1&benchmark=1&qa=1&motion=1&expansion3=1&disasterRealism=1&urbanLifeRealism=1",
+  "errors": [],
+  "records": [
+    {
+      "id": "01-street-traffic-day",
+      "ms": 481.6,
+      "wave": 1,
+      "cars": 22,
+      "helicopters": 0,
+      "drawCalls": 701,
+      "water": false,
+      "urbanStats": {
+        "enabled": true,
+        "quality": "balanced",
+        "furnitureDrawCalls": 6,
+        "shelters": 4,
+        "hydrants": 8,
+        "mailboxes": 4,
+        "lod0": 17,
+        "lod1": 5,
+        "lod2": 0,
+        "activeHalos": 9
+      }
+    },
+    {
+      "id": "02-emergency-vehicles-day",
+      "ms": 450.1,
+      "wave": 2,
+      "cars": 21,
+      "helicopters": 0,
+      "drawCalls": 640,
+      "water": false,
+      "urbanStats": {
+        "enabled": true,
+        "quality": "balanced",
+        "furnitureDrawCalls": 6,
+        "shelters": 4,
+        "hydrants": 8,
+        "mailboxes": 4,
+        "lod0": 9,
+        "lod1": 12,
+        "lod2": 0,
+        "activeHalos": 11
+      }
+    },
+    {
+      "id": "03-pedestrians-crosswalk-day",
+      "ms": 488.3,
+      "wave": 1,
+      "cars": 18,
+      "helicopters": 0,
+      "drawCalls": 460,
+      "water": false,
+      "urbanStats": {
+        "enabled": true,
+        "quality": "balanced",
+        "furnitureDrawCalls": 6,
+        "shelters": 4,
+        "hydrants": 8,
+        "mailboxes": 4,
+        "lod0": 10,
+        "lod1": 7,
+        "lod2": 1,
+        "activeHalos": 8
+      }
+    },
+    {
+      "id": "04-helicopters-day",
+      "ms": 413.9,
+      "wave": 2,
+      "cars": 17,
+      "helicopters": 2,
+      "drawCalls": 346,
+      "water": false,
+      "urbanStats": {
+        "enabled": true,
+        "quality": "balanced",
+        "furnitureDrawCalls": 6,
+        "shelters": 4,
+        "hydrants": 8,
+        "mailboxes": 4,
+        "lod0": 7,
+        "lod1": 7,
+        "lod2": 3,
+        "activeHalos": 6
+      }
+    },
+    {
+      "id": "05-street-furniture-curb",
+      "ms": 293.5,
+      "wave": 1,
+      "cars": 18,
+      "helicopters": 0,
+      "drawCalls": 1273,
+      "water": false,
+      "urbanStats": {
+        "enabled": true,
+        "quality": "balanced",
+        "furnitureDrawCalls": 6,
+        "shelters": 4,
+        "hydrants": 8,
+        "mailboxes": 4,
+        "lod0": 12,
+        "lod1": 6,
+        "lod2": 0,
+        "activeHalos": 6
+      }
+    },
+    {
+      "id": "06-night-traffic-lights",
+      "ms": 917.1,
+      "wave": 14,
+      "cars": 18,
+      "helicopters": 0,
+      "drawCalls": 937,
+      "water": false,
+      "urbanStats": {
+        "enabled": true,
+        "quality": "balanced",
+        "furnitureDrawCalls": 6,
+        "shelters": 4,
+        "hydrants": 8,
+        "mailboxes": 4,
+        "lod0": 15,
+        "lod1": 3,
+        "lod2": 0,
+        "activeHalos": 66
+      }
+    },
+    {
+      "id": "07-night-helicopter-searchlight",
+      "ms": 577.8,
+      "wave": 14,
+      "cars": 15,
+      "helicopters": 2,
+      "drawCalls": 2018,
+      "water": false,
+      "urbanStats": {
+        "enabled": true,
+        "quality": "balanced",
+        "furnitureDrawCalls": 6,
+        "shelters": 4,
+        "hydrants": 8,
+        "mailboxes": 4,
+        "lod0": 0,
+        "lod1": 14,
+        "lod2": 1,
+        "activeHalos": 38
+      }
+    },
+    {
+      "id": "08-aerial-living-city",
+      "ms": 415.5,
+      "wave": 1,
+      "cars": 18,
+      "helicopters": 0,
+      "drawCalls": 1300,
+      "water": false,
+      "urbanStats": {
+        "enabled": true,
+        "quality": "balanced",
+        "furnitureDrawCalls": 6,
+        "shelters": 4,
+        "hydrants": 8,
+        "mailboxes": 4,
+        "lod0": 0,
+        "lod1": 16,
+        "lod2": 2,
+        "activeHalos": 6
+      }
+    }
+  ]
+}

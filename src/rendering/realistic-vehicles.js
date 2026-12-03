@@ -1,215 +1,743 @@
-// Original procedural assets: curved bodywork, fitted glazing and mechanical detail.
-// Generic silhouettes and liveries; no third-party model downloads.
-const caches=new WeakMap();
-function kit(T){if(caches.has(T))return caches.get(T);const mats=new Map(),geo=new Map();
- const mat=(c,metal=.15,rough=.55)=>{const k=[c,metal,rough].join();if(!mats.has(k))mats.set(k,new T.MeshStandardMaterial({color:c,metalness:metal,roughness:rough}));return mats.get(k)};
- const sphere=new T.SphereGeometry(1,24,16),box=new T.BoxGeometry(1,1,1);
- function part(g,geometry,m,x,y,z,sx=1,sy=1,sz=1){const o=new T.Mesh(geometry,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);g.add(o);return o}
- const block=(g,m,x,y,z,w,h,d)=>part(g,box,m,x,y,z,w,h,d);
- const oval=(g,m,x,y,z,w,h,d)=>part(g,sphere,m,x,y,z,w,h,d);
- function rod(g,m,a,b,r=.05){const av=new T.Vector3(...a),bv=new T.Vector3(...b),v=bv.clone().sub(av);const key=r+':c';if(!geo.has(key))geo.set(key,new T.CylinderGeometry(r,r,1,12));const o=part(g,geo.get(key),m,...av.clone().add(bv).multiplyScalar(.5).toArray(),1,v.length(),1);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());return o}
- function profile(g,m,points,width){const key=JSON.stringify([points,width]);if(!geo.has(key)){const shape=new T.Shape();points.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();const e=new T.ExtrudeGeometry(shape,{depth:width,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.055,bevelThickness:.055,curveSegments:12});e.translate(0,0,-width/2);geo.set(key,e)}return part(g,geo.get(key),m,0,0,0)}
- const result={mat,part,block,oval,rod,profile,geo,mats,sphere,box};caches.set(T,result);return result}
-// Capture only builder-owned resources, never shared cache assets or later
-// gameplay attachments. Retain pre-bake resources until the model is retired.
-const modelResources=new WeakMap();
-export function captureVehicleResources(T,root){
- const k=kit(T),shared=new Set([k.sphere,k.box,...k.geo.values(),...k.mats.values()]);
- let owned=modelResources.get(root);
- if(!owned){owned=new Set();modelResources.set(root,owned);}
- root.traverse(node=>{
-  if(!node.isMesh&&!node.isLine&&!node.isSprite)return;
-  if(node.geometry&&!shared.has(node.geometry))owned.add(node.geometry);
-  for(const m of [node.material].flat())if(m&&!shared.has(m))owned.add(m);
- });
- return owned.size;
-}
-export function releaseVehicleResources(root){
- const owned=modelResources.get(root);
- if(!owned)return 0;
- modelResources.delete(root);
- for(const resource of owned)resource.dispose?.();
- return owned.size;
-}
-export function buildRoadVehicle(T,root,o){
- const k=kit(T),{mat,block,oval,rod,profile,part,geo}=k,L=o.length,body=mat(o.bodyHex,.32,.36),chrome=mat(0xaeb6ba,.78,.27),rubber=mat(0x171a1e,.03,.95),glass=mat(0x325264,.48,.16),black=mat(0x272e35,.22,.64),white=mat(0xe5e5df,.24,.42); const busGlass=mat(0xffe2a4,.15,.1); busGlass.emissive.setHex(0xe8be72); busGlass.emissiveIntensity=.38;
- const brakes=[];const tailDim=mat(0x7d1715,.1,.3),tailBright=new T.MeshStandardMaterial({color:0xff3023,emissive:0xff2014,emissiveIntensity:2.2,roughness:.2});
- const frontSteer=[];
- const wheel=(x,z,r=.44)=>{
-  if(!geo.has('wheel'+r))geo.set('wheel'+r,new T.CylinderGeometry(r,r,.24,24));
-  // The front axle is articulated independently from the chassis. Keep each
-  // front wheel as a child group so vehicle batching cannot freeze its steering.
-  const front=x>0&&!o.bike;
-  const pivot=front?new T.Group():root;
-  if(front){pivot.position.set(x,0,z);root.add(pivot);frontSteer.push(pivot);}
-  const px=front?0:x,pz=front?0:z;
-  const w=part(pivot,geo.get('wheel'+r),rubber,px,r,pz);w.rotation.x=Math.PI/2;
-  const hub=part(pivot,new T.CylinderGeometry(r*.52,r*.52,.252,16),chrome,px,r,pz);hub.rotation.x=Math.PI/2;
-  for(let n=0;n<5;n++){const a=n*Math.PI*.4;rod(pivot,black,[px,r,pz+Math.sign(z)*.13],[px+Math.cos(a)*r*.42,r+Math.sin(a)*r*.42,pz+Math.sign(z)*.13],.025)}
- };
+// Original procedural assets: proportioned Philadelphia vehicles, aircraft, and pedestrians.
+// Shared cached geometries & PBR materials preserve instancing and batchVehicleVisuals compatibility.
+const caches = new WeakMap();
 
- if(o.bike){for(const x of [-1,1])wheel(x,0,.43);rod(root,chrome,[-1,.45,0],[.1,1.1,0],.06);rod(root,chrome,[.1,1.1,0],[1,.45,0],.06);oval(root,body,0,.85,0,.7,.26,.25);block(root,black,-.45,1.1,0,.6,.15,.42);rod(root,chrome,[.75,.55,0],[.85,1.5,0],.06);rod(root,chrome,[.85,1.5,-.3],[.85,1.5,.3],.04);const rider=buildPerson(T,2);rider.position.set(-.2,.35,0);rider.scale.setScalar(.85);root.add(rider);return {brakes,tailDim,tailBright,beacon:null}}
- const heavy=o.bus||o.truck||o.fireTruck||o.ambulance,top=o.fireTruck?2.4:o.bus?2.6:heavy?2.2:o.van?1.95:1.42;
- if(o.fireTruck){
-  profile(root,body,[[-L/2,.52],[L/2,.52],[L/2,1.85],[L/2-.35,2.4],[L/2-2.3,2.4],[L/2-2.55,1.95],[-L/2,1.95]],1.78);
-  block(root,white,L/2-1.3,2.38,0,2.15,.15,1.85);
-  for(const z of [-.97,.97]){block(root,white,0,1.05,z,L-.3,.15,.03);block(root,glass,L/2-1.2,1.98,z,1.85,.52,.03);
-   for(let bay=0;bay<4;bay++){const x=-L/2+.55+bay*.88;block(root,chrome,x,1.32,z,.78,.91,.04);for(let slat=0;slat<6;slat++)block(root,black,x,1+slat*.12,z*1.025,.74,.015,.02);block(root,black,x,1.55,z*1.03,.24,.04,.025)}
-   for(let outlet=0;outlet<3;outlet++)oval(root,chrome,.75,1.12+outlet*.19,z*1.03,.09,.09,.04);
+function kit(T) {
+  if (caches.has(T)) return caches.get(T);
+  const mats = new Map();
+  const geo = new Map();
+  const mat = (c, metal = 0.15, rough = 0.55) => {
+    const k = [c, metal, rough].join();
+    if (!mats.has(k)) mats.set(k, new T.MeshStandardMaterial({ color: c, metalness: metal, roughness: rough }));
+    return mats.get(k);
+  };
+  const carPaint = (c) => {
+    const k = 'paint:' + c;
+    if (!mats.has(k)) {
+      const m = new T.MeshStandardMaterial({
+        color: c,
+        metalness: 0.26,
+        roughness: 0.36,
+        envMapIntensity: 0.45
+      });
+      mats.set(k, m);
+    }
+    return mats.get(k);
+  };
+  const glassMat = (c = 0x162632, opacity = 0.92) => {
+    const k = `glass:${c}:${opacity}`;
+    if (!mats.has(k)) {
+      mats.set(k, new T.MeshStandardMaterial({
+        color: c,
+        metalness: 0.52,
+        roughness: 0.12,
+        envMapIntensity: 0.85,
+        transparent: opacity < 1,
+        opacity
+      }));
+    }
+    return mats.get(k);
+  };
+  const sphere = new T.SphereGeometry(1, 20, 14);
+  const box = new T.BoxGeometry(1, 1, 1);
+
+  function part(g, geometry, m, x, y, z, sx = 1, sy = 1, sz = 1) {
+    const o = new T.Mesh(geometry, m);
+    o.position.set(x, y, z);
+    o.scale.set(sx, sy, sz);
+    g.add(o);
+    return o;
   }
-  for(const z of [-.6,.6])rod(root,chrome,[-L/2+.4,2.16,z],[.2,2.16,z],.09);
-  if(o.ladder){const ladder=new T.Group();ladder.position.set(-1.2,2.35,0);root.add(ladder);for(let stage=0;stage<3;stage++){const half=.5-stage*.1;for(const z of [-half,half]){rod(ladder,chrome,[-2,stage*.14,z],[4.5-stage*.5,stage*.14,z],.055);rod(ladder,chrome,[-2,.34+stage*.14,z],[4.5-stage*.5,.34+stage*.14,z],.045)}for(let rung=-2;rung<4.5-stage*.5;rung+=.38){rod(ladder,chrome,[rung,stage*.14,-half],[rung,stage*.14,half],.035);for(const z of [-half,half])rod(ladder,chrome,[rung,stage*.14,z],[rung+.35,.34+stage*.14,z],.03)}}root.userData.ladder=ladder;
-  }else{for(let hose=0;hose<5;hose++)rod(root,mat(0xc3ae88),[-L/2+.5,2.12,-.6+hose*.27],[.1,2.12,-.6+hose*.27],.105);rod(root,chrome,[1,2.1,0],[1,2.65,0],.13);rod(root,chrome,[1,2.65,0],[1.7,2.8,0],.12)}
- }else if(heavy||o.van){
-  profile(root,body,[[-L/2,.48],[L/2,.48],[L/2,top-.5],[L/2-.45,top],[-L/2+.18,top],[-L/2,top-.2]],1.75);
-  if(o.bus)block(root,new T.MeshBasicMaterial({color:0xffe070}),L/2+.08,top-.24,0,.02,.18,1.05);
-  for(const z of [-.96,.96]){if(o.bus){for(let x=-L/2+.7;x<L/2-.4;x+=.86)block(root,busGlass,x,1.93,z,.73,.77,.025);block(root,white,0,.88,z,L-.2,.14,.025)}else block(root,glass,L/2-.86,top-.43,z,1.25,.58,.03)}
-  if(o.ambulance)for(const z of [-.91,.91]){block(root,mat(0xb82824),-.5,1.35,z,.16,.65,.025);block(root,mat(0xb82824),-.5,1.35,z,.65,.16,.03)}
- }else{
-  const cabin=o.style==='crossover'?1.78:1.49,rear=o.style==='wagon'||o.style==='crossover'?-L/2+.28:-.97;
-  profile(root,body,[[-L/2,.47],[L/2,.47],[L/2,.87],[L/2-.55,.98],[.65,1.06],[.18,cabin],[rear,cabin],[-L/2,1.01],[-L/2,.88]],1.65);
-  if(o.style==='wagon'||o.style==='crossover')for(const z of [-.60,.60])rod(root,chrome,[-1.35,cabin+.10,z],[.1,cabin+.10,z],.025);
-  for(const z of [-.83,.83]){profile(root,glass,[[-1.3,1.04],[-.9,cabin-.1],[.12,cabin-.1],[.49,1.04]],.015).position.z=z;block(root,black,-.48,1.24,z*1.01,.075,.40,.035);block(root,chrome,-.7,.95,z*1.02,.20,.035,.035)}
- }
- if(o.fireTruck){const screen=block(root,glass,L/2-.065,2.12,0,.045,.51,1.5);screen.rotation.z=.56;rod(root,black,[L/2+.07,1.90,0],[L/2-.20,2.36,0],.035);}
- else if(heavy||o.van){block(root,glass,L/2+.07,top-.58,0,.045,.70,1.45);block(root,black,L/2+.10,top-.58,0,.02,.74,.045);}
- else {const tall=o.style==='crossover',long=o.style==='wagon'||tall;const screen=block(root,glass,.40,tall?1.40:1.28,0,.035,tall?.76:.56,1.43);screen.rotation.z=tall?.61:.83;const rear=block(root,glass,long?-L/2+.20:-1.24,tall?1.38:1.25,0,.025,tall?.73:.53,1.40);rear.rotation.z=long?-.28:-.93;}
-
- for(const z of [-.95,.95]){oval(root,body,L/2-1.15,heavy?1.85:1.16,z,.17,.10,.17);rod(root,chrome,[L/2-1.2,heavy?1.77:1.1,z*.85],[L/2-1.15,heavy?1.85:1.16,z],.025)}
- for(const x of [-L*.31,L*.31])for(const z of [-.9,.9])wheel(x,z,heavy?.50:.40);
- if(o.ladder||o.bus||o.garbage)for(const z of [-.9,.9])wheel(-L*.31+.98,z,.5);
- block(root,chrome,L/2+.07,.57,0,.14,.16,1.8);block(root,chrome,-L/2-.07,.57,0,.14,.16,1.8);
- for(let i=0;i<5;i++)block(root,black,L/2+.09,.78+i*.055,0,.035,.025,.74);
- const head=mat(0xffffd6,.08,.12);head.emissive.setHex(0xffedb4);head.emissiveIntensity=.15;
- // A feathered road pool follows the chassis without adding dynamic lights.
- const beamMaterial=new T.ShaderMaterial({transparent:true,depthWrite:false,
-  blending:T.AdditiveBlending,uniforms:{strength:{value:0}},
-  vertexShader:'varying vec2 beamUV;void main(){beamUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec2 beamUV;uniform float strength;
-   void main(){float reach=beamUV.x;float lateral=abs(beamUV.y-.5);
-    float width=mix(.14,.48,reach);float edge=1.-smoothstep(width*.35,width,lateral);
-    float fade=smoothstep(0.,.06,reach)*pow(1.-reach,1.6);
-    gl_FragColor=vec4(1.,.86,.61,edge*fade*strength);}`});
- const beam=new T.Mesh(new T.PlaneGeometry(9,3.8),beamMaterial);
- beam.name='vehicle-headlight-road-pool';beam.rotation.x=-Math.PI/2;
- beam.position.set(L/2+4.5,.045,0);beam.visible=false;root.add(beam);
- root.userData.headlightBeam=beam;root.userData.headlightMaterial=head;
- for(const z of [-.65,.65]){block(root,head,L/2+.08,.88,z,.06,.19,.35);brakes.push(block(root,tailDim,-L/2-.09,.88,z,.06,.18,.31))}
- if(o.taxi)block(root,mat(0xfff2b4),-.4,top+.12,0,.55,.18,.4);
- let beacon=null;if(o.emergency){if(o.police){const bar=new T.Group();bar.position.set(L/2-1.1,top+.13,0);root.add(bar);block(bar,chrome,0,-.04,0,.55,.05,.85);block(bar,mat(0xee2211,.1,.2),0,.02,-.28,.28,.14,.32);block(bar,mat(0x1177ee,.1,.2),0,.02,.28,.28,.14,.32);beacon=block(bar,mat(0xffffff,.1,.1),0,.02,0,.26,.14,.22);}else beacon=block(root,mat(0x287eff),L/2-1.1,top+.13,0,.7,.17,.8);}
- root.userData.frontSteer=frontSteer;root.userData.brakes=brakes;root.userData.tailDim=tailDim;root.userData.tailBright=tailBright;
- return {beacon,brakes,tailDim,tailBright};
-}
-export function setRoadVehicleNight(root,darkness,moving=true){
- const strength=Math.max(0,Math.min(1,(darkness-.18)/.62));
- const beam=root.userData.headlightBeam;
- if(beam){beam.visible=moving&&strength>.001;beam.material.uniforms.strength.value=strength*.24;}
- if(root.userData.headlightMaterial)root.userData.headlightMaterial.emissiveIntensity=.15+strength*1.8;
-}
-export function buildHelicopter(T,root,variant=0){
- const {mat,block,oval,rod,part}=kit(T),fire=variant===2,heavy=variant>0,color=mat(fire?0xb83525:heavy?0xe6e5dc:0x294f70,.30,.37),glass=mat(0x254450,.52,.14),metal=mat(0x5d6268,.65,.35),dark=mat(0x22292e,.2,.62),white=mat(0xe9e6d8);
- oval(root,color,-.25,0,0,heavy?2.15:1.75,.82,.91);oval(root,glass,1.13,.04,0,1.0,.68,.82);oval(root,color,1.24,-.42,0,.90,.24,.77);
- rod(root,color,[2.10,-.10,0],[1.56,.63,0],.045);rod(root,color,[1.56,.63,0],[.72,.72,0],.045);
- // Windscreen framing and segmented cabin glazing.
- for(const z of [-.76,.76]){rod(root,color,[1.84,-.2,z*.55],[1.45,.62,z*.6],.045);rod(root,color,[1.45,.62,z*.6],[.6,.66,z],.045);for(const x of [-1.15,-.25]){oval(root,glass,x,.16,z,.37,.39,.10);rod(root,metal,[x-.43,-.45,z],[x-.43,.64,z],.018)}block(root,white,-.7,-.35,z,1.8,.12,.025)}
- const tailBoom=part(root,new T.CylinderGeometry(.10,.36,4.3,20),color,-3.65,.27,0);tailBoom.rotation.z=-Math.PI/2;
- const fin=block(root,color,-5.6,.87,0,.65,1.4,.12);fin.rotation.z=-.24;block(root,color,-4.85,.3,0,1,.10,2);
- for(const z of heavy?[]:[-.95,.95]){rod(root,metal,[-1.7,-1,z],[1.8,-1,z],.065);rod(root,metal,[1.8,-1,z],[2,-.8,z],.065);for(const x of [-1,1])rod(root,metal,[x,-.48,z*.6],[x,-1,z],.055)}
- if(heavy){for(const x of [-1.25,1.15])for(const z of [-.86,.86]){rod(root,metal,[x,-.5,z*.7],[x,-1.05,z],.065);const wheel=part(root,new T.CylinderGeometry(.21,.21,.15,20),dark,x,-1.07,z);wheel.rotation.x=Math.PI/2;}block(root,white,-.75,-.60,0,1.9,.16,1.4);}
- for(const z of heavy?[-.4,.4]:[0]){oval(root,color,-.5,.73,z,.85,.30,.24);const exhaust=part(root,new T.CylinderGeometry(.18,.18,.5,18),dark,-1.35,.75,z);exhaust.rotation.z=Math.PI/2}
- rod(root,metal,[0,.6,0],[0,1.5,0],.09);oval(root,metal,0,1.42,0,.28,.12,.28);
- const rotor=new T.Group();rotor.position.y=1.5;root.add(rotor);for(let i=0;i<(heavy?5:4);i++){const blade=block(rotor,dark,2.1,.01,0,4.2,.035,.23);blade.rotation.y=i*Math.PI*2/(heavy?5:4);blade.position.set(Math.cos(blade.rotation.y)*2.1,0,-Math.sin(blade.rotation.y)*2.1)}
- const tail=new T.Group();tail.position.set(-5.62,.85,.18);root.add(tail);for(let i=0;i<4;i++){const a=i*Math.PI/2;const blade=block(tail,dark,Math.cos(a)*.43,Math.sin(a)*.43,0,.85,.07,.035);blade.rotation.z=a}
- if(fire){oval(root,white,-.35,-.72,0,1.25,.35,.64);rod(root,metal,[.2,-.85,0],[.5,-1.45,0],.14)}
- // Authentic aviation lighting: red/green navigation, glowing cockpit, flashing anti-collision strobes, and sweeping searchlight
- for(const [z,c] of [[-.94,0xff2424],[.94,0x35ff8a]]){const nav=new T.MeshBasicMaterial({color:c});oval(root,nav,-1,.1,z,.07,.07,.07)}
- const beacon=oval(root,new T.MeshBasicMaterial({color:0xff3423}),-.4,1.05,0,.10,.10,.10);
- const strobe=oval(root,new T.MeshBasicMaterial({color:0xffffff}),-5.6,1.60,0,.11,.11,.11);
- const cockpitGlow=oval(root,new T.MeshBasicMaterial({color:0xaef0ff,transparent:true,opacity:.72,depthWrite:false}),1.05,.05,0,.65,.45,.55);
- const searchlightMount=new T.Group();
- searchlightMount.position.set(1.35,-.62,0);
- root.add(searchlightMount);
- const gimbalBracket=part(searchlightMount,new T.CylinderGeometry(.12,.12,.14,12),metal,0,.07,0);
- const searchlightGimbal=new T.Group();
- searchlightMount.add(searchlightGimbal);
- const lampHousing=part(searchlightGimbal,new T.CylinderGeometry(.18,.24,.36,14),dark,0,-.16,0);
- const lens=new T.Mesh(new T.CircleGeometry(.20,14),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));
- lens.rotation.x=-Math.PI/2;lens.position.y=-.34;searchlightGimbal.add(lens);
-
- const beamLength=34,beamRadius=4.2;
- const beamGeo=new T.CylinderGeometry(.18,beamRadius,beamLength,16,1,true);
- beamGeo.translate(0,-beamLength/2,0);
- const searchlightCone=new T.Mesh(beamGeo,new T.MeshBasicMaterial({color:0xdcf2ff,transparent:true,opacity:.08,depthWrite:false,side:T.FrontSide,blending:T.AdditiveBlending}));
- searchlightCone.position.y=-.34;
- searchlightGimbal.add(searchlightCone);
-
- const innerCoreGeo=new T.CylinderGeometry(.10,beamRadius*.48,beamLength*.96,12,1,true);
- innerCoreGeo.translate(0,-(beamLength*.96)/2,0);
- const innerCore=new T.Mesh(innerCoreGeo,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.14,depthWrite:false,side:T.FrontSide,blending:T.AdditiveBlending}));
- searchlightCone.add(innerCore);
-
- root.userData.strobe=strobe;
- root.userData.cockpitGlow=cockpitGlow;
- root.userData.searchlightCone=searchlightCone;
- root.userData.innerCore=innerCore;
- root.userData.searchlightGimbal=searchlightGimbal;
- root.userData.searchlightMount=searchlightMount;
- root.userData.aircraftVariant=['news-camera-helicopter','police-patrol-helicopter','firefighting-tanker'][variant];return {rotor,tail,beacon,strobe,cockpitGlow,searchlightCone,searchlightGimbal,firefighting:fire};
-}
-export function buildPerson(T,seed=0){const {mat,oval,rod}=kit(T),g=new T.Group(),cloth=mat([0x4f687c,0x865853,0x5e685c,0xada394][seed%4]),skin=mat([0xb98564,0x76503a,0xd5ac87][seed%3]),pants=mat(0x303942),shoe=mat(0x252629);
- oval(g,cloth,0,.93,0,.20,.32,.14);oval(g,skin,0,1.39,0,.125,.16,.12);oval(g,mat(0x45382c),0,1.49,-.02,.128,.09,.12);const limbs=[];
- for(const side of [-1,1]){const leg=new T.Group();leg.position.set(side*.105,.71,0);g.add(leg);rod(leg,pants,[0,0,0],[0,-.58,0],.073);oval(leg,shoe,0,-.6,.055,.09,.06,.16);limbs.push(leg);const arm=new T.Group();arm.position.set(side*.22,1.12,0);g.add(arm);rod(arm,cloth,[0,0,0],[side*.04,-.35,0],.055);oval(arm,skin,side*.04,-.39,0,.055,.07,.05);limbs.push(arm)}g.userData.limbs=limbs;return g}
-export function animatePerson(g,t,moving=true,panicked=false){
- if(!g.userData.limbs)return;
- g.userData.limbs.forEach((limb,i)=>{
-  if(i<2){
-   limb.rotation.x=moving?Math.sin(t)*(panicked?.65:.32)*(i===0?1:-1):0;
-  }else{
-   if(panicked){
-    limb.rotation.x=Math.sin(t*1.4+(i===2?0:Math.PI))*.85-.45;
-    limb.rotation.z=(i===2?-.32:.32);
-   }else{
-    limb.rotation.x=moving?Math.sin(t)*.32*(i===3?1:-1):0;
-    limb.rotation.z=0;
-   }
+  const block = (g, m, x, y, z, w, h, d) => part(g, box, m, x, y, z, w, h, d);
+  const oval = (g, m, x, y, z, w, h, d) => part(g, sphere, m, x, y, z, w, h, d);
+  function rod(g, m, a, b, r = 0.05) {
+    const av = new T.Vector3(...a);
+    const bv = new T.Vector3(...b);
+    const v = bv.clone().sub(av);
+    const len = Math.max(0.001, v.length());
+    const key = r + ':c';
+    if (!geo.has(key)) geo.set(key, new T.CylinderGeometry(r, r, 1, 12));
+    const o = part(g, geo.get(key), m, ...av.clone().add(bv).multiplyScalar(0.5).toArray(), 1, len, 1);
+    o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v.normalize());
+    return o;
   }
- });
+  function profile(g, m, points, width, bevel = 0.055) {
+    const key = JSON.stringify([points, width, bevel]);
+    if (!geo.has(key)) {
+      const shape = new T.Shape();
+      points.forEach(([x, y], i) => (i ? shape.lineTo(x, y) : shape.moveTo(x, y)));
+      shape.closePath();
+      const e = new T.ExtrudeGeometry(shape, {
+        depth: width,
+        bevelEnabled: bevel > 0,
+        bevelSegments: 3,
+        steps: 1,
+        bevelSize: bevel,
+        bevelThickness: bevel,
+        curveSegments: 10
+      });
+      e.translate(0, 0, -width / 2);
+      geo.set(key, e);
+    }
+    return part(g, geo.get(key), m, 0, 0, 0);
+  }
+  const result = { mat, carPaint, glassMat, part, block, oval, rod, profile, geo, mats, sphere, box };
+  caches.set(T, result);
+  return result;
 }
 
-export function buildChinookHelicopter(T,root,options={}){
- const {mat,block,oval,rod,part}=kit(T);
- const olive=mat(0x384736,.25,.65),darkMetal=mat(0x232726,.45,.55),glass=mat(0x28424e,.65,.15),black=mat(0x1a1e1d,.2,.8),white=mat(0xdfdbcb,.2,.4);
- block(root,olive,0,1.45,0,9.6,2.1,2.1);
- const nose=block(root,olive,4.95,1.35,0,1.6,1.8,1.8);nose.rotation.z=-0.15;
- oval(root,glass,5.25,1.55,0,.85,.65,1.6);
- for(const z of [-1.22,1.22]){
-  block(root,olive,-.4,.85,z,6.8,.85,.55);
-  for(let w=-3;w<=3;w++)oval(root,glass,w*1.05,1.65,z*.92,.22,.22,.08);
- }
- block(root,olive,3.8,2.65,0,1.5,.85,1.1);
- block(root,olive,-4.2,3.15,0,1.9,1.65,1.2);
- const rampGroup=new T.Group();rampGroup.position.set(-4.8,.55,0);root.add(rampGroup);
- const rampDoor=block(rampGroup,darkMetal,-.95,.05,0,1.9,.15,1.6);rampDoor.rotation.z=-0.35;
- for(const x of [-3.2,2.8]){
-  for(const z of [-1.35,1.35]){
-   rod(root,darkMetal,[x,.85,z],[x,.35,z],.08);
-   const wheel=part(root,new T.CylinderGeometry(.32,.32,.22,16),black,x,.32,z);wheel.rotation.x=Math.PI/2;
+const modelResources = new WeakMap();
+export function captureVehicleResources(T, root) {
+  const k = kit(T);
+  const shared = new Set([k.sphere, k.box, ...k.geo.values(), ...k.mats.values()]);
+  let owned = modelResources.get(root);
+  if (!owned) {
+    owned = new Set();
+    modelResources.set(root, owned);
   }
- }
- const rotorFront=new T.Group();rotorFront.position.set(3.8,3.2,0);root.add(rotorFront);
- for(let i=0;i<3;i++){
-  const a=(i*Math.PI*2)/3;
-  const blade=block(rotorFront,black,Math.cos(a)*2.3,.02,Math.sin(a)*2.3,4.6,.035,.32);blade.rotation.y=a;
- }
- const rotorAft=new T.Group();rotorAft.position.set(-4.2,4.1,0);root.add(rotorAft);
- for(let i=0;i<3;i++){
-  const a=(i*Math.PI*2)/3;
-  const blade=block(rotorAft,black,Math.cos(a)*2.3,.02,Math.sin(a)*2.3,4.6,.035,.32);blade.rotation.y=a;
- }
- const beaconFront=oval(root,new T.MeshBasicMaterial({color:0xff2020}),3.8,3.35,0,.12,.12,.12);
- const beaconAft=oval(root,new T.MeshBasicMaterial({color:0xffffff}),-4.2,4.25,0,.14,.14,.14);
- const cockpitGlow=oval(root,new T.MeshBasicMaterial({color:0xffe299,transparent:true,opacity:0.85}),4.8,1.45,0,0.55,0.40,0.75);
- const navPort=oval(root,new T.MeshBasicMaterial({color:0xff1010}),0,1.8,-1.35,0.12,0.12,0.12);
- const navStarboard=oval(root,new T.MeshBasicMaterial({color:0x10ff10}),0,1.8,1.35,0.12,0.12,0.12);
- return {root,rotorFront,rotorAft,rampGroup,rampDoor,beaconFront,beaconAft,cockpitGlow,navPort,navStarboard};
+  root.traverse((node) => {
+    if (!node.isMesh && !node.isLine && !node.isSprite) return;
+    if (node.geometry && !shared.has(node.geometry)) owned.add(node.geometry);
+    for (const m of [node.material].flat()) if (m && !shared.has(m)) owned.add(m);
+  });
+  return owned.size;
+}
+
+export function releaseVehicleResources(root) {
+  const owned = modelResources.get(root);
+  if (!owned) return 0;
+  modelResources.delete(root);
+  for (const resource of owned) resource.dispose?.();
+  return owned.size;
+}
+
+export function buildRoadVehicle(T, root, o) {
+  const k = kit(T);
+  const { mat, carPaint, glassMat, block, oval, rod, profile, part, geo } = k;
+  const L = o.length;
+  const isEmergency = Boolean(o.police || o.fireTruck || o.ambulance || o.emergency);
+  const body = o.military || o.garbage ? mat(o.bodyHex, 0.18, 0.62) : carPaint(o.bodyHex);
+  const chrome = mat(0xc2c8cc, 0.85, 0.22);
+  const alloy = mat(0x9ca4ac, 0.78, 0.28);
+  const rubber = mat(0x16181c, 0.04, 0.94);
+  const darkTrim = mat(0x1e2329, 0.14, 0.72);
+  const ppdNavy = carPaint(0x132c58);
+  const ppdGold = mat(0xd4a438, 0.55, 0.32);
+  const pfdRed = carPaint(0xb61e1c);
+  const septaBlue = carPaint(0x174172);
+  const septaRed = carPaint(0xbe2628);
+  const white = carPaint(0xf0f0ea);
+  const cargoGrey = mat(0xdedcd5, 0.18, 0.58);
+  const glass = glassMat(0x182a38, 0.94);
+  const interiorDark = mat(0x14171c, 0.05, 0.92);
+  const plateMat = mat(0xf3f2e8, 0.08, 0.5);
+  const busGlass = mat(0x283e4d, 0.35, 0.16);
+  busGlass.emissive.setHex(0xe8be72);
+  busGlass.emissiveIntensity = 0.14;
+
+  const brakes = [];
+  const tailDim = mat(0x781414, 0.1, 0.32);
+  const tailBright = new T.MeshStandardMaterial({ color: 0xff3426, emissive: 0xff2214, emissiveIntensity: 2.4, roughness: 0.18 });
+  const amberLamp = new T.MeshStandardMaterial({ color: 0xffaa22, emissive: 0xff8c10, emissiveIntensity: 0.55, roughness: 0.22 });
+  const frontSteer = [];
+  const beacons = [];
+
+  const wheel = (x, z, r = 0.42, dual = false) => {
+    const tireWidth = dual ? 0.36 : 0.24;
+    const wKey = `wheel:${r}:${tireWidth}`;
+    const rimKey = `rim:${r}:${tireWidth}`;
+    const capKey = `cap:${r}:${tireWidth}`;
+    if (!geo.has(wKey)) geo.set(wKey, new T.CylinderGeometry(r, r, tireWidth, 20));
+    if (!geo.has(rimKey)) geo.set(rimKey, new T.CylinderGeometry(r * 0.58, r * 0.58, tireWidth + 0.015, 16));
+    if (!geo.has(capKey)) geo.set(capKey, new T.CylinderGeometry(r * 0.24, r * 0.24, tireWidth + 0.03, 12));
+    const front = x > 0 && !o.bike;
+    const pivot = front ? new T.Group() : root;
+    if (front) {
+      pivot.position.set(x, 0, z);
+      root.add(pivot);
+      frontSteer.push(pivot);
+    }
+    const px = front ? 0 : x;
+    const pz = front ? 0 : z;
+    const w = part(pivot, geo.get(wKey), rubber, px, r, pz);
+    w.rotation.x = Math.PI / 2;
+    const hub = part(pivot, geo.get(rimKey), alloy, px, r, pz);
+    hub.rotation.x = Math.PI / 2;
+    const cap = part(pivot, geo.get(capKey), darkTrim, px, r, pz);
+    cap.rotation.x = Math.PI / 2;
+  };
+
+  if (o.bike) {
+    for (const x of [-1, 1]) wheel(x, 0, 0.42);
+    rod(root, chrome, [-1, 0.44, 0], [0.1, 1.05, 0], 0.055);
+    rod(root, chrome, [0.1, 1.05, 0], [0.95, 0.44, 0], 0.055);
+    oval(root, body, 0.05, 0.86, 0, 0.65, 0.24, 0.24);
+    block(root, darkTrim, -0.45, 1.02, 0, 0.58, 0.14, 0.38);
+    rod(root, chrome, [0.75, 0.55, 0], [0.82, 1.45, 0], 0.055);
+    rod(root, chrome, [0.82, 1.45, -0.32], [0.82, 1.45, 0.32], 0.035);
+    const rider = buildPerson(T, 2);
+    rider.position.set(-0.18, 0.36, 0);
+    rider.scale.setScalar(0.84);
+    root.add(rider);
+    return { brakes, tailDim, tailBright, beacon: null, beacons };
+  }
+
+  const heavy = o.bus || o.truck || o.fireTruck || o.ambulance;
+  const top = o.fireTruck ? 2.48 : o.bus ? 2.68 : heavy ? 2.38 : o.van ? 1.98 : 1.46;
+
+  if (o.fireTruck) {
+    // Philadelphia Fire Department Engine / Aerial Ladder
+    profile(root, pfdRed, [[-L / 2, 0.54], [L / 2, 0.54], [L / 2, 1.88], [L / 2 - 0.32, 2.46], [L / 2 - 2.35, 2.46], [L / 2 - 2.6, 1.98], [-L / 2, 1.98]], 1.82, 0.045);
+    block(root, white, L / 2 - 1.32, 2.46, 0, 2.1, 0.14, 1.88);
+    block(root, chrome, L / 2 + 0.07, 0.58, 0, 0.24, 0.22, 1.94); // extended pump front bumper
+    block(root, darkTrim, 0, 0.48, 0, L * 0.94, 0.14, 1.72);
+    for (const z of [-0.97, 0.97]) {
+      block(root, white, 0, 1.08, z, L - 0.35, 0.14, 0.03);
+      block(root, ppdGold, 0, 0.99, z * 1.005, L - 0.35, 0.05, 0.03); // PFD gold stripe
+      block(root, glass, L / 2 - 1.24, 2.02, z, 1.85, 0.50, 0.03);
+      for (let bay = 0; bay < 4; bay++) {
+        const bx = -L / 2 + 0.65 + bay * 0.92;
+        block(root, chrome, bx, 1.34, z, 0.78, 0.88, 0.035);
+        for (let slat = 0; slat < 5; slat++) block(root, darkTrim, bx, 1.02 + slat * 0.13, z * 1.02, 0.72, 0.015, 0.02);
+      }
+      for (let outlet = 0; outlet < 3; outlet++) oval(root, chrome, 0.75, 1.15 + outlet * 0.19, z * 1.03, 0.08, 0.08, 0.04);
+    }
+    for (const z of [-0.62, 0.62]) rod(root, chrome, [-L / 2 + 0.4, 2.18, z], [0.2, 2.18, z], 0.085);
+    if (o.ladder) {
+      const ladder = new T.Group();
+      ladder.position.set(-1.2, 2.38, 0);
+      root.add(ladder);
+      for (let stage = 0; stage < 3; stage++) {
+        const half = 0.48 - stage * 0.09;
+        for (const z of [-half, half]) {
+          rod(ladder, chrome, [-2, stage * 0.14, z], [4.5 - stage * 0.5, stage * 0.14, z], 0.05);
+          rod(ladder, chrome, [-2, 0.34 + stage * 0.14, z], [4.5 - stage * 0.5, 0.34 + stage * 0.14, z], 0.04);
+        }
+        for (let rung = -2; rung < 4.5 - stage * 0.5; rung += 0.42) {
+          rod(ladder, chrome, [rung, stage * 0.14, -half], [rung, stage * 0.14, half], 0.03);
+        }
+      }
+      root.userData.ladder = ladder;
+    } else {
+      for (let hose = 0; hose < 5; hose++) rod(root, mat(0xc8b58c), [-L / 2 + 0.5, 2.14, -0.6 + hose * 0.27], [0.1, 2.14, -0.6 + hose * 0.27], 0.10);
+      rod(root, chrome, [1, 2.12, 0], [1, 2.66, 0], 0.12);
+      rod(root, chrome, [1, 2.66, 0], [1.7, 2.82, 0], 0.11);
+    }
+  } else if (o.ambulance) {
+    // Type I Modular PFD Medic Ambulance: Distinct Forward Truck Cab + Taller Square EMS Box
+    const cabFront = L / 2;
+    const cabBack = L / 2 - 2.35;
+    profile(root, white, [[cabBack, 0.52], [cabFront, 0.52], [cabFront, 1.05], [cabFront - 0.52, 1.18], [cabFront - 0.85, 1.98], [cabBack, 1.98]], 1.72, 0.04);
+    // Modular Rear EMS Patient Box (wider 1.98m, cleanly visible outside shell)
+    block(root, white, (cabBack - L / 2) / 2, 1.48, 0, L - 2.48, 1.88, 1.96);
+    block(root, darkTrim, 0, 0.48, 0, L * 0.94, 0.15, 1.86);
+    for (const z of [-1.00, 1.00]) {
+      // PFD Red & Gold EMS Striping + Exposed Medical Cross Emblem
+      block(root, pfdRed, (cabBack - L / 2) / 2, 0.96, z, L - 2.52, 0.18, 0.03);
+      block(root, ppdGold, (cabBack - L / 2) / 2, 1.08, z, L - 2.52, 0.055, 0.03);
+      block(root, pfdRed, -0.85, 1.56, z * 1.01, 0.18, 0.62, 0.03);
+      block(root, pfdRed, -0.85, 1.56, z * 1.01, 0.62, 0.18, 0.03);
+      // Cab side window & door trim (clear outside 0.86+0.04=0.90 bevel)
+      block(root, glass, L / 2 - 1.38, 1.52, z * 0.925, 0.86, 0.52, 0.035);
+    }
+    // Box rear doors & amber/red warning flashers
+    block(root, darkTrim, -L / 2 - 0.02, 1.42, 0, 0.035, 1.54, 1.32);
+    block(root, pfdRed, -L / 2 - 0.025, 0.82, 0, 0.035, 0.22, 1.88);
+    // Front EMS Windshield (clear outside beveled nose slope)
+    const cabScreen = block(root, glass, cabFront - 0.62, 1.58, 0, 0.045, 0.68, 1.56);
+    cabScreen.rotation.z = 0.50;
+  } else if (o.bus) {
+    // SEPTA 40ft Urban Transit Bus: authentic white upper, navy skirt, crimson stripe, amber route sign, roof HVAC
+    profile(root, septaBlue, [[-L / 2, 0.48], [L / 2, 0.48], [L / 2, 1.38], [L / 2 - 0.14, top], [-L / 2 + 0.1, top], [-L / 2, top - 0.18]], 1.82, 0.04);
+    block(root, white, 0, 1.98, 0, L - 0.22, 1.18, 1.86); // clean white upper transit body
+    block(root, darkTrim, 0, 0.44, 0, L * 0.96, 0.14, 1.80);
+    // Amber LED route header above panoramic front windscreen
+    const destSign = new T.Mesh(k.box, new T.MeshBasicMaterial({ color: 0xffcc44 }));
+    destSign.position.set(L / 2 - 0.02, top - 0.20, 0);
+    destSign.scale.set(0.05, 0.19, 1.18);
+    root.add(destSign);
+    const busScreen = block(root, glass, L / 2 + 0.06, top - 0.82, 0, 0.055, 0.92, 1.66);
+    busScreen.rotation.z = 0.14;
+    block(root, darkTrim, L / 2 + 0.09, top - 0.82, 0, 0.025, 0.94, 0.045); // center mullion
+    for (const z of [-0.97, 0.97]) {
+      block(root, septaRed, 0, 1.36, z, L - 0.14, 0.11, 0.035);
+      block(root, septaBlue, 0, 1.24, z, L - 0.14, 0.12, 0.035);
+      for (let x = -L / 2 + 0.72; x < L / 2 - 0.48; x += 0.92) {
+        block(root, busGlass, x, 2.02, z, 0.78, 0.74, 0.028);
+        block(root, darkTrim, x + 0.44, 2.02, z * 1.01, 0.06, 0.78, 0.035);
+      }
+    }
+    // Roof HVAC pods
+    block(root, cargoGrey, -0.5, top + 0.13, 0, 2.4, 0.22, 1.08);
+    block(root, darkTrim, 1.8, top + 0.10, 0, 0.9, 0.16, 0.86);
+  } else if (o.truck || o.garbage) {
+    // Two-piece Cab + Box Cargo / Municipal Sanitation Body
+    const cabFront = L / 2;
+    const cabBack = L / 2 - 2.05;
+    const cabCol = o.garbage ? carPaint(0x3a6e4c) : white;
+    const boxCol = o.garbage ? mat(0x467c5a, 0.15, 0.65) : cargoGrey;
+    profile(root, cabCol, [[cabBack, 0.50], [cabFront, 0.50], [cabFront, 1.30], [cabFront - 0.35, 2.18], [cabBack, 2.18]], 1.72, 0.04);
+    block(root, boxCol, (cabBack - L / 2) / 2 - 0.04, 1.54, 0, L - 2.16, 1.98, 1.92);
+    block(root, darkTrim, 0, 0.48, 0, L * 0.94, 0.14, 1.78);
+    if (!o.garbage) {
+      // Delivery stripe & clearance amber markers
+      for (const z of [-0.97, 0.97]) {
+        block(root, carPaint(o.bodyHex), (cabBack - L / 2) / 2, 1.48, z, L - 2.35, 0.34, 0.025);
+        block(root, glass, cabFront - 1.10, 1.68, z * 0.95, 0.76, 0.50, 0.035);
+      }
+      for (const z of [-0.72, 0.72]) block(root, amberLamp, cabBack - 0.2, 2.54, z, 0.12, 0.08, 0.14);
+    }
+    const tScreen = block(root, glass, cabFront - 0.06, 1.70, 0, 0.05, 0.68, 1.52);
+    tScreen.rotation.z = 0.24;
+  } else if (o.van) {
+    // Delivery Sprinter / Cargo Van with sloped hood
+    profile(root, body, [[-L / 2, 0.46], [L / 2, 0.46], [L / 2, 1.02], [L / 2 - 0.78, 1.15], [L / 2 - 1.32, top], [-L / 2 + 0.12, top], [-L / 2, top - 0.18]], 1.74, 0.05);
+    block(root, darkTrim, 0, 0.44, 0, L * 0.94, 0.13, 1.72);
+    for (const z of [-0.94, 0.94]) {
+      block(root, glass, L / 2 - 1.54, top - 0.42, z, 0.98, 0.52, 0.035);
+      block(root, darkTrim, -0.45, 0.98, z * 1.005, L * 0.48, 0.06, 0.03);
+    }
+    const vScreen = block(root, glass, L / 2 - 0.96, 1.56, 0, 0.05, 0.70, 1.50);
+    vScreen.rotation.z = 0.54;
+  } else {
+    // Refined Civilian Sedans, SUVs/Crossovers, Station Wagons & Philadelphia Police Cruisers
+    const isCrossover = o.style === 'crossover';
+    const isWagon = o.style === 'wagon';
+    const cabin = isCrossover ? 1.74 : 1.45;
+    const hoodX = L * 0.17;
+    const rearRoofX = isWagon || isCrossover ? -L / 2 + 0.34 : -L * 0.27;
+    const paintBody = o.police ? white : body;
+
+    profile(root, paintBody, [[-L / 2, 0.44], [L / 2, 0.44], [L / 2, 0.84], [L / 2 - 0.48, 0.98], [hoodX + 0.48, 1.04], [hoodX, cabin], [rearRoofX, cabin], [-L / 2 + 0.05, 1.00], [-L / 2, 0.84]], 1.66, 0.055);
+    // Dark lower rockers & bumper aprons
+    block(root, darkTrim, 0, 0.42, 0, L * 0.94, 0.11, 1.68);
+    // Subtle dark interior cabin core behind glass
+    block(root, interiorDark, -0.18, cabin - 0.24, 0, 1.25, 0.38, 1.38);
+
+    if (o.police) {
+      // Philadelphia Police Cruiser: Navy hood/doors/trunk accents + Gold beltline + Push bumper
+      block(root, ppdNavy, L / 2 - 0.65, 0.96, 0, 1.15, 0.14, 1.62); // navy hood
+      for (const z of [-0.898, 0.898]) {
+        block(root, ppdNavy, 0.0, 0.72, z, L * 0.62, 0.36, 0.025);
+        block(root, ppdGold, -0.02, 0.91, z * 1.005, L * 0.68, 0.055, 0.025);
+        // A-pillar patrol spotlight
+        oval(root, darkTrim, L / 2 - 1.22, 1.20, z * 1.05, 0.14, 0.12, 0.12);
+      }
+      // Heavy steel push bumper
+      block(root, darkTrim, L / 2 + 0.14, 0.62, 0, 0.18, 0.36, 0.92);
+    }
+
+    if (isWagon || isCrossover) {
+      for (const z of [-0.58, 0.58]) rod(root, chrome, [-1.28, cabin + 0.09, z], [0.15, cabin + 0.09, z], 0.024);
+    }
+    for (const z of [-0.896, 0.896]) {
+      profile(root, glass, [[rearRoofX - 0.20, 1.04], [rearRoofX + 0.10, cabin - 0.07], [hoodX - 0.04, cabin - 0.07], [hoodX + 0.42, 1.04]], 0.020, 0.0).position.z = z;
+      block(root, darkTrim, -0.32, (1.04 + cabin) * 0.5, z * 1.012, 0.075, cabin - 1.06, 0.03); // B-pillar
+      block(root, chrome, -0.46, 0.93, z * 1.015, 0.18, 0.032, 0.025); // door handle
+    }
+    const tall = isCrossover;
+    const screen = block(root, glass, hoodX + 0.30, tall ? 1.38 : 1.28, 0, 0.045, tall ? 0.68 : 0.54, 1.48);
+    screen.rotation.z = tall ? 0.62 : 0.82;
+    const rearGlass = block(root, glass, isWagon || tall ? -L / 2 + 0.15 : rearRoofX - 0.26, tall ? 1.38 : 1.26, 0, 0.035, tall ? 0.66 : 0.52, 1.44);
+    rearGlass.rotation.z = isWagon || tall ? -0.28 : -0.90;
+  }
+
+  // Wing mirrors
+  if (!o.bus) {
+    for (const z of [-0.95, 0.95]) {
+      oval(root, isEmergency ? darkTrim : body, L / 2 - 1.18, heavy ? 1.82 : 1.12, z, 0.18, 0.11, 0.15);
+      rod(root, darkTrim, [L / 2 - 1.22, heavy ? 1.74 : 1.06, z * 0.85], [L / 2 - 1.18, heavy ? 1.82 : 1.12, z], 0.024);
+    }
+  }
+
+  // Articulated Wheels
+  const wheelR = heavy ? 0.48 : o.style === 'crossover' ? 0.42 : 0.39;
+  for (const x of [-L * 0.31, L * 0.31]) {
+    for (const z of [-0.90, 0.90]) wheel(x, z, wheelR, heavy && x < 0);
+  }
+  if (o.ladder || o.bus || o.garbage) {
+    for (const z of [-0.90, 0.90]) wheel(-L * 0.31 + 1.02, z, wheelR, true);
+  }
+
+  // Chrome/Trim Bumpers, Grille, License Plate & Lights
+  if (!o.fireTruck) {
+    block(root, o.police || o.bus || o.van ? darkTrim : chrome, L / 2 + 0.07, 0.54, 0, 0.14, 0.17, 1.78);
+    block(root, o.police || o.bus || o.van ? darkTrim : chrome, -L / 2 - 0.07, 0.54, 0, 0.14, 0.17, 1.78);
+  }
+  for (let i = 0; i < 4; i++) block(root, darkTrim, L / 2 + 0.08, 0.74 + i * 0.06, 0, 0.035, 0.028, 0.78);
+  block(root, plateMat, -L / 2 - 0.09, 0.72, 0, 0.03, 0.18, 0.36);
+
+  const head = mat(0xfff6d8, 0.10, 0.10);
+  head.emissive.setHex(0xffedb8);
+  head.emissiveIntensity = 0.22;
+
+  const beamMaterial = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    uniforms: { strength: { value: 0 } },
+    vertexShader: 'varying vec2 beamUV;void main(){beamUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec2 beamUV;uniform float strength;
+     void main(){float reach=beamUV.x;float lateral=abs(beamUV.y-.5);
+      float width=mix(.14,.48,reach);float edge=1.-smoothstep(width*.35,width,lateral);
+      float fade=smoothstep(0.,.06,reach)*pow(1.-reach,1.55);
+      gl_FragColor=vec4(1.,.88,.64,edge*fade*strength);}`
+  });
+  const beam = new T.Mesh(new T.PlaneGeometry(10.5, 4.1), beamMaterial);
+  beam.name = 'vehicle-headlight-road-pool';
+  beam.rotation.x = -Math.PI / 2;
+  beam.position.set(L / 2 + 5.2, 0.045, 0);
+  beam.visible = false;
+  root.add(beam);
+  root.userData.headlightBeam = beam;
+  root.userData.headlightMaterial = head;
+
+  const lightY = heavy ? 0.88 : 0.80;
+  for (const z of [-0.66, 0.66]) {
+    block(root, head, L / 2 + 0.08, lightY, z, 0.06, 0.16, 0.34);
+    block(root, amberLamp, L / 2 + 0.07, lightY, z * 1.24, 0.07, 0.13, 0.10);
+    brakes.push(block(root, tailDim, -L / 2 - 0.09, lightY + 0.05, z, 0.06, 0.16, 0.34));
+  }
+  if (o.taxi) {
+    const cabSign = block(root, mat(0xffe978, 0.1, 0.25), -0.25, top + 0.10, 0, 0.42, 0.18, 0.48);
+    cabSign.material.emissive.setHex(0xffd244);
+    cabSign.material.emissiveIntensity = 0.65;
+  }
+
+  let beacon = null;
+  if (o.emergency) {
+    const barZ = o.police ? -0.35 : (L / 2 - 1.15);
+    const barY = o.fireTruck ? 2.58 : o.ambulance ? 2.50 : top + 0.08;
+    const bar = new T.Group();
+    bar.position.set(barZ, barY, 0);
+    root.add(bar);
+    block(bar, darkTrim, 0, -0.02, 0, 0.36, 0.06, 1.08);
+    if (o.police) {
+      const rPod = block(bar, new T.MeshStandardMaterial({ color: 0xff2218, emissive: 0xff1100, emissiveIntensity: 1.4 }), 0, 0.03, -0.32, 0.32, 0.11, 0.38);
+      const bPod = block(bar, new T.MeshStandardMaterial({ color: 0x1888ff, emissive: 0x0066ff, emissiveIntensity: 1.4 }), 0, 0.03, 0.32, 0.32, 0.11, 0.38);
+      beacon = block(bar, new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xdff2ff, emissiveIntensity: 1.2 }), 0, 0.03, 0, 0.30, 0.11, 0.22);
+      beacons.push(rPod, bPod, beacon);
+    } else {
+      // PFD Fire Engine & Medic Ambulance: Crimson Red & Bright White Aero Lightbar
+      const rPodL = block(bar, new T.MeshStandardMaterial({ color: 0xff1f14, emissive: 0xff1500, emissiveIntensity: 1.5 }), 0, 0.03, -0.34, 0.34, 0.12, 0.36);
+      const rPodR = block(bar, new T.MeshStandardMaterial({ color: 0xff1f14, emissive: 0xff1500, emissiveIntensity: 1.5 }), 0, 0.03, 0.34, 0.34, 0.12, 0.36);
+      beacon = block(bar, new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.3 }), 0, 0.03, 0, 0.32, 0.12, 0.24);
+      beacons.push(rPodL, rPodR, beacon);
+    }
+    root.userData.beaconBar = bar;
+  }
+
+  root.userData.frontSteer = frontSteer;
+  root.userData.brakes = brakes;
+  root.userData.tailDim = tailDim;
+  root.userData.tailBright = tailBright;
+  root.userData.beacons = beacons;
+  return { beacon, brakes, tailDim, tailBright, beacons };
+}
+
+export function setRoadVehicleNight(root, darkness, moving = true) {
+  const strength = Math.max(0, Math.min(1, (darkness - 0.15) / 0.62));
+  const beam = root.userData.headlightBeam;
+  if (beam) {
+    beam.visible = moving && strength > 0.001;
+    beam.material.uniforms.strength.value = strength * 0.32;
+  }
+  if (root.userData.headlightMaterial) root.userData.headlightMaterial.emissiveIntensity = 0.22 + strength * 2.4;
+}
+
+export function buildHelicopter(T, root, variant = 0) {
+  const { mat, carPaint, glassMat, block, oval, rod, part } = kit(T);
+  const fire = variant === 2;
+  const heavy = variant > 0;
+  // Role liveries: 0 = Philly Broadcast News (Cobalt/White/Gold), 1 = PPD Aviation (Navy/White/Gold), 2 = PFD Aerial Tanker (Crimson/White)
+  const hullColor = fire ? carPaint(0xb6231e) : variant === 1 ? carPaint(0x1b335c) : carPaint(0x285680);
+  const accentStripe = fire ? mat(0xf4f2ea) : mat(0xe2b444, 0.45, 0.35);
+  const glass = glassMat(0x1f3a48, 0.85);
+  const metal = mat(0x687078, 0.72, 0.32);
+  const dark = mat(0x1c2126, 0.22, 0.68);
+  const white = carPaint(0xeeede6);
+
+  // Sculpted fuselage + belly keel + side sponsons
+  oval(root, hullColor, -0.25, 0.02, 0, heavy ? 2.25 : 1.88, 0.84, 0.94);
+  oval(root, glass, 1.16, 0.06, 0, 1.05, 0.70, 0.84);
+  oval(root, hullColor, 1.24, -0.42, 0, 0.92, 0.26, 0.80);
+  rod(root, hullColor, [2.14, -0.10, 0], [1.56, 0.65, 0], 0.045);
+  rod(root, hullColor, [1.56, 0.65, 0], [0.72, 0.74, 0], 0.045);
+  for (const z of [-0.78, 0.78]) {
+    rod(root, hullColor, [1.86, -0.2, z * 0.55], [1.45, 0.62, z * 0.6], 0.045);
+    rod(root, hullColor, [1.45, 0.62, z * 0.6], [0.6, 0.68, z], 0.045);
+    for (const x of [-1.12, -0.22]) {
+      oval(root, glass, x, 0.16, z, 0.40, 0.38, 0.10);
+      rod(root, metal, [x - 0.43, -0.45, z], [x - 0.43, 0.64, z], 0.02);
+    }
+    block(root, accentStripe, -0.68, -0.30, z * 1.05, 1.95, 0.13, 0.03);
+  }
+  const tailBoom = part(root, new T.CylinderGeometry(0.11, 0.37, 4.5, 20), hullColor, -3.75, 0.28, 0);
+  tailBoom.rotation.z = -Math.PI / 2;
+  const fin = block(root, hullColor, -5.7, 0.88, 0, 0.68, 1.45, 0.13);
+  fin.rotation.z = -0.25;
+  block(root, hullColor, -4.9, 0.30, 0, 1.05, 0.10, 2.15);
+  for (const s of [-1, 1]) block(root, accentStripe, -4.9, 0.30, s * 1.06, 0.92, 0.38, 0.06); // endplate fins
+
+  if (!heavy) {
+    for (const z of [-0.96, 0.96]) {
+      rod(root, metal, [-1.7, -1, z], [1.85, -1, z], 0.068);
+      rod(root, metal, [1.85, -1, z], [2.08, -0.78, z], 0.068);
+      for (const x of [-1, 1]) rod(root, metal, [x, -0.48, z * 0.6], [x, -1, z], 0.055);
+    }
+    // Broadcast gyro-stabilized camera ball on News chopper nose
+    oval(root, dark, 1.82, -0.52, 0, 0.24, 0.24, 0.24);
+  } else {
+    for (const x of [-1.25, 1.15]) {
+      for (const z of [-0.88, 0.88]) {
+        rod(root, metal, [x, -0.5, z * 0.7], [x, -1.06, z], 0.068);
+        const wheel = part(root, new T.CylinderGeometry(0.22, 0.22, 0.16, 18), dark, x, -1.08, z);
+        wheel.rotation.x = Math.PI / 2;
+      }
+    }
+    block(root, white, -0.75, -0.58, 0, 1.95, 0.16, 1.46);
+  }
+
+  for (const z of heavy ? [-0.42, 0.42] : [0]) {
+    oval(root, hullColor, -0.5, 0.75, z, 0.90, 0.32, 0.26);
+    const exhaust = part(root, new T.CylinderGeometry(0.18, 0.18, 0.52, 16), dark, -1.38, 0.77, z);
+    exhaust.rotation.z = Math.PI / 2;
+  }
+
+  // Mast, articulated Rotor Blades + Semi-transparent Spinning Motion-Blur Rotor Disc
+  rod(root, metal, [0, 0.6, 0], [0, 1.52, 0], 0.095);
+  oval(root, metal, 0, 1.44, 0, 0.32, 0.14, 0.32);
+  const rotor = new T.Group();
+  rotor.position.y = 1.52;
+  root.add(rotor);
+  const blades = heavy ? 5 : 4;
+  for (let i = 0; i < blades; i++) {
+    const blade = block(rotor, dark, 2.2, 0.01, 0, 4.4, 0.036, 0.24);
+    blade.rotation.y = (i * Math.PI * 2) / blades;
+    blade.position.set(Math.cos(blade.rotation.y) * 2.2, 0, -Math.sin(blade.rotation.y) * 2.2);
+  }
+  const blurDiscGeo = new T.CircleGeometry(4.45, 28);
+  blurDiscGeo.rotateX(-Math.PI / 2);
+  const blurDiscMat = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide,
+    uniforms: { uOpacity: { value: 0.22 } },
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader: `varying vec2 vUv;uniform float uOpacity;
+      void main(){float r=length((vUv-0.5)*2.0);if(r>1.0||r<0.12)discard;
+      float ring=smoothstep(0.12,0.45,r)*smoothstep(1.0,0.72,r);
+      float tipRing=exp(-pow((r-0.94)/0.05,2.0))*0.45;
+      gl_FragColor=vec4(0.76,0.80,0.84,(ring*0.42+tipRing)*uOpacity);}`
+  });
+  const rotorBlurDisc = new T.Mesh(blurDiscGeo, blurDiscMat);
+  rotorBlurDisc.position.y = 0.03;
+  rotor.add(rotorBlurDisc);
+
+  const tail = new T.Group();
+  tail.position.set(-5.72, 0.86, 0.18);
+  root.add(tail);
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2;
+    const blade = block(tail, dark, Math.cos(a) * 0.45, Math.sin(a) * 0.45, 0, 0.88, 0.075, 0.036);
+    blade.rotation.z = a;
+  }
+
+  if (fire) {
+    oval(root, white, -0.35, -0.72, 0, 1.32, 0.36, 0.68);
+    rod(root, metal, [0.2, -0.85, 0], [0.5, -1.46, 0], 0.14);
+  }
+
+  // Aviation lighting: red/green nav, red/white anti-collision strobes, and feathered shader searchlight
+  for (const [z, c] of [[-0.96, 0xff2222], [0.96, 0x35ff88]]) {
+    oval(root, new T.MeshBasicMaterial({ color: c }), -1.0, 0.12, z, 0.085, 0.085, 0.085);
+  }
+  const beacon = oval(root, new T.MeshBasicMaterial({ color: 0xff3423 }), -0.4, 1.07, 0, 0.12, 0.12, 0.12);
+  const strobe = oval(root, new T.MeshBasicMaterial({ color: 0xffffff }), -5.7, 1.64, 0, 0.12, 0.12, 0.12);
+  const cockpitGlow = oval(root, new T.MeshBasicMaterial({ color: 0x9de6ff, transparent: true, opacity: 0.68, depthWrite: false }), 1.08, 0.06, 0, 0.65, 0.45, 0.55);
+
+  const searchlightMount = new T.Group();
+  searchlightMount.position.set(1.35, -0.62, 0);
+  root.add(searchlightMount);
+  part(searchlightMount, new T.CylinderGeometry(0.12, 0.12, 0.14, 12), metal, 0, 0.07, 0);
+  const searchlightGimbal = new T.Group();
+  searchlightMount.add(searchlightGimbal);
+  part(searchlightGimbal, new T.CylinderGeometry(0.18, 0.24, 0.36, 14), dark, 0, -0.16, 0);
+  const lens = new T.Mesh(new T.CircleGeometry(0.20, 14), new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide }));
+  lens.rotation.x = -Math.PI / 2;
+  lens.position.y = -0.34;
+  searchlightGimbal.add(lens);
+
+  // Volumetric feathered searchlight shader (eliminates crisp geometric cone outline)
+  const beamLength = 36;
+  const beamRadius = 5.4;
+  const beamGeo = new T.CylinderGeometry(0.22, beamRadius, beamLength, 20, 1, true);
+  beamGeo.translate(0, -beamLength / 2, 0);
+  const coneMat = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide,
+    blending: T.AdditiveBlending,
+    uniforms: { uOpacity: { value: 0.18 } },
+    vertexShader: `
+      varying vec2 vUv;
+      varying float vFresnel;
+      void main(){
+        vUv=uv;
+        vec4 mv=modelViewMatrix*vec4(position,1.0);
+        vec3 n=normalize(normalMatrix*normal);
+        vFresnel=pow(clamp(abs(dot(n,normalize(-mv.xyz))),0.0,1.0),1.35);
+        gl_Position=projectionMatrix*mv;
+      }`,
+    fragmentShader: `
+      varying vec2 vUv;
+      varying float vFresnel;
+      uniform float uOpacity;
+      void main(){
+        float axial=smoothstep(0.0,0.72,vUv.y)*smoothstep(1.0,0.88,vUv.y);
+        float a=axial*vFresnel*uOpacity;
+        if(a<0.005)discard;
+        gl_FragColor=vec4(0.86,0.95,1.0,a);
+      }`
+  });
+  const searchlightCone = new T.Mesh(beamGeo, coneMat);
+  searchlightCone.position.y = -0.34;
+  searchlightGimbal.add(searchlightCone);
+
+  root.userData.rotor = rotor;
+  root.userData.rotorBlurDisc = rotorBlurDisc;
+  root.userData.strobe = strobe;
+  root.userData.cockpitGlow = cockpitGlow;
+  root.userData.searchlightCone = searchlightCone;
+  root.userData.searchlightGimbal = searchlightGimbal;
+  root.userData.searchlightMount = searchlightMount;
+  root.userData.aircraftVariant = ['news-camera-helicopter', 'police-patrol-helicopter', 'firefighting-tanker'][variant];
+  return { rotor, tail, beacon, strobe, cockpitGlow, searchlightCone, searchlightGimbal, firefighting: fire };
+}
+
+export function buildPerson(T, seed = 0) {
+  const { mat, oval, rod, block } = kit(T);
+  const g = new T.Group();
+  const jackets = [0x385470, 0x8f3a34, 0x3b4d3f, 0xc29838, 0x4b465c, 0x2a2f36, 0x9b5a3c, 0x5c7282, 0x7c435a, 0xd1cdc4];
+  const trousers = [0x24303c, 0x1e2024, 0x3c3732, 0x4e483c, 0x293b52];
+  const skins = [0xc99672, 0x84573e, 0xdcb896, 0x5c3c2a, 0xb58160];
+  const hairs = [0x241d18, 0x453224, 0x6b4b2f, 0x161618, 0x8d8882];
+
+  const cloth = mat(jackets[seed % jackets.length], 0.02, 0.88);
+  const pants = mat(trousers[(seed * 3) % trousers.length], 0.02, 0.90);
+  const skin = mat(skins[(seed * 5) % skins.length], 0.02, 0.72);
+  const hair = mat(hairs[(seed * 7) % hairs.length], 0.04, 0.86);
+  const shoe = mat(0x1b1c1f, 0.05, 0.88);
+  const packMat = mat(0x283440, 0.04, 0.85);
+
+  const heightScale = 0.93 + ((seed % 7) * 0.024);
+  const widthScale = 0.94 + ((seed % 5) * 0.03);
+  g.scale.set(widthScale, heightScale, widthScale);
+
+  // Upper & lower torso (tapered chest + hips instead of rigid egg)
+  oval(g, cloth, 0, 1.00, 0, 0.19, 0.25, 0.13);
+  oval(g, pants, 0, 0.76, 0, 0.16, 0.12, 0.12);
+  // Head & varied hair/cap
+  oval(g, skin, 0, 1.38, 0, 0.118, 0.145, 0.115);
+  oval(g, hair, 0, 1.47, -0.02, 0.122, 0.085, 0.122);
+  if (seed % 4 === 0) {
+    block(g, packMat, 0, 0.98, -0.14, 0.24, 0.30, 0.11); // commuter backpack
+  }
+
+  const limbs = [];
+  for (const side of [-1, 1]) {
+    const leg = new T.Group();
+    leg.position.set(side * 0.095, 0.72, 0);
+    g.add(leg);
+    rod(leg, pants, [0, 0, 0], [0, -0.60, 0], 0.068);
+    oval(leg, shoe, 0, -0.63, 0.055, 0.082, 0.055, 0.15);
+    limbs.push(leg);
+
+    const arm = new T.Group();
+    arm.position.set(side * 0.21, 1.15, 0);
+    g.add(arm);
+    rod(arm, cloth, [0, 0, 0], [side * 0.04, -0.36, 0], 0.052);
+    oval(arm, skin, side * 0.04, -0.40, 0, 0.052, 0.066, 0.048);
+    limbs.push(arm);
+  }
+  g.userData.limbs = limbs;
+  g.userData.baseScaleY = heightScale;
+  return g;
+}
+
+export function animatePerson(g, t, moving = true, panicked = false) {
+  if (!g.userData.limbs) return;
+  // Subtle natural vertical gait bounce + forward panic crouch without changing root hitbox/path
+  const baseY = g.userData.baseScaleY || 1.0;
+  if (panicked && moving) {
+    g.rotation.x = 0.14;
+    g.scale.y = baseY * (0.96 + Math.abs(Math.sin(t)) * 0.05);
+  } else {
+    g.rotation.x = 0;
+    g.scale.y = baseY;
+  }
+  g.userData.limbs.forEach((limb, i) => {
+    if (i < 2) {
+      limb.rotation.x = moving ? Math.sin(t) * (panicked ? 0.74 : 0.38) * (i === 0 ? 1 : -1) : 0;
+    } else if (panicked) {
+      // Arms raised slightly shielding head/ducking during meteor/crash panic sprint
+      limb.rotation.x = Math.sin(t * 1.45 + (i === 2 ? 0 : Math.PI)) * 0.88 - 0.58;
+      limb.rotation.z = i === 2 ? -0.38 : 0.38;
+    } else {
+      limb.rotation.x = moving ? Math.sin(t) * 0.34 * (i === 3 ? 1 : -1) : 0;
+      limb.rotation.z = 0;
+    }
+  });
+}
+
+export function buildChinookHelicopter(T, root, options = {}) {
+  const { mat, block, oval, rod, part } = kit(T);
+  const olive = mat(0x3a4937, 0.22, 0.66);
+  const darkMetal = mat(0x232726, 0.45, 0.55);
+  const glass = mat(0x28424e, 0.65, 0.15);
+  const black = mat(0x1a1e1d, 0.2, 0.8);
+  block(root, olive, 0, 1.45, 0, 9.6, 2.1, 2.1);
+  const nose = block(root, olive, 4.95, 1.35, 0, 1.6, 1.8, 1.8);
+  nose.rotation.z = -0.15;
+  oval(root, glass, 5.25, 1.55, 0, 0.85, 0.65, 1.6);
+  for (const z of [-1.22, 1.22]) {
+    block(root, olive, -0.4, 0.85, z, 6.8, 0.85, 0.55);
+    for (let w = -3; w <= 3; w++) oval(root, glass, w * 1.05, 1.65, z * 0.92, 0.22, 0.22, 0.08);
+  }
+  block(root, olive, 3.8, 2.65, 0, 1.5, 0.85, 1.1);
+  block(root, olive, -4.2, 3.15, 0, 1.9, 1.65, 1.2);
+  const rampGroup = new T.Group();
+  rampGroup.position.set(-4.8, 0.55, 0);
+  root.add(rampGroup);
+  const rampDoor = block(rampGroup, darkMetal, -0.95, 0.05, 0, 1.9, 0.15, 1.6);
+  rampDoor.rotation.z = -0.35;
+  for (const x of [-3.2, 2.8]) {
+    for (const z of [-1.35, 1.35]) {
+      rod(root, darkMetal, [x, 0.85, z], [x, 0.35, z], 0.08);
+      const wheel = part(root, new T.CylinderGeometry(0.32, 0.32, 0.22, 16), black, x, 0.32, z);
+      wheel.rotation.x = Math.PI / 2;
+    }
+  }
+  const rotorFront = new T.Group();
+  rotorFront.position.set(3.8, 3.2, 0);
+  root.add(rotorFront);
+  for (let i = 0; i < 3; i++) {
+    const a = (i * Math.PI * 2) / 3;
+    const blade = block(rotorFront, black, Math.cos(a) * 2.3, 0.02, Math.sin(a) * 2.3, 4.6, 0.035, 0.32);
+    blade.rotation.y = a;
+  }
+  const rotorAft = new T.Group();
+  rotorAft.position.set(-4.2, 4.1, 0);
+  root.add(rotorAft);
+  for (let i = 0; i < 3; i++) {
+    const a = (i * Math.PI * 2) / 3;
+    const blade = block(rotorAft, black, Math.cos(a) * 2.3, 0.02, Math.sin(a) * 2.3, 4.6, 0.035, 0.32);
+    blade.rotation.y = a;
+  }
+  const beaconFront = oval(root, new T.MeshBasicMaterial({ color: 0xff2020 }), 3.8, 3.35, 0, 0.12, 0.12, 0.12);
+  const beaconAft = oval(root, new T.MeshBasicMaterial({ color: 0xffffff }), -4.2, 4.25, 0, 0.14, 0.14, 0.14);
+  const cockpitGlow = oval(root, new T.MeshBasicMaterial({ color: 0xffe299, transparent: true, opacity: 0.85 }), 4.8, 1.45, 0, 0.55, 0.40, 0.75);
+  const navPort = oval(root, new T.MeshBasicMaterial({ color: 0xff1010 }), 0, 1.8, -1.35, 0.12, 0.12, 0.12);
+  const navStarboard = oval(root, new T.MeshBasicMaterial({ color: 0x10ff10 }), 0, 1.8, 1.35, 0.12, 0.12, 0.12);
+  return { root, rotorFront, rotorAft, rampGroup, rampDoor, beaconFront, beaconAft, cockpitGlow, navPort, navStarboard };
 }

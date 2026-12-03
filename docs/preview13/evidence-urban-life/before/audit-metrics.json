@@ -1,0 +1,86 @@
+{
+  "query": "c02=1&benchmark=1&qa=1&motion=1&expansion3=1&disasterRealism=1",
+  "errors": [],
+  "records": [
+    {
+      "id": "01-street-traffic-day",
+      "ms": 463.6,
+      "wave": 1,
+      "cars": 21,
+      "helicopters": 0,
+      "drawCalls": 704,
+      "water": false,
+      "urbanStats": null
+    },
+    {
+      "id": "02-emergency-vehicles-day",
+      "ms": 440.3,
+      "wave": 2,
+      "cars": 18,
+      "helicopters": 0,
+      "drawCalls": 647,
+      "water": false,
+      "urbanStats": null
+    },
+    {
+      "id": "03-pedestrians-crosswalk-day",
+      "ms": 460,
+      "wave": 1,
+      "cars": 15,
+      "helicopters": 0,
+      "drawCalls": 436,
+      "water": false,
+      "urbanStats": null
+    },
+    {
+      "id": "04-helicopters-day",
+      "ms": 364,
+      "wave": 2,
+      "cars": 16,
+      "helicopters": 2,
+      "drawCalls": 515,
+      "water": false,
+      "urbanStats": null
+    },
+    {
+      "id": "05-street-furniture-curb",
+      "ms": 330.7,
+      "wave": 1,
+      "cars": 18,
+      "helicopters": 0,
+      "drawCalls": 1131,
+      "water": false,
+      "urbanStats": null
+    },
+    {
+      "id": "06-night-traffic-lights",
+      "ms": 917.4,
+      "wave": 14,
+      "cars": 16,
+      "helicopters": 0,
+      "drawCalls": 838,
+      "water": false,
+      "urbanStats": null
+    },
+    {
+      "id": "07-night-helicopter-searchlight",
+      "ms": 489,
+      "wave": 14,
+      "cars": 14,
+      "helicopters": 2,
+      "drawCalls": 1841,
+      "water": false,
+      "urbanStats": null
+    },
+    {
+      "id": "08-aerial-living-city",
+      "ms": 393.8,
+      "wave": 1,
+      "cars": 16,
+      "helicopters": 0,
+      "drawCalls": 1155,
+      "water": false,
+      "urbanStats": null
+    }
+  ]
+}
