@@ -17,7 +17,36 @@
     "on_fetch_error": "hold; show error, do not generate static replacement",
     "completion": "Goal workers iterate across substantive implementation/test milestones within one claimed scope; publish useful playable checkpoints and final exact SHA/evidence/blockers to issue #8. Director accepts distinct next goals or integration; do not repeat completed work.",
     "no_automatic_merge": true,
-    "scheduled_workers": "Existing coordinators read this canonical live manifest; use ready status plus issue #8 unique claim and exact head before surfacing work. No automatic worker launch. Primary implementation via explicitly started Codex Goals or approved local/Antigravity; explicitly claimed capable connector execution permitted. Preserve claims and scope; no repeated audits or duplicate branch editors."
+    "scheduled_workers": "Existing coordinators read this canonical live manifest; use ready status plus issue #8 unique claim and exact head before surfacing work. No automatic worker launch. Primary implementation via explicitly started Codex Goals or approved local/Antigravity; explicitly claimed capable connector execution permitted. Preserve claims and scope; no repeated audits or duplicate branch editors.",
+    "receipt_protocol": {
+      "version": 1,
+      "required": true,
+      "location": "GitHub coordination issue #8",
+      "applies_to": "All future assignments and substantive continuation dispatches, including Codex, Antigravity and read-only reviews; existing claims preserved.",
+      "required_fields": [
+        "session_id",
+        "assignment_id",
+        "director_authorization_ref",
+        "repository",
+        "target_branch",
+        "verified_remote_head_or_exact_base",
+        "execution_environment",
+        "timestamp_et",
+        "state",
+        "blocker_if_any",
+        "existing_claim_ref_if_applicable"
+      ],
+      "states": [
+        "acknowledged",
+        "branch_verified",
+        "blocked",
+        "checkpoint_published",
+        "delivered",
+        "accepted"
+      ],
+      "rules": "Post one receipt per distinct dispatch/authorization revision; reuse existing exclusive claim, do not create duplicate claims. Verify exact branch or detached read-only pin before edits; report mismatch and hold. Receipt is not proof of live execution. Checkpoints require exact remote SHA, evidence and test scope; only Director marks accepted. Do not expose private chat URLs or credentials.",
+      "tracker": "DD-01 and Director coordinators reconcile issue receipts against manifest pins and independently retrieved remote HEADs; show owner-reported dispatch separately from receipt and execution evidence. Missing receipt means unconfirmed, not stopped. No automatic launches or merges."
+    }
   },
   "assignments": [
     {
@@ -193,7 +222,7 @@
       "assignment_id": "P13-D03-c02-integration",
       "worker_id": "DD-03",
       "branch": "staging/preview13-c02",
-      "observed_head": "18931995ba70e119b9c3466995692d7e9d6d7496",
+      "observed_head": "a66d95f1f79eb5a09ed4d0084c70f8b4b30d354d",
       "status": "ready",
       "objective": "P13-D06 third scoped C02 intake, sole replacement DD-03 | Integration and QA. Owner confirms predecessor stopped; historical claim #7337178350 is superseded for future execution, retained as evidence. Only DD-03 may claim and execute this assignment. Preserve D04 second intake and its exact test results, latest observed stage 59e63f4560820f3b7c0a1f3cf3309727bb885b2c; verify live HEAD before edits and reconcile any in-flight corrections. Accept scoped M01 runtime 87b2edefa7f441ceea471282034d8b76dae19d25, evidence/test harness 2b4ea759f228c90d37ec7eef0ad09e2680fe62d9, producer report #7351997026: 11 fixed-step checks + separate real-time keyboard/warning passed; preserve finite encounter schedule, shot-driven fragments, first-contact and school 5–15% damage, escort/orbital and failure/retry gates. Accept scoped H01 d97dd119e231bdf50375bb4d1315700442d8a463, report #7351762007: 7/7 focused Chromium and assisted 15-wave progression; preserve crash trajectory, individual crew exit, scoring, traffic, capped cleanup and mission gates. Both accepted on producer evidence and source/test inspection, not independent reruns, real-time crash capture and native GPU balance open. Shared historical source-regression missing createFlightBurst on C01 and both candidates must be classified and not silently ignored; focused combined tests required. Integrate both immutable runtime patches narrowly, do not overwrite whole overlapping files; include M01 harness corrections as QA only. Verify combined M01/H01 interactions with existing T01/T02/T04, G05/G06, school, one train, water, settings, inputs, 24-owner/legacy damage, all mission boundaries and actual wave3 evacuation; require real UI tests and preserve all prior successful tests. G07 recovery accepted scoped and closed; preserve separate runtime parent c6b583ddcacf621b29902f6a3a1142884a13c7b3 and QA-only recovery ea19efd104d4a410bf978c0ff59df1e44628bf6c. Complete M01/H01 combined gates first, then request explicit G07 integration disposition; see #7366822030. Architecture derivative separately authorized T04.3 preparation from Viewer f34875e7f1f788b704ab1d8f5caabe47fa0f5121, evidence 37ad06340521899a3d7adcd2ec79cf53a6fa5b52; no direct master merge or moving HEAD intake until tested game derivative and explicit Director acceptance. Existing AG02 #7352056983 independent physical GPU QA ongoing, retain report and consider release-critical findings. Final C02 package held until combined gates and explicit remaining G07/architecture/AG02 dispositions; avoid indefinite waiting for full neighborhood art, document release exclusions. No promotion; register private playable route and exact Windows package SHA/size/access. Preserve C01/I06/frozen baseline. P13-D06: owner explicitly confirms predecessor stopped and authorizes revocation of its future execution authority. DD-03 is sole replacement; historical claim preserved. The remote staging HEAD was independently checked before transfer. See #7365377664 for resolved ownership blocker. G07 scoped acceptance recorded; separate runtime/QA pins above; narrow intake order after M01/H01 combined tests and explicit integration disposition.",
       "acceptance": "Exact third-stage SHA/build label and combined test evidence for new meteor alerts, staged fragments, school budget, finite waves/escort gates; helicopter contact/egress/score/cleanup; grounded dragon; water-off after meteor/crash/emergency/terminal collapse; 24-owner legacy and rubble, controls, settings, full assisted progression and real-time representative play. Correct failures, disclose assisted vs normal play and hardware gaps. No final delivery without gates and Director disposition.",
@@ -205,6 +234,13 @@
         "sole_replacement": "DD-03",
         "replacement_claim": 7370358579,
         "verified_transfer_head": "59e63f4560820f3b7c0a1f3cf3309727bb885b2c"
+      },
+      "latest_evidence": {
+        "issue_comment": 7383665039,
+        "ci_run": 47065754479,
+        "verified_jobs_success": 13,
+        "artifacts": 0,
+        "scope": "automated regression candidate; normal uninterrupted campaign, physical GPU and delivery outstanding"
       }
     },
     {
@@ -280,11 +316,16 @@
       "worker_id": "DD-09",
       "branch": "work/preview13-neighborhood-expansion-v3",
       "observed_head": "0b17fffa42a178475518c92dc0b2b69c07160b83",
-      "status": "ready",
+      "status": "waiting",
       "mode": "read-only-review",
       "objective": "Audit photo-backed versus typological geometry, footprints, landmarks, placeholder and duplicate inventory, source approval and portability; compare game visual source 16fe8e4b598f8c413ec6fea40fb158c68acc7085. No master changes. Read exact pinned sources and reports; separate producer evidence, independent source review and actual runtime tests. Candidate branch is read-only; detached checkout allowed. No source edits, merges, competing claims or promotion.",
       "acceptance": "Exact pin, evidence inspected, actual tests if available, reproducible defects, acceptance recommendation and blockers posted to issue #8. No fabricated runtime evidence.",
-      "prompt": "DD-09 perform independent read-only review of 0b17fffa42a178475518c92dc0b2b69c07160b83; Audit photo-backed versus typological geometry, footprints, landmarks, placeholder and duplicate inventory, source approval and portability; compare game visual source 16fe8e4b598f8c413ec6fea40fb158c68acc7085. No master changes. Report exact evidence and recommendation to Director. No candidate edits."
+      "prompt": "DD-09 perform independent read-only review of 0b17fffa42a178475518c92dc0b2b69c07160b83; Audit photo-backed versus typological geometry, footprints, landmarks, placeholder and duplicate inventory, source approval and portability; compare game visual source 16fe8e4b598f8c413ec6fea40fb158c68acc7085. No master changes. Report exact evidence and recommendation to Director. No candidate edits.",
+      "latest_evidence": {
+        "issue_comment": 7383445304,
+        "disposition": "review delivered; Director acceptance pending",
+        "scope": "independent inventory/coordinate checks; no mesh, photo or Unity runtime"
+      }
     }
   ],
   "previous_manifest": "9bc7f06c4747adbc5ac71fc3f130084a8f27503d",
@@ -294,6 +335,7 @@
     "architecture": "T04.4 tested candidate 84746125 remains separate; expanded assignment waiting for accepted corrected base pin; source 16fe8e4b exact. No C02 intake.",
     "dispatch": "Owner authorized existing Codex resumes and five read-only reviews; preserve exclusive claims. No worker launch inferred.",
     "c02_transfer": "Owner-confirmed predecessor stopped; DD-03 sole future executor. Historical claim preserved. Ready for single replacement claim.",
-    "t044_transfer": "Owner-confirmed predecessor stopped; DD-10 sole future executor. Existing five-site scope unchanged; preserve recoverable unpublished work. Expansion III production intake remains held."
+    "t044_transfer": "Owner-confirmed predecessor stopped; DD-10 sole future executor. Existing five-site scope unchanged; preserve recoverable unpublished work. Expansion III production intake remains held.",
+    "receipts": "Owner approved permanent receipt protocol; applies to future dispatches and current outstanding work upon next substantive response. Existing claims and previous handoffs count as historical evidence, no retroactive duplicate claims."
   }
 }
