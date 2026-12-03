@@ -1,0 +1,275 @@
+{
+  "generatedAt": "2026-12-03T07:14:49.670Z",
+  "disabled": {
+    "modeName": "disabled-16fe8e4b-parity",
+    "errors": [],
+    "checks": {
+      "hpBefore": 100,
+      "hpAfter": 86,
+      "schoolImpactOk": true,
+      "schoolOwner": "school",
+      "schoolDamagedProperly": true,
+      "interceptWorked": true,
+      "waterSuppressed": true,
+      "disasterStats": {
+        "enabled": false,
+        "quality": "balanced",
+        "detail": 1,
+        "disasterLevel": 0,
+        "damagedBuildingsTracked": 0,
+        "drawBatches": 0,
+        "wakes": 0,
+        "ringsAndCraterHalos": 0,
+        "streaks": 0,
+        "plumes": 0,
+        "ash": 0
+      }
+    },
+    "scenarios": {
+      "flight": {
+        "count": 67,
+        "frameMsP50": 19.6,
+        "frameMsP95": 38.2,
+        "frameMsMax": 225.7,
+        "simMsP95": 4,
+        "renderMsP95": 20.5,
+        "drawCallsMedian": 1383,
+        "drawCallsPeak": 1438
+      },
+      "barrages": {
+        "count": 65,
+        "frameMsP50": 26.5,
+        "frameMsP95": 164,
+        "frameMsMax": 636.4,
+        "simMsP95": 15.3,
+        "renderMsP95": 142.8,
+        "drawCallsMedian": 1418,
+        "drawCallsPeak": 1727
+      },
+      "destruction": {
+        "count": 40,
+        "frameMsP50": 24.6,
+        "frameMsP95": 47.6,
+        "frameMsMax": 845.8,
+        "simMsP95": 10.3,
+        "renderMsP95": 25,
+        "drawCallsMedian": 1674,
+        "drawCallsPeak": 1704
+      },
+      "night": {
+        "count": 55,
+        "frameMsP50": 21.1,
+        "frameMsP95": 33.5,
+        "frameMsMax": 432,
+        "simMsP95": 8.9,
+        "renderMsP95": 18,
+        "drawCallsMedian": 1729,
+        "drawCallsPeak": 1748
+      }
+    }
+  },
+  "mobile": {
+    "modeName": "mobile",
+    "errors": [],
+    "checks": {
+      "hpBefore": 100,
+      "hpAfter": 86,
+      "schoolImpactOk": true,
+      "schoolOwner": "school",
+      "schoolDamagedProperly": true,
+      "interceptWorked": true,
+      "waterSuppressed": true,
+      "disasterStats": {
+        "enabled": true,
+        "quality": "mobile",
+        "detail": 0,
+        "disasterLevel": 0,
+        "damagedBuildingsTracked": 0,
+        "drawBatches": 5,
+        "wakes": 0,
+        "ringsAndCraterHalos": 0,
+        "streaks": 0,
+        "plumes": 0,
+        "ash": 0
+      }
+    },
+    "scenarios": {
+      "flight": {
+        "count": 66,
+        "frameMsP50": 17.9,
+        "frameMsP95": 60.8,
+        "frameMsMax": 233.1,
+        "simMsP95": 3.3,
+        "renderMsP95": 15.9,
+        "drawCallsMedian": 1386,
+        "drawCallsPeak": 1441
+      },
+      "barrages": {
+        "count": 68,
+        "frameMsP50": 23.4,
+        "frameMsP95": 159,
+        "frameMsMax": 678.4,
+        "simMsP95": 16.5,
+        "renderMsP95": 139,
+        "drawCallsMedian": 1421,
+        "drawCallsPeak": 1733
+      },
+      "destruction": {
+        "count": 73,
+        "frameMsP50": 23.5,
+        "frameMsP95": 33.3,
+        "frameMsMax": 82.3,
+        "simMsP95": 9.5,
+        "renderMsP95": 18.9,
+        "drawCallsMedian": 1654,
+        "drawCallsPeak": 1699
+      },
+      "night": {
+        "count": 53,
+        "frameMsP50": 21.9,
+        "frameMsP95": 32.9,
+        "frameMsMax": 469.7,
+        "simMsP95": 6.4,
+        "renderMsP95": 22.2,
+        "drawCallsMedian": 1795,
+        "drawCallsPeak": 1806
+      }
+    }
+  },
+  "balanced": {
+    "modeName": "balanced",
+    "errors": [],
+    "checks": {
+      "hpBefore": 100,
+      "hpAfter": 86,
+      "schoolImpactOk": true,
+      "schoolOwner": "school",
+      "schoolDamagedProperly": true,
+      "interceptWorked": true,
+      "waterSuppressed": true,
+      "disasterStats": {
+        "enabled": true,
+        "quality": "balanced",
+        "detail": 1,
+        "disasterLevel": 0,
+        "damagedBuildingsTracked": 0,
+        "drawBatches": 5,
+        "wakes": 0,
+        "ringsAndCraterHalos": 0,
+        "streaks": 0,
+        "plumes": 0,
+        "ash": 0
+      }
+    },
+    "scenarios": {
+      "flight": {
+        "count": 63,
+        "frameMsP50": 18.6,
+        "frameMsP95": 66.1,
+        "frameMsMax": 240.7,
+        "simMsP95": 4,
+        "renderMsP95": 15.6,
+        "drawCallsMedian": 1388,
+        "drawCallsPeak": 1441
+      },
+      "barrages": {
+        "count": 65,
+        "frameMsP50": 26.2,
+        "frameMsP95": 168.6,
+        "frameMsMax": 663.5,
+        "simMsP95": 13.6,
+        "renderMsP95": 153.1,
+        "drawCallsMedian": 1422,
+        "drawCallsPeak": 1662
+      },
+      "destruction": {
+        "count": 70,
+        "frameMsP50": 25.3,
+        "frameMsP95": 33.3,
+        "frameMsMax": 48.7,
+        "simMsP95": 10.3,
+        "renderMsP95": 20.8,
+        "drawCallsMedian": 1552,
+        "drawCallsPeak": 1666
+      },
+      "night": {
+        "count": 50,
+        "frameMsP50": 22.7,
+        "frameMsP95": 46,
+        "frameMsMax": 474.2,
+        "simMsP95": 8.5,
+        "renderMsP95": 21,
+        "drawCallsMedian": 1744,
+        "drawCallsPeak": 1758
+      }
+    }
+  },
+  "cinematic": {
+    "modeName": "cinematic",
+    "errors": [],
+    "checks": {
+      "hpBefore": 100,
+      "hpAfter": 86,
+      "schoolImpactOk": true,
+      "schoolOwner": "school",
+      "schoolDamagedProperly": true,
+      "interceptWorked": true,
+      "waterSuppressed": true,
+      "disasterStats": {
+        "enabled": true,
+        "quality": "cinematic",
+        "detail": 2,
+        "disasterLevel": 0,
+        "damagedBuildingsTracked": 0,
+        "drawBatches": 5,
+        "wakes": 0,
+        "ringsAndCraterHalos": 0,
+        "streaks": 0,
+        "plumes": 0,
+        "ash": 0
+      }
+    },
+    "scenarios": {
+      "flight": {
+        "count": 64,
+        "frameMsP50": 17.5,
+        "frameMsP95": 59.4,
+        "frameMsMax": 255,
+        "simMsP95": 4,
+        "renderMsP95": 15.8,
+        "drawCallsMedian": 1387,
+        "drawCallsPeak": 1441
+      },
+      "barrages": {
+        "count": 80,
+        "frameMsP50": 27.5,
+        "frameMsP95": 138.6,
+        "frameMsMax": 654.8,
+        "simMsP95": 13.3,
+        "renderMsP95": 24.2,
+        "drawCallsMedian": 1482,
+        "drawCallsPeak": 1747
+      },
+      "destruction": {
+        "count": 58,
+        "frameMsP50": 27.3,
+        "frameMsP95": 43.8,
+        "frameMsMax": 170.2,
+        "simMsP95": 14.6,
+        "renderMsP95": 27.5,
+        "drawCallsMedian": 1679,
+        "drawCallsPeak": 1754
+      },
+      "night": {
+        "count": 49,
+        "frameMsP50": 23,
+        "frameMsP95": 39.8,
+        "frameMsMax": 461.8,
+        "simMsP95": 12.4,
+        "renderMsP95": 21.2,
+        "drawCallsMedian": 1761,
+        "drawCallsPeak": 1789
+      }
+    }
+  }
+}

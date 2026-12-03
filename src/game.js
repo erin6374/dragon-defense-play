@@ -79,12 +79,16 @@ import {syncThermalCraterLights,collectCraterResources,releaseCraterResources,cr
 import {craterProfile,craterFootprintsOverlap,isDesignatedTrainReveal,FICTIONAL_TRAIN_SLOT} from './simulation/crater-profile.js';
 
 import {createVisualMaterials,enhanceDragon,enhanceCar,enhanceHelicopter,createCinematicWeather} from './rendering/cinematic-assets.js';
+import {createDisasterRealism} from './rendering/disaster-realism-exp.js';
 const previewOptions=new URLSearchParams(location.search);
 const combinedPreview=previewOptions.get('c02')==='1'||previewOptions.get('c01')==='1';
 const t01DestructionPreview=(previewOptions.get('t01')??(combinedPreview?'1':'0'))==='1';
 const expansion3Enabled=previewOptions.get('expansion3')==='1';
 const expandedFlightBoundsEnabled=previewOptions.get('expandedFlight')==='1';
 let visualWorldEnabled=previewOptions.get('visualWorld')==='1';
+let disasterRealismEnabled=previewOptions.get('disasterRealism')!=='0';
+const disasterRealismQualityOverride=previewOptions.get('disasterQuality');
+let disasterRealism=null;
 const mobileVisual=window.matchMedia('(pointer:coarse)').matches;
 let visualPreset=mobileVisual?'mobile':'balanced';
 // The result screen replaces #panel, so its initial controls cannot own
@@ -136,7 +140,9 @@ function applyVisualPreset(){
  // Three.js setPixelRatio calls setSize even for an unchanged ratio.
  if(Math.abs(renderer.getPixelRatio()-ratio)>1e-6)renderer.setPixelRatio(ratio);
  renderer.shadowMap.enabled=visualPreset==='cinematic'&&performanceLab.isEnabled('shadows');
- renderer.toneMappingExposure=visualPreset==='cinematic'?1.18:visualPreset==='balanced'?1.12:1.06;
+ const drAdj=disasterRealism?disasterRealism.getAtmosphereAdjustment():{exposureOffset:0};
+ renderer.toneMappingExposure=(visualPreset==='cinematic'?1.18:visualPreset==='balanced'?1.12:1.06)+(drAdj?.exposureOffset||0);
+ if(disasterRealism)disasterRealism.setQuality(disasterRealismQualityOverride||visualPreset);
 }
 // All on-screen build stamps use one canonical source; visible in browser captures.
 const buildStamp=`v${GAME_VERSION} · ${BUILD_ID}`;
@@ -186,7 +192,9 @@ const cinematicSky=createCinematicSky(THREE,scene);
 const cinematicLighting=createCinematicLighting(renderer,scene,'cinematic');
 const cinematicVisualQuery=new URLSearchParams(location.search);
 const cinematicFX=createCinematicEffects(THREE,scene,camera,visualBank,{structureSmoke:cinematicVisualQuery.get('structureSmoke')!=='0',waterVisuals:cinematicVisualQuery.get('waterVisuals')==='1',ruptureSpray:cinematicVisualQuery.get('waterVisuals')==='1'&&cinematicVisualQuery.get('ruptureSpray')!=='0',farStructureSmoke:visualWorldEnabled&&cinematicVisualQuery.get('farSmoke')!=='0'});
+disasterRealism=createDisasterRealism(scene,{enabled:disasterRealismEnabled,quality:disasterRealismQualityOverride||visualPreset});
 window.__DD_CINEMATIC_FX=cinematicFX;
+window.__DD_DISASTER_REALISM=disasterRealism;
 const finalSquadron=createFinalSquadron(scene);
 const powerGrid=createPowerGrid(THREE,scene,{batchSparks:new URLSearchParams(location.search).get('powerSparkBatch')!=='0'});
 const buildingElectricalShorts=createBuildingElectricalShorts(THREE,scene);
@@ -222,7 +230,7 @@ function startChapterOneCombat(){
  trainingMissions?.reset();
  playTrainingMode=false;
  wave=1;between=0;elapsed=0;score=0;bossSpawned=false;bossDefeated=false;
- busterRamCollided=false;orbitalTheater?.reset();cinematicFX.reset();
+ busterRamCollided=false;orbitalTheater?.reset();cinematicFX.reset();disasterRealism?.reset?.();
  Object.assign(sessionStats,{start:Date.now(),shots:0,intercepts:0,schoolFireDamage:0,damage:0,frames:0,frameTimeTotal:0,highestWave:1});
  cooldown=0;gasCooldown=0;gasHolding=false;dragonStun=0;invulnerable=0;
  clearGasClouds();
@@ -3561,10 +3569,11 @@ function emitImpact(x,y,z,count=170,power=1){
   const speed=(smoke?2.5:9+Math.random()*14)*power;
   impactParticles.push({pool:idx,position:new THREE.Vector3(x+(Math.random()-.5)*1.3,y+(Math.random()-.5)*1.3,z+(Math.random()-.5)*1.3),velocity:new THREE.Vector3(Math.cos(angle)*Math.cos(b)*speed,Math.sin(b)*speed+3,Math.sin(angle)*Math.cos(b)*speed),scale:(smoke?.47:.13)*(.5+Math.random()*1.4)*power,life:smoke?1.6:.64,ttl:smoke?1.6:.64,smoke});
  }
- if(effectObjects.length>14)return;
+ if(effectObjects.length>14){disasterRealism?.onImpact?.(x,y,z,power);return;}
  const surface=y<2.5;
  const ring=acquireImpactFlash(surface);
  ring.position.set(x,y,z);effectObjects.push({mesh:ring,ring:surface,life:.26,ttl:.26});
+ disasterRealism?.onImpact?.(x,y,z,power);
 }
 function emitTrail(position,smoky){
  if(!performanceLab.isEnabled('particles'))return;
@@ -4199,6 +4208,12 @@ purpleCrystalMaterial.onBeforeCompile=shader=>{
  float energy=1.-smoothstep(.02,.17,veins);totalEmissiveRadiance=vec3(.65,.25,1.0)*1.8+energy*vec3(1.2,.5,1.8)*4.5;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.75,.35,1.0),energy*.9);`);
 };
 const purplePowerupCoronaMat=new THREE.SpriteMaterial({map:visualBank.images.flash,color:0xc084fc,transparent:true,opacity:.96,depthWrite:false,blending:THREE.AdditiveBlending});
+disasterRealism.attachMeteorRimGlow(moltenMaterial,0xff6a14,1.25);
+disasterRealism.attachMeteorRimGlow(flamingMaterial,0xff8224,1.15);
+disasterRealism.attachMeteorRimGlow(fastImpactMaterial,0xff9e38,1.20);
+disasterRealism.attachMeteorRimGlow(bluePlasmaMaterial,0x38c0ff,1.10);
+disasterRealism.attachMeteorRimGlow(greenPlasmaMaterial,0x38ff8c,1.10);
+disasterRealism.attachMeteorRimGlow(purpleCrystalMaterial,0xc878ff,1.15);
 
 // Purple Meteor-Buster translucent refractive bubble shield with impact ripple blur
 let purpleShieldImpact=0;
@@ -4582,6 +4597,7 @@ function blast(x,y,z,max=4,playerFire=false){
  }else blastStats.reused++;
  mesh.position.set(x,y,z);mesh.scale.setScalar(1);mesh.material.opacity=.86;scene.add(mesh);
  blasts.push({mesh,r:0,max,age:0,playerFire});flashAt(x,y,z,max/4);
+ disasterRealism?.onBlast?.(x,y,z,max,playerFire);
 }
 // Small fragments predominate. Occasional larger chunks are reserved for silhouette and drama.
 const settledRubble=[];const MAX_RUBBLE=250;
@@ -5281,7 +5297,7 @@ function newWave(){waveClearZoomBlend=0.0;const chapterIndex=(wave<=5?1:wave<=10
  }
  if(wave===3){message('WAVE 3: MASS EVACUATION — PROTECT CHINOOK CHOPPERS!');evacuationChapter?.start();schoolShieldUntil=elapsed+9999;shieldMesh.visible=true;} if(wave===7||wave===9||wave===12||wave===13){secondaryEscortTimer=5.5;} if(!skipChapterIntroCinematic&&CAMPAIGN_CHAPTERS.some(c=>c.start===wave))showChapterTransition();if(wave>=6&&!schoolFire.some(f=>Math.abs(f.root.position.x-20.2)<2&&Math.abs(f.root.position.y-8.8)<2))ignite(20.2,8.8,-1.0);if(wave>=6&&!craters.some(cr=>cr.isSubway))addCrater(FICTIONAL_TRAIN_SLOT.x,FICTIONAL_TRAIN_SLOT.z,5.5,{designatedReveal:true,size:6.8,isMassive:true});if(wave>=6)addStorefrontSpiderwebCrack();if(wave===6)message('ICE PURSUIT — AVOID ELECTRICAL BEAMS');if(wave===11)message('MILITARY OCCUPATION — DODGE OR INTERCEPT MISSILES');if(wave===6||wave===11||wave===15)message('A NEW CHAPTER BEGINS — THE STREET RESETS, BUT SCARS REMAIN.');
 }
-function reset(){flightBurst.reset();gasWakePose=0;readCampaignStartWave();readCampaignDifficulty();trainingMissions?.reset();cancelChapterCinematic();clearPendingBarrages();setInspectionCamera('street');northBroadModels?.restore?.();tacticalTrialActive=false;trialCompleted=false;trialTimer=0;rallyShieldQueued=false;schoolReconstruction?.reset();finalSquadron.clear();militaryOccupation.reset();cinematicFX.reset();frameHealth.reset();playtestFrameMs.length=0;peakDrawCalls=0;stallEvents.length=0;for(const a of Object.values(detailedTimings))a.length=0;frameGovernor.reset();adaptiveResolution=1;adaptiveAdjustments=0;applyVisualPreset();nextLaneByDirection.east=0;nextLaneByDirection.west=0;resetParkedCars();settledRubble.length=0;rubbleDirty=false;rubblePool.clear();for(const w of crashedWrecks)scene.remove(w.root);crashedWrecks.length=0;skylineEventTimer=3;distantTimer=3;backgroundDamageTimer=2.5;for(const h of helicopters)retireHelicopter(h);helicopters.length=0;helicopterLightPool.reset();for(const p of crowd)scene.remove(p.g);crowd.length=0;clearGasClouds();
+function reset(){flightBurst.reset();gasWakePose=0;readCampaignStartWave();readCampaignDifficulty();trainingMissions?.reset();cancelChapterCinematic();clearPendingBarrages();setInspectionCamera('street');northBroadModels?.restore?.();tacticalTrialActive=false;trialCompleted=false;trialTimer=0;rallyShieldQueued=false;schoolReconstruction?.reset();finalSquadron.clear();militaryOccupation.reset();cinematicFX.reset();disasterRealism?.reset?.();frameHealth.reset();playtestFrameMs.length=0;peakDrawCalls=0;stallEvents.length=0;for(const a of Object.values(detailedTimings))a.length=0;frameGovernor.reset();adaptiveResolution=1;adaptiveAdjustments=0;applyVisualPreset();nextLaneByDirection.east=0;nextLaneByDirection.west=0;resetParkedCars();settledRubble.length=0;rubbleDirty=false;rubblePool.clear();for(const w of crashedWrecks)scene.remove(w.root);crashedWrecks.length=0;skylineEventTimer=3;distantTimer=3;backgroundDamageTimer=2.5;for(const h of helicopters)retireHelicopter(h);helicopters.length=0;helicopterLightPool.reset();for(const p of crowd)scene.remove(p.g);crowd.length=0;clearGasClouds();
  while(skyBursts.length)releaseSkyObject(skyBursts.pop());for(const m of distantStreaks)m.sprite.removeFromParent();distantStreaks.length=0;dangerZones.length=0;
  for(const crack of windowDamage){scene.remove(crack);crack.geometry.dispose()}windowDamage.length=0;for(const w of nightWindows){w.broken=false;w.mesh.visible=true;}helicopterTimer=7;crowdTimer=0;dragonLives=3;invulnerable=0;dragonStun=0;iceGroundHits=0;blockCharge=0;blockShield=0;blockScene=0;gasCooldown=0;waterDisable=0;windCooldown=0;gustTime=0;cancelBreathHold();windActive=false;gustRoadNotified=false;gustMissileNotified=false;windVisual.visible=false;clearWindDebris();updateWindPlanting(1);cinematicFX.setWind(null,null,0);chapterSettlement={active:false,phase:'idle',timer:0,nextWave:null,fromChapter:null};postCutsceneWave=null;skipChapterIntroCinematic=false;setChapterFade(false);iceWarning.style.display='none';policeBlockadeGroup.visible=false;chapterStaging.setChapter(0);for(const b of burningVehicles){if(b.driver)scene.remove(b.driver)}burningVehicles.length=0;facing=1;turnTime=0;recoveryLift=0;dragonGroundImpact=false;gasPose=0;dragon.scale.set(1,1,1);explosionLightPool.reset();explosionLights.length=0;for(const c of cars)recycleCar(c);cars.length=0;carTimer=0;damageHoles.length=0;resetSchoolDamageMasks();schoolDamage=0;schoolFragments.count=0;schoolFragments.instanceMatrix.needsUpdate=true;clearFires();syncDamageHoles();neighborhood.restore();
  if(architecturalModel){architecturalModel.visible=false;syncStructuralDamage()}if(voxelReady)architecture.restore();for(const e of effectObjects)releaseImpactFlash(e);effectObjects.length=0;impactParticles.length=0;trailParticles.length=0;for(const pool of impactPools)pool.clear();trailSmokePool.clear();trailEmberPool.clear();quality.reset();for(const arr of [meteors,shots,blasts,debris]){while(arr.length)remove(arr,arr.length-1)}if(!architecturalReady)buildSchool();setMode(viewMode);score=0;hp=100;wave=playTrainingMode?1:readCampaignStartWave();bossSpawned=false;bossDefeated=false;skylineDamage=0;schoolRubblePlaced=false;schoolDamage=0;damageHoles.length=0;syncDamageHoles();syncStructuralDamage();skylineBackdrop.reset();Object.assign(sessionStats,{start:Date.now(),shots:0,intercepts:0,schoolFireDamage:0,militaryInterceptions:0,hunters:0,damage:0,highestWave:wave,deaths:0,powerups:0,frames:0,frameTimeTotal:0,galeConvergences:0,combos:0,lastSecondSaves:0,nearMisses:0,wetShots:0});waveStats.length=0;dragonMeteorTimer=7;interceptionStreak=0;rapidFireUntil=0;schoolShieldUntil=0;blueFireballUntil=0;greenBreathUntil=0;fireStreamUntil=0;megaFireBreathUntil=0;purpleRamUntil=0;waveBlueMeteorsRemaining=2;waveGreenMeteorRemaining=1;waveFireStreamRemaining=1;wavePurpleRemaining=1;purpleRamShieldMesh.visible=false;satellitesCleared=false;finaleAscentPrompted=false;lastWingFlapTime=0;lastDiveWhooshTime=0;diveSonicBoomTriggered=false;introZoomProgress=(wave===1?1.0:0.0);waveClearZoomBlend=0.0;orbitalTheater?.reset();foregroundMeteors?.reset();if(wave>1)trainingMissions?.reset();evacuationChapter?.reset();secondaryEscortTimer=0;busterRamCollided=false;for(const p of escapingPilots)scene.remove(p.root);escapingPilots.length=0;powerGrid?.reset?.();shieldMesh.visible=false;streetStop=0;for(const c of craters)disposeCrater(c);craters.length=0;neighborhood.syncCraterHoles?.([]);cinematicFX.syncSubwayCraters?.([]);streetWaterRunoff.reset();updateAtmosphere();displayedPhase=dayPhase(wave);displayedDarkness=dayDarkness(wave);scene.background.copy(skyTarget);updateNight(0);elapsed=0;cooldown=0;between=0;paused=false;active=true;perchDragon(wave===1);cameraScrollX=0;cameraFollowY=null;qaCameraScrollX=null;skyline.position.x=skylineAnchor;celestial.position.x=0;if(actualSchoolOverlay)syncStructuralDamage();document.getElementById('overlay').style.display='none';document.getElementById('campaign-transition').hidden=true;if(cinematicActive)closeChapterTransition();document.getElementById('pause').textContent='Pause';updateHud();if(playTrainingMode){remaining=0;spawnTimer=9999;dragon.position.set(0,16,15);dragonLeavingRoof=true;trainingMissions.start();updateHud();}else{newWave();seedChapterTrafficAndCrowd(wave<=5?1:wave<=10?2:wave<=14?3:4);}for(const [k,on] of Object.entries(performanceLab.states()))applyDiagnosticSystem(k,on);if(trainingMissions.isActive())setCitySceneVisible(false);}
@@ -5446,6 +5462,7 @@ function repairAllBuildings(){
  craters.length=0;
  neighborhood.syncCraterHoles?.([]);cinematicFX.syncSubwayCraters?.([]);streetWaterRunoff.reset();
  cinematicFX.clearBuildingEffects();
+ disasterRealism?.reset?.();
  hp=100;
  updateHud();
  sound('bonus');
@@ -6918,7 +6935,7 @@ if(m.grounded){
   m.mesh.rotation.x+=dt*2;m.mesh.rotation.y+=dt*1.5;
   const corona=m.mesh.getObjectByName('threat-corona');
   if(corona){
-   const targetScale=m.size*(inStratosphere?4.0:2.6);
+   const targetScale=m.size*(inStratosphere?(disasterRealismEnabled?3.0:4.0):(disasterRealismEnabled?1.95:2.6));
    corona.scale.setScalar(THREE.MathUtils.lerp(corona.scale.x,targetScale,Math.min(1,dt*6)));
   }
   if(m.burning||inStratosphere||m.isMassive){
@@ -7322,7 +7339,8 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  skyline.scale.set(4.35,2.80,1.15);
  skyline.position.y=-18-Math.pow(altRatio,0.95)*58.0;
  const worldLook=visualWorldProfile(displayedDarkness,altRatio,visualWorldEnabled,!trainingMissions?.isActive()&&!subwayCamActive&&!basementCamActive&&!cinematicActive&&!t01InspectId);
- scene.fog.density=worldLook.fogDensity;
+ const drAtmo=disasterRealism.getAtmosphereAdjustment();
+ scene.fog.density=worldLook.fogDensity*(drAtmo.fogMultiplier||1.0);
  skylineAirUniforms.opacity.value=worldLook.skylineOpacity;
  if(visualWorldEnabled){scene.fog.color.copy(scene.background);t04Tint.copy(t04DayAir).lerp(t04NightAir,displayedDarkness);scene.fog.color.lerp(t04Tint,worldLook.weight*.58);}
  neighborhood.foreground.position.x=-cameraScrollX*.035;
@@ -7406,6 +7424,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  if(useCrowdBatch)crowdRenderer.update(crowd,captureCamera||camera,performanceLab.isEnabled('pedestrians'));
  const renderStartUTC=Date.now();const renderStart=performance.now();
  const renderCamera=captureCamera||camera;
+ disasterRealism.update(cameraDt,{camera:renderCamera,darkness:displayedDarkness,meteors,fires:schoolFire,craters,buildings:neighborhood.targetBuildings,northBroadEntries:northBroadModels?.entries,schoolDamage,wave});
  neighborhood.expansion3?.updateFrame?.({camera:renderCamera,visualPreset,darkness:displayedDarkness,brownout:powerGrid?powerGrid.getBrownoutFactor():1,forceWestCorridor:previewOptions.get('westCorridor')==='1'});
  // Reversible lighting grade: restore the authoritative lighting state after each frame.
  const grade=worldLook.lightWeight;
@@ -7537,6 +7556,8 @@ window.__DD_QA={snap,
   getElectricalShortsCount:()=>electricalShortsCount,getNorthBroadEntry:(idOrAddr)=>{const e=northBroadModels?.entries?.find?.(x=>x.def.id===idOrAddr||x.def.address.includes(idOrAddr));return e?{id:e.def.id,damage:e.damage,cracksVisible:!!e.facadeCracks?.visible,cracksOpacity:e.facadeCracksMat?.opacity||0}:null;},getSchoolCracks:()=>{const g=scene.getObjectByName('TECH-FREIRE-FACADE-CRACKS');return g?{visible:!!g.visible,linesCount:g.children.length}:null;},getSkyBurstsCount:()=>skyBursts.filter(b=>b.smoke).length,getDistantSmokeMaxY:()=>{let maxY=0;for(const b of skyBursts){if(b.smoke)maxY=Math.max(maxY,b.m.position.y);}return maxY;},getCrunchedMeteors:()=>meteors.filter(m=>m.crunched||m.crunching).map(m=>({x:m.mesh?.position?.x,y:m.mesh?.position?.y,z:m.mesh?.position?.z,size:m.size,stopY:m.crunchStopY,kind:m.kind,crunched:m.crunched,crunching:m.crunching})),getBoreholeSeveredCount:()=>schoolReconstruction?.getPieces?.().filter(p=>p.falling&&p.vy<-5.0).length||0,getInteriorProxiesVisibleCount:()=>northBroadModels?.entries?.filter(e=>e.interiorProxy?.visible).length||0,isSchoolEffectsHooked:()=>!!schoolReconstruction,getSchoolStats:()=>schoolReconstruction?.stats?.(),collapseSchool:()=>schoolReconstruction?.collapse(),hasFloodedSubwayWater:()=>craters.some(c=>c.subwayGroup?.getObjectByName?.('subway-flooded-water')),setSubwayCam:(active)=>{setInspectionCamera(active?'subway':'street');return subwayCamActive;},isSubwayCamActive:()=>subwayCamActive,setBasementCam:(active)=>{setInspectionCamera(active?'basement':'street');return basementCamActive;},isBasementCamActive:()=>basementCamActive,igniteBlock:()=>igniteBlock(),getBurningBuildingsCount:()=>neighborhood.targetBuildings.filter(b=>schoolFire.some(sf=>Math.abs(sf.root.position.x-b.x)<b.w*0.6&&Math.abs(sf.root.position.z-b.z)<b.d*0.6)).length,hasWaterMainGeyser:()=>craters.some(c=>c.geyserGroup),
    getWaterParticleCount:()=>cinematicFX.getWaterParticleCount?cinematicFX.getWaterParticleCount():0,
    getCinematicStats:()=>cinematicFX.stats?cinematicFX.stats():null,
+    disasterRealismStats:()=>disasterRealism.stats(),
+    setDisasterRealism:(opts={})=>{if(typeof opts.enabled==='boolean'){disasterRealismEnabled=opts.enabled;disasterRealism.setEnabled(opts.enabled);}if(typeof opts.quality==='string'){disasterRealism.setQuality(opts.quality);visualPreset=opts.quality;applyVisualPreset();}return disasterRealism.stats();},
    getCinematicVisualBank:()=>visualBank,
    setCinematicVisualOptions:opts=>{const result=cinematicFX.setVisualOptions(opts);for(const c of craters)for(const name of ['subway-waterfall-north','subway-waterfall-south']){const m=c.subwayGroup?.userData.animatedParts?.[name];if(m)m.visible=cinematicFX.waterVisualsEnabled();}return result;},
    waterVisualAudit:()=>({enabled:cinematicFX.waterVisualsEnabled(),...cinematicFX.stats(),waterfalls:craters.flatMap(c=>['subway-waterfall-north','subway-waterfall-south'].map(n=>c.subwayGroup?.userData.animatedParts?.[n]).filter(Boolean)).map(m=>({name:m.name,visible:m.visible})),waterOnly:craters.filter(c=>c.waterOnly).length,subway:craters.filter(c=>c.isSubway).length,waterShots:shots.filter(s=>s.water).length,runoff:streetWaterRunoff.getStats(),suppression:schoolFire.map(f=>f.suppression)}),
