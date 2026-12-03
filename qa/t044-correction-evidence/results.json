@@ -1,0 +1,1053 @@
+{
+  "commits": {
+    "baseline": "847461259e8874edeb88684b73a48c70f7e5c7bc",
+    "candidate": "71e934ce400f5b58c8e9c4af8811c3f8b8727a7e"
+  },
+  "browser": "158.0.4370.45",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "timestampsET": {
+    "freshStarted": "2026-12-03T10:48:40-05:00",
+    "freshFinished": "2026-12-03T10:53:53-05:00",
+    "regressionsStarted": "2026-12-03T10:56:55-05:00",
+    "isolatedStarted": "2026-12-03T10:57:58-05:00",
+    "isolatedFinished": "2026-12-03T10:59:00-05:00"
+  },
+  "fiveFreshPairs": {
+    "baseline": {
+      "runs": 5,
+      "medianAssetsObservedAtMs": 5472,
+      "resourceRequests": [
+        134,
+        134,
+        134,
+        134,
+        134
+      ],
+      "medianTransferBytes": 3928951,
+      "medianDistinctEncodedBytes": 3913351,
+      "medianIncrementalNightPlayerMs": 0.4,
+      "medianFirstDayMaximumMs": 7506.4,
+      "maxFirstDayMs": 7533.8,
+      "firstDayViewsOver100Ms": 20,
+      "views": {
+        "day": {
+          "pma": {
+            "firstMedianMs": 7506.4,
+            "firstMaxMs": 7533.8,
+            "p50Ms": 4.8,
+            "p95Ms": 7,
+            "draws": 154,
+            "triangles": 239571
+          },
+          "mcdonalds": {
+            "firstMedianMs": 1036.6,
+            "firstMaxMs": 1051.6,
+            "p50Ms": 4.5,
+            "p95Ms": 6.2,
+            "draws": 129,
+            "triangles": 217730
+          },
+          "archwell": {
+            "firstMedianMs": 42.3,
+            "firstMaxMs": 43.6,
+            "p50Ms": 5.5,
+            "p95Ms": 6.2,
+            "draws": 223,
+            "triangles": 261118
+          },
+          "archwell-service": {
+            "firstMedianMs": 9.9,
+            "firstMaxMs": 10.4,
+            "p50Ms": 4.7,
+            "p95Ms": 6,
+            "draws": 160,
+            "triangles": 238643
+          },
+          "tech": {
+            "firstMedianMs": 5419.1,
+            "firstMaxMs": 5467.6,
+            "p50Ms": 8.0,
+            "p95Ms": 25,
+            "draws": 616,
+            "triangles": 509175
+          },
+          "york": {
+            "firstMedianMs": 10,
+            "firstMaxMs": 10.1,
+            "p50Ms": 5.3,
+            "p95Ms": 7,
+            "draws": 288,
+            "triangles": 280718
+          },
+          "player": {
+            "firstMedianMs": 1378.1,
+            "firstMaxMs": 1379.5,
+            "p50Ms": 12.45,
+            "p95Ms": 15.1,
+            "draws": 1421,
+            "triangles": 822976
+          }
+        },
+        "night": {
+          "pma": {
+            "firstMedianMs": 5.3,
+            "firstMaxMs": 7.8,
+            "p50Ms": 4.6,
+            "p95Ms": 6,
+            "draws": 154,
+            "triangles": 239571
+          },
+          "mcdonalds": {
+            "firstMedianMs": 5,
+            "firstMaxMs": 7.4,
+            "p50Ms": 4.2,
+            "p95Ms": 5.5,
+            "draws": 129,
+            "triangles": 217730
+          },
+          "archwell": {
+            "firstMedianMs": 7,
+            "firstMaxMs": 10.2,
+            "p50Ms": 4.9,
+            "p95Ms": 6.5,
+            "draws": 259,
+            "triangles": 267354
+          },
+          "archwell-service": {
+            "firstMedianMs": 5.4,
+            "firstMaxMs": 7.4,
+            "p50Ms": 4.45,
+            "p95Ms": 5.8,
+            "draws": 160,
+            "triangles": 238643
+          },
+          "tech": {
+            "firstMedianMs": 26.9,
+            "firstMaxMs": 29.9,
+            "p50Ms": 8.1,
+            "p95Ms": 9.4,
+            "draws": 702,
+            "triangles": 507921
+          },
+          "york": {
+            "firstMedianMs": 7.1,
+            "firstMaxMs": 7.8,
+            "p50Ms": 5.25,
+            "p95Ms": 6.4,
+            "draws": 285,
+            "triangles": 275486
+          },
+          "player": {
+            "firstMedianMs": 411,
+            "firstMaxMs": 450.4,
+            "p50Ms": 13.2,
+            "p95Ms": 14.9,
+            "draws": 1560,
+            "triangles": 751606
+          }
+        }
+      }
+    },
+    "candidate": {
+      "runs": 5,
+      "medianAssetsObservedAtMs": 3688.8,
+      "resourceRequests": [
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "medianTransferBytes": 2278181,
+      "medianDistinctEncodedBytes": 2275181,
+      "medianIncrementalNightPlayerMs": 0.5,
+      "medianFirstDayMaximumMs": 7491.8,
+      "maxFirstDayMs": 7627.6,
+      "firstDayViewsOver100Ms": 20,
+      "views": {
+        "day": {
+          "pma": {
+            "firstMedianMs": 7491.8,
+            "firstMaxMs": 7627.6,
+            "p50Ms": 4.1,
+            "p95Ms": 5.9,
+            "draws": 154,
+            "triangles": 239571
+          },
+          "mcdonalds": {
+            "firstMedianMs": 1032.7,
+            "firstMaxMs": 1050.1,
+            "p50Ms": 4.15,
+            "p95Ms": 7.5,
+            "draws": 129,
+            "triangles": 217730
+          },
+          "archwell": {
+            "firstMedianMs": 44.7,
+            "firstMaxMs": 65.6,
+            "p50Ms": 5.0,
+            "p95Ms": 7.1,
+            "draws": 223,
+            "triangles": 261118
+          },
+          "archwell-service": {
+            "firstMedianMs": 9.1,
+            "firstMaxMs": 13.4,
+            "p50Ms": 4.5,
+            "p95Ms": 7.1,
+            "draws": 160,
+            "triangles": 238643
+          },
+          "tech": {
+            "firstMedianMs": 5388.9,
+            "firstMaxMs": 5464.7,
+            "p50Ms": 7.65,
+            "p95Ms": 8.7,
+            "draws": 616,
+            "triangles": 509175
+          },
+          "york": {
+            "firstMedianMs": 10.6,
+            "firstMaxMs": 15.6,
+            "p50Ms": 4.8,
+            "p95Ms": 6.2,
+            "draws": 288,
+            "triangles": 280718
+          },
+          "player": {
+            "firstMedianMs": 1360.5,
+            "firstMaxMs": 1388.9,
+            "p50Ms": 12.3,
+            "p95Ms": 15,
+            "draws": 1395,
+            "triangles": 822976
+          }
+        },
+        "night": {
+          "pma": {
+            "firstMedianMs": 5.6,
+            "firstMaxMs": 6.4,
+            "p50Ms": 4.25,
+            "p95Ms": 5.4,
+            "draws": 154,
+            "triangles": 239571
+          },
+          "mcdonalds": {
+            "firstMedianMs": 5.5,
+            "firstMaxMs": 6.1,
+            "p50Ms": 3.55,
+            "p95Ms": 4.8,
+            "draws": 129,
+            "triangles": 217730
+          },
+          "archwell": {
+            "firstMedianMs": 6.5,
+            "firstMaxMs": 7.2,
+            "p50Ms": 4.4,
+            "p95Ms": 6,
+            "draws": 259,
+            "triangles": 267354
+          },
+          "archwell-service": {
+            "firstMedianMs": 4.5,
+            "firstMaxMs": 5.9,
+            "p50Ms": 3.65,
+            "p95Ms": 5.4,
+            "draws": 160,
+            "triangles": 238643
+          },
+          "tech": {
+            "firstMedianMs": 25.1,
+            "firstMaxMs": 29,
+            "p50Ms": 8.2,
+            "p95Ms": 9.9,
+            "draws": 702,
+            "triangles": 507921
+          },
+          "york": {
+            "firstMedianMs": 6.7,
+            "firstMaxMs": 10.5,
+            "p50Ms": 4.65,
+            "p95Ms": 5.7,
+            "draws": 285,
+            "triangles": 275486
+          },
+          "player": {
+            "firstMedianMs": 401,
+            "firstMaxMs": 446.7,
+            "p50Ms": 13.1,
+            "p95Ms": 14.6,
+            "draws": 1534,
+            "triangles": 751606
+          }
+        }
+      }
+    }
+  },
+  "geometryAndPerf01Matrix": {
+    "geometry-1-warmup-1": {
+      "runs": 2,
+      "medianAssetsObservedAtMs": 2368.6,
+      "resourceRequests": [
+        10,
+        10
+      ],
+      "medianTransferBytes": 2278181.0,
+      "medianDistinctEncodedBytes": 2275181.0,
+      "medianIncrementalNightPlayerMs": 0.0,
+      "medianFirstDayMaximumMs": 90.2,
+      "maxFirstDayMs": 95.9,
+      "firstDayViewsOver100Ms": 0,
+      "views": {
+        "day": {
+          "pma": {
+            "firstMedianMs": 75.1,
+            "firstMaxMs": 76,
+            "p50Ms": 1.55,
+            "p95Ms": 1.8,
+            "draws": 154,
+            "triangles": 239571
+          },
+          "mcdonalds": {
+            "firstMedianMs": 8.3,
+            "firstMaxMs": 8.7,
+            "p50Ms": 1.4,
+            "p95Ms": 1.7,
+            "draws": 129,
+            "triangles": 217730
+          },
+          "archwell": {
+            "firstMedianMs": 8.7,
+            "firstMaxMs": 9.8,
+            "p50Ms": 1.8,
+            "p95Ms": 2.1,
+            "draws": 223,
+            "triangles": 261118
+          },
+          "archwell-service": {
+            "firstMedianMs": 3.25,
+            "firstMaxMs": 3.3,
+            "p50Ms": 1.4,
+            "p95Ms": 1.6,
+            "draws": 160,
+            "triangles": 238643
+          },
+          "tech": {
+            "firstMedianMs": 90.25,
+            "firstMaxMs": 95.9,
+            "p50Ms": 2.9,
+            "p95Ms": 4,
+            "draws": 616,
+            "triangles": 509175
+          },
+          "york": {
+            "firstMedianMs": 3.95,
+            "firstMaxMs": 4.3,
+            "p50Ms": 1.8,
+            "p95Ms": 2.3,
+            "draws": 288,
+            "triangles": 280718
+          },
+          "player": {
+            "firstMedianMs": 53.0,
+            "firstMaxMs": 53,
+            "p50Ms": 4.7,
+            "p95Ms": 5.8,
+            "draws": 1395,
+            "triangles": 822976
+          }
+        },
+        "night": {
+          "pma": {
+            "firstMedianMs": 3.2,
+            "firstMaxMs": 3.7,
+            "p50Ms": 1.55,
+            "p95Ms": 2.2,
+            "draws": 154,
+            "triangles": 239571
+          },
+          "mcdonalds": {
+            "firstMedianMs": 2.55,
+            "firstMaxMs": 2.8,
+            "p50Ms": 1.4,
+            "p95Ms": 2,
+            "draws": 129,
+            "triangles": 217730
+          },
+          "archwell": {
+            "firstMedianMs": 2.55,
+            "firstMaxMs": 2.8,
+            "p50Ms": 1.85,
+            "p95Ms": 2.4,
+            "draws": 259,
+            "triangles": 267354
+          },
+          "archwell-service": {
+            "firstMedianMs": 1.85,
+            "firstMaxMs": 2.1,
+            "p50Ms": 2.15,
+            "p95Ms": 2.6,
+            "draws": 160,
+            "triangles": 238643
+          },
+          "tech": {
+            "firstMedianMs": 13.8,
+            "firstMaxMs": 14.6,
+            "p50Ms": 3.6,
+            "p95Ms": 4.3,
+            "draws": 702,
+            "triangles": 507921
+          },
+          "york": {
+            "firstMedianMs": 3.15,
+            "firstMaxMs": 3.2,
+            "p50Ms": 2.2,
+            "p95Ms": 2.7,
+            "draws": 285,
+            "triangles": 275486
+          },
+          "player": {
+            "firstMedianMs": 216.65,
+            "firstMaxMs": 216.7,
+            "p50Ms": 5.35,
+            "p95Ms": 5.8,
+            "draws": 1534,
+            "triangles": 751606
+          }
+        }
+      }
+    },
+    "geometry-0-warmup-0": {
+      "runs": 2,
+      "medianAssetsObservedAtMs": 2668.4,
+      "resourceRequests": [
+        0,
+        0
+      ],
+      "medianTransferBytes": 0.0,
+      "medianDistinctEncodedBytes": 0.0,
+      "medianIncrementalNightPlayerMs": null,
+      "medianFirstDayMaximumMs": 3292.7,
+      "maxFirstDayMs": 3305.4,
+      "firstDayViewsOver100Ms": 8,
+      "views": {
+        "day": {
+          "pma": {
+            "firstMedianMs": 3292.7,
+            "firstMaxMs": 3305.4,
+            "p50Ms": 1.6,
+            "p95Ms": 2.2,
+            "draws": 123,
+            "triangles": 229943
+          },
+          "mcdonalds": {
+            "firstMedianMs": 586.35,
+            "firstMaxMs": 587.7,
+            "p50Ms": 1.35,
+            "p95Ms": 1.8,
+            "draws": 106,
+            "triangles": 213188
+          },
+          "archwell": {
+            "firstMedianMs": 21.95,
+            "firstMaxMs": 22.3,
+            "p50Ms": 1.8,
+            "p95Ms": 2.1,
+            "draws": 195,
+            "triangles": 258218
+          },
+          "archwell-service": {
+            "firstMedianMs": 2.5,
+            "firstMaxMs": 2.5,
+            "p50Ms": 1.55,
+            "p95Ms": 2.2,
+            "draws": 125,
+            "triangles": 233187
+          },
+          "tech": {
+            "firstMedianMs": 3118.6,
+            "firstMaxMs": 3118.7,
+            "p50Ms": 3.25,
+            "p95Ms": 3.9,
+            "draws": 614,
+            "triangles": 508471
+          },
+          "york": {
+            "firstMedianMs": 5.1,
+            "firstMaxMs": 5.5,
+            "p50Ms": 2.05,
+            "p95Ms": 5.5,
+            "draws": 282,
+            "triangles": 280464
+          },
+          "player": {
+            "firstMedianMs": 1005.7,
+            "firstMaxMs": 1016.2,
+            "p50Ms": 7.75,
+            "p95Ms": 16.9,
+            "draws": 1367,
+            "triangles": 817934
+          }
+        },
+        "night": {
+          "pma": {
+            "firstMedianMs": 2.4,
+            "firstMaxMs": 2.5,
+            "p50Ms": 1.55,
+            "p95Ms": 2.3,
+            "draws": 123,
+            "triangles": 229943
+          },
+          "mcdonalds": {
+            "firstMedianMs": 2.15,
+            "firstMaxMs": 2.4,
+            "p50Ms": 1.2,
+            "p95Ms": 1.6,
+            "draws": 106,
+            "triangles": 213188
+          },
+          "archwell": {
+            "firstMedianMs": 2.85,
+            "firstMaxMs": 3.2,
+            "p50Ms": 1.5,
+            "p95Ms": 1.8,
+            "draws": 231,
+            "triangles": 264454
+          },
+          "archwell-service": {
+            "firstMedianMs": 2.1,
+            "firstMaxMs": 2.5,
+            "p50Ms": 1.2,
+            "p95Ms": 1.3,
+            "draws": 125,
+            "triangles": 233187
+          },
+          "tech": {
+            "firstMedianMs": 14.05,
+            "firstMaxMs": 15.6,
+            "p50Ms": 3.1,
+            "p95Ms": 3.9,
+            "draws": 700,
+            "triangles": 507217
+          },
+          "york": {
+            "firstMedianMs": 3.2,
+            "firstMaxMs": 3.4,
+            "p50Ms": 1.65,
+            "p95Ms": 2.1,
+            "draws": 279,
+            "triangles": 275232
+          },
+          "player": {
+            "firstMedianMs": 223.3,
+            "firstMaxMs": 228.2,
+            "p50Ms": 4.9,
+            "p95Ms": 5.4,
+            "draws": 1506,
+            "triangles": 746564
+          }
+        }
+      }
+    },
+    "geometry-0-warmup-1": {
+      "runs": 2,
+      "medianAssetsObservedAtMs": 2410.8,
+      "resourceRequests": [
+        0,
+        0
+      ],
+      "medianTransferBytes": 0.0,
+      "medianDistinctEncodedBytes": 0.0,
+      "medianIncrementalNightPlayerMs": null,
+      "medianFirstDayMaximumMs": 61.7,
+      "maxFirstDayMs": 63.2,
+      "firstDayViewsOver100Ms": 0,
+      "views": {
+        "day": {
+          "pma": {
+            "firstMedianMs": 61.65,
+            "firstMaxMs": 63.2,
+            "p50Ms": 1.5,
+            "p95Ms": 1.7,
+            "draws": 123,
+            "triangles": 229943
+          },
+          "mcdonalds": {
+            "firstMedianMs": 7.75,
+            "firstMaxMs": 8.1,
+            "p50Ms": 1.4,
+            "p95Ms": 1.7,
+            "draws": 106,
+            "triangles": 213188
+          },
+          "archwell": {
+            "firstMedianMs": 7.35,
+            "firstMaxMs": 7.8,
+            "p50Ms": 1.5,
+            "p95Ms": 1.7,
+            "draws": 195,
+            "triangles": 258218
+          },
+          "archwell-service": {
+            "firstMedianMs": 2.85,
+            "firstMaxMs": 3,
+            "p50Ms": 1.2,
+            "p95Ms": 1.5,
+            "draws": 125,
+            "triangles": 233187
+          },
+          "tech": {
+            "firstMedianMs": 53.75,
+            "firstMaxMs": 58.3,
+            "p50Ms": 3.05,
+            "p95Ms": 3.6,
+            "draws": 614,
+            "triangles": 508471
+          },
+          "york": {
+            "firstMedianMs": 3.85,
+            "firstMaxMs": 4,
+            "p50Ms": 1.6,
+            "p95Ms": 2.2,
+            "draws": 282,
+            "triangles": 280464
+          },
+          "player": {
+            "firstMedianMs": 57.15,
+            "firstMaxMs": 60,
+            "p50Ms": 4.5,
+            "p95Ms": 5.2,
+            "draws": 1367,
+            "triangles": 817934
+          }
+        },
+        "night": {
+          "pma": {
+            "firstMedianMs": 2.55,
+            "firstMaxMs": 2.9,
+            "p50Ms": 1.3,
+            "p95Ms": 1.9,
+            "draws": 123,
+            "triangles": 229943
+          },
+          "mcdonalds": {
+            "firstMedianMs": 1.85,
+            "firstMaxMs": 1.9,
+            "p50Ms": 1.2,
+            "p95Ms": 1.6,
+            "draws": 106,
+            "triangles": 213188
+          },
+          "archwell": {
+            "firstMedianMs": 2.2,
+            "firstMaxMs": 2.3,
+            "p50Ms": 1.5,
+            "p95Ms": 1.9,
+            "draws": 231,
+            "triangles": 264454
+          },
+          "archwell-service": {
+            "firstMedianMs": 1.75,
+            "firstMaxMs": 1.8,
+            "p50Ms": 1.2,
+            "p95Ms": 1.6,
+            "draws": 125,
+            "triangles": 233187
+          },
+          "tech": {
+            "firstMedianMs": 13.05,
+            "firstMaxMs": 13.2,
+            "p50Ms": 3.1,
+            "p95Ms": 3.6,
+            "draws": 700,
+            "triangles": 507217
+          },
+          "york": {
+            "firstMedianMs": 3.05,
+            "firstMaxMs": 3.2,
+            "p50Ms": 1.6,
+            "p95Ms": 2.4,
+            "draws": 279,
+            "triangles": 275232
+          },
+          "player": {
+            "firstMedianMs": 221.6,
+            "firstMaxMs": 224.1,
+            "p50Ms": 4.8,
+            "p95Ms": 5.3,
+            "draws": 1506,
+            "triangles": 746564
+          }
+        }
+      }
+    },
+    "geometry-1-warmup-0": {
+      "runs": 2,
+      "medianAssetsObservedAtMs": 2918.9,
+      "resourceRequests": [
+        10,
+        10
+      ],
+      "medianTransferBytes": 2278181.0,
+      "medianDistinctEncodedBytes": 2275181.0,
+      "medianIncrementalNightPlayerMs": 0.17,
+      "medianFirstDayMaximumMs": 4178.1,
+      "maxFirstDayMs": 4193.9,
+      "firstDayViewsOver100Ms": 8,
+      "views": {
+        "day": {
+          "pma": {
+            "firstMedianMs": 4178.1,
+            "firstMaxMs": 4193.9,
+            "p50Ms": 1.75,
+            "p95Ms": 2.1,
+            "draws": 154,
+            "triangles": 239571
+          },
+          "mcdonalds": {
+            "firstMedianMs": 600.4,
+            "firstMaxMs": 612.1,
+            "p50Ms": 1.45,
+            "p95Ms": 1.9,
+            "draws": 129,
+            "triangles": 217730
+          },
+          "archwell": {
+            "firstMedianMs": 23.0,
+            "firstMaxMs": 23.7,
+            "p50Ms": 1.8,
+            "p95Ms": 2.2,
+            "draws": 223,
+            "triangles": 261118
+          },
+          "archwell-service": {
+            "firstMedianMs": 4.1,
+            "firstMaxMs": 4.2,
+            "p50Ms": 1.5,
+            "p95Ms": 1.8,
+            "draws": 160,
+            "triangles": 238643
+          },
+          "tech": {
+            "firstMedianMs": 3091.7,
+            "firstMaxMs": 3092.7,
+            "p50Ms": 3.1,
+            "p95Ms": 3.6,
+            "draws": 616,
+            "triangles": 509175
+          },
+          "york": {
+            "firstMedianMs": 5.05,
+            "firstMaxMs": 5.1,
+            "p50Ms": 2.25,
+            "p95Ms": 7,
+            "draws": 288,
+            "triangles": 280718
+          },
+          "player": {
+            "firstMedianMs": 792.8,
+            "firstMaxMs": 800.2,
+            "p50Ms": 4.95,
+            "p95Ms": 8.5,
+            "draws": 1395,
+            "triangles": 822976
+          }
+        },
+        "night": {
+          "pma": {
+            "firstMedianMs": 3.0,
+            "firstMaxMs": 3.1,
+            "p50Ms": 1.5,
+            "p95Ms": 2.1,
+            "draws": 154,
+            "triangles": 239571
+          },
+          "mcdonalds": {
+            "firstMedianMs": 2.2,
+            "firstMaxMs": 2.4,
+            "p50Ms": 1.35,
+            "p95Ms": 1.7,
+            "draws": 129,
+            "triangles": 217730
+          },
+          "archwell": {
+            "firstMedianMs": 2.55,
+            "firstMaxMs": 2.6,
+            "p50Ms": 1.6,
+            "p95Ms": 2,
+            "draws": 259,
+            "triangles": 267354
+          },
+          "archwell-service": {
+            "firstMedianMs": 2.05,
+            "firstMaxMs": 2.1,
+            "p50Ms": 1.45,
+            "p95Ms": 2,
+            "draws": 160,
+            "triangles": 238643
+          },
+          "tech": {
+            "firstMedianMs": 12.95,
+            "firstMaxMs": 13.1,
+            "p50Ms": 3.25,
+            "p95Ms": 3.5,
+            "draws": 702,
+            "triangles": 507921
+          },
+          "york": {
+            "firstMedianMs": 3.4,
+            "firstMaxMs": 3.4,
+            "p50Ms": 1.8,
+            "p95Ms": 2.1,
+            "draws": 285,
+            "triangles": 275486
+          },
+          "player": {
+            "firstMedianMs": 220.95,
+            "firstMaxMs": 221.4,
+            "p50Ms": 5.5,
+            "p95Ms": 6.5,
+            "draws": 1534,
+            "triangles": 751606
+          }
+        }
+      }
+    }
+  },
+  "firstNightPlayerFrameMs": {
+    "geometry-1-warmup-1": [
+      216.7,
+      216.6
+    ],
+    "geometry-0-warmup-0": [
+      228.2,
+      218.4
+    ],
+    "geometry-0-warmup-1": [
+      224.1,
+      219.1
+    ],
+    "geometry-1-warmup-0": [
+      221.4,
+      220.5
+    ]
+  },
+  "isolatedFirstUse": {
+    "disabled": {
+      "runs": 3,
+      "maxPmaMs": 652.4,
+      "medianFirstViewMaximumMs": 645.4,
+      "worstAddedMs": 650.4
+    },
+    "enabled": {
+      "runs": 3,
+      "maxPmaMs": 13.2,
+      "medianFirstViewMaximumMs": 9.2,
+      "worstAddedMs": 11.6
+    }
+  },
+  "live": {
+    "baseline": {
+      "fps": 59.93,
+      "frames": 339,
+      "p50FrameMs": 16.7,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 17.3,
+      "maxDrawCalls": 1413,
+      "maxRendererSubmitMs": 11.5,
+      "durationSec": 5.66
+    },
+    "candidate": {
+      "fps": 60.04,
+      "frames": 340,
+      "p50FrameMs": 16.7,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 17.2,
+      "maxDrawCalls": 1360,
+      "maxRendererSubmitMs": 6.2,
+      "durationSec": 5.66
+    }
+  },
+  "fallback": {
+    "state": "fallback",
+    "error": "TypeError: Failed to fetch",
+    "attached": false,
+    "baselineSurface": true
+  },
+  "textureFallback": {
+    "state": "fallback",
+    "objects": 0,
+    "attached": false
+  },
+  "uncompressed": {
+    "state": "ready",
+    "loaded": 25,
+    "requests": [
+      "/assets/models/t044/models/packed.glb"
+    ]
+  },
+  "resourceRelease": {
+    "before": {
+      "geometries": 1709,
+      "textures": 114
+    },
+    "after": {
+      "geometries": 1557,
+      "textures": 105
+    },
+    "objects": 227,
+    "retained": 0,
+    "state": "disposed",
+    "root": false
+  },
+  "ordinaryStart": {
+    "active": true,
+    "loaded": 25,
+    "water": false,
+    "expanded": false
+  },
+  "ordinaryWithPerf01": {
+    "active": true,
+    "loaded": 25,
+    "warmup": {
+      "state": "ready",
+      "textureUploads": 85,
+      "estimatedUploadBytes": 100561618,
+      "maxUploadMs": 3.399999998509884,
+      "shaderVariants": 39,
+      "worldPrograms": [
+        {
+          "shadows": false,
+          "added": 78,
+          "elapsedMs": 1045
+        },
+        {
+          "shadows": true,
+          "added": 82,
+          "elapsedMs": 1987.7000000029802
+        }
+      ],
+      "shadowConfigurations": [
+        false,
+        true
+      ],
+      "elapsedMs": 3081.60000000149,
+      "errors": []
+    }
+  },
+  "captures": [
+    {
+      "file": "captures/original-day-archwell-service.jpg",
+      "sha256": "0a0e2ec9f2690487c14aabaa9de82b72e2740a8d48d3b36b0ca844519c72da73"
+    },
+    {
+      "file": "captures/original-day-archwell.jpg",
+      "sha256": "f5e9599f267b7b190e4ace4326612a125d0925695351100777a135ae3d9e961a"
+    },
+    {
+      "file": "captures/original-day-mcdonalds.jpg",
+      "sha256": "abf28cf1d2f7430b5e7857f0194f178d642cb98c641204de31817b8afb64ce48"
+    },
+    {
+      "file": "captures/original-day-player.jpg",
+      "sha256": "2ed81d9ca9d86a77cd8ee55b32760e220fa5d7f8875b217e5655484840e9207f"
+    },
+    {
+      "file": "captures/original-day-pma.jpg",
+      "sha256": "cedbbab5515305e0c3121b7d3563682ce1bc51f811a5611f042b50d13971d1c5"
+    },
+    {
+      "file": "captures/original-day-tech.jpg",
+      "sha256": "2f072bf2f19dba89536bb165cdf854cd8df780ebd7e97964adc564ccdf42fbac"
+    },
+    {
+      "file": "captures/original-day-york.jpg",
+      "sha256": "ffbbbd950c469f67685de9db9cce25df2fc04f0dda304a3f571199386ec82635"
+    },
+    {
+      "file": "captures/original-night-archwell-service.jpg",
+      "sha256": "f9604c244546655023e98d351fd3cb4819ec1aacbe76d9ebf3158efdfebdf884"
+    },
+    {
+      "file": "captures/original-night-archwell.jpg",
+      "sha256": "0e2d08edaa85bfe6c87b6b5a22b311d0b8ef9485ac003f2e8ec18fc6bc99de98"
+    },
+    {
+      "file": "captures/original-night-mcdonalds.jpg",
+      "sha256": "6b3bd132d268cc8104dddc5b0e9dc3256ea0b65c860d55d13eba8a1d359b6f12"
+    },
+    {
+      "file": "captures/original-night-player.jpg",
+      "sha256": "b8807007fc9d1327cd05cce223cd8a14b016eef971a819eec2a582b74deaa9ad"
+    },
+    {
+      "file": "captures/original-night-pma.jpg",
+      "sha256": "1672988181e28f1f886096768a64eed6105932272371d2b8dd1b06282f91da2d"
+    },
+    {
+      "file": "captures/original-night-tech.jpg",
+      "sha256": "0d76154c3006e21f043ccc0cf8feda2bf63fa69e8b0b4d32203010c62d8e3a1c"
+    },
+    {
+      "file": "captures/original-night-york.jpg",
+      "sha256": "de7ea4cc6489b575241ee58350b74719587d33cebccb060ac4c970b3565a1773"
+    },
+    {
+      "file": "captures/packed-day-archwell-service.jpg",
+      "sha256": "0a0e2ec9f2690487c14aabaa9de82b72e2740a8d48d3b36b0ca844519c72da73"
+    },
+    {
+      "file": "captures/packed-day-archwell.jpg",
+      "sha256": "1148d66d975c31f48e7e9aade3b2bb42a9c9fc963c9cc6786471e567deed9b1e"
+    },
+    {
+      "file": "captures/packed-day-mcdonalds.jpg",
+      "sha256": "d1f1767b5bfd26c656dcd19ff3727cef266a9a43ba309f7ac2a9ec5bec5f040c"
+    },
+    {
+      "file": "captures/packed-day-player.jpg",
+      "sha256": "dd4b5bd1002f68b56d3230997b4b2d4bb0b71d1bc3742ace4bd73aa26470f9bc"
+    },
+    {
+      "file": "captures/packed-day-pma.jpg",
+      "sha256": "b41863f2560b520750f40c68869cc266ba4f53ffd1ac0c68b5659c141cc8c490"
+    },
+    {
+      "file": "captures/packed-day-tech.jpg",
+      "sha256": "2f072bf2f19dba89536bb165cdf854cd8df780ebd7e97964adc564ccdf42fbac"
+    },
+    {
+      "file": "captures/packed-day-york.jpg",
+      "sha256": "304d108474dfcc8c1a595fbe6e43c13d14b97ded613e39bdf63be82f5fe859cd"
+    },
+    {
+      "file": "captures/packed-night-archwell-service.jpg",
+      "sha256": "f9604c244546655023e98d351fd3cb4819ec1aacbe76d9ebf3158efdfebdf884"
+    },
+    {
+      "file": "captures/packed-night-archwell.jpg",
+      "sha256": "fd3501dbac1c282c37dea9243de763d42a31cf1a042121bb2710490d37249b55"
+    },
+    {
+      "file": "captures/packed-night-mcdonalds.jpg",
+      "sha256": "9ac3f6c68290cf89f8dbfad623b850de3dc1a4369877cf675c766f89fad8e13e"
+    },
+    {
+      "file": "captures/packed-night-player.jpg",
+      "sha256": "a845e3f674bf0e1ce5140eafd1937ae6c0562dc5111bde72d94bcd22e4723197"
+    },
+    {
+      "file": "captures/packed-night-pma.jpg",
+      "sha256": "c06fe73095eab219be43d714c13cdfccf338916aef62c1d5df1349ec1cf1eed8"
+    },
+    {
+      "file": "captures/packed-night-tech.jpg",
+      "sha256": "0d76154c3006e21f043ccc0cf8feda2bf63fa69e8b0b4d32203010c62d8e3a1c"
+    },
+    {
+      "file": "captures/packed-night-york.jpg",
+      "sha256": "7f37d5c5188a302ee044e02c83d87fd8a7762771c182b2ba8f94aceb19ba128e"
+    }
+  ],
+  "telemetrySha256": "28626b0c32de551aca660acbf0f8d4db5b913bb757c3799eb6cb1a213e761068"
+}

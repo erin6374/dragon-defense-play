@@ -125,12 +125,51 @@ def summarize(rows):
     return result
 
 
+def isolate_first_use(playwright, server, errors, prewarm):
+    """Prime the legacy world, then time the first use of only the new layer."""
+    browser = playwright.chromium.launch(channel="msedge", args=FLAGS)
+    try:
+        page = helpers["open_game"](browser, server, errors, ROUTE + ("&perf01=1" if prewarm else ""))
+        page.evaluate("() => __DD_QA.t044Perf01Ready()")
+        return page.evaluate("""({views,seed})=>{
+          const q=__DD_QA,T=__DD_THREE,r=__DD_RENDERER,gl=r.getContext();
+          const layer=__DD_SCENE.getObjectByName('T04.4 five-site architecture');
+          const camera=new T.PerspectiveCamera(48,960/540,.1,1600);
+          const cases={...views,player:null};
+          __DD_BENCHMARK.reseed(seed);q.start(1);q.closeCinematic();q.cinematicStage('quiet');
+          q.clearMeteors();q.qaSettleAtmosphere();
+          const render=view=>{
+            if(view){camera.position.fromArray(view[0]);camera.lookAt(...view[1]);}
+            const start=performance.now();
+            q.renderFrame(view?camera:null,0);gl.finish();
+            return {ms:performance.now()-start,draws:r.info.render.calls};
+          };
+          const first={};
+          try {
+            layer.visible=false;
+            for(const view of Object.values(cases)) for(let i=0;i<3;i++)render(view);
+            for(const [name,view] of Object.entries(cases)){
+              layer.visible=false;
+              const baseline=render(view);
+              layer.visible=true;
+              first[name]={baseline,architecture:render(view)};
+            }
+          } finally {layer.visible=true;}
+          if(gl.isContextLost())throw Error('Context lost during isolated first-use capture');
+          return {first,warmup:q.t044Perf01Stats(),renderer:gl.getParameter(
+            gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)};
+        }""", {"views": helpers["VIEWS"], "seed": SEED})
+    finally:
+        browser.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--pairs", type=int, default=5)
     parser.add_argument("--matrix", type=int, default=2, help="Repetitions of the packed geometry × PERF01 matrix")
+    parser.add_argument("--isolate", type=int, default=0, help="Fresh runs per PERF01 state after preparing legacy views")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     repos = {"baseline": args.baseline.resolve(), "candidate": Path(__file__).resolve().parents[1]}
@@ -139,7 +178,7 @@ def main():
         "startET": datetime.now().astimezone().isoformat(timespec="seconds"),
         "commits": {k: subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=v, text=True).strip()
                     for k, v in repos.items()},
-        "flags": FLAGS, "errors": [], "runs": [], "matrix": [],
+        "flags": FLAGS, "errors": [], "runs": [], "matrix": [], "isolatedFirstUse": [],
     }
     order = random.Random(SEED)
     pair_order = [index % 2 for index in range(args.pairs)]
@@ -161,6 +200,12 @@ def main():
                     run = cold_case(p, servers["candidate"], args.output, report["errors"],
                                     geometry=geometry, prewarm=warm)
                     report["matrix"].append({"variant": variant, "repeat": rep + 1, **run})
+            for rep in range(args.isolate):
+                order_pair = (True, False) if rep % 2 else (False, True)
+                for warm in order_pair:
+                    print(f"Isolated first use {rep + 1}/{args.isolate} prewarm={warm}", flush=True)
+                    run = isolate_first_use(p, servers["candidate"], report["errors"], warm)
+                    report["isolatedFirstUse"].append({"prewarm": warm, "repeat": rep + 1, **run})
             assert not report["errors"], report["errors"]
         report["summary"] = summarize(report["runs"]) if report["runs"] else {}
         report["matrixSummary"] = summarize(report["matrix"]) if report["matrix"] else {}

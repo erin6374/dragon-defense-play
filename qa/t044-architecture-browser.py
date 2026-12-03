@@ -48,7 +48,12 @@ def open_game(browser, server, errors, route=FRAME_ROUTE, block=None, disable_de
     if disable_decompression:
         page.add_init_script("Object.defineProperty(window,'DecompressionStream',{value:undefined});")
     page.goto(f"http://127.0.0.1:{server.server_port}{route}", wait_until="domcontentloaded")
-    page.wait_for_function("() => window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady", timeout=120000)
+    if disable_decompression:
+        # The separately compressed school mesh uses its own game fallback on
+        # this route. Wait for the game bridge instead of that optional mesh.
+        page.wait_for_function("() => Boolean(window.__DD_QA)", timeout=120000)
+    else:
+        page.wait_for_function("() => window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady", timeout=120000)
     page.evaluate("() => __DD_QA.t044Ready?.()")
     return page
 
