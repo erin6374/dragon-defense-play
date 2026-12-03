@@ -1,0 +1,194 @@
+import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+
+export async function runRegressions({chromium,url,head,output,backend}) {
+  const report = {source:head,checks:[],errors:[]};
+  let browser;
+  try {
+    browser = await chromium.launch({
+      ...(process.env.DD_QA_CHROMIUM ? {executablePath:process.env.DD_QA_CHROMIUM} : {channel:'chrome'}),
+      args:['--use-gl=angle','--use-angle='+backend,'--ignore-gpu-blocklist',
+        ...(backend==='swiftshader'?['--enable-unsafe-swiftshader']:[])]
+    });
+    const page = await browser.newPage({viewport:{width:1280,height:720},serviceWorkers:'block'});
+    page.on('pageerror',e=>report.errors.push(String(e)));
+    page.on('console',m=>{
+      if (/shader error|shader compilation|program not valid|GL_INVALID_OPERATION|WebGL context lost/i.test(m.text())) report.errors.push(m.text());
+    });
+    await page.addInitScript(()=>{
+      let seed=20261202;
+      Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+    });
+    const target = new URL(url);
+    target.search = 'c02=1&park13=1&qa=1&motion=1&benchmark=1&perf01=1';
+    await page.goto(target.href);
+    await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:120000});
+    report.identity = await page.evaluate(async()=>{
+      await window.__DD_PERF01.ready;
+      const gl=window.__DD_RENDERER.getContext(), e=gl.getExtension('WEBGL_debug_renderer_info');
+      return {renderer:e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):null,perf01:window.__DD_PERF01.snapshot()};
+    });
+    assert.equal(report.identity.perf01.warmup.state,'ready');
+    assert.ok(report.identity.perf01.cells.some(cell=>cell.savedDraws>0));
+    report.checks.push({name:'production bootstrap completed',result:report.identity.perf01});
+    const check = async (name,input,validate) => {
+      const result=await page.evaluate(input);
+      validate(result);
+      report.checks.push({name,result});
+      console.log('PERF01 PASS '+name);
+    };
+
+    await check('Park13 breach changes the struck owner and repair restores it',async()=>{
+      const q=window.__DD_QA;
+      q.start(1);q.closeCinematic();q.toggleFreeFlight(true);q.toggleDragon(false);q.repairAllBuildings();
+      const id='park13-1012856',x=-370.23,z=-158.9;
+      const inspect = xx=>({start:{x:xx,y:4.4,z:z-10},end:{x:xx,y:4,z:z+1}});
+      const fixture=[x,x-.5,x+.5].map(inspect).find(f=>q.park13ProbeContact(f.start,f.end)?.id===id);
+      if (!fixture) throw Error('Park13 contact unavailable');
+      const {loadPark13Expansion}=await import('/src/rendering/park13-expansion.js');
+      const {records}=await loadPark13Expansion();
+      const neighbors=records.map(n=>[n.id,q.park13OwnerState(n.id)?.damage]);
+      const before=q.park13OwnerState(id);
+      const hit=q.park13TraceImpact(fixture.start,fixture.end,1.35);
+      const after=q.park13OwnerState(id);
+      q.renderFrame(null,0);
+      const changed=neighbors.filter(([owner,damage])=>owner!==id&&q.park13OwnerState(owner)?.damage!==damage);
+      q.repairAllBuildings();
+      const repaired=q.park13OwnerState(id);
+      return {before:before.damage,collider:hit.result?.id,damage:after.damage,proxy:after.proxy,
+        changed,repaired:repaired.damage};
+    },r=>{
+      assert.equal(r.collider,'park13-1012856');
+      assert.equal(r.before,0);assert.ok(Math.abs(r.damage-.05)<.002);assert.equal(r.proxy,'breach-triangles');
+      assert.deepEqual(r.changed,[]);assert.equal(r.repaired,0);
+    });
+
+    await check('legacy damage owner, collapse rendering and repair',()=>{
+      const q=window.__DD_QA,T=window.__DD_THREE;
+      q.repairAllBuildings();q.clearMeteors();
+      const id='1050174',b=q.getCity().buildings.find(row=>row.id===id);
+      const e=window.__DD_NORTH_BROAD.findEntry(id);
+      let target;
+      for(let i=1;i<20&&!target;i++)for(let j=1;j<20&&!target;j++){
+        const x=b.x-b.w/2+b.w*i/20,z=b.z-b.d/2+b.d*j/20;
+        if(q.park13ProbeContact({x,y:80,z},{x,y:.7,z})?.id===id) target={x,z};
+      }
+      if(!target)throw Error('Legacy contact unavailable');
+      const others=q.getCity().buildings.filter(row=>row.id!==id).map(row=>[row,row.damage]);
+      const hits=[];
+      for(const size of [1.35,8,3.6]){
+        q.clearMeteors();
+        const spawn=q.spawnTestMeteorAt(target.x,Math.max(.7,b.h*.55),target.z,size,'iron');
+        if(!spawn.ok)throw Error(spawn.error);
+        for(let i=0;i<60;i++)q.advanceSimulation(15);
+        hits.push({damage:b.damage,visible:e.model.visible});
+      }
+      const cam=new T.PerspectiveCamera(48,1280/720,.1,900);
+      cam.position.set(b.x+8,b.h+12,b.z+25);cam.lookAt(b.x,b.h*.35,b.z);
+      const reappeared=[];
+      for(let i=0;i<12;i++){q.advanceSimulation(15);q.renderFrame(cam,0);if(e.model.visible)reappeared.push(i);}
+      const result={hits,reappeared,changed:others.filter(([row,damage])=>row.damage!==damage).map(([row])=>row.id),
+        school:q.getSchoolDamage(),full:b.fullCollapseReconciled};
+      q.repairAllBuildings();
+      return {...result,repaired:{damage:b.damage,visible:e.model.visible}};
+    },r=>{
+      assert.deepEqual(r.hits.map(h=>[Math.round(h.damage*100),h.visible]),[[10,true],[60,true],[100,false]]);
+      assert.deepEqual(r.changed,[]);assert.deepEqual(r.reappeared,[]);assert.equal(r.school,0);assert.equal(r.full,true);
+      assert.deepEqual(r.repaired,{damage:0,visible:true});
+    });
+
+    await check('water main and subway suppression with one train',()=>{
+      const q=window.__DD_QA;
+      q.start(1);q.closeCinematic();
+      q.triggerWaterMain(0,16.25,4.2);q.runPresetSubway();q.igniteAt(0,2,16.25);
+      q.advanceSimulation(12);q.renderFrame(null,0);
+      return {...q.waterVisualAudit(),train:q.getSubwayCarsCount()};
+    },r=>{
+      assert.equal(r.enabled,false);assert.equal(r.activeWaterParticles,0);assert.equal(r.waterBillboards,0);
+      assert.equal(r.renderedWaterBillboards,0);assert.ok(r.waterfalls.every(w=>!w.visible));
+      assert.equal(r.train,1);assert.ok(r.runoff.runoffVolume>0);assert.ok(r.blockedWaterCalls>0);
+    });
+
+    const before=await page.evaluate(()=>{
+      const q=window.__DD_QA;
+      q.start(1);q.closeCinematic();q.toggleFreeFlight(true);q.toggleDragon(true);q.move(0,22);
+      return q.pavementEvidence();
+    });
+    await page.keyboard.down('KeyD');
+    try {
+      await page.evaluate(()=>{const q=window.__DD_QA;q.advanceSimulation(48);q.renderFrame(null,0);});
+    } finally {await page.keyboard.up('KeyD');}
+    const after=await page.evaluate(()=>window.__DD_QA.pavementEvidence());
+    assert.ok(after.x>before.x+1);assert.equal(after.hp,before.hp);assert.equal(after.score,before.score);
+    report.checks.push({name:'ordinary keyboard control responds on the production frame path',result:{before,after}});
+
+    await check('spatial cells preserve pixels, cull offscreen, and scale to 5000 models',async()=>{
+      const {batchStaticCells}=await import('/src/rendering/perf01/static-cells.js');
+      const T=window.__DD_THREE;
+      const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+      renderer.setSize(480,270,false);
+      const gl=renderer.getContext();
+      const results=[];
+      for(const count of [1000,3000,5000]){
+        const scene=new T.Scene();scene.background=new T.Color(0x667788);
+        const root=new T.Group();scene.add(root);
+        scene.add(new T.HemisphereLight(0xffffff,0x888888,2));
+        const sun=new T.DirectionalLight(0xffffff,1);sun.position.set(3,10,2);scene.add(sun);
+        const materials=[0x805643,0x867651,0x717a75,0x8c8d91].map(color=>new T.MeshStandardMaterial({color,roughness:.85}));
+        const geometry=new T.BoxGeometry(1,1,1), parapet=new T.BoxGeometry(1,1,.85);
+        for(let i=0;i<count;i++){
+          const mesh=new T.Mesh(i%5===0?parapet:geometry,materials[i%4]);
+          mesh.position.set((i%100)*8,2,Math.floor(i/100)*8);
+          mesh.scale.set(5,4+i%3,5);
+          root.add(mesh);
+        }
+        const camera=new T.PerspectiveCamera(50,480/270,.1,1000);
+        camera.position.set(32,20,-18);camera.lookAt(115,0,36);
+        const draw=()=>{
+          renderer.render(scene,camera);gl.finish();
+          const samples=[];
+          for(let k=0;k<14;k++){const t=performance.now();renderer.render(scene,camera);gl.finish();samples.push(performance.now()-t);}
+          const pixels=new Uint8Array(480*270*4);
+          gl.readPixels(0,0,480,270,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+          return {pixels,samples,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};
+        };
+        const before=draw();
+        const batch=batchStaticCells(T,root,{cellSize:40});
+        const after=draw();
+        let mismatched=0,maxDelta=0;
+        for(let i=0;i<before.pixels.length;i++){
+          const d=Math.abs(before.pixels[i]-after.pixels[i]);if(d>1)mismatched++;maxDelta=Math.max(maxDelta,d);
+        }
+        camera.position.set(-100,20,-100);camera.lookAt(-120,20,-120);
+        const offscreen=draw();
+        batch.dispose();
+        const restored=root.children.length===count&&root.children.every(mesh=>mesh.visible);
+        for(const material of materials)material.dispose();
+        geometry.dispose();parapet.dispose();
+        const strip=({pixels,...obj})=>obj;
+        results.push({count,stats:batch.stats,before:strip(before),after:strip(after),offscreen:strip(offscreen),mismatched,maxDelta,restored});
+      }
+      renderer.dispose();renderer.forceContextLoss();
+      return results;
+    },rows=>{
+      for(const r of rows){
+        assert.ok(r.after.calls<r.before.calls*.8,JSON.stringify(r));
+        assert.equal(r.offscreen.calls,0);assert.ok(r.mismatched<=40,JSON.stringify(r));
+        assert.equal(r.restored,true);
+      }
+    });
+
+    await page.evaluate(()=>window.__DD_QA.renderFrame(null,0));
+    await page.screenshot({path:resolve(output,'perf01-game.png')});
+    assert.deepEqual(report.errors,[]);
+    report.pass=true;
+  } catch(e) {
+    report.errors.push(String(e));report.pass=false;console.error(e);
+  } finally {
+    await browser?.close();
+    await writeFile(resolve(output,'regressions.json'),JSON.stringify(report,null,2));
+  }
+  return report;
+}
+

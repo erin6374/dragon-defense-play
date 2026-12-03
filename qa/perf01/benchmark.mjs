@@ -6,6 +6,7 @@ import {createServer} from 'node:http';
 import {cpus, platform, release} from 'node:os';
 import {extname, relative, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {runRegressions} from './regressions.mjs';
 
 const {chromium} = await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)));
 const [outputArg, ...roots] = process.argv.slice(2);
@@ -126,7 +127,7 @@ async function run({head,url}, state) {
     });
     record.browser = browser.version();
     const page = await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1,serviceWorkers:'block'});
-    page.on('pageerror',e=>record.errors.push(String(e)));
+    page.on('pageerror',e=>{record.errors.push(String(e));console.error(label,e);});
     page.on('console',m=>{
       if (/shader error|shader compilation|program not valid|GL_INVALID_OPERATION|WebGL context lost/i.test(m.text())) record.errors.push(m.text());
     });
@@ -157,6 +158,7 @@ async function run({head,url}, state) {
         startupTasks:window.__perf01BenchmarkLongTasks.slice()};
     });
     if (backend === 'd3d11') assert.match(record.identity.renderer ?? '',/NVIDIA GeForce RTX 3060.*D3D11/i);
+    if (record.identity.warmup) assert.equal(record.identity.warmup.warmup.state,'ready',JSON.stringify(record.identity.warmup));
     for (const phase of ['cold','warm']) {
       const result = await sample(page,phase,state);
       const {samples, scene, ...summary} = result;
@@ -194,10 +196,15 @@ try {
     sources.push({head,...await serve(root)});
   }
   if (backend === 'd3d11') manifest.driver = execFileSync('nvidia-smi',['--query-gpu=name,driver_version,memory.total','--format=csv,noheader'],{encoding:'utf8'}).trim();
-  for (let rep=1;rep<=repeats;rep++) for (const preset of presets) for (const scene of scenes) {
+  if (process.env.PERF01_REGRESSION_ONLY !== '1') for (let rep=1;rep<=repeats;rep++) for (const preset of presets) for (const scene of scenes) {
     if (scene === 'transition' && preset !== 'cinematic') continue;
     const ordered = (rep%2===1 ? sources : sources.slice().reverse());
     for (const source of ordered) await run(source,{rep,preset,scene});
+  }
+  if (process.env.PERF01_REGRESSION === '1' || process.env.PERF01_REGRESSION_ONLY === '1') {
+    const candidate = sources.at(-1);
+    const result = await runRegressions({chromium,...candidate,output,backend});
+    if (!result.pass) manifest.errors.push({head:candidate.head,errors:result.errors});
   }
 } finally {
   for (const {server} of sources) server.close();

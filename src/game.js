@@ -7421,7 +7421,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
 }
 if(previewOptions.get('perf01')==='1'){
  const perf01=createPerf01(THREE,renderer,scene,camera,{
-  street:neighborhood.streetOrigins()[0], effects,
+  street:staticGroup.getObjectByName('Viewer street grid and public realm'), effects,
   materials:[...rockMaterialVariants,ironMeteorMaterial,moltenMaterial,flamingMaterial,fastImpactMaterial,
    bluePlasmaMaterial,greenPlasmaMaterial,fizzingFireMaterial,goldRedPlasmaMaterial,purpleCrystalMaterial],
   sprites:[threatCoronaMat,bluePowerupCoronaMat,greenPowerupCoronaMat,purplePowerupCoronaMat,
