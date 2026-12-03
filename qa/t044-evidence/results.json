@@ -1,0 +1,366 @@
+{
+  "timestampsET": {
+    "native": "2026-12-03T01:52:03-05:00",
+    "perf01Interaction": "2026-12-03T01:53:53-05:00"
+  },
+  "commits": {
+    "baseline": "02ee016a5689dcb86931603996f62aa6b9d2402c",
+    "candidate": "4c25052684c0bb1c28e7e5b8a154f85af789ae4e"
+  },
+  "browser": "158.0.4370.45",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": [
+    960,
+    540
+  ],
+  "framebuffer": [
+    921,
+    518
+  ],
+  "dayPairs": 5,
+  "dayWarmFramesPerViewPerVariant": 75,
+  "day": {
+    "baseline": {
+      "pma": {
+        "draws": 123,
+        "triangles": 229943,
+        "cpuP50": 1.6,
+        "syncedP50": 1.6,
+        "syncedP95": 2.2,
+        "firstMedian": 169.4,
+        "firstMax": 3331
+      },
+      "mcdonalds": {
+        "draws": 106,
+        "triangles": 213188,
+        "cpuP50": 1.4,
+        "syncedP50": 1.4,
+        "syncedP95": 2.2,
+        "firstMedian": 64.1,
+        "firstMax": 574.8
+      },
+      "archwell": {
+        "draws": 195,
+        "triangles": 258218,
+        "cpuP50": 1.6,
+        "syncedP50": 1.6,
+        "syncedP95": 2.2,
+        "firstMedian": 10.3,
+        "firstMax": 21.9
+      },
+      "archwell-service": {
+        "draws": 125,
+        "triangles": 233187,
+        "cpuP50": 1.3,
+        "syncedP50": 1.3,
+        "syncedP95": 1.8,
+        "firstMedian": 2.8,
+        "firstMax": 2.9
+      },
+      "tech": {
+        "draws": 614,
+        "triangles": 508471,
+        "cpuP50": 2.9,
+        "syncedP50": 3,
+        "syncedP95": 3.8,
+        "firstMedian": 215.1,
+        "firstMax": 3150.4
+      },
+      "york": {
+        "draws": 282,
+        "triangles": 280464,
+        "cpuP50": 1.8,
+        "syncedP50": 1.8,
+        "syncedP95": 2.4,
+        "firstMedian": 4,
+        "firstMax": 4.2
+      },
+      "player": {
+        "draws": 1367,
+        "triangles": 817934,
+        "cpuP50": 4.6,
+        "syncedP50": 4.6,
+        "syncedP95": 5.6,
+        "firstMedian": 102.8,
+        "firstMax": 980
+      }
+    },
+    "candidate": {
+      "pma": {
+        "draws": 154,
+        "triangles": 239571,
+        "cpuP50": 1.8,
+        "syncedP50": 1.8,
+        "syncedP95": 2.3,
+        "firstMedian": 225.4,
+        "firstMax": 1066.6
+      },
+      "mcdonalds": {
+        "draws": 129,
+        "triangles": 217730,
+        "cpuP50": 1.5,
+        "syncedP50": 1.5,
+        "syncedP95": 2.5,
+        "firstMedian": 81.6,
+        "firstMax": 90.2
+      },
+      "archwell": {
+        "draws": 223,
+        "triangles": 261118,
+        "cpuP50": 1.9,
+        "syncedP50": 1.9,
+        "syncedP95": 2.8,
+        "firstMedian": 10.1,
+        "firstMax": 11.6
+      },
+      "archwell-service": {
+        "draws": 160,
+        "triangles": 238643,
+        "cpuP50": 1.6,
+        "syncedP50": 1.6,
+        "syncedP95": 2.3,
+        "firstMedian": 4.4,
+        "firstMax": 5.7
+      },
+      "tech": {
+        "draws": 616,
+        "triangles": 509175,
+        "cpuP50": 3,
+        "syncedP50": 3,
+        "syncedP95": 3.9,
+        "firstMedian": 221.8,
+        "firstMax": 229.4
+      },
+      "york": {
+        "draws": 288,
+        "triangles": 280718,
+        "cpuP50": 1.8,
+        "syncedP50": 1.8,
+        "syncedP95": 2.9,
+        "firstMedian": 4.4,
+        "firstMax": 5.2
+      },
+      "player": {
+        "draws": 1421,
+        "triangles": 822976,
+        "cpuP50": 5.1,
+        "syncedP50": 5.1,
+        "syncedP95": 6.6,
+        "firstMedian": 116.4,
+        "firstMax": 121.5
+      }
+    }
+  },
+  "live": {
+    "baseline": {
+      "fps": 59.99,
+      "frames": 340,
+      "p50FrameMs": 16.7,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 17.7,
+      "maxDrawCalls": 1368,
+      "maxRendererSubmitMs": 7.1,
+      "durationSec": 5.67
+    },
+    "candidate": {
+      "fps": 60.09,
+      "frames": 340,
+      "p50FrameMs": 16.7,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 17.2,
+      "maxDrawCalls": 1406,
+      "maxRendererSubmitMs": 6.6,
+      "durationSec": 5.66
+    }
+  },
+  "placements": 25,
+  "maximumSourceBoundsErrorMetres": 4.925450384618557e-05,
+  "maximumSupportErrorMetres": 7.063150397890183e-09,
+  "minimumRearRoadClearanceMetres": 4.892499551074218,
+  "sidewalk": [
+    {
+      "id": "p13-c02-tech-curbside-bike-rack",
+      "clearMetres": 2.504999997019766,
+      "pedestrianCenterlineGapMetres": 0.7649999970197676
+    },
+    {
+      "id": "p13-c02-york-curbside-waste-station",
+      "clearMetres": 1.9435000068800825,
+      "pedestrianCenterlineGapMetres": 0.47000000685453713
+    }
+  ],
+  "lod": [
+    {
+      "input": 943,
+      "draws": 95,
+      "triangles": 21404
+    },
+    {
+      "input": 613,
+      "draws": 91,
+      "triangles": 10960
+    },
+    {
+      "input": 429,
+      "draws": 81,
+      "triangles": 6576
+    }
+  ],
+  "fallback": {
+    "state": "fallback",
+    "error": "TypeError: Failed to fetch",
+    "attached": false,
+    "baselineSurface": true
+  },
+  "ordinaryStart": {
+    "active": true,
+    "loaded": 25,
+    "water": false,
+    "expanded": false
+  },
+  "perf01Interaction": [
+    {
+      "geometry": false,
+      "sharedPrewarm": false,
+      "prepMs": 0,
+      "firstPmaMs": 3364.3,
+      "firstPlayerMs": 971.7
+    },
+    {
+      "geometry": true,
+      "sharedPrewarm": true,
+      "prepMs": 3079.3,
+      "firstPmaMs": 65.9,
+      "firstPlayerMs": 42.6
+    },
+    {
+      "geometry": true,
+      "sharedPrewarm": false,
+      "prepMs": 0,
+      "firstPmaMs": 626.9,
+      "firstPlayerMs": 101.5
+    },
+    {
+      "geometry": false,
+      "sharedPrewarm": true,
+      "prepMs": 411.8,
+      "firstPmaMs": 59.9,
+      "firstPlayerMs": 41.3
+    }
+  ],
+  "captures": [
+    {
+      "file": "captures/baseline-day-archwell-service.jpg",
+      "sha256": "a91a14b87044bf4a4d3f7ed7f7fb6d27daabca2dc20615f5f83ccf417505a69a"
+    },
+    {
+      "file": "captures/baseline-day-archwell.jpg",
+      "sha256": "9583f1de4f17bd351431f54f7166b3a28c0c634f9f96829f82ac6009ed6bb70f"
+    },
+    {
+      "file": "captures/baseline-day-mcdonalds.jpg",
+      "sha256": "396a46982cd79f245d9e084a301810b138159b7c01a1f14e3d9dfa28cef1799d"
+    },
+    {
+      "file": "captures/baseline-day-player.jpg",
+      "sha256": "c08674d7375b4a1c0ca787281af1608e47b0be45e4a6c6cf42761081d69cd998"
+    },
+    {
+      "file": "captures/baseline-day-pma.jpg",
+      "sha256": "5a9511399673645f3d4d6528cb94b6620b07a580e3c8d6987ee2070fc511b978"
+    },
+    {
+      "file": "captures/baseline-day-tech.jpg",
+      "sha256": "3eec9daac287c8952882668ba2d38b0e4a42f45d072fccf465a18597dbb35459"
+    },
+    {
+      "file": "captures/baseline-day-york.jpg",
+      "sha256": "3d99d6bbc3fcfcf7fdcca83003c3073379f2d7bf37cf78f2c2be764e81ef24f7"
+    },
+    {
+      "file": "captures/baseline-night-archwell-service.jpg",
+      "sha256": "005ef89eaaaf58e370ee100d27a3855e9a8159bc0c873d3716615e4f68812226"
+    },
+    {
+      "file": "captures/baseline-night-archwell.jpg",
+      "sha256": "ae5f8068095d09c31c2dd38935282bf1cd512232b0dfd575983457d745cac9da"
+    },
+    {
+      "file": "captures/baseline-night-mcdonalds.jpg",
+      "sha256": "c6937d1f1a5819b793a5dc6782cd20961327e0b456f5a93fc87a5601bae4d1ba"
+    },
+    {
+      "file": "captures/baseline-night-player.jpg",
+      "sha256": "086e0dc119103808484acaf83295127e36d9810dd3ae3c8f7621c19eb90f3817"
+    },
+    {
+      "file": "captures/baseline-night-pma.jpg",
+      "sha256": "8eeba5e8b5d7abbfc132efe08d7d60fb763e595536a736321b940f8481f6f45c"
+    },
+    {
+      "file": "captures/baseline-night-tech.jpg",
+      "sha256": "a1c3c885cda356a10dc8578dd800fa4a79d0d61cf72fd085c6658b765e698271"
+    },
+    {
+      "file": "captures/baseline-night-york.jpg",
+      "sha256": "5c6ae9691accfb00160d2cd41016d76dd55f2b468955911bdb37d4eb37d3fb6b"
+    },
+    {
+      "file": "captures/candidate-day-archwell-service.jpg",
+      "sha256": "0a0e2ec9f2690487c14aabaa9de82b72e2740a8d48d3b36b0ca844519c72da73"
+    },
+    {
+      "file": "captures/candidate-day-archwell.jpg",
+      "sha256": "f5e9599f267b7b190e4ace4326612a125d0925695351100777a135ae3d9e961a"
+    },
+    {
+      "file": "captures/candidate-day-mcdonalds.jpg",
+      "sha256": "abf28cf1d2f7430b5e7857f0194f178d642cb98c641204de31817b8afb64ce48"
+    },
+    {
+      "file": "captures/candidate-day-player.jpg",
+      "sha256": "2ed81d9ca9d86a77cd8ee55b32760e220fa5d7f8875b217e5655484840e9207f"
+    },
+    {
+      "file": "captures/candidate-day-pma.jpg",
+      "sha256": "cedbbab5515305e0c3121b7d3563682ce1bc51f811a5611f042b50d13971d1c5"
+    },
+    {
+      "file": "captures/candidate-day-tech.jpg",
+      "sha256": "2f072bf2f19dba89536bb165cdf854cd8df780ebd7e97964adc564ccdf42fbac"
+    },
+    {
+      "file": "captures/candidate-day-york.jpg",
+      "sha256": "ffbbbd950c469f67685de9db9cce25df2fc04f0dda304a3f571199386ec82635"
+    },
+    {
+      "file": "captures/candidate-night-archwell-service.jpg",
+      "sha256": "f9604c244546655023e98d351fd3cb4819ec1aacbe76d9ebf3158efdfebdf884"
+    },
+    {
+      "file": "captures/candidate-night-archwell.jpg",
+      "sha256": "0e2d08edaa85bfe6c87b6b5a22b311d0b8ef9485ac003f2e8ec18fc6bc99de98"
+    },
+    {
+      "file": "captures/candidate-night-mcdonalds.jpg",
+      "sha256": "6b3bd132d268cc8104dddc5b0e9dc3256ea0b65c860d55d13eba8a1d359b6f12"
+    },
+    {
+      "file": "captures/candidate-night-player.jpg",
+      "sha256": "b8807007fc9d1327cd05cce223cd8a14b016eef971a819eec2a582b74deaa9ad"
+    },
+    {
+      "file": "captures/candidate-night-pma.jpg",
+      "sha256": "1672988181e28f1f886096768a64eed6105932272371d2b8dd1b06282f91da2d"
+    },
+    {
+      "file": "captures/candidate-night-tech.jpg",
+      "sha256": "0d76154c3006e21f043ccc0cf8feda2bf63fa69e8b0b4d32203010c62d8e3a1c"
+    },
+    {
+      "file": "captures/candidate-night-york.jpg",
+      "sha256": "de7ea4cc6489b575241ee58350b74719587d33cebccb060ac4c970b3565a1773"
+    }
+  ],
+  "telemetryZipSha256": "7033e7506f07e173c2055b8e16b62ee028ce019285c031e5ab0f61a33bc14519"
+}

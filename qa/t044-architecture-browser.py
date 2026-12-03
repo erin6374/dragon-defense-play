@@ -74,7 +74,7 @@ CAPTURE = """({views, phase, seed, shots, frames}) => {
       triangles:r.info.render.triangles, textures:r.info.memory.textures, geometries:r.info.memory.geometries};
   }
   const renderer=gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL);
-  const output={renderer,settings:__DD_BENCHMARK.state(),width:gl.drawingBufferWidth,height:gl.drawingBufferHeight,views:{}};
+  const output={renderer,views:{}};
   const cases={...views,player:null};
   for (const [name,view] of Object.entries(cases)) {
     const first=draw(view);
@@ -86,6 +86,7 @@ CAPTURE = """({views, phase, seed, shots, frames}) => {
     for(let i=0;i<3;i++)draw(view);
     output.views[name].warm=Array.from({length:frames},()=>draw(view));
   }
+  Object.assign(output,{settings:__DD_BENCHMARK.state(),width:gl.drawingBufferWidth,height:gl.drawingBufferHeight});
   return output;
 }"""
 
@@ -218,8 +219,7 @@ def check_audit(audit, base):
     assert audit["train"] == 1 and len(water["waterfalls"]) == 2 and not any(w["visible"] for w in water["waterfalls"])
 
 
-def check_shared_warmup(browser, server, errors, perf01):
-    page = open_game(browser, server, errors)
+def shared_warmup(page, perf01, geometry=True):
     module = perf01 / "src/rendering/perf01/render-warmup.js"
     url = "/qa/t044-perf01-probe.js"
     page.route("**" + url, lambda route: route.fulfill(path=module, content_type="text/javascript"))
@@ -236,11 +236,22 @@ def check_shared_warmup(browser, server, errors, perf01):
       await warmup.ready;
       return {objects:objects.length,before,after:snapshot(),telemetry:warmup.snapshot()};
     }""", url)
-    page.close()
-    assert result["objects"] > 0 and result["before"] == result["after"], result
+    assert (result["objects"] > 0) == geometry and result["before"] == result["after"], result
     assert result["telemetry"]["state"] == "ready", result
     result["commit"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=perf01, text=True).strip()
     return result
+
+
+def perf01_matrix(browser, server, out, errors, perf01):
+    results = []
+    for geometry, warm in ((False, False), (True, True), (True, False), (False, True)):
+        page = open_game(browser, server, errors, FRAME_ROUTE + ("&t044=0" if not geometry else ""))
+        assert page.evaluate("() => __DD_QA.t044Stats().state") == ("ready" if geometry else "disabled")
+        warmup = shared_warmup(page, perf01, geometry) if warm else None
+        result = capture(page, out, "interaction", 1, False, 10)
+        results.append({"geometry": geometry, "sharedPrewarm": warm, "warmup": warmup, "results": result})
+        page.close()
+    return results
 
 
 def live_sample(browser, server, errors, variant):
@@ -296,7 +307,10 @@ def main():
     parser.add_argument("--pairs", type=int, default=5)
     parser.add_argument("--frames", type=int, default=15)
     parser.add_argument("--perf01", type=Path)
+    parser.add_argument("--perf01-matrix", action="store_true")
     args = parser.parse_args()
+    if args.perf01_matrix and not args.perf01:
+        parser.error("--perf01-matrix requires --perf01")
     checkout = Path(__file__).resolve().parents[1]
     args.output.mkdir(parents=True, exist_ok=True)
     repos = {"baseline": args.baseline.resolve(), "candidate": checkout}
@@ -311,6 +325,11 @@ def main():
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(channel="msedge", args=["--use-angle=d3d11", "--ignore-gpu-blocklist"])
             report["browser"] = browser.version
+            if args.perf01_matrix:
+                report["perf01Matrix"] = perf01_matrix(browser, servers["candidate"], args.output, report["errors"],
+                                                       args.perf01.resolve())
+                assert not report["errors"], report["errors"]
+                return
             for pair in range(args.pairs):
                 for name in (tuple(servers) if pair % 2 == 0 else tuple(reversed(servers))):
                     print(f"Native pair {pair + 1}/{args.pairs}: {name}", flush=True)
@@ -352,8 +371,9 @@ def main():
             assert report["ordinary"] == {"active": True, "loaded": 25, "water": False, "expanded": False}
             ordinary.close()
             if args.perf01:
-                report["perf01Shared"] = check_shared_warmup(browser, servers["candidate"], report["errors"],
-                                                            args.perf01.resolve())
+                shared = open_game(browser, servers["candidate"], report["errors"])
+                report["perf01Shared"] = shared_warmup(shared, args.perf01.resolve())
+                shared.close()
             if args.pairs > 1:
                 report["live"] = {name: live_sample(browser, server, report["errors"], name)
                                   for name, server in servers.items()}
