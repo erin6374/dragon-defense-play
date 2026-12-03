@@ -82,6 +82,8 @@ import {createVisualMaterials,enhanceDragon,enhanceCar,enhanceHelicopter,createC
 const previewOptions=new URLSearchParams(location.search);
 const combinedPreview=previewOptions.get('c02')==='1'||previewOptions.get('c01')==='1';
 const t01DestructionPreview=(previewOptions.get('t01')??(combinedPreview?'1':'0'))==='1';
+const expansion3Enabled=previewOptions.get('expansion3')==='1';
+const expandedFlightBoundsEnabled=previewOptions.get('expandedFlight')==='1';
 let visualWorldEnabled=previewOptions.get('visualWorld')==='1';
 const mobileVisual=window.matchMedia('(pointer:coarse)').matches;
 let visualPreset=mobileVisual?'mobile':'balanced';
@@ -146,9 +148,11 @@ if(previewControls&&combinedPreview){
  previewControls.hidden=false;
  for(const [id,key,label,enabled] of [
   ['c01-destruction','t01','Destruction kit',t01DestructionPreview],
-  ['c01-world','visualWorld','Cinematic atmosphere',visualWorldEnabled]
+  ['c01-world','visualWorld','Cinematic atmosphere',visualWorldEnabled],
+  ['c01-expansion3','expansion3','Expansion III city',expansion3Enabled]
  ]){
   const link=document.getElementById(id),url=new URL(location.href);
+  if(!link)continue;
   url.searchParams.set(key,enabled?'0':'1');
   link.href=url.href;
   link.textContent=label+(enabled?' on':' off');
@@ -397,7 +401,7 @@ let lightningCooldown=5;
 function updateNight(dt){
  const targetPhase=dayPhase(wave);let phaseDelta=targetPhase-displayedPhase;if(phaseDelta<-.5)phaseDelta+=1;if(phaseDelta>.5)phaseDelta-=1;
  const blend=1-Math.exp(-dt*.45);displayedPhase=(displayedPhase+phaseDelta*blend+1)%1;displayedDarkness+=(dayDarkness(wave)-displayedDarkness)*blend;
- const darkness=displayedDarkness;cinematicFX.setStructureSmokeLighting(darkness);cinematicLighting.update(dt,darkness);schoolReconstruction?.setNight(darkness);northBroadModels?.setNight?.(darkness);skylineBackdrop.setDamage(Math.max(skylineDamage,schoolDamage>=.999?1:schoolDamage*.6));skylineBackdrop.setTime(displayedPhase,darkness);skylineAirUniforms.day.value=1-darkness;skylineAirUniforms.opacity.value=.08+darkness*.05;scene.background.lerp(skyTarget,Math.min(1,dt*.9));scene.fog.color.copy(scene.background);scene.fog.density=.00105+darkness*.00020;cinematicSky.setPhase(displayedPhase,darkness,dt,disasterSkyIntensity(wave,skylineDamage),dragon.position.y);neighborhood.setAtmosphere(displayedPhase,darkness);
+ const darkness=displayedDarkness;const brownout=powerGrid?powerGrid.getBrownoutFactor():1;cinematicFX.setStructureSmokeLighting(darkness);cinematicLighting.update(dt,darkness);schoolReconstruction?.setNight(darkness);northBroadModels?.setNight?.(darkness);skylineBackdrop.setDamage(Math.max(skylineDamage,schoolDamage>=.999?1:schoolDamage*.6));skylineBackdrop.setTime(displayedPhase,darkness);skylineAirUniforms.day.value=1-darkness;skylineAirUniforms.opacity.value=.08+darkness*.05;scene.background.lerp(skyTarget,Math.min(1,dt*.9));scene.fog.color.copy(scene.background);scene.fog.density=.00105+darkness*.00020;cinematicSky.setPhase(displayedPhase,darkness,dt,disasterSkyIntensity(wave,skylineDamage),dragon.position.y);neighborhood.setAtmosphere(displayedPhase,darkness,brownout);
  // Distant building haze is now handled by the skyline materials and fog;
  // do not allocate an unused color blend in this per-frame path.
  // Architectural texture preserves facade detail while distance haze stays subtle.
@@ -405,7 +409,6 @@ function updateNight(dt){
  // Legacy geometric clouds remain detached from drawing; do not traverse/update
  // their meshes every tick when the shader sky provides all cloud visuals.
  sunDisc.visible=false;moonDisc.visible=false;starGroup.visible=false;clouds.visible=false; // Atmospheric sky shader renders textured moon and sun disc.
- const brownout=powerGrid?powerGrid.getBrownoutFactor():1;
  for(const lamp of lamps)lamp.intensity=darkness*(lamp.color.getHex()===0xb4c7ff?1.35:3.0)*brownout;
  for(const glow of streetGlows)glow.material.opacity=darkness*.58*brownout;
  for(const car of cars)setRoadVehicleNight(car.root,darkness*brownout,!car.burning&&!car.destroyed);
@@ -433,9 +436,13 @@ function seeded(seed){let s=seed>>>0;return()=>((s=(Math.imul(1664525,s)+1013904
 import {buildNeighborhood} from './neighborhood.js';
 import {legacyMeteorBudget} from './simulation/legacy-building-damage.js';
 import {loadPark13Expansion} from './rendering/park13-expansion.js';
+import {loadExpansion3Dataset} from './rendering/expansion3-game-adapter.js';
 const viewerGrid=await loadViewerGrid();
 const park13Data=combinedPreview||t01DestructionPreview||previewOptions.get('park13')==='1'?await loadPark13Expansion():null;
-const neighborhood=buildNeighborhood({scene,staticGroup,block,material,visualBank,grid:viewerGrid,park13Data,park13TreesPreview:new URLSearchParams(location.search).get('park13trees')==='preview',park13InteriorPreview:new URLSearchParams(location.search).get('park13Interiors')==='1',t01DestructionPreview});
+const expansion3Data=expansion3Enabled?await loadExpansion3Dataset():null;
+if(expansion3Enabled&&camera.far<2100){camera.far=2100;camera.updateProjectionMatrix();}
+const neighborhood=buildNeighborhood({scene,staticGroup,block,material,visualBank,grid:viewerGrid,park13Data,park13TreesPreview:new URLSearchParams(location.search).get('park13trees')==='preview',park13InteriorPreview:new URLSearchParams(location.search).get('park13Interiors')==='1',t01DestructionPreview,expansion3Data});
+window.__DD_EXPANSION3=neighborhood.expansion3||null;
 // The school is drawn by the FBX ONLY when available. No second window/card facade.
 const northBroadModels=createViewerCityModels(scene,neighborhood.city);
 const parcelRenderCullEnabled=new URLSearchParams(location.search).get('parcelCull')!=='0';
@@ -1202,11 +1209,11 @@ const legacyMouthAnchor=new THREE.Object3D();legacyMouthAnchor.position.set(2.98
 let dragonLeavingRoof=false,flightPitch=0,dragonVelX=0,dragonVelY=0,flightRoll=0,flightYaw=0,diveEnergy=0,restBlend=1.0,isBoosting=false,lastIntenseRoarElapsed=0,rearUpBlend=0.0,introZoomProgress=1.0,waveClearZoomBlend=0.0;
 // Both campaign and Sandbox must reach the entire imported street grid.
 function clampDragonX(x){
- const {minX,maxX}=neighborhood.inspectionBounds;
+ const {minX,maxX}=expandedFlightBoundsEnabled&&neighborhood.expandedInspectionBounds?neighborhood.expandedInspectionBounds:neighborhood.inspectionBounds;
  return THREE.MathUtils.clamp(x,minX,maxX);
 }
 function isDragonAtBoardEdge(x){
- const {minX,maxX}=neighborhood.inspectionBounds;
+ const {minX,maxX}=expandedFlightBoundsEnabled&&neighborhood.expandedInspectionBounds?neighborhood.expandedInspectionBounds:neighborhood.inspectionBounds;
  return x<=minX+22||x>=maxX-22;
 }
 const flightBurst=createFlightBurst();
@@ -6219,6 +6226,12 @@ function safelyStart(){
   }
  }
 }
+if(neighborhood.expansion3){
+ renderer.setSize(innerWidth,innerHeight,false);
+ camera.aspect=innerWidth/Math.max(1,innerHeight);
+ camera.updateProjectionMatrix();
+ neighborhood.expansion3.prewarm({renderer,camera});
+}
 window.__DD_BOOT_OK=true;
 const QUERY_PARAMS=new URLSearchParams(location.search);
 const DEVLAB_MODE=QUERY_PARAMS.get('devlab')==='1'||QUERY_PARAMS.get('qa')==='1';
@@ -7393,6 +7406,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  if(useCrowdBatch)crowdRenderer.update(crowd,captureCamera||camera,performanceLab.isEnabled('pedestrians'));
  const renderStartUTC=Date.now();const renderStart=performance.now();
  const renderCamera=captureCamera||camera;
+ neighborhood.expansion3?.updateFrame?.({camera:renderCamera,visualPreset,darkness:displayedDarkness,brownout:powerGrid?powerGrid.getBrownoutFactor():1,forceWestCorridor:previewOptions.get('westCorridor')==='1'});
  // Reversible lighting grade: restore the authoritative lighting state after each frame.
  const grade=worldLook.lightWeight;
  if(grade){t04SavedSun.copy(sun.color);t04SavedAmbient.copy(ambience.color);t04SavedSunIntensity=sun.intensity;t04SavedAmbientIntensity=ambience.intensity;
@@ -7681,6 +7695,8 @@ window.__DD_QA={snap,
   }),
   strikeDistantNeighborhood:(x,z,strength)=>neighborhood.longRange.strike(x,z,strength),
   distantBuildingState:id=>neighborhood.longRange.buildingState(id),
+ expansion3Stats:()=>neighborhood?.expansion3?.stats?.()??null,
+ setExpansion3WestCorridor:(on)=>{if(neighborhood?.expansion3?.layer?.corridorOccluderGroup)neighborhood.expansion3.layer.corridorOccluderGroup.visible=!!on;return !!on;},
   sampleDistantHelicopters:()=>run('sampleDistantHelicopters',()=>{
    // Advance only the cosmetic skyline animation to sample long sessions.
    // Restore the live frame even if a helicopter is unexpectedly missing.

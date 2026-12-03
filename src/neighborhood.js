@@ -15,6 +15,7 @@ import { roads } from '../broad-street/district.js';
 import {createPark13Expansion} from './rendering/park13-expansion.js';
 import {createInteriorVisibilityAdapter} from './rendering/interior-visibility-adapter.js';
 import {createT01InteriorAdapter} from './rendering/t01-destruction-kit.js';
+import {createExpansion3GameAdapter} from './rendering/expansion3-game-adapter.js';
 
 // Register only existing, explicitly named foliage; never move fixtures or
 // invent vegetation to satisfy a wind test. Cache real world-space anchors.
@@ -46,7 +47,7 @@ export function createWindPlanting(T,roots){
  };
 }
 
-export function buildNeighborhood({scene,staticGroup,block,material,visualBank,grid,park13Data=null,park13TreesPreview=false,park13InteriorPreview=false,t01DestructionPreview=false}) {
+export function buildNeighborhood({scene,staticGroup,block,material,visualBank,grid,park13Data=null,park13TreesPreview=false,park13InteriorPreview=false,t01DestructionPreview=false,expansion3Data=null}) {
  const roadSurface=createBroadStreetSurface();
  const site=createBlockGround();
  const junctions=createJunctionApproaches(grid.streets);
@@ -135,9 +136,10 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
  const onOwnerCommitted=interiors?(snapshot,ceiling)=>{if(interiorError)return;try{if(!interiors.describe(snapshot.id))return;if(!interiors.setCeiling(snapshot.id,ceiling)||!interiors.applyOwnerSnapshot(snapshot))throw Error('Invalid interior snapshot');}catch(e){interiorError=String(e);interiors.root.visible=false;}}:null;
  const park13=park13Data?createPark13Expansion(THREE,park13Data,{onOwnerCommitted,t01DestructionPreview}):null;
  if(park13)staticGroup.add(park13.root);
+ const expansion3=expansion3Data?createExpansion3GameAdapter({THREE,scene,staticGroup,neighborhood:{buildings,longRange},dataset:expansion3Data,park13Data,patchCraterDiscardShader}):null;
  return {
   city,school,updateWindPlanting,vegetationPreviewStats:()=>preview?{...preview.stats,hiddenOriginalMeshes:preview.hiddenOriginalMeshes,wind:previewWind,approximate:true}:null,windPlantingCount:planting.count,windPlantingSites:planting.sites,publicLandscapeTreeCount:landscape.userData.treeCount,schoolGroup:city.groups.school,targetBuildings:buildings,buildings,windowSurfaces:[],
-  foreground,longRange,park13,activeAt,inspectionBounds,
+  foreground,longRange,park13,expansion3,activeAt,inspectionBounds,expandedInspectionBounds:{minX:-820,maxX:620},
   park13InteriorState:id=>interiors?{...interiors.describe(id),presentation:interiors.presentation(id),enabled:interiors.root.visible,error:interiorError}:null,
   park13InteriorLOD:(id,lod)=>interiors?.setLOD(id,lod)??false,
   t01PresentationStats:()=>t01DestructionPreview?interiors?.stats()??null:null,
@@ -154,9 +156,9 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
   levelAll(){for(const b of buildings)city.forceDamage(b,1);},
   update(dt){city.update(dt);longRange.update(dt);},
   restore(){city.restore();longRange.restore();park13?.restore();if(preview)for(let i=0;i<10;i++)previewWind=preview.updateWind(.25);for(const b of buildings)b.roofBreached=false;this.syncCraterHoles();},
-  setAtmosphere(phase,darkness){city.setAtmosphere(darkness);},
+  setAtmosphere(phase,darkness,brownout=1){city.setAtmosphere(darkness);expansion3?.layer?.setNight?.(Math.max(0,Math.min(1,darkness))*Math.max(0.1,Math.min(1,brownout)),true);},
   setDistantHealth:longRange.setHealth,
-  setDecorativeVisible(on){for(const key of ['backNear','backMid','backFar'])city.groups[key].visible=on;longRange.setVisible(on);if(park13)park13.root.visible=on;if(interiors)interiors.root.visible=on&&!interiorError;},
+  setDecorativeVisible(on){for(const key of ['backNear','backMid','backFar'])city.groups[key].visible=on;if(!expansion3)longRange.setVisible(on);if(park13)park13.root.visible=on;if(interiors)interiors.root.visible=on&&!interiorError;expansion3?.setVisible?.(on);},
   streetOrigins(){return [nearStatic,city.groups.backNear,city.groups.backMid,city.groups.backFar,...longRange.tiers.map(tier=>tier.group)]
    .map(group=>group.getWorldPosition(new THREE.Vector3()).toArray());},
   syncCraterHoles(activeCraters=[]){
