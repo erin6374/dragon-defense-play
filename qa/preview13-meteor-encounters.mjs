@@ -39,6 +39,11 @@ async function start(base,wave=1,difficulty='normal',realtime=false){
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:90000});
  await page.selectOption('#difficulty',difficulty);
  if(realtime)await page.selectOption('#graphics','mobile');
+ else await page.evaluate(()=>{
+  // Startup asset callbacks can draw random numbers in a different order across browsers.
+  let state=751303;
+  Math.random=()=>((state=Math.imul(1664525,state)+1013904223|0)>>>0)/4294967296;
+ });
  await page.click('#start');
  assert.equal(await page.evaluate(()=>Boolean(window.__DD_START_ERROR)),false);
  return page;
@@ -89,28 +94,39 @@ async function runWave(page,wave,{captureLive=false,seconds=90}={}){
  const spawns=new Map();
  let snapshot,queuedUntil=0,drainedAt=null,firstClear=null,peak=0,shown=false;
  let previousPending=0,hadEscort=false,escortHoldingAfterBarrage=false;
- for(let tick=0;tick<seconds*2;tick++){
-  snapshot=await step(page);
-  if(snapshot.wave!==wave)break;
-  const {elapsed,campaign,meteors,encounterGates,chapterTransition}=snapshot;
-  assert.ok(Number.isFinite(elapsed));
-  if(campaign.remaining>0)queuedUntil=elapsed;
-  if(drainedAt===null&&previousPending>0&&campaign.remaining===0)drainedAt=elapsed;
-  previousPending=campaign.remaining;
-  peak=Math.max(peak,meteors.filter(m=>!m.grounded).length);
-  for(const m of meteors)if(m.stage&&m.id&&!spawns.has(m.id))spawns.set(m.id,m);
-  hadEscort||=encounterGates?.escort===true;
-  escortHoldingAfterBarrage||=encounterGates?.escort===true&&campaign.remaining===0&&campaign.between===0&&!meteors.some(m=>m.stage==='parent');
-  if(captureLive&&!shown&&elapsed>=8.5){
-   shown=true;
-   await capture(page,`wave-${wave}-barrage`);
+ let steeringKey;
+ try{
+  for(let tick=0;tick<seconds*2;tick++){
+   // Use ordinary flight to evade the late-wave hunter while letting the barrages land.
+   if(wave===14&&tick%12===0){
+    if(steeringKey)await page.keyboard.up(steeringKey);
+    steeringKey=tick%24===0?'KeyD':'KeyA';
+    await page.keyboard.down(steeringKey);
+   }
+   snapshot=await step(page);
+   if(snapshot.wave!==wave)break;
+   const {elapsed,campaign,meteors,encounterGates,chapterTransition}=snapshot;
+   assert.ok(Number.isFinite(elapsed));
+   if(campaign.remaining>0)queuedUntil=elapsed;
+   if(drainedAt===null&&previousPending>0&&campaign.remaining===0)drainedAt=elapsed;
+   previousPending=campaign.remaining;
+   peak=Math.max(peak,meteors.filter(m=>!m.grounded).length);
+   for(const m of meteors)if(m.stage&&m.id&&!spawns.has(m.id))spawns.set(m.id,m);
+   hadEscort||=encounterGates?.escort===true;
+   escortHoldingAfterBarrage||=encounterGates?.escort===true&&campaign.remaining===0&&campaign.between===0&&!meteors.some(m=>m.stage==='parent');
+   if(captureLive&&!shown&&elapsed>=8.5){
+    shown=true;
+    await capture(page,`wave-${wave}-barrage`);
+   }
+   if(campaign.between>0&&firstClear===null){
+    firstClear={time:round(elapsed),hp:snapshot.hp,live:meteors.filter(m=>!m.grounded).length,
+     impacts:snapshot.meteorEncounter?.impacts??null};
+    if(firstClear.impacts){assert.equal(firstClear.live,0);assert.equal(campaign.remaining,0);}
+   }
+   if(!snapshot.active||chapterTransition.active)break;
   }
-  if(campaign.between>0&&firstClear===null){
-   firstClear={time:round(elapsed),hp:snapshot.hp,live:meteors.filter(m=>!m.grounded).length,
-    impacts:snapshot.meteorEncounter?.impacts??null};
-   if(firstClear.impacts){assert.equal(firstClear.live,0);assert.equal(campaign.remaining,0);}
-  }
-  if(!snapshot.active||chapterTransition.active)break;
+ }finally{
+  if(steeringKey)await page.keyboard.up(steeringKey);
  }
  return {wave,peak,queuedUntil:round(queuedUntil),drainedAt:drainedAt===null?null:round(drainedAt),
   cleanup:firstClear&&drainedAt!==null?round(firstClear.time-drainedAt):null,firstClear,
@@ -180,7 +196,9 @@ try{
    const page=await start(candidate,wave);
    try{
     const result=await runWave(page,wave,{captureLive:true});
-    assert.ok(result.firstClear&&result.cleanup<15&&result.peak<24);
+    assert.ok(result.firstClear&&result.cleanup<15&&result.peak<24,JSON.stringify({
+     wave,cleanup:result.cleanup,peak:result.peak,drainedAt:result.drainedAt,final:result.final
+    }));
     assert.equal(result.spawns.filter(m=>m.stage==='parent').length,3*barrages);
     assert.deepEqual([...new Set(result.spawns.filter(m=>m.stage==='parent').map(m=>m.barrage))],Array.from({length:barrages},(_,i)=>i+1));
     assert.ok(result.firstClear.impacts.some(impact=>impact.crater&&impact.schoolDelta===0));

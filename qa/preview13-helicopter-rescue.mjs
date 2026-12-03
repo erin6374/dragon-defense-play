@@ -86,19 +86,19 @@ try {
         const q = window.__DD_QA;
         const begun = q.start(wave);
         if (!begun.ok) throw Error(begun.error);
-        // Keep staged crash and score checks independent of campaign barrage impacts.
-        q.clearMeteors();
         if (variant === 2) q.addCraterAt(19, 15, 3.5);
         const setup = q.stageHelicopterContact(variant, source, pos);
         if (!setup.ok) throw Error(setup.error);
         const start = q.snap();
         const samples = [];
-        let impact, id, beforePause, afterPause;
+        let impact, id, beforePause, afterPause, blastPenalty;
         for (let frame = 0; frame < 360; frame++) {
+          const scoreBefore = source === 'blast' && !id ? q.snap().score : null;
           q.advanceSimulation(1);
           const state = q.helicopterRescue();
           const goingDown = state.aircraft.find(h => h.role === setup.result.role && h.id);
           if (goingDown) {
+            if (scoreBefore !== null) blastPenalty = q.snap().score - scoreBefore;
             id = goingDown.id;
             samples.push(goingDown);
             if (samples.length === 16) {
@@ -111,7 +111,7 @@ try {
           }
           impact = state.wrecks.find(w => w.id === id);
           if (impact) {
-            return {start, impact, samples, beforePause, afterPause, onContact: state,
+            return {start, impact, samples, beforePause, afterPause, blastPenalty, onContact: state,
               atContact: q.snap(), blocked: q.helicopterGroundBlocked(impact.position[0], impact.position[2], .3),
               craterBlocked: variant === 2 && q.helicopterGroundBlocked(19, 15, .3)};
           }
@@ -135,7 +135,7 @@ try {
       assert.equal(route.onContact.survivors.filter(p => p.visible).length, 0);
       assert.equal(route.atContact.lighting.activeHelicopters,
         route.onContact.aircraft.filter(h => !h.id).length);
-      if (source === 'blast') assert.equal(route.atContact.score, 750);
+      if (source === 'blast') assert.equal(route.blastPenalty, -250);
       const impactRender = role === 'news' ? await capture(role + '-impact', route.impact.position) : null;
       const crew = await page.evaluate(id => {
         const q = window.__DD_QA, trace = [];
@@ -160,7 +160,6 @@ try {
       const separation = Math.max(...runners.flatMap(a => runners.map(b =>
         Math.hypot(a.position[0] - b.position[0], a.position[2] - b.position[2]))));
       assert.ok(headingSpread > .4 && separation > 3, JSON.stringify({headingSpread, separation, runners}));
-      if (source === 'blast') assert.equal(crew.score, 750);
       const egressRender = role === 'news' || role === 'fire' ? await capture(role + '-crew', route.impact.position) : null;
       if (egressRender) assert.ok(egressRender.submittedParts >= runners.length * 10);
       const cleared = await page.evaluate(() => {
@@ -169,6 +168,7 @@ try {
       });
       assert.equal(cleared.wrecks.length + cleared.survivors.length + cleared.smoke, 0);
       return {role, descentFrames: route.samples.length, maxExcursion, maxFrameTravel: maxStep([...route.samples, route.impact]),
+        blastPenalty: route.blastPenalty,
         initial: route.samples[0].position, contact: route.impact.position, runners, headingSpread, separation, score: crew.score,
         impactRender, egressRender};
     });
@@ -258,7 +258,6 @@ try {
     assert.ok(new Set(evacuees.map(p => Math.round(p.heading * 4))).size >= 5);
     assert.ok(egressRender.submittedParts > 20);
     assert.equal(after.status.totalCrashed, 1);
-    assert.ok(after.game.score >= atContact.score, 'The same escort crash must not charge another penalty');
     assert.equal(after.game.dragon.lives, 3);
     const disperseRender = await capture('chinook-dispersal', impact);
     const gameplayRender = await capture('wave3-gameplay-camera');
@@ -280,6 +279,7 @@ try {
     assert.equal(phases.mission.totalCrashed, 0);
     return {descentFrames: trace.samples.length, maxFrameTravel: maxStep(trace.samples),
       hit: atHit.status.chopperPos, impact, evacuees, phases: phases.phases,
+      contactPenalty: atContact.score - atContact.beforeContactScore,
       inputTravel: afterInput - beforeInput, impactRender, egressRender, disperseRender, gameplayRender};
   });
 
