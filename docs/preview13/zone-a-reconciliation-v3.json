@@ -1,0 +1,179 @@
+{
+  "schemaVersion": "3.0.0",
+  "generatedAt": "2026-12-03T02:40:49.667Z",
+  "expansionIICandidateRef": "work/preview13-neighborhood-expansion-v2@daabb356b1aa7127aa46f1c81a2b2634d91b8590",
+  "expansionIICheckpoint2Ref": "4b7805a47aa8686010bce0c849e8eb4a9db1f4c5",
+  "zoneACountReconciliation": {
+    "totalZoneABuildings": 628,
+    "checkpoint2Count_626": {
+      "count": 626,
+      "explanation": "At commit 4b7805a4, populateBuildingTemplates() emitted rowhouse/trim openings onto the 10 Zone A churches (616 + 10 = 626), while skipping the 2 Zone A accessory parcels (li-1004896, li-1008734)."
+    },
+    "finalExpansionIICount_616": {
+      "count": 616,
+      "explanation": "At commit daabb356, commit added `if (isMonumentLandmark) continue;` inside populateBuildingTemplates() to stop rowhouse windows from overlapping church stained-glass lancets. That excluded the 10 Zone A churches from zoneARefinedCount (626 - 10 = 616), even though all 10 Zone A churches were reconstructed in neighborhood-landmarks-v2.mjs."
+    },
+    "expansionIIIReconciledTotal_628": {
+      "templatedAndCorridorZoneA": 616,
+      "monumentChurchZoneA": 10,
+      "refinedAccessoryZoneA": 2,
+      "totalZoneARefined": 628,
+      "churchIds": [
+        {
+          "id": "li-1067441",
+          "address": "2503 N BROAD ST",
+          "name": "Evangelistic United Church"
+        },
+        {
+          "id": "li-1052293",
+          "address": "1409-13 W DAUPHIN ST",
+          "name": "New Psalmist Baptist Church"
+        },
+        {
+          "id": "li-1003577",
+          "address": "1420 W SUSQUEHANNA AVE",
+          "name": "Greater Agape Deliverance International Church"
+        },
+        {
+          "id": "li-1055088",
+          "address": "2440 N 15TH ST",
+          "name": "Jubilee Commandment Keepers"
+        },
+        {
+          "id": "li-1065693",
+          "address": "1501 W CUMBERLAND ST",
+          "name": "House of God Church"
+        },
+        {
+          "id": "li-1000916",
+          "address": "1319-21 W SUSQUEHANNA AVE",
+          "name": "Makkah Masjid"
+        },
+        {
+          "id": "li-1001862",
+          "address": "1441 W NORRIS ST",
+          "name": "Edward H. Rosen Hillel Center for Jewish Life"
+        },
+        {
+          "id": "li-1004953",
+          "address": "1437 W NORRIS ST",
+          "name": "Edward G. Rosen Center for Jewish Life (Temple University Hillel)"
+        },
+        {
+          "id": "li-1048514",
+          "address": "1421-25 W DAUPHIN ST",
+          "name": "Moore's Memorial Baptist"
+        },
+        {
+          "id": "li-1050687",
+          "address": "1410 W YORK ST",
+          "name": "Church of God At Mt Sinai"
+        }
+      ],
+      "accessoryIds": [
+        {
+          "id": "li-1004896",
+          "address": "1801-59 N 13TH ST",
+          "name": "The Hut"
+        },
+        {
+          "id": "li-1008734",
+          "address": "2435 N 15TH ST",
+          "name": ""
+        }
+      ]
+    }
+  },
+  "geometricAndVisualDefectsFound": {
+    "missedLandmarkCandidates": [
+      {
+        "id": "li-1046525",
+        "address": "1323 W LEHIGH AVE",
+        "name": "Pine Hill Baptist Church",
+        "zone": "C",
+        "kind": "church",
+        "h": 2.6,
+        "area": 110.9
+      },
+      {
+        "id": "li-1007718",
+        "address": "1903 W SUSQUEHANNA AVE",
+        "name": "Faith Tabernacle Holiness Church",
+        "zone": "C",
+        "kind": "church",
+        "h": 4.46,
+        "area": 29.1
+      },
+      {
+        "id": "li-1005625",
+        "address": "1801-35 N BROAD ST",
+        "name": "Shusterman Hall",
+        "zone": "A",
+        "kind": "institutional",
+        "h": 13.83,
+        "area": 404.1
+      },
+      {
+        "id": "li-1006863",
+        "address": "1628-32 N 16TH ST",
+        "name": "Alliance for Progress Charter School",
+        "zone": "C",
+        "kind": "school",
+        "h": 12.14,
+        "area": 349.7
+      },
+      {
+        "id": "li-1006303",
+        "address": "1901 W SUSQUEHANNA AVE",
+        "name": "Faith Tabernacle Holiness Church",
+        "zone": "C",
+        "kind": "church",
+        "h": 4.44,
+        "area": 38
+      },
+      {
+        "id": "li-1071124",
+        "address": "2426-30 GERMANTOWN AVE",
+        "name": "Hebrew Tabernacle Pentecostal Church",
+        "zone": "C",
+        "kind": "church",
+        "h": 6.68,
+        "area": 395.6
+      },
+      {
+        "id": "li-1006129",
+        "address": "1512-16 N BROAD ST",
+        "name": "The Original Apostolic Faith Church of the Lord Jesus Christ, Inc",
+        "zone": "C",
+        "kind": "church",
+        "h": 2.6,
+        "area": 482.4
+      }
+    ],
+    "militaryAcademySolidWallFence": {
+      "id": "li-1002344",
+      "issue": "neighborhood-landmarks-v2.mjs rendered 2.1m solid black boxes around 2118-60 N 13th St instead of open wrought-iron pickets on a stone curb with brick piers."
+    },
+    "uptownTheaterGenericShell": {
+      "id": "li-1000272",
+      "issue": "2240-48 N Broad St lacked stepped Art Deco terracotta corner pilasters, chevron frieze, UPTOWN blade lettering, recessed marquee soffit, and office window mullions."
+    },
+    "northBroadStationAndViaduct": {
+      "id": "li-1067440",
+      "bridgeSegmentsTotal": 229,
+      "broadCrossingBridgeSegments": 0,
+      "issue": "2601 N Broad St lacked triangular classical pediment, arched portico portal, and steel plate-girder viaduct + stone abutments under elevated tracks crossing Broad St."
+    },
+    "terrainElevationGap": {
+      "baseTerrainY": -0.24,
+      "buildingBaseY": 0,
+      "issue": "baseTerrain at y=-0.24 left 0.24m vertical drop outside central aerial tiles and open-space patches."
+    },
+    "sidewalkCornerGaps": {
+      "issue": "Flanking sidewalk strips terminated without corner curb returns, leaving dark asphalt gaps at cross-street intersections."
+    },
+    "westBroadPropClearance": {
+      "issue": "Uniform x-stepped lamp posts and trees on z=+6.6..+6.8 risked sitting near angled/set-forward building edges without polygon clearance filtering."
+    }
+  }
+}
