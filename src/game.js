@@ -60,6 +60,7 @@ import {createForegroundMeteors} from './rendering/foreground-meteors.js';
 import {createTrainingMissions} from './simulation/training-missions.js';
 import {createEvacuationChapter} from './simulation/evacuation-chapter.js';
 import {createPerformanceLab} from './core/performance-lab.js';
+import {createPerf01} from './rendering/perf01/startup.js';
 import {createCaptureLab} from './core/capture-lab.js';
 import {batchStaticBim} from './rendering/static-bim-batch.js';
 import {createCrowdRenderer} from './rendering/crowd-renderer.js';
@@ -7417,7 +7418,23 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  const stall=frameHealth.observe({frameMs:dt*1000,frameStart:present,simMs,renderMs,setupMs,cameraAudioMs,prepareMs,captureMs,bookkeepingMs,
   drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,wave,collect:active&&!paused&&!motionQA&&forcedDt===null});
  if(stall&&stallEvents.length<100)stallEvents.push({...stall,atSeconds:Math.round(elapsed),simulationCpuMs:stall.simMs,renderSubmissionCpuMs:stall.renderMs,observedRenderScale:+adaptiveResolution.toFixed(2)});
-}animate();
+}
+if(previewOptions.get('perf01')==='1'){
+ const perf01=createPerf01(THREE,renderer,scene,camera,{
+  street:neighborhood.streetOrigins()[0], effects,
+  materials:[...rockMaterialVariants,ironMeteorMaterial,moltenMaterial,flamingMaterial,fastImpactMaterial,
+   bluePlasmaMaterial,greenPlasmaMaterial,fizzingFireMaterial,goldRedPlasmaMaterial,purpleCrystalMaterial],
+  sprites:[threatCoronaMat,bluePowerupCoronaMat,greenPowerupCoronaMat,purplePowerupCoronaMat,
+   fizzingPowerupCoronaMat,goldRedPowerupCoronaMat,...flameMats,smokeSpriteMat],
+  textures:Object.values(visualBank.images).filter(texture=>texture?.isTexture),
+  rockGeometry:rockGeometryVariants[0],
+  shockGeometries:[[_sharedShockRingGeo,_sharedShockRingMat],[_sharedShockPlaneGeo,_sharedShockFlashMat]],
+  debrisGeometry:cube,debrisMaterials:Object.values(mats),
+  batch:previewOptions.get('perf01Batch')!=='0'
+ });
+ if(schoolQA)window.__DD_PERF01=perf01;
+ void perf01.ready.then(animate);
+}else animate();
 
 // Fullscreen is a user-gesture operation; the browser must grant it.
 document.getElementById('fullscreen-btn').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(e){message('FULLSCREEN UNAVAILABLE');}});

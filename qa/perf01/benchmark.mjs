@@ -1,0 +1,207 @@
+import assert from 'node:assert/strict';
+import {execFileSync, spawn} from 'node:child_process';
+import {createReadStream} from 'node:fs';
+import {mkdir, stat, writeFile} from 'node:fs/promises';
+import {createServer} from 'node:http';
+import {cpus, platform, release} from 'node:os';
+import {extname, relative, resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+const {chromium} = await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)));
+const [outputArg, ...roots] = process.argv.slice(2);
+assert.ok(outputArg && roots.length, 'Usage: node qa/perf01/benchmark.mjs OUTPUT CHECKOUT [CHECKOUT...]');
+const output = resolve(outputArg);
+await mkdir(output, {recursive:true});
+const repeats = Number(process.env.PERF01_REPEATS ?? 5);
+const duration = Number(process.env.PERF01_MS ?? 8500);
+const presets = (process.env.PERF01_PRESETS ?? 'balanced,cinematic').split(',');
+const scenes = (process.env.PERF01_SCENES ?? 'idle,barrage,traffic,fire,transition').split(',');
+const backend = process.env.PERF01_BACKEND ?? (platform() === 'win32' ? 'd3d11' : 'swiftshader');
+const seed = 20261202;
+assert.ok(Number.isInteger(repeats) && repeats > 0 && duration >= 1000);
+const mime = {'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp'};
+const sources = [];
+const manifest = {seed, repeats, duration, presets, scenes, backend, host:{platform:platform(),os:release(),cpu:cpus()[0]?.model}, runs:[], errors:[]};
+const save = () => writeFile(resolve(output,'index.json'),JSON.stringify(manifest,null,2));
+
+async function serve(root) {
+  const server = createServer(async (req,res) => {
+    try {
+      const address = new URL(req.url,'http://localhost');
+      const file = resolve(root,'.'+decodeURIComponent(address.pathname === '/' ? '/index.html' : address.pathname));
+      const path = relative(root,file);
+      if (path.startsWith('..') || /^[a-z]:/i.test(path)) return res.writeHead(403).end();
+      const info = await stat(file);
+      if (!info.isFile()) return res.writeHead(404).end();
+      res.writeHead(200,{'Content-Type':mime[extname(file)] ?? 'application/octet-stream','Content-Length':info.size,'Cache-Control':'no-store'});
+      createReadStream(file).on('error',() => res.destroy()).pipe(res);
+    } catch {res.writeHead(404).end();}
+  });
+  await new Promise((yes,no) => {server.once('error',no);server.listen(0,'127.0.0.1',yes);});
+  return {server,url:'http://127.0.0.1:'+server.address().port+'/'};
+}
+
+async function sample(page, label, state) {
+  await page.evaluate(({label,state,seed}) => {
+    const q = window.__DD_QA;
+    const b = window.__DD_BENCHMARK;
+    b.reseed(seed); b.setCap(0);
+    function setPreset(value) {
+      const control = document.getElementById('graphics');
+      control.value = value; control.dispatchEvent(new Event('change'));
+    }
+    b.start(label);
+    setPreset(state.scene === 'transition' ? 'balanced' : state.preset);
+    q.start({idle:1,barrage:4,traffic:5,fire:7,transition:6}[state.scene]);
+    q.closeCinematic(); q.repairAllBuildings(); q.clearMeteors();
+    q.toggleFreeFlight(state.scene !== 'barrage');
+    q.setMusicMuted(true); q.setSfxMuted(true);
+    switch (state.scene) {
+      case 'idle': q.move(0,22); break;
+      case 'barrage':
+        window.__DD_SANDBOX.spawnMeteorBarrage();
+        window.__DD_SANDBOX.spawnMeteorBarrage();
+        break;
+      case 'traffic':
+        q.move(-18,.8);
+        for (let i=0;i<6;i++) q.spawnCar(-35+i*14,i%2?13.5:19.5,i%2?1:-1,i===0?'fire':'sedan');
+        break;
+      case 'fire':
+        window.__DD_SANDBOX.setLevelAtmosphere(5);
+        document.getElementById('dd-tb-ignite-block')?.click();
+        window.__DD_SANDBOX.dispatchFirefighters();
+        break;
+      case 'transition':
+        setPreset('cinematic');
+        q.setSubwayCam(true);
+        setTimeout(() => q.setSubwayCam(false),1000);
+        break;
+      default: throw Error('Unknown benchmark scene ' + state.scene);
+    }
+  },{label,state,seed});
+  await page.waitForTimeout(duration);
+  const result = await page.evaluate(() => {
+    const run = window.__DD_BENCHMARK.stop();
+    const r = window.__DD_RENDERER;
+    const memory = {...r.info.memory, programs:r.info.programs?.length};
+    const longTasks = window.__perf01BenchmarkLongTasks.filter(t => t.utc >= run.startUTC && t.utc <= run.endUTC);
+    return {...run,memory,longTasks};
+  });
+  assert.ok(result.frames > 2, 'Insufficient rendered frames');
+  assert.equal(result.droppedSamples,0);
+  assert.ok(result.samples.every(f => !f.contextLost),'WebGL context lost');
+  return result;
+}
+
+function gpuSampler() {
+  if (backend === 'swiftshader' || platform() !== 'win32') return {rows:[],close:async()=>{}};
+  const rows = [], errors = [];
+  const proc = spawn('nvidia-smi',['--query-gpu=timestamp,utilization.gpu,utilization.memory,memory.used,memory.total,power.draw,clocks.sm','--format=csv,noheader,nounits','-lms','500'],{windowsHide:true});
+  let pending = '';
+  proc.stdout.setEncoding('utf8').on('data',chunk => {
+    pending += chunk;
+    const lines = pending.split(/\r?\n/);
+    pending = lines.pop();
+    for (const line of lines) {
+      const [driverTimestamp,gpu,memoryController,vramMiB,totalMiB,watts,smMHz] = line.split(',').map(s=>s.trim());
+      if (totalMiB) rows.push({utc:Date.now(),driverTimestamp,gpu,memoryController,vramMiB,totalMiB,watts,smMHz});
+    }
+  });
+  proc.on('error',e=>errors.push(String(e)));
+  proc.stderr.setEncoding('utf8').on('data',e=>errors.push(e.trim()));
+  const exited = new Promise(yes=>proc.once('close',yes));
+  return {rows,errors,async close(){proc.kill();await exited;}};
+}
+
+async function run({head,url}, state) {
+  const label = [head.slice(0,12),state.rep,state.preset,state.scene].join('-');
+  const record = {head,label,state,errors:[],phases:[]};
+  const gpu = gpuSampler();
+  let browser;
+  try {
+    browser = await chromium.launch({
+      ...(process.env.DD_QA_CHROMIUM ? {executablePath:process.env.DD_QA_CHROMIUM} : {channel:'chrome'}),
+      args:['--use-gl=angle','--use-angle='+backend,'--ignore-gpu-blocklist','--disable-gpu-vsync',
+        '--disable-gpu-shader-disk-cache',...(backend === 'swiftshader' ? ['--enable-unsafe-swiftshader'] : [])]
+    });
+    record.browser = browser.version();
+    const page = await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1,serviceWorkers:'block'});
+    page.on('pageerror',e=>record.errors.push(String(e)));
+    page.on('console',m=>{
+      if (/shader error|shader compilation|program not valid|GL_INVALID_OPERATION|WebGL context lost/i.test(m.text())) record.errors.push(m.text());
+    });
+    await page.addInitScript(seed => {
+      let s=seed;
+      Math.random=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);
+      window.__perf01BenchmarkLongTasks=[];
+      new PerformanceObserver(list => {
+        for (const e of list.getEntries()) window.__perf01BenchmarkLongTasks.push({utc:performance.timeOrigin+e.startTime,duration:e.duration});
+      }).observe({type:'longtask',buffered:true});
+    },seed);
+    const candidateUrl = new URL(url);
+    candidateUrl.search = 'c02=1&park13=1&qa=1&benchmark=1';
+    if (process.env.PERF01_QUERY) for (const [key,value] of new URLSearchParams(process.env.PERF01_QUERY)) candidateUrl.searchParams.set(key,value);
+    const navigationStarted = performance.now();
+    await page.goto(candidateUrl.href,{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(() => window.__DD_BENCHMARK && window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:120000});
+    record.schoolReadyMs = performance.now() - navigationStarted;
+    await page.evaluate(() => window.__DD_PERF01?.ready);
+    record.readyMs = performance.now() - navigationStarted;
+    record.identity = await page.evaluate(() => {
+      const r = window.__DD_RENDERER;
+      const gl = r.getContext();
+      const e = gl.getExtension('WEBGL_debug_renderer_info');
+      return {renderer:e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):null,vendor:e?gl.getParameter(e.UNMASKED_VENDOR_WEBGL):null,
+        parallelShaderCompile:!!gl.getExtension('KHR_parallel_shader_compile'),viewport:[innerWidth,innerHeight],
+        drawingBuffer:[gl.drawingBufferWidth,gl.drawingBufferHeight],warmup:window.__DD_PERF01?.snapshot(),
+        startupTasks:window.__perf01BenchmarkLongTasks.slice()};
+    });
+    if (backend === 'd3d11') assert.match(record.identity.renderer ?? '',/NVIDIA GeForce RTX 3060.*D3D11/i);
+    for (const phase of ['cold','warm']) {
+      const result = await sample(page,phase,state);
+      const {samples, scene, ...summary} = result;
+      record.phases.push({phase,summary,samples,final:{counts:scene.counts,renderVisibility:scene.renderVisibility}});
+      console.log(label,phase,JSON.stringify({frames:result.frames,p95:result.p95FrameMs,p99:result.p99FrameMs,max:result.maxFrameMs,submitMax:result.maxRendererSubmitMs,draws:result.maxDrawCalls}));
+    }
+    assert.deepEqual(record.errors,[]);
+    record.pass = true;
+  } catch(e) {
+    record.errors.push(String(e));
+    record.pass = false;
+    manifest.errors.push({label,error:String(e)});
+    console.error(label,e);
+  } finally {
+    await browser?.close();
+    await gpu.close();
+    record.gpu = {samples:gpu.rows,errors:gpu.errors};
+    await writeFile(resolve(output,label+'.json'),JSON.stringify(record));
+    manifest.runs.push({label,pass:record.pass,identity:record.identity?.renderer, phases:record.phases.map(({phase,summary})=>({
+      phase,frames:summary.frames,p95:summary.p95FrameMs,p99:summary.p99FrameMs,max:summary.maxFrameMs,submitMax:summary.maxRendererSubmitMs,draws:summary.maxDrawCalls,stalls100:summary.stalls100
+    }))});
+    await save();
+  }
+}
+
+try {
+  for (const dir of roots) {
+    const root = resolve(dir);
+    const git = (...args) => execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
+    const head = git('rev-parse','HEAD');
+    assert.equal(git('status','--porcelain','--untracked-files=no'),'','Checkout has tracked changes');
+    for (const [file,size] of [['tech-freire-original.fbx',36233776],['tech-freire-play-mesh-v1.bin',1316092]]) {
+      assert.equal((await stat(resolve(root,'assets',file))).size,size,'Unexpected '+file+' size');
+    }
+    sources.push({head,...await serve(root)});
+  }
+  if (backend === 'd3d11') manifest.driver = execFileSync('nvidia-smi',['--query-gpu=name,driver_version,memory.total','--format=csv,noheader'],{encoding:'utf8'}).trim();
+  for (let rep=1;rep<=repeats;rep++) for (const preset of presets) for (const scene of scenes) {
+    if (scene === 'transition' && preset !== 'cinematic') continue;
+    const ordered = (rep%2===1 ? sources : sources.slice().reverse());
+    for (const source of ordered) await run(source,{rep,preset,scene});
+  }
+} finally {
+  for (const {server} of sources) server.close();
+  await save();
+}
+if (manifest.errors.length) process.exitCode = 1;
+
