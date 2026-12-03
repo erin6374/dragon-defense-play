@@ -26,11 +26,11 @@ const dataset = JSON.parse(readFileSync(new URL('./expanded-neighborhood-data.js
 const { buildings: districtBuildings } = await import('./district.js');
 const { buildExpandedNeighborhoodLayer } = await import('./expanded-neighborhood.mjs');
 
-// 1. Verify geographic completeness & unique stable IDs
-assert.ok(dataset.buildings.length >= 2500, `Expected substantial expansion >= 2500 buildings, got ${dataset.buildings.length}`);
-assert.ok(dataset.counts.zones.A >= 400, `Expected Zone A >= 400 buildings, got ${dataset.counts.zones.A}`);
-assert.ok(dataset.counts.zones.B >= 600, `Expected Zone B >= 600 buildings, got ${dataset.counts.zones.B}`);
-assert.ok(dataset.counts.zones.C >= 1200, `Expected Zone C >= 1200 buildings, got ${dataset.counts.zones.C}`);
+// 1. Verify geographic completeness, Milestone 1 5-tier accuracy, & unique stable IDs
+assert.ok(dataset.buildings.length >= 4972, `Expected substantial expansion >= 4972 buildings (+2000 over 2972), got ${dataset.buildings.length}`);
+assert.ok(dataset.counts.zones.A >= 600, `Expected Zone A >= 600 buildings, got ${dataset.counts.zones.A}`);
+assert.ok(dataset.counts.zones.B >= 800, `Expected Zone B >= 800 buildings, got ${dataset.counts.zones.B}`);
+assert.ok(dataset.counts.zones.C >= 2000, `Expected Zone C >= 2000 buildings, got ${dataset.counts.zones.C}`);
 assert.equal(dataset.counts.zones.A + dataset.counts.zones.B + dataset.counts.zones.C, dataset.buildings.length);
 
 const ids = new Set();
@@ -42,6 +42,7 @@ for (const b of dataset.buildings) {
   bins.add(b.bin);
   assert.ok([b.cx, b.cz, b.h, b.w, b.d].every(Number.isFinite) && b.h > 2.0, `Invalid dims for ${b.id}`);
   assert.ok(Array.isArray(b.p) && b.p.length >= 3, `Invalid polygon for ${b.id}`);
+  if (b.tier) assert.ok(b.pct < 100 || b.tier === 'final-reviewed-architectural-model', `Non-final building ${b.id} inflated to 100%`);
 }
 
 // 2. Verify zero overlap / duplication against existing mapped-data.json and district.js
@@ -99,7 +100,7 @@ scene.traverse(obj => {
   }
 });
 assert.equal(nonFinite, 0, `Found ${nonFinite} non-finite matrices`);
-assert.ok(meshCount < 140, `Expected tight draw batching < 140 meshes across 2,972 buildings, got ${meshCount}`);
+assert.ok(meshCount < 320, `Expected tight 30-sector batching < 320 meshes across ${dataset.buildings.length} buildings, got ${meshCount}`);
 
 // LOD overview & night toggle checks
 expanded.updateLOD(-256, 0, 800);
@@ -115,9 +116,12 @@ expanded.setNight(false, true);
 const VIEWER_TO_GAME_X = 255.88;
 const VIEWER_TO_GAME_Z = 22.06;
 const t044Manifest = {
-  schemaVersion: '1.0.0',
-  purpose: 'T04.4 Game-Side Integration Placement Manifest (Viewer -> Game offset [255.88, 0, 22.06])',
+  schemaVersion: '2.0.0',
+  purpose: 'T04.4 / DD-10 Game-Side Integration Placement Manifest',
+  coordinateSpace: 'game-offset-applied',
+  offsetApplied: true,
   viewerToGameOffset: [VIEWER_TO_GAME_X, 0, VIEWER_TO_GAME_Z],
+  doubleApplyWarning: 'Coordinates in buildingsGameCoords already include [255.88, 0, 22.06]. Do NOT re-add offset.',
   calibration: dataset.calibration,
   summary: {
     totalAddedBuildings: dataset.buildings.length,

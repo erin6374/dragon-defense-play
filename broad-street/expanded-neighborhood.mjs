@@ -15,15 +15,19 @@ import { createEnvironmentalMaterialBank } from '../src/rendering/environment/en
 import { applyEnvironmentalSurfaceRealism } from '../src/rendering/environment/surface-realism.js';
 
 const SECTOR_COLS = [
-  { id: 'X0-north', minX: -1020, maxX: -480 },
-  { id: 'X1-dauphin', minX: -480, maxX: -120 },
-  { id: 'X2-broad-core', minX: -120, maxX: 220 },
-  { id: 'X3-south-temple', minX: 220, maxX: 720 }
+  { id: 'X0-lehigh', minX: -1260, maxX: -840 },
+  { id: 'X1-north', minX: -840, maxX: -480 },
+  { id: 'X2-dauphin', minX: -480, maxX: -120 },
+  { id: 'X3-broad-core', minX: -120, maxX: 220 },
+  { id: 'X4-south-temple', minX: 220, maxX: 600 },
+  { id: 'X5-girard', minX: 600, maxX: 980 }
 ];
 const SECTOR_ROWS = [
-  { id: 'Z0-east', minZ: -600, maxZ: -120 },
-  { id: 'Z1-corridor', minZ: -120, maxZ: 120 },
-  { id: 'Z2-west', minZ: 120, maxZ: 600 }
+  { id: 'Z0-east10', minZ: -800, maxZ: -440 },
+  { id: 'Z1-east', minZ: -440, maxZ: -120 },
+  { id: 'Z2-corridor', minZ: -120, maxZ: 120 },
+  { id: 'Z3-west', minZ: 120, maxZ: 440 },
+  { id: 'Z4-west18', minZ: 440, maxZ: 800 }
 ];
 
 function sectorFor(cx, cz) {
@@ -269,7 +273,7 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
   });
 
   // Base expanded Philadelphia terrain platform well below existing aerial (y=+0.10)
-  const baseTerrainGeo = new T.PlaneGeometry(1820, 1260);
+  const baseTerrainGeo = new T.PlaneGeometry(2360, 1700);
   baseTerrainGeo.rotateX(-Math.PI * 0.5);
   const baseTerrainMat = new T.MeshStandardMaterial({
     color: 0x999588,
@@ -277,7 +281,7 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
     metalness: 0.0
   });
   const baseTerrain = new T.Mesh(baseTerrainGeo, baseTerrainMat);
-  baseTerrain.position.set(-150, -0.24, 0);
+  baseTerrain.position.set(-140, -0.24, 0);
   baseTerrain.name = 'expanded-urban-terrain-base';
   root.add(baseTerrain);
 
@@ -496,9 +500,25 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
     }
   }
 
-  // Add complete continuous West Broad Sidewalk slab along 2100-2500 N Broad St (`z ~ +6..+10.5`)
-  for (let x = -720; x <= 380; x += 220) {
-    pushTr(walkTransforms, x + 110, 0.072, 8.4, 220, 0.145, 4.4, 0);
+  // Add complete continuous West Broad Sidewalk slab along extended Broad corridor (`z ~ +6..+10.5`)
+  for (let x = -1240; x < 920; x += 240) {
+    pushTr(walkTransforms, x + 120, 0.072, 8.4, 240, 0.145, 4.4, 0);
+  }
+
+  // Railway Corridors & Viaduct Embankments (SEPTA Regional Rail / North Broad / North Phila)
+  const railBedTransforms = [];
+  const railSteelTransforms = [];
+  for (const rl of (dataset.railways || [])) {
+    const mx = (rl.x0 + rl.x1) * 0.5, mz = (rl.z0 + rl.z1) * 0.5;
+    const len = Math.hypot(rl.x1 - rl.x0, rl.z1 - rl.z0);
+    if (len < 1.5) continue;
+    const yaw = Math.atan2(rl.x1 - rl.x0, rl.z1 - rl.z0);
+    const nx = Math.cos(yaw), nz = -Math.sin(yaw);
+    const bedY = rl.bridge ? 5.2 : 0.16;
+    const bedH = rl.bridge ? 0.72 : 0.14;
+    pushTr(railBedTransforms, mx, bedY, mz, 3.8, bedH, len + 0.4, yaw);
+    pushTr(railSteelTransforms, mx + nx * 0.72, bedY + bedH * 0.5 + 0.06, mz + nz * 0.72, 0.14, 0.12, len + 0.2, yaw);
+    pushTr(railSteelTransforms, mx - nx * 0.72, bedY + bedH * 0.5 + 0.06, mz - nz * 0.72, 0.14, 0.12, len + 0.2, yaw);
   }
 
   const streetsGroup = new T.Group();
@@ -506,9 +526,15 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
   const roadBatch = makeBatch(T, 'expanded-roads-asphalt', unitBox, roadMat, roadTransforms, false);
   const walkBatch = makeBatch(T, 'expanded-sidewalks-concrete', unitBox, sidewalkMat, walkTransforms, false);
   const stripeBatch = makeBatch(T, 'expanded-road-stripes', unitBox, stripeMat, stripeTransforms, false);
+  const railBedMat = new T.MeshStandardMaterial({ color: 0x5d5a53, roughness: 0.94, metalness: 0.05 });
+  const railSteelMat = new T.MeshStandardMaterial({ color: 0x3b4046, roughness: 0.52, metalness: 0.65 });
+  const railBedBatch = makeBatch(T, 'expanded-rail-ballast', unitBox, railBedMat, railBedTransforms, false);
+  const railSteelBatch = makeBatch(T, 'expanded-rail-tracks', unitBox, railSteelMat, railSteelTransforms, false);
   if (walkBatch) streetsGroup.add(walkBatch);
   if (roadBatch) streetsGroup.add(roadBatch);
   if (stripeBatch) streetsGroup.add(stripeBatch);
+  if (railBedBatch) streetsGroup.add(railBedBatch);
+  if (railSteelBatch) streetsGroup.add(railSteelBatch);
   root.add(streetsGroup);
 
   // Merge Open Spaces (parks, sports courts, vacant parcels, parking lots) by ground material
@@ -639,8 +665,8 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
       const dx = camX < sec.minX ? sec.minX - camX : camX > sec.maxX ? camX - sec.maxX : 0;
       const dz = camZ < sec.minZ ? sec.minZ - camZ : camZ > sec.maxZ ? camZ - sec.maxZ : 0;
       const dist = Math.hypot(dx, dz);
-      sec.group.visible = dist < 1100;
-      sec.detailGroup.visible = !wideOverview && dist < 460;
+      sec.group.visible = dist < 1450;
+      sec.detailGroup.visible = !wideOverview && dist < 480;
     }
     parkedGroup.visible = !wideOverview;
   };
@@ -701,6 +727,8 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, { onNight = nu
       roadMat.dispose();
       sidewalkMat.dispose();
       stripeMat.dispose();
+      railBedMat.dispose();
+      railSteelMat.dispose();
       marqueeGlowMat.dispose();
       baseTerrainMat.dispose();
       root.clear();
