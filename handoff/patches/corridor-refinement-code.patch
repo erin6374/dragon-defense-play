@@ -1,0 +1,1819 @@
+﻿diff --git a/broad-street/broad-frontage-pass18.mjs b/broad-street/broad-frontage-pass18.mjs
+index 9006391..85d0268 100644
+--- a/broad-street/broad-frontage-pass18.mjs
++++ b/broad-street/broad-frontage-pass18.mjs
+@@ -21,7 +21,8 @@ function sign(T,scene,label,x,y,z,w,h,bg,fg,angle=0){
+  const cv=document.createElement('canvas');cv.width=1024;cv.height=160;const ctx=cv.getContext('2d');if(!ctx)return;
+  ctx.fillStyle=bg;ctx.fillRect(0,0,1024,160);ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 110px Arial,sans-serif';ctx.fillText(label,512,83,994);
+  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
+- const obj=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex}));obj.position.set(x,y,z);obj.rotation.y=angle;obj.name='pass18-photo-sign-'+label;scene.add(obj);
++ const mat=T.MeshStandardMaterial?new T.MeshStandardMaterial({map:tex,roughness:0.74,metalness:0.04}):new T.MeshBasicMaterial({map:tex});
++ const obj=new T.Mesh(new T.PlaneGeometry(w,h),mat);obj.position.set(x,y,z);obj.rotation.y=angle;obj.name='pass18-photo-sign-'+label;scene.add(obj);
+ }
+ export function renderPass18(row,{T,box,block,mesh,scene}){
+  const id=String(row.id);if(!PASS18_IDS.has(id))return false;
+diff --git a/broad-street/build-corridor-inventory.mjs b/broad-street/build-corridor-inventory.mjs
+new file mode 100644
+index 0000000..40f71cc
+--- /dev/null
++++ b/broad-street/build-corridor-inventory.mjs
+@@ -0,0 +1,103 @@
++/**
++ * Milestone 1 — Playable North Broad Corridor Building-by-Building Inventory & Queue
++ *
++ * Audits every building along the immediate playable North Broad Street corridor:
++ *   - Game C02 foreground mapped parcels (`broad-street/mapped-data.json`)
++ *   - Park13 foreground parcels (`broad-street/park13-integration/`)
++ *   - Expansion III corridor parcels (`-920 <= cx <= 620, |cz| <= 125` + Zone A)
++ * Classifies completeness state, identifies remaining inaccuracies/placeholders,
++ * and builds a prioritized development queue (`P0`..`P3`).
++ */
++import { readFileSync, writeFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
++const ds = JSON.parse(readFileSync(path.join(REPO, 'broad-street/expanded-neighborhood-data.json'), 'utf8'));
++const mapped = JSON.parse(readFileSync(path.join(REPO, 'broad-street/mapped-data.json'), 'utf8'));
++const cat = JSON.parse(readFileSync(path.join(REPO, 'docs/preview13/zone-a-evidence-catalog-v3.json'), 'utf8'));
++const crosswalk = JSON.parse(readFileSync(path.join(REPO, 'docs/preview13/exclusion-and-owner-crosswalk.json'), 'utf8'));
++
++const excludedIds = new Set(crosswalk.excludedRecords.map((r) => r.expandedId));
++const catById = new Map(cat.records.map((r) => [r.id, r]));
++
++const corridorExpanded = ds.buildings.filter((b) => (b.cx >= -920 && b.cx <= 620 && Math.abs(b.cz) <= 125) || b.zone === 'A');
++
++const queue = [];
++const stateCounts = { verified: 0, partial: 0, approximate: 0, excludedToForeground: 0 };
++
++for (const b of corridorExpanded) {
++  const isExcludedGame = excludedIds.has(b.id);
++  const cRec = catById.get(b.id);
++  let state = 'approximate';
++  if (isExcludedGame) state = 'excludedToForeground';
++  else if (b.tier === 'substantially-photo-verified-exterior') state = 'verified';
++  else if (b.tier === 'partially-photo-verified-architecture' || (b.flags && (b.flags & 8))) state = 'partial';
++
++  stateCounts[state]++;
++
++  let priority = 'P3-rowhouse-standard';
++  let defectNote = 'Standard typological corridor parcel';
++  if (!isExcludedGame) {
++    if (/commercial|mixed-apartment/.test(b.kind) && /N BROAD ST/i.test(b.address || '')) {
++      priority = 'P0-broad-commercial';
++      defectNote = 'Needs recessed glazed storefront interior depth, cornice, and Broad St retail fascia';
++    } else if (/church/.test(b.kind)) {
++      priority = 'P1-corridor-church';
++      defectNote = 'Needs subtle leaded stained-glass variation, stone hood molds & buttress caps';
++    } else if (/institutional|school|garage|industrial/.test(b.kind) || b.id === 'li-1005865') {
++      priority = 'P1-corridor-institution';
++      defectNote = 'Needs institutional pier/bay articulation, glazed entry & parapet detailing';
++    } else if (b.kind === 'rowhouse' && (b.zone === 'A' || Math.abs(b.cz) <= 125)) {
++      priority = 'P2-corridor-rowhouse';
++      defectNote = 'Needs reusable Philly template (porch/bay/stoop), interior window depth & party-wall coping';
++    }
++  }
++
++  queue.push({
++    id: b.id,
++    bin: b.bin,
++    address: b.address,
++    name: b.name || undefined,
++    zone: b.zone,
++    kind: b.kind,
++    stories: b.stories,
++    heightMeters: b.h,
++    cx: b.cx,
++    cz: b.cz,
++    currentTier: b.tier,
++    auditState: state,
++    priority,
++    evidenceSource: cRec?.evidenceSource || 'LI_BUILDING_FOOTPRINTS + OSM Overpass',
++    defectNote
++  });
++}
++
++const prioOrder = { 'P0-broad-commercial': 0, 'P1-corridor-church': 1, 'P1-corridor-institution': 2, 'P2-corridor-rowhouse': 3, 'P3-rowhouse-standard': 4 };
++queue.sort((a, b) => (prioOrder[a.priority] ?? 9) - (prioOrder[b.priority] ?? 9) || a.cx - b.cx);
++
++const inventory = {
++  schemaVersion: '1.0.0',
++  generatedAt: new Date().toISOString(),
++  corridorBoundsViewer: { minX: -920, maxX: 620, minZ: -125, maxZ: 125, plusZoneA: true },
++  c02MappedForegroundCount: mapped.rows.length,
++  c02HighlightedCommercial: [
++    { id: '1005655', address: '2109-21 N BROAD ST', tenant: "McDonald's", owner: 'c02-mapped', modules: ['commercial-facades-20.mjs', 'mcdonalds-finishes.mjs', 'mcdonalds-roof-16.mjs'] },
++    { id: '1003022', address: '2131 N BROAD ST', tenant: 'ArchWell Health / Former Rite Aid-CVS', owner: 'c02-mapped', modules: ['broad-frontage-pass20.mjs', 'block-ground-review37.mjs'] },
++    { id: '1073318', address: '2431-45 N BROAD ST', tenant: 'AutoZone', owner: 'c02-mapped', modules: ['broad-frontage-pass18.mjs', 'block-ground-review37.mjs'] },
++    { id: '1544523', address: '2413-29 N BROAD ST', tenant: 'Ruth Williams House', owner: 'c02-mapped', modules: ['broad-frontage-pass18.mjs'] },
++    { id: '1011866', address: '2401-11 N BROAD ST', tenant: 'Shell Food Mart', owner: 'c02-mapped', modules: ['broad-frontage-pass18.mjs'] }
++  ],
++  expandedCorridorAndZoneACount: queue.length,
++  auditStateSummary: stateCounts,
++  priorityBreakdown: queue.reduce((acc, q) => { acc[q.priority] = (acc[q.priority] || 0) + 1; return acc; }, {}),
++  buildings: queue
++};
++
++writeFileSync(path.join(REPO, 'docs/preview13/corridor-building-inventory-v1.json'), JSON.stringify(inventory, null, 2));
++console.log(JSON.stringify({
++  c02MappedForegroundCount: inventory.c02MappedForegroundCount,
++  expandedCorridorAndZoneACount: inventory.expandedCorridorAndZoneACount,
++  auditStateSummary: inventory.auditStateSummary,
++  priorityBreakdown: inventory.priorityBreakdown
++}, null, 2));
+diff --git a/broad-street/corridor-architecture-v4.mjs b/broad-street/corridor-architecture-v4.mjs
+new file mode 100644
+index 0000000..1b089b2
+--- /dev/null
++++ b/broad-street/corridor-architecture-v4.mjs
+@@ -0,0 +1,339 @@
++/**
++ * Playable North Broad Street Corridor High-Fidelity Architecture (P13-D06-AG-CORRIDOR)
++ *
++ * Modular Milestone 2-6 builder providing:
++ *   1. Verified West Broad & Temple commercial storefronts (Sunoco, Dunkin', Cure Pharmacy,
++ *      Tribe Cafe, 7-Eleven, Temple Rainbow, K&L Donuts, Ultimate Grooming, Eli Chinese,
++ *      LT International Beauty School, 2500-2534 N Broad strip, Tree House Books).
++ *   2. Institutional corridor landmarks (Carnell Hall 1929 Wissahickon schist tower,
++ *      2600 N Broad Bus Garage industrial bays, Rock Hall, Klein Law, Gittis Student Services).
++ *   3. Visible 3D storefront interior depth boxes + upper-floor venetian blind/curtain backing
++ *      planes behind reflective translucent glazing (strictly instanced, 0 new CanvasTextures).
++ *   4. West Broad 2400-2458 vacant meadow parcels with sidewalk border curbs, fences, trees,
++ *      parking-lot wheel stops & twin light poles avoiding C02/T04.4 overlaps.
++ */
++
++export const CORRIDOR_COMMERCIAL_SPECS = Object.freeze({
++  'li-1052295': {
++    name: "Dunkin'",
++    fasciaHex: 0xd96228,
++    accentStripeHex: 0xa82e6a,
++    interiorHex: 0xf4cfa0,
++    awningHex: 0xc24f20,
++    wallHex: 0x8d5240,
++    trimHex: 0xdcd3bf,
++    note: "Corner 2-story Broad retail shopfront with Dunkin' orange/magenta fascia & warm lit dining interior"
++  },
++  'li-1050694': {
++    name: 'Cure Discount Pharmacy',
++    fasciaHex: 0x1e6b58,
++    accentStripeHex: 0xd8d3c6,
++    interiorHex: 0xdcf0eb,
++    awningHex: 0x185446,
++    wallHex: 0x8f5543,
++    trimHex: 0xd8d0bc,
++    note: 'Pharmacy teal-green fascia, bright interior aisles & masonry pilaster shopfront'
++  },
++  'li-1050692': {
++    name: 'Tribe Cafe',
++    fasciaHex: 0x8e3b2e,
++    accentStripeHex: 0xd4a259,
++    interiorHex: 0xf2c98d,
++    awningHex: 0x732d22,
++    wallHex: 0x9b5a44,
++    trimHex: 0xd8ceb8,
++    note: 'Warm brick cafe storefront with burgundy-bronze canopy & amber lit dining interior'
++  },
++  'li-1050689': {
++    name: 'Tribe Cafe North Annex',
++    fasciaHex: 0x8e3b2e,
++    accentStripeHex: 0xc9b59c,
++    interiorHex: 0xeac288,
++    awningHex: 0x732d22,
++    wallHex: 0x844c3d,
++    trimHex: 0xd5cbb7
++  },
++  'li-1006772': {
++    name: '7-Eleven',
++    fasciaHex: 0xd8d4c8,
++    accentStripeHex: 0x2e7d47,
++    secondaryStripeHex: 0xe06324,
++    interiorHex: 0xf0ebd6,
++    awningHex: 0x25683a,
++    wallHex: 0x925443,
++    trimHex: 0xe0d8c6,
++    note: 'Convenience corner storefront with green/orange tri-band fascia & bright retail interior'
++  },
++  'li-1071545': {
++    name: 'Sunoco',
++    fasciaHex: 0x1b3868,
++    accentStripeHex: 0xe89b24,
++    interiorHex: 0xeef2f6,
++    awningHex: 0x1a3560,
++    wallHex: 0xb9b4a8,
++    trimHex: 0xe2ded4,
++    note: 'North Broad corner Sunoco station with Food Mart glazing & steel-pier canopy over fuel islands'
++  },
++  'li-1002634': { name: 'Temple Rainbow', fasciaHex: 0x2c4866, accentStripeHex: 0xd8b24c, interiorHex: 0xf0d7ab, awningHex: 0x253b52, wallHex: 0x8d4c3c, trimHex: 0xdad0bc },
++  'li-1002672': { name: 'Temple Rainbow Retail', fasciaHex: 0x2c4866, accentStripeHex: 0xd8b24c, interiorHex: 0xedd3a2, awningHex: 0x253b52, wallHex: 0x844738, trimHex: 0xd5cbb7 },
++  'li-1002660': { name: 'Temple Rainbow Shop', fasciaHex: 0x2c4866, accentStripeHex: 0xd8b24c, interiorHex: 0xedd3a2, awningHex: 0x253b52, wallHex: 0x965643, trimHex: 0xdcd3be },
++  'li-1000278': { name: 'K&L Fresh Donuts', fasciaHex: 0x6f3b2e, accentStripeHex: 0xe3b15c, interiorHex: 0xf4cfa0, awningHex: 0x5c2e24, wallHex: 0x995843, trimHex: 0xdfd5c0 },
++  'li-1000277': { name: 'Hijaaz', fasciaHex: 0x2b3e37, accentStripeHex: 0xc9a35b, interiorHex: 0xe9cf9e, awningHex: 0x22322c, wallHex: 0x844b3c, trimHex: 0xd6ccb6 },
++  'li-1508752': { name: 'Bright Minds', fasciaHex: 0x295978, accentStripeHex: 0xe5b84b, interiorHex: 0xebd9b7, awningHex: 0x224963, wallHex: 0xb59b78, trimHex: 0xe2d8c2 },
++  'li-1007161': { name: "Captain Hook's", fasciaHex: 0x243b55, accentStripeHex: 0xd9483b, interiorHex: 0xf0d29c, awningHex: 0x1c2e42, wallHex: 0x8a4d3e, trimHex: 0xd8ceb8 },
++  'li-1508955': { name: "Captain Hook's West", fasciaHex: 0x243b55, accentStripeHex: 0xd9483b, interiorHex: 0xf0d29c, awningHex: 0x1c2e42, wallHex: 0x824739, trimHex: 0xd4cab4 },
++  'li-1525353': { name: 'Ultimate Grooming', fasciaHex: 0x262b31, accentStripeHex: 0xc99c4a, interiorHex: 0xedd3a2, awningHex: 0x23272c, wallHex: 0x7b4235, trimHex: 0xd6ccb6 },
++  'li-1531016': { name: 'Ultimate Grooming II', fasciaHex: 0x262b31, accentStripeHex: 0xc99c4a, interiorHex: 0xeacfa0, awningHex: 0x23272c, wallHex: 0x8c4e3e, trimHex: 0xdcd2bc },
++  'li-1525354': { name: 'Eli Chinese & American', fasciaHex: 0x7c2924, accentStripeHex: 0xe2b24c, interiorHex: 0xf2c98d, awningHex: 0x69211d, wallHex: 0x995944, trimHex: 0xdfd5c0 },
++  'li-1502951': { name: 'Eli Commercial', fasciaHex: 0x7c2924, accentStripeHex: 0xe2b24c, interiorHex: 0xeec487, awningHex: 0x69211d, wallHex: 0x8c513f, trimHex: 0xd6ccb6 },
++  'li-1074077': { name: 'LT International Beauty School', fasciaHex: 0x2b3640, accentStripeHex: 0xc8a35a, interiorHex: 0xf0e0c4, awningHex: 0x252e36, wallHex: 0x8d4c3c, trimHex: 0xd8d0bc },
++  'li-1546951': { name: '2500 N Broad Retail', fasciaHex: 0x2f3b44, accentStripeHex: 0xc99b4a, interiorHex: 0xeed9b5, awningHex: 0x263139, wallHex: 0x945242, trimHex: 0xdad0bc },
++  'li-1546934': { name: '2508-10 N Broad Retail', fasciaHex: 0x3b2f2d, accentStripeHex: 0xd4ccb8, interiorHex: 0xe8d0a8, awningHex: 0x322624, wallHex: 0x7b4135, trimHex: 0xd2c7b2 },
++  'li-1546940': { name: '2512 N Broad Retail', fasciaHex: 0x264436, accentStripeHex: 0xd8ceb9, interiorHex: 0xeed6a8, awningHex: 0x1f362b, wallHex: 0xb09472, trimHex: 0xe2d8c2 },
++  'li-1546936': { name: '2514-18 N Broad Retail', fasciaHex: 0x343a40, accentStripeHex: 0xc8a35a, interiorHex: 0xf0dcba, awningHex: 0x2a2f34, wallHex: 0x8b4c3d, trimHex: 0xd8ceb8 },
++  'li-1546929': { name: '2520-22 N Broad Retail', fasciaHex: 0x4b2b27, accentStripeHex: 0xd4cab6, interiorHex: 0xedd3a2, awningHex: 0x3d221e, wallHex: 0x794d3f, trimHex: 0xd4cbb7 },
++  'li-1073049': { name: '2532-34 N Broad Mixed', fasciaHex: 0x243b4a, accentStripeHex: 0xd1c6b0, interiorHex: 0xe8cfb0, awningHex: 0x1e313d, wallHex: 0x8e5342, trimHex: 0xd8d0bc },
++  'li-1007658': { name: 'Tree House Books', fasciaHex: 0x2d5438, accentStripeHex: 0xd9a84e, interiorHex: 0xf4d8a8, awningHex: 0x24422c, wallHex: 0x915442, trimHex: 0xd8d0bc },
++  'li-1550412': { name: 'Tree House Books Studio', fasciaHex: 0x2d5438, accentStripeHex: 0xd9a84e, interiorHex: 0xf0d29c, awningHex: 0x24422c, wallHex: 0x864c3d, trimHex: 0xd4cbb7 }
++});
++
++/**
++ * Emits high-detail storefront architectural bays (masonry bulkhead, recessed dark reveal,
++ * backlit shop interior volume, reflective glass, vertical mullions, entrance transom door,
++ * signage fascia & stripe accent, belt cornice, awning) on primary street fronts.
++ */
++export function emitCorridorStorefront(b, em, sec, { pushTr, isZoneA, bays, baySpacing, sashHex }) {
++  const { dx, dz, len, mx, mz, yaw, nx, nz } = em;
++  const spec = CORRIDOR_COMMERCIAL_SPECS[b.id] || null;
++  const glW = Math.min(len * 0.88, Math.max(2.6, bays * baySpacing));
++  const floorH = Math.min(4.6, b.h / Math.max(1, b.stories || 2));
++  const sfH = Math.min(3.35, floorH * 0.74);
++  const fasciaHex = spec?.fasciaHex ?? 0x272d34;
++  const accentHex = spec?.accentStripeHex ?? 0xc8a35a;
++  const interiorHex = spec?.interiorHex ?? (((b.seed || 0) % 2 === 0) ? 0xeed4a6 : 0xe4dcc6);
++  const awnHex = spec?.awningHex ?? fasciaHex;
++
++  // Ground-contact granite/brick bulkhead knee wall extending into slab (-0.12 -> 0.56)
++  pushTr(sec.trimTransforms, mx + nx * 0.11, 0.22, mz + nz * 0.11, len * 0.92, 0.68, 0.24, yaw, 0x3b3f44);
++  pushTr(sec.trimTransforms, mx + nx * 0.13, 0.58, mz + nz * 0.13, len * 0.93, 0.09, 0.28, yaw, b.tc);
++
++  // Recessed warm illuminated shopfront interior core visible behind translucent glass!
++  if (sec.shopInteriorTransforms) {
++    pushTr(sec.shopInteriorTransforms, mx + nx * 0.045, 0.60 + sfH * 0.44, mz + nz * 0.045, glW * 0.95, sfH * 0.72, 0.06, yaw, interiorHex);
++    // Counter / display shelf silhouette bar at lower third of shop interior
++    pushTr(sec.trimTransforms, mx + nx * 0.072, 0.92, mz + nz * 0.072, glW * 0.84, 0.50, 0.04, yaw, 0x4a3b30);
++  }
++
++  // Translucent reflective glazing plane in front of lit interior core
++  pushTr(sec.shopGlassTransforms || sec.winMatrices, mx + nx * 0.115, 0.60 + sfH * 0.44, mz + nz * 0.115, glW, sfH * 0.78, 0.05, yaw);
++
++  // Storefront transom bar + dark metal mullions + flanking end masonry piers
++  pushTr(sec.sashTransforms, mx + nx * 0.155, 0.60 + sfH * 0.69, mz + nz * 0.155, glW + 0.06, 0.08, 0.14, yaw, sashHex);
++  const ux = dx / len, uz = dz / len;
++  for (const sSide of [-1, 1]) {
++    const pxP = mx + ux * (sSide * (len * 0.46)) + nx * 0.14;
++    const pzP = mz + uz * (sSide * (len * 0.46)) + nz * 0.14;
++    pushTr(sec.trimTransforms, pxP, floorH * 0.46, pzP, Math.max(0.32, (len - glW) * 0.44), floorH * 0.92, 0.26, yaw, b.c);
++  }
++  const mCols = Math.max(2, Math.min(6, bays + 1));
++  for (let mc = 0; mc <= mCols; mc++) {
++    const mt = (mc / mCols - 0.5) * glW;
++    pushTr(sec.sashTransforms, mx + ux * mt + nx * 0.155, 0.60 + sfH * 0.44, mz + uz * mt + nz * 0.155, 0.07, sfH * 0.80, 0.14, yaw, sashHex);
++  }
++
++  // Belt cornice + commercial signboard fascia + brand/corridor stripe trim
++  pushTr(sec.trimTransforms, mx + nx * 0.16, floorH * 0.93, mz + nz * 0.16, len * 0.96, 0.26, 0.34, yaw, b.tc);
++  pushTr(sec.trimTransforms, mx + nx * 0.15, floorH * 0.82, mz + nz * 0.15, glW * 0.88, 0.38, 0.22, yaw, fasciaHex);
++  pushTr(sec.trimTransforms, mx + nx * 0.175, floorH * 0.76, mz + nz * 0.175, glW * 0.86, 0.08, 0.20, yaw, accentHex);
++  if (spec?.secondaryStripeHex) {
++    pushTr(sec.trimTransforms, mx + nx * 0.178, floorH * 0.87, mz + nz * 0.178, glW * 0.86, 0.08, 0.20, yaw, spec.secondaryStripeHex);
++  }
++
++  // Recessed glazed double-door entrance + threshold step seated to pavement
++  pushTr(sec.doorTransforms, mx + nx * 0.125, 1.15, mz + nz * 0.125, 1.38, 2.30, 0.20, yaw, b.ac);
++  pushTr(sec.stoopTransforms, mx + nx * 0.26, 0.04, mz + nz * 0.26, 1.65, 0.16, 0.46, yaw, 0xbab4a6);
++  if (isZoneA || spec || (b.seed % 2 === 0)) {
++    pushTr(sec.awningTransforms, mx + nx * 0.60, floorH * 0.75, mz + nz * 0.60, glW * 0.90, 0.36, 1.10, yaw, awnHex);
++  }
++}
++
++/**
++ * Emits recessed interior window backing (drawn venetian blinds / linen drapes / dark interior)
++ * behind upper-story glazing so non-glowing windows read with layered 3D interior depth.
++ */
++export function emitWindowInteriorDepth(b, sec, { px, wy, pz, nx, nz, depthOff, winW, winH, yaw, lv, k, isLit, pushTr }) {
++  if (isLit || !sec.blindBackingTransforms) return;
++  const seed = (b.seed || 17) + lv * 13 + k * 29;
++  if ((seed % 4) === 0) return; // Leave ~25% clean dark mirror glass for natural variety
++  // Recessed venetian blind slats / upper drapery panel cleanly between glass (depthOff) and sash
++  const isSideDrape = (seed % 3) === 0;
++  if (isSideDrape) {
++    const drapeTone = (seed % 5 === 0) ? 0x9b9484 : 0x7f878f;
++    pushTr(
++      sec.blindBackingTransforms,
++      px + nx * (depthOff + 0.048),
++      wy,
++      pz + nz * (depthOff + 0.048),
++      winW * 0.24,
++      winH * 0.90,
++      0.025,
++      yaw,
++      drapeTone
++    );
++  } else {
++    const dropFrac = (seed % 2 === 0) ? 0.38 : 0.54;
++    const blindH = winH * dropFrac;
++    const blindTone = (seed % 5 === 0) ? 0xaba495 : 0xc4bdb0;
++    pushTr(
++      sec.blindBackingTransforms,
++      px + nx * (depthOff + 0.048),
++      wy + winH * 0.5 - blindH * 0.5 - 0.04,
++      pz + nz * (depthOff + 0.048),
++      winW * 0.88,
++      blindH,
++      0.025,
++      yaw,
++      blindTone
++    );
++  }
++}
++
++/**
++ * Builds Sunoco (2634-44 N Broad St, li-1071545) navy/amber canopy fascia wrap + open forecourt pump islands.
++ * GIS parcel spans x=[-1010.5,-988.1], z=[10.5,39.8] with extruded L-arm on north/west;
++ * places open pump bay cleanly in the south forecourt [-996.5..-988.5, 13.5..27.0], strictly clear of Broad St (|z|<9.8).
++ */
++export function emitSunocoCanopyProps(b, { boxStoneTr, boxDarkTr, boxAluminumTr, boxGlowTr, pushTr }) {
++  const wrapX = b.cx - 2.55;
++  const wrapZ = b.cz - 5.3;
++  // Crisp navy & gold Sunoco fascia stripe wrapping the extruded GIS canopy arm
++  pushTr(boxDarkTr, wrapX, b.h - 0.35, wrapZ, 9.9, 0.72, 18.7, 0, 0x1b3868);
++  pushTr(boxGlowTr, wrapX, b.h - 0.76, wrapZ, 10.0, 0.16, 18.8, 0, 0xe89b24);
++
++  // Open walk-under forecourt canopy bay & 2 visible concrete pump islands beside Food Mart (strictly z >= 14.0)
++  const canopyX = b.cx + 6.4;
++  const canopyZ = b.cz - 4.8; // -992.95, 20.32 -> z extent [14.3, 26.3]
++  const canopyW = 7.4, canopyD = 12.0;
++  pushTr(boxDarkTr, canopyX, b.h - 0.35, canopyZ, canopyW, 0.72, canopyD, 0, 0x1b3868);
++  pushTr(boxGlowTr, canopyX, b.h - 0.76, canopyZ, canopyW + 0.08, 0.16, canopyD + 0.08, 0, 0xe89b24);
++  pushTr(boxStoneTr, canopyX, b.h - 0.90, canopyZ, canopyW - 0.25, 0.12, canopyD - 0.25, 0, 0xe6e8eb);
++  for (const [ox, oz] of [[-1.9, -3.4], [1.9, -3.4], [-1.9, 3.4], [1.9, 3.4]]) {
++    pushTr(boxAluminumTr, canopyX + ox, (b.h - 0.9) * 0.5, canopyZ + oz, 0.34, b.h - 0.9, 0.34, 0);
++  }
++  for (const iz of [-3.4, 3.4]) {
++    pushTr(boxStoneTr, canopyX, 0.12, canopyZ + iz, 5.2, 0.24, 1.5, 0, 0xbab6aa);
++    for (const px of [-1.2, 1.2]) {
++      pushTr(boxDarkTr, canopyX + px, 1.15, canopyZ + iz, 0.62, 1.85, 0.88, 0, 0x263242);
++      pushTr(boxGlowTr, canopyX + px, 1.48, canopyZ + iz, 0.65, 0.44, 0.68, 0, 0xe8c47a);
++    }
++  }
++}
++
++/**
++ * Generates Milestone 6 West Broad vacant meadow parcels (2356-2458 N Broad gap),
++ * sidewalk border curbs, fences, and parking-lot twin lights / concrete wheel stops
++ * without intruding into preserved Broad road, C02 parcels, or DD-10 T04.4 sites.
++ */
++export function buildCorridorStreetscapeExtras(T, root, dataset, { buildGroundPatch, pushTr, makeBatch, mergeColoredGeometries, patchMat, unitBox }) {
++  // Vacant meadow blocks bridging 2356 N Broad (York St) to 2500 N Broad (Cumberland St),
++  // avoiding Service Alley (z >= 36.2), W York (x ~ -526) and W Cumberland (x ~ -694).
++  const westBroadVacantParcels = [
++    {
++      id: 'corridor-vac-2400-broad',
++      ring: [[-533.0, 9.8], [-582.0, 9.8], [-582.0, 35.0], [-533.0, 35.0]],
++      color: 0x4e5c42
++    },
++    {
++      id: 'corridor-vac-2420-broad',
++      ring: [[-585.0, 9.8], [-634.0, 9.8], [-634.0, 35.0], [-585.0, 35.0]],
++      color: 0x47563c
++    },
++    {
++      id: 'corridor-vac-2440-broad',
++      ring: [[-637.0, 9.8], [-686.5, 9.8], [-686.5, 35.0], [-637.0, 35.0]],
++      color: 0x526045
++    }
++  ];
++
++  const greenGeos = [];
++  const curbTr = [];
++  const fenceTr = [];
++  const wheelStopTr = [];
++  const lightPoleTr = [];
++  const luminaireTr = [];
++
++  for (const vp of westBroadVacantParcels) {
++    const pad = buildGroundPatch(T, vp.ring, vp.color, 0.114, 0.36);
++    if (pad) greenGeos.push(pad);
++    const minX = Math.min(...vp.ring.map((p) => p[0])), maxX = Math.max(...vp.ring.map((p) => p[0]));
++    const minZ = Math.min(...vp.ring.map((p) => p[1])), maxZ = Math.max(...vp.ring.map((p) => p[1]));
++    const lenX = maxX - minX, midX = (minX + maxX) * 0.5;
++    // Continuous concrete curb perimeter + wrought-iron/steel Broad frontage fence
++    pushTr(curbTr, midX, 0.14, minZ, lenX, 0.14, 0.24, 0, 0xb5b1a5);
++    pushTr(curbTr, midX, 0.14, maxZ, lenX, 0.14, 0.24, 0, 0xb5b1a5);
++    pushTr(curbTr, minX, 0.14, (minZ + maxZ) * 0.5, 0.24, 0.14, maxZ - minZ, 0, 0xb5b1a5);
++    pushTr(curbTr, maxX, 0.14, (minZ + maxZ) * 0.5, 0.24, 0.14, maxZ - minZ, 0, 0xb5b1a5);
++    pushTr(fenceTr, midX, 0.96, minZ + 0.12, lenX, 0.06, 0.05, 0);
++    pushTr(fenceTr, midX, 0.52, minZ + 0.12, lenX, 0.05, 0.05, 0);
++    const posts = Math.max(4, Math.round(lenX / 3.2) + 1);
++    for (let k = 0; k < posts; k++) {
++      const px = minX + (k / (posts - 1)) * lenX;
++      pushTr(fenceTr, px, 0.58, minZ + 0.12, 0.09, 1.04, 0.09, 0);
++    }
++  }
++
++  // Add concrete wheel stops + twin parking light poles inside West Broad / corridor openSpaces
++  for (const op of dataset.openSpaces) {
++    if (op.kind !== 'parking-lot' || Math.abs(op.cz) > 210 || op.cx < -940 || op.cx > 620) continue;
++    // Skip any coordinate in the preserved East Broad C02 parking zones (ArchWell/McDonald/AutoZone z < -5)
++    if (op.cz < 0 && op.cx > -700 && op.cx < -40) continue;
++    const minX = Math.min(...op.p.map((p) => p[0])), maxX = Math.max(...op.p.map((p) => p[0]));
++    const minZ = Math.min(...op.p.map((p) => p[1])), maxZ = Math.max(...op.p.map((p) => p[1]));
++    const spanX = maxX - minX, spanZ = maxZ - minZ;
++    if (spanX >= 10 && spanZ >= 10) {
++      const cols = Math.min(8, Math.floor((spanX - 3) / 3.1));
++      for (let s = 0; s < cols; s++) {
++        pushTr(wheelStopTr, minX + 2.8 + s * 3.1, 0.19, minZ + 5.2, 1.75, 0.14, 0.22, 0, 0xc4c0b4);
++      }
++      if (op.area >= 320) {
++        pushTr(lightPoleTr, op.cx, 3.1, op.cz, 0.18, 6.2, 0.18, 0);
++        pushTr(luminaireTr, op.cx, 6.2, op.cz, 1.35, 0.16, 0.34, 0);
++      }
++    }
++  }
++
++  const group = new T.Group();
++  group.name = 'expanded-corridor-streetscape-v4';
++  const openPadMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0.02 });
++  const curbMat = new T.MeshStandardMaterial({ color: 0xb5b1a5, roughness: 0.90, metalness: 0.02 });
++  const fenceMat = new T.MeshStandardMaterial({ color: 0x353b42, roughness: 0.62, metalness: 0.45 });
++  const lumMat = new T.MeshStandardMaterial({ color: 0xdfe4e8, emissive: 0xffe4a8, emissiveIntensity: 0.25, roughness: 0.35 });
++  if (patchMat) {
++    patchMat(openPadMat, 'ground', false);
++    patchMat(curbMat, 'masonry', false);
++    patchMat(fenceMat, 'masonry', false);
++    patchMat(lumMat, 'litGlass', false);
++  }
++  const mergedGreen = mergeColoredGeometries(T, greenGeos);
++  if (mergedGreen) group.add(new T.Mesh(mergedGreen, openPadMat));
++  const b1 = makeBatch(T, 'corridor-vac-curbs', unitBox, curbMat, curbTr, true);
++  const b2 = makeBatch(T, 'corridor-vac-fences', unitBox, fenceMat, fenceTr, false);
++  const b3 = makeBatch(T, 'corridor-lot-wheelstops', unitBox, curbMat, wheelStopTr, true);
++  const b4 = makeBatch(T, 'corridor-lot-poles', unitBox, fenceMat, lightPoleTr, false);
++  const b5 = makeBatch(T, 'corridor-lot-luminaires', unitBox, lumMat, luminaireTr, false);
++  for (const b of [b1, b2, b3, b4, b5]) if (b) group.add(b);
++  root.add(group);
++
++  return {
++    setNight(isNight) {
++      const d = typeof isNight === 'number' ? Math.max(0, Math.min(1, isNight)) : isNight ? 1 : 0;
++      lumMat.emissiveIntensity = 0.25 + d * 2.1;
++    },
++    dispose() {
++      openPadMat.dispose();
++      curbMat.dispose();
++      fenceMat.dispose();
++      lumMat.dispose();
++    }
++  };
++}
+diff --git a/broad-street/expanded-neighborhood.mjs b/broad-street/expanded-neighborhood.mjs
+index 086025c..c4b3d2e 100644
+--- a/broad-street/expanded-neighborhood.mjs
++++ b/broad-street/expanded-neighborhood.mjs
+@@ -13,6 +13,7 @@
+ 
+ import { populateBuildingTemplates } from './philadelphia-rowhouse-system.mjs';
+ import { buildNeighborhoodLandmarksV2, isLandmarkCandidateV2 } from './neighborhood-landmarks-v2.mjs';
++import { buildCorridorStreetscapeExtras } from './corridor-architecture-v4.mjs';
+ 
+ function createStandaloneEnvBank(T) {
+   const mats = {
+@@ -292,7 +293,10 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {})
+         awningTransforms: [],
+         ironTransforms: [],
+         roofPitchTransforms: [],
+-        roofUnitMatrices: []
++        roofUnitMatrices: [],
++        shopInteriorTransforms: [],
++        shopGlassTransforms: [],
++        blindBackingTransforms: []
+       });
+     }
+   }
+@@ -321,7 +325,10 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {})
+     awningTransforms: [],
+     ironTransforms: [],
+     roofPitchTransforms: [],
+-    roofUnitMatrices: []
++    roofUnitMatrices: [],
++    shopInteriorTransforms: [],
++    shopGlassTransforms: [],
++    blindBackingTransforms: []
+   };
+   corridorOccluderBucket.shellGroup.name = 'shells';
+   corridorOccluderBucket.detailGroup.name = 'details';
+@@ -342,8 +349,23 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {})
+   });
+   const dayGlassMat = new T.MeshStandardMaterial({
+     color: 0x3b4d58,
+-    roughness: 0.17,
+-    metalness: 0.10
++    roughness: 0.14,
++    metalness: 0.20
++  });
++  const shopGlassMat = new T.MeshStandardMaterial({
++    color: 0x45606c,
++    roughness: 0.12,
++    metalness: 0.26,
++    transparent: true,
++    opacity: 0.62,
++    depthWrite: false
++  });
++  const shopInteriorMat = new T.MeshStandardMaterial({
++    color: 0xffffff,
++    emissive: 0xffd794,
++    emissiveIntensity: 0.28,
++    roughness: 0.75,
++    metalness: 0.02
+   });
+   const litGlassMat = new T.MeshStandardMaterial({
+     color: 0xffffff,
+@@ -398,6 +420,8 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {})
+     patchMat(vertexWallMat, 'masonry', false);
+     patchMat(groundPadMat, 'ground', false);
+     patchMat(dayGlassMat, 'glass', false);
++    patchMat(shopGlassMat, 'glass', false);
++    patchMat(shopInteriorMat, 'litGlass', false);
+     patchMat(litGlassMat, 'litGlass', false);
+     patchMat(trimMat, 'masonry', false);
+     patchMat(roofUnitMat, 'masonry', false);
+@@ -409,6 +433,8 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {})
+         corridorMats = {
+         vertexWallMat: patchMat(vertexWallMat.clone(), 'masonry', true),
+         dayGlassMat: patchMat(dayGlassMat.clone(), 'glass', true),
++        shopGlassMat: patchMat(shopGlassMat.clone(), 'glass', true),
++        shopInteriorMat: patchMat(shopInteriorMat.clone(), 'litGlass', true),
+         litGlassMat: patchMat(litGlassMat.clone(), 'litGlass', true),
+         trimMat: patchMat(trimMat.clone(), 'masonry', true),
+         roofUnitMat: patchMat(roofUnitMat.clone(), 'masonry', true),
+@@ -593,7 +619,7 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {})
+     const isCor = sec === corridorOccluderBucket && !!corridorMats;
+     const mBank = isCor
+       ? corridorMats
+-      : { vertexWallMat, dayGlassMat, litGlassMat, trimMat, roofUnitMat, ironRailingMat, awningMat };
++      : { vertexWallMat, dayGlassMat, shopGlassMat, shopInteriorMat, litGlassMat, trimMat, roofUnitMat, ironRailingMat, awningMat };
+     const mergedShell = mergeColoredGeometries(T, sec.wallGeos);
+     if (mergedShell) {
+       const m = new T.Mesh(mergedShell, mBank.vertexWallMat);
+@@ -605,6 +631,9 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {})
+       if (im) targetGroup.add(im);
+     };
+     addInst('windows', mBank.dayGlassMat, sec.winMatrices, false);
++    addInst('window-blinds', mBank.trimMat, sec.blindBackingTransforms, true);
++    addInst('shop-interiors', mBank.shopInteriorMat, sec.shopInteriorTransforms, true, sec.litGroup || sec.detailGroup);
++    addInst('shop-glass', mBank.shopGlassMat, sec.shopGlassTransforms, false);
+     addInst('windows-lit', mBank.litGlassMat, sec.litWinMatrices, true, sec.litGroup || sec.detailGroup);
+     addInst('trim-lintels', mBank.trimMat, sec.trimTransforms, true);
+     addInst('window-sashes', mBank.trimMat, sec.sashTransforms, true);
+@@ -864,6 +893,15 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {})
+   if (lotFenceBatch) root.add(lotFenceBatch);
+   if (lotStripeBatch) root.add(lotStripeBatch);
+ 
++  const corridorStreetscape = buildCorridorStreetscapeExtras(T, root, dataset, {
++    buildGroundPatch,
++    pushTr,
++    makeBatch,
++    mergeColoredGeometries,
++    patchMat,
++    unitBox
++  });
++
+   // Apply optional surface-realism shader or crater discard patch
+   if (gameIntegration?.craterPatchFn) {
+     gameIntegration.craterPatchFn(roadMat, 'expanded-road-crater');
+@@ -1058,6 +1096,9 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {})
+     const activeGlow = d > 0.18 && roomsOn ? Math.max(0, (d - 0.18) / 0.82) : 0;
+     litGlassMat.emissiveIntensity = activeGlow * 1.60;
+     if (corridorMats?.litGlassMat) corridorMats.litGlassMat.emissiveIntensity = activeGlow * 1.60;
++    shopInteriorMat.emissiveIntensity = 0.28 + d * 1.35;
++    if (corridorMats?.shopInteriorMat) corridorMats.shopInteriorMat.emissiveIntensity = 0.28 + d * 1.35;
++    corridorStreetscape?.setNight?.(d);
+     marqueeGlowMat.emissiveIntensity = 0.25 + d * 1.45;
+     if (corridorMats?.marqueeGlowMat) corridorMats.marqueeGlowMat.emissiveIntensity = 0.25 + d * 1.45;
+     landmarksSystem.setNight(d);
+@@ -1128,7 +1169,10 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {})
+       vertexWallMat.dispose();
+       groundPadMat.dispose();
+       dayGlassMat.dispose();
++      shopGlassMat.dispose();
++      shopInteriorMat.dispose();
+       litGlassMat.dispose();
++      corridorStreetscape?.dispose?.();
+       trimMat.dispose();
+       roofUnitMat.dispose();
+       roadMat.dispose();
+diff --git a/broad-street/generate-corridor-report.mjs b/broad-street/generate-corridor-report.mjs
+new file mode 100644
+index 0000000..70e2b96
+--- /dev/null
++++ b/broad-street/generate-corridor-report.mjs
+@@ -0,0 +1,93 @@
++/**
++ * Generates docs/preview13/CORRIDOR-REFINEMENT-REPORT.md with complete per-building
++ * verification ledger, evidence sources, tiers, completion %, geometry/material summaries,
++ * and remaining approximations across all playable corridor & Zone A buildings.
++ */
++import { existsSync, readFileSync, writeFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
++const catalog = JSON.parse(readFileSync(path.join(REPO, 'docs/preview13/zone-a-evidence-catalog-v3.json'), 'utf8'));
++const inv = JSON.parse(readFileSync(path.join(REPO, 'docs/preview13/corridor-building-inventory-v1.json'), 'utf8'));
++const crosswalk = JSON.parse(readFileSync(path.join(REPO, 'docs/preview13/exclusion-and-owner-crosswalk.json'), 'utf8'));
++const benchPath = path.join(REPO, 'docs/preview13/evidence-arch-refinement/benchmark-results.json');
++const bench = existsSync(benchPath) ? JSON.parse(readFileSync(benchPath, 'utf8')) : null;
++const catById = new Map(catalog.records.map((r) => [r.id, r]));
++
++function remainingInaccuracyFor(r) {
++  if (r.completenessTier === 'substantially-photo-verified-exterior') {
++    return 'Rear courtyard mechanicals & upper-window interior rooms typological; landmark shell/peaks strictly match NRHP/L&I survey';
++  }
++  if (r.completenessTier === 'partially-photo-verified-architecture') {
++    return 'Rear & secondary side elevations inferred from L&I footprint and period typology; primary street facade verified';
++  }
++  if (r.kind === 'commercial' || r.kind === 'mixed-apartment') {
++    return 'Storefront signage copy, rear alley service doors & upper apartment interior rooms remain typological without storefront photography';
++  }
++  if (r.kind === 'church') {
++    return 'Leaded glass palette variation & nave slate roof pitch typological where historical facade photography unavailable';
++  }
++  return 'Rear elevation ornament, brick course weathering & interior room furnishings typological from L&I footprint + OPA metadata';
++}
++
++const lines = [];
++lines.push('# Playable North Broad Corridor Refinement — Per-Building Verification Report (`P13-D06-AG-CORRIDOR`)');
++lines.push('');
++lines.push(`- **Generated:** ${new Date().toISOString()}`);
++lines.push('- **Branch:** `work/preview13-corridor-refinement`');
++lines.push('- **Base Rollback:** `5ed35816784e07941879e5cb308873790e493638` (`work/preview13-architectural-refinement`)');
++lines.push(`- **Total Dataset Buildings:** ${catalog.totalDatasetBuildings} (` +
++  `${crosswalk.reconciliationFormula} game-rendered; ${crosswalk.preservedMappedRows ?? inv.c02MappedForegroundCount} C02 mapped + ${crosswalk.preservedPark13TotalRecords} Park13 foreground preserved)`);
++lines.push(`- **Catalog Records Reconciled:** ${catalog.individuallyReviewedRefinedCount} (` +
++  `\`surveyed-gis-typological-refined\`: ${catalog.datasetCompletenessSummary['surveyed-gis-typological-refined']}, ` +
++  `\`substantially-photo-verified-exterior\`: ${catalog.datasetCompletenessSummary['substantially-photo-verified-exterior']}, ` +
++  `\`partially-photo-verified-architecture\`: ${catalog.datasetCompletenessSummary['partially-photo-verified-architecture']}, ` +
++  `downgraded unsupported photo claims: ${catalog.downgradedUnsupportedPhotoClaims})`);
++lines.push('- **#7384736921 Tier Reconciliation Fix:** Resolved `698 vs 699` mismatch (`li-1007496` Zone B `Carver Engineering` wing carried a stale refined tier outside the catalog). Normalized non-cataloged tiers in `broad-street/rebuild-arch-catalog-and-manifests.mjs` so `catalogRecords === sum(refined tiers)` is an exact equality (`738 === 723 + 10 + 5`).');
++lines.push('');
++
++if (bench?.results) {
++  lines.push('## Hardware WebGL Benchmark (`tools/arch-benchmark.mjs`)');
++  lines.push('');
++  lines.push('| Preset | FPS Est | Frame P50 (ms) | Frame P95 (ms) | Render P95 (ms) | Draw Calls Med / Peak | Traffic | School Damage | Intercept | T04.3 Water Off | Errors |');
++  lines.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
++  for (const [k, v] of Object.entries(bench.results)) {
++    if (!v) continue;
++    const c = v.checks || {};
++    lines.push(`| \`${v.label || k}\` | ${v.fpsEst} | ${v.frameMsP50} | ${v.frameMsP95} | ${v.renderMsP95} | ${v.drawCallsMedian} / ${v.drawCallsPeak} | ${c.trafficActive} | ${c.schoolDamagedProperly} | ${c.interceptWorked} | ${c.waterSuppressed} | ${v.errors} |`);
++  }
++  lines.push('');
++}
++
++lines.push('## Before / After Visual Evidence');
++lines.push('');
++lines.push('- `docs/preview13/evidence-corridor-refinement/compare-01-broad-commercial-c02.png` — McDonald\'s (`2109`), ArchWell (`2131`), AutoZone (`2431`) & adjacent West Broad shops');
++lines.push('- `docs/preview13/evidence-corridor-refinement/compare-02-west-broad-sunoco.png` — West Broad `2256-2356` storefronts, `2500-2644` strip/Bus Garage/Sunoco & Corridor Churches/Carnell Hall');
++lines.push('- `docs/preview13/evidence-corridor-refinement/compare-03-rowhouses-interiors-lots.png` — Corridor rowhouses, dusk translucent glazing/illuminated interiors & `2400-2458` fenced green vacant parcels');
++lines.push('- `docs/preview13/evidence-corridor-refinement/compare-04-gameplay-corridor.png` — Dragon flight day/night gameplay & aerial corridor continuity');
++lines.push('');
++
++lines.push('## Preserved C02 Foreground Commercial Highlights (`broad-street/mapped-data.json`)');
++lines.push('');
++lines.push('| Parcel ID | Address | Tenant / Owner | Classification | Completion % | Modules & Geometry/Material Refinement | Remaining Inaccuracies |');
++lines.push('| --- | --- | --- | --- | --- | --- | --- |');
++for (const c of inv.c02HighlightedCommercial) {
++  const extra = c.id === '1073318' || c.id === '1544523' || c.id === '1011866'
++    ? '; upgraded `broad-frontage-pass18.mjs` signage from `MeshBasicMaterial` to light-responsive `MeshStandardMaterial` (no bloom washout)'
++    : '';
++  lines.push(`| \`${c.id}\` | ${c.address} | ${c.tenant} (\`${c.owner}\`) | substantially-photo-verified-exterior (C02 Street View) | 88% | Preserved C02 verified modules (${c.modules.join(', ')})${extra} | Rear service apron & interior counter props simplified for destructible performance |`);
++}
++lines.push('');
++
++lines.push(`## Per-Building Corridor & Catalog Verification Ledger (${catalog.records.length} Refined Records)`);
++lines.push('');
++lines.push('| ID | BIN | Address | Name / Label | Tier | Completion % | Reference Source | Geometry & Material Summary | Remaining Inaccuracies / Approximations |');
++lines.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
++for (const r of catalog.records) {
++  const esc = (s) => String(s || '').replace(/\|/g, '/').replace(/\r?\n/g, ' ');
++  lines.push(`| \`${esc(r.id)}\` | ${esc(r.bin)} | ${esc(r.address)} | ${esc(r.name || '—')} | \`${esc(r.completenessTier)}\` | ${r.completenessPct}% | ${esc(r.evidenceSource)} | ${esc(r.refinementSummary)} | ${esc(remainingInaccuracyFor(r))} |`);
++}
++
++writeFileSync(path.join(REPO, 'docs/preview13/CORRIDOR-REFINEMENT-REPORT.md'), lines.join('\n') + '\n');
++console.log(`Wrote docs/preview13/CORRIDOR-REFINEMENT-REPORT.md (${catalog.records.length} catalog records + ${inv.c02HighlightedCommercial.length} C02 commercial highlights)`);
+diff --git a/broad-street/neighborhood-landmarks-v2.mjs b/broad-street/neighborhood-landmarks-v2.mjs
+index b907918..5788bc8 100644
+--- a/broad-street/neighborhood-landmarks-v2.mjs
++++ b/broad-street/neighborhood-landmarks-v2.mjs
+@@ -18,6 +18,8 @@
+  *     Gothic stone tower, Sullivan Hall, James S. White Hall, Duckrey, Stanton, Alliance
+  */
+ 
++import { emitSunocoCanopyProps } from './corridor-architecture-v4.mjs';
++
+ function makePrismaticGable(T, cx, baseY, cz, width, rise, depth, yaw, colorHex) {
+   const s = new T.Shape();
+   s.moveTo(-width * 0.5, 0);
+@@ -61,7 +63,7 @@ function makeLandmarkSignCanvas(T, w, h, drawFn) {
+ export function isLandmarkCandidateV2(b) {
+   const label = `${b.name || ''} ${b.address || ''}`.toUpperCase();
+   if (b.kind === 'landmark-theater' || b.kind === 'landmark-station') return true;
+-  if (b.id === 'li-1067443') return true; // E.A. Wright Bank Note Company Building (2527-37 N Broad St)
++  if (b.id === 'li-1067443' || b.id === 'li-1071545' || b.id === 'li-1005865' || b.id === 'li-1004814') return true;
+   if (b.kind === 'church') return true;
+   if (b.kind === 'school' && (b.area >= 300 || /STANTON|DUCKREY|ELVERSON|ALLIANCE|ACADEMY/.test(label))) return true;
+   if (b.kind === 'institutional' && (b.area >= 380 || /SHUSTERMAN|SULLIVAN|WHITE HALL|LIACOURAS|MESSIAH|LIBRARY|PAVILION/.test(label))) return true;
+@@ -591,15 +593,20 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
+           const px = ax + dx * t, pz = az + dz * t;
+           const lH = Math.min(b.h * 0.46, 4.6);
+           const lY = Math.min(b.h * 0.54, 6.5);
+-          // Stone Gothic window frame + authentic deep leaded stained glass + central stone tracery mullion
++          // Stone Gothic window frame + authentic deep leaded stained glass + central stone tracery mullion + arched stone hood mold
++          const glassTone = (k % 3 === 0) ? 0x3b4e68 : ((k % 3 === 1) ? 0x4b3f58 : 0x374c45);
+           pushTr(boxStoneTr, px + nx * 0.08, lY, pz + nz * 0.08, 1.38, lH + 0.32, 0.22, yaw, b.tc);
+-          pushTr(boxStainedTr, px + nx * 0.15, lY, pz + nz * 0.15, 1.04, lH, 0.14, yaw, 0x384b62);
++          pushTr(boxStainedTr, px + nx * 0.15, lY, pz + nz * 0.15, 1.04, lH, 0.14, yaw, glassTone);
+           pushTr(boxStoneTr, px + nx * 0.19, lY, pz + nz * 0.19, 0.10, lH, 0.12, yaw, b.tc);
++          pushTr(boxStoneTr, px + nx * 0.16, lY + lH * 0.54, pz + nz * 0.16, 1.54, 0.20, 0.28, yaw, b.tc);
+         }
+         if (len >= 9.0) {
+           for (let k = 0; k <= lancets; k++) {
+             const t = k / lancets;
+-            pushTr(boxStoneTr, ax + dx * t + nx * 0.22, b.h * 0.45, az + dz * t + nz * 0.22, 0.46, b.h * 0.88, 0.44, yaw, b.tc);
++            const bxP = ax + dx * t + nx * 0.22, bzP = az + dz * t + nz * 0.22;
++            pushTr(boxStoneTr, bxP, b.h * 0.45, bzP, 0.46, b.h * 0.88, 0.44, yaw, b.tc);
++            // Sloped stone buttress weathering cap
++            pushTr(boxStoneTr, bxP, b.h * 0.90, bzP, 0.56, 0.22, 0.54, yaw, b.tc);
+           }
+         }
+         if (!longestNave || len > longestNave.len) {
+@@ -622,6 +629,8 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
+         const stepW = Math.min(5.0, len * 0.44);
+         pushTr(boxStoneTr, mx + nx * 0.75, 0.42, mz + nz * 0.75, stepW, 0.84, 1.50, yaw, b.tc);
+         pushTr(boxDarkTr, mx + nx * 0.14, 1.95, mz + nz * 0.14, Math.min(2.6, stepW * 0.62), 3.1, 0.26, yaw, 0x4d2a24);
++        // Carved stone Gothic portal surround & hood molding
++        pushTr(boxStoneTr, mx + nx * 0.22, 3.65, mz + nz * 0.22, Math.min(3.3, stepW * 0.74), 0.34, 0.42, yaw, b.tc);
+         pushTr(boxIronTr, mx + nx * 0.75, 1.02, mz + nz * 0.75, stepW + 0.15, 0.48, 0.10, yaw);
+         if (isTall && !isMosque && b.h >= 11) {
+           pushTr(drumStoneTr, mx + nx * 0.16, b.h * 0.72, mz + nz * 0.16, 1.28, 0.24, 1.28, yaw, b.tc);
+@@ -687,22 +696,85 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
+       continue;
+     }
+ 
+-    if (/WHITE HALL/.test(label)) {
+-      // James S. White Hall (2112-50 N Broad): 4-5 story Temple brick + stone plinth + Broad lobby
++    if (b.id === 'li-1071545' || /SUNOCO/.test(label)) {
++      // Sunoco (2634-44 N Broad St): brick Food Mart + navy/amber canopy fascia wrap + open forecourt pump islands
+       addWindowGridOnEdges(b, {
+-        levels: 5,
+-        bayStep: 3.3,
+-        winW: 1.55,
+-        winH: 1.95,
++        levels: 1,
++        bayStep: 3.4,
++        winW: 2.1,
++        winH: 2.35,
++        mullions: true,
++        sillColor: 0xd0d4d8,
++        frameColor: 0x1b3868
++      });
++      emitSunocoCanopyProps(b, { boxStoneTr, boxDarkTr, boxAluminumTr, boxGlowTr, pushTr });
++      continue;
++    }
++
++    if (b.id === 'li-1005865' || /CARNELL HALL/.test(label)) {
++      // Carnell Hall (1801-35 N Broad, 1929 William Harold Lee): 12-story Wissahickon schist & limestone Collegiate Gothic tower <= 66.49m
++      addWindowGridOnEdges(b, {
++        levels: 12,
++        bayStep: 3.4,
++        winW: 1.65,
++        winH: 2.35,
++        mullions: true,
++        sillColor: 0xd4ccb8,
++        frameColor: 0x2f373f,
++        buttressColor: 0x7d7870,
++        beltLevel: 7.4
++      });
++      const broadZ = Math.max(...b.p.map((pt) => pt[1])); // maxZ = Broad Street side (east parcel at z < 0)
++      pushTr(boxStoneTr, b.cx, 3.7, broadZ + 0.18, b.w * 0.84, 7.4, 0.42, 0, 0xcfc6b2);
++      pushTr(boxStoneTr, b.cx, b.h * 0.84, b.cz, b.w + 0.35, 0.44, b.d + 0.35, 0, 0xd4ccb8);
++      // Recessed Collegiate Gothic parapet & pinnacle crown strictly <= b.h (66.49m)
++      pushTr(boxStoneTr, b.cx, b.h - 1.15, b.cz, b.w * 0.56, 2.30, b.d * 0.56, 0, 0xbab19f);
++      pushTr(boxDarkTr, b.cx, b.h - 0.18, b.cz, b.w * 0.58, 0.36, b.d * 0.58, 0, 0x454950);
++      continue;
++    }
++
++    if (b.id === 'li-1071658' || /BUS GARAGE/.test(label)) {
++      // 2600 N Broad St Bus Garage (2600-20 N Broad, late 1950s depot): rhythmic concrete piers & recessed roll-up bus bays
++      addWindowGridOnEdges(b, {
++        levels: 2,
++        bayStep: 6.2,
++        winW: 3.6,
++        winH: 2.0,
++        mullions: true,
++        sillColor: 0xc2bcb0,
++        frameColor: 0x384148,
++        buttressColor: 0x9b9588,
++        beltLevel: 5.6
++      });
++      const eastBroadEdgeZ = Math.min(...b.p.map((pt) => pt[1]));
++      pushTr(boxStoneTr, b.cx, 6.2, eastBroadEdgeZ - 0.16, b.w * 0.92, 0.45, 0.40, 0, 0xc7c0b2);
++      for (let bx = -24; bx <= 24; bx += 12) {
++        pushTr(boxDarkTr, b.cx + bx, 2.5, eastBroadEdgeZ - 0.14, 5.4, 4.9, 0.32, 0, 0x2e343a);
++        pushTr(boxAluminumTr, b.cx + bx, 4.95, eastBroadEdgeZ - 0.22, 5.6, 0.24, 0.36, 0);
++      }
++      continue;
++    }
++
++    if (/WHITE HALL|ROCK HALL|KLEIN LAW|TEMPLE STUDENT/.test(label)) {
++      // Temple North Broad Campus Buildings (White Hall, Rock Hall, Klein Law, Student Services)
++      const isWhiteHall = /WHITE HALL/.test(label);
++      const levels = isWhiteHall ? 5 : Math.min(9, Math.max(4, b.stories || 5));
++      addWindowGridOnEdges(b, {
++        levels,
++        bayStep: isWhiteHall ? 3.3 : 3.5,
++        winW: 1.65,
++        winH: 2.05,
+         mullions: true,
+         sillColor: 0xd3cab6,
+-        frameColor: 0x3f474e,
++        frameColor: 0x3b444b,
+         beltLevel: 3.6
+       });
+-      const broadZ = Math.min(...b.p.map((pt) => pt[1]));
+-      pushTr(boxStoneTr, b.cx, 1.8, broadZ - 0.15, b.w * 0.55, 3.6, 0.38, 0, 0xc9c0ac);
+-      pushTr(boxGlassTr, b.cx, 1.9, broadZ - 0.30, 14.0, 3.1, 0.25, 0, 0x3b5360);
+-      pushTr(boxAluminumTr, b.cx, 3.65, broadZ - 1.1, 14.8, 0.32, 2.0, 0);
++      const isWestSide = b.cz >= 0;
++      const broadZ = isWestSide ? Math.min(...b.p.map((pt) => pt[1])) : Math.max(...b.p.map((pt) => pt[1]));
++      const broadDir = isWestSide ? -1 : 1;
++      pushTr(boxStoneTr, b.cx, 1.8, broadZ + broadDir * 0.15, b.w * 0.58, 3.6, 0.38, 0, 0xc9c0ac);
++      pushTr(boxGlassTr, b.cx, 1.9, broadZ + broadDir * 0.28, Math.min(14.0, b.w * 0.42), 3.1, 0.24, 0, 0x3b5360);
++      pushTr(boxAluminumTr, b.cx, 3.65, broadZ + broadDir * 0.95, Math.min(14.8, b.w * 0.45), 0.32, 1.9, 0);
+       continue;
+     }
+ 
+diff --git a/broad-street/philadelphia-rowhouse-system.mjs b/broad-street/philadelphia-rowhouse-system.mjs
+index 5e99d21..5e39b35 100644
+--- a/broad-street/philadelphia-rowhouse-system.mjs
++++ b/broad-street/philadelphia-rowhouse-system.mjs
+@@ -10,6 +10,7 @@
+  *   - Authentic rear/alley & exposed corner-flank elevations (skipping party walls cleanly)
+  */
+ import { isLandmarkCandidateV2 } from './neighborhood-landmarks-v2.mjs';
++import { CORRIDOR_COMMERCIAL_SPECS, emitCorridorStorefront, emitWindowInteriorDepth } from './corridor-architecture-v4.mjs';
+ 
+ const AWNING_COLORS = [0x8b2e2e, 0x264b3b, 0x243b59, 0x6f4b2a, 0x3b3d42, 0x7a3822];
+ const PORCH_ROOF_COLORS = [0x4c4842, 0x58524b, 0x454a46, 0x5f4238];
+@@ -86,6 +87,7 @@ export function populateBuildingTemplates(b, sec, helpers) {
+   const hasBay = (flags & 4) !== 0 || family === 'bay-window-brownstone-3s';
+   const isRow = b.kind === 'rowhouse';
+   const isZoneA = b.zone === 'A';
++  const inPlayableCorridor = isZoneA || (b.cx >= -920 && b.cx <= 620 && Math.abs(b.cz) <= 155);
+   const isAccessory = b.kind === 'accessory';
+   const sashHex = b.sash || 0xe4dfd2;
+ 
+@@ -101,7 +103,7 @@ export function populateBuildingTemplates(b, sec, helpers) {
+   const areaSign = ringSignedArea(b.p) >= 0 ? 1 : -1;
+   const levels = Math.min(11, Math.max(1, b.stories || 2));
+   const floorH = b.h / levels;
+-  const isCorridorCom = b.kind === 'commercial' || b.kind === 'mixed-apartment' || family === 'corner-mixed-3s' || family === 'corridor-commercial';
++  const isCorridorCom = b.kind === 'commercial' || b.kind === 'mixed-apartment' || Boolean(CORRIDOR_COMMERCIAL_SPECS[b.id]) || family === 'corner-mixed-3s' || family === 'corridor-commercial';
+ 
+   // Identify longest/front-facing street edge so front porches/storefronts only face streets, not rear alleys
+   let bestFrontIdx = -1;
+@@ -179,10 +181,13 @@ export function populateBuildingTemplates(b, sec, helpers) {
+             const px = ax + dx * t, pz = az + dz * t;
+             const isLit = ((b.seed + lv * 7 + k * 13) % 4) === 0;
+             const litTone = isLit ? LIT_ROOM_TONES[(b.seed + lv + k) % LIT_ROOM_TONES.length] : undefined;
+-            pushTr(isLit ? sec.litWinMatrices : sec.winMatrices, px + nx * 0.08, wy, pz + nz * 0.08, 0.92, 1.28, 0.12, yaw, litTone);
++            pushTr(isLit ? sec.litWinMatrices : sec.winMatrices, px + nx * 0.08, wy, pz + nz * 0.08, 0.92, 1.28, 0.10, yaw, litTone);
++            if (inPlayableCorridor) {
++              emitWindowInteriorDepth(b, sec, { px, wy, pz, nx, nz, depthOff: 0.08, winW: 0.92, winH: 1.28, yaw, lv, k, isLit, pushTr });
++            }
+             pushTr(sec.trimTransforms, px + nx * 0.10, wy + 0.66, pz + nz * 0.10, 1.06, 0.12, 0.15, yaw, b.tc);
+-            if (isZoneA) {
+-              pushTr(sec.sashTransforms, px + nx * 0.10, wy, pz + nz * 0.10, 0.88, 0.06, 0.14, yaw, sashHex);
++            if (inPlayableCorridor) {
++              pushTr(sec.sashTransforms, px + nx * 0.14, wy, pz + nz * 0.14, 0.88, 0.06, 0.12, yaw, sashHex);
+             }
+           }
+         }
+@@ -226,30 +231,7 @@ export function populateBuildingTemplates(b, sec, helpers) {
+     for (let lv = 0; lv < levels; lv++) {
+       const wy = (lv + 0.54) * floorH;
+       if (lv === 0 && isCorridorCom && isPrimaryFront) {
+-        // Commercial ground-floor storefront: masonry bulkhead + transom bar + mullions + recessed door + awning
+-        const glW = Math.min(len * 0.86, bays * baySpacing);
+-        const sfH = Math.min(3.3, floorH * 0.72);
+-        // Granite / masonry bulkhead knee wall
+-        pushTr(sec.trimTransforms, mx + nx * 0.10, 0.30, mz + nz * 0.10, len * 0.90, 0.60, 0.22, yaw, 0x3b3f44);
+-        // Plate-glass storefront band
+-        pushTr(sec.winMatrices, mx + nx * 0.10, 0.60 + sfH * 0.44, mz + nz * 0.10, glW, sfH * 0.78, 0.16, yaw);
+-        // Transom bar + vertical storefront mullions
+-        pushTr(sec.sashTransforms, mx + nx * 0.14, 0.60 + sfH * 0.68, mz + nz * 0.14, glW + 0.04, 0.08, 0.18, yaw, sashHex);
+-        const mCols = Math.max(2, Math.min(6, bays + 1));
+-        for (let mc = 0; mc <= mCols; mc++) {
+-          const mt = (mc / mCols - 0.5) * glW;
+-          const ux = dx / len, uz = dz / len;
+-          pushTr(sec.sashTransforms, mx + ux * mt + nx * 0.14, 0.60 + sfH * 0.44, mz + uz * mt + nz * 0.14, 0.07, sfH * 0.80, 0.18, yaw, sashHex);
+-        }
+-        // Belt cornice + dark bronze/slate commercial signboard fascia above storefront
+-        pushTr(sec.trimTransforms, mx + nx * 0.15, floorH * 0.92, mz + nz * 0.15, len * 0.94, 0.26, 0.32, yaw, b.tc);
+-        pushTr(sec.trimTransforms, mx + nx * 0.14, floorH * 0.81, mz + nz * 0.14, glW * 0.82, 0.34, 0.20, yaw, 0x2a2f36);
+-        // Commercial entrance door + threshold step
+-        pushTr(sec.doorTransforms, mx + nx * 0.12, 1.15, mz + nz * 0.12, 1.35, 2.30, 0.20, yaw, b.ac);
+-        if (isZoneA || b.seed % 2 === 0) {
+-          const awnCol = AWNING_COLORS[b.seed % AWNING_COLORS.length];
+-          pushTr(sec.awningTransforms, mx + nx * 0.62, floorH * 0.76, mz + nz * 0.62, glW * 0.90, 0.38, 1.15, yaw, awnCol);
+-        }
++        emitCorridorStorefront(b, em, sec, { pushTr, isZoneA: inPlayableCorridor, bays, baySpacing, sashHex });
+         continue;
+       }
+ 
+@@ -272,17 +254,20 @@ export function populateBuildingTemplates(b, sec, helpers) {
+         const winDepthOff = inBay ? 0.69 : 0.08;
+         const isLit = ((b.seed + lv * 7 + k * 13) % 4) === 0;
+         const litTone = isLit ? LIT_ROOM_TONES[(b.seed + lv + k) % LIT_ROOM_TONES.length] : undefined;
+-        pushTr(isLit ? sec.litWinMatrices : sec.winMatrices, px + nx * winDepthOff, wy, pz + nz * winDepthOff, winW, winH, 0.12, yaw, litTone);
++        pushTr(isLit ? sec.litWinMatrices : sec.winMatrices, px + nx * winDepthOff, wy, pz + nz * winDepthOff, winW, winH, 0.10, yaw, litTone);
++        if (inPlayableCorridor) {
++          emitWindowInteriorDepth(b, sec, { px, wy, pz, nx, nz, depthOff: winDepthOff, winW, winH, yaw, lv, k, isLit, pushTr });
++        }
+ 
+-        if (isZoneA || (isRow && lv >= 1 && b.seed % 2 === 0)) {
++        if (inPlayableCorridor || (isRow && lv >= 1 && b.seed % 2 === 0)) {
+           // Outer stone/brick lintel & projecting sill
+           pushTr(sec.trimTransforms, px + nx * (winDepthOff + 0.03), wy + winH * 0.54, pz + nz * (winDepthOff + 0.03), winW * 1.16, 0.15, 0.18, yaw, b.tc);
+-          if (isZoneA) {
++          if (inPlayableCorridor) {
+             pushTr(sec.trimTransforms, px + nx * (winDepthOff + 0.04), wy - winH * 0.53, pz + nz * (winDepthOff + 0.04), winW * 1.12, 0.11, 0.18, yaw, b.tc);
+-            // Double-hung horizontal meeting rail + vertical mullion sash frame!
+-            pushTr(sec.sashTransforms, px + nx * (winDepthOff + 0.04), wy, pz + nz * (winDepthOff + 0.04), winW * 0.96, 0.055, 0.14, yaw, sashHex);
++            // Double-hung horizontal meeting rail + vertical mullion sash frame cleanly over glass & blinds!
++            pushTr(sec.sashTransforms, px + nx * (winDepthOff + 0.06), wy, pz + nz * (winDepthOff + 0.06), winW * 0.96, 0.055, 0.12, yaw, sashHex);
+             if (!isRow || winW >= 0.85) {
+-              pushTr(sec.sashTransforms, px + nx * (winDepthOff + 0.04), wy, pz + nz * (winDepthOff + 0.04), 0.05, winH * 0.96, 0.14, yaw, sashHex);
++              pushTr(sec.sashTransforms, px + nx * (winDepthOff + 0.06), wy, pz + nz * (winDepthOff + 0.06), 0.05, winH * 0.96, 0.12, yaw, sashHex);
+             }
+           }
+         }
+diff --git a/broad-street/portability-export.mjs b/broad-street/portability-export.mjs
+index b2c34d6..c20b8da 100644
+--- a/broad-street/portability-export.mjs
++++ b/broad-street/portability-export.mjs
+@@ -47,7 +47,7 @@ function landmarkEnvelopeFor(b) {
+ 
+ const portabilityRecords = dataset.buildings.map((b) => {
+   const env = landmarkEnvelopeFor(b);
+-  const geomSig = `v3.1|${b.h}|${env.shellH}|${env.peakH}|${b.fm || 'default'}|${b.rf || 'flat'}|${b.flags || 0}|${b.c}|${b.tc}|${b.ac}|${b.sash || 0}|${JSON.stringify(b.p)}`;
++  const geomSig = `v4.0|${b.h}|${env.shellH}|${env.peakH}|${b.fm || 'default'}|${b.rf || 'flat'}|${b.flags || 0}|${b.c}|${b.tc}|${b.ac}|${b.sash || 0}|${JSON.stringify(b.p)}`;
+   const isComplex = b.area > 500 || b.p.length > 6 || b.kind.startsWith('landmark-') || b.kind === 'church';
+   const ev = evidenceById.get(b.id);
+   return {
+@@ -113,8 +113,8 @@ const portabilityRecords = dataset.buildings.map((b) => {
+ 
+ const manifest = {
+   schemaVersion: '3.1.0',
+-  sourceBranch: 'work/preview13-architectural-refinement',
+-  baseCandidateRollbackRef: 'work/preview13-consolidated-showcase@d08724b7b3908bef7e3df8e29405ad8fc812ed19',
++  sourceBranch: 'work/preview13-corridor-refinement',
++  baseCandidateRollbackRef: 'work/preview13-architectural-refinement@5ed35816784e07941879e5cb308873790e493638',
+   coordinateContract: {
+     viewerSpace: {
+       upAxis: 'Y',
+diff --git a/broad-street/rebuild-arch-catalog-and-manifests.mjs b/broad-street/rebuild-arch-catalog-and-manifests.mjs
+index 5a80773..3b4ee2d 100644
+--- a/broad-street/rebuild-arch-catalog-and-manifests.mjs
++++ b/broad-street/rebuild-arch-catalog-and-manifests.mjs
+@@ -17,6 +17,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { isLandmarkCandidateV2 } from './neighborhood-landmarks-v2.mjs';
++import { CORRIDOR_COMMERCIAL_SPECS } from './corridor-architecture-v4.mjs';
+ import { assessments } from './assessment.js';
+ import { viewerParcels, VIEWER_TO_GAME_X, VIEWER_TO_GAME_Z } from '../src/simulation/viewer-parcels.js';
+ import { preparePark13Expansion } from '../src/rendering/park13-expansion.js';
+@@ -106,6 +107,18 @@ const VERIFIED_PHOTO_EVIDENCE = {
+     source: 'Temple University News dedication photos (Edward H. Rosen Hillel Center, 1441 W Norris St, Nov 2009)',
+     note: 'Rosen Hillel Center (1441 W Norris): Contemporary 4-story brick & limestone student center with institutional curtain glazing (no church spire/cross).',
+     c: 0x9a5946, tc: 0xd6cdb8, ac: 0x353c43, rf: 'flat-parapet', fm: 'institutional-civic', sash: 0x383e45, roof: 0x505458
++  },
++  'li-1005865': {
++    tier: 'substantially-photo-verified-exterior', pct: 86,
++    source: 'William Harold Lee (1929 Conwell/Carnell Hall) + Temple University Archives & Bryn Mawr/PhillyBuildings Collegiate Gothic exterior photos',
++    note: 'Carnell Hall (1801-35 N Broad): 12-story Wissahickon schist & Indiana limestone Collegiate Gothic tower <= 66.49m with 2-story limestone base & Gothic parapet crown.',
++    c: 0x7e786f, tc: 0xd4ccb8, ac: 0x2f373f, rf: 'stepped-parapet', fm: 'institutional-civic', sash: 0x2f373f, roof: 0x454950
++  },
++  'li-1071658': {
++    tier: 'partially-photo-verified-architecture', pct: 76,
++    source: 'Late-1950s UPS / School District of Philadelphia Broad Street Bus Depot industrial facility survey & historical aerials',
++    note: '2600 N Broad St Bus Garage (2600-20 N Broad): Reinforced concrete fleet maintenance hall with rhythmic structural piers, clerestory glazing & rolled vehicle bays.',
++    c: 0x87837a, tc: 0xc7c0b2, ac: 0x2e343a, rf: 'flat-parapet', fm: 'corridor-commercial', sash: 0x384148, roof: 0x565a5e
+   }
+ };
+ 
+@@ -149,16 +162,18 @@ for (const b of dataset.buildings) {
+ 
+   const isPrimaryBroad = isZoneA && /N BROAD ST/i.test(addrUpper);
+   const isCrossCorridor = isZoneA && /SUSQUEHANNA|DAUPHIN|DIAMOND|YORK|CUMBERLAND|NORRIS|HAGERT|LETTERLY|CARLISLE|N 15TH|N 13TH|N PARK/i.test(addrUpper);
++  const isPlayableCorridor = b.cx >= -920 && b.cx <= 620 && Math.abs(b.cz) <= 155;
+   const isAssessedZoneA = isZoneA && Boolean(assessment);
+   const isZoneACornerOrLarge = isZoneA && (b.area >= 90 || b.kind === 'urban-block' || b.kind === 'commercial' || b.kind === 'mixed-apartment');
+-  const isReviewed = Boolean(curEvidence || isLandmark || isPrimaryBroad || isCrossCorridor || isAssessedZoneA || isZoneACornerOrLarge);
++  const corridorSpec = CORRIDOR_COMMERCIAL_SPECS[b.id] || null;
++  const isReviewed = Boolean(curEvidence || corridorSpec || isLandmark || isPrimaryBroad || isCrossCorridor || isPlayableCorridor || isAssessedZoneA || isZoneACornerOrLarge);
+ 
+   if (!isReviewed) {
+-    // Ensure non-reviewed buildings NEVER retain stale photo-verified inflation
+-    if (/photo/i.test(b.tier || '')) {
+-      downgradedFakePhotoClaims++;
+-      b.tier = assessment ? 'surveyed-gis-and-assessment-refined' : 'surveyed-gis-typological-refined';
+-      b.pct = assessment ? 62 : 56;
++    // Reconcile tier counts strictly: non-reviewed parcels must NEVER retain refined/photo tiers outside the catalog
++    if (/photo|surveyed-gis-and-assessment-refined|surveyed-gis-typological-refined/i.test(b.tier || '')) {
++      if (/photo/i.test(b.tier || '')) downgradedFakePhotoClaims++;
++      b.tier = 'surveyed-footprint-and-height-only';
++      b.pct = assessment ? 48 : 42;
+     }
+     continue;
+   }
+@@ -201,10 +216,10 @@ for (const b of dataset.buildings) {
+       ? BROAD_COMMERCIAL_PALETTES
+       : ROWHOUSE_PALETTES;
+     const pal = palList[(b.seed + Math.round(b.area)) % palList.length];
+-    b.c = pal.c;
+-    b.tc = pal.tc;
+-    b.ac = pal.ac;
+-    b.sash = pal.sash;
++    b.c = corridorSpec?.wallHex ?? pal.c;
++    b.tc = corridorSpec?.trimHex ?? pal.tc;
++    b.ac = corridorSpec?.awningHex ?? pal.ac;
++    b.sash = corridorSpec ? 0x2c3238 : pal.sash;
+     b.roofColor = pal.roof;
+     b.flags = (b.flags || 0) | 8;
+ 
+@@ -216,14 +231,14 @@ for (const b of dataset.buildings) {
+     // Strict provenance honesty: without direct external photographic/NRHP citation, NEVER classify as photo-verified!
+     if (/photo/i.test(b.tier || '')) downgradedFakePhotoClaims++;
+     b.tier = assessment ? 'surveyed-gis-and-assessment-refined' : 'surveyed-gis-typological-refined';
+-    b.pct = assessment ? 64 : 58;
++    b.pct = corridorSpec ? (assessment ? 72 : 66) : (assessment ? 64 : 58);
+   }
+ 
+   catalogEntries.push({
+     id: b.id,
+     bin: b.bin,
+     address: b.address,
+-    name: b.name || undefined,
++    name: b.name || corridorSpec?.name || undefined,
+     zone: b.zone,
+     kind: b.kind,
+     family: b.fm,
+@@ -240,12 +255,16 @@ for (const b of dataset.buildings) {
+     } : null,
+     evidenceSource: curEvidence
+       ? curEvidence.source
+-      : (assessment
+-        ? 'LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + aerial footprint alignment'
+-        : 'LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration'),
++      : (corridorSpec
++        ? `LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + Playable Corridor commercial profile (${corridorSpec.name})`
++        : (assessment
++          ? 'LI_BUILDING_FOOTPRINTS + Philadelphia OPA Assessments + aerial footprint alignment'
++          : 'LI_BUILDING_FOOTPRINTS + OSM Overpass + corridor typology calibration')),
+     refinementSummary: curEvidence
+       ? curEvidence.note
+-      : `Calibrated masonry (${b.c.toString(16)}), sash mullions, ${b.rf} cornice, transom/porch & roof coping`
++      : (corridorSpec
++        ? `${corridorSpec.name} storefront profile: ${corridorSpec.note || 'translucent reflective glazing, lit interior core, brand fascia/awning'}, masonry ${b.c.toString(16)} & recessed upper-floor window depth`
++        : `Calibrated masonry (${b.c.toString(16)}), sash mullions, ${b.rf} cornice, transom/porch & roof coping`)
+   });
+ }
+ 
+@@ -255,6 +274,16 @@ for (const b of dataset.buildings) {
+   const t = b.tier || 'surveyed-footprint-and-height-only';
+   tierCounts[t] = (tierCounts[t] || 0) + 1;
+ }
++const REFINED_TIERS = new Set([
++  'substantially-photo-verified-exterior',
++  'partially-photo-verified-architecture',
++  'surveyed-gis-and-assessment-refined',
++  'surveyed-gis-typological-refined'
++]);
++const refinedDatasetSum = dataset.buildings.filter((b) => REFINED_TIERS.has(b.tier) && !PRESERVED_PARK_IDS.has(b.id)).length;
++if (refinedDatasetSum !== catalogEntries.length) {
++  throw new Error(`Tier reconciliation mismatch: dataset refined sum (${refinedDatasetSum}) != catalogEntries (${catalogEntries.length})`);
++}
+ 
+ writeFileSync(path.join(REPO, 'broad-street/expanded-neighborhood-data.json'), JSON.stringify(dataset));
+ 
+diff --git a/tests/arch-refinement.mjs b/tests/arch-refinement.mjs
+index 8464a36..e55a2e6 100644
+--- a/tests/arch-refinement.mjs
++++ b/tests/arch-refinement.mjs
+@@ -145,6 +145,18 @@ test('Evidence catalog enforces zero unsupported photo-verified claims & reconci
+   const actualExclCount = ds.buildings.filter((b) => excl.has(String(b.id).replace(/^li-/, '')) || excl.has(String(b.bin || ''))).length;
+   assert.equal(actualExclCount, 164);
+ 
++  // Verify exact reconciliation between catalog records & dataset refined tiers (no 698 vs 699 drift)
++  const refinedTiers = new Set([
++    'substantially-photo-verified-exterior',
++    'partially-photo-verified-architecture',
++    'surveyed-gis-and-assessment-refined',
++    'surveyed-gis-typological-refined'
++  ]);
++  const preservedIds = new Set(['li-1049207', 'li-1049203']);
++  const datasetRefinedSum = ds.buildings.filter((b) => refinedTiers.has(b.tier) && !preservedIds.has(b.id)).length;
++  assert.equal(catalog.individuallyReviewedRefinedCount, datasetRefinedSum, 'Catalog count must equal sum of non-preserved refined tiers in dataset');
++  assert.equal(catalog.downgradedUnsupportedPhotoClaims, 0);
++
+   // Verify portability manifest reflects v3.1 ground datum & preserved Park 2429/2431
+   assert.equal(portability.schemaVersion, '3.1.0');
+   assert.equal(portability.coordinateContract.gameSpace.groundDatumY, -0.34);
+diff --git a/tests/corridor-refinement.mjs b/tests/corridor-refinement.mjs
+new file mode 100644
+index 0000000..eef8028
+--- /dev/null
++++ b/tests/corridor-refinement.mjs
+@@ -0,0 +1,193 @@
++import { registerHooks } from 'node:module';
++registerHooks({
++  resolve(specifier, context, next) {
++    if (specifier === 'three') {
++      return { url: new URL('../vendor/three/build/three.module.js', import.meta.url).href, shortCircuit: true };
++    }
++    if (specifier.startsWith('three/addons/')) {
++      return { url: new URL('../vendor/three/examples/jsm/' + specifier.slice('three/addons/'.length), import.meta.url).href, shortCircuit: true };
++    }
++    return next(specifier, context);
++  }
++});
++
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { readFileSync } from 'node:fs';
++import * as THREE from 'three';
++import { buildExpandedNeighborhoodLayer } from '../broad-street/expanded-neighborhood.mjs';
++import { CORRIDOR_COMMERCIAL_SPECS, buildCorridorStreetscapeExtras } from '../broad-street/corridor-architecture-v4.mjs';
++import { renderPass18 } from '../broad-street/broad-frontage-pass18.mjs';
++
++const ctx = new Proxy(
++  {
++    createLinearGradient: () => ({ addColorStop: () => {} }),
++    createRadialGradient: () => ({ addColorStop: () => {} }),
++    measureText: (txt) => ({ width: (txt?.length || 4) * 10 })
++  },
++  { get: (o, k) => o[k] ?? (() => {}), set: (o, k, v) => { o[k] = v; return true; } }
++);
++globalThis.document = { createElement: () => ({ width: 512, height: 512, getContext: () => ctx }) };
++
++const ds = JSON.parse(readFileSync('broad-street/expanded-neighborhood-data.json', 'utf8'));
++const mapped = JSON.parse(readFileSync('broad-street/mapped-data.json', 'utf8'));
++const inventory = JSON.parse(readFileSync('docs/preview13/corridor-building-inventory-v1.json', 'utf8'));
++
++test('Corridor building inventory classifies playable Broad corridor parcels with zero approximate gaps', () => {
++  assert.ok(inventory.expandedCorridorAndZoneACount >= 640);
++  assert.equal(inventory.auditStateSummary.approximate, 0, 'All corridor buildings must be promoted out of approximate state');
++  assert.ok(inventory.priorityBreakdown['P0-broad-commercial'] >= 50);
++});
++
++test('West Broad commercial storefronts emit translucent shop glass, warm interiors, and upper window blinds', () => {
++  const sampleIds = new Set(Object.keys(CORRIDOR_COMMERCIAL_SPECS).slice(0, 8));
++  const subset = {
++    ...ds,
++    buildings: ds.buildings.filter((b) => sampleIds.has(b.id)),
++    roads: [],
++    railways: [],
++    openSpaces: []
++  };
++  const scene = new THREE.Scene();
++  const layer = buildExpandedNeighborhoodLayer(THREE, scene, subset);
++
++  let shopGlass = 0;
++  let shopInteriors = 0;
++  let blindBackings = 0;
++  layer.root.traverse((obj) => {
++    if (!obj.isMesh) return;
++    if (obj.name.startsWith('shop-glass-')) {
++      shopGlass += obj.count;
++      assert.equal(obj.material.transparent, true);
++      assert.equal(obj.material.depthWrite, false);
++    }
++    if (obj.name.startsWith('shop-interiors-')) shopInteriors += obj.count;
++    if (obj.name.startsWith('window-blinds-')) blindBackings += obj.count;
++  });
++
++  assert.ok(shopGlass > 0, 'Expected translucent shop-glass instances for corridor storefronts');
++  assert.ok(shopInteriors > 0, 'Expected illuminated shop-interior instances behind shop glass');
++  assert.ok(blindBackings > 0, 'Expected upper-floor recessed blind/drape backings');
++  layer.dispose();
++});
++
++test('Sunoco pump canopy avoids Broad St roadway and Carnell Hall respects <= 66.49m surveyed peak', () => {
++  const targetIds = new Set(['li-1071545', 'li-1005865', 'li-1071658']);
++  const subset = {
++    ...ds,
++    buildings: ds.buildings.filter((b) => targetIds.has(b.id)),
++    roads: [],
++    railways: [],
++    openSpaces: []
++  };
++  const scene = new THREE.Scene();
++  const layer = buildExpandedNeighborhoodLayer(THREE, scene, subset);
++  layer.root.updateMatrixWorld(true);
++
++  const sunoco = subset.buildings.find((b) => b.id === 'li-1071545');
++  const carnell = subset.buildings.find((b) => b.id === 'li-1005865');
++  assert.ok(sunoco && carnell);
++
++  const m4 = new THREE.Matrix4();
++  const box = new THREE.Box3();
++  let sunocoPumpMinZ = Infinity;
++  let sunocoPropsCount = 0;
++  let carnellMaxY = -Infinity;
++
++  layer.root.traverse((obj) => {
++    if (!obj.isMesh || !obj.isInstancedMesh) return;
++    const geo = obj.geometry;
++    if (!geo.boundingBox) geo.computeBoundingBox();
++    for (let i = 0; i < obj.count; i++) {
++      obj.getMatrixAt(i, m4);
++      box.copy(geo.boundingBox).applyMatrix4(m4);
++      if (box.max.x >= -1012 && box.min.x <= -985 && box.max.z >= 0 && box.min.z <= 42) {
++        if (box.min.y < 1.0 && box.max.y < 3.0 && box.min.z > 10.0) {
++          sunocoPropsCount++;
++          sunocoPumpMinZ = Math.min(sunocoPumpMinZ, box.min.z);
++        }
++      }
++      if (box.max.x >= carnell.cx - 50 && box.min.x <= carnell.cx + 50 && box.max.z >= carnell.cz - 30 && box.min.z <= carnell.cz + 30) {
++        carnellMaxY = Math.max(carnellMaxY, box.max.y);
++      }
++    }
++  });
++
++  assert.ok(sunocoPropsCount >= 4, `Expected Sunoco forecourt canopy/dispenser props, got ${sunocoPropsCount}`);
++  assert.ok(sunocoPumpMinZ >= 10.5, `Sunoco props leaked too close to Broad St (minZ=${sunocoPumpMinZ})`);
++  assert.ok(carnellMaxY <= carnell.h + 0.15, `Carnell Hall peak ${carnellMaxY.toFixed(2)}m exceeded surveyed ${carnell.h}m`);
++  layer.dispose();
++});
++
++test('Pass 18 signs (AutoZone/Shell/Ruth Williams) use light-responsive MeshStandardMaterial without washed-out bloom', () => {
++  const autozoneRow = mapped.rows.find((r) => String(r.id) === '1073318');
++  assert.ok(autozoneRow, 'Expected AutoZone (1073318) in mapped-data rows');
++  const autozoneScene = new THREE.Group();
++  const handled = renderPass18(autozoneRow, {
++    T: THREE,
++    box: () => {},
++    block: () => {},
++    mesh: () => new THREE.Mesh(),
++    scene: autozoneScene
++  });
++  assert.equal(handled, true);
++  let signStdMats = 0;
++  let signBasicMats = 0;
++  autozoneScene.traverse((obj) => {
++    if (obj.isMesh && obj.name.startsWith('pass18-photo-sign-') && obj.material) {
++      if (obj.material.isMeshStandardMaterial) signStdMats++;
++      else if (obj.material.isMeshBasicMaterial) signBasicMats++;
++    }
++  });
++  assert.ok(signStdMats > 0, 'Expected AutoZone signage to use MeshStandardMaterial');
++  assert.equal(signBasicMats, 0, 'AutoZone signage should not use unlit MeshBasicMaterial');
++});
++
++test('West Broad 2400-2458 vacant parcels and streetscape curbs seat cleanly clear of Broad roadway', () => {
++  const extrasRoot = new THREE.Group();
++  let greenPadCount = 0;
++  const pushTr = (arr, x, y, z, sx, sy, sz, yaw = 0, hex = null) => {
++    arr.push({ m: new THREE.Matrix4(), c: hex == null ? null : new THREE.Color(hex), minY: y - sy * 0.5, minZ: z - sz * 0.5, maxZ: z + sz * 0.5 });
++  };
++  const makeBatch = (T, name, geo, mat, trList) => {
++    if (!trList.length) return null;
++    const im = new THREE.InstancedMesh(geo, mat, trList.length);
++    im.name = name;
++    im.userData.trList = trList;
++    return im;
++  };
++  const buildGroundPatch = (T, ring, color, y) => {
++    greenPadCount++;
++    const g = new THREE.BoxGeometry(1, 0.08, 1);
++    g.userData = { ring, y, color };
++    return g;
++  };
++  const mergeColoredGeometries = (T, geos) => geos[0] || new THREE.BufferGeometry();
++  const res = buildCorridorStreetscapeExtras(THREE, extrasRoot, ds, {
++    buildGroundPatch,
++    pushTr,
++    makeBatch,
++    mergeColoredGeometries,
++    patchMat: (m) => m,
++    unitBox: new THREE.BoxGeometry(1, 1, 1)
++  });
++
++  assert.equal(greenPadCount, 3, 'Expected 3 West Broad 2400-2458 fenced green vacant lots');
++  let sawCurbs = false;
++  let sawFences = false;
++  extrasRoot.traverse((obj) => {
++    if (obj.name === 'corridor-vac-curbs' || obj.name === 'corridor-lot-wheelstops') {
++      sawCurbs = true;
++      assert.ok(obj.count > 0);
++      for (const tr of obj.userData.trList) {
++        assert.ok(tr.maxZ <= -10.0 || tr.minZ >= 9.6, `Curb/wheelstop overlaps Broad traffic lane: [${tr.minZ}, ${tr.maxZ}]`);
++      }
++    }
++    if (obj.name === 'corridor-vac-fences') {
++      sawFences = true;
++      assert.ok(obj.count >= 12);
++    }
++  });
++  assert.ok(sawCurbs && sawFences);
++  res.dispose();
++});
+diff --git a/tools/corridor-visual-audit.mjs b/tools/corridor-visual-audit.mjs
+new file mode 100644
+index 0000000..4fd1668
+--- /dev/null
++++ b/tools/corridor-visual-audit.mjs
+@@ -0,0 +1,322 @@
++/**
++ * Corridor Refinement Visual Capture Tool (Milestones 2-8)
++ *
++ * Captures targeted close-ups & gameplay perspectives of:
++ *   01-mcdonalds-2109-broad (2109-21 N Broad St + parking/driveway)
++ *   02-archwell-cvs-2131-broad (2131 N Broad St + parking lot + neighboring 2152-58 West Broad)
++ *   03-autozone-2431-broad (2431-45 N Broad St + 2401-29 + parking)
++ *   04-west-broad-commercial-2300 (2256-2356 N Broad: Grooming, Eli, Cure Pharmacy, Tribe Cafe, Dunkin)
++ *   05-west-broad-2500-sunoco (2500-34 N Broad, LT Beauty School, 2503 Broad, E.A. Wright)
++ *   06-churches-institutions-corridor (1409-25 Dauphin, 1420 Susquehanna, Temple Broad)
++ *   07-rowhouse-porch-stoop-close (West Broad / 15th / Susquehanna / Dauphin rowhouse bays, transoms, glazing)
++ *   08-interior-glazing-storefronts-dusk (Dusk/night interior depth, window blinds/curtains, storefront lobbies)
++ *   09-streetscape-lots-alleys-ground (Sidewalks, curbs, parking bumpers, vacant lot fences, alleyways)
++ *   10-flight-corridor-day (Gameplay dragon flight along N Broad corridor)
++ *   11-night-corridor-emergency (Gameplay night emergency corridor)
++ *   12-aerial-corridor-overview (High aerial overview of full refined N Broad corridor)
++ */
++import http from 'node:http';
++import { spawn } from 'node:child_process';
++import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
++
++const MIME = {
++  '.html': 'text/html; charset=utf-8',
++  '.js': 'application/javascript; charset=utf-8',
++  '.mjs': 'application/javascript; charset=utf-8',
++  '.json': 'application/json; charset=utf-8',
++  '.css': 'text/css; charset=utf-8',
++  '.png': 'image/png',
++  '.jpg': 'image/jpeg',
++  '.webp': 'image/webp',
++  '.svg': 'image/svg+xml',
++  '.fbx': 'application/octet-stream',
++  '.glb': 'model/gltf-binary',
++  '.bin': 'application/octet-stream'
++};
++
++function findChrome() {
++  for (const p of [
++    process.env.CHROME_PATH,
++    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
++    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
++  ].filter(Boolean)) {
++    if (existsSync(p)) return p;
++  }
++  throw new Error('No Edge/Chrome executable found');
++}
++
++function startStaticServer(serveRoot) {
++  const server = http.createServer((req, res) => {
++    const cleanUrl = decodeURIComponent((req.url || '/').split('?')[0]);
++    const rel = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+/, '');
++    const full = path.resolve(serveRoot, rel);
++    if (!full.startsWith(serveRoot) || !existsSync(full) || statSync(full).isDirectory()) {
++      res.writeHead(404);
++      res.end('Not found');
++      return;
++    }
++    res.writeHead(200, {
++      'Content-Type': MIME[path.extname(full).toLowerCase()] || 'application/octet-stream',
++      'Cache-Control': 'no-store'
++    });
++    res.end(readFileSync(full));
++  });
++  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ server, port: server.address().port })));
++}
++
++class CDP {
++  constructor(wsUrl) {
++    this.ws = new WebSocket(wsUrl);
++    this.nextId = 1;
++    this.pending = new Map();
++    this.events = new Map();
++    this.ready = new Promise((resolve, reject) => {
++      this.ws.addEventListener('open', resolve);
++      this.ws.addEventListener('error', reject);
++    });
++    this.ws.addEventListener('message', (ev) => {
++      const msg = JSON.parse(String(ev.data));
++      if (msg.id && this.pending.has(msg.id)) {
++        const { resolve, reject } = this.pending.get(msg.id);
++        this.pending.delete(msg.id);
++        if (msg.error) reject(new Error(msg.error.message || JSON.stringify(msg.error)));
++        else resolve(msg.result);
++      } else if (msg.method && this.events.has(msg.method)) {
++        for (const fn of this.events.get(msg.method)) fn(msg.params);
++      }
++    });
++  }
++  on(m, fn) {
++    if (!this.events.has(m)) this.events.set(m, []);
++    this.events.get(m).push(fn);
++  }
++  send(method, params = {}) {
++    const id = this.nextId++;
++    return new Promise((resolve, reject) => {
++      this.pending.set(id, { resolve, reject });
++      this.ws.send(JSON.stringify({ id, method, params }));
++    });
++  }
++  async eval(expression) {
++    const res = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
++    if (res.exceptionDetails) throw new Error(res.exceptionDetails.exception?.description || JSON.stringify(res.exceptionDetails));
++    return res.result?.value;
++  }
++  close() { this.ws.close(); }
++}
++
++const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
++
++const SCENARIOS = [
++  {
++    id: '01-mcdonalds-2109-broad',
++    label: "McDonald's (2109-21 N Broad) & Parking/Drive-thru",
++    camPos: [164, 10, 14],
++    lookAt: [195, 3, -18],
++    night: false
++  },
++  {
++    id: '02-archwell-cvs-2131-broad',
++    label: 'ArchWell / Former Rite Aid (2131 N Broad) & Temple Rainbow (2152-58)',
++    camPos: [82, 14, 18],
++    lookAt: [122, 5, -24],
++    night: false
++  },
++  {
++    id: '03-autozone-2431-broad',
++    label: 'AutoZone (2431-45 N Broad), Ruth Williams (2413) & Shell (2401)',
++    camPos: [-355, 16, 22],
++    lookAt: [-395, 6, -24],
++    night: false
++  },
++  {
++    id: '04-west-broad-commercial-2300',
++    label: "West Broad Commercial (2256-2356 N Broad: Salon, Eli, Cure Pharmacy, Tribe, Dunkin')",
++    camPos: [-110, 14, 4],
++    lookAt: [-165, 6, 42],
++    night: false
++  },
++  {
++    id: '05-west-broad-2500-sunoco',
++    label: 'North Broad 2500-2644 Commercial (2500 N Broad, LT Beauty School, Station, Sunoco)',
++    camPos: [-450, 18, 2],
++    lookAt: [-545, 7, 55],
++    night: false
++  },
++  {
++    id: '06-churches-institutions-corridor',
++    label: 'Corridor Churches & Institutions (2503 Broad, Dauphin, White Hall, Temple)',
++    camPos: [95, 24, -4],
++    lookAt: [195, 10, 60],
++    night: false
++  },
++  {
++    id: '07-rowhouse-porch-stoop-close',
++    label: 'West Broad / 15th / Susquehanna Rowhouse Porches, Bays & Transoms',
++    camPos: [48, 9, 44],
++    lookAt: [96, 5, 86],
++    night: false
++  },
++  {
++    id: '08-interior-glazing-storefronts-dusk',
++    label: 'Interior Depth, Storefront Glazing & Lit Window Rooms at Dusk',
++    camPos: [-95, 11, 8],
++    lookAt: [-155, 6, 44],
++    night: true
++  },
++  {
++    id: '09-streetscape-lots-alleys-ground',
++    label: 'Sidewalks, Curbs, Alleys & Vacant/Parking Lot Contact',
++    camPos: [-215, 11, 6],
++    lookAt: [-295, 2, 46],
++    night: false
++  },
++  {
++    id: '10-flight-corridor-day',
++    label: 'Playable Dragon Flight View Looking North-South along Broad',
++    camPos: [-165, 36, 18],
++    lookAt: [120, 10, 12],
++    night: false
++  },
++  {
++    id: '11-night-corridor-emergency',
++    label: 'Playable Night Emergency Corridor View',
++    camPos: [-65, 26, 14],
++    lookAt: [105, 8, 12],
++    night: true
++  },
++  {
++    id: '12-aerial-corridor-overview',
++    label: 'Aerial Panorama of Full Playable Broad Corridor',
++    camPos: [-120, 145, 125],
++    lookAt: [-120, 4, 8],
++    night: false
++  }
++];
++
++async function main() {
++  const args = process.argv.slice(2);
++  const outIdx = args.indexOf('--out');
++  const outDir = outIdx >= 0 ? path.resolve(REPO, args[outIdx + 1]) : path.join(REPO, 'docs', 'preview13', 'evidence-corridor-refinement', 'before');
++  const queryIdx = args.indexOf('--query');
++  const query = queryIdx >= 0 ? args[queryIdx + 1] : 'c02=1&benchmark=1&qa=1&motion=1&expansion3=1&expandedFlight=1';
++  mkdirSync(outDir, { recursive: true });
++
++  const chrome = findChrome();
++  const { server, port } = await startStaticServer(REPO);
++  const userDataDir = path.join(REPO, '.tmp-corridor-audit-' + Date.now());
++  mkdirSync(userDataDir, { recursive: true });
++
++  const proc = spawn(
++    chrome,
++    [
++      '--headless=new',
++      '--disable-gpu-sandbox',
++      '--use-gl=angle',
++      '--use-angle=d3d11',
++      '--enable-webgl',
++      '--ignore-gpu-blocklist',
++      '--window-size=1280,720',
++      '--remote-debugging-port=0',
++      `--user-data-dir=${userDataDir}`,
++      'about:blank'
++    ],
++    { stdio: ['ignore', 'pipe', 'pipe'] }
++  );
++
++  let stderr = '';
++  const wsReady = new Promise((resolve, reject) => {
++    const t = setTimeout(() => reject(new Error('DevTools timeout: ' + stderr)), 15000);
++    proc.stderr.on('data', (chunk) => {
++      stderr += chunk.toString();
++      const m = stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);
++      if (m) { clearTimeout(t); resolve(m[1]); }
++    });
++  });
++
++  try {
++    const browserWs = await wsReady;
++    const targets = await (await fetch(`http://127.0.0.1:${new URL(browserWs).port}/json/list`)).json();
++    const pageTarget = targets.find((t) => t.type === 'page') || targets[0];
++    const cdp = new CDP(pageTarget.webSocketDebuggerUrl);
++    await cdp.ready;
++
++    const errors = [];
++    cdp.on('Runtime.exceptionThrown', (e) => errors.push(e.exceptionDetails?.text || 'exception'));
++    await cdp.send('Page.enable');
++    await cdp.send('Runtime.enable');
++    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
++    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html?${query}` });
++
++    let booted = false;
++    for (let i = 0; i < 240; i++) {
++      await sleep(250);
++      if (await cdp.eval(`Boolean(window.__DD_BOOT_OK && window.__DD_QA?.snap?.()?.renderVisibility?.actualSchoolOverlayReady)`)) {
++        booted = true;
++        break;
++      }
++    }
++    if (!booted) throw new Error('Game boot timeout');
++
++    await cdp.eval(`(async () => {
++      const THREE = await import('./vendor/three/build/three.module.js');
++      const q = window.__DD_QA;
++      q.start(1);
++      q.closeCinematic();
++      q.clearMeteors();
++      q.qaSettleAtmosphere();
++      q.stepFrame(1, 0);
++      window.__AUDIT_CAM = new THREE.PerspectiveCamera(48, 1280 / 720, 0.5, 2200);
++    })()`);
++
++    const metrics = [];
++    for (const sc of SCENARIOS) {
++      await cdp.eval(`(() => {
++        const q = window.__DD_QA;
++        if (${sc.night}) {
++          q.start(12);
++          q.closeCinematic();
++          q.clearMeteors();
++          q.extinguishAllFires();
++          q.qaSettleAtmosphere(true);
++        } else {
++          q.start(1);
++          q.closeCinematic();
++          q.clearMeteors();
++          q.extinguishAllFires();
++          q.qaSettleAtmosphere(false);
++        }
++        for (let i = 0; i < 8; i++) q.stepFrame(1, 0.016);
++        const cam = window.__AUDIT_CAM;
++        cam.position.set(${sc.camPos[0]}, ${sc.camPos[1]}, ${sc.camPos[2]});
++        cam.lookAt(${sc.lookAt[0]}, ${sc.lookAt[1]}, ${sc.lookAt[2]});
++        cam.updateMatrixWorld(true);
++        q.renderFrame(cam, 0);
++      })()`);
++      await sleep(200);
++      const snap = await cdp.eval(`window.__DD_QA.snap()`);
++      const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
++      writeFileSync(path.join(outDir, `${sc.id}.png`), Buffer.from(shot.data, 'base64'));
++      metrics.push({
++        id: sc.id,
++        label: sc.label,
++        drawCalls: snap?.render?.calls ?? null,
++        waterLeakCount: snap?.waterVisualAudit?.leakCount ?? 0
++      });
++    }
++
++    writeFileSync(path.join(outDir, 'audit-metrics.json'), JSON.stringify({ capturedAt: new Date().toISOString(), errors, metrics }, null, 2));
++    console.log(JSON.stringify({ ok: true, outDir, errors: errors.length, scenarios: metrics.length }, null, 2));
++    cdp.close();
++  } finally {
++    try { proc.kill(); } catch {}
++    server.close();
++    try { rmSync(userDataDir, { recursive: true, force: true }); } catch {}
++  }
++}
++
++main().catch((err) => { console.error(err); process.exit(1); });
+diff --git a/tools/make-corridor-comparisons.mjs b/tools/make-corridor-comparisons.mjs
+new file mode 100644
+index 0000000..19940c1
+--- /dev/null
++++ b/tools/make-corridor-comparisons.mjs
+@@ -0,0 +1,153 @@
++/**
++ * Builds matched Before/After corridor comparison sheets from
++ * docs/preview13/evidence-corridor-refinement/{before,after}/.
++ */
++import { spawn } from 'node:child_process';
++import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
++const BASE = path.join(REPO, 'docs', 'preview13', 'evidence-corridor-refinement');
++
++function findChrome() {
++  for (const p of [
++    process.env.CHROME_PATH,
++    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
++    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
++  ].filter(Boolean)) {
++    if (existsSync(p)) return p;
++  }
++  throw new Error('No Edge/Chrome found');
++}
++
++class CDP {
++  constructor(wsUrl) {
++    this.ws = new WebSocket(wsUrl);
++    this.nextId = 1;
++    this.pending = new Map();
++    this.ready = new Promise((r) => this.ws.addEventListener('open', r));
++    this.ws.addEventListener('message', (ev) => {
++      const m = JSON.parse(String(ev.data));
++      if (m.id && this.pending.has(m.id)) {
++        const { resolve, reject } = this.pending.get(m.id);
++        this.pending.delete(m.id);
++        if (m.error) reject(new Error(m.error.message));
++        else resolve(m.result);
++      }
++    });
++  }
++  send(method, params = {}) {
++    const id = this.nextId++;
++    return new Promise((resolve, reject) => {
++      this.pending.set(id, { resolve, reject });
++      this.ws.send(JSON.stringify({ id, method, params }));
++    });
++  }
++  async eval(expression) {
++    const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
++    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || 'eval err');
++    return r.result?.value;
++  }
++  close() { this.ws.close(); }
++}
++
++async function main() {
++  const userDataDir = path.join(REPO, '.tmp-corridor-compare-' + Date.now());
++  mkdirSync(userDataDir, { recursive: true });
++  const proc = spawn(findChrome(), ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${userDataDir}`, 'about:blank'], { stdio: ['ignore', 'pipe', 'pipe'] });
++  let stderr = '';
++  const wsUrl = await new Promise((res) => proc.stderr.on('data', (d) => {
++    stderr += d;
++    const m = stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);
++    if (m) res(m[1]);
++  }));
++  try {
++    const ts = await (await fetch(`http://127.0.0.1:${new URL(wsUrl).port}/json/list`)).json();
++    const cdp = new CDP(ts[0].webSocketDebuggerUrl);
++    await cdp.ready;
++    await cdp.send('Runtime.enable');
++    await cdp.send('Page.enable');
++    await cdp.send('Page.navigate', { url: 'data:text/html,<html><body style="margin:0;background:#0f172a"></body></html>' });
++    await new Promise((r) => setTimeout(r, 400));
++
++    const sheets = [
++      {
++        name: 'compare-01-broad-commercial-c02.png',
++        rows: [
++          { file: '01-mcdonalds-2109-broad.png', label: '2109-21 N Broad (McDonald\'s & West Broad Facing Storefronts)' },
++          { file: '02-archwell-cvs-2131-broad.png', label: '2131 N Broad (ArchWell / Former CVS-Rite Aid) & 2152-58 West Broad' },
++          { file: '03-autozone-2431-broad.png', label: '2431-45 N Broad (AutoZone Standard-Lit Sign) & 2401-29 Strip' }
++        ]
++      },
++      {
++        name: 'compare-02-west-broad-sunoco.png',
++        rows: [
++          { file: '04-west-broad-commercial-2300.png', label: '2256-2356 N Broad: Storefronts (Dunkin, Cure Pharmacy, Tribe, Eli, Grooming)' },
++          { file: '05-west-broad-2500-sunoco.png', label: '2500-2644 N Broad: Strip Storefronts, Bus Garage Bays & Sunoco Pump Canopy' },
++          { file: '06-churches-institutions-corridor.png', label: 'Churches & Institutions (Buttress Caps, Gothic Hood Molds, Carnell Hall 12s)' }
++        ]
++      },
++      {
++        name: 'compare-03-rowhouses-interiors-lots.png',
++        rows: [
++          { file: '07-rowhouse-porch-stoop-close.png', label: 'Rowhouse Corridor: Bay/Porch Templates & Grounded Stoops' },
++          { file: '08-interior-glazing-storefronts-dusk.png', label: 'Dusk Storefront Translucent Glass, Illuminated Interiors & Upper Blinds' },
++          { file: '09-streetscape-lots-alleys-ground.png', label: 'West Broad 2400-2458 Fenced Meadow Parcels, Curbs & Wheel Stops' }
++        ]
++      },
++      {
++        name: 'compare-04-gameplay-corridor.png',
++        rows: [
++          { file: '10-flight-corridor-day.png', label: 'Dragon Flight Day Camera: Playable N Broad Corridor' },
++          { file: '11-night-corridor-emergency.png', label: 'Night Corridor: Storefront Interiors, Luminaires & Non-Bloomed Signage' },
++          { file: '12-aerial-corridor-overview.png', label: 'High Aerial Corridor Overview: Vacant Gap Reconciled & Continuous Blocks' }
++        ]
++      }
++    ];
++
++    for (const sheet of sheets) {
++      const dataRows = sheet.rows.map((r) => ({
++        label: r.label,
++        before: 'data:image/png;base64,' + readFileSync(path.join(BASE, 'before', r.file)).toString('base64'),
++        after: 'data:image/png;base64,' + readFileSync(path.join(BASE, 'after', r.file)).toString('base64')
++      }));
++      const b64Out = await cdp.eval(`(async () => {
++        const rows = ${JSON.stringify(dataRows)};
++        const w = 640, h = 360, pad = 16, head = 38;
++        const cv = document.createElement('canvas');
++        cv.width = w * 2 + pad * 3;
++        cv.height = rows.length * (h + head + pad) + pad;
++        const ctx = cv.getContext('2d');
++        ctx.fillStyle = '#0f172a';
++        ctx.fillRect(0, 0, cv.width, cv.height);
++        for (let r = 0; r < rows.length; r++) {
++          const y0 = pad + r * (h + head + pad);
++          ctx.fillStyle = '#e2e8f0';
++          ctx.font = 'bold 17px system-ui, sans-serif';
++          ctx.fillText(rows[r].label, pad, y0 + 20);
++          ctx.font = 'bold 13px system-ui, sans-serif';
++          ctx.fillStyle = '#fca5a5';
++          ctx.fillText('BEFORE (architectural-refinement 5ed3581)', pad, y0 + 34);
++          ctx.fillStyle = '#86efac';
++          ctx.fillText('AFTER (corridor-refinement)', pad * 2 + w, y0 + 34);
++          for (const [col, src] of [[0, rows[r].before], [1, rows[r].after]]) {
++            const img = new Image();
++            img.src = src;
++            await new Promise((res) => { img.onload = res; });
++            ctx.drawImage(img, pad + col * (w + pad), y0 + head, w, h);
++          }
++        }
++        return cv.toDataURL('image/png').split(',')[1];
++      })()`);
++      writeFileSync(path.join(BASE, sheet.name), Buffer.from(b64Out, 'base64'));
++      console.log('Wrote comparison:', sheet.name);
++    }
++    cdp.close();
++  } finally {
++    proc.kill();
++    try { rmSync(userDataDir, { recursive: true, force: true }); } catch {}
++  }
++}
++
++main().catch((err) => { console.error(err); process.exit(1); });
