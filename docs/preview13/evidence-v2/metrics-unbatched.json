@@ -1,0 +1,622 @@
+{
+  "runtimeErrors": [
+    "LOG: Failed to load resource: the server responded with a status of 404 (File not found)"
+  ],
+  "results": [
+    {
+      "name": "street-school",
+      "renderMs": 9.2,
+      "coldRenderMs": 12.2,
+      "renderInfo": {
+        "frame": 45,
+        "calls": 3944,
+        "triangles": 1579389,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 2914,
+        "textures": 18
+      },
+      "expandedStats": {
+        "addedBuildings": 8681,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 626,
+        "rowhousesTemplatedCount": 1838,
+        "landmarksReconstructedCount": 112,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 53,
+        "sectorCount": 30,
+        "visibleSectors": 30,
+        "detailedSectors": 14
+      },
+      "optimizerStats": {
+        "fbx": null,
+        "street": null,
+        "scene": null,
+        "prewarmMs": 0,
+        "enabled": false
+      }
+    },
+    {
+      "name": "street-west-broad",
+      "renderMs": 2.1,
+      "coldRenderMs": 3.9,
+      "renderInfo": {
+        "frame": 47,
+        "calls": 159,
+        "triangles": 992062,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 2922,
+        "textures": 18
+      },
+      "expandedStats": {
+        "addedBuildings": 8681,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 626,
+        "rowhousesTemplatedCount": 1838,
+        "landmarksReconstructedCount": 112,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 53,
+        "sectorCount": 30,
+        "visibleSectors": 30,
+        "detailedSectors": 13
+      },
+      "optimizerStats": {
+        "fbx": null,
+        "street": null,
+        "scene": null,
+        "prewarmMs": 0,
+        "enabled": false
+      }
+    },
+    {
+      "name": "street-uptown-theater",
+      "renderMs": 3.4,
+      "coldRenderMs": 52.4,
+      "renderInfo": {
+        "frame": 49,
+        "calls": 730,
+        "triangles": 1107858,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 3120,
+        "textures": 26
+      },
+      "expandedStats": {
+        "addedBuildings": 8681,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 626,
+        "rowhousesTemplatedCount": 1838,
+        "landmarksReconstructedCount": 112,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 53,
+        "sectorCount": 30,
+        "visibleSectors": 30,
+        "detailedSectors": 13
+      },
+      "optimizerStats": {
+        "fbx": null,
+        "street": null,
+        "scene": null,
+        "prewarmMs": 0,
+        "enabled": false
+      }
+    },
+    {
+      "name": "aerial-facing-north",
+      "renderMs": 11.7,
+      "coldRenderMs": 18.4,
+      "renderInfo": {
+        "frame": 51,
+        "calls": 4990,
+        "triangles": 1118293,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 3372,
+        "textures": 38
+      },
+      "expandedStats": {
+        "addedBuildings": 8681,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 626,
+        "rowhousesTemplatedCount": 1838,
+        "landmarksReconstructedCount": 112,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 53,
+        "sectorCount": 30,
+        "visibleSectors": 30,
+        "detailedSectors": 0
+      },
+      "optimizerStats": {
+        "fbx": null,
+        "street": null,
+        "scene": null,
+        "prewarmMs": 0,
+        "enabled": false
+      }
+    },
+    {
+      "name": "aerial-facing-south",
+      "renderMs": 12.7,
+      "coldRenderMs": 191.4,
+      "renderInfo": {
+        "frame": 53,
+        "calls": 5154,
+        "triangles": 1458246,
+        "points": 0,
+        "lines": 15
+      },
+      "memory": {
+        "geometries": 4132,
+        "textures": 57
+      },
+      "expandedStats": {
+        "addedBuildings": 8681,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 626,
+        "rowhousesTemplatedCount": 1838,
+        "landmarksReconstructedCount": 112,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 53,
+        "sectorCount": 30,
+        "visibleSectors": 30,
+        "detailedSectors": 0
+      },
+      "optimizerStats": {
+        "fbx": null,
+        "street": null,
+        "scene": null,
+        "prewarmMs": 0,
+        "enabled": false
+      }
+    },
+    {
+      "name": "aerial-facing-east",
+      "renderMs": 10.6,
+      "coldRenderMs": 10.8,
+      "renderInfo": {
+        "frame": 55,
+        "calls": 4594,
+        "triangles": 1967273,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 4132,
+        "textures": 57
+      },
+      "expandedStats": {
+        "addedBuildings": 8681,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 626,
+        "rowhousesTemplatedCount": 1838,
+        "landmarksReconstructedCount": 112,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 53,
+        "sectorCount": 30,
+        "visibleSectors": 30,
+        "detailedSectors": 12
+      },
+      "optimizerStats": {
+        "fbx": null,
+        "street": null,
+        "scene": null,
+        "prewarmMs": 0,
+        "enabled": false
+      }
+    },
+    {
+      "name": "aerial-facing-west",
+      "renderMs": 1.8,
+      "coldRenderMs": 2.4,
+      "renderInfo": {
+        "frame": 57,
+        "calls": 469,
+        "triangles": 1376340,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 4132,
+        "textures": 57
+      },
+      "expandedStats": {
+        "addedBuildings": 8681,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 626,
+        "rowhousesTemplatedCount": 1838,
+        "landmarksReconstructedCount": 112,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 53,
+        "sectorCount": 30,
+        "visibleSectors": 30,
+        "detailedSectors": 12
+      },
+      "optimizerStats": {
+        "fbx": null,
+        "street": null,
+        "scene": null,
+        "prewarmMs": 0,
+        "enabled": false
+      }
+    },
+    {
+      "name": "rear-watts-elevation",
+      "renderMs": 2.1,
+      "coldRenderMs": 2.4,
+      "renderInfo": {
+        "frame": 59,
+        "calls": 287,
+        "triangles": 961202,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 4132,
+        "textures": 57
+      },
+      "expandedStats": {
+        "addedBuildings": 8681,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 626,
+        "rowhousesTemplatedCount": 1838,
+        "landmarksReconstructedCount": 112,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 53,
+        "sectorCount": 30,
+        "visibleSectors": 30,
+        "detailedSectors": 12
+      },
+      "optimizerStats": {
+        "fbx": null,
+        "street": null,
+        "scene": null,
+        "prewarmMs": 0,
+        "enabled": false
+      }
+    },
+    {
+      "name": "aerial-top-down",
+      "renderMs": 13.1,
+      "coldRenderMs": 12.2,
+      "renderInfo": {
+        "frame": 61,
+        "calls": 5725,
+        "triangles": 1413300,
+        "points": 0,
+        "lines": 15
+      },
+      "memory": {
+        "geometries": 4132,
+        "textures": 57
+      },
+      "expandedStats": {
+        "addedBuildings": 8681,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 626,
+        "rowhousesTemplatedCount": 1838,
+        "landmarksReconstructedCount": 112,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 53,
+        "sectorCount": 30,
+        "visibleSectors": 30,
+        "detailedSectors": 0
+      },
+      "optimizerStats": {
+        "fbx": null,
+        "street": null,
+        "scene": null,
+        "prewarmMs": 0,
+        "enabled": false
+      }
+    },
+    {
+      "name": "night-aerial-broad",
+      "renderMs": 11.7,
+      "coldRenderMs": 12.6,
+      "renderInfo": {
+        "frame": 63,
+        "calls": 5141,
+        "triangles": 2085067,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 4132,
+        "textures": 57
+      },
+      "expandedStats": {
+        "addedBuildings": 8681,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 626,
+        "rowhousesTemplatedCount": 1838,
+        "landmarksReconstructedCount": 112,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 53,
+        "sectorCount": 30,
+        "visibleSectors": 30,
+        "detailedSectors": 13
+      },
+      "optimizerStats": {
+        "fbx": null,
+        "street": null,
+        "scene": null,
+        "prewarmMs": 0,
+        "enabled": false
+      }
+    },
+    {
+      "name": "night-west-broad",
+      "renderMs": 6.3,
+      "coldRenderMs": 5.9,
+      "renderInfo": {
+        "frame": 65,
+        "calls": 2201,
+        "triangles": 1356662,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 4132,
+        "textures": 57
+      },
+      "expandedStats": {
+        "addedBuildings": 8681,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 626,
+        "rowhousesTemplatedCount": 1838,
+        "landmarksReconstructedCount": 112,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 53,
+        "sectorCount": 30,
+        "visibleSectors": 30,
+        "detailedSectors": 13
+      },
+      "optimizerStats": {
+        "fbx": null,
+        "street": null,
+        "scene": null,
+        "prewarmMs": 0,
+        "enabled": false
+      }
+    },
+    {
+      "name": "landmark-military-academy",
+      "renderMs": 1.7,
+      "coldRenderMs": 2.4,
+      "renderInfo": {
+        "frame": 67,
+        "calls": 365,
+        "triangles": 874046,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 4132,
+        "textures": 57
+      },
+      "expandedStats": {
+        "addedBuildings": 8681,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 626,
+        "rowhousesTemplatedCount": 1838,
+        "landmarksReconstructedCount": 112,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 53,
+        "sectorCount": 30,
+        "visibleSectors": 30,
+        "detailedSectors": 14
+      },
+      "optimizerStats": {
+        "fbx": null,
+        "street": null,
+        "scene": null,
+        "prewarmMs": 0,
+        "enabled": false
+      }
+    },
+    {
+      "name": "landmark-north-broad-station",
+      "renderMs": 1.4,
+      "coldRenderMs": 1.9,
+      "renderInfo": {
+        "frame": 69,
+        "calls": 107,
+        "triangles": 577046,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 4132,
+        "textures": 57
+      },
+      "expandedStats": {
+        "addedBuildings": 8681,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 626,
+        "rowhousesTemplatedCount": 1838,
+        "landmarksReconstructedCount": 112,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 53,
+        "sectorCount": 30,
+        "visibleSectors": 30,
+        "detailedSectors": 12
+      },
+      "optimizerStats": {
+        "fbx": null,
+        "street": null,
+        "scene": null,
+        "prewarmMs": 0,
+        "enabled": false
+      }
+    },
+    {
+      "name": "rowhouse-block-detail",
+      "renderMs": 2,
+      "coldRenderMs": 1.8,
+      "renderInfo": {
+        "frame": 71,
+        "calls": 121,
+        "triangles": 875722,
+        "points": 0,
+        "lines": 0
+      },
+      "memory": {
+        "geometries": 4132,
+        "textures": 57
+      },
+      "expandedStats": {
+        "addedBuildings": 8681,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 626,
+        "rowhousesTemplatedCount": 1838,
+        "landmarksReconstructedCount": 112,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 53,
+        "sectorCount": 30,
+        "visibleSectors": 30,
+        "detailedSectors": 14
+      },
+      "optimizerStats": {
+        "fbx": null,
+        "street": null,
+        "scene": null,
+        "prewarmMs": 0,
+        "enabled": false
+      }
+    },
+    {
+      "name": "long-distance-cityscape",
+      "renderMs": 14.1,
+      "coldRenderMs": 14.4,
+      "renderInfo": {
+        "frame": 73,
+        "calls": 6091,
+        "triangles": 1615582,
+        "points": 0,
+        "lines": 15
+      },
+      "memory": {
+        "geometries": 4132,
+        "textures": 57
+      },
+      "expandedStats": {
+        "addedBuildings": 8681,
+        "zones": {
+          "A": 628,
+          "B": 1723,
+          "C": 6330
+        },
+        "zoneARefinedCount": 626,
+        "rowhousesTemplatedCount": 1838,
+        "landmarksReconstructedCount": 112,
+        "roadSegments": 2460,
+        "railSegments": 460,
+        "openSpaces": 2922,
+        "parkedWestBroad": 53,
+        "sectorCount": 30,
+        "visibleSectors": 30,
+        "detailedSectors": 0
+      },
+      "optimizerStats": {
+        "fbx": null,
+        "street": null,
+        "scene": null,
+        "prewarmMs": 0,
+        "enabled": false
+      }
+    }
+  ]
+}

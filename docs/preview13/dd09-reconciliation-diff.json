@@ -1,0 +1,607 @@
+{
+  "schemaVersion": "2.0.0",
+  "baselineRef": "work/preview13-viewer-neighborhood-expansion@491d13baef1a8d68cc0e12c4fe7c06f767e24e15",
+  "environmentalRealismRef": "work/preview13-environmental-realism@2cc70c8f5c943207d6b5876c7c38bb94b0afbfea",
+  "preservedViewerRecords": {
+    "mappedDataRows": 40,
+    "districtRecords": 83,
+    "overlapsWithExpanded": 0,
+    "modifiedExistingRecords": 0
+  },
+  "deltaSummary": {
+    "previousAddedCount": 2972,
+    "currentAddedCount": 8681,
+    "retainedStableIds": 2903,
+    "newlySurveyedAdded": 5778,
+    "removedDemolishedOverOfficialVacantLand": 69,
+    "classificationRefinements": 41,
+    "storyRefinements": 466
+  },
+  "removedDemolishedOverOfficialVacantLand": [
+    {
+      "id": "li-1001910",
+      "address": "1816 N 15TH ST",
+      "vacantAddress": "1801-15 N 16TH ST",
+      "vacantDesc": "VAC LAND RESID. ACRE+",
+      "zone": "B"
+    },
+    {
+      "id": "li-1044065",
+      "address": "2340 N 16TH ST",
+      "vacantAddress": "2340 N 16TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1025781",
+      "address": "2315 N BOUVIER ST",
+      "vacantAddress": "2315 N BOUVIER ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1552168",
+      "address": "2214 N CAMAC ST",
+      "vacantAddress": "2214 N CAMAC ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1055130",
+      "address": "2347 N CARLISLE ST",
+      "vacantAddress": "2347 N CARLISLE ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "A"
+    },
+    {
+      "id": "li-1059943",
+      "address": "2443 N BOUVIER ST",
+      "vacantAddress": "2443 N BOUVIER ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1061707",
+      "address": "2409 N BOUVIER ST",
+      "vacantAddress": "2409 N BOUVIER ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1052500",
+      "address": "1626 W CUMBERLAND ST",
+      "vacantAddress": "1628 W CUMBERLAND ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1064158",
+      "address": "2426 N SYDENHAM ST",
+      "vacantAddress": "2426 N SYDENHAM ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1049340",
+      "address": "2401 N 13TH ST",
+      "vacantAddress": "2401 N 13TH ST",
+      "vacantDesc": "VAC LAND INDUS. ACRE+",
+      "zone": "A"
+    },
+    {
+      "id": "li-1012883",
+      "address": "1251 W FIRTH ST",
+      "vacantAddress": "1251 W FIRTH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1059931",
+      "address": "2436 N COLORADO ST",
+      "vacantAddress": "2436 N COLORADO ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1079077",
+      "address": "1232 W YORK ST",
+      "vacantAddress": "1232 W YORK ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1052302",
+      "address": "2347 N CARLISLE ST",
+      "vacantAddress": "2347 N CARLISLE ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "A"
+    },
+    {
+      "id": "li-1029748",
+      "address": "1230 W YORK ST",
+      "vacantAddress": "1230 W YORK ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1037742",
+      "address": "2534 N CHADWICK ST",
+      "vacantAddress": "2534 N CHADWICK ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1044498",
+      "address": "1225 W CUMBERLAND ST",
+      "vacantAddress": "1225 W CUMBERLAND ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1049205",
+      "address": "2415 N PARK AVE",
+      "vacantAddress": "2415 N PARK AVE",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "A"
+    },
+    {
+      "id": "li-1033438",
+      "address": "2318 N 17TH ST",
+      "vacantAddress": "2318 N 17TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1057062",
+      "address": "2359 N FAWN ST",
+      "vacantAddress": "2359 N FAWN ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1055325",
+      "address": "2350 N 12TH ST",
+      "vacantAddress": "2350 N 12TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1013660",
+      "address": "2404 N CHADWICK ST",
+      "vacantAddress": "2404 N CHADWICK ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1024554",
+      "address": "2514 N COLORADO ST",
+      "vacantAddress": "2514 N COLORADO ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1027540",
+      "address": "2432 N BOUVIER ST",
+      "vacantAddress": "2432 N BOUVIER ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1519819",
+      "address": "2262 N 16TH ST",
+      "vacantAddress": "2262 N 16TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1048675",
+      "address": "1508 W BOSTON ST",
+      "vacantAddress": "1508 W BOSTON ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1068845",
+      "address": "2409 N 15TH ST",
+      "vacantAddress": "2409 N 15TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "A"
+    },
+    {
+      "id": "li-1061259",
+      "address": "2433 N BOUVIER ST",
+      "vacantAddress": "2433 N BOUVIER ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1030920",
+      "address": "1230 W YORK ST",
+      "vacantAddress": "1230 W YORK ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1079076",
+      "address": "2342 N FAWN ST",
+      "vacantAddress": "2340 N FAWN ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1033122",
+      "address": "2301 N COLORADO ST",
+      "vacantAddress": "2301 N COLORADO ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1068847",
+      "address": "2407 N 15TH ST",
+      "vacantAddress": "2407 N 15TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "A"
+    },
+    {
+      "id": "li-1045183",
+      "address": "2471 N COLORADO ST",
+      "vacantAddress": "2471 N COLORADO ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1059151",
+      "address": "2338 N FAWN ST",
+      "vacantAddress": "2338 N FAWN ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1033130",
+      "address": "2300 N 17TH ST",
+      "vacantAddress": "2300 N 17TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1074595",
+      "address": "2343 N SYDENHAM ST",
+      "vacantAddress": "2343 N SYDENHAM ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1027557",
+      "address": "2457 N 18TH ST",
+      "vacantAddress": "2457 N 18TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1008076",
+      "address": "2140 N CARLISLE ST",
+      "vacantAddress": "2140 N CARLISLE ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "A"
+    },
+    {
+      "id": "li-1536694",
+      "address": "2275 N CHADWICK ST",
+      "vacantAddress": "2275 N CHADWICK ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1542225",
+      "address": "2274 N BANCROFT ST",
+      "vacantAddress": "2274 N BANCROFT ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1011137",
+      "address": "1542 W YORK ST",
+      "vacantAddress": "1542 W YORK ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1005960",
+      "address": "2211 N BANCROFT ST",
+      "vacantAddress": "2211 N BANCROFT ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1011136",
+      "address": "1545 W DAUPHIN ST",
+      "vacantAddress": "1545 W DAUPHIN ST",
+      "vacantDesc": "VAC LAND COMM. < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1056760",
+      "address": "2361 N CAMAC ST",
+      "vacantAddress": "2361 N CAMAC ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1057076",
+      "address": "2351 N FAWN ST",
+      "vacantAddress": "2351 N FAWN ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1525337",
+      "address": "2256 N 16TH ST",
+      "vacantAddress": "2256 N 16TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1536704",
+      "address": "1530 W DAUPHIN ST",
+      "vacantAddress": "1530 W DAUPHIN ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1005961",
+      "address": "1644 W SUSQUEHANNA AVE",
+      "vacantAddress": "1644 W SUSQUEHANNA AVE",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1005962",
+      "address": "1642 W SUSQUEHANNA AVE",
+      "vacantAddress": "1642 W SUSQUEHANNA AVE",
+      "vacantDesc": "VAC LAND COMM. < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1001646",
+      "address": "1621 EDGLEY ST",
+      "vacantAddress": "1621 EDGLEY ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1005967",
+      "address": "1618 W SUSQUEHANNA AVE",
+      "vacantAddress": "1618 W SUSQUEHANNA AVE",
+      "vacantDesc": "VAC LAND COMM. < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1525336",
+      "address": "2250 N 16TH ST",
+      "vacantAddress": "2248 N 16TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1000877",
+      "address": "1815 WILLINGTON ST",
+      "vacantAddress": "1815 WILLINGTON ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-3000035",
+      "address": "1225 W DAUPHIN ST",
+      "vacantAddress": "1225 W DAUPHIN ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-3000163",
+      "address": "1825 N 17TH ST",
+      "vacantAddress": "1825 N 17TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-3000167",
+      "address": "1841 N 17TH ST",
+      "vacantAddress": "1841 N 17TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1547373",
+      "address": "2137 N 15TH ST",
+      "vacantAddress": "2137 N 15TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "A"
+    },
+    {
+      "id": "li-1547374",
+      "address": "1602 W SUSQUEHANNA AVE",
+      "vacantAddress": "1602 W SUSQUEHANNA AVE",
+      "vacantDesc": "VAC LAND COMM. < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1525326",
+      "address": "2265 N 17TH ST",
+      "vacantAddress": "2265 N 17TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1548372",
+      "address": "2124 N 16TH ST",
+      "vacantAddress": "2124 N 16TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1549790",
+      "address": "1641 FRENCH ST",
+      "vacantAddress": "1641 FRENCH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1050691",
+      "address": "2326-30 N BROAD ST",
+      "vacantAddress": "2326-30 N BROAD ST",
+      "vacantDesc": "PARKING LOT COMMERCIAL",
+      "zone": "A"
+    },
+    {
+      "id": "li-1044499",
+      "address": "1229 W CUMBERLAND ST",
+      "vacantAddress": "1229 W CUMBERLAND ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1048635",
+      "address": "2438 N CLARION ST",
+      "vacantAddress": "2438 N CLARION ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "A"
+    },
+    {
+      "id": "li-1536703",
+      "address": "2247 N 16TH ST",
+      "vacantAddress": "2247 N 16TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1004874",
+      "address": "2246 N CAMAC ST",
+      "vacantAddress": "2246 N CAMAC ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    },
+    {
+      "id": "li-1061715",
+      "address": "2463 N BOUVIER ST",
+      "vacantAddress": "2463 N BOUVIER ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-1001580",
+      "address": "1851 N 17TH ST",
+      "vacantAddress": "1851 N 17TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "C"
+    },
+    {
+      "id": "li-2000182",
+      "address": "2249 N 12TH ST",
+      "vacantAddress": "2249 N 12TH ST",
+      "vacantDesc": "VAC LAND RES < ACRE",
+      "zone": "B"
+    }
+  ],
+  "newlyAddedSampleIds": [
+    "li-1000775",
+    "li-1077493",
+    "li-1007327",
+    "li-1004773",
+    "li-1004674",
+    "li-1004186",
+    "li-1004308",
+    "li-1004717",
+    "li-1002089",
+    "li-1001554",
+    "li-1003588",
+    "li-1000850",
+    "li-1004704",
+    "li-1000831",
+    "li-1005239",
+    "li-1005351",
+    "li-1004836",
+    "li-1007038",
+    "li-1000830",
+    "li-1001417",
+    "li-1000829",
+    "li-1003059",
+    "li-1002136",
+    "li-1001602",
+    "li-1002684",
+    "li-1001603",
+    "li-1001584",
+    "li-1544603",
+    "li-1544607",
+    "li-1005119",
+    "li-1004673",
+    "li-1001512",
+    "li-1001583",
+    "li-1543547",
+    "li-1551886",
+    "li-1034834",
+    "li-1049198",
+    "li-1022286",
+    "li-1049011",
+    "li-1063213",
+    "li-1082830",
+    "li-1050391",
+    "li-1036967",
+    "li-1073261",
+    "li-1011431",
+    "li-1531024",
+    "li-1002070",
+    "li-1004754",
+    "li-1002538",
+    "li-1531023",
+    "li-1519835",
+    "li-1003573",
+    "li-1508464",
+    "li-1003119",
+    "li-1007701",
+    "li-1004244",
+    "li-1051231",
+    "li-1006558",
+    "li-1000121",
+    "li-1007422",
+    "li-1005361",
+    "li-1543549",
+    "li-1543548",
+    "li-1544627",
+    "li-1545237",
+    "li-1546814",
+    "li-1045500",
+    "li-1082837",
+    "li-1082379",
+    "li-1006328",
+    "li-1006707",
+    "li-1001324",
+    "li-1006880",
+    "li-1531267",
+    "li-1081500",
+    "li-1037256",
+    "li-1006010",
+    "li-1024547",
+    "li-1079008",
+    "li-1065379",
+    "li-1530980",
+    "li-1052931",
+    "li-1056026",
+    "li-1508521",
+    "li-1000899",
+    "li-1006335",
+    "li-1547299",
+    "li-1547307",
+    "li-1037259",
+    "li-1037249",
+    "li-1037938",
+    "li-1036649",
+    "li-1024552",
+    "li-1036642",
+    "li-1022257",
+    "li-1010713",
+    "li-1010712",
+    "li-1010714",
+    "li-1048604",
+    "li-1079010"
+  ]
+}

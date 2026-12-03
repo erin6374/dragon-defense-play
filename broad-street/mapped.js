@@ -15,6 +15,7 @@ import {buildingEvidence,mappingInventory,facadeViewpoint,MAPPING_VERSION,REVIEW
 import {openingProfile,openingSurvey,OPENING_SURVEY_VERSION} from './opening-survey-15.mjs';
 import {chooseBuiltEvidence} from './chronology-policy-20.mjs';
 import {buildExpandedNeighborhoodLayer} from './expanded-neighborhood.mjs';
+import {optimizeSchoolFBXGroup,optimizeStaticSubtree,prewarmViewerShaders} from './viewer-optimizer.mjs';
 const search=new URLSearchParams(location.search);
 const previous=search.has('previous'),review13=search.has('review13'),qaClose=search.has('qaClose'),qaReview=search.has('qaReview'),qaOblique=search.has('qaOblique');
 const {makeFrontages}=await import(previous?'./frontage-before.js':review13?'./mapped-geometry-review13.js':'./mapped-geometry.js?build=v21.1.33');
@@ -151,12 +152,20 @@ try{
    if(expData)expandedLayer=buildExpandedNeighborhoodLayer(T,scene,expData);
   }catch(expErr){console.warn('[BroadStreetViewer] expanded neighborhood skipped:',expErr);}
  }
+ let optimizerStats={fbx:null,street:null,scene:null,prewarmMs:0,enabled:search.get('unbatched')!=='1'};
  const schoolRow=sourcedRows.find(b=>b.school);
  // Replace the RC86 procedural school with the original Revit FBX, exactly once.
  // The opening survey renderer already skips school; do not build another copy.
  mountOriginalSchoolFBX(scene,schoolRow,{
   onStatus:message=>{const node=$('school-model-status');if(node)node.textContent=message;},
-  onReady:({stats,placement})=>{window.__schoolFBXQA={ready:true,source:'original-Revit-FBX',schoolGISId:String(schoolRow.id),proxySchoolRendered:false,stats,placement};render();},
+  onReady:({school,stats,placement})=>{
+   if(optimizerStats.enabled){
+    optimizerStats.fbx=optimizeSchoolFBXGroup(T,school);
+    optimizerStats.prewarmMs=+(optimizerStats.prewarmMs+prewarmViewerShaders(T,renderer,scene)).toFixed(2);
+   }
+   window.__schoolFBXQA={ready:true,source:'original-Revit-FBX',schoolGISId:String(schoolRow.id),proxySchoolRendered:false,stats,placement,optimizerStats};
+   render();
+  },
  }).catch(err=>{
   console.error('[BroadStreetViewer] original school FBX failed:',err);
   const node=$('school-model-status');if(node)node.textContent='Original school FBX failed to load: '+err.message+' (no inaccurate replacement rendered)';
@@ -164,11 +173,16 @@ try{
  });
  loadAerial(()=>render());addAerialGround(scene);
  makeFrontages(scene,rows,streets,{hideTrees:qaReview});
- const streetSurface=createBroadStreetSurface(),sideApproaches=createJunctionApproaches(streets);const blockGround=createBlockGround();const publicRealm=createPublicRealm();const publicLandscape=createPublicLandscape();const frontageTransitions=createFrontageTransitions();const surfaceFinish=applySurfaceFinish(streetSurface,sideApproaches,blockGround,frontageTransitions);streetSurface.add(sideApproaches,blockGround,publicRealm,publicLandscape,frontageTransitions);Object.assign(streetSurface.userData,{frontageTransitions:frontageTransitions.userData,surfaceFinish,sideApproaches:sideApproaches.userData,blockGround:blockGround.userData,publicRealm:publicRealm.userData,publicLandscape:publicLandscape.userData});scene.add(streetSurface);streetSurface.visible=!search.has('aerialStreet');
+ const streetSurface=createBroadStreetSurface(),sideApproaches=createJunctionApproaches(streets);const blockGround=createBlockGround();const publicRealm=createPublicRealm();const publicLandscape=createPublicLandscape();const frontageTransitions=createFrontageTransitions();const surfaceFinish=applySurfaceFinish(streetSurface,sideApproaches,blockGround,frontageTransitions);streetSurface.name='Review35-street-surface-root';streetSurface.add(sideApproaches,blockGround,publicRealm,publicLandscape,frontageTransitions);Object.assign(streetSurface.userData,{frontageTransitions:frontageTransitions.userData,surfaceFinish,sideApproaches:sideApproaches.userData,blockGround:blockGround.userData,publicRealm:publicRealm.userData,publicLandscape:publicLandscape.userData});scene.add(streetSurface);streetSurface.visible=!search.has('aerialStreet');
  window.__streetSurfaceQA=streetSurface.userData;
  const streetToggle=$('street-surface');streetToggle.setAttribute('aria-pressed',String(streetSurface.visible));streetToggle.textContent=streetSurface.visible?'Aerial streets':'Modeled streets';
  streetToggle.onclick=()=>{streetSurface.visible=!streetSurface.visible;streetToggle.textContent=streetSurface.visible?'Aerial streets':'Modeled streets';streetToggle.setAttribute('aria-pressed',String(streetSurface.visible));render();};
- const camera=new T.OrthographicCamera(-1,1,1,-1,.1,1500),line=new T.Mesh(new T.BoxGeometry(1,.12,.4),new T.MeshBasicMaterial({color:0xffc748}));scene.add(line);
+ const camera=new T.OrthographicCamera(-1,1,1,-1,.1,1500),line=new T.Mesh(new T.BoxGeometry(1,.12,.4),new T.MeshBasicMaterial({color:0xffc748}));line.name='viewer-selection-line';scene.add(line);
+ if(optimizerStats.enabled){
+  optimizerStats.street=optimizeStaticSubtree(T,streetSurface,{excludeNames:new Set()});
+  optimizerStats.scene=optimizeStaticSubtree(T,scene,{excludeNames:new Set(['expanded-neighborhood-root','tech-freire-original-FBX-2221-broad','Review35-street-surface-root'])});
+  optimizerStats.prewarmMs=prewarmViewerShaders(T,renderer,scene);
+ }
  $('watts').onclick=()=>{
   watts=!watts;reverse=false;overhead=false;window.BSVFallback?.setContext(watts?'watts':'broad');
   rows.splice(0,rows.length,...(watts?parkRows:broadRows));
@@ -188,21 +202,28 @@ try{
  line.position.set(selected.x,.15,displayFront+.7);expandedLayer?.updateLOD(x,targetZ,visibleWidth);renderer.render(scene,camera);window.BSVFallback?.notify3DReady();if(first3D){first3D=false;requestAnimationFrame(render)}const status=$('scene-status');if(status)status.hidden=true};
  window.__BSV_QA={
   expandedStats:()=>expandedLayer?.stats()??null,
-  renderView:({pos,target,night:n=false,rooms:rm=true,fov=52})=>{
+  optimizerStats:()=>optimizerStats,
+  renderView:({pos,target,night:n=false,rooms:rm=true,fov=52,warmFrames=2})=>{
    const nightEl=$('night'),roomsEl=$('rooms');
    if(nightEl)nightEl.checked=Boolean(n);
    if(roomsEl)roomsEl.checked=Boolean(rm);
    applyGraphics(scene,Boolean(n),Boolean(rm),$('brick').checked,$('cutaway').checked);
    expandedLayer?.setNight(Boolean(n),Boolean(rm));
    const w=canvas.clientWidth||1280,h=canvas.clientHeight||720;
-   const pCam=new T.PerspectiveCamera(fov,w/h,0.5,2400);
+   const pCam=new T.PerspectiveCamera(fov,w/h,0.5,2600);
    pCam.position.set(pos[0],pos[1],pos[2]);
    pCam.lookAt(target[0],target[1],target[2]);
    expandedLayer?.updateLOD(target[0],target[2],Math.hypot(pos[0]-target[0],pos[1]-target[1],pos[2]-target[2])*1.8);
-   const t0=performance.now();
+   const tc0=performance.now();
    renderer.render(scene,pCam);
-   const renderMs=+(performance.now()-t0).toFixed(2);
-   return {renderMs,renderInfo:{...renderer.info.render},memory:{...renderer.info.memory},expandedStats:expandedLayer?.stats()??null};
+   const coldMs=+(performance.now()-tc0).toFixed(2);
+   let warmMs=coldMs;
+   for(let f=1;f<warmFrames;f++){
+    const tw0=performance.now();
+    renderer.render(scene,pCam);
+    warmMs=+(performance.now()-tw0).toFixed(2);
+   }
+   return {renderMs:warmMs,coldRenderMs:coldMs,renderInfo:{...renderer.info.render},memory:{...renderer.info.memory},expandedStats:expandedLayer?.stats()??null,optimizerStats};
   }
  };
  $('top').onclick=()=>{overhead=!overhead;$('top').textContent=overhead?'Street angle':'Top down';render()};let drag;canvas.onpointerdown=e=>{drag={x:e.clientX,p:position,scale:visibleWidth/canvas.clientWidth,mid:schoolBlock?schoolBlockCenter:wide?(+slider.min+Number(slider.max))/2:position};canvas.setPointerCapture(e.pointerId)};

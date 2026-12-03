@@ -95,9 +95,14 @@ export function populateBuildingTemplates(b, sec, helpers) {
       continue;
     }
 
+    const isCorridorCom = b.kind === 'commercial' || b.kind === 'mixed-apartment' || family === 'corner-mixed-3s';
+    const isMonumentLandmark = b.kind === 'church' || b.kind === 'landmark-station';
+
     // Determine Zone B sampling to avoid rendering hidden courtyard facades inside deep blocks
     const facesBroadOrPrimary = Math.abs(nz) > 0.55 || len > 8.5;
     if (!isZoneA && isRow && !facesBroadOrPrimary) continue;
+    // Churches & stations receive bespoke stained-glass lancets / classical colonnades in neighborhood-landmarks-v2
+    if (isMonumentLandmark) continue;
 
     // -------------------------------------------------------------------
     // Bay spacing, Storefronts, Awnings & Floor Fenestration
