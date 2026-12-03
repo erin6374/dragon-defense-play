@@ -192,6 +192,21 @@ def capture(page, out, label, phase, shots, frames):
     return result
 
 
+def check_release(page):
+    result = page.evaluate("""()=>{
+      const q=__DD_QA,r=__DD_RENDERER;
+      const before={...r.info.memory};
+      const objects=q.t044WarmupObjects().length;
+      q.t044Dispose();
+      q.t044Dispose();
+      return {before,after:{...r.info.memory},objects,retained:q.t044WarmupObjects().length,
+        state:q.t044Stats().state,root:!!__DD_SCENE.getObjectByName('T04.4 five-site architecture')};
+    }""")
+    assert result["objects"] > 0 and result["retained"] == 0 and result["state"] == "disposed", result
+    assert not result["root"] and result["before"]["geometries"] > result["after"]["geometries"], result
+    return result
+
+
 def check_audit(audit, base):
     assert audit["stats"]["state"] == "ready", audit["stats"]["error"]
     assert audit["world"] == [255.88, 0, 22.06]
@@ -342,6 +357,7 @@ def main():
                         report[name + "Night"] = capture(page, args.output, name + "-night", 5, True, args.frames)
                         if name == "candidate":
                             report["audit"] = page.evaluate(AUDIT)
+                            report["release"] = check_release(page)
                         else:
                             raw = json.loads((checkout / "assets/models/t044/placements.json").read_text())
                             report["baselineContacts"] = page.evaluate("""records => records.map(({position:[u,,v]})=>{
@@ -349,7 +365,7 @@ def main():
                               return __DD_QA.park13ProbeContact({x,y:30,z},{x,y:-1,z});
                             })""", raw["records"])
                     page.close()
-            failed = open_game(browser, servers["candidate"], report["errors"], block="**/dd-arch-pma-gate-pedestrian_lod1.glb")
+            failed = open_game(browser, servers["candidate"], report["errors"], block="**/t044/models/packed.glb")
             report["fallback"] = failed.evaluate("""()=>{
               const q=__DD_QA,s=q.t044Stats();
               return {state:s.state,error:s.error,attached:!!__DD_SCENE.getObjectByName('T04.4 five-site architecture'),
@@ -358,6 +374,14 @@ def main():
             assert report["fallback"]["state"] == "fallback" and not report["fallback"]["attached"]
             assert report["fallback"]["baselineSurface"]
             failed.close()
+            failed_texture = open_game(browser, servers["candidate"], report["errors"], block="**/t044/textures/*.png")
+            report["textureFallback"] = failed_texture.evaluate("""()=>{
+              const q=__DD_QA;
+              return {state:q.t044Stats().state,objects:q.t044WarmupObjects().length,
+                attached:!!__DD_SCENE.getObjectByName('T04.4 five-site architecture')};
+            }""")
+            assert report["textureFallback"] == {"state": "fallback", "objects": 0, "attached": False}
+            failed_texture.close()
             ordinary = open_game(browser, servers["candidate"], report["errors"], "/?qa=1")
             ordinary.locator("#start").click()
             ordinary.wait_for_function("() => __DD_QA.snap().active")

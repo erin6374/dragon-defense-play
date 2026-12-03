@@ -1134,8 +1134,9 @@ const physicalSign=new THREE.Mesh(new THREE.PlaneGeometry(7.6,1.4),new THREE.Mes
 const adjacentTownhouses=null;
 setMode('real');
 // Only an explicit source comparison loads the heavyweight Revit export here.
+let schoolOverlayLoad;
 if(schoolQA&&new URLSearchParams(location.search).get('schoolSource')==='full')loadActualSchoolOverlay();
-else loadPlaySchoolOverlay();
+else schoolOverlayLoad=loadPlaySchoolOverlay();
 // V4.1 creature overhaul: sculpted meshes, smooth forms and articulated membrane wings.
 // No texture downloads; this asset ships in source and runs equally on Windows/Android WebGL.
 const dragon=new THREE.Group();scene.add(dragon);
@@ -7223,7 +7224,21 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  const stall=frameHealth.observe({frameMs:dt*1000,frameStart:present,simMs,renderMs,setupMs,cameraAudioMs,prepareMs,captureMs,bookkeepingMs,
   drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,wave,collect:active&&!paused&&!motionQA&&forcedDt===null});
  if(stall&&stallEvents.length<100)stallEvents.push({...stall,atSeconds:Math.round(elapsed),simulationCpuMs:stall.simMs,renderSubmissionCpuMs:stall.renderMs,observedRenderScale:+adaptiveResolution.toFixed(2)});
-}animate();
+}
+// PERF01 owns renderer preparation. Supply all five-site LODs to that one
+// startup pass, including tiers that have yet to enter the camera frustum.
+let perf01Warmup;
+let perf01Error;
+const perf01Ready=QUERY_PARAMS.get('perf01')==='1'
+ ? Promise.all([t044Architecture.ready,schoolOverlayLoad,import('./rendering/perf01/render-warmup.js')])
+   .then(([, , {startRenderWarmup}])=>{
+    perf01Warmup=startRenderWarmup(THREE,renderer,scene,camera,{
+     objects:t044Architecture.warmupObjects(),
+     textures:Object.values(visualBank.images).filter(texture=>texture?.isTexture)
+    });
+    return perf01Warmup.ready;
+   }).catch(error=>{perf01Error=String(error);console.warn('PERF01 startup failed',error);}).finally(animate)
+ : (animate(),null);
 
 // Fullscreen is a user-gesture operation; the browser must grant it.
 document.getElementById('fullscreen-btn').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(e){message('FULLSCREEN UNAVAILABLE');}});
@@ -7294,6 +7309,9 @@ window.__DD_QA={snap,
   t044Ready:()=>t044Architecture.ready,
   t044Stats:()=>t044Architecture.snapshot(),
   t044WarmupObjects:()=>t044Architecture.warmupObjects(),
+  t044Dispose:()=>t044Architecture.dispose(),
+  t044Perf01Ready:()=>perf01Ready,
+  t044Perf01Stats:()=>perf01Warmup?.snapshot()??(perf01Error?{state:'fallback',error:perf01Error}:null),
   setVisualWorld:(on)=>{visualWorldEnabled=!!on;cinematicFX.setVisualOptions({farStructureSmoke:visualWorldEnabled&&cinematicVisualQuery.get('farSmoke')!=='0'});scene.fog.color.copy(scene.background);return visualWorldEnabled;},
   visualWorld:()=>({enabled:visualWorldEnabled,fogDensity:scene.fog.density,fogColor:scene.fog.color.getHex(),skylineOpacity:skylineAirUniforms.opacity.value}),
   inspectSchool:()=>getBuildingInspectorInfo(neighborhood.school),

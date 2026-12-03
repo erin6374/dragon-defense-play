@@ -1,251 +1,151 @@
 import * as T from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { VIEWER_TO_GAME_X, VIEWER_TO_GAME_Z } from '../simulation/viewer-parcels.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {VIEWER_TO_GAME_X, VIEWER_TO_GAME_Z} from '../simulation/viewer-parcels.js';
 
-const MANIFEST = new URL('../../assets/models/t044/placements.json', import.meta.url);
+const PACK = new URL('../../assets/models/t044/models/packed.glb', import.meta.url);
 const MAX_PROP_DISTANCE = 280;
-const GAME_STREET_GRADE = -.34;
-const PMA_GROUND = -.53;
 
-function supportY(record, pavement) {
-  // The horizontal coordinate conversion below has no Y component. Fit to
-  // the rendered game surface separately, retaining the rear apron step.
-  if (record.site === 'pma') {
-    return record.surface === pavement.id ? PMA_GROUND + pavement.y - .1 : PMA_GROUND;
-  }
-  return record.position[1] + GAME_STREET_GRADE;
-}
-
-function parkingApron(pavement) {
-  const shape = new T.Shape(pavement.ring.slice(0, -1).map(([x, z]) => new T.Vector2(x, -z)));
-  const geometry = new T.ExtrudeGeometry(shape, { depth: .08, bevelEnabled: false });
+function parkingApron({ring, top, id}) {
+  const shape = new T.Shape(ring.slice(0, -1).map(([x, z]) => new T.Vector2(x, -z)));
+  const geometry = new T.ExtrudeGeometry(shape, {depth: .08, bevelEnabled: false});
   geometry.rotateX(-Math.PI / 2);
-  const mesh = new T.Mesh(geometry, new T.MeshStandardMaterial({ color: 0x777976, roughness: .98 }));
-  mesh.position.y = PMA_GROUND + pavement.y - .18;
-  mesh.name = pavement.id;
+  const mesh = new T.Mesh(geometry, new T.MeshStandardMaterial({color: 0x777976, roughness: .98}));
+  mesh.position.y = top - .08;
+  mesh.name = id;
   mesh.receiveShadow = true;
   return mesh;
 }
 
-// GLTFLoader resolves each GLB independently. Share identical texture state
-// and materials across the pinned files before building the spatial batches.
-function shareMaterials(parser, material, materials, textures) {
-  for (const [slot, texture] of Object.entries(material)) {
-    if (!texture?.isTexture) continue;
-    const association = parser.associations.get(texture);
-    const image = parser.json.textures[association?.textures]?.source;
-    const uri = parser.json.images[image]?.uri;
-    if (!uri) continue;
-    texture.updateMatrix();
-    const key = JSON.stringify([uri, texture.colorSpace, texture.channel, texture.wrapS, texture.wrapT,
-      texture.magFilter, texture.minFilter, texture.anisotropy, texture.flipY, texture.matrix.elements]);
-    if (textures.has(key)) material[slot] = textures.get(key);
-    else textures.set(key, texture);
-  }
-  const { uuid, metadata, images, textures: serializedTextures, ...state } = material.toJSON();
-  const key = JSON.stringify(state);
-  if (!materials.has(key)) materials.set(key, material);
-  return materials.get(key);
-}
-
-function buildSector(group, records, library, tier) {
-  const matrix = new T.Matrix4();
-  const transform = new T.Object3D();
-  const batches = new Map();
-  let input = 0;
-  let triangles = 0;
-  for (const record of records) {
-    transform.position.fromArray(record.localPosition);
-    transform.rotation.y = T.MathUtils.degToRad(record.yawDegrees);
-    transform.updateMatrix();
-    const model = library.get(record.asset)[tier];
-    triangles += model.triangles;
-    for (const part of model.parts) {
-      input++;
-      matrix.multiplyMatrices(transform.matrix, part.matrix);
-      const geometry = part.geometry.clone().applyMatrix4(matrix);
-      if (part.material.transparent) {
-        group.add(new T.Mesh(geometry, part.material));
-        continue;
-      }
-      const attributes = Object.entries(geometry.attributes).sort(([a], [b]) => a.localeCompare(b));
-      const layout = attributes.map(([name, attr]) =>
-        [name, attr.itemSize, attr.normalized, attr.array.constructor.name]);
-      const key = JSON.stringify([part.material.id, !!geometry.index, layout]);
-      if (!batches.has(key)) batches.set(key, { material: part.material, parts: [] });
-      batches.get(key).parts.push(geometry);
-    }
-  }
-  for (const { material, parts } of batches.values()) {
-    const geometry = parts.length === 1 ? parts[0] : mergeGeometries(parts);
-    if (parts.length > 1) for (const part of parts) part.dispose();
-    if (!geometry) throw new Error('Incompatible T04.4 mesh layout');
-    group.add(new T.Mesh(geometry, material));
-  }
-  for (const mesh of group.children) {
-    mesh.geometry.computeBoundingBox();
-    mesh.receiveShadow = true;
-  }
-  return { input, draws: group.children.length, triangles };
-}
-
-function release(resources) {
-  for (const item of resources) item.dispose();
-  resources.clear();
+function release(root) {
+  if (!root) return;
+  root.removeFromParent();
+  const resources = new Set();
+  root.traverse(object => {
+    if (!object.isMesh) return;
+    resources.add(object.geometry);
+    resources.add(object.material);
+    for (const property of Object.values(object.material)) if (property?.isTexture) resources.add(property);
+  });
+  for (const resource of resources) resource.dispose();
 }
 
 export function createT044Architecture(parent, enabled) {
-  const root = new T.Group();
-  root.name = 'T04.4 five-site architecture';
-  root.position.set(VIEWER_TO_GAME_X, 0, VIEWER_TO_GAME_Z);
-  // Attach only after the complete candidate has loaded. Existing site
-  // surfaces and unrelated street vehicles always remain available.
-  const sectors = [];
-  const assets = {};
-  const records = [];
-  const placements = new Map();
+  const offset = new T.Vector3(VIEWER_TO_GAME_X, 0, VIEWER_TO_GAME_Z);
   const frustum = new T.Frustum();
   const projection = new T.Matrix4();
   const cameraPosition = new T.Vector3();
-  const manager = new T.LoadingManager();
-  const failed = new Set();
-  const sourceResources = new Set();
-  const materials = new Map();
-  const textures = new Map();
+  const sectors = [];
+  const objects = [];
+  let root, data, error;
   let state = enabled ? 'loading' : 'disabled';
-  let error = null;
-  let thresholds = [];
-  let disposed = false;
-  manager.onError = url => failed.add(url);
+  let loadMs = 0;
 
   async function load() {
-    const loader = new GLTFLoader(manager);
-    const response = await fetch(MANIFEST);
-    if (!response.ok) throw new Error('T04.4 placement manifest unavailable');
-    const manifest = await response.json();
-    if (manifest.coordinateSpace !== 'viewer') throw new Error('Unexpected T04.4 coordinate frame');
-    thresholds = Object.values(manifest.models)[0].map(level => level.distance);
-    const library = new Map();
-    // Browser connection limits handle request scheduling. Wait for every
-    // request to settle so a failed transaction can release all partial loads.
-    const results = await Promise.allSettled(Object.entries(manifest.models).flatMap(([id, levels]) =>
-      levels.map(async (level, tier) => {
-        const { scene, parser } = await loader.loadAsync(new URL(level.file, MANIFEST).href);
-        scene.updateMatrixWorld(true);
-        const parts = [];
-        let triangles = 0;
-        scene.traverseVisible(mesh => {
-          if (!mesh.isMesh) return;
-          const { geometry, material } = mesh;
-          sourceResources.add(geometry);
-          sourceResources.add(material);
-          for (const texture of Object.values(material)) if (texture?.isTexture) sourceResources.add(texture);
-          const shared = shareMaterials(parser, material, materials, textures);
-          parts.push({ geometry, material: shared, matrix: mesh.matrixWorld.clone() });
-          triangles += (geometry.index?.count ?? geometry.attributes.position.count) / 3;
+    const start = performance.now();
+    const manager = new T.LoadingManager();
+    let failed;
+    let scene;
+    manager.onError = url => { failed ??= url; };
+    try {
+      ({scene} = await new GLTFLoader(manager).loadAsync(PACK.href));
+      if (state === 'disposed') {
+        release(scene);
+        return;
+      }
+      if (failed) throw new Error('T04.4 asset request failed: ' + failed);
+      const spec = scene.userData;
+      if (spec.schema !== 1 || spec.coordinateSpace !== 'viewer' ||
+          spec.records?.length !== 25 || spec.sectors?.length !== scene.children.length) {
+        throw new Error('Invalid T04.4 sector pack');
+      }
+      for (const [i, {key, count, tiers}] of spec.sectors.entries()) {
+        const group = scene.children[i];
+        if (group.children.length !== tiers.length) throw new Error('Incomplete T04.4 sector: ' + key);
+        const bounds = new T.Box3().setFromObject(group).translate(offset).expandByScalar(.15);
+        const levels = tiers.map((tier, index) => {
+          const level = group.children[index];
+          let draws = 0;
+          let triangles = 0;
+          level.traverse(mesh => {
+            if (!mesh.isMesh) return;
+            mesh.receiveShadow = true;
+            objects.push(mesh);
+            draws++;
+            triangles += (mesh.geometry.index?.count ?? mesh.geometry.attributes.position.count) / 3;
+          });
+          if (draws !== tier.draws || triangles !== tier.triangles) throw new Error('Invalid T04.4 LOD: ' + key);
+          level.visible = false;
+          return {group: level, ...tier};
         });
-        if (triangles !== level.triangles) throw new Error('T04.4 triangle inventory mismatch for ' + level.file);
-        const box = new T.Box3().setFromObject(scene, true);
-        const levelsForAsset = library.get(id) ?? [];
-        levelsForAsset[tier] = { parts, triangles };
-        library.set(id, levelsForAsset);
-        (assets[id] ??= [])[tier] = { file: level.file, triangles, min: box.min.toArray(), max: box.max.toArray() };
-      })));
-    const failure = results.find(result => result.status === 'rejected');
-    if (failure || failed.size) throw failure?.reason ?? new Error('T04.4 asset request failed: ' + [...failed][0]);
-    if (disposed) return;
-    for (const record of manifest.records) {
-      const [x, , z] = record.position;
-      const localPosition = [x, supportY(record, manifest.pavement), z];
-      const placement = { ...record, localPosition };
-      records.push(placement);
-      const key = record.site + ':' + Math.floor(x / 40) + ':' + Math.floor(z / 40);
-      if (!placements.has(key)) placements.set(key, []);
-      placements.get(key).push(placement);
-    }
-    root.add(parkingApron(manifest.pavement));
-    for (const [key, items] of placements) {
-      const sector = new T.Group();
-      sector.name = key;
-      root.add(sector);
-      const tiers = thresholds.map((_, tier) => {
-        const group = new T.Group();
-        group.name = key + ':LOD' + tier;
-        group.visible = false;
-        sector.add(group);
-        return { group, ...buildSector(group, items, library, tier) };
+        sectors.push({key, bounds, count, lod: -1, levels});
+      }
+      const apron = parkingApron(spec.pavement);
+      scene.add(apron);
+      objects.push(apron);
+      scene.name = 'T04.4 five-site architecture';
+      scene.position.copy(offset);
+      scene.traverse(object => {
+        object.updateMatrix();
+        object.matrixAutoUpdate = false;
       });
-      const bounds = new T.Box3().setFromObject(sector).translate(root.position).expandByScalar(.15);
-      sectors.push({ key, bounds, tiers, lod: -1, count: items.length });
+      // Commit only after all geometry and textures are available.
+      parent.add(scene);
+      root = scene;
+      data = spec;
+      state = 'ready';
+    } catch (failure) {
+      release(scene);
+      throw failure;
+    } finally {
+      loadMs = performance.now() - start;
     }
-    root.traverse(mesh => {
-      if (!mesh.isMesh) return;
-      sourceResources.delete(mesh.material);
-      for (const value of Object.values(mesh.material)) if (value?.isTexture) sourceResources.delete(value);
-    });
-    parent.add(root);
-    state = 'ready';
   }
 
-  const ready = enabled ? load().catch(reason => {
-    if (disposed) return;
-    error = String(reason);
+  const ready = enabled ? load().catch(failure => {
+    if (state === 'disposed') return;
     state = 'fallback';
-    disposeBatches();
-  }).finally(() => release(sourceResources)) : Promise.resolve();
+    error = String(failure);
+    sectors.length = 0;
+    objects.length = 0;
+  }) : Promise.resolve();
 
   function update(camera) {
-    if (state !== 'ready') return;
+    if (state !== 'ready' || !parent.visible) return;
     camera.updateWorldMatrix(true, false);
     cameraPosition.setFromMatrixPosition(camera.matrixWorld);
     frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const [, near, far] = data.thresholds;
     for (const sector of sectors) {
       const distance = sector.bounds.distanceToPoint(cameraPosition);
       let lod = -1;
       if (distance < MAX_PROP_DISTANCE && frustum.intersectsBox(sector.bounds)) {
-        lod = thresholds.findLastIndex((threshold, tier) =>
-          distance >= threshold * (sector.lod === tier ? .95 : 1));
+        lod = distance >= far * (sector.lod === 2 ? .95 : 1) ? 2
+          : distance >= near * (sector.lod === 1 ? .95 : 1) ? 1 : 0;
       }
       if (lod === sector.lod) continue;
-      if (sector.lod >= 0) sector.tiers[sector.lod].group.visible = false;
-      if (lod >= 0) sector.tiers[lod].group.visible = true;
+      if (sector.lod >= 0) sector.levels[sector.lod].group.visible = false;
+      if (lod >= 0) sector.levels[lod].group.visible = true;
       sector.lod = lod;
     }
-  }
-
-  function disposeBatches() {
-    root.removeFromParent();
-    root.traverse(mesh => {
-      if (!mesh.isMesh) return;
-      mesh.geometry.dispose();
-      sourceResources.add(mesh.material);
-      for (const value of Object.values(mesh.material)) if (value?.isTexture) sourceResources.add(value);
-    });
-    root.clear();
-    sectors.length = 0;
-    if (state === 'disposed') release(sourceResources);
   }
 
   return {
     ready,
     update,
-    // PERF01 can warm these exact variants through its shared renderer path.
-    warmupObjects() {
-      const objects = [];
-      root.traverse(object => { if (object.isMesh) objects.push(object); });
-      return objects;
-    },
+    // This is the input to DD-13's shared warmup, including hidden LODs.
+    warmupObjects: () => objects.slice(),
     snapshot: () => ({
-      state, error, offset: root.position.toArray(), records, assets,
-      sectors: sectors.map(({ key, lod, count, tiers }) => ({
-        key, lod, count, tiers: tiers.map(({ input, draws, triangles }) => ({ input, draws, triangles })),
+      state, error: error ?? null, loadMs, offset: offset.toArray(),
+      records: data?.records ?? [], assets: data?.sourceAssets ?? {},
+      sectors: sectors.map(({key, lod, count, levels}) => ({
+        key, lod, count, tiers: levels.map(({input, draws, triangles}) => ({input, draws, triangles})),
       })),
     }),
     dispose() {
-      disposed = true;
+      release(root);
+      root = data = null;
+      objects.length = sectors.length = 0;
       state = 'disposed';
-      disposeBatches();
     },
   };
 }

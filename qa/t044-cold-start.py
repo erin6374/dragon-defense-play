@@ -1,0 +1,149 @@
+"""Fresh Edge processes for five-site startup, render, and PERF01 interactions."""
+
+import argparse
+from datetime import datetime
+import json
+from pathlib import Path
+import random
+import runpy
+import statistics
+import subprocess
+
+from playwright.sync_api import sync_playwright
+
+
+helpers = runpy.run_path(str(Path(__file__).with_name("t044-architecture-browser.py")))
+ROUTE = helpers["FRAME_ROUTE"]
+SEED = helpers["SEED"]
+FLAGS = ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--disable-gpu-shader-disk-cache"]
+
+
+def cold_case(playwright, server, output, errors, *, geometry=True, prewarm=False, photos=False):
+    browser = playwright.chromium.launch(channel="msedge", args=FLAGS)
+    try:
+        page = browser.new_page(viewport={"width": 960, "height": 540}, device_scale_factor=1, service_workers="block")
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.add_init_script(f"""let t044Seed={SEED};
+            Math.random=()=>((t044Seed=(Math.imul(t044Seed,1664525)+1013904223)>>>0)/4294967296);
+            window.t044LongTasks=[];
+            new PerformanceObserver(list=>t044LongTasks.push(...list.getEntries().map(
+              ({{startTime,duration}})=>({{startTime,duration}})))).observe({{type:'longtask',buffered:true}});
+        """)
+        route = ROUTE + ("" if geometry else "&t044=0") + ("&perf01=1" if prewarm else "")
+        page.goto(f"http://127.0.0.1:{server.server_port}{route}", wait_until="domcontentloaded")
+        page.wait_for_function("() => Boolean(window.__DD_QA)", timeout=120000)
+        load = page.evaluate("""async()=>{
+            const q=window.__DD_QA;
+            await q.t044Ready();
+            const props=q.t044Stats();
+            const assets=performance.getEntriesByType('resource').filter(
+              e=>e.name.includes('/assets/models/t044/')).map(e=>({
+                path:new URL(e.name).pathname, start:e.startTime, end:e.responseEnd, transfer:e.transferSize,
+                encoded:e.encodedBodySize
+              }));
+            return {observedAt:performance.now(),state:props.state,loadMs:props.loadMs??null,assets};
+        }""")
+        assert load["state"] == ("ready" if geometry else "disabled"), load
+        page.wait_for_function("() => __DD_QA.snap().renderVisibility.actualSchoolOverlayReady", timeout=120000)
+        prep = page.evaluate("""async()=>{
+            const q=window.__DD_QA;
+            await q.t044Perf01Ready?.();
+            return {elapsed:performance.now(),warmup:q.t044Perf01Stats?.()??null,longTasks:t044LongTasks};
+        }""")
+        if prewarm:
+            assert prep["warmup"]["state"] == "ready", prep
+        else:
+            assert prep["warmup"] is None, prep
+        label = "packed" if load["loadMs"] is not None else "original"
+        day = helpers["capture"](page, output, label + "-day", 1, photos, 12)
+        night = helpers["capture"](page, output, label + "-night", 5, photos, 12)
+        assert "RTX 3060" in day["renderer"] and "Direct3D11" in day["renderer"], day["renderer"]
+        return {"browser": browser.version, "load": load, "prep": prep, "day": day, "night": night}
+    finally:
+        browser.close()
+
+
+def summarize(rows):
+    values = {}
+    for row in rows:
+        values.setdefault(row["variant"], []).append(row)
+    result = {}
+    for variant, group in values.items():
+        startup = [row["load"]["observedAt"] for row in group]
+        first = [max(v["first"]["synced"] for v in row["day"]["views"].values()) for row in group]
+        view_reports = {}
+        for phase in ("day", "night"):
+            view_reports[phase] = {}
+            for view in group[0][phase]["views"]:
+                records = [row[phase]["views"][view] for row in group]
+                frames = [f for v in records for f in v["warm"]]
+                times = sorted(f["synced"] for f in frames)
+                view_reports[phase][view] = {
+                    "firstMedianMs": round(statistics.median(r["first"]["synced"] for r in records), 2),
+                    "firstMaxMs": round(max(r["first"]["synced"] for r in records), 2),
+                    "p50Ms": round(statistics.median(times), 2), "p95Ms": round(times[int(.95*(len(times)-1))], 2),
+                    "draws": int(statistics.median(f["draws"] for f in frames)),
+                    "triangles": int(statistics.median(f["triangles"] for f in frames)),
+                }
+        result[variant] = {
+            "runs": len(group), "medianAssetsObservedAtMs": round(statistics.median(startup), 1),
+            "resourceRequests": [len(r["load"]["assets"]) for r in group],
+            "medianEncodedBytes": statistics.median(sum(e["encoded"] for e in r["load"]["assets"]) for r in group),
+            "medianFirstDayMaximumMs": round(statistics.median(first), 1), "maxFirstDayMs": round(max(first), 1),
+            "firstDayViewsOver100Ms": sum(v["first"]["synced"] > 100
+                                        for row in group for v in row["day"]["views"].values()),
+            "views": view_reports,
+        }
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("baseline", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--pairs", type=int, default=5)
+    parser.add_argument("--matrix", type=int, default=2, help="Repetitions of the packed geometry × PERF01 matrix")
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    repos = {"baseline": args.baseline.resolve(), "candidate": Path(__file__).resolve().parents[1]}
+    servers = {name: helpers["server_for"](path) for name, path in repos.items()}
+    report = {
+        "startET": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "commits": {k: subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=v, text=True).strip()
+                    for k, v in repos.items()},
+        "flags": FLAGS, "errors": [], "runs": [], "matrix": [],
+    }
+    order = random.Random(SEED)
+    try:
+        with sync_playwright() as p:
+            for pair in range(args.pairs):
+                variants = list(servers)
+                order.shuffle(variants)
+                for variant in variants:
+                    print(f"Fresh pair {pair + 1}/{args.pairs} {variant}", flush=True)
+                    run = cold_case(p, servers[variant], args.output, report["errors"], photos=not pair)
+                    report["runs"].append({"variant": variant, "pair": pair + 1, **run})
+            for rep in range(args.matrix):
+                cells = [(g, w) for g in (False, True) for w in (False, True)]
+                order.shuffle(cells)
+                for geometry, warm in cells:
+                    variant = f"geometry-{int(geometry)}-warmup-{int(warm)}"
+                    print(f"Fresh matrix {rep + 1}/{args.matrix} {variant}", flush=True)
+                    run = cold_case(p, servers["candidate"], args.output, report["errors"],
+                                    geometry=geometry, prewarm=warm)
+                    report["matrix"].append({"variant": variant, "repeat": rep + 1, **run})
+            assert not report["errors"], report["errors"]
+        report["summary"] = summarize(report["runs"]) if report["runs"] else {}
+        report["matrixSummary"] = summarize(report["matrix"]) if report["matrix"] else {}
+        report["finishET"] = datetime.now().astimezone().isoformat(timespec="seconds")
+        print(json.dumps({k: {name: row["medianFirstDayMaximumMs"] for name, row in report[k].items()}
+                          for k in ("summary", "matrixSummary")}, indent=2))
+    finally:
+        (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        for server in servers.values():
+            server.shutdown()
+            server.server_close()
+
+
+if __name__ == "__main__":
+    main()
