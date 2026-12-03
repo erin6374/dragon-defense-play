@@ -1,9 +1,9 @@
 # Dragon Defense Preview 13 C02 staging
 
-Runtime `5.5.0-integration.11` (RC174), build `preview13-c02-intake2-rc174-bsv21.1.69`.
-The second compatibility stage covers legacy building damage, grounded movement,
-and suppression of visible water spray. Windows ZIP and authenticated browser
-delivery are held for the remaining intake and playtest gates.
+Runtime `5.5.0-integration.11` (RC174), build `preview13-c02-intake3-rc174-bsv21.1.69`.
+The third compatibility stage adds meteor barrages and helicopter rescue to the
+legacy building damage, grounded movement, and water-spray changes. Windows ZIP
+and authenticated browser delivery are held for the remaining playtest gates.
 
 ## Run a staging checkout on Windows
 
@@ -21,6 +21,11 @@ or touch **Fire** for a fireball. Use **F**, right mouse, or **Gas** for gas.
 Fly low and fast to lay a wake behind Paulo when **Gas Wake Ready** appears.
 Hold **S** or touch **Down** to land. Move horizontally to walk, trot, or run.
 Climb with **W** or touch **Up**, or use **Burst** to take off.
+
+Watch the barrage warning for incoming giant meteors. Hits split cores into
+shards and then faster fireballs. In Wave 3, protect the evacuation Chinooks
+while the barrages are active. A hit can send a helicopter into a descent,
+followed by a wreck and individual crew evacuation after ground contact.
 
 **Director Sandbox** has two ways to try the new features. Use **Flight Practice**
 for a harmless target, then **Sandbox Tools** to return to meteor tools.

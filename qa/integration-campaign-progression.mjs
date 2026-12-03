@@ -35,10 +35,22 @@ try{
  await page.keyboard.press('Tab');
  report.training=await page.evaluate(before=>{
   const q=window.__DD_QA;
-  const after=q.snap();return {before,after:{wave:after.wave,active:after.active,paused:after.paused,remaining:after.campaign.remaining,meteors:after.counts.meteors},training:q.trainingStats()};
+  const after=q.snap();return {before,after:{wave:after.wave,active:after.active,paused:after.paused,remaining:after.campaign.remaining,meteors:after.counts.meteors},
+   encounterPending:after.meteorEncounter?.pending??0,training:q.trainingStats()};
  },trainingBefore);
  assert.equal(report.training.training.active,false);assert.equal(report.training.after.wave,1);
- assert.ok(report.training.after.active&&!report.training.after.paused&&report.training.after.meteors>0);
+ assert.ok(report.training.after.active&&!report.training.after.paused);
+ if(report.training.encounterPending){
+  report.training.launched=await page.evaluate(()=>{
+   const q=window.__DD_QA;
+   q.advanceSimulation(120);
+   q.advanceSimulation(60);
+   return q.snap().meteors.some(m=>m.stage==='parent');
+  });
+  assert.ok(report.training.launched,'Campaign did not launch its first scheduled meteor after training');
+ }else{
+  assert.ok(report.training.after.meteors>0,'Campaign did not start its opening meteor after training');
+ }
  for(let wave=1;wave<=15;wave++){
   const initial=await page.evaluate(()=>{const q=window.__DD_QA,s=q.snap();return {wave:s.wave,active:s.active,paused:s.paused,remaining:s.campaign.remaining,meteors:s.counts.meteors,bossMeteors:s.counts.bossMeteors,transition:s.chapterTransition,escort:q.evacuationStats()};});
   assert.equal(initial.wave,wave);assert.ok(initial.active&&!initial.paused&&!initial.transition.active,'Wave not playable '+wave);
@@ -46,6 +58,14 @@ try{
   if(wave===15)break;
   const result=await page.evaluate(()=>{
    const q=window.__DD_QA;
+   if(q.snap().encounterGates?.scheduledEscort){
+    const wave=q.snap().wave;
+    q.clearMeteors();
+    q.advanceProgress(3);
+    if(q.snap().wave!==wave)throw Error('Advanced while a secondary escort was due');
+    for(let i=0;i<4&&!q.evacuationStats().active;i++)q.advanceSimulation(120);
+    if(!q.evacuationStats().isSecondary)throw Error('Scheduled secondary escort did not launch');
+   }
    // Resolve the escort objective explicitly rather than bypassing the wave.
    const escort=q.evacuationStats(),escortTrace=[];
    if(escort.active){

@@ -37,9 +37,11 @@ test('Campaign and Sandbox flight reach both ends of imported Broad Street',()=>
   minX:Math.min(...roadXs,...list.map(b=>b.x-b.w/2))-6-105,
   maxX:Math.max(...roadXs,...list.map(b=>b.x+b.w/2))+24
  };
- const start=game.indexOf('function clampDragonX('),end=game.indexOf('function perchDragon(',start);
- assert.ok(start>=0&&end>start);
- const source=game.slice(start,end);
+ const start=game.indexOf('function clampDragonX(');
+ const edgeStart=game.indexOf('function isDragonAtBoardEdge(',start);
+ const edgeEnd=game.indexOf('\n}',edgeStart);
+ assert.ok(start>=0&&edgeStart>start&&edgeEnd>edgeStart);
+ const source=game.slice(start,edgeEnd+2);
  const southEnd=grid.BROAD_EXTENTS[1]+parcels.VIEWER_TO_GAME_X;
  const northEnd=grid.BROAD_EXTENTS[0]+parcels.VIEWER_TO_GAME_X;
  for(const freeFlightMode of [false,true]){

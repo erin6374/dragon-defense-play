@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [flight-input, grounded-dragon, destruction, destruction-ui, legacy-lifecycle, water, world-threat, school-crater, progression]
+        suite: [flight-input, grounded-dragon, destruction, destruction-ui, legacy-lifecycle, water, world-threat, school-crater, progression, tutorial, meteor-encounters, helicopter-rescue]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -89,6 +89,25 @@ jobs:
               ;;
             progression)
               node qa/integration-campaign-progression.mjs 'http://127.0.0.1:8765/?c02=1'
+              ;;
+            tutorial)
+              node qa/integration-tutorial-acceptance.mjs 'http://127.0.0.1:8765/?c02=1'
+              ;;
+            meteor-encounters)
+              c01_source=7c742f75d38bd4e02a4f4f5c021d7d877302f637
+              git worktree add --detach "$RUNNER_TEMP/c01" "$c01_source"
+              test "$(git -C "$RUNNER_TEMP/c01" rev-parse HEAD)" = "$c01_source"
+              python3 -m http.server 8766 --bind 127.0.0.1 --directory "$RUNNER_TEMP/c01" > "$RUNNER_TEMP/c01-compare-server.log" 2>&1 &
+              baseline_server=$!
+              trap 'kill "$server" "$baseline_server" 2>/dev/null || true' EXIT
+              for i in {1..30}; do
+                if curl -fsS http://127.0.0.1:8766/build-info.json >/dev/null; then break; fi
+                sleep 1
+              done
+              node qa/preview13-meteor-encounters.mjs 'http://127.0.0.1:8765/?c02=1' 'http://127.0.0.1:8766/?c01=1'
+              ;;
+            helicopter-rescue)
+              node qa/preview13-helicopter-rescue.mjs 'http://127.0.0.1:8765/?c02=1'
               ;;
           esac
   windows-launchers:

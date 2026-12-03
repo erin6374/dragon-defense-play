@@ -5,7 +5,11 @@ import {pathToFileURL} from 'node:url';
 
 const {chromium} = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const output = process.env.H01_OUTPUT || 'qa-output/helicopter-rescue';
-const address = process.argv[2] || 'http://127.0.0.1:3000/';
+const address = new URL(process.argv[2] || 'http://127.0.0.1:3000/');
+const combined = address.searchParams.get('c02') === '1';
+if (!combined) address.searchParams.set('c01', '1');
+address.searchParams.set('qa', '1');
+address.searchParams.set('motion', '1');
 const report = {commit: process.env.QA_SOURCE_SHA ?? null, checks: [], errors: []};
 await mkdir(output, {recursive: true});
 const browser = await chromium.launch({
@@ -36,10 +40,20 @@ try {
     let seed = 701;
     Math.random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
   });
-  await page.goto(new URL('?c01=1&qa=1&motion=1', address).href, {waitUntil: 'domcontentloaded'});
+  await page.goto(address.href, {waitUntil: 'domcontentloaded'});
   await page.waitForFunction(() => window.__DD_BOOT_OK && window.__DD_QA?.helicopterRescue,
     undefined, {timeout: 180000});
   console.log('BOOT', await page.evaluate(() => window.__DD_BUILD_INFO));
+
+  async function checkDryCrash() {
+    if (!combined) return;
+    const water = await page.evaluate(() => window.__DD_QA.waterVisualAudit());
+    assert.equal(water.enabled, false);
+    assert.equal(water.activeWaterParticles, 0);
+    assert.equal(water.waterBillboards, 0);
+    assert.equal(water.renderedWaterBillboards, 0);
+    assert.ok(water.waterfalls.every(fall => !fall.visible));
+  }
 
   async function capture(name, point = null) {
     const detail = await page.evaluate(point => {
@@ -72,6 +86,8 @@ try {
         const q = window.__DD_QA;
         const begun = q.start(wave);
         if (!begun.ok) throw Error(begun.error);
+        // Keep staged crash and score checks independent of campaign barrage impacts.
+        q.clearMeteors();
         if (variant === 2) q.addCraterAt(19, 15, 3.5);
         const setup = q.stageHelicopterContact(variant, source, pos);
         if (!setup.ok) throw Error(setup.error);
@@ -96,7 +112,8 @@ try {
           impact = state.wrecks.find(w => w.id === id);
           if (impact) {
             return {start, impact, samples, beforePause, afterPause, onContact: state,
-              atContact: q.snap(), blocked: q.helicopterGroundBlocked(impact.position[0], impact.position[2], .3)};
+              atContact: q.snap(), blocked: q.helicopterGroundBlocked(impact.position[0], impact.position[2], .3),
+              craterBlocked: variant === 2 && q.helicopterGroundBlocked(19, 15, .3)};
           }
         }
         return {start, samples, impact: null, final: q.helicopterRescue(), game: q.snap()};
@@ -110,8 +127,11 @@ try {
       assert.ok(!route.blocked);
       assert.deepEqual(route.beforePause, route.afterPause);
       assert.ok(Math.abs(route.samples.at(-1).attitude[1] - route.samples[0].attitude[1]) > 3);
-      assert.ok(Math.hypot(route.impact.position[0] - route.samples[0].position[0],
-        route.impact.position[2] - route.samples[0].position[2]) > 2);
+      const [startX, , startZ] = route.samples[0].position;
+      const maxExcursion = Math.max(...[...route.samples, route.impact].map(({position}) =>
+        Math.hypot(position[0] - startX, position[2] - startZ)));
+      assert.ok(maxExcursion > 2, JSON.stringify({role, maxExcursion, start: route.samples[0], impact: route.impact}));
+      if (variant === 2) assert.ok(route.craterBlocked, 'Fire helicopter fixture must keep the crater blocked');
       assert.equal(route.onContact.survivors.filter(p => p.visible).length, 0);
       assert.equal(route.atContact.lighting.activeHelicopters,
         route.onContact.aircraft.filter(h => !h.id).length);
@@ -148,7 +168,7 @@ try {
         return window.__DD_QA.helicopterRescue();
       });
       assert.equal(cleared.wrecks.length + cleared.survivors.length + cleared.smoke, 0);
-      return {role, descentFrames: route.samples.length, maxFrameTravel: maxStep([...route.samples, route.impact]),
+      return {role, descentFrames: route.samples.length, maxExcursion, maxFrameTravel: maxStep([...route.samples, route.impact]),
         initial: route.samples[0].position, contact: route.impact.position, runners, headingSpread, separation, score: crew.score,
         impactRender, egressRender};
     });
@@ -164,6 +184,7 @@ try {
       const samples = [];
       let previous, atHit, atContact, atPause, afterPause, blockedAdvance, rejectedEscape;
       for (let i = 0; i < 1800; i++) {
+        const beforeContactScore = previous?.phase === 'crashing' ? q.snap().score : null;
         q.advanceSimulation(1);
         const s = q.evacuationStats();
         if (s.phase === 'crashing') {
@@ -181,7 +202,7 @@ try {
           }
         }
         if (s.phase === 'crashed') {
-          atContact = {status: s, score: q.snap().score, world: q.helicopterRescue()};
+          atContact = {status: s, score: q.snap().score, beforeContactScore, world: q.helicopterRescue()};
           q.clearMeteors();
           const advanced = q.advanceProgress(5);
           blockedAdvance = advanced.result?.wave;
@@ -201,8 +222,8 @@ try {
     assert.equal(atContact.world.wrecks.find(w => w.id === atContact.status.crashId)?.surfaceY, 0);
     assert.equal(atContact.status.totalEscaped, 0);
     assert.equal(atContact.status.totalCrashed, 1);
-    assert.ok(atHit.score >= 300);
-    assert.equal(atContact.score, atHit.score - 300);
+    assert.ok(atContact.beforeContactScore >= 300);
+    assert.equal(atContact.score, atContact.beforeContactScore - 300);
     assert.equal(trace.rejectedEscape, false);
     assert.equal(trace.blockedAdvance, 3);
     assert.deepEqual(trace.atPause, trace.afterPause);
@@ -211,6 +232,7 @@ try {
     assert.equal(manifest.filter(p => p.visible).length, 0);
     const impact = atContact.status.chopperPos;
     const impactRender = await capture('chinook-actual-contact', impact);
+    await checkDryCrash();
     const beforeInput = await page.evaluate(() => window.__DD_QA.snap().dragon.x);
     await page.keyboard.down('ArrowRight');
     await page.evaluate(() => window.__DD_QA.advanceSimulation(48));
@@ -223,6 +245,7 @@ try {
     });
     assert.ok(afterInput > beforeInput + 1);
     const egressRender = await capture('chinook-ramp-egress', impact);
+    await checkDryCrash();
     const after = await page.evaluate(() => {
       const q = window.__DD_QA;
       q.advanceSimulation(115);
@@ -235,7 +258,7 @@ try {
     assert.ok(new Set(evacuees.map(p => Math.round(p.heading * 4))).size >= 5);
     assert.ok(egressRender.submittedParts > 20);
     assert.equal(after.status.totalCrashed, 1);
-    assert.equal(after.game.score, atContact.score);
+    assert.ok(after.game.score >= atContact.score, 'The same escort crash must not charge another penalty');
     assert.equal(after.game.dragon.lives, 3);
     const disperseRender = await capture('chinook-dispersal', impact);
     const gameplayRender = await capture('wave3-gameplay-camera');

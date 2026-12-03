@@ -16,7 +16,10 @@ try{
  browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1,serviceWorkers:'block'});
  page.on('pageerror',e=>report.errors.push(String(e)));
- await page.goto(new URL('?qa=1&motion=1',process.argv[2]||'http://127.0.0.1:8765/').href,{waitUntil:'domcontentloaded'});
+ const url=new URL(process.argv[2]||'http://127.0.0.1:8765/');
+ url.searchParams.set('qa','1');
+ url.searchParams.set('motion','1');
+ await page.goto(url.href,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:180000});
  await page.locator('#start-training').click();
  await record('Actual movement input advances Flight Academy step 1',async()=>{
@@ -49,7 +52,16 @@ try{
   await move(-12,5);await advance(75);await page.keyboard.press('KeyF');
   const graduated=await waitStep(6);assert.equal(graduated.training.mockCruiserDisabled,true);
   for(let i=0;i<8&&(await evidence()).training.active;i++)await advance(30);
-  const s=await page.evaluate(()=>window.__DD_QA.snap());const end=await evidence();
+  const end=await evidence();
+  const s=await page.evaluate(()=>{
+   const q=window.__DD_QA,graduation=q.snap();
+   if(!graduation.meteorEncounter)return graduation;
+   q.advanceSimulation(120);
+   q.advanceSimulation(60);
+   const campaign=q.snap();
+   if(!campaign.meteors.some(m=>m.stage==='parent'))throw Error('First scheduled meteor did not launch after graduation');
+   return campaign;
+  });
   assert.equal(end.training.active,false);assert.equal(s.wave,1);assert.ok(s.active&&!s.paused&&s.counts.meteors>0);
   const png=await page.evaluate(()=>{window.__DD_QA.renderFrame(null,0);return window.__DD_RENDERER.domElement.toDataURL('image/png').split(',')[1];});
   assert.ok(png.length>1000);await writeFile(out+'/graduated-campaign.png',Buffer.from(png,'base64'));return {graduated,end,wave:s.wave,meteors:s.counts.meteors};

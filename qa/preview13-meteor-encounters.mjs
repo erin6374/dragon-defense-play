@@ -16,7 +16,8 @@ const selected=process.env.M01_CASE?.toLowerCase();
 await mkdir(out,{recursive:true});
 const report={commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),
  testedAt:new Date().toISOString(),browser:null,renderer:null,selected:selected??null,checks:[],errors:[]};
-const browser=await chromium.launch({headless:true,executablePath:process.env.DD_QA_CHROMIUM,
+const browser=await chromium.launch({headless:true,
+ ...(process.env.DD_QA_CHROMIUM?{executablePath:process.env.DD_QA_CHROMIUM}:{channel:'chrome'}),
  args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 report.browser=browser.version();
 const round=value=>Math.round(value*100)/100;
@@ -30,8 +31,11 @@ async function start(base,wave=1,difficulty='normal',realtime=false){
   let state=751303;
   Math.random=()=>((state=Math.imul(1664525,state)+1013904223|0)>>>0)/4294967296;
  });
- const query=`?c01=1&qa=1&benchmark=1&wave=${wave}${realtime?'&fps=30':'&motion=1'}`;
- await page.goto(new URL(query,base).href,{waitUntil:'domcontentloaded'});
+ const url=new URL(base);
+ if(!url.searchParams.has('c02'))url.searchParams.set('c01','1');
+ for(const [key,value] of Object.entries({qa:'1',benchmark:'1',wave:String(wave)}))url.searchParams.set(key,value);
+ url.searchParams.set(realtime?'fps':'motion',realtime?'30':'1');
+ await page.goto(url.href,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:90000});
  await page.selectOption('#difficulty',difficulty);
  if(realtime)await page.selectOption('#graphics','mobile');

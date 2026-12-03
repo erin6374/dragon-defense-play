@@ -298,10 +298,10 @@ const evacuationChapter=createEvacuationChapter({
  onComplete:()=>{
   schoolShieldUntil=0;
   shieldMesh.visible=false;
-  between=1.0;
+  between=remaining===0&&!meteors.some(m=>!m.grounded)?1:0;
  },
  spawnEscortThreat:(targetX,targetY,targetZ)=>{
-  if(!active||paused||meteors.length>=MAX_PLAYABLE_METEORS)return;
+  if(!active||paused||reservedMeteorSlots()>=MAX_PLAYABLE_METEORS)return;
   const size=2.2+Math.random()*1.4;
   const mesh=createPlayableRock(size);
   mesh.material=moltenMaterial;
