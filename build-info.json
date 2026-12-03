@@ -27,8 +27,8 @@
     "repositoryParent": "f0cae96d1043a3083e31819e73c437d98d72843d",
     "schoolPlayMesh": {
       "path": "assets/tech-freire-play-mesh-v1.bin",
-      "sha256": "2e575c16f4361f3f57cbcdd6de7d089dd25c0546b4a994e4b17a27fd83147643",
-      "triangles": 173317
+      "sha256": "09dd2190aca7f7cb827ea55be4c614601375b40fde38572dfcdb759821452953",
+      "triangles": 173365
     },
     "architectureExpansion": {
       "repository": "erin6374/tech-freire-dragon-defense",

@@ -39,6 +39,7 @@ import {InstancedParticlePool} from './rendering/instanced-particles.js';
 import {AdaptiveQuality} from './rendering/adaptive-quality.js';
 import {AdaptiveFramebuffer} from './rendering/frame-governor.js';
 import {loadSchoolPlayMesh} from './rendering/school-play-mesh.js';
+import {createSchoolSideMasonry} from './rendering/school-side-masonry.js';
 import {batchSchoolSource} from './rendering/school-source-batch.js';
 import {createSchoolSourceDamage} from './rendering/school-source-damage.js';
 import {snapshotSchoolMesh,captureSchoolComparison,captureSchoolViews} from './rendering/school-comparison.js';
@@ -929,7 +930,7 @@ async function loadPlaySchoolOverlay(){
   actualSchoolOverlayReady=true;
   actualSchoolOverlayStats={
    loaded:true,sourceMeshes:info.roles.school,batches:model.children.length,
-   inputTriangles:info.originalTriangles,outputTriangles:info.triangles,renderStorage:info.renderStorage,
+   inputTriangles:info.originalTriangles,outputTriangles:info.triangles,sideMasonry:info.sideMasonry,renderStorage:info.renderStorage,
    sourceInteriorAudit:{attachedGeometrySource:'FBX-derived play mesh',damagePhysicsSource:'approximate proxy',
     sourceSHA256:info.sourceSha256,renderSimplification:info.byCategory,componentIndex:schoolComponentIndex.stats()},
    visibleBounds:{min:box.min.toArray(),max:box.max.toArray(),size:box.getSize(new THREE.Vector3()).toArray()},
@@ -974,6 +975,12 @@ function loadActualSchoolOverlay(){
    school.scale.setScalar(placement.scale);
    school.position.set(placement.translation.x,placement.translation.y,placement.translation.z);
    fbx.traverse(mesh=>{if(mesh.isMesh&&meshRoles.get(mesh)==='school')school.add(snapshotSchoolMesh(mesh));});
+   const sideMasonry=createSchoolSideMasonry(THREE);
+   for(const mesh of sideMasonry){
+    bounds.setFromObject(mesh);
+    sourceComponents.push({category:'walls',material:sourceComponentMaterial('walls',mesh.name),min:fittedPoint(bounds.min),max:fittedPoint(bounds.max)});
+    school.add(mesh);
+   }
    if(schoolQA){
     const original=new THREE.Group();
     original.scale.copy(school.scale);
@@ -1019,7 +1026,7 @@ function loadActualSchoolOverlay(){
    schoolComponentIndex=createSchoolComponentIndex(alignment.components);
    actualSchoolOverlay=central.model;actualSchoolOverlayReady=true;
    actualSchoolOverlayStats={loaded:true,sourceMeshes:roleMeshCounts.school,batches:central.batches,
-    inputTriangles:central.inputTriangles,outputTriangles:central.outputTriangles,
+    inputTriangles:central.inputTriangles,outputTriangles:central.outputTriangles,sideMasonry:sideMasonry.length,
     sourceInteriorAudit:{...sourceInteriorAudit,batchedSurfaces:central.bySurface,attachedGeometrySource:'original FBX',damagePhysicsSource:'approximate proxy',spatialRegions:central.spatialRegions,largestBatchVertices:central.largestBatchVertices,triangleCountPreserved:central.inputTriangles===central.outputTriangles,componentIndex:schoolComponentIndex.stats()},
     visibleBounds:{min:box.min.toArray(),max:box.max.toArray(),size:size.toArray()},
     calibration:{...placement,horizontalAlignment:alignment.fit,originalBounds:alignment.originalBounds,source:SCHOOL_SOURCE,target:SCHOOL_TARGET},

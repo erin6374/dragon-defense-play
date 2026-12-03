@@ -16,6 +16,7 @@ const {batchSchoolSource}=await import('../src/rendering/school-source-batch.js'
 const {snapshotSchoolMesh}=await import('../src/rendering/school-comparison.js');
 const {classifyArchitecturalMesh,fitSchoolFromFacade,schoolSourceCategory}=await import('../src/rendering/tech-freire-source-fit.js');
 const {sourceComponentMaterial}=await import('../src/simulation/school-source-impact.js');
+const {createSchoolSideMasonry}=await import('../src/rendering/school-side-masonry.js');
 const source=await readFile(new URL('../assets/tech-freire-original.fbx',import.meta.url));
 globalThis.window={innerWidth:1280,innerHeight:720};
 const fbx=new FBXLoader().parse(source.buffer.slice(source.byteOffset,source.byteOffset+source.byteLength),'');
@@ -59,6 +60,12 @@ fbx.traverse(mesh=>{
  school.add(snapshotSchoolMesh(mesh));
  report.kept+=triangles;
 });
+const sideMasonry=createSchoolSideMasonry(THREE);
+for(const mesh of sideMasonry){
+ box.setFromObject(mesh);
+ components.push({category:'walls',material:sourceComponentMaterial('walls',mesh.name),min:toGame(box.min),max:toGame(box.max)});
+ school.add(mesh);
+}
 const result=batchSchoolSource(school,()=>{});
 const materialIds=new Map(),materials=[],batches=[],buffers=[];
 for(const mesh of result.model.children){
@@ -84,7 +91,7 @@ for(const mesh of result.model.children){
 }
 const originalTriangles=Object.values(byCategory).reduce((sum,row)=>sum+row.original,0);
 const metadata={format:1,sourceSha256:createHash('sha256').update(source).digest('hex'),roles,fit,components,byCategory,
- originalTriangles,triangles:result.outputTriangles,materials,batches};
+ originalTriangles,triangles:result.outputTriangles,sideMasonry:sideMasonry.length,materials,batches};
 if(metadata.triangles>250000)throw Error(`Play mesh exceeds 250k triangle budget: ${metadata.triangles}`);
 const header=Buffer.from(JSON.stringify(metadata));
 const prefix=Buffer.alloc(4);
