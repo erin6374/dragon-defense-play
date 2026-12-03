@@ -39,9 +39,9 @@ const surfaceParts=[...streetPlan().filter(q=>!/yellow|dash|edge|joint|crosswalk
 function floorAt(x,z){const vx=x-OX,vz=z-OZ;let y=0;for(const q of surfaceParts){if(vx>=q.x0&&vx<=q.x1&&vz>=q.z0&&vz<=q.z1){let top=q.top;if(q.lowAt==='left'||q.lowAt==='right'){const t=(vx-q.x0)/(q.x1-q.x0);top=.135+(q.top-.135)*(q.lowAt==='left'?t:1-t);}else if(q.lowAt==='rear'||q.lowAt==='front'){const t=(vz-q.z0)/(q.z1-q.z0);top=.135+(q.top-.135)*(q.lowAt==='rear'?t:1-t);}y=Math.max(y,top);}}return y;}
 function quality(){const q=$('quality').value,far=q==='low'?125:q==='medium'?230:380;renderer.setPixelRatio(Math.min(devicePixelRatio||1,q==='low'?.85:q==='medium'?1.15:1.65));camera.far=far;scene.fog.near=far*.52;scene.fog.far=far;resize();}
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/Math.max(1,innerHeight);camera.updateProjectionMatrix();}
-$('quality').value=matchMedia('(pointer:coarse)').matches?'low':'medium';$('quality').onchange=quality;addEventListener('resize',resize);quality();
+$('quality').value=matchMedia('(pointer:coarse)').matches?'low':'medium';$('quality').onchange=()=>{quality();$('quality').blur();};addEventListener('resize',resize);quality();
 function reset(){p={...spawn};yaw=0;pitch=0;keys.clear();touchKeys.clear();}
-$('reset').onclick=reset;
+$('reset').onclick=()=>{reset();$('reset').blur();};
 $('lock').onclick=()=>renderer.domElement.requestPointerLock?.();
 if(matchMedia('(pointer:coarse)').matches)$('lock').hidden=true;
 function look(dx,dy){yaw-=dx*.0028;pitch=Math.max(-1.35,Math.min(1.35,pitch-dy*.0028));}
@@ -52,12 +52,12 @@ canvas.addEventListener('pointermove',e=>{if(e.pointerId!==pointer||document.poi
 for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{if(e.pointerId===pointer)pointer=null;});
 for(const btn of document.querySelectorAll('[data-key]')){btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);touchKeys.set(e.pointerId,btn.dataset.key);});for(const event of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(event,e=>touchKeys.delete(e.pointerId));}
 const codes=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']);
-addEventListener('keydown',e=>{if(codes.has(e.code)&&!['SELECT','BUTTON','INPUT'].includes(e.target?.tagName)){e.preventDefault();keys.add(e.code);}});
+addEventListener('keydown',e=>{if(codes.has(e.code)&&!['SELECT','INPUT'].includes(e.target?.tagName)){e.preventDefault();keys.add(e.code);}});
 addEventListener('keyup',e=>keys.delete(e.code));function clear(){keys.clear();touchKeys.clear();pointer=null;}addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
-function frame(t){requestAnimationFrame(frame);const dt=last?Math.min(.05,(t-last)/1000):0;last=t;
+function frame(t){requestAnimationFrame(frame);const realDt=last?(t-last)/1000:0,dt=Math.min(.05,realDt);last=t;
  if(ready){const active=k=>keys.has(k)||Array.from(touchKeys.values()).includes(k), f=+(active('KeyW')||active('ArrowUp'))-+(active('KeyS')||active('ArrowDown')),s=+(active('KeyD')||active('ArrowRight'))-+(active('KeyA')||active('ArrowLeft'));const {dx,dz}=movement(yaw,f,s,active('ShiftLeft')||active('ShiftRight')?5:2.4,dt);p=walkStep(p,dx,dz,blocked,bounds);}
  camera.position.set(p.x,floorAt(p.x,p.z)+eye,p.z);camera.rotation.set(pitch,yaw,0,'YXZ');renderer.render(scene,camera);
- frames++;elapsed+=dt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS (clamped sample) · '+renderer.info.render.calls+' draws · '+p.x.toFixed(1)+', '+p.z.toFixed(1)+' m';frames=0;elapsed=0;}}
+ frames++;elapsed+=realDt;if(elapsed>=1){$('metrics').textContent=Math.round(frames/elapsed)+' FPS (wall clock) · '+renderer.info.render.calls+' draws · '+p.x.toFixed(1)+', '+p.z.toFixed(1)+' m';frames=0;elapsed=0;}}
 requestAnimationFrame(frame);
 (async()=>{try{const {rows,streets}=await loadViewerGrid();const parcels=viewerParcels(rows),s=schoolGameEnvelope(rows);
 const schoolPoly=[[[s.minX,s.minZ],[s.maxX,s.minZ],[s.maxX,s.maxZ],[s.minX,s.maxZ]]];
