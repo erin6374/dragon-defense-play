@@ -34,4 +34,7 @@
   - Removed coarse `roughness * 10` quantization in `optimizeStaticSubtree` (`toFixed(3)` parity per DD-13).
   - Upgraded `architecture-portability-manifest.json`, `expanded-t044-manifest.json` (`schemaVersion: 3.0.0`, `offsetApplied: true` guard), and `docs/preview13/dd09-reconciliation-diff.json` with `317` individually reviewed Expansion III records, `foundationBaseY: -0.26`, sash/roof colors, and strict `autoAssignDamageOwner: false`.
   - Added `tests/viewer-neighborhood-expansion-v3.mjs` (`13/13` tests passing across v2 + v3 + env realism + legacy damage + T01 destruction).
-- **Milestone 6 (In Progress):** Matched Before-and-After photographic comparisons, full regression suite & final remote verification.
+- **Milestone 6 (Matched Comparisons, Night Illumination, Regression & Remote Verification):**
+  - Added ~20% warm lit night windows (`boxLitGlassTr`/`litGlassMat`) across landmarks plus window grids on `industrial`/`garage` structures in `broad-street/neighborhood-landmarks-v2.mjs`.
+  - Built and visually verified 4 matched `1280x720` Before (`daabb356`) vs After (`Expansion III`) comparison plates (`docs/preview13/evidence-v3/comparisons/compare-01..04.png`) via `broad-street/build-before-after-comparisons.mjs`, plus `docs/preview13/BENCHMARK-AND-COMPARISON-REPORT-v3.md`.
+  - Verified full audit & regression suite (`expanded-neighborhood-audit.mjs`, `full-scene-startup-audit.mjs`, `district-contact-audit.mjs`, `qa/street-surface-contract.mjs`, and `15/15` unit tests across v3, v2, environmental realism, legacy damage, T01 destruction, T04 visual world, and T043 water visuals) as well as clean-clone remote & Git LFS integrity.

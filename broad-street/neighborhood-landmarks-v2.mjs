@@ -83,6 +83,7 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
   const boxBrickTr = [];
   const boxAluminumTr = [];
   const boxGlassTr = [];
+  const boxLitGlassTr = [];
   const boxStainedTr = [];
   const boxGlowTr = [];
   const boxIronTr = [];
@@ -143,7 +144,8 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
           const px = ax + dx * t, pz = az + dz * t;
           const wActual = Math.min(winW, (len / bays) * 0.58);
           const hActual = Math.min(winH, floorH * 0.58);
-          pushTr(boxGlassTr, px + nx * 0.08, wy, pz + nz * 0.08, wActual, hActual, 0.14, yaw, 0x2d3f4a);
+          const isLit = ((b.seed + lv * 7 + k * 11) % 5) === 0;
+          pushTr(isLit ? boxLitGlassTr : boxGlassTr, px + nx * 0.08, wy, pz + nz * 0.08, wActual, hActual, 0.14, yaw, 0x2d3f4a);
           pushTr(boxStoneTr, px + nx * 0.12, wy + hActual * 0.54, pz + nz * 0.12, wActual * 1.14, 0.18, 0.22, yaw, sillColor);
           pushTr(boxStoneTr, px + nx * 0.12, wy - hActual * 0.53, pz + nz * 0.12, wActual * 1.10, 0.13, 0.20, yaw, sillColor);
           if (mullions) {
@@ -616,13 +618,13 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
       continue;
     }
 
-    // Schools (Duckrey, Stanton, Edison, KIPP, Alliance, Academy), Garages, Civic & Institutional
-    if (b.kind === 'school' || /DUCKREY|STANTON|ALLIANCE|MESSIAH|NEW LIBRARY|PAVILION/.test(label)) {
+    // Schools (Duckrey, Stanton, Edison, KIPP, Alliance, Academy), Garages, Industrial, Civic & Institutional
+    if (b.kind === 'school' || b.kind === 'industrial' || b.kind === 'garage' || /DUCKREY|STANTON|ALLIANCE|MESSIAH|NEW LIBRARY|PAVILION/.test(label)) {
       addWindowGridOnEdges(b, {
         levels: Math.min(6, Math.max(2, b.stories || 3)),
-        bayStep: 3.5,
-        winW: 1.85,
-        winH: 2.15,
+        bayStep: b.kind === 'industrial' ? 3.8 : 3.5,
+        winW: b.kind === 'industrial' ? 2.15 : 1.85,
+        winH: b.kind === 'garage' ? 1.35 : 2.15,
         mullions: true,
         sillColor: 0xd2c9b6,
         frameColor: 0x3b444b,
@@ -647,6 +649,7 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
   const terracottaMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.52, metalness: 0.08 });
   const aluMat = new T.MeshStandardMaterial({ color: 0x9aa3aa, roughness: 0.42, metalness: 0.58 });
   const glassMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.22, metalness: 0.24 });
+  const litGlassMat = new T.MeshStandardMaterial({ color: 0x2d3f4a, emissive: 0xffe09a, emissiveIntensity: 0.0, roughness: 0.22, metalness: 0.18 });
   const stainedMat = new T.MeshStandardMaterial({ color: 0x5c7aa6, emissive: 0x6f8ec9, emissiveIntensity: 0.08, roughness: 0.28, metalness: 0.15 });
   const ironMat = new T.MeshStandardMaterial({ color: 0x22262a, roughness: 0.55, metalness: 0.55 });
   const gableMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0.04 });
@@ -658,6 +661,7 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
     makeBatch(T, 'landmarks-terracotta', unitBox, terracottaMat, boxTerracottaTr, true),
     makeBatch(T, 'landmarks-aluminum', unitBox, aluMat, boxAluminumTr, false),
     makeBatch(T, 'landmarks-glass', unitBox, glassMat, boxGlassTr, true),
+    makeBatch(T, 'landmarks-glass-lit', unitBox, litGlassMat, boxLitGlassTr, false),
     makeBatch(T, 'landmarks-stained-glass', unitBox, stainedMat, boxStainedTr, true),
     makeBatch(T, 'landmarks-marquee-glow', unitBox, mats.marqueeGlowMat, boxGlowTr, true),
     makeBatch(T, 'landmarks-iron-fences', unitBox, ironMat, boxIronTr, false),
@@ -682,6 +686,7 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
     batchDrawCalls: batches.length + signMeshes.length,
     setNight(isNight) {
       stainedMat.emissiveIntensity = isNight ? 0.85 : 0.08;
+      litGlassMat.emissiveIntensity = isNight ? 0.88 : 0.0;
       for (const sm of landmarkSignMats) sm.emissiveIntensity = isNight ? 1.25 : 0.25;
     },
     dispose() {
@@ -696,6 +701,7 @@ export function buildNeighborhoodLandmarksV2(T, landmarkGroup, buildings, ctx) {
       terracottaMat.dispose();
       aluMat.dispose();
       glassMat.dispose();
+      litGlassMat.dispose();
       stainedMat.dispose();
       ironMat.dispose();
       gableMat.dispose();
