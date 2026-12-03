@@ -1,0 +1,271 @@
+{
+  "generatedAt": "2026-12-03T08:38:32.710Z",
+  "baseline8dac": {
+    "modeName": "baseline-8dac333",
+    "errors": [],
+    "checks": {
+      "trafficActive": true,
+      "laneCheckRan": true,
+      "hpBefore": 100,
+      "hpAfter": 86,
+      "schoolDamagedProperly": true,
+      "interceptWorked": true,
+      "waterSuppressed": true,
+      "urbanStats": null
+    },
+    "scenarios": {
+      "streetTraffic": {
+        "count": 66,
+        "frameMsP50": 18.9,
+        "frameMsP95": 50.5,
+        "frameMsMax": 205.8,
+        "renderMsP95": 15.9,
+        "drawCallsMedian": 1436,
+        "drawCallsPeak": 1478
+      },
+      "emergencyResponse": {
+        "count": 74,
+        "frameMsP50": 23.2,
+        "frameMsP95": 34.3,
+        "frameMsMax": 142,
+        "renderMsP95": 22.7,
+        "drawCallsMedian": 1503,
+        "drawCallsPeak": 1530
+      },
+      "nightEmergency": {
+        "count": 38,
+        "frameMsP50": 24.1,
+        "frameMsP95": 403.8,
+        "frameMsMax": 440.5,
+        "renderMsP95": 424.7,
+        "drawCallsMedian": 1810,
+        "drawCallsPeak": 1842
+      }
+    }
+  },
+  "baselineEf51058": {
+    "modeName": "baseline-ef51058",
+    "errors": [],
+    "checks": {
+      "trafficActive": true,
+      "laneCheckRan": true,
+      "hpBefore": 100,
+      "hpAfter": 86,
+      "schoolDamagedProperly": true,
+      "interceptWorked": true,
+      "waterSuppressed": true,
+      "urbanStats": {
+        "enabled": true,
+        "quality": "balanced",
+        "furnitureDrawCalls": 6,
+        "shelters": 4,
+        "hydrants": 8,
+        "mailboxes": 4,
+        "lod0": 0,
+        "lod1": 15,
+        "lod2": 0,
+        "activeHalos": 38
+      }
+    },
+    "scenarios": {
+      "streetTraffic": {
+        "count": 65,
+        "frameMsP50": 21.7,
+        "frameMsP95": 38.6,
+        "frameMsMax": 177.6,
+        "renderMsP95": 22.2,
+        "drawCallsMedian": 1555,
+        "drawCallsPeak": 1623
+      },
+      "emergencyResponse": {
+        "count": 75,
+        "frameMsP50": 21.1,
+        "frameMsP95": 35.7,
+        "frameMsMax": 79,
+        "renderMsP95": 19.5,
+        "drawCallsMedian": 1697,
+        "drawCallsPeak": 1734
+      },
+      "nightEmergency": {
+        "count": 26,
+        "frameMsP50": 23.7,
+        "frameMsP95": 431.4,
+        "frameMsMax": 446.2,
+        "renderMsP95": 424.3,
+        "drawCallsMedian": 1975,
+        "drawCallsPeak": 1993
+      }
+    }
+  },
+  "mobile": {
+    "modeName": "showcase-mobile",
+    "errors": [],
+    "checks": {
+      "trafficActive": true,
+      "laneCheckRan": true,
+      "hpBefore": 100,
+      "hpAfter": 86,
+      "schoolDamagedProperly": true,
+      "interceptWorked": true,
+      "waterSuppressed": true,
+      "urbanStats": {
+        "enabled": true,
+        "quality": "mobile",
+        "furnitureDrawCalls": 6,
+        "shelters": 4,
+        "hydrants": 8,
+        "mailboxes": 4,
+        "lod0": 0,
+        "lod1": 16,
+        "lod2": 0,
+        "activeHalos": 1,
+        "visibleParked": 7,
+        "totalParked": 16,
+        "visibleBlockades": 2
+      }
+    },
+    "scenarios": {
+      "streetTraffic": {
+        "count": 64,
+        "frameMsP50": 21.7,
+        "frameMsP95": 46.8,
+        "frameMsMax": 169.6,
+        "renderMsP95": 20.6,
+        "drawCallsMedian": 1479,
+        "drawCallsPeak": 1517
+      },
+      "emergencyResponse": {
+        "count": 71,
+        "frameMsP50": 24.8,
+        "frameMsP95": 33.3,
+        "frameMsMax": 103,
+        "renderMsP95": 23.2,
+        "drawCallsMedian": 1534,
+        "drawCallsPeak": 1569
+      },
+      "nightEmergency": {
+        "count": 36,
+        "frameMsP50": 24.1,
+        "frameMsP95": 400.8,
+        "frameMsMax": 439,
+        "renderMsP95": 424.8,
+        "drawCallsMedian": 1902,
+        "drawCallsPeak": 1962
+      }
+    }
+  },
+  "balanced": {
+    "modeName": "showcase-balanced",
+    "errors": [],
+    "checks": {
+      "trafficActive": true,
+      "laneCheckRan": true,
+      "hpBefore": 100,
+      "hpAfter": 86,
+      "schoolDamagedProperly": true,
+      "interceptWorked": true,
+      "waterSuppressed": true,
+      "urbanStats": {
+        "enabled": true,
+        "quality": "balanced",
+        "furnitureDrawCalls": 6,
+        "shelters": 4,
+        "hydrants": 8,
+        "mailboxes": 4,
+        "lod0": 0,
+        "lod1": 16,
+        "lod2": 0,
+        "activeHalos": 50,
+        "visibleParked": 11,
+        "totalParked": 16,
+        "visibleBlockades": 2
+      }
+    },
+    "scenarios": {
+      "streetTraffic": {
+        "count": 65,
+        "frameMsP50": 19.1,
+        "frameMsP95": 50.3,
+        "frameMsMax": 191.7,
+        "renderMsP95": 18.8,
+        "drawCallsMedian": 1484,
+        "drawCallsPeak": 1522
+      },
+      "emergencyResponse": {
+        "count": 72,
+        "frameMsP50": 23.3,
+        "frameMsP95": 34.8,
+        "frameMsMax": 86.2,
+        "renderMsP95": 22,
+        "drawCallsMedian": 1538,
+        "drawCallsPeak": 1573
+      },
+      "nightEmergency": {
+        "count": 33,
+        "frameMsP50": 22.6,
+        "frameMsP95": 399.6,
+        "frameMsMax": 423.6,
+        "renderMsP95": 378.7,
+        "drawCallsMedian": 1912,
+        "drawCallsPeak": 1924
+      }
+    }
+  },
+  "cinematic": {
+    "modeName": "showcase-cinematic",
+    "errors": [],
+    "checks": {
+      "trafficActive": true,
+      "laneCheckRan": true,
+      "hpBefore": 100,
+      "hpAfter": 86,
+      "schoolDamagedProperly": true,
+      "interceptWorked": true,
+      "waterSuppressed": true,
+      "urbanStats": {
+        "enabled": true,
+        "quality": "cinematic",
+        "furnitureDrawCalls": 6,
+        "shelters": 4,
+        "hydrants": 8,
+        "mailboxes": 4,
+        "lod0": 0,
+        "lod1": 15,
+        "lod2": 0,
+        "activeHalos": 50,
+        "visibleParked": 11,
+        "totalParked": 16,
+        "visibleBlockades": 4
+      }
+    },
+    "scenarios": {
+      "streetTraffic": {
+        "count": 62,
+        "frameMsP50": 23.4,
+        "frameMsP95": 45.3,
+        "frameMsMax": 196.1,
+        "renderMsP95": 20.9,
+        "drawCallsMedian": 1484,
+        "drawCallsPeak": 1522
+      },
+      "emergencyResponse": {
+        "count": 71,
+        "frameMsP50": 24.4,
+        "frameMsP95": 35.2,
+        "frameMsMax": 102,
+        "renderMsP95": 24,
+        "drawCallsMedian": 1538,
+        "drawCallsPeak": 1573
+      },
+      "nightEmergency": {
+        "count": 39,
+        "frameMsP50": 22.2,
+        "frameMsP95": 423.8,
+        "frameMsMax": 472,
+        "renderMsP95": 414.9,
+        "drawCallsMedian": 1838,
+        "drawCallsPeak": 1858
+      }
+    }
+  }
+}

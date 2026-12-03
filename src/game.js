@@ -52,7 +52,7 @@ import {createOrbitalTheater} from './rendering/orbital-theater.js';
 import {createCinematicSky,disasterSkyIntensity} from './rendering/cinematic-environment.js';
 import {createPhiladelphiaSkyline} from './rendering/philadelphia-geometry-skyline.js';
 import {skylineCameraRayX,skylineParallaxX} from './core/skyline-position.js';
-import {batchVehicleVisuals,batchVehicleArticulations} from './rendering/vehicle-batch.js';
+import {batchVehicleVisuals,batchVehicleArticulations,batchStaticParkedCar} from './rendering/vehicle-batch.js';
 import {createFrameHealth} from './core/frame-health.js';
 import {installWebGLResourceAudit} from './core/webgl-resource-audit.js';
 import {createDistantMeteorVisual} from './rendering/distant-meteors.js';
@@ -1445,10 +1445,12 @@ const redLamp=new THREE.MeshBasicMaterial({color:0xff3434});
 const blueLamp=new THREE.MeshBasicMaterial({color:0x448bff});
 const lamps=[];
 function cityLighting(){
+ const lampPoleMat=material(0x45484e);
+ const lampBulbMat=new THREE.MeshBasicMaterial({color:0xffd9a0});
  for(const x of [-72,-58,-44,-30,-16,-2,12,26,40,54,68]){
-  block(staticGroup,x,3.5,13,.12,7,.12,material(0x45484e));
-  block(staticGroup,x,7,13,1.1,.14,.15,material(0x45484e));
-  block(staticGroup,x+.5,6.95,13,.25,.1,.25,new THREE.MeshBasicMaterial({color:0xffd9a0}));
+  block(staticGroup,x,3.5,6.35,.12,7,.12,lampPoleMat);
+  block(staticGroup,x,7,6.75,.15,.14,1.0,lampPoleMat);
+  block(staticGroup,x,6.95,7.2,.25,.1,.25,lampBulbMat);
   if([-58,-16,26,68].includes(x)){const light=new THREE.PointLight(0xffd7a3,0,24,2);light.position.set(x+.5,6.9,13);scene.add(light);lamps.push(light);}
  }
  {const spill=new THREE.PointLight(0xb4c7ff,0,30,2);spill.position.set(0,5,8);scene.add(spill);lamps.push(spill);}
@@ -1463,9 +1465,10 @@ const roadHalo=streetGlowCtx.createRadialGradient(32,32,2,32,32,31);
 roadHalo.addColorStop(0,'rgba(255,245,213,.48)');roadHalo.addColorStop(.38,'rgba(255,221,161,.18)');roadHalo.addColorStop(1,'rgba(255,216,156,0)');
 streetGlowCtx.fillStyle=roadHalo;streetGlowCtx.fillRect(0,0,64,64);
 const streetGlowTexture=new THREE.CanvasTexture(streetGlowCanvas);
+const streetGlowMat=new THREE.MeshBasicMaterial({map:streetGlowTexture,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,side:THREE.DoubleSide});
 const streetGlows=[];
 for(const x of [-72,-58,-44,-30,-16,-2,12,26,40,54,68]){
- const glow=new THREE.Mesh(streetGlowGeometry,new THREE.MeshBasicMaterial({map:streetGlowTexture,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,side:THREE.DoubleSide}));
+ const glow=new THREE.Mesh(streetGlowGeometry,streetGlowMat);
  glow.rotation.x=-Math.PI/2;glow.position.set(x+.5,-.345,17.5);glow.scale.set(15,11,1);scene.add(glow);streetGlows.push(glow);
 }
 const celestial=new THREE.Group();scene.add(celestial);
@@ -1547,26 +1550,27 @@ for(const street of CROSS_STREET_CONFIG){
 function updateSignals(){trafficLightRed=(elapsed%18)>11;for(const s of trafficSignals){s.red.material=trafficLightRed?trafficRed:trafficOff;s.green.material=trafficLightRed?trafficOff:trafficGreen;}}
 const policeBlockadeGroup=new THREE.Group();policeBlockadeGroup.name='police-intersections-blockade';policeBlockadeGroup.visible=false;scene.add(policeBlockadeGroup);
 const policeBlockades=[];
+const blockadeOrangeMat=material(0xe85d22),blockadeWhiteMat=material(0xffffff),blockadeFootMat=material(0x282c30);
+const blockadeBeaconGeo=new THREE.SphereGeometry(.22,6,4),blockadeAmberMat=new THREE.MeshBasicMaterial({color:0xffaa22});
 for(const crossX of CROSS_STREET_X){
  for(const z of [11.5, 36.5]){
   const cruiser=new THREE.Group();cruiser.position.set(crossX+(crossX>0?3.2:-3.2),-.36,z);
   cruiser.rotation.y=(crossX>0?-1:1)*0.55;
-  const {beacon,brakes,beacons}=buildRoadVehicle(THREE,cruiser,{length:4.2,bodyHex:0xf1f1e8,police:true,emergency:true});
-  batchVehicleArticulations(THREE,cruiser);
-  batchVehicleVisuals(THREE,cruiser,{exclude:[beacon,cruiser.userData.headlightBeam,...(beacons||[]),...(brakes||[])]});
+  const {beacon,brakes,beacons}=buildRoadVehicle(THREE,cruiser,{length:4.2,bodyHex:0xf1f1e8,police:true,emergency:true,staticParked:true,staticBeacon:true});
+  batchVehicleVisuals(THREE,cruiser,{exclude:[beacon,...(beacons||[]),...(brakes||[])]});
   policeBlockadeGroup.add(cruiser);
   const barrier=new THREE.Group();barrier.position.set(crossX,0,z+(z>20?3.2:-3.2));
-  block(barrier,0,.65,0,3.2,.2,.25,material(0xe85d22));
-  block(barrier,0,.65,0,.6,.21,.26,material(0xffffff));
-  block(barrier,-1.2,.32,0,.15,.65,.8,material(0x282c30));
-  block(barrier,1.2,.32,0,.15,.65,.8,material(0x282c30));
-  const amberBeacon=new THREE.Mesh(new THREE.SphereGeometry(.22,6,4),new THREE.MeshBasicMaterial({color:0xffaa22}));
+  block(barrier,0,.65,0,3.2,.2,.25,blockadeOrangeMat);
+  block(barrier,0,.65,0,.6,.21,.26,blockadeWhiteMat);
+  block(barrier,-1.2,.32,0,.15,.65,.8,blockadeFootMat);
+  block(barrier,1.2,.32,0,.15,.65,.8,blockadeFootMat);
+  const amberBeacon=new THREE.Mesh(blockadeBeaconGeo,blockadeAmberMat);
   amberBeacon.position.set(0,.85,0);barrier.add(amberBeacon);
+  batchVehicleVisuals(THREE,barrier,{exclude:[amberBeacon]});
   policeBlockadeGroup.add(barrier);
-  policeBlockades.push({cruiser,beacon,amberBeacon});
+  policeBlockades.push({cruiser,barrier,beacon,amberBeacon});
  }
 }
-try{batchStaticStreetProps(policeBlockadeGroup);}catch(e){}
 function updatePoliceBlockades(dt){
  const activeBlockade=(wave>=6||hp<75);
  policeBlockadeGroup.visible=activeBlockade;
@@ -1737,18 +1741,16 @@ function updateVehicleRoute(car,dt){if(car.burning)return true;
 // Roadside parked cars: impacted separately, and restored on game restart.
 const parkedCars=[];
 const parkedMaterials=[0x596d79,0x9aaca7,0x444750,0xa69b90,0x963c36].map(vehicleMaterial);
-for(const [i,x,z] of [[0,-43,7.3],[1,-10,7.3],[2,26,7.3],[3,-31,25.8],[4,34,25.8],[0,70,25.8]]){
+for(const [i,x,z] of [[0,-50,7.3],[1,-10,7.3],[2,29,7.3],[3,-31,25.8],[4,34,25.8],[0,70,25.8]]){
  const root=new THREE.Group();root.position.set(x,-.35,z);if(z>BROAD_CENTER)root.rotation.y=Math.PI;scene.add(root);
- buildRoadVehicle(THREE,root,{length:3.9,bodyHex:parkedMaterials[i].color.getHex()});
- batchVehicleArticulations(THREE,root);
- batchVehicleVisuals(THREE,root,{exclude:[root.userData.headlightBeam,...(root.userData.brakes||[])]});parkedCars.push({root,destroyed:false,originalPos:new THREE.Vector3(x,-.35,z)});
+ buildRoadVehicle(THREE,root,{length:3.9,bodyHex:parkedMaterials[i].color.getHex(),staticParked:true});
+ batchStaticParkedCar(THREE,root);parkedCars.push({root,destroyed:false,originalPos:new THREE.Vector3(x,-.35,z)});
 }
 if(urbanLifeRealismEnabled){
  for(const spec of getExtraParkedVehicleSpecs()){
   const root=new THREE.Group();root.position.set(spec.x,-.35,spec.z);if(spec.z>BROAD_CENTER)root.rotation.y=Math.PI;scene.add(root);
-  buildRoadVehicle(THREE,root,{style:spec.style||'sedan',van:!!spec.van,length:spec.length,bodyHex:spec.hex});
-  batchVehicleArticulations(THREE,root);
-  batchVehicleVisuals(THREE,root,{exclude:[root.userData.headlightBeam,...(root.userData.brakes||[])]});
+  buildRoadVehicle(THREE,root,{style:spec.style||'sedan',van:!!spec.van,length:spec.length,bodyHex:spec.hex,staticParked:true});
+  batchStaticParkedCar(THREE,root);
   parkedCars.push({root,destroyed:false,originalPos:new THREE.Vector3(spec.x,-.35,spec.z)});
  }
 }
@@ -7441,7 +7443,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  const renderStartUTC=Date.now();const renderStart=performance.now();
  const renderCamera=captureCamera||camera;
  disasterRealism.update(cameraDt,{camera:renderCamera,darkness:displayedDarkness,meteors,fires:schoolFire,craters,buildings:neighborhood.targetBuildings,northBroadEntries:northBroadModels?.entries,schoolDamage,wave});
- urbanLifeRealism.update(cameraDt,{camera:renderCamera,darkness:displayedDarkness,cars,helicopters,policeBlockades,blockadeVisible:policeBlockadeGroup.visible});
+ urbanLifeRealism.update(cameraDt,{camera:renderCamera,darkness:displayedDarkness,cars,parkedCars,helicopters,policeBlockades,blockadeVisible:policeBlockadeGroup.visible});
  neighborhood.expansion3?.updateFrame?.({camera:renderCamera,visualPreset,darkness:displayedDarkness,brownout:powerGrid?powerGrid.getBrownoutFactor():1,forceWestCorridor:previewOptions.get('westCorridor')==='1'});
  // Reversible lighting grade: restore the authoritative lighting state after each frame.
  const grade=worldLook.lightWeight;
@@ -7576,7 +7578,7 @@ window.__DD_QA={snap,
     disasterRealismStats:()=>disasterRealism.stats(),
     setDisasterRealism:(opts={})=>{if(typeof opts.enabled==='boolean'){disasterRealismEnabled=opts.enabled;disasterRealism.setEnabled(opts.enabled);}if(typeof opts.quality==='string'){disasterRealism.setQuality(opts.quality);visualPreset=opts.quality;applyVisualPreset();}return disasterRealism.stats();},
     urbanLifeStats:()=>urbanLifeRealism.stats(),
-    setUrbanLifeRealism:(opts={})=>{if(typeof opts.enabled==='boolean'){urbanLifeRealismEnabled=opts.enabled;urbanLifeRealism.setEnabled(opts.enabled);}if(typeof opts.quality==='string'){urbanLifeRealism.setQuality(opts.quality);visualPreset=opts.quality;applyVisualPreset();}return urbanLifeRealism.stats();},
+    setUrbanLifeRealism:(opts={})=>{if(typeof opts.enabled==='boolean'){urbanLifeRealismEnabled=opts.enabled;urbanLifeRealism.setEnabled(opts.enabled);for(const p of parkedCars)p.root.visible=!p.destroyed;}if(typeof opts.quality==='string'){urbanLifeRealism.setQuality(opts.quality);visualPreset=opts.quality;applyVisualPreset();}return urbanLifeRealism.stats();},
    getCinematicVisualBank:()=>visualBank,
    setCinematicVisualOptions:opts=>{const result=cinematicFX.setVisualOptions(opts);for(const c of craters)for(const name of ['subway-waterfall-north','subway-waterfall-south']){const m=c.subwayGroup?.userData.animatedParts?.[name];if(m)m.visible=cinematicFX.waterVisualsEnabled();}return result;},
    waterVisualAudit:()=>({enabled:cinematicFX.waterVisualsEnabled(),...cinematicFX.stats(),waterfalls:craters.flatMap(c=>['subway-waterfall-north','subway-waterfall-south'].map(n=>c.subwayGroup?.userData.animatedParts?.[n]).filter(Boolean)).map(m=>({name:m.name,visible:m.visible})),waterOnly:craters.filter(c=>c.waterOnly).length,subway:craters.filter(c=>c.isSubway).length,waterShots:shots.filter(s=>s.water).length,runoff:streetWaterRunoff.getStats(),suppression:schoolFire.map(f=>f.suppression)}),

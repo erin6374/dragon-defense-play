@@ -57,7 +57,7 @@ export function createPowerGrid(THREE, scene, {batchSparks=true}={}) {
 
   const poleXCoords = [-210, -165, -120, -75, -30, 25, 75, 120, 165, 210];
   const curbs = [
-    { z: 13.5, name: 'east' },
+    { z: 6.1, name: 'east' },
     { z: 34.8, name: 'west' }
   ];
 

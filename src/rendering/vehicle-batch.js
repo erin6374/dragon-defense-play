@@ -50,3 +50,53 @@ export function batchVehicleArticulations(THREE,root,bake=batchVehicleVisuals){
  }
  return totals;
 }
+
+const staticParkedMatCache=new WeakMap();
+export function batchStaticParkedCar(THREE,root){
+ const opaqueParts=[];
+ const glassExclude=[];
+ root.updateMatrixWorld(true);
+ const children=[...root.children];
+ for(const mesh of children){
+  if(!mesh.isMesh||!mesh.visible||!mesh.geometry||!mesh.material||Array.isArray(mesh.material))continue;
+  if(mesh.material.transparent){glassExclude.push(mesh);continue;}
+  let g;
+  try{
+   mesh.updateMatrix();
+   g=mesh.geometry.clone();
+   g.applyMatrix4(mesh.matrix);
+   if(g.index){const exp=g.toNonIndexed();g.dispose();g=exp;}
+   if(!g.attributes.normal)g.computeVertexNormals();
+   const n=g.attributes.position.count;
+   const col=mesh.material.color||{r:0.5,g:0.5,b:0.5};
+   const colors=new Float32Array(n*3);
+   for(let i=0;i<n;i++){colors[i*3]=col.r;colors[i*3+1]=col.g;colors[i*3+2]=col.b;}
+   g.setAttribute('color',new THREE.BufferAttribute(colors,3));
+   for(const attr of Object.keys(g.attributes))if(!['position','normal','color'].includes(attr))g.deleteAttribute(attr);
+   g.clearGroups();g.setDrawRange(0,Infinity);
+   opaqueParts.push({mesh,geometry:g});
+  }catch(_){if(g)g.dispose();}
+ }
+ if(opaqueParts.length>1){
+  const merged=mergeGeometries(opaqueParts.map(p=>p.geometry),false);
+  for(const p of opaqueParts)p.geometry.dispose();
+  if(merged){
+   let mat=staticParkedMatCache.get(THREE);
+   if(!mat){
+    mat=new THREE.MeshStandardMaterial({vertexColors:true,metalness:0.22,roughness:0.54,envMapIntensity:0.42});
+    staticParkedMatCache.set(THREE,mat);
+   }
+   merged.computeBoundingSphere();
+   const baked=new THREE.Mesh(merged,mat);
+   baked.name='batched-parked-car-body';
+   baked.castShadow=false;baked.receiveShadow=false;
+   root.add(baked);
+   for(const p of opaqueParts)root.remove(p.mesh);
+   glassExclude.push(baked);
+  }
+ }else{
+  for(const p of opaqueParts)p.geometry.dispose();
+ }
+ if(glassExclude.length>1)batchVehicleVisuals(THREE,root,{exclude:opaqueParts.length?glassExclude.filter(m=>m.name==='batched-parked-car-body'):[]});
+ return root.children.length;
+}

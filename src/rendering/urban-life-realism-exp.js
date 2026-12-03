@@ -1,20 +1,20 @@
 import * as THREE from 'three';
 
 const CROSS_X = [-270, -102, 78, 256];
-const SHELTER_XS = [-218, -46, 38, 192];
-const HYDRANT_XS = [-256, -116, -88, -24, 24, 64, 92, 242];
-const MAILBOX_XS = [-198, -36, 56, 168];
+const SHELTER_XS = [-218, -68, 29, 192];
+const HYDRANT_XS = [-256, -116, -88, -22, 22, 64, 92, 242];
+const MAILBOX_XS = [-198, -53, 60, 168];
 
 const EXTRA_PARKED_SPECS = Object.freeze([
   { x: -195, z: 7.3, style: 'crossover', length: 4.15, hex: 0x3b4e63 },
   { x: -148, z: 25.8, style: 'wagon', length: 4.2, hex: 0x7c362e },
-  { x: -78, z: 7.3, style: 'sedan', length: 3.85, hex: 0xd4d2ca },
+  { x: -82, z: 7.3, style: 'sedan', length: 3.85, hex: 0xd4d2ca },
   { x: -64, z: 25.8, van: true, length: 4.75, hex: 0xebeae4 },
   { x: 46, z: 7.3, style: 'crossover', length: 4.2, hex: 0x26323a },
-  { x: 54, z: 25.8, style: 'sedan', length: 3.9, hex: 0x5c6f65 },
-  { x: 118, z: 7.3, van: true, length: 4.8, hex: 0x385778 },
+  { x: 50, z: 25.8, style: 'sedan', length: 3.9, hex: 0x5c6f65 },
+  { x: 112, z: 7.3, van: true, length: 4.8, hex: 0x385778 },
   { x: 132, z: 25.8, style: 'crossover', length: 4.1, hex: 0x8a483a },
-  { x: 175, z: 7.3, style: 'sedan', length: 3.95, hex: 0x454952 },
+  { x: 176, z: 7.3, style: 'sedan', length: 3.95, hex: 0x454952 },
   { x: 214, z: 25.8, style: 'wagon', length: 4.25, hex: 0xb6ab96 }
 ]);
 
@@ -53,9 +53,9 @@ function buildPhiladelphiaStreetFurniture(parent) {
 
   const pushBox = (list, x, y, z, sx, sy, sz, ry = 0) => list.push({ x, y, z, sx, sy, sz, ry });
 
-  // 1. SEPTA Bus Shelters along North Broad sidewalk bays (z = 4.6..5.5, clear of crosswalks & school apron)
+  // 1. SEPTA Bus Shelters along North Broad sidewalk bays (z = 5.65..6.23, clear of building stoops & crosswalks)
   for (const sx of SHELTER_XS) {
-    const zBase = 5.4;
+    const zBase = 5.65;
     // Left & right support posts + roof fascia + bench seat
     pushBox(steelItems, sx - 1.85, 1.15, zBase, 0.11, 2.3, 0.11);
     pushBox(steelItems, sx + 1.85, 1.15, zBase, 0.11, 2.3, 0.11);
@@ -195,7 +195,7 @@ export function createUrbanLifeRealism(scene, { enabled = true, quality = 'balan
   const _right = new THREE.Vector3();
   const _fwd = new THREE.Vector3();
 
-  let lastLodStats = { lod0: 0, lod1: 0, lod2: 0, activeHalos: 0 };
+  let lastLodStats = { lod0: 0, lod1: 0, lod2: 0, activeHalos: 0, visibleParked: 0, totalParked: 0, visibleBlockades: 0 };
 
   function pushHalo(camQuat, x, y, z, scale, r, g, b, alpha) {
     if (haloMesh.count >= MAX_HALOS || alpha <= 0.01) return;
@@ -216,16 +216,44 @@ export function createUrbanLifeRealism(scene, { enabled = true, quality = 'balan
     return 190;
   }
 
-  function update(dt, { camera, darkness = 0, cars = [], helicopters = [], policeBlockades = [], blockadeVisible = false } = {}) {
+  function propCullDistance() {
+    if (qualityTier === 'mobile') return 75;
+    if (qualityTier === 'balanced') return 105;
+    return 150;
+  }
+
+  function update(dt, { camera, darkness = 0, cars = [], parkedCars = [], helicopters = [], policeBlockades = [], blockadeVisible = false } = {}) {
     root.visible = isEnabled;
+    const camPos = camera ? camera.position : null;
+    const camQuat = camera ? camera.quaternion : null;
+    const propCullDist = propCullDistance();
+
+    // Update static parked car distance culling (restores non-destroyed visibility cleanly when disabled)
+    let visibleParked = 0;
+    for (let i = 0; i < parkedCars.length; i++) {
+      const p = parkedCars[i];
+      if (!p?.root) continue;
+      if (p.destroyed) {
+        p.root.visible = false;
+        continue;
+      }
+      const show = !isEnabled || !camPos || Math.abs(p.root.position.x - camPos.x) <= propCullDist;
+      p.root.visible = show;
+      if (show) visibleParked++;
+    }
+
     if (!isEnabled) {
       haloMesh.count = 0;
+      for (let i = 0; i < policeBlockades.length; i++) {
+        const b = policeBlockades[i];
+        if (b?.cruiser) b.cruiser.visible = true;
+        if (b?.barrier) b.barrier.visible = true;
+      }
+      lastLodStats = { lod0: 0, lod1: 0, lod2: 0, activeHalos: 0, visibleParked, totalParked: parkedCars.length, visibleBlockades: blockadeVisible ? policeBlockades.length : 0 };
       return;
     }
     clock += Math.min(0.05, Math.max(0, dt || 0));
     haloMesh.count = 0;
-    const camPos = camera ? camera.position : null;
-    const camQuat = camera ? camera.quaternion : null;
     const maxHaloDistSq = Math.pow(lodDistanceCap(), 2);
     const nightBoost = 0.55 + darkness * 0.75;
     let lod0 = 0, lod1 = 0, lod2 = 0;
@@ -241,6 +269,9 @@ export function createUrbanLifeRealism(scene, { enabled = true, quality = 'balan
       else lod2++;
 
       const withinDetail = distSq <= maxHaloDistSq;
+      if (!withinDetail && c.root.userData?.headlightBeam?.visible) {
+        c.root.userData.headlightBeam.visible = false;
+      }
       const yaw = c.root.rotation.y || 0;
       const cosY = Math.cos(yaw);
       const sinY = Math.sin(yaw);
@@ -307,13 +338,19 @@ export function createUrbanLifeRealism(scene, { enabled = true, quality = 'balan
       }
     }
 
-    // 2. Police Intersection Blockades emergency strobes
+    // 2. Police Intersection Blockades emergency strobes & distance culling
+    let visibleBlockades = 0;
     if (blockadeVisible && policeBlockades.length) {
       const pPhase = Math.floor(clock * 8.0) % 2;
       for (let i = 0; i < policeBlockades.length; i++) {
         const b = policeBlockades[i];
         if (!b?.cruiser) continue;
         const cp = b.cruiser.position;
+        const inRange = !camPos || Math.abs(cp.x - camPos.x) <= propCullDist;
+        b.cruiser.visible = inRange;
+        if (b.barrier) b.barrier.visible = inRange;
+        if (!inRange) continue;
+        visibleBlockades++;
         if (camPos && cp.distanceToSquared(camPos) > maxHaloDistSq) continue;
         pushHalo(
           camQuat,
@@ -352,7 +389,7 @@ export function createUrbanLifeRealism(scene, { enabled = true, quality = 'balan
       haloAlphas.addUpdateRange?.(0, haloMesh.count);
       haloAlphas.needsUpdate = true;
     }
-    lastLodStats = { lod0, lod1, lod2, activeHalos: haloMesh.count };
+    lastLodStats = { lod0, lod1, lod2, activeHalos: haloMesh.count, visibleParked, totalParked: parkedCars.length, visibleBlockades };
   }
 
   function setEnabled(on) {

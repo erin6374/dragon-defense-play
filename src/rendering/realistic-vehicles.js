@@ -2,13 +2,62 @@
 // Shared cached geometries & PBR materials preserve instancing and batchVehicleVisuals compatibility.
 const caches = new WeakMap();
 
+const HEADLIGHT_BEAM_VERT = 'varying vec2 beamUV;void main(){beamUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+const HEADLIGHT_BEAM_FRAG = `varying vec2 beamUV;uniform float strength;
+     void main(){float reach=beamUV.x;float lateral=abs(beamUV.y-.5);
+      float width=mix(.14,.48,reach);float edge=1.-smoothstep(width*.35,width,lateral);
+      float fade=smoothstep(0.,.06,reach)*pow(1.-reach,1.55);
+      gl_FragColor=vec4(1.,.88,.64,edge*fade*strength);}`;
+const ROTOR_DISC_VERT = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
+const ROTOR_DISC_FRAG = `varying vec2 vUv;uniform float uOpacity;
+      void main(){float r=length((vUv-0.5)*2.0);if(r>1.0||r<0.12)discard;
+      float ring=smoothstep(0.12,0.45,r)*smoothstep(1.0,0.72,r);
+      float tipRing=exp(-pow((r-0.94)/0.05,2.0))*0.45;
+      gl_FragColor=vec4(0.76,0.80,0.84,(ring*0.42+tipRing)*uOpacity);}`;
+const SEARCHLIGHT_CONE_VERT = `varying vec2 vUv;
+      varying float vFresnel;
+      void main(){
+        vUv=uv;
+        vec4 mv=modelViewMatrix*vec4(position,1.0);
+        vec3 n=normalize(normalMatrix*normal);
+        vFresnel=pow(clamp(abs(dot(n,normalize(-mv.xyz))),0.0,1.0),1.35);
+        gl_Position=projectionMatrix*mv;
+      }`;
+const SEARCHLIGHT_CONE_FRAG = `varying vec2 vUv;
+      varying float vFresnel;
+      uniform float uOpacity;
+      void main(){
+        float axial=smoothstep(0.0,0.72,vUv.y)*smoothstep(1.0,0.88,vUv.y);
+        float a=axial*vFresnel*uOpacity;
+        if(a<0.005)discard;
+        gl_FragColor=vec4(0.86,0.95,1.0,a);
+      }`;
+
 function kit(T) {
   if (caches.has(T)) return caches.get(T);
   const mats = new Map();
   const geo = new Map();
-  const mat = (c, metal = 0.15, rough = 0.55) => {
-    const k = [c, metal, rough].join();
-    if (!mats.has(k)) mats.set(k, new T.MeshStandardMaterial({ color: c, metalness: metal, roughness: rough }));
+  const mat = (c, metal = 0.15, rough = 0.55, emissive = 0, emissiveIntensity = 1) => {
+    const k = [c, metal, rough, emissive, emissiveIntensity].join();
+    if (!mats.has(k)) {
+      mats.set(k, new T.MeshStandardMaterial({
+        color: c,
+        metalness: metal,
+        roughness: rough,
+        ...(emissive ? { emissive, emissiveIntensity } : {})
+      }));
+    }
+    return mats.get(k);
+  };
+  const basicMat = (c, opacity = 1, doubleSide = false) => {
+    const k = `basic:${c}:${opacity}:${doubleSide ? 1 : 0}`;
+    if (!mats.has(k)) {
+      mats.set(k, new T.MeshBasicMaterial({
+        color: c,
+        ...(doubleSide ? { side: T.DoubleSide } : {}),
+        ...(opacity < 1 ? { transparent: true, opacity, depthWrite: false } : {})
+      }));
+    }
     return mats.get(k);
   };
   const carPaint = (c) => {
@@ -40,6 +89,13 @@ function kit(T) {
   };
   const sphere = new T.SphereGeometry(1, 20, 14);
   const box = new T.BoxGeometry(1, 1, 1);
+  geo.set('beamPlane', new T.PlaneGeometry(10.5, 4.1));
+  const blurDiscGeo = new T.CircleGeometry(4.45, 28);
+  blurDiscGeo.rotateX(-Math.PI / 2);
+  geo.set('rotorBlurDisc', blurDiscGeo);
+  const searchConeGeo = new T.CylinderGeometry(0.22, 5.4, 36, 20, 1, true);
+  searchConeGeo.translate(0, -18, 0);
+  geo.set('searchlightCone', searchConeGeo);
 
   function part(g, geometry, m, x, y, z, sx = 1, sy = 1, sz = 1) {
     const o = new T.Mesh(geometry, m);
@@ -81,7 +137,7 @@ function kit(T) {
     }
     return part(g, geo.get(key), m, 0, 0, 0);
   }
-  const result = { mat, carPaint, glassMat, part, block, oval, rod, profile, geo, mats, sphere, box };
+  const result = { mat, basicMat, carPaint, glassMat, part, block, oval, rod, profile, geo, mats, sphere, box };
   caches.set(T, result);
   return result;
 }
@@ -113,7 +169,7 @@ export function releaseVehicleResources(root) {
 
 export function buildRoadVehicle(T, root, o) {
   const k = kit(T);
-  const { mat, carPaint, glassMat, block, oval, rod, profile, part, geo } = k;
+  const { mat, basicMat, carPaint, glassMat, block, oval, rod, profile, part, geo } = k;
   const L = o.length;
   const isEmergency = Boolean(o.police || o.fireTruck || o.ambulance || o.emergency);
   const body = o.military || o.garbage ? mat(o.bodyHex, 0.18, 0.62) : carPaint(o.bodyHex);
@@ -131,14 +187,12 @@ export function buildRoadVehicle(T, root, o) {
   const glass = glassMat(0x182a38, 0.94);
   const interiorDark = mat(0x14171c, 0.05, 0.92);
   const plateMat = mat(0xf3f2e8, 0.08, 0.5);
-  const busGlass = mat(0x283e4d, 0.35, 0.16);
-  busGlass.emissive.setHex(0xe8be72);
-  busGlass.emissiveIntensity = 0.14;
+  const busGlass = mat(0x283e4d, 0.35, 0.16, 0xe8be72, 0.14);
 
   const brakes = [];
   const tailDim = mat(0x781414, 0.1, 0.32);
-  const tailBright = new T.MeshStandardMaterial({ color: 0xff3426, emissive: 0xff2214, emissiveIntensity: 2.4, roughness: 0.18 });
-  const amberLamp = new T.MeshStandardMaterial({ color: 0xffaa22, emissive: 0xff8c10, emissiveIntensity: 0.55, roughness: 0.22 });
+  const tailBright = mat(0xff3426, 0.08, 0.18, 0xff2214, 2.4);
+  const amberLamp = mat(0xffaa22, 0.08, 0.22, 0xff8c10, 0.55);
   const frontSteer = [];
   const beacons = [];
 
@@ -150,7 +204,7 @@ export function buildRoadVehicle(T, root, o) {
     if (!geo.has(wKey)) geo.set(wKey, new T.CylinderGeometry(r, r, tireWidth, 20));
     if (!geo.has(rimKey)) geo.set(rimKey, new T.CylinderGeometry(r * 0.58, r * 0.58, tireWidth + 0.015, 16));
     if (!geo.has(capKey)) geo.set(capKey, new T.CylinderGeometry(r * 0.24, r * 0.24, tireWidth + 0.03, 12));
-    const front = x > 0 && !o.bike;
+    const front = x > 0 && !o.bike && !o.staticParked;
     const pivot = front ? new T.Group() : root;
     if (front) {
       pivot.position.set(x, 0, z);
@@ -252,7 +306,7 @@ export function buildRoadVehicle(T, root, o) {
     block(root, white, 0, 1.98, 0, L - 0.22, 1.18, 1.86); // clean white upper transit body
     block(root, darkTrim, 0, 0.44, 0, L * 0.96, 0.14, 1.80);
     // Amber LED route header above panoramic front windscreen
-    const destSign = new T.Mesh(k.box, new T.MeshBasicMaterial({ color: 0xffcc44 }));
+    const destSign = new T.Mesh(k.box, basicMat(0xffcc44));
     destSign.position.set(L / 2 - 0.02, top - 0.20, 0);
     destSign.scale.set(0.05, 0.19, 1.18);
     root.add(destSign);
@@ -367,28 +421,26 @@ export function buildRoadVehicle(T, root, o) {
   for (let i = 0; i < 4; i++) block(root, darkTrim, L / 2 + 0.08, 0.74 + i * 0.06, 0, 0.035, 0.028, 0.78);
   block(root, plateMat, -L / 2 - 0.09, 0.72, 0, 0.03, 0.18, 0.36);
 
-  const head = mat(0xfff6d8, 0.10, 0.10);
-  head.emissive.setHex(0xffedb8);
-  head.emissiveIntensity = 0.22;
+  const head = mat(0xfff6d8, 0.10, 0.10, 0xffedb8, 0.22);
 
-  const beamMaterial = new T.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: T.AdditiveBlending,
-    uniforms: { strength: { value: 0 } },
-    vertexShader: 'varying vec2 beamUV;void main(){beamUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec2 beamUV;uniform float strength;
-     void main(){float reach=beamUV.x;float lateral=abs(beamUV.y-.5);
-      float width=mix(.14,.48,reach);float edge=1.-smoothstep(width*.35,width,lateral);
-      float fade=smoothstep(0.,.06,reach)*pow(1.-reach,1.55);
-      gl_FragColor=vec4(1.,.88,.64,edge*fade*strength);}`
-  });
-  const beam = new T.Mesh(new T.PlaneGeometry(10.5, 4.1), beamMaterial);
-  beam.name = 'vehicle-headlight-road-pool';
-  beam.rotation.x = -Math.PI / 2;
-  beam.position.set(L / 2 + 5.2, 0.045, 0);
-  beam.visible = false;
-  root.add(beam);
+  let beam = null;
+  if (!o.staticParked) {
+    const beamMaterial = new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      uniforms: { strength: { value: 0 } },
+      vertexShader: HEADLIGHT_BEAM_VERT,
+      fragmentShader: HEADLIGHT_BEAM_FRAG
+    });
+    beamMaterial.customProgramCacheKey = () => 'dd-vehicle-headlight-beam-v1';
+    beam = new T.Mesh(geo.get('beamPlane'), beamMaterial);
+    beam.name = 'vehicle-headlight-road-pool';
+    beam.rotation.x = -Math.PI / 2;
+    beam.position.set(L / 2 + 5.2, 0.045, 0);
+    beam.visible = false;
+    root.add(beam);
+  }
   root.userData.headlightBeam = beam;
   root.userData.headlightMaterial = head;
 
@@ -399,9 +451,7 @@ export function buildRoadVehicle(T, root, o) {
     brakes.push(block(root, tailDim, -L / 2 - 0.09, lightY + 0.05, z, 0.06, 0.16, 0.34));
   }
   if (o.taxi) {
-    const cabSign = block(root, mat(0xffe978, 0.1, 0.25), -0.25, top + 0.10, 0, 0.42, 0.18, 0.48);
-    cabSign.material.emissive.setHex(0xffd244);
-    cabSign.material.emissiveIntensity = 0.65;
+    block(root, mat(0xffe978, 0.1, 0.25, 0xffd244, 0.65), -0.25, top + 0.10, 0, 0.42, 0.18, 0.48);
   }
 
   let beacon = null;
@@ -413,15 +463,21 @@ export function buildRoadVehicle(T, root, o) {
     root.add(bar);
     block(bar, darkTrim, 0, -0.02, 0, 0.36, 0.06, 1.08);
     if (o.police) {
-      const rPod = block(bar, new T.MeshStandardMaterial({ color: 0xff2218, emissive: 0xff1100, emissiveIntensity: 1.4 }), 0, 0.03, -0.32, 0.32, 0.11, 0.38);
-      const bPod = block(bar, new T.MeshStandardMaterial({ color: 0x1888ff, emissive: 0x0066ff, emissiveIntensity: 1.4 }), 0, 0.03, 0.32, 0.32, 0.11, 0.38);
-      beacon = block(bar, new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xdff2ff, emissiveIntensity: 1.2 }), 0, 0.03, 0, 0.30, 0.11, 0.22);
+      const rPodMat = o.staticBeacon ? mat(0xff2218, 0.1, 0.3, 0xff1100, 1.4) : new T.MeshStandardMaterial({ color: 0xff2218, emissive: 0xff1100, emissiveIntensity: 1.4 });
+      const bPodMat = o.staticBeacon ? mat(0x1888ff, 0.1, 0.3, 0x0066ff, 1.4) : new T.MeshStandardMaterial({ color: 0x1888ff, emissive: 0x0066ff, emissiveIntensity: 1.4 });
+      const wPodMat = o.staticBeacon ? mat(0xffffff, 0.1, 0.3, 0xdff2ff, 1.2) : new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xdff2ff, emissiveIntensity: 1.2 });
+      const rPod = block(bar, rPodMat, 0, 0.03, -0.32, 0.32, 0.11, 0.38);
+      const bPod = block(bar, bPodMat, 0, 0.03, 0.32, 0.32, 0.11, 0.38);
+      beacon = block(bar, wPodMat, 0, 0.03, 0, 0.30, 0.11, 0.22);
       beacons.push(rPod, bPod, beacon);
     } else {
       // PFD Fire Engine & Medic Ambulance: Crimson Red & Bright White Aero Lightbar
-      const rPodL = block(bar, new T.MeshStandardMaterial({ color: 0xff1f14, emissive: 0xff1500, emissiveIntensity: 1.5 }), 0, 0.03, -0.34, 0.34, 0.12, 0.36);
-      const rPodR = block(bar, new T.MeshStandardMaterial({ color: 0xff1f14, emissive: 0xff1500, emissiveIntensity: 1.5 }), 0, 0.03, 0.34, 0.34, 0.12, 0.36);
-      beacon = block(bar, new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.3 }), 0, 0.03, 0, 0.32, 0.12, 0.24);
+      const rPodLMat = o.staticBeacon ? mat(0xff1f14, 0.1, 0.3, 0xff1500, 1.5) : new T.MeshStandardMaterial({ color: 0xff1f14, emissive: 0xff1500, emissiveIntensity: 1.5 });
+      const rPodRMat = o.staticBeacon ? mat(0xff1f14, 0.1, 0.3, 0xff1500, 1.5) : new T.MeshStandardMaterial({ color: 0xff1f14, emissive: 0xff1500, emissiveIntensity: 1.5 });
+      const wPodMat = o.staticBeacon ? mat(0xffffff, 0.1, 0.3, 0xffffff, 1.3) : new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.3 });
+      const rPodL = block(bar, rPodLMat, 0, 0.03, -0.34, 0.34, 0.12, 0.36);
+      const rPodR = block(bar, rPodRMat, 0, 0.03, 0.34, 0.34, 0.12, 0.36);
+      beacon = block(bar, wPodMat, 0, 0.03, 0, 0.32, 0.12, 0.24);
       beacons.push(rPodL, rPodR, beacon);
     }
     root.userData.beaconBar = bar;
@@ -446,7 +502,7 @@ export function setRoadVehicleNight(root, darkness, moving = true) {
 }
 
 export function buildHelicopter(T, root, variant = 0) {
-  const { mat, carPaint, glassMat, block, oval, rod, part } = kit(T);
+  const { mat, basicMat, carPaint, glassMat, block, oval, rod, part, geo } = kit(T);
   const fire = variant === 2;
   const heavy = variant > 0;
   // Role liveries: 0 = Philly Broadcast News (Cobalt/White/Gold), 1 = PPD Aviation (Navy/White/Gold), 2 = PFD Aerial Tanker (Crimson/White)
@@ -516,21 +572,16 @@ export function buildHelicopter(T, root, variant = 0) {
     blade.rotation.y = (i * Math.PI * 2) / blades;
     blade.position.set(Math.cos(blade.rotation.y) * 2.2, 0, -Math.sin(blade.rotation.y) * 2.2);
   }
-  const blurDiscGeo = new T.CircleGeometry(4.45, 28);
-  blurDiscGeo.rotateX(-Math.PI / 2);
   const blurDiscMat = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     side: T.DoubleSide,
     uniforms: { uOpacity: { value: 0.22 } },
-    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-    fragmentShader: `varying vec2 vUv;uniform float uOpacity;
-      void main(){float r=length((vUv-0.5)*2.0);if(r>1.0||r<0.12)discard;
-      float ring=smoothstep(0.12,0.45,r)*smoothstep(1.0,0.72,r);
-      float tipRing=exp(-pow((r-0.94)/0.05,2.0))*0.45;
-      gl_FragColor=vec4(0.76,0.80,0.84,(ring*0.42+tipRing)*uOpacity);}`
+    vertexShader: ROTOR_DISC_VERT,
+    fragmentShader: ROTOR_DISC_FRAG
   });
-  const rotorBlurDisc = new T.Mesh(blurDiscGeo, blurDiscMat);
+  blurDiscMat.customProgramCacheKey = () => 'dd-heli-rotor-disc-v1';
+  const rotorBlurDisc = new T.Mesh(geo.get('rotorBlurDisc'), blurDiscMat);
   rotorBlurDisc.position.y = 0.03;
   rotor.add(rotorBlurDisc);
 
@@ -550,11 +601,11 @@ export function buildHelicopter(T, root, variant = 0) {
 
   // Aviation lighting: red/green nav, red/white anti-collision strobes, and feathered shader searchlight
   for (const [z, c] of [[-0.96, 0xff2222], [0.96, 0x35ff88]]) {
-    oval(root, new T.MeshBasicMaterial({ color: c }), -1.0, 0.12, z, 0.085, 0.085, 0.085);
+    oval(root, basicMat(c), -1.0, 0.12, z, 0.085, 0.085, 0.085);
   }
-  const beacon = oval(root, new T.MeshBasicMaterial({ color: 0xff3423 }), -0.4, 1.07, 0, 0.12, 0.12, 0.12);
-  const strobe = oval(root, new T.MeshBasicMaterial({ color: 0xffffff }), -5.7, 1.64, 0, 0.12, 0.12, 0.12);
-  const cockpitGlow = oval(root, new T.MeshBasicMaterial({ color: 0x9de6ff, transparent: true, opacity: 0.68, depthWrite: false }), 1.08, 0.06, 0, 0.65, 0.45, 0.55);
+  const beacon = oval(root, basicMat(0xff3423), -0.4, 1.07, 0, 0.12, 0.12, 0.12);
+  const strobe = oval(root, basicMat(0xffffff), -5.7, 1.64, 0, 0.12, 0.12, 0.12);
+  const cockpitGlow = oval(root, basicMat(0x9de6ff, 0.68), 1.08, 0.06, 0, 0.65, 0.45, 0.55);
 
   const searchlightMount = new T.Group();
   searchlightMount.position.set(1.35, -0.62, 0);
@@ -563,44 +614,23 @@ export function buildHelicopter(T, root, variant = 0) {
   const searchlightGimbal = new T.Group();
   searchlightMount.add(searchlightGimbal);
   part(searchlightGimbal, new T.CylinderGeometry(0.18, 0.24, 0.36, 14), dark, 0, -0.16, 0);
-  const lens = new T.Mesh(new T.CircleGeometry(0.20, 14), new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide }));
+  const lens = new T.Mesh(new T.CircleGeometry(0.20, 14), basicMat(0xffffff, 1, true));
   lens.rotation.x = -Math.PI / 2;
   lens.position.y = -0.34;
   searchlightGimbal.add(lens);
 
   // Volumetric feathered searchlight shader (eliminates crisp geometric cone outline)
-  const beamLength = 36;
-  const beamRadius = 5.4;
-  const beamGeo = new T.CylinderGeometry(0.22, beamRadius, beamLength, 20, 1, true);
-  beamGeo.translate(0, -beamLength / 2, 0);
   const coneMat = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     side: T.DoubleSide,
     blending: T.AdditiveBlending,
     uniforms: { uOpacity: { value: 0.18 } },
-    vertexShader: `
-      varying vec2 vUv;
-      varying float vFresnel;
-      void main(){
-        vUv=uv;
-        vec4 mv=modelViewMatrix*vec4(position,1.0);
-        vec3 n=normalize(normalMatrix*normal);
-        vFresnel=pow(clamp(abs(dot(n,normalize(-mv.xyz))),0.0,1.0),1.35);
-        gl_Position=projectionMatrix*mv;
-      }`,
-    fragmentShader: `
-      varying vec2 vUv;
-      varying float vFresnel;
-      uniform float uOpacity;
-      void main(){
-        float axial=smoothstep(0.0,0.72,vUv.y)*smoothstep(1.0,0.88,vUv.y);
-        float a=axial*vFresnel*uOpacity;
-        if(a<0.005)discard;
-        gl_FragColor=vec4(0.86,0.95,1.0,a);
-      }`
+    vertexShader: SEARCHLIGHT_CONE_VERT,
+    fragmentShader: SEARCHLIGHT_CONE_FRAG
   });
-  const searchlightCone = new T.Mesh(beamGeo, coneMat);
+  coneMat.customProgramCacheKey = () => 'dd-heli-searchlight-v1';
+  const searchlightCone = new T.Mesh(geo.get('searchlightCone'), coneMat);
   searchlightCone.position.y = -0.34;
   searchlightGimbal.add(searchlightCone);
 

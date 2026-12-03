@@ -1,0 +1,105 @@
+{
+  "southCalls": 2666,
+  "topContributors": [
+    [
+      "Group",
+      1643
+    ],
+    [
+      "power-grid-infrastructure > Mesh",
+      190
+    ],
+    [
+      "Broad Street Viewer buildings > Group",
+      179
+    ],
+    [
+      "Mesh",
+      130
+    ],
+    [
+      "police-intersections-blockade > Group",
+      90
+    ],
+    [
+      "power-grid-infrastructure > Line",
+      58
+    ],
+    [
+      "crater-heaved-asphalt-rim",
+      17
+    ],
+    [
+      "STREET-WATER-RUNOFF-SYSTEM > drain-dauphin-0",
+      13
+    ],
+    [
+      "STREET-WATER-RUNOFF-SYSTEM > drain-dauphin-1",
+      13
+    ],
+    [
+      "STREET-WATER-RUNOFF-SYSTEM > drain-susquehanna-0",
+      13
+    ],
+    [
+      "STREET-WATER-RUNOFF-SYSTEM > drain-susquehanna-1",
+      13
+    ],
+    [
+      "STREET-WATER-RUNOFF-SYSTEM > drain-diamond-0",
+      13
+    ],
+    [
+      "STREET-WATER-RUNOFF-SYSTEM > drain-diamond-1",
+      13
+    ],
+    [
+      "STREET-WATER-RUNOFF-SYSTEM > drain-norris-0",
+      13
+    ],
+    [
+      "STREET-WATER-RUNOFF-SYSTEM > drain-norris-1",
+      13
+    ],
+    [
+      "STREET-WATER-RUNOFF-SYSTEM > drain-polett-berks-0",
+      13
+    ],
+    [
+      "STREET-WATER-RUNOFF-SYSTEM > drain-polett-berks-1",
+      13
+    ],
+    [
+      "subway-cavern-group > subway-station-mezzanine",
+      13
+    ],
+    [
+      "STREET-WATER-RUNOFF-SYSTEM > Mesh",
+      12
+    ],
+    [
+      "subway-cavern-group > Mesh",
+      11
+    ],
+    [
+      "subway-cavern-group > third-rail-arc",
+      8
+    ],
+    [
+      "urban-life-realism-exp",
+      7
+    ],
+    [
+      "ACTUAL-TECH-FREIRE-SCHOOL > school-source-shell",
+      7
+    ],
+    [
+      "subway-cavern-group > septa-b4-subway-car",
+      6
+    ],
+    [
+      "disaster-realism-exp",
+      5
+    ]
+  ]
+}

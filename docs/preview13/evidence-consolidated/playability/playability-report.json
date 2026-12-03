@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-12-03T08:33:04.040Z",
+  "sessions": [
+    {
+      "session": "Wave 1 Opening Campaign (Pure User URL, No QA Cheats)",
+      "controlMode": "Unassisted CDP Keyboard & Mouse (W/A/D/Shift/Space/E/F/P)",
+      "hudLive": {
+        "wave": "1",
+        "score": "0",
+        "lives": "3",
+        "hp": "100%",
+        "blockhp": "99%",
+        "pauseLabel": "Pause",
+        "overlayVisible": false,
+        "panelTitle": "🐉 DRAGON DEFENSE",
+        "galeText": "",
+        "metrics": {
+          "wave": 1,
+          "fps": 40.4,
+          "drawCalls": 1498,
+          "frameMs": 20,
+          "recording": false,
+          "stallCount": 5,
+          "parcelRenderCulling": {
+            "eligible": 122,
+            "culled": 53,
+            "skippedObjects": 204,
+            "enabled": true
+          },
+          "debrisRenderBatch": {
+            "eligible": 11,
+            "batched": 11,
+            "batches": 1,
+            "savedDraws": 10,
+            "enabled": true
+          }
+        }
+      },
+      "pauseResumeVerified": true,
+      "errors": []
+    },
+    {
+      "session": "Wave 6 Dusk/Night Transition & Roadblock Campaign",
+      "controlMode": "Standard #start-wave UI (?wave=6) + #cinematic-skip + Unassisted CDP Controls (?qa=1 observer only)",
+      "wave": 6,
+      "shotsFired": 0,
+      "cars": 18,
+      "visibleParked": 11,
+      "visibleBlockades": 2,
+      "fps": 17.5,
+      "drawCalls": 1767,
+      "errors": []
+    },
+    {
+      "session": "Wave 15 Finale + Defeat + Play Again Reset",
+      "controlMode": "Standard #start-wave UI (?wave=15) + Unassisted Controls + QA Harness Defeat Trigger + Real #again Click",
+      "wave15DrawCalls": 2040,
+      "bossActive": false,
+      "gameOverShown": true,
+      "retrySchoolDamage": 0,
+      "retryHp": "100%",
+      "retryDisasterPoolsClean": false,
+      "errors": []
+    }
+  ]
+}
