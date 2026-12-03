@@ -19,7 +19,7 @@ function textureBytes(texture) {
 
 function collectTextures(material,textures) {
   for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
-  for (const {value} of Object.values(material.uniforms ?? {})) if (value?.isTexture) textures.add(value);
+  for (const uniform of Object.values(material.uniforms ?? {})) if (uniform?.value?.isTexture) textures.add(uniform.value);
 }
 
 function probeFor(T, object, material) {
@@ -37,10 +37,10 @@ function probeFor(T, object, material) {
 
 export function startRenderWarmup(T, renderer, scene, camera, {objects,textures:extraTextures=[]}) {
   const telemetry = {state:'preparing',textureUploads:0,estimatedUploadBytes:0,maxUploadMs:0,
-    shaderVariants:0,shadowConfigurations:[],elapsedMs:0,errors:[]};
+    shaderVariants:0,worldPrograms:[],shadowConfigurations:[],elapsedMs:0,errors:[]};
   const gl = renderer.getContext();
   const start = performance.now();
-  const uploaded = new WeakMap();
+  const uploaded = new WeakSet();
   const textures = new Set(extraTextures);
   const probes = [];
   const seen = new Set();
@@ -56,21 +56,44 @@ export function startRenderWarmup(T, renderer, scene, camera, {objects,textures:
     if (probe) {probes.push(probe);seen.add(key);}
   }
 
+  async function compile(target, shadows) {
+    const prior = renderer.shadowMap.enabled;
+    let pending;
+    try {
+      renderer.shadowMap.enabled = shadows;
+      pending = renderer.compileAsync(target,camera,scene);
+    } finally {
+      renderer.shadowMap.enabled = prior;
+    }
+    let timer;
+    try {
+      await Promise.race([pending,new Promise((_,reject)=>{
+        timer=setTimeout(()=>reject(Error('Shader warmup timed out')),8000);
+      })]);
+    } finally {clearTimeout(timer);}
+  }
+
   async function run() {
     try {
       // Deferred so module initialization, UI wiring and image decode can progress.
       await yieldTask();
+      // Include the scene already assembled when the optional loading stage
+      // starts. This covers textured world materials and damage-mask samplers
+      // that are first seen after a camera/graphics change.
+      scene.traverseVisible(object=>{
+        for (const material of [object.material].flat()) if (material) collectTextures(material,textures);
+      });
       let sliceStart = performance.now();
       for (const texture of textures) {
         if (gl.isContextLost()) return;
         if (texture.isVideoTexture || texture.isRenderTargetTexture || texture.version <= 0 ||
-            uploaded.get(texture) === texture.version) continue;
+            uploaded.has(texture)) continue;
         const bytes = textureBytes(texture);
         if (!bytes || telemetry.textureUploads >= MAX_TEXTURES ||
             telemetry.estimatedUploadBytes+bytes > MAX_UPLOAD_BYTES) continue;
         const uploadStart = performance.now();
         renderer.initTexture(texture);
-        uploaded.set(texture,texture.version);
+        uploaded.add(texture);
         telemetry.textureUploads++;
         telemetry.estimatedUploadBytes += bytes;
         telemetry.maxUploadMs = Math.max(telemetry.maxUploadMs,performance.now()-uploadStart);
@@ -82,29 +105,18 @@ export function startRenderWarmup(T, renderer, scene, camera, {objects,textures:
       // kickoff is synchronous in the vendored Three renderer. Restore the
       // active setting before yielding to a draw or input event.
       for (const shadows of [renderer.shadowMap.enabled,!renderer.shadowMap.enabled]) {
-        for (let first=0;first<probes.length;first+=12) {
+        if (gl.isContextLost()) return;
+        const priorPrograms = renderer.info.programs.length;
+        const started = performance.now();
+        await compile(scene,shadows);
+        telemetry.worldPrograms.push({shadows,added:renderer.info.programs.length-priorPrograms,elapsedMs:performance.now()-started});
+        await yieldTask();
+        for (let first=0;first<probes.length;first+=20) {
           if (gl.isContextLost()) return;
           const group = new T.Group();
-          group.add(...probes.slice(first,first+12));
-          const prior = renderer.shadowMap.enabled;
-          let pending;
-          try {
-            renderer.shadowMap.enabled = shadows;
-            pending = renderer.compileAsync(group,camera,scene);
-          } finally {
-            renderer.shadowMap.enabled = prior;
-          }
-          // compileAsync polls shared driver state. A timeout keeps the
-          // optional warmup from blocking the first frame on a lost context.
-          let timer;
-          try {
-            await Promise.race([pending,new Promise((_,reject)=>{
-              timer=setTimeout(()=>reject(Error('Shader warmup timed out')),2500);
-            })]);
-          } finally {
-            clearTimeout(timer);
-            group.clear();
-          }
+          group.add(...probes.slice(first,first+20));
+          try {await compile(group,shadows);}
+          finally {group.clear();}
           await yieldTask();
         }
         telemetry.shadowConfigurations.push(shadows);
@@ -118,6 +130,6 @@ export function startRenderWarmup(T, renderer, scene, camera, {objects,textures:
     }
   }
 
-  return {ready:run(),snapshot:()=>({...telemetry,shadowConfigurations:[...telemetry.shadowConfigurations],errors:[...telemetry.errors]})};
+  return {ready:run(),snapshot:()=>({...telemetry,worldPrograms:telemetry.worldPrograms.map(pass=>({...pass})),shadowConfigurations:[...telemetry.shadowConfigurations],errors:[...telemetry.errors]})};
 }
 

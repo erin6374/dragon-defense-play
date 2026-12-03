@@ -123,6 +123,22 @@ export async function runRegressions({chromium,url,head,output,backend}) {
     assert.ok(after.x>before.x+1);assert.equal(after.hp,before.hp);assert.equal(after.score,before.score);
     report.checks.push({name:'ordinary keyboard control responds on the production frame path',result:{before,after}});
 
+    const defeated=await page.evaluate(()=>{
+      const q=window.__DD_QA;
+      q.toggleFreeFlight(false);q.start(1);q.closeCinematic();
+      q.hitSchool(100);
+      return {active:q.snap().active,hp:q.getSchoolHp(),button:document.getElementById('again')?.textContent};
+    });
+    assert.deepEqual(defeated,{active:false,hp:0,button:'PLAY AGAIN'});
+    await page.locator('#again').click();
+    const retried=await page.evaluate(()=>{
+      const q=window.__DD_QA;
+      q.renderFrame(null,0);
+      return {active:q.snap().active,hp:q.getSchoolHp(),water:q.waterVisualAudit().enabled};
+    });
+    assert.deepEqual(retried,{active:true,hp:100,water:false});
+    report.checks.push({name:'assisted school defeat and ordinary Play Again button',result:{defeated,retried}});
+
     await check('spatial cells preserve pixels, cull offscreen, and scale to 5000 models',async()=>{
       const {batchStaticCells}=await import('/src/rendering/perf01/static-cells.js');
       const T=window.__DD_THREE;

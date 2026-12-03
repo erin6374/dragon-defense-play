@@ -18,11 +18,13 @@ const duration = Number(process.env.PERF01_MS ?? 8500);
 const presets = (process.env.PERF01_PRESETS ?? 'balanced,cinematic').split(',');
 const scenes = (process.env.PERF01_SCENES ?? 'idle,barrage,traffic,fire,transition').split(',');
 const backend = process.env.PERF01_BACKEND ?? (platform() === 'win32' ? 'd3d11' : 'swiftshader');
+const cases = process.env.PERF01_CASES?.split(',').map(value=>value.split('/')) ??
+  presets.flatMap(preset=>scenes.filter(scene=>scene!=='transition'||preset==='cinematic').map(scene=>[preset,scene]));
 const seed = 20261202;
 assert.ok(Number.isInteger(repeats) && repeats > 0 && duration >= 1000);
 const mime = {'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp'};
 const sources = [];
-const manifest = {seed, repeats, duration, presets, scenes, backend, host:{platform:platform(),os:release(),cpu:cpus()[0]?.model}, runs:[], errors:[]};
+const manifest = {seed, repeats, duration, cases, backend, host:{platform:platform(),os:release(),cpu:cpus()[0]?.model}, runs:[], errors:[]};
 const save = () => writeFile(resolve(output,'index.json'),JSON.stringify(manifest,null,2));
 
 async function serve(root) {
@@ -144,7 +146,7 @@ async function run({head,url}, state) {
     if (process.env.PERF01_QUERY) for (const [key,value] of new URLSearchParams(process.env.PERF01_QUERY)) candidateUrl.searchParams.set(key,value);
     const navigationStarted = performance.now();
     await page.goto(candidateUrl.href,{waitUntil:'domcontentloaded'});
-    await page.waitForFunction(() => window.__DD_BENCHMARK && window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:120000});
+    await page.waitForFunction(() => window.__DD_BENCHMARK && window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:120000,polling:250});
     record.schoolReadyMs = performance.now() - navigationStarted;
     await page.evaluate(() => window.__DD_PERF01?.ready);
     record.readyMs = performance.now() - navigationStarted;
@@ -196,8 +198,7 @@ try {
     sources.push({head,...await serve(root)});
   }
   if (backend === 'd3d11') manifest.driver = execFileSync('nvidia-smi',['--query-gpu=name,driver_version,memory.total','--format=csv,noheader'],{encoding:'utf8'}).trim();
-  if (process.env.PERF01_REGRESSION_ONLY !== '1') for (let rep=1;rep<=repeats;rep++) for (const preset of presets) for (const scene of scenes) {
-    if (scene === 'transition' && preset !== 'cinematic') continue;
+  if (process.env.PERF01_REGRESSION_ONLY !== '1') for (let rep=1;rep<=repeats;rep++) for (const [preset,scene] of cases) {
     const ordered = (rep%2===1 ? sources : sources.slice().reverse());
     for (const source of ordered) await run(source,{rep,preset,scene});
   }
