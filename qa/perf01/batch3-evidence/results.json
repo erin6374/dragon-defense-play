@@ -1,0 +1,5872 @@
+{
+  "primary": {
+    "test": [
+      {
+        "seed": 20261202,
+        "repeats": 3,
+        "duration": 6500,
+        "cases": [
+          [
+            "balanced",
+            "barrage"
+          ],
+          [
+            "cinematic",
+            "reset"
+          ],
+          [
+            "cinematic",
+            "transition"
+          ]
+        ],
+        "backend": "d3d11",
+        "host": {
+          "platform": "win32",
+          "os": "10.0.26300",
+          "cpu": "Intel(R) Core(TM) i5-14600K"
+        },
+        "runs": [
+          {
+            "label": "97276b932baa-1-balanced-barrage",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 388,
+                "p95": 16.9,
+                "p99": 30.4,
+                "max": 119.6,
+                "submitMax": 33,
+                "draws": 1390,
+                "stalls100": 1
+              },
+              {
+                "phase": "warm",
+                "frames": 392,
+                "p95": 16.8,
+                "p99": 16.9,
+                "max": 62.7,
+                "submitMax": 9.9,
+                "draws": 1350,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "d9ae86d5c613-1-balanced-barrage",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 388,
+                "p95": 16.9,
+                "p99": 27.4,
+                "max": 112.9,
+                "submitMax": 25.8,
+                "draws": 1362,
+                "stalls100": 1
+              },
+              {
+                "phase": "warm",
+                "frames": 391,
+                "p95": 16.8,
+                "p99": 16.9,
+                "max": 38.5,
+                "submitMax": 6.6,
+                "draws": 1335,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "97276b932baa-1-cinematic-reset",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 393,
+                "p95": 16.8,
+                "p99": 20.7,
+                "max": 317.6,
+                "submitMax": 292,
+                "draws": 1698,
+                "stalls100": 2
+              },
+              {
+                "phase": "warm",
+                "frames": 394,
+                "p95": 16.8,
+                "p99": 16.9,
+                "max": 43.5,
+                "submitMax": 21.9,
+                "draws": 1685,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "d9ae86d5c613-1-cinematic-reset",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 394,
+                "p95": 16.9,
+                "p99": 19.2,
+                "max": 96.1,
+                "submitMax": 34.9,
+                "draws": 1646,
+                "stalls100": 0
+              },
+              {
+                "phase": "warm",
+                "frames": 394,
+                "p95": 16.9,
+                "p99": 17,
+                "max": 31.3,
+                "submitMax": 8.8,
+                "draws": 1655,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "97276b932baa-1-cinematic-transition",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 379,
+                "p95": 16.8,
+                "p99": 37.1,
+                "max": 136.5,
+                "submitMax": 37,
+                "draws": 1568,
+                "stalls100": 1
+              },
+              {
+                "phase": "warm",
+                "frames": 391,
+                "p95": 16.8,
+                "p99": 17,
+                "max": 52.9,
+                "submitMax": 7.3,
+                "draws": 1514,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "d9ae86d5c613-1-cinematic-transition",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 381,
+                "p95": 16.9,
+                "p99": 36.5,
+                "max": 108.9,
+                "submitMax": 33.2,
+                "draws": 1522,
+                "stalls100": 1
+              },
+              {
+                "phase": "warm",
+                "frames": 391,
+                "p95": 16.9,
+                "p99": 17.4,
+                "max": 35.1,
+                "submitMax": 7.2,
+                "draws": 1565,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "d9ae86d5c613-2-balanced-barrage",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 388,
+                "p95": 16.9,
+                "p99": 26.9,
+                "max": 111.5,
+                "submitMax": 29.2,
+                "draws": 1340,
+                "stalls100": 1
+              },
+              {
+                "phase": "warm",
+                "frames": 392,
+                "p95": 16.9,
+                "p99": 17,
+                "max": 31.2,
+                "submitMax": 6.5,
+                "draws": 1327,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "97276b932baa-2-balanced-barrage",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 386,
+                "p95": 16.9,
+                "p99": 33.7,
+                "max": 123.2,
+                "submitMax": 36.7,
+                "draws": 1391,
+                "stalls100": 1
+              },
+              {
+                "phase": "warm",
+                "frames": 392,
+                "p95": 16.8,
+                "p99": 16.9,
+                "max": 65.4,
+                "submitMax": 9.4,
+                "draws": 1352,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "d9ae86d5c613-2-cinematic-reset",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 392,
+                "p95": 16.9,
+                "p99": 18.9,
+                "max": 95.7,
+                "submitMax": 34.6,
+                "draws": 1669,
+                "stalls100": 0
+              },
+              {
+                "phase": "warm",
+                "frames": 393,
+                "p95": 16.8,
+                "p99": 16.9,
+                "max": 35.2,
+                "submitMax": 11.6,
+                "draws": 1608,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "97276b932baa-2-cinematic-reset",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 391,
+                "p95": 17,
+                "p99": 28.6,
+                "max": 305,
+                "submitMax": 278.9,
+                "draws": 1622,
+                "stalls100": 2
+              },
+              {
+                "phase": "warm",
+                "frames": 394,
+                "p95": 16.8,
+                "p99": 17.2,
+                "max": 52,
+                "submitMax": 26.3,
+                "draws": 1692,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "d9ae86d5c613-2-cinematic-transition",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 381,
+                "p95": 16.9,
+                "p99": 34.5,
+                "max": 105.6,
+                "submitMax": 39.5,
+                "draws": 1522,
+                "stalls100": 1
+              },
+              {
+                "phase": "warm",
+                "frames": 391,
+                "p95": 16.9,
+                "p99": 17.2,
+                "max": 34,
+                "submitMax": 7.3,
+                "draws": 1570,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "97276b932baa-2-cinematic-transition",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 381,
+                "p95": 16.8,
+                "p99": 30.7,
+                "max": 131.9,
+                "submitMax": 43,
+                "draws": 1568,
+                "stalls100": 1
+              },
+              {
+                "phase": "warm",
+                "frames": 390,
+                "p95": 16.9,
+                "p99": 17,
+                "max": 47.2,
+                "submitMax": 7.9,
+                "draws": 1514,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "97276b932baa-3-balanced-barrage",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 388,
+                "p95": 16.9,
+                "p99": 25.3,
+                "max": 117.6,
+                "submitMax": 31.6,
+                "draws": 1390,
+                "stalls100": 1
+              },
+              {
+                "phase": "warm",
+                "frames": 391,
+                "p95": 16.8,
+                "p99": 16.9,
+                "max": 66.2,
+                "submitMax": 9.8,
+                "draws": 1348,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "d9ae86d5c613-3-balanced-barrage",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 388,
+                "p95": 16.9,
+                "p99": 25.2,
+                "max": 108.4,
+                "submitMax": 30.5,
+                "draws": 1339,
+                "stalls100": 1
+              },
+              {
+                "phase": "warm",
+                "frames": 391,
+                "p95": 16.8,
+                "p99": 16.9,
+                "max": 38.2,
+                "submitMax": 8.2,
+                "draws": 1334,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "97276b932baa-3-cinematic-reset",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 392,
+                "p95": 16.9,
+                "p99": 21.5,
+                "max": 308.8,
+                "submitMax": 284.2,
+                "draws": 1631,
+                "stalls100": 2
+              },
+              {
+                "phase": "warm",
+                "frames": 395,
+                "p95": 16.8,
+                "p99": 17,
+                "max": 51.8,
+                "submitMax": 20.5,
+                "draws": 1633,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "d9ae86d5c613-3-cinematic-reset",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 393,
+                "p95": 16.8,
+                "p99": 18.7,
+                "max": 97.5,
+                "submitMax": 38.9,
+                "draws": 1658,
+                "stalls100": 0
+              },
+              {
+                "phase": "warm",
+                "frames": 392,
+                "p95": 16.9,
+                "p99": 17.2,
+                "max": 70.5,
+                "submitMax": 10.7,
+                "draws": 1870,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "97276b932baa-3-cinematic-transition",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 379,
+                "p95": 16.9,
+                "p99": 39.7,
+                "max": 132.9,
+                "submitMax": 41.7,
+                "draws": 1568,
+                "stalls100": 1
+              },
+              {
+                "phase": "warm",
+                "frames": 390,
+                "p95": 16.8,
+                "p99": 16.9,
+                "max": 50.2,
+                "submitMax": 13.3,
+                "draws": 1526,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "d9ae86d5c613-3-cinematic-transition",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 381,
+                "p95": 16.8,
+                "p99": 37.4,
+                "max": 109.6,
+                "submitMax": 34.5,
+                "draws": 1522,
+                "stalls100": 1
+              },
+              {
+                "phase": "warm",
+                "frames": 391,
+                "p95": 16.9,
+                "p99": 17.3,
+                "max": 36.3,
+                "submitMax": 7.6,
+                "draws": 1569,
+                "stalls100": 0
+              }
+            ]
+          }
+        ],
+        "errors": [],
+        "driver": "NVIDIA GeForce RTX 3060, 621.40, 12288 MiB"
+      }
+    ],
+    "groups": [
+      {
+        "preset": "balanced",
+        "scene": "barrage",
+        "phase": "cold",
+        "head": "97276b932baaf361cf980bd931f91dde20baa038",
+        "runs": 3,
+        "metrics": {
+          "compileRequests": {
+            "median": 6,
+            "min": 6,
+            "max": 6,
+            "total": 18
+          },
+          "deviceGpuPctMean": {
+            "median": 29.08,
+            "min": 28.08,
+            "max": 31.38,
+            "total": 88.54
+          },
+          "deviceVramMiBMax": {
+            "median": 1667.0,
+            "min": 1654.0,
+            "max": 1688.0,
+            "total": 5009.0
+          },
+          "drawMax": {
+            "median": 1390,
+            "min": 1390,
+            "max": 1391,
+            "total": 4171
+          },
+          "frameMax": {
+            "median": 119.6,
+            "min": 117.6,
+            "max": 123.2,
+            "total": 360.4
+          },
+          "frameP95": {
+            "median": 16.9,
+            "min": 16.9,
+            "max": 16.9,
+            "total": 50.7
+          },
+          "frameP99": {
+            "median": 30.4,
+            "min": 25.3,
+            "max": 33.7,
+            "total": 89.4
+          },
+          "frames": {
+            "median": 388,
+            "min": 386,
+            "max": 388,
+            "total": 1162
+          },
+          "linkRequests": {
+            "median": 3,
+            "min": 3,
+            "max": 3,
+            "total": 9
+          },
+          "p95Draws": {
+            "median": 1387,
+            "min": 1385,
+            "max": 1387,
+            "total": 4159
+          },
+          "prewarmElapsedMs": {
+            "median": 4541.8,
+            "min": 4441.9,
+            "max": 4727.1,
+            "total": 13710.8
+          },
+          "readyMs": {
+            "median": 6143.72,
+            "min": 6011.54,
+            "max": 6271.18,
+            "total": 18426.44
+          },
+          "schoolReadyMs": {
+            "median": 1865.73,
+            "min": 1859.11,
+            "max": 1953.77,
+            "total": 5678.6
+          },
+          "stalls100": {
+            "median": 1,
+            "min": 1,
+            "max": 1,
+            "total": 3
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 33,
+            "min": 31.6,
+            "max": 36.7,
+            "total": 101.3
+          },
+          "texturesCreated": {
+            "median": 8,
+            "min": 8,
+            "max": 8,
+            "total": 24
+          },
+          "uploads": {
+            "median": 122,
+            "min": 121,
+            "max": 122,
+            "total": 365
+          }
+        }
+      },
+      {
+        "preset": "balanced",
+        "scene": "barrage",
+        "phase": "cold",
+        "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+        "runs": 3,
+        "metrics": {
+          "compileRequests": {
+            "median": 6,
+            "min": 6,
+            "max": 6,
+            "total": 18
+          },
+          "deviceGpuPctMean": {
+            "median": 34.38,
+            "min": 29.0,
+            "max": 41.46,
+            "total": 104.85
+          },
+          "deviceVramMiBMax": {
+            "median": 1626.0,
+            "min": 1618.0,
+            "max": 1683.0,
+            "total": 4927.0
+          },
+          "drawMax": {
+            "median": 1340,
+            "min": 1339,
+            "max": 1362,
+            "total": 4041
+          },
+          "frameMax": {
+            "median": 111.5,
+            "min": 108.4,
+            "max": 112.9,
+            "total": 332.8
+          },
+          "frameP95": {
+            "median": 16.9,
+            "min": 16.9,
+            "max": 16.9,
+            "total": 50.7
+          },
+          "frameP99": {
+            "median": 26.9,
+            "min": 25.2,
+            "max": 27.4,
+            "total": 79.5
+          },
+          "frames": {
+            "median": 388,
+            "min": 388,
+            "max": 388,
+            "total": 1164
+          },
+          "linkRequests": {
+            "median": 3,
+            "min": 3,
+            "max": 3,
+            "total": 9
+          },
+          "p95Draws": {
+            "median": 1336,
+            "min": 1335,
+            "max": 1360,
+            "total": 4031
+          },
+          "prewarmElapsedMs": {
+            "median": 4557.7,
+            "min": 4517.1,
+            "max": 4778.9,
+            "total": 13853.7
+          },
+          "readyMs": {
+            "median": 6148.18,
+            "min": 6105.49,
+            "max": 6275.29,
+            "total": 18528.96
+          },
+          "schoolReadyMs": {
+            "median": 1877.1,
+            "min": 1822.18,
+            "max": 1886.34,
+            "total": 5585.62
+          },
+          "stalls100": {
+            "median": 1,
+            "min": 1,
+            "max": 1,
+            "total": 3
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 29.2,
+            "min": 25.8,
+            "max": 30.5,
+            "total": 85.5
+          },
+          "texturesCreated": {
+            "median": 8,
+            "min": 7,
+            "max": 8,
+            "total": 23
+          },
+          "uploads": {
+            "median": 117,
+            "min": 116,
+            "max": 120,
+            "total": 353
+          }
+        }
+      },
+      {
+        "preset": "balanced",
+        "scene": "barrage",
+        "phase": "warm",
+        "head": "97276b932baaf361cf980bd931f91dde20baa038",
+        "runs": 3,
+        "metrics": {
+          "compileRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "deviceGpuPctMean": {
+            "median": 35.54,
+            "min": 30.31,
+            "max": 36.54,
+            "total": 102.38
+          },
+          "deviceVramMiBMax": {
+            "median": 1621.0,
+            "min": 1612.0,
+            "max": 1622.0,
+            "total": 4855.0
+          },
+          "drawMax": {
+            "median": 1350,
+            "min": 1348,
+            "max": 1352,
+            "total": 4050
+          },
+          "frameMax": {
+            "median": 65.4,
+            "min": 62.7,
+            "max": 66.2,
+            "total": 194.3
+          },
+          "frameP95": {
+            "median": 16.8,
+            "min": 16.8,
+            "max": 16.8,
+            "total": 50.4
+          },
+          "frameP99": {
+            "median": 16.9,
+            "min": 16.9,
+            "max": 16.9,
+            "total": 50.7
+          },
+          "frames": {
+            "median": 392,
+            "min": 391,
+            "max": 392,
+            "total": 1175
+          },
+          "linkRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "p95Draws": {
+            "median": 1349,
+            "min": 1347,
+            "max": 1349,
+            "total": 4045
+          },
+          "prewarmElapsedMs": {
+            "median": 4541.8,
+            "min": 4441.9,
+            "max": 4727.1,
+            "total": 13710.8
+          },
+          "readyMs": {
+            "median": 6143.72,
+            "min": 6011.54,
+            "max": 6271.18,
+            "total": 18426.44
+          },
+          "schoolReadyMs": {
+            "median": 1865.73,
+            "min": 1859.11,
+            "max": 1953.77,
+            "total": 5678.6
+          },
+          "stalls100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 9.8,
+            "min": 9.4,
+            "max": 9.9,
+            "total": 29.1
+          },
+          "texturesCreated": {
+            "median": 0,
+            "min": 0,
+            "max": 1,
+            "total": 1
+          },
+          "uploads": {
+            "median": 111,
+            "min": 111,
+            "max": 112,
+            "total": 334
+          }
+        }
+      },
+      {
+        "preset": "balanced",
+        "scene": "barrage",
+        "phase": "warm",
+        "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+        "runs": 3,
+        "metrics": {
+          "compileRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "deviceGpuPctMean": {
+            "median": 33.83,
+            "min": 30.85,
+            "max": 35.62,
+            "total": 100.29
+          },
+          "deviceVramMiBMax": {
+            "median": 1614.0,
+            "min": 1604.0,
+            "max": 1618.0,
+            "total": 4836.0
+          },
+          "drawMax": {
+            "median": 1334,
+            "min": 1327,
+            "max": 1335,
+            "total": 3996
+          },
+          "frameMax": {
+            "median": 38.2,
+            "min": 31.2,
+            "max": 38.5,
+            "total": 107.9
+          },
+          "frameP95": {
+            "median": 16.8,
+            "min": 16.8,
+            "max": 16.9,
+            "total": 50.5
+          },
+          "frameP99": {
+            "median": 16.9,
+            "min": 16.9,
+            "max": 17,
+            "total": 50.8
+          },
+          "frames": {
+            "median": 391,
+            "min": 391,
+            "max": 392,
+            "total": 1174
+          },
+          "linkRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "p95Draws": {
+            "median": 1330,
+            "min": 1324,
+            "max": 1332,
+            "total": 3986
+          },
+          "prewarmElapsedMs": {
+            "median": 4557.7,
+            "min": 4517.1,
+            "max": 4778.9,
+            "total": 13853.7
+          },
+          "readyMs": {
+            "median": 6148.18,
+            "min": 6105.49,
+            "max": 6275.29,
+            "total": 18528.96
+          },
+          "schoolReadyMs": {
+            "median": 1877.1,
+            "min": 1822.18,
+            "max": 1886.34,
+            "total": 5585.62
+          },
+          "stalls100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 6.6,
+            "min": 6.5,
+            "max": 8.2,
+            "total": 21.3
+          },
+          "texturesCreated": {
+            "median": 1,
+            "min": 0,
+            "max": 1,
+            "total": 2
+          },
+          "uploads": {
+            "median": 112,
+            "min": 111,
+            "max": 112,
+            "total": 335
+          }
+        }
+      },
+      {
+        "preset": "cinematic",
+        "scene": "reset",
+        "phase": "cold",
+        "head": "97276b932baaf361cf980bd931f91dde20baa038",
+        "runs": 3,
+        "metrics": {
+          "compileRequests": {
+            "median": 8,
+            "min": 8,
+            "max": 8,
+            "total": 24
+          },
+          "deviceGpuPctMean": {
+            "median": 31.71,
+            "min": 24.38,
+            "max": 32.69,
+            "total": 88.79
+          },
+          "deviceVramMiBMax": {
+            "median": 1727.0,
+            "min": 1720.0,
+            "max": 1733.0,
+            "total": 5180.0
+          },
+          "drawMax": {
+            "median": 1631,
+            "min": 1622,
+            "max": 1698,
+            "total": 4951
+          },
+          "frameMax": {
+            "median": 308.8,
+            "min": 305,
+            "max": 317.6,
+            "total": 931.4
+          },
+          "frameP95": {
+            "median": 16.9,
+            "min": 16.8,
+            "max": 17,
+            "total": 50.7
+          },
+          "frameP99": {
+            "median": 21.5,
+            "min": 20.7,
+            "max": 28.6,
+            "total": 70.8
+          },
+          "frames": {
+            "median": 392,
+            "min": 391,
+            "max": 393,
+            "total": 1176
+          },
+          "linkRequests": {
+            "median": 4,
+            "min": 4,
+            "max": 4,
+            "total": 12
+          },
+          "p95Draws": {
+            "median": 1627,
+            "min": 1620,
+            "max": 1694,
+            "total": 4941
+          },
+          "prewarmElapsedMs": {
+            "median": 4649.4,
+            "min": 4560.6,
+            "max": 4668.4,
+            "total": 13878.4
+          },
+          "readyMs": {
+            "median": 6180.11,
+            "min": 6162.35,
+            "max": 6269.83,
+            "total": 18612.29
+          },
+          "schoolReadyMs": {
+            "median": 1915.37,
+            "min": 1905.82,
+            "max": 1920.99,
+            "total": 5742.18
+          },
+          "stalls100": {
+            "median": 2,
+            "min": 2,
+            "max": 2,
+            "total": 6
+          },
+          "submissions100": {
+            "median": 1,
+            "min": 1,
+            "max": 1,
+            "total": 3
+          },
+          "submitMax": {
+            "median": 284.2,
+            "min": 278.9,
+            "max": 292,
+            "total": 855.1
+          },
+          "texturesCreated": {
+            "median": 10,
+            "min": 9,
+            "max": 11,
+            "total": 30
+          },
+          "uploads": {
+            "median": 123,
+            "min": 123,
+            "max": 127,
+            "total": 373
+          }
+        }
+      },
+      {
+        "preset": "cinematic",
+        "scene": "reset",
+        "phase": "cold",
+        "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+        "runs": 3,
+        "metrics": {
+          "compileRequests": {
+            "median": 6,
+            "min": 6,
+            "max": 6,
+            "total": 18
+          },
+          "deviceGpuPctMean": {
+            "median": 30.62,
+            "min": 24.85,
+            "max": 33.54,
+            "total": 89.0
+          },
+          "deviceVramMiBMax": {
+            "median": 1702.0,
+            "min": 1686.0,
+            "max": 1810.0,
+            "total": 5198.0
+          },
+          "drawMax": {
+            "median": 1658,
+            "min": 1646,
+            "max": 1669,
+            "total": 4973
+          },
+          "frameMax": {
+            "median": 96.1,
+            "min": 95.7,
+            "max": 97.5,
+            "total": 289.3
+          },
+          "frameP95": {
+            "median": 16.9,
+            "min": 16.8,
+            "max": 16.9,
+            "total": 50.6
+          },
+          "frameP99": {
+            "median": 18.9,
+            "min": 18.7,
+            "max": 19.2,
+            "total": 56.8
+          },
+          "frames": {
+            "median": 393,
+            "min": 392,
+            "max": 394,
+            "total": 1179
+          },
+          "linkRequests": {
+            "median": 3,
+            "min": 3,
+            "max": 3,
+            "total": 9
+          },
+          "p95Draws": {
+            "median": 1650,
+            "min": 1642,
+            "max": 1667,
+            "total": 4959
+          },
+          "prewarmElapsedMs": {
+            "median": 4622.1,
+            "min": 4479,
+            "max": 4691.4,
+            "total": 13792.5
+          },
+          "readyMs": {
+            "median": 6234.9,
+            "min": 6025.06,
+            "max": 6274.33,
+            "total": 18534.28
+          },
+          "schoolReadyMs": {
+            "median": 1887.97,
+            "min": 1868.14,
+            "max": 1936.92,
+            "total": 5693.04
+          },
+          "stalls100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 34.9,
+            "min": 34.6,
+            "max": 38.9,
+            "total": 108.4
+          },
+          "texturesCreated": {
+            "median": 9,
+            "min": 8,
+            "max": 11,
+            "total": 28
+          },
+          "uploads": {
+            "median": 121,
+            "min": 119,
+            "max": 124,
+            "total": 364
+          }
+        }
+      },
+      {
+        "preset": "cinematic",
+        "scene": "reset",
+        "phase": "warm",
+        "head": "97276b932baaf361cf980bd931f91dde20baa038",
+        "runs": 3,
+        "metrics": {
+          "compileRequests": {
+            "median": 2,
+            "min": 2,
+            "max": 2,
+            "total": 6
+          },
+          "deviceGpuPctMean": {
+            "median": 32.67,
+            "min": 31.77,
+            "max": 33.75,
+            "total": 98.19
+          },
+          "deviceVramMiBMax": {
+            "median": 1620.0,
+            "min": 1618.0,
+            "max": 1630.0,
+            "total": 4868.0
+          },
+          "drawMax": {
+            "median": 1685,
+            "min": 1633,
+            "max": 1692,
+            "total": 5010
+          },
+          "frameMax": {
+            "median": 51.8,
+            "min": 43.5,
+            "max": 52,
+            "total": 147.3
+          },
+          "frameP95": {
+            "median": 16.8,
+            "min": 16.8,
+            "max": 16.8,
+            "total": 50.4
+          },
+          "frameP99": {
+            "median": 17,
+            "min": 16.9,
+            "max": 17.2,
+            "total": 51.1
+          },
+          "frames": {
+            "median": 394,
+            "min": 394,
+            "max": 395,
+            "total": 1183
+          },
+          "linkRequests": {
+            "median": 1,
+            "min": 1,
+            "max": 1,
+            "total": 3
+          },
+          "p95Draws": {
+            "median": 1680,
+            "min": 1627,
+            "max": 1685,
+            "total": 4992
+          },
+          "prewarmElapsedMs": {
+            "median": 4649.4,
+            "min": 4560.6,
+            "max": 4668.4,
+            "total": 13878.4
+          },
+          "readyMs": {
+            "median": 6180.11,
+            "min": 6162.35,
+            "max": 6269.83,
+            "total": 18612.29
+          },
+          "schoolReadyMs": {
+            "median": 1915.37,
+            "min": 1905.82,
+            "max": 1920.99,
+            "total": 5742.18
+          },
+          "stalls100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 21.9,
+            "min": 20.5,
+            "max": 26.3,
+            "total": 68.7
+          },
+          "texturesCreated": {
+            "median": 2,
+            "min": 2,
+            "max": 3,
+            "total": 7
+          },
+          "uploads": {
+            "median": 114,
+            "min": 114,
+            "max": 120,
+            "total": 348
+          }
+        }
+      },
+      {
+        "preset": "cinematic",
+        "scene": "reset",
+        "phase": "warm",
+        "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+        "runs": 3,
+        "metrics": {
+          "compileRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "deviceGpuPctMean": {
+            "median": 32.62,
+            "min": 32.46,
+            "max": 34.23,
+            "total": 99.31
+          },
+          "deviceVramMiBMax": {
+            "median": 1616.0,
+            "min": 1614.0,
+            "max": 1619.0,
+            "total": 4849.0
+          },
+          "drawMax": {
+            "median": 1655,
+            "min": 1608,
+            "max": 1870,
+            "total": 5133
+          },
+          "frameMax": {
+            "median": 35.2,
+            "min": 31.3,
+            "max": 70.5,
+            "total": 137.0
+          },
+          "frameP95": {
+            "median": 16.9,
+            "min": 16.8,
+            "max": 16.9,
+            "total": 50.6
+          },
+          "frameP99": {
+            "median": 17,
+            "min": 16.9,
+            "max": 17.2,
+            "total": 51.1
+          },
+          "frames": {
+            "median": 393,
+            "min": 392,
+            "max": 394,
+            "total": 1179
+          },
+          "linkRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "p95Draws": {
+            "median": 1631,
+            "min": 1606,
+            "max": 1867,
+            "total": 5104
+          },
+          "prewarmElapsedMs": {
+            "median": 4622.1,
+            "min": 4479,
+            "max": 4691.4,
+            "total": 13792.5
+          },
+          "readyMs": {
+            "median": 6234.9,
+            "min": 6025.06,
+            "max": 6274.33,
+            "total": 18534.28
+          },
+          "schoolReadyMs": {
+            "median": 1887.97,
+            "min": 1868.14,
+            "max": 1936.92,
+            "total": 5693.04
+          },
+          "stalls100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 10.7,
+            "min": 8.8,
+            "max": 11.6,
+            "total": 31.1
+          },
+          "texturesCreated": {
+            "median": 2,
+            "min": 0,
+            "max": 3,
+            "total": 5
+          },
+          "uploads": {
+            "median": 113,
+            "min": 112,
+            "max": 125,
+            "total": 350
+          }
+        }
+      },
+      {
+        "preset": "cinematic",
+        "scene": "transition",
+        "phase": "cold",
+        "head": "97276b932baaf361cf980bd931f91dde20baa038",
+        "runs": 3,
+        "metrics": {
+          "compileRequests": {
+            "median": 6,
+            "min": 6,
+            "max": 6,
+            "total": 18
+          },
+          "deviceGpuPctMean": {
+            "median": 26.31,
+            "min": 26.23,
+            "max": 31.46,
+            "total": 84.0
+          },
+          "deviceVramMiBMax": {
+            "median": 1768.0,
+            "min": 1730.0,
+            "max": 1783.0,
+            "total": 5281.0
+          },
+          "drawMax": {
+            "median": 1568,
+            "min": 1568,
+            "max": 1568,
+            "total": 4704
+          },
+          "frameMax": {
+            "median": 132.9,
+            "min": 131.9,
+            "max": 136.5,
+            "total": 401.3
+          },
+          "frameP95": {
+            "median": 16.8,
+            "min": 16.8,
+            "max": 16.9,
+            "total": 50.5
+          },
+          "frameP99": {
+            "median": 37.1,
+            "min": 30.7,
+            "max": 39.7,
+            "total": 107.5
+          },
+          "frames": {
+            "median": 379,
+            "min": 379,
+            "max": 381,
+            "total": 1139
+          },
+          "linkRequests": {
+            "median": 3,
+            "min": 3,
+            "max": 3,
+            "total": 9
+          },
+          "p95Draws": {
+            "median": 1566,
+            "min": 1565,
+            "max": 1566,
+            "total": 4697
+          },
+          "prewarmElapsedMs": {
+            "median": 4473.4,
+            "min": 4384.8,
+            "max": 4592.8,
+            "total": 13451.0
+          },
+          "readyMs": {
+            "median": 6073.76,
+            "min": 5915.28,
+            "max": 6186.83,
+            "total": 18175.87
+          },
+          "schoolReadyMs": {
+            "median": 1894.98,
+            "min": 1814.63,
+            "max": 1917.51,
+            "total": 5627.13
+          },
+          "stalls100": {
+            "median": 1,
+            "min": 1,
+            "max": 1,
+            "total": 3
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 41.7,
+            "min": 37,
+            "max": 43,
+            "total": 121.7
+          },
+          "texturesCreated": {
+            "median": 3,
+            "min": 3,
+            "max": 3,
+            "total": 9
+          },
+          "uploads": {
+            "median": 112,
+            "min": 112,
+            "max": 112,
+            "total": 336
+          }
+        }
+      },
+      {
+        "preset": "cinematic",
+        "scene": "transition",
+        "phase": "cold",
+        "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+        "runs": 3,
+        "metrics": {
+          "compileRequests": {
+            "median": 6,
+            "min": 6,
+            "max": 6,
+            "total": 18
+          },
+          "deviceGpuPctMean": {
+            "median": 31.38,
+            "min": 28.33,
+            "max": 37.31,
+            "total": 97.03
+          },
+          "deviceVramMiBMax": {
+            "median": 1697.0,
+            "min": 1684.0,
+            "max": 1719.0,
+            "total": 5100.0
+          },
+          "drawMax": {
+            "median": 1522,
+            "min": 1522,
+            "max": 1522,
+            "total": 4566
+          },
+          "frameMax": {
+            "median": 108.9,
+            "min": 105.6,
+            "max": 109.6,
+            "total": 324.1
+          },
+          "frameP95": {
+            "median": 16.9,
+            "min": 16.8,
+            "max": 16.9,
+            "total": 50.6
+          },
+          "frameP99": {
+            "median": 36.5,
+            "min": 34.5,
+            "max": 37.4,
+            "total": 108.4
+          },
+          "frames": {
+            "median": 381,
+            "min": 381,
+            "max": 381,
+            "total": 1143
+          },
+          "linkRequests": {
+            "median": 3,
+            "min": 3,
+            "max": 3,
+            "total": 9
+          },
+          "p95Draws": {
+            "median": 1518,
+            "min": 1518,
+            "max": 1518,
+            "total": 4554
+          },
+          "prewarmElapsedMs": {
+            "median": 4518.2,
+            "min": 4516.1,
+            "max": 4701.1,
+            "total": 13735.4
+          },
+          "readyMs": {
+            "median": 6132.66,
+            "min": 6076.19,
+            "max": 6503.01,
+            "total": 18711.86
+          },
+          "schoolReadyMs": {
+            "median": 1907.37,
+            "min": 1854.72,
+            "max": 2142.92,
+            "total": 5905.02
+          },
+          "stalls100": {
+            "median": 1,
+            "min": 1,
+            "max": 1,
+            "total": 3
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 34.5,
+            "min": 33.2,
+            "max": 39.5,
+            "total": 107.2
+          },
+          "texturesCreated": {
+            "median": 3,
+            "min": 3,
+            "max": 3,
+            "total": 9
+          },
+          "uploads": {
+            "median": 112,
+            "min": 112,
+            "max": 112,
+            "total": 336
+          }
+        }
+      },
+      {
+        "preset": "cinematic",
+        "scene": "transition",
+        "phase": "warm",
+        "head": "97276b932baaf361cf980bd931f91dde20baa038",
+        "runs": 3,
+        "metrics": {
+          "compileRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "deviceGpuPctMean": {
+            "median": 34.62,
+            "min": 33.42,
+            "max": 34.85,
+            "total": 102.88
+          },
+          "deviceVramMiBMax": {
+            "median": 1646.0,
+            "min": 1644.0,
+            "max": 1662.0,
+            "total": 4952.0
+          },
+          "drawMax": {
+            "median": 1514,
+            "min": 1514,
+            "max": 1526,
+            "total": 4554
+          },
+          "frameMax": {
+            "median": 50.2,
+            "min": 47.2,
+            "max": 52.9,
+            "total": 150.3
+          },
+          "frameP95": {
+            "median": 16.8,
+            "min": 16.8,
+            "max": 16.9,
+            "total": 50.5
+          },
+          "frameP99": {
+            "median": 17,
+            "min": 16.9,
+            "max": 17,
+            "total": 50.9
+          },
+          "frames": {
+            "median": 390,
+            "min": 390,
+            "max": 391,
+            "total": 1171
+          },
+          "linkRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "p95Draws": {
+            "median": 1512,
+            "min": 1512,
+            "max": 1526,
+            "total": 4550
+          },
+          "prewarmElapsedMs": {
+            "median": 4473.4,
+            "min": 4384.8,
+            "max": 4592.8,
+            "total": 13451.0
+          },
+          "readyMs": {
+            "median": 6073.76,
+            "min": 5915.28,
+            "max": 6186.83,
+            "total": 18175.87
+          },
+          "schoolReadyMs": {
+            "median": 1894.98,
+            "min": 1814.63,
+            "max": 1917.51,
+            "total": 5627.13
+          },
+          "stalls100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 7.9,
+            "min": 7.3,
+            "max": 13.3,
+            "total": 28.5
+          },
+          "texturesCreated": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "uploads": {
+            "median": 111,
+            "min": 111,
+            "max": 111,
+            "total": 333
+          }
+        }
+      },
+      {
+        "preset": "cinematic",
+        "scene": "transition",
+        "phase": "warm",
+        "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+        "runs": 3,
+        "metrics": {
+          "compileRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "deviceGpuPctMean": {
+            "median": 31.62,
+            "min": 31.0,
+            "max": 32.92,
+            "total": 95.54
+          },
+          "deviceVramMiBMax": {
+            "median": 1724.0,
+            "min": 1640.0,
+            "max": 1777.0,
+            "total": 5141.0
+          },
+          "drawMax": {
+            "median": 1569,
+            "min": 1565,
+            "max": 1570,
+            "total": 4704
+          },
+          "frameMax": {
+            "median": 35.1,
+            "min": 34,
+            "max": 36.3,
+            "total": 105.4
+          },
+          "frameP95": {
+            "median": 16.9,
+            "min": 16.9,
+            "max": 16.9,
+            "total": 50.7
+          },
+          "frameP99": {
+            "median": 17.3,
+            "min": 17.2,
+            "max": 17.4,
+            "total": 51.9
+          },
+          "frames": {
+            "median": 391,
+            "min": 391,
+            "max": 391,
+            "total": 1173
+          },
+          "linkRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "p95Draws": {
+            "median": 1567,
+            "min": 1564,
+            "max": 1568,
+            "total": 4699
+          },
+          "prewarmElapsedMs": {
+            "median": 4518.2,
+            "min": 4516.1,
+            "max": 4701.1,
+            "total": 13735.4
+          },
+          "readyMs": {
+            "median": 6132.66,
+            "min": 6076.19,
+            "max": 6503.01,
+            "total": 18711.86
+          },
+          "schoolReadyMs": {
+            "median": 1907.37,
+            "min": 1854.72,
+            "max": 2142.92,
+            "total": 5905.02
+          },
+          "stalls100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 7.3,
+            "min": 7.2,
+            "max": 7.6,
+            "total": 22.1
+          },
+          "texturesCreated": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "uploads": {
+            "median": 111,
+            "min": 111,
+            "max": 111,
+            "total": 333
+          }
+        }
+      }
+    ]
+  },
+  "coverage": {
+    "test": [
+      {
+        "seed": 20261202,
+        "repeats": 1,
+        "duration": 4500,
+        "cases": [
+          [
+            "balanced",
+            "impact"
+          ],
+          [
+            "cinematic",
+            "camera"
+          ]
+        ],
+        "backend": "d3d11",
+        "host": {
+          "platform": "win32",
+          "os": "10.0.26300",
+          "cpu": "Intel(R) Core(TM) i5-14600K"
+        },
+        "runs": [
+          {
+            "label": "97276b932baa-1-balanced-impact",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 271,
+                "p95": 16.9,
+                "p99": 17.3,
+                "max": 19.8,
+                "submitMax": 16.3,
+                "draws": 1332,
+                "stalls100": 0
+              },
+              {
+                "phase": "warm",
+                "frames": 271,
+                "p95": 16.8,
+                "p99": 17,
+                "max": 17.1,
+                "submitMax": 8.2,
+                "draws": 1333,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "d9ae86d5c613-1-balanced-impact",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 271,
+                "p95": 16.8,
+                "p99": 17,
+                "max": 19.1,
+                "submitMax": 15.8,
+                "draws": 1319,
+                "stalls100": 0
+              },
+              {
+                "phase": "warm",
+                "frames": 271,
+                "p95": 16.8,
+                "p99": 16.9,
+                "max": 17,
+                "submitMax": 6.3,
+                "draws": 1304,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "97276b932baa-1-cinematic-camera",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 271,
+                "p95": 17,
+                "p99": 17.3,
+                "max": 17.4,
+                "submitMax": 7.9,
+                "draws": 1612,
+                "stalls100": 0
+              },
+              {
+                "phase": "warm",
+                "frames": 271,
+                "p95": 16.9,
+                "p99": 16.9,
+                "max": 26.6,
+                "submitMax": 8.7,
+                "draws": 1663,
+                "stalls100": 0
+              }
+            ]
+          },
+          {
+            "label": "d9ae86d5c613-1-cinematic-camera",
+            "pass": true,
+            "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "phases": [
+              {
+                "phase": "cold",
+                "frames": 271,
+                "p95": 16.9,
+                "p99": 17.2,
+                "max": 19.2,
+                "submitMax": 7.3,
+                "draws": 1649,
+                "stalls100": 0
+              },
+              {
+                "phase": "warm",
+                "frames": 269,
+                "p95": 16.8,
+                "p99": 17.1,
+                "max": 50,
+                "submitMax": 11.4,
+                "draws": 1844,
+                "stalls100": 0
+              }
+            ]
+          }
+        ],
+        "errors": [],
+        "driver": "NVIDIA GeForce RTX 3060, 621.40, 12288 MiB"
+      }
+    ],
+    "groups": [
+      {
+        "preset": "balanced",
+        "scene": "impact",
+        "phase": "cold",
+        "head": "97276b932baaf361cf980bd931f91dde20baa038",
+        "runs": 1,
+        "metrics": {
+          "compileRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "deviceGpuPctMean": {
+            "median": 35.11,
+            "min": 35.11,
+            "max": 35.11,
+            "total": 35.11
+          },
+          "deviceVramMiBMax": {
+            "median": 1614.0,
+            "min": 1614.0,
+            "max": 1614.0,
+            "total": 1614.0
+          },
+          "drawMax": {
+            "median": 1332,
+            "min": 1332,
+            "max": 1332,
+            "total": 1332
+          },
+          "frameMax": {
+            "median": 19.8,
+            "min": 19.8,
+            "max": 19.8,
+            "total": 19.8
+          },
+          "frameP95": {
+            "median": 16.9,
+            "min": 16.9,
+            "max": 16.9,
+            "total": 16.9
+          },
+          "frameP99": {
+            "median": 17.3,
+            "min": 17.3,
+            "max": 17.3,
+            "total": 17.3
+          },
+          "frames": {
+            "median": 271,
+            "min": 271,
+            "max": 271,
+            "total": 271
+          },
+          "linkRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "p95Draws": {
+            "median": 1324,
+            "min": 1324,
+            "max": 1324,
+            "total": 1324
+          },
+          "prewarmElapsedMs": {
+            "median": 4520.7,
+            "min": 4520.7,
+            "max": 4520.7,
+            "total": 4520.7
+          },
+          "readyMs": {
+            "median": 6038.58,
+            "min": 6038.58,
+            "max": 6038.58,
+            "total": 6038.58
+          },
+          "schoolReadyMs": {
+            "median": 1811.44,
+            "min": 1811.44,
+            "max": 1811.44,
+            "total": 1811.44
+          },
+          "stalls100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 16.3,
+            "min": 16.3,
+            "max": 16.3,
+            "total": 16.3
+          },
+          "texturesCreated": {
+            "median": 6,
+            "min": 6,
+            "max": 6,
+            "total": 6
+          },
+          "uploads": {
+            "median": 82,
+            "min": 82,
+            "max": 82,
+            "total": 82
+          }
+        }
+      },
+      {
+        "preset": "balanced",
+        "scene": "impact",
+        "phase": "cold",
+        "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+        "runs": 1,
+        "metrics": {
+          "compileRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "deviceGpuPctMean": {
+            "median": 27.88,
+            "min": 27.88,
+            "max": 27.88,
+            "total": 27.88
+          },
+          "deviceVramMiBMax": {
+            "median": 1623.0,
+            "min": 1623.0,
+            "max": 1623.0,
+            "total": 1623.0
+          },
+          "drawMax": {
+            "median": 1319,
+            "min": 1319,
+            "max": 1319,
+            "total": 1319
+          },
+          "frameMax": {
+            "median": 19.1,
+            "min": 19.1,
+            "max": 19.1,
+            "total": 19.1
+          },
+          "frameP95": {
+            "median": 16.8,
+            "min": 16.8,
+            "max": 16.8,
+            "total": 16.8
+          },
+          "frameP99": {
+            "median": 17,
+            "min": 17,
+            "max": 17,
+            "total": 17
+          },
+          "frames": {
+            "median": 271,
+            "min": 271,
+            "max": 271,
+            "total": 271
+          },
+          "linkRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "p95Draws": {
+            "median": 1318,
+            "min": 1318,
+            "max": 1318,
+            "total": 1318
+          },
+          "prewarmElapsedMs": {
+            "median": 4559.1,
+            "min": 4559.1,
+            "max": 4559.1,
+            "total": 4559.1
+          },
+          "readyMs": {
+            "median": 6115.7,
+            "min": 6115.7,
+            "max": 6115.7,
+            "total": 6115.7
+          },
+          "schoolReadyMs": {
+            "median": 1890.48,
+            "min": 1890.48,
+            "max": 1890.48,
+            "total": 1890.48
+          },
+          "stalls100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 15.8,
+            "min": 15.8,
+            "max": 15.8,
+            "total": 15.8
+          },
+          "texturesCreated": {
+            "median": 6,
+            "min": 6,
+            "max": 6,
+            "total": 6
+          },
+          "uploads": {
+            "median": 82,
+            "min": 82,
+            "max": 82,
+            "total": 82
+          }
+        }
+      },
+      {
+        "preset": "balanced",
+        "scene": "impact",
+        "phase": "warm",
+        "head": "97276b932baaf361cf980bd931f91dde20baa038",
+        "runs": 1,
+        "metrics": {
+          "compileRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "deviceGpuPctMean": {
+            "median": 35.44,
+            "min": 35.44,
+            "max": 35.44,
+            "total": 35.44
+          },
+          "deviceVramMiBMax": {
+            "median": 1606.0,
+            "min": 1606.0,
+            "max": 1606.0,
+            "total": 1606.0
+          },
+          "drawMax": {
+            "median": 1333,
+            "min": 1333,
+            "max": 1333,
+            "total": 1333
+          },
+          "frameMax": {
+            "median": 17.1,
+            "min": 17.1,
+            "max": 17.1,
+            "total": 17.1
+          },
+          "frameP95": {
+            "median": 16.8,
+            "min": 16.8,
+            "max": 16.8,
+            "total": 16.8
+          },
+          "frameP99": {
+            "median": 17,
+            "min": 17,
+            "max": 17,
+            "total": 17
+          },
+          "frames": {
+            "median": 271,
+            "min": 271,
+            "max": 271,
+            "total": 271
+          },
+          "linkRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "p95Draws": {
+            "median": 1330,
+            "min": 1330,
+            "max": 1330,
+            "total": 1330
+          },
+          "prewarmElapsedMs": {
+            "median": 4520.7,
+            "min": 4520.7,
+            "max": 4520.7,
+            "total": 4520.7
+          },
+          "readyMs": {
+            "median": 6038.58,
+            "min": 6038.58,
+            "max": 6038.58,
+            "total": 6038.58
+          },
+          "schoolReadyMs": {
+            "median": 1811.44,
+            "min": 1811.44,
+            "max": 1811.44,
+            "total": 1811.44
+          },
+          "stalls100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 8.2,
+            "min": 8.2,
+            "max": 8.2,
+            "total": 8.2
+          },
+          "texturesCreated": {
+            "median": 3,
+            "min": 3,
+            "max": 3,
+            "total": 3
+          },
+          "uploads": {
+            "median": 79,
+            "min": 79,
+            "max": 79,
+            "total": 79
+          }
+        }
+      },
+      {
+        "preset": "balanced",
+        "scene": "impact",
+        "phase": "warm",
+        "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+        "runs": 1,
+        "metrics": {
+          "compileRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "deviceGpuPctMean": {
+            "median": 35.11,
+            "min": 35.11,
+            "max": 35.11,
+            "total": 35.11
+          },
+          "deviceVramMiBMax": {
+            "median": 1604.0,
+            "min": 1604.0,
+            "max": 1604.0,
+            "total": 1604.0
+          },
+          "drawMax": {
+            "median": 1304,
+            "min": 1304,
+            "max": 1304,
+            "total": 1304
+          },
+          "frameMax": {
+            "median": 17,
+            "min": 17,
+            "max": 17,
+            "total": 17
+          },
+          "frameP95": {
+            "median": 16.8,
+            "min": 16.8,
+            "max": 16.8,
+            "total": 16.8
+          },
+          "frameP99": {
+            "median": 16.9,
+            "min": 16.9,
+            "max": 16.9,
+            "total": 16.9
+          },
+          "frames": {
+            "median": 271,
+            "min": 271,
+            "max": 271,
+            "total": 271
+          },
+          "linkRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "p95Draws": {
+            "median": 1301,
+            "min": 1301,
+            "max": 1301,
+            "total": 1301
+          },
+          "prewarmElapsedMs": {
+            "median": 4559.1,
+            "min": 4559.1,
+            "max": 4559.1,
+            "total": 4559.1
+          },
+          "readyMs": {
+            "median": 6115.7,
+            "min": 6115.7,
+            "max": 6115.7,
+            "total": 6115.7
+          },
+          "schoolReadyMs": {
+            "median": 1890.48,
+            "min": 1890.48,
+            "max": 1890.48,
+            "total": 1890.48
+          },
+          "stalls100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 6.3,
+            "min": 6.3,
+            "max": 6.3,
+            "total": 6.3
+          },
+          "texturesCreated": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "uploads": {
+            "median": 75,
+            "min": 75,
+            "max": 75,
+            "total": 75
+          }
+        }
+      },
+      {
+        "preset": "cinematic",
+        "scene": "camera",
+        "phase": "cold",
+        "head": "97276b932baaf361cf980bd931f91dde20baa038",
+        "runs": 1,
+        "metrics": {
+          "compileRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "deviceGpuPctMean": {
+            "median": 33.89,
+            "min": 33.89,
+            "max": 33.89,
+            "total": 33.89
+          },
+          "deviceVramMiBMax": {
+            "median": 1639.0,
+            "min": 1639.0,
+            "max": 1639.0,
+            "total": 1639.0
+          },
+          "drawMax": {
+            "median": 1612,
+            "min": 1612,
+            "max": 1612,
+            "total": 1612
+          },
+          "frameMax": {
+            "median": 17.4,
+            "min": 17.4,
+            "max": 17.4,
+            "total": 17.4
+          },
+          "frameP95": {
+            "median": 17,
+            "min": 17,
+            "max": 17,
+            "total": 17
+          },
+          "frameP99": {
+            "median": 17.3,
+            "min": 17.3,
+            "max": 17.3,
+            "total": 17.3
+          },
+          "frames": {
+            "median": 271,
+            "min": 271,
+            "max": 271,
+            "total": 271
+          },
+          "linkRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "p95Draws": {
+            "median": 1609,
+            "min": 1609,
+            "max": 1609,
+            "total": 1609
+          },
+          "prewarmElapsedMs": {
+            "median": 4539,
+            "min": 4539,
+            "max": 4539,
+            "total": 4539
+          },
+          "readyMs": {
+            "median": 6149.7,
+            "min": 6149.7,
+            "max": 6149.7,
+            "total": 6149.7
+          },
+          "schoolReadyMs": {
+            "median": 1909.03,
+            "min": 1909.03,
+            "max": 1909.03,
+            "total": 1909.03
+          },
+          "stalls100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 7.9,
+            "min": 7.9,
+            "max": 7.9,
+            "total": 7.9
+          },
+          "texturesCreated": {
+            "median": 1,
+            "min": 1,
+            "max": 1,
+            "total": 1
+          },
+          "uploads": {
+            "median": 78,
+            "min": 78,
+            "max": 78,
+            "total": 78
+          }
+        }
+      },
+      {
+        "preset": "cinematic",
+        "scene": "camera",
+        "phase": "cold",
+        "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+        "runs": 1,
+        "metrics": {
+          "compileRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "deviceGpuPctMean": {
+            "median": 30.22,
+            "min": 30.22,
+            "max": 30.22,
+            "total": 30.22
+          },
+          "deviceVramMiBMax": {
+            "median": 1629.0,
+            "min": 1629.0,
+            "max": 1629.0,
+            "total": 1629.0
+          },
+          "drawMax": {
+            "median": 1649,
+            "min": 1649,
+            "max": 1649,
+            "total": 1649
+          },
+          "frameMax": {
+            "median": 19.2,
+            "min": 19.2,
+            "max": 19.2,
+            "total": 19.2
+          },
+          "frameP95": {
+            "median": 16.9,
+            "min": 16.9,
+            "max": 16.9,
+            "total": 16.9
+          },
+          "frameP99": {
+            "median": 17.2,
+            "min": 17.2,
+            "max": 17.2,
+            "total": 17.2
+          },
+          "frames": {
+            "median": 271,
+            "min": 271,
+            "max": 271,
+            "total": 271
+          },
+          "linkRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "p95Draws": {
+            "median": 1643,
+            "min": 1643,
+            "max": 1643,
+            "total": 1643
+          },
+          "prewarmElapsedMs": {
+            "median": 4599.1,
+            "min": 4599.1,
+            "max": 4599.1,
+            "total": 4599.1
+          },
+          "readyMs": {
+            "median": 6173.92,
+            "min": 6173.92,
+            "max": 6173.92,
+            "total": 6173.92
+          },
+          "schoolReadyMs": {
+            "median": 1912.73,
+            "min": 1912.73,
+            "max": 1912.73,
+            "total": 1912.73
+          },
+          "stalls100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 7.3,
+            "min": 7.3,
+            "max": 7.3,
+            "total": 7.3
+          },
+          "texturesCreated": {
+            "median": 3,
+            "min": 3,
+            "max": 3,
+            "total": 3
+          },
+          "uploads": {
+            "median": 80,
+            "min": 80,
+            "max": 80,
+            "total": 80
+          }
+        }
+      },
+      {
+        "preset": "cinematic",
+        "scene": "camera",
+        "phase": "warm",
+        "head": "97276b932baaf361cf980bd931f91dde20baa038",
+        "runs": 1,
+        "metrics": {
+          "compileRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "deviceGpuPctMean": {
+            "median": 34.5,
+            "min": 34.5,
+            "max": 34.5,
+            "total": 34.5
+          },
+          "deviceVramMiBMax": {
+            "median": 1618.0,
+            "min": 1618.0,
+            "max": 1618.0,
+            "total": 1618.0
+          },
+          "drawMax": {
+            "median": 1663,
+            "min": 1663,
+            "max": 1663,
+            "total": 1663
+          },
+          "frameMax": {
+            "median": 26.6,
+            "min": 26.6,
+            "max": 26.6,
+            "total": 26.6
+          },
+          "frameP95": {
+            "median": 16.9,
+            "min": 16.9,
+            "max": 16.9,
+            "total": 16.9
+          },
+          "frameP99": {
+            "median": 16.9,
+            "min": 16.9,
+            "max": 16.9,
+            "total": 16.9
+          },
+          "frames": {
+            "median": 271,
+            "min": 271,
+            "max": 271,
+            "total": 271
+          },
+          "linkRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "p95Draws": {
+            "median": 1655,
+            "min": 1655,
+            "max": 1655,
+            "total": 1655
+          },
+          "prewarmElapsedMs": {
+            "median": 4539,
+            "min": 4539,
+            "max": 4539,
+            "total": 4539
+          },
+          "readyMs": {
+            "median": 6149.7,
+            "min": 6149.7,
+            "max": 6149.7,
+            "total": 6149.7
+          },
+          "schoolReadyMs": {
+            "median": 1909.03,
+            "min": 1909.03,
+            "max": 1909.03,
+            "total": 1909.03
+          },
+          "stalls100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 8.7,
+            "min": 8.7,
+            "max": 8.7,
+            "total": 8.7
+          },
+          "texturesCreated": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "uploads": {
+            "median": 84,
+            "min": 84,
+            "max": 84,
+            "total": 84
+          }
+        }
+      },
+      {
+        "preset": "cinematic",
+        "scene": "camera",
+        "phase": "warm",
+        "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+        "runs": 1,
+        "metrics": {
+          "compileRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "deviceGpuPctMean": {
+            "median": 34.33,
+            "min": 34.33,
+            "max": 34.33,
+            "total": 34.33
+          },
+          "deviceVramMiBMax": {
+            "median": 1610.0,
+            "min": 1610.0,
+            "max": 1610.0,
+            "total": 1610.0
+          },
+          "drawMax": {
+            "median": 1844,
+            "min": 1844,
+            "max": 1844,
+            "total": 1844
+          },
+          "frameMax": {
+            "median": 50,
+            "min": 50,
+            "max": 50,
+            "total": 50
+          },
+          "frameP95": {
+            "median": 16.8,
+            "min": 16.8,
+            "max": 16.8,
+            "total": 16.8
+          },
+          "frameP99": {
+            "median": 17.1,
+            "min": 17.1,
+            "max": 17.1,
+            "total": 17.1
+          },
+          "frames": {
+            "median": 269,
+            "min": 269,
+            "max": 269,
+            "total": 269
+          },
+          "linkRequests": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "p95Draws": {
+            "median": 1837,
+            "min": 1837,
+            "max": 1837,
+            "total": 1837
+          },
+          "prewarmElapsedMs": {
+            "median": 4599.1,
+            "min": 4599.1,
+            "max": 4599.1,
+            "total": 4599.1
+          },
+          "readyMs": {
+            "median": 6173.92,
+            "min": 6173.92,
+            "max": 6173.92,
+            "total": 6173.92
+          },
+          "schoolReadyMs": {
+            "median": 1912.73,
+            "min": 1912.73,
+            "max": 1912.73,
+            "total": 1912.73
+          },
+          "stalls100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submissions100": {
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "total": 0
+          },
+          "submitMax": {
+            "median": 11.4,
+            "min": 11.4,
+            "max": 11.4,
+            "total": 11.4
+          },
+          "texturesCreated": {
+            "median": 2,
+            "min": 2,
+            "max": 2,
+            "total": 2
+          },
+          "uploads": {
+            "median": 85,
+            "min": 85,
+            "max": 85,
+            "total": 85
+          }
+        }
+      }
+    ]
+  },
+  "pairedRuns": [
+    {
+      "kind": "coverage",
+      "preset": "balanced",
+      "scene": "impact",
+      "phase": "cold",
+      "head": "97276b932baaf361cf980bd931f91dde20baa038",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796400092079,
+          "firstFrameMs": 16.7,
+          "maxFrameMs": 19.8,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 17.3,
+          "maxRendererSubmitMs": 16.3,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "preset": 0,
+            "startAndSnapshot": 102.09999999403954,
+            "closeAndSnapshot": 0.699999988079071,
+            "repairAndSnapshot": 3.5999999940395355,
+            "clearAndSnapshot": 0.6000000238418579,
+            "modeAndSnapshot": 0.699999988079071
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 271
+        }
+      ]
+    },
+    {
+      "kind": "coverage",
+      "preset": "balanced",
+      "scene": "impact",
+      "phase": "cold",
+      "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796400109602,
+          "firstFrameMs": 16.7,
+          "maxFrameMs": 19.1,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 17,
+          "maxRendererSubmitMs": 15.8,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "preset": 0.09999999403953552,
+            "startAndSnapshot": 86.7000000178814,
+            "closeAndSnapshot": 0.699999988079071,
+            "repairAndSnapshot": 3.7000000178813934,
+            "clearAndSnapshot": 0.699999988079071,
+            "modeAndSnapshot": 0.5999999940395355
+          },
+          "vehicleGeometry": {
+            "hits": 170,
+            "misses": 64,
+            "groups": 64,
+            "bytes": 1956736
+          },
+          "staticParcelTransforms": 122,
+          "frames": 271
+        }
+      ]
+    },
+    {
+      "kind": "coverage",
+      "preset": "balanced",
+      "scene": "impact",
+      "phase": "warm",
+      "head": "97276b932baaf361cf980bd931f91dde20baa038",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796400097432,
+          "firstFrameMs": 16.6,
+          "maxFrameMs": 17.1,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 17,
+          "maxRendererSubmitMs": 8.2,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "preset": 0.09999999403953552,
+            "startAndSnapshot": 46.69999998807907,
+            "closeAndSnapshot": 0.7000000178813934,
+            "repairAndSnapshot": 2,
+            "clearAndSnapshot": 0.4000000059604645,
+            "modeAndSnapshot": 1.5
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 271
+        }
+      ]
+    },
+    {
+      "kind": "coverage",
+      "preset": "balanced",
+      "scene": "impact",
+      "phase": "warm",
+      "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796400114930,
+          "firstFrameMs": 16.7,
+          "maxFrameMs": 17,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 16.9,
+          "maxRendererSubmitMs": 6.3,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "preset": 0,
+            "startAndSnapshot": 17.69999998807907,
+            "closeAndSnapshot": 0.5,
+            "repairAndSnapshot": 1.9000000059604645,
+            "clearAndSnapshot": 0.5999999940395355,
+            "modeAndSnapshot": 0.5
+          },
+          "vehicleGeometry": {
+            "hits": 308,
+            "misses": 64,
+            "groups": 64,
+            "bytes": 1956736
+          },
+          "staticParcelTransforms": 122,
+          "frames": 271
+        }
+      ]
+    },
+    {
+      "kind": "coverage",
+      "preset": "cinematic",
+      "scene": "camera",
+      "phase": "cold",
+      "head": "97276b932baaf361cf980bd931f91dde20baa038",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796400127541,
+          "firstFrameMs": 16.7,
+          "maxFrameMs": 17.4,
+          "p95FrameMs": 17,
+          "p99FrameMs": 17.3,
+          "maxRendererSubmitMs": 7.9,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "control": 0.10000002384185791
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 271
+        }
+      ]
+    },
+    {
+      "kind": "coverage",
+      "preset": "cinematic",
+      "scene": "camera",
+      "phase": "cold",
+      "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796400145108,
+          "firstFrameMs": 16.4,
+          "maxFrameMs": 19.2,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 17.2,
+          "maxRendererSubmitMs": 7.3,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "control": 0.09999999403953552
+          },
+          "vehicleGeometry": {
+            "hits": 234,
+            "misses": 58,
+            "groups": 58,
+            "bytes": 1850160
+          },
+          "staticParcelTransforms": 122,
+          "frames": 271
+        }
+      ]
+    },
+    {
+      "kind": "coverage",
+      "preset": "cinematic",
+      "scene": "camera",
+      "phase": "warm",
+      "head": "97276b932baaf361cf980bd931f91dde20baa038",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796400132851,
+          "firstFrameMs": 16.7,
+          "maxFrameMs": 26.6,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 16.9,
+          "maxRendererSubmitMs": 8.7,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "control": 0
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 271
+        }
+      ]
+    },
+    {
+      "kind": "coverage",
+      "preset": "cinematic",
+      "scene": "camera",
+      "phase": "warm",
+      "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796400150409,
+          "firstFrameMs": 16.7,
+          "maxFrameMs": 50,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 17.1,
+          "maxRendererSubmitMs": 11.4,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "control": 0
+          },
+          "vehicleGeometry": {
+            "hits": 234,
+            "misses": 58,
+            "groups": 58,
+            "bytes": 1850160
+          },
+          "staticParcelTransforms": 122,
+          "frames": 269
+        }
+      ]
+    },
+    {
+      "kind": "primary",
+      "preset": "balanced",
+      "scene": "barrage",
+      "phase": "cold",
+      "head": "97276b932baaf361cf980bd931f91dde20baa038",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796399724994,
+          "firstFrameMs": 119.6,
+          "maxFrameMs": 119.6,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 30.4,
+          "maxRendererSubmitMs": 33,
+          "stalls100": 1,
+          "focusedStalls100": 1,
+          "rendererBlocks100": 0,
+          "links": 3,
+          "scenarioSteps": {
+            "preset": 0,
+            "startAndSnapshot": 101,
+            "closeAndSnapshot": 0.699999988079071,
+            "repairAndSnapshot": 3.4000000059604645,
+            "clearAndSnapshot": 0.5999999940395355,
+            "modeAndSnapshot": 0.6000000238418579
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 388
+        },
+        {
+          "rep": 2,
+          "startUTC": 1796399867418,
+          "firstFrameMs": 123.2,
+          "maxFrameMs": 123.2,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 33.7,
+          "maxRendererSubmitMs": 36.7,
+          "stalls100": 1,
+          "focusedStalls100": 1,
+          "rendererBlocks100": 0,
+          "links": 3,
+          "scenarioSteps": {
+            "preset": 0,
+            "startAndSnapshot": 104.5,
+            "closeAndSnapshot": 0.6000000238418579,
+            "repairAndSnapshot": 3.399999976158142,
+            "clearAndSnapshot": 0.5,
+            "modeAndSnapshot": 0.7000000178813934
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 386
+        },
+        {
+          "rep": 3,
+          "startUTC": 1796399969854,
+          "firstFrameMs": 117.6,
+          "maxFrameMs": 117.6,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 25.3,
+          "maxRendererSubmitMs": 31.6,
+          "stalls100": 1,
+          "focusedStalls100": 1,
+          "rendererBlocks100": 0,
+          "links": 3,
+          "scenarioSteps": {
+            "preset": 0.09999999403953552,
+            "startAndSnapshot": 99.30000001192093,
+            "closeAndSnapshot": 0.699999988079071,
+            "repairAndSnapshot": 3.4000000059604645,
+            "clearAndSnapshot": 0.7000000178813934,
+            "modeAndSnapshot": 0.699999988079071
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 388
+        }
+      ]
+    },
+    {
+      "kind": "primary",
+      "preset": "balanced",
+      "scene": "barrage",
+      "phase": "cold",
+      "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796399745035,
+          "firstFrameMs": 112.9,
+          "maxFrameMs": 112.9,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 27.4,
+          "maxRendererSubmitMs": 25.8,
+          "stalls100": 1,
+          "focusedStalls100": 1,
+          "rendererBlocks100": 0,
+          "links": 3,
+          "scenarioSteps": {
+            "preset": 0.09999999403953552,
+            "startAndSnapshot": 88.7000000178814,
+            "closeAndSnapshot": 0.7999999821186066,
+            "repairAndSnapshot": 3.5,
+            "clearAndSnapshot": 0.7000000178813934,
+            "modeAndSnapshot": 0.699999988079071
+          },
+          "vehicleGeometry": {
+            "hits": 167,
+            "misses": 64,
+            "groups": 64,
+            "bytes": 1956736
+          },
+          "staticParcelTransforms": 122,
+          "frames": 388
+        },
+        {
+          "rep": 2,
+          "startUTC": 1796399846905,
+          "firstFrameMs": 111.5,
+          "maxFrameMs": 111.5,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 26.9,
+          "maxRendererSubmitMs": 29.2,
+          "stalls100": 1,
+          "focusedStalls100": 1,
+          "rendererBlocks100": 0,
+          "links": 3,
+          "scenarioSteps": {
+            "preset": 0,
+            "startAndSnapshot": 88.90000000596046,
+            "closeAndSnapshot": 0.7999999821186066,
+            "repairAndSnapshot": 3.300000011920929,
+            "clearAndSnapshot": 0.699999988079071,
+            "modeAndSnapshot": 0.5999999940395355
+          },
+          "vehicleGeometry": {
+            "hits": 155,
+            "misses": 64,
+            "groups": 64,
+            "bytes": 1956736
+          },
+          "staticParcelTransforms": 122,
+          "frames": 388
+        },
+        {
+          "rep": 3,
+          "startUTC": 1796399989831,
+          "firstFrameMs": 108.4,
+          "maxFrameMs": 108.4,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 25.2,
+          "maxRendererSubmitMs": 30.5,
+          "stalls100": 1,
+          "focusedStalls100": 1,
+          "rendererBlocks100": 0,
+          "links": 3,
+          "scenarioSteps": {
+            "preset": 0.09999999403953552,
+            "startAndSnapshot": 85.7000000178814,
+            "closeAndSnapshot": 0.7999999821186066,
+            "repairAndSnapshot": 3.4000000059604645,
+            "clearAndSnapshot": 0.5999999940395355,
+            "modeAndSnapshot": 0.5999999940395355
+          },
+          "vehicleGeometry": {
+            "hits": 155,
+            "misses": 64,
+            "groups": 64,
+            "bytes": 1956736
+          },
+          "staticParcelTransforms": 122,
+          "frames": 388
+        }
+      ]
+    },
+    {
+      "kind": "primary",
+      "preset": "balanced",
+      "scene": "barrage",
+      "phase": "warm",
+      "head": "97276b932baaf361cf980bd931f91dde20baa038",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796399731661,
+          "firstFrameMs": 62.7,
+          "maxFrameMs": 62.7,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 16.9,
+          "maxRendererSubmitMs": 9.9,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "preset": 0.09999999403953552,
+            "startAndSnapshot": 49,
+            "closeAndSnapshot": 0.7000000178813934,
+            "repairAndSnapshot": 2,
+            "clearAndSnapshot": 0.5999999940395355,
+            "modeAndSnapshot": 0.5
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 392
+        },
+        {
+          "rep": 2,
+          "startUTC": 1796399874086,
+          "firstFrameMs": 65.4,
+          "maxFrameMs": 65.4,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 16.9,
+          "maxRendererSubmitMs": 9.4,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "preset": 0,
+            "startAndSnapshot": 51.5,
+            "closeAndSnapshot": 0.6000000238418579,
+            "repairAndSnapshot": 2.199999988079071,
+            "clearAndSnapshot": 0.699999988079071,
+            "modeAndSnapshot": 0.5
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 392
+        },
+        {
+          "rep": 3,
+          "startUTC": 1796399976510,
+          "firstFrameMs": 66.2,
+          "maxFrameMs": 66.2,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 16.9,
+          "maxRendererSubmitMs": 9.8,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "preset": 0,
+            "startAndSnapshot": 48.099999994039536,
+            "closeAndSnapshot": 0.5999999940395355,
+            "repairAndSnapshot": 2,
+            "clearAndSnapshot": 0.6000000238418579,
+            "modeAndSnapshot": 0.5
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 391
+        }
+      ]
+    },
+    {
+      "kind": "primary",
+      "preset": "balanced",
+      "scene": "barrage",
+      "phase": "warm",
+      "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796399751687,
+          "firstFrameMs": 38.5,
+          "maxFrameMs": 38.5,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 16.9,
+          "maxRendererSubmitMs": 6.6,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "preset": 0,
+            "startAndSnapshot": 18.69999998807907,
+            "closeAndSnapshot": 0.5999999940395355,
+            "repairAndSnapshot": 2.2999999821186066,
+            "clearAndSnapshot": 0.7000000178813934,
+            "modeAndSnapshot": 0.5999999940395355
+          },
+          "vehicleGeometry": {
+            "hits": 317,
+            "misses": 64,
+            "groups": 64,
+            "bytes": 1956736
+          },
+          "staticParcelTransforms": 122,
+          "frames": 391
+        },
+        {
+          "rep": 2,
+          "startUTC": 1796399853549,
+          "firstFrameMs": 31.2,
+          "maxFrameMs": 31.2,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 17,
+          "maxRendererSubmitMs": 6.5,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "preset": 0,
+            "startAndSnapshot": 18.200000017881393,
+            "closeAndSnapshot": 0.5999999940395355,
+            "repairAndSnapshot": 2.0999999940395355,
+            "clearAndSnapshot": 0.5,
+            "modeAndSnapshot": 0.5
+          },
+          "vehicleGeometry": {
+            "hits": 305,
+            "misses": 64,
+            "groups": 64,
+            "bytes": 1956736
+          },
+          "staticParcelTransforms": 122,
+          "frames": 392
+        },
+        {
+          "rep": 3,
+          "startUTC": 1796399996464,
+          "firstFrameMs": 38.2,
+          "maxFrameMs": 38.2,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 16.9,
+          "maxRendererSubmitMs": 8.2,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "preset": 0,
+            "startAndSnapshot": 19,
+            "closeAndSnapshot": 0.7000000178813934,
+            "repairAndSnapshot": 2,
+            "clearAndSnapshot": 0.7999999821186066,
+            "modeAndSnapshot": 0.6000000238418579
+          },
+          "vehicleGeometry": {
+            "hits": 305,
+            "misses": 64,
+            "groups": 64,
+            "bytes": 1956736
+          },
+          "staticParcelTransforms": 122,
+          "frames": 391
+        }
+      ]
+    },
+    {
+      "kind": "primary",
+      "preset": "cinematic",
+      "scene": "reset",
+      "phase": "cold",
+      "head": "97276b932baaf361cf980bd931f91dde20baa038",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796399765236,
+          "firstFrameMs": 128.4,
+          "maxFrameMs": 317.6,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 20.7,
+          "maxRendererSubmitMs": 292,
+          "stalls100": 2,
+          "focusedStalls100": 2,
+          "rendererBlocks100": 1,
+          "links": 4,
+          "scenarioSteps": {
+            "control": 76.09999999403954
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 393
+        },
+        {
+          "rep": 2,
+          "startUTC": 1796399909615,
+          "firstFrameMs": 147.5,
+          "maxFrameMs": 305,
+          "p95FrameMs": 17,
+          "p99FrameMs": 28.6,
+          "maxRendererSubmitMs": 278.9,
+          "stalls100": 2,
+          "focusedStalls100": 2,
+          "rendererBlocks100": 1,
+          "links": 4,
+          "scenarioSteps": {
+            "control": 85.80000001192093
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 391
+        },
+        {
+          "rep": 3,
+          "startUTC": 1796400010047,
+          "firstFrameMs": 131.9,
+          "maxFrameMs": 308.8,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 21.5,
+          "maxRendererSubmitMs": 284.2,
+          "stalls100": 2,
+          "focusedStalls100": 2,
+          "rendererBlocks100": 1,
+          "links": 4,
+          "scenarioSteps": {
+            "control": 79.2999999821186
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 392
+        }
+      ]
+    },
+    {
+      "kind": "primary",
+      "preset": "cinematic",
+      "scene": "reset",
+      "phase": "cold",
+      "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796399785873,
+          "firstFrameMs": 96.1,
+          "maxFrameMs": 96.1,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 19.2,
+          "maxRendererSubmitMs": 34.9,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 3,
+          "scenarioSteps": {
+            "control": 44.79999998211861
+          },
+          "vehicleGeometry": {
+            "hits": 200,
+            "misses": 64,
+            "groups": 64,
+            "bytes": 1956736
+          },
+          "staticParcelTransforms": 122,
+          "frames": 394
+        },
+        {
+          "rep": 2,
+          "startUTC": 1796399887691,
+          "firstFrameMs": 95.7,
+          "maxFrameMs": 95.7,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 18.9,
+          "maxRendererSubmitMs": 34.6,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 3,
+          "scenarioSteps": {
+            "control": 41.89999997615814
+          },
+          "vehicleGeometry": {
+            "hits": 227,
+            "misses": 64,
+            "groups": 64,
+            "bytes": 1956736
+          },
+          "staticParcelTransforms": 122,
+          "frames": 392
+        },
+        {
+          "rep": 3,
+          "startUTC": 1796400030517,
+          "firstFrameMs": 97.5,
+          "maxFrameMs": 97.5,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 18.7,
+          "maxRendererSubmitMs": 38.9,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 3,
+          "scenarioSteps": {
+            "control": 44.20000001788139
+          },
+          "vehicleGeometry": {
+            "hits": 218,
+            "misses": 58,
+            "groups": 58,
+            "bytes": 1850160
+          },
+          "staticParcelTransforms": 122,
+          "frames": 393
+        }
+      ]
+    },
+    {
+      "kind": "primary",
+      "preset": "cinematic",
+      "scene": "reset",
+      "phase": "warm",
+      "head": "97276b932baaf361cf980bd931f91dde20baa038",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796399772289,
+          "firstFrameMs": 43.5,
+          "maxFrameMs": 43.5,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 16.9,
+          "maxRendererSubmitMs": 21.9,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 1,
+          "scenarioSteps": {
+            "control": 31.399999976158142
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 394
+        },
+        {
+          "rep": 2,
+          "startUTC": 1796399916698,
+          "firstFrameMs": 52,
+          "maxFrameMs": 52,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 17.2,
+          "maxRendererSubmitMs": 26.3,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 1,
+          "scenarioSteps": {
+            "control": 41
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 394
+        },
+        {
+          "rep": 3,
+          "startUTC": 1796400017099,
+          "firstFrameMs": 51.8,
+          "maxFrameMs": 51.8,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 17,
+          "maxRendererSubmitMs": 20.5,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 1,
+          "scenarioSteps": {
+            "control": 41.30000001192093
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 395
+        }
+      ]
+    },
+    {
+      "kind": "primary",
+      "preset": "cinematic",
+      "scene": "reset",
+      "phase": "warm",
+      "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796399792659,
+          "firstFrameMs": 31.3,
+          "maxFrameMs": 31.3,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 17,
+          "maxRendererSubmitMs": 8.8,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "control": 19.900000005960464
+          },
+          "vehicleGeometry": {
+            "hits": 340,
+            "misses": 64,
+            "groups": 64,
+            "bytes": 1956736
+          },
+          "staticParcelTransforms": 122,
+          "frames": 394
+        },
+        {
+          "rep": 2,
+          "startUTC": 1796399894461,
+          "firstFrameMs": 35.2,
+          "maxFrameMs": 35.2,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 16.9,
+          "maxRendererSubmitMs": 11.6,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "control": 22.899999976158142
+          },
+          "vehicleGeometry": {
+            "hits": 365,
+            "misses": 64,
+            "groups": 64,
+            "bytes": 1956736
+          },
+          "staticParcelTransforms": 122,
+          "frames": 393
+        },
+        {
+          "rep": 3,
+          "startUTC": 1796400037304,
+          "firstFrameMs": 35.5,
+          "maxFrameMs": 70.5,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 17.2,
+          "maxRendererSubmitMs": 10.7,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "control": 23.80000001192093
+          },
+          "vehicleGeometry": {
+            "hits": 395,
+            "misses": 58,
+            "groups": 58,
+            "bytes": 1850160
+          },
+          "staticParcelTransforms": 122,
+          "frames": 392
+        }
+      ]
+    },
+    {
+      "kind": "primary",
+      "preset": "cinematic",
+      "scene": "transition",
+      "phase": "cold",
+      "head": "97276b932baaf361cf980bd931f91dde20baa038",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796399806096,
+          "firstFrameMs": 136.5,
+          "maxFrameMs": 136.5,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 37.1,
+          "maxRendererSubmitMs": 37,
+          "stalls100": 1,
+          "focusedStalls100": 1,
+          "rendererBlocks100": 0,
+          "links": 3,
+          "scenarioSteps": {
+            "preset": 0.09999999403953552,
+            "startAndSnapshot": 115,
+            "closeAndSnapshot": 0.7999999821186066,
+            "repairAndSnapshot": 3.7000000178813934,
+            "clearAndSnapshot": 1.0999999940395355,
+            "modeAndSnapshot": 1.4000000059604645
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 379
+        },
+        {
+          "rep": 2,
+          "startUTC": 1796399949936,
+          "firstFrameMs": 131.9,
+          "maxFrameMs": 131.9,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 30.7,
+          "maxRendererSubmitMs": 43,
+          "stalls100": 1,
+          "focusedStalls100": 1,
+          "rendererBlocks100": 0,
+          "links": 3,
+          "scenarioSteps": {
+            "preset": 0.10000002384185791,
+            "startAndSnapshot": 110.7999999821186,
+            "closeAndSnapshot": 0.800000011920929,
+            "repairAndSnapshot": 4,
+            "clearAndSnapshot": 1,
+            "modeAndSnapshot": 1.2999999821186066
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 381
+        },
+        {
+          "rep": 3,
+          "startUTC": 1796400050879,
+          "firstFrameMs": 132.9,
+          "maxFrameMs": 132.9,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 39.7,
+          "maxRendererSubmitMs": 41.7,
+          "stalls100": 1,
+          "focusedStalls100": 1,
+          "rendererBlocks100": 0,
+          "links": 3,
+          "scenarioSteps": {
+            "preset": 0.09999999403953552,
+            "startAndSnapshot": 112.30000001192093,
+            "closeAndSnapshot": 0.699999988079071,
+            "repairAndSnapshot": 3.7000000178813934,
+            "clearAndSnapshot": 0.9000000059604645,
+            "modeAndSnapshot": 0.7999999821186066
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 379
+        }
+      ]
+    },
+    {
+      "kind": "primary",
+      "preset": "cinematic",
+      "scene": "transition",
+      "phase": "cold",
+      "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796399826508,
+          "firstFrameMs": 108.9,
+          "maxFrameMs": 108.9,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 36.5,
+          "maxRendererSubmitMs": 33.2,
+          "stalls100": 1,
+          "focusedStalls100": 1,
+          "rendererBlocks100": 0,
+          "links": 3,
+          "scenarioSteps": {
+            "preset": 0.09999999403953552,
+            "startAndSnapshot": 86.90000000596046,
+            "closeAndSnapshot": 0.8999999761581421,
+            "repairAndSnapshot": 4,
+            "clearAndSnapshot": 0.800000011920929,
+            "modeAndSnapshot": 1.0999999940395355
+          },
+          "vehicleGeometry": {
+            "hits": 178,
+            "misses": 57,
+            "groups": 57,
+            "bytes": 1849320
+          },
+          "staticParcelTransforms": 122,
+          "frames": 381
+        },
+        {
+          "rep": 2,
+          "startUTC": 1796399930140,
+          "firstFrameMs": 105.6,
+          "maxFrameMs": 105.6,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 34.5,
+          "maxRendererSubmitMs": 39.5,
+          "stalls100": 1,
+          "focusedStalls100": 1,
+          "rendererBlocks100": 0,
+          "links": 3,
+          "scenarioSteps": {
+            "preset": 0.09999999403953552,
+            "startAndSnapshot": 85.5,
+            "closeAndSnapshot": 0.6000000238418579,
+            "repairAndSnapshot": 3.7999999821186066,
+            "clearAndSnapshot": 0.9000000059604645,
+            "modeAndSnapshot": 0.800000011920929
+          },
+          "vehicleGeometry": {
+            "hits": 182,
+            "misses": 57,
+            "groups": 57,
+            "bytes": 1849320
+          },
+          "staticParcelTransforms": 122,
+          "frames": 381
+        },
+        {
+          "rep": 3,
+          "startUTC": 1796400070822,
+          "firstFrameMs": 109.6,
+          "maxFrameMs": 109.6,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 37.4,
+          "maxRendererSubmitMs": 34.5,
+          "stalls100": 1,
+          "focusedStalls100": 1,
+          "rendererBlocks100": 0,
+          "links": 3,
+          "scenarioSteps": {
+            "preset": 0,
+            "startAndSnapshot": 85.19999998807907,
+            "closeAndSnapshot": 0.9000000059604645,
+            "repairAndSnapshot": 4.199999988079071,
+            "clearAndSnapshot": 1,
+            "modeAndSnapshot": 0.9000000059604645
+          },
+          "vehicleGeometry": {
+            "hits": 175,
+            "misses": 64,
+            "groups": 64,
+            "bytes": 1956736
+          },
+          "staticParcelTransforms": 122,
+          "frames": 381
+        }
+      ]
+    },
+    {
+      "kind": "primary",
+      "preset": "cinematic",
+      "scene": "transition",
+      "phase": "warm",
+      "head": "97276b932baaf361cf980bd931f91dde20baa038",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796399812777,
+          "firstFrameMs": 52.9,
+          "maxFrameMs": 52.9,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 17,
+          "maxRendererSubmitMs": 7.3,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "preset": 1.2999999821186066,
+            "startAndSnapshot": 35.900000005960464,
+            "closeAndSnapshot": 0.5999999940395355,
+            "repairAndSnapshot": 1.800000011920929,
+            "clearAndSnapshot": 0.5999999940395355,
+            "modeAndSnapshot": 0.5999999940395355
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 391
+        },
+        {
+          "rep": 2,
+          "startUTC": 1796399956601,
+          "firstFrameMs": 47.2,
+          "maxFrameMs": 47.2,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 17,
+          "maxRendererSubmitMs": 7.9,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "preset": 2,
+            "startAndSnapshot": 31.600000023841858,
+            "closeAndSnapshot": 0.5,
+            "repairAndSnapshot": 1.7999999821186066,
+            "clearAndSnapshot": 0.5,
+            "modeAndSnapshot": 0.4000000059604645
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 390
+        },
+        {
+          "rep": 3,
+          "startUTC": 1796400057537,
+          "firstFrameMs": 50.2,
+          "maxFrameMs": 50.2,
+          "p95FrameMs": 16.8,
+          "p99FrameMs": 16.9,
+          "maxRendererSubmitMs": 13.3,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "preset": 1.4000000059604645,
+            "startAndSnapshot": 34.29999998211861,
+            "closeAndSnapshot": 0.6000000238418579,
+            "repairAndSnapshot": 1.5999999940395355,
+            "clearAndSnapshot": 0.5999999940395355,
+            "modeAndSnapshot": 0.4000000059604645
+          },
+          "vehicleGeometry": null,
+          "staticParcelTransforms": null,
+          "frames": 390
+        }
+      ]
+    },
+    {
+      "kind": "primary",
+      "preset": "cinematic",
+      "scene": "transition",
+      "phase": "warm",
+      "head": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+      "runs": [
+        {
+          "rep": 1,
+          "startUTC": 1796399833150,
+          "firstFrameMs": 35.1,
+          "maxFrameMs": 35.1,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 17.4,
+          "maxRendererSubmitMs": 7.2,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "preset": 1.399999976158142,
+            "startAndSnapshot": 15.100000023841858,
+            "closeAndSnapshot": 0.5999999940395355,
+            "repairAndSnapshot": 1.7999999821186066,
+            "clearAndSnapshot": 0.6000000238418579,
+            "modeAndSnapshot": 0.3999999761581421
+          },
+          "vehicleGeometry": {
+            "hits": 309,
+            "misses": 64,
+            "groups": 64,
+            "bytes": 1956736
+          },
+          "staticParcelTransforms": 122,
+          "frames": 391
+        },
+        {
+          "rep": 2,
+          "startUTC": 1796399936783,
+          "firstFrameMs": 30.3,
+          "maxFrameMs": 34,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 17.2,
+          "maxRendererSubmitMs": 7.3,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "preset": 1.600000023841858,
+            "startAndSnapshot": 13.399999976158142,
+            "closeAndSnapshot": 0.6000000238418579,
+            "repairAndSnapshot": 1.7999999821186066,
+            "clearAndSnapshot": 0.5,
+            "modeAndSnapshot": 0.5999999940395355
+          },
+          "vehicleGeometry": {
+            "hits": 324,
+            "misses": 63,
+            "groups": 63,
+            "bytes": 1955896
+          },
+          "staticParcelTransforms": 122,
+          "frames": 391
+        },
+        {
+          "rep": 3,
+          "startUTC": 1796400077461,
+          "firstFrameMs": 36.3,
+          "maxFrameMs": 36.3,
+          "p95FrameMs": 16.9,
+          "p99FrameMs": 17.3,
+          "maxRendererSubmitMs": 7.6,
+          "stalls100": 0,
+          "focusedStalls100": 0,
+          "rendererBlocks100": 0,
+          "links": 0,
+          "scenarioSteps": {
+            "preset": 1.800000011920929,
+            "startAndSnapshot": 16,
+            "closeAndSnapshot": 0.5999999940395355,
+            "repairAndSnapshot": 1.7999999821186066,
+            "clearAndSnapshot": 0.6000000238418579,
+            "modeAndSnapshot": 0.5
+          },
+          "vehicleGeometry": {
+            "hits": 326,
+            "misses": 64,
+            "groups": 64,
+            "bytes": 1956736
+          },
+          "staticParcelTransforms": 122,
+          "frames": 391
+        }
+      ]
+    }
+  ],
+  "primaryNavigationReadyMs": {
+    "97276b932baaf361cf980bd931f91dde20baa038": {
+      "median": 6162.35,
+      "min": 5915.28,
+      "max": 6271.18
+    },
+    "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33": {
+      "median": 6148.18,
+      "min": 6025.06,
+      "max": 6503.01
+    }
+  },
+  "regressions": {
+    "source": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+    "checks": [
+      {
+        "name": "production bootstrap completed",
+        "result": {
+          "warmup": {
+            "state": "ready",
+            "textureUploads": 88,
+            "estimatedUploadBytes": 100648998,
+            "maxUploadMs": 133.09999999403954,
+            "shaderVariants": 119,
+            "worldPrograms": [
+              {
+                "shadows": false,
+                "added": 97,
+                "elapsedMs": 82.09999999403954
+              },
+              {
+                "shadows": true,
+                "added": 97,
+                "elapsedMs": 151.90000000596046
+              }
+            ],
+            "shadowConfigurations": [
+              false,
+              true
+            ],
+            "linkMs": 3772.0999999940395,
+            "reflectionMs": 80.60000002384186,
+            "reflectedPrograms": 194,
+            "residencyDraws": [
+              {
+                "shadows": false,
+                "ms": 61.39999997615814
+              },
+              {
+                "shadows": true,
+                "ms": 63.80000001192093
+              }
+            ],
+            "assetsReady": true,
+            "elapsedMs": 4542.699999988079,
+            "errors": []
+          },
+          "cells": [
+            {
+              "originals": 0,
+              "instanceBatches": 0,
+              "mergedBatches": 0,
+              "savedDraws": 0
+            },
+            {
+              "originals": 0,
+              "instanceBatches": 0,
+              "mergedBatches": 0,
+              "savedDraws": 0
+            },
+            {
+              "originals": 266,
+              "instanceBatches": 0,
+              "mergedBatches": 34,
+              "savedDraws": 232
+            },
+            {
+              "originals": 6,
+              "instanceBatches": 0,
+              "mergedBatches": 1,
+              "savedDraws": 5
+            }
+          ],
+          "staticParcelTransforms": 122,
+          "vehicleGeometry": {
+            "hits": 0,
+            "misses": 0,
+            "groups": 0,
+            "bytes": 0
+          }
+        }
+      },
+      {
+        "name": "traffic geometry sharing preserves triangles and per-vehicle control",
+        "result": {
+          "result": [
+            {
+              "style": "sedan",
+              "identical": true,
+              "shared": true,
+              "sharedDisposals": 0,
+              "controls": true
+            },
+            {
+              "style": "wagon",
+              "identical": true,
+              "shared": true,
+              "sharedDisposals": 0,
+              "controls": true
+            },
+            {
+              "style": "crossover",
+              "identical": true,
+              "shared": true,
+              "sharedDisposals": 0,
+              "controls": true
+            }
+          ],
+          "cache": {
+            "hits": 51,
+            "misses": 31,
+            "groups": 31,
+            "bytes": 1121912
+          }
+        }
+      },
+      {
+        "name": "original parcels keep cached transforms and new children keep live transforms",
+        "result": {
+          "count": 122,
+          "cached": true,
+          "before": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            255.88,
+            0,
+            22.06,
+            1
+          ],
+          "after": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            255.88,
+            0,
+            22.06,
+            1
+          ],
+          "replacementZ": 8.5
+        }
+      },
+      {
+        "name": "global warmup is shared and restores renderer state on success and failure",
+        "result": {
+          "single": true,
+          "caught": true,
+          "initial": {
+            "target": true,
+            "viewport": [
+              1,
+              2,
+              13,
+              12
+            ],
+            "scissor": [
+              3,
+              4,
+              7,
+              6
+            ],
+            "scissorTest": true,
+            "shadows": false,
+            "autoClear": true,
+            "visibility": "",
+            "camera": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              3,
+              1
+            ],
+            "targetViewport": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "targetScissor": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "targetScissorTest": false,
+            "boundViewport": [
+              0,
+              1,
+              11,
+              10
+            ],
+            "boundScissor": [
+              2,
+              3,
+              6,
+              5
+            ],
+            "boundScissorTest": true
+          },
+          "after": {
+            "target": true,
+            "viewport": [
+              1,
+              2,
+              13,
+              12
+            ],
+            "scissor": [
+              3,
+              4,
+              7,
+              6
+            ],
+            "scissorTest": true,
+            "shadows": false,
+            "autoClear": true,
+            "visibility": "",
+            "camera": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              3,
+              1
+            ],
+            "targetViewport": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "targetScissor": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "targetScissorTest": false,
+            "boundViewport": [
+              0,
+              1,
+              11,
+              10
+            ],
+            "boundScissor": [
+              2,
+              3,
+              6,
+              5
+            ],
+            "boundScissorTest": true
+          },
+          "afterThrow": {
+            "target": true,
+            "viewport": [
+              1,
+              2,
+              13,
+              12
+            ],
+            "scissor": [
+              3,
+              4,
+              7,
+              6
+            ],
+            "scissorTest": true,
+            "shadows": false,
+            "autoClear": true,
+            "visibility": "",
+            "camera": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              3,
+              1
+            ],
+            "targetViewport": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "targetScissor": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "targetScissorTest": false,
+            "boundViewport": [
+              0,
+              1,
+              11,
+              10
+            ],
+            "boundScissor": [
+              2,
+              3,
+              6,
+              5
+            ],
+            "boundScissorTest": true
+          }
+        }
+      },
+      {
+        "name": "Park13 breach changes the struck owner and repair restores it",
+        "result": {
+          "before": 0,
+          "collider": "park13-1012856",
+          "damage": 0.05,
+          "proxy": "breach-triangles",
+          "changed": [],
+          "repaired": 0
+        }
+      },
+      {
+        "name": "legacy damage owner, collapse rendering and repair",
+        "result": {
+          "hits": [
+            {
+              "damage": 0.09999999999999999,
+              "visible": true
+            },
+            {
+              "damage": 0.6,
+              "visible": true
+            },
+            {
+              "damage": 1,
+              "visible": false
+            }
+          ],
+          "reappeared": [],
+          "changed": [],
+          "school": 0,
+          "full": true,
+          "repaired": {
+            "damage": 0,
+            "visible": true
+          }
+        }
+      },
+      {
+        "name": "water main and subway suppression with one train",
+        "result": {
+          "enabled": false,
+          "drawBatches": 6,
+          "waterVisualsEnabled": false,
+          "blockedWaterCalls": 50,
+          "waterBillboards": 0,
+          "renderedWaterBillboards": 0,
+          "activeWaterParticles": 0,
+          "activeRuptureParticles": 0,
+          "structureSmokeEnabled": true,
+          "ruptureSprayEnabled": false,
+          "farStructureSmokeEnabled": false,
+          "activeDustPuffs": 60,
+          "activeBrickDustPuffs": 0,
+          "activeSparks": 41,
+          "smokePuffs": 23,
+          "windStrength": 0,
+          "submittedBillboards": 141,
+          "billboardCapacity": 1452,
+          "waterfalls": [
+            {
+              "name": "subway-waterfall-north",
+              "visible": false
+            },
+            {
+              "name": "subway-waterfall-south",
+              "visible": false
+            }
+          ],
+          "waterOnly": 1,
+          "subway": 1,
+          "waterShots": 0,
+          "runoff": {
+            "activeDrains": 14,
+            "runoffVolume": 0.36,
+            "isFlowing": true,
+            "ripplePulse": 2.26,
+            "gutterWidthMeters": 0.68,
+            "northGutterZ": 6.4099999999999975,
+            "southGutterZ": 27.41
+          },
+          "suppression": [
+            0.8799999999999997
+          ],
+          "train": 1
+        }
+      },
+      {
+        "name": "ordinary keyboard control responds on the production frame path",
+        "result": {
+          "before": {
+            "paved": false,
+            "phase": 0,
+            "x": 0,
+            "y": 22,
+            "speed": 0,
+            "facing": 1,
+            "turn": 0,
+            "landing": 0,
+            "takeoff": 0,
+            "hp": 100,
+            "score": 0,
+            "feet": [
+              {
+                "planted": false,
+                "position": [
+                  -0.4591316394598243,
+                  20.36750432030813,
+                  15.794510739497287
+                ]
+              },
+              {
+                "planted": false,
+                "position": [
+                  -0.38687782677348953,
+                  20.554944798355617,
+                  13.955852094250266
+                ]
+              },
+              {
+                "planted": false,
+                "position": [
+                  0.38641036936938516,
+                  20.366768046586316,
+                  15.827662965215506
+                ]
+              },
+              {
+                "planted": false,
+                "position": [
+                  0.45866418205572,
+                  20.554208524633804,
+                  13.989004319968483
+                ]
+              }
+            ],
+            "cars": [
+              {
+                "x": 62.80866421293467,
+                "z": 19,
+                "lane": 19,
+                "kick": 0
+              },
+              {
+                "x": 10.111017599701881,
+                "z": 23,
+                "lane": 23,
+                "kick": 0
+              },
+              {
+                "x": 5.13237236533314,
+                "z": 19,
+                "lane": 19,
+                "kick": 0
+              },
+              {
+                "x": 594.0799999999999,
+                "z": 19,
+                "lane": 19,
+                "kick": 0
+              },
+              {
+                "x": -101.81,
+                "z": 13.5,
+                "lane": 13.5,
+                "kick": 0
+              },
+              {
+                "x": 64.29448212496936,
+                "z": 10,
+                "lane": 10,
+                "kick": 0
+              },
+              {
+                "x": -23.683792701922357,
+                "z": 23,
+                "lane": 23,
+                "kick": 0
+              },
+              {
+                "x": -48.26438773423433,
+                "z": 23,
+                "lane": 23,
+                "kick": 0
+              },
+              {
+                "x": -34.42882495932281,
+                "z": 19,
+                "lane": 19,
+                "kick": 0
+              },
+              {
+                "x": 5.720597682520747,
+                "z": 13.5,
+                "lane": 13.5,
+                "kick": 0
+              },
+              {
+                "x": -65.16903621610254,
+                "z": 23,
+                "lane": 23,
+                "kick": 0
+              },
+              {
+                "x": 25.46209380030632,
+                "z": 19,
+                "lane": 19,
+                "kick": 0
+              },
+              {
+                "x": 36.079340069554746,
+                "z": 13.5,
+                "lane": 13.5,
+                "kick": 0
+              },
+              {
+                "x": -7.60575792286545,
+                "z": 13.5,
+                "lane": 13.5,
+                "kick": 0
+              },
+              {
+                "x": 77.56,
+                "z": 13.5,
+                "lane": 13.5,
+                "kick": 0
+              },
+              {
+                "x": 21.80336380377412,
+                "z": 13.5,
+                "lane": 13.5,
+                "kick": 0
+              },
+              {
+                "x": -109.37121369875968,
+                "z": 23,
+                "lane": 23,
+                "kick": 0
+              },
+              {
+                "x": -437.1,
+                "z": 10,
+                "lane": 10,
+                "kick": 0
+              }
+            ]
+          },
+          "after": {
+            "paved": false,
+            "phase": 0,
+            "x": 16.38666666666667,
+            "y": 22,
+            "speed": 22,
+            "facing": 1,
+            "turn": 0,
+            "landing": 0,
+            "takeoff": 0,
+            "hp": 100,
+            "score": 0,
+            "feet": [
+              {
+                "planted": false,
+                "position": [
+                  13.869397632136177,
+                  22.79759658980303,
+                  15.04508691163397
+                ]
+              },
+              {
+                "planted": false,
+                "position": [
+                  15.455447755250784,
+                  22.26561699404501,
+                  14.630096650333611
+                ]
+              },
+              {
+                "planted": false,
+                "position": [
+                  14.226610168825006,
+                  23.345242900941486,
+                  15.708474741932326
+                ]
+              },
+              {
+                "planted": false,
+                "position": [
+                  15.812660291939608,
+                  22.813263305183465,
+                  15.293484480631967
+                ]
+              }
+            ],
+            "cars": [
+              {
+                "x": 55.62729574906446,
+                "z": 19,
+                "lane": 19,
+                "kick": 0
+              },
+              {
+                "x": 3.3428187949547867,
+                "z": 23,
+                "lane": 23,
+                "kick": 0
+              },
+              {
+                "x": -2.685213937264907,
+                "z": 19,
+                "lane": 19,
+                "kick": 0
+              },
+              {
+                "x": -95.71765548914063,
+                "z": 13.5,
+                "lane": 13.5,
+                "kick": 0
+              },
+              {
+                "x": 72.40221131981961,
+                "z": 10,
+                "lane": 10,
+                "kick": 0
+              },
+              {
+                "x": -31.400232852812245,
+                "z": 23,
+                "lane": 23,
+                "kick": 0
+              },
+              {
+                "x": -52.476747769386286,
+                "z": 23,
+                "lane": 23,
+                "kick": 0
+              },
+              {
+                "x": -41.694198623856884,
+                "z": 19,
+                "lane": 19,
+                "kick": 0
+              },
+              {
+                "x": 12.193866272374988,
+                "z": 10.03403992052515,
+                "lane": 10,
+                "kick": 0
+              },
+              {
+                "x": -73.04460834009906,
+                "z": 23,
+                "lane": 23,
+                "kick": 0
+              },
+              {
+                "x": 20.5232176185463,
+                "z": 19,
+                "lane": 19,
+                "kick": 0
+              },
+              {
+                "x": 43.682226154878215,
+                "z": 13.5,
+                "lane": 13.5,
+                "kick": 0
+              },
+              {
+                "x": -1.3780795896054594,
+                "z": 13.5,
+                "lane": 13.5,
+                "kick": 0
+              },
+              {
+                "x": 82.06242539569425,
+                "z": 13.5,
+                "lane": 13.5,
+                "kick": 0
+              },
+              {
+                "x": 27.305048448324214,
+                "z": 13.5,
+                "lane": 13.5,
+                "kick": 0
+              },
+              {
+                "x": -116.54866900241068,
+                "z": 23,
+                "lane": 23,
+                "kick": 0
+              },
+              {
+                "x": -264.66272468680893,
+                "z": 10,
+                "lane": 10,
+                "kick": 0
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "assisted school defeat and ordinary Play Again button",
+        "result": {
+          "defeated": {
+            "active": false,
+            "hp": 0,
+            "button": "PLAY AGAIN"
+          },
+          "retried": {
+            "active": true,
+            "hp": 100,
+            "water": false
+          }
+        }
+      },
+      {
+        "name": "spatial cells preserve pixels, cull offscreen, and scale to 5000 models",
+        "result": [
+          {
+            "count": 1000,
+            "stats": {
+              "originals": 1000,
+              "instanceBatches": 200,
+              "mergedBatches": 0,
+              "savedDraws": 800
+            },
+            "before": {
+              "samples": [
+                3,
+                2.5,
+                2.5,
+                2.0999999940395355,
+                2.2000000178813934,
+                2.199999988079071,
+                1.5999999940395355,
+                1.2000000178813934,
+                1.0999999940395355,
+                1.800000011920929,
+                1.0999999940395355,
+                1.0999999940395355,
+                1.0999999940395355,
+                1.2000000178813934
+              ],
+              "calls": 941,
+              "triangles": 11292
+            },
+            "after": {
+              "samples": [
+                1,
+                1.2999999821186066,
+                0.5,
+                1.0999999940395355,
+                0.5,
+                0.5,
+                0.6000000238418579,
+                0.5999999940395355,
+                0.5,
+                0.4000000059604645,
+                0.4000000059604645,
+                0.5,
+                0.29999998211860657,
+                0.5
+              ],
+              "calls": 193,
+              "triangles": 11580
+            },
+            "offscreen": {
+              "samples": [
+                0.09999999403953552,
+                0.20000001788139343,
+                0.09999999403953552,
+                0,
+                0,
+                0.19999998807907104,
+                0,
+                0,
+                0.09999999403953552,
+                0.10000002384185791,
+                0.09999999403953552,
+                0,
+                0.09999999403953552,
+                0.30000001192092896
+              ],
+              "calls": 0,
+              "triangles": 0
+            },
+            "mismatched": 0,
+            "maxDelta": 0,
+            "restored": true
+          },
+          {
+            "count": 3000,
+            "stats": {
+              "originals": 3000,
+              "instanceBatches": 600,
+              "mergedBatches": 0,
+              "savedDraws": 2400
+            },
+            "before": {
+              "samples": [
+                3.800000011920929,
+                3.399999976158142,
+                3.300000011920929,
+                4.0999999940395355,
+                4.5,
+                3.800000011920929,
+                3.699999988079071,
+                4,
+                4.200000017881393,
+                3.5999999940395355,
+                3.2999999821186066,
+                3.4000000059604645,
+                3.7000000178813934,
+                4
+              ],
+              "calls": 2729,
+              "triangles": 32748
+            },
+            "after": {
+              "samples": [
+                1.600000023841858,
+                1.2999999821186066,
+                1.4000000059604645,
+                1.199999988079071,
+                1.2000000178813934,
+                1.199999988079071,
+                1.4000000059604645,
+                1.4000000059604645,
+                1.2999999821186066,
+                1.2000000178813934,
+                1.0999999940395355,
+                1.199999988079071,
+                1.100000023841858,
+                1
+              ],
+              "calls": 559,
+              "triangles": 33540
+            },
+            "offscreen": {
+              "samples": [
+                0.4000000059604645,
+                0.19999998807907104,
+                0.20000001788139343,
+                0.19999998807907104,
+                0.20000001788139343,
+                0.19999998807907104,
+                0.30000001192092896,
+                0.19999998807907104,
+                0.09999999403953552,
+                0.30000001192092896,
+                0.29999998211860657,
+                0.30000001192092896,
+                0.4000000059604645,
+                0.09999999403953552
+              ],
+              "calls": 0,
+              "triangles": 0
+            },
+            "mismatched": 0,
+            "maxDelta": 0,
+            "restored": true
+          },
+          {
+            "count": 5000,
+            "stats": {
+              "originals": 5000,
+              "instanceBatches": 1000,
+              "mergedBatches": 0,
+              "savedDraws": 4000
+            },
+            "before": {
+              "samples": [
+                6.200000017881393,
+                6,
+                6.5999999940395355,
+                6.199999988079071,
+                6.4000000059604645,
+                6.4000000059604645,
+                5.800000011920929,
+                6.0999999940395355,
+                6.0999999940395355,
+                6.300000011920929,
+                6.5999999940395355,
+                6.299999982118607,
+                6.199999988079071,
+                6.199999988079071
+              ],
+              "calls": 4388,
+              "triangles": 52656
+            },
+            "after": {
+              "samples": [
+                2.199999988079071,
+                2.0999999940395355,
+                2.9000000059604645,
+                2.0999999940395355,
+                2.4000000059604645,
+                2.0999999940395355,
+                1.9000000059604645,
+                1.800000011920929,
+                1.7999999821186066,
+                1.7000000178813934,
+                2.0999999940395355,
+                2,
+                2,
+                1.7999999821186066
+              ],
+              "calls": 899,
+              "triangles": 53940
+            },
+            "offscreen": {
+              "samples": [
+                0.5,
+                0.4000000059604645,
+                0.29999998211860657,
+                0.30000001192092896,
+                0.30000001192092896,
+                0.3999999761581421,
+                0.30000001192092896,
+                0.4000000059604645,
+                0.29999998211860657,
+                0.30000001192092896,
+                0.30000001192092896,
+                0.29999998211860657,
+                0.30000001192092896,
+                0.4000000059604645
+              ],
+              "calls": 0,
+              "triangles": 0
+            },
+            "mismatched": 0,
+            "maxDelta": 0,
+            "restored": true
+          }
+        ]
+      },
+      {
+        "name": "ordinary startup leaves PERF01 disabled",
+        "result": {
+          "prewarm": false,
+          "worldUpdates": true,
+          "health": 100
+        }
+      }
+    ],
+    "errors": [],
+    "identity": {
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "perf01": {
+        "warmup": {
+          "state": "ready",
+          "textureUploads": 88,
+          "estimatedUploadBytes": 100648998,
+          "maxUploadMs": 133.09999999403954,
+          "shaderVariants": 119,
+          "worldPrograms": [
+            {
+              "shadows": false,
+              "added": 97,
+              "elapsedMs": 82.09999999403954
+            },
+            {
+              "shadows": true,
+              "added": 97,
+              "elapsedMs": 151.90000000596046
+            }
+          ],
+          "shadowConfigurations": [
+            false,
+            true
+          ],
+          "linkMs": 3772.0999999940395,
+          "reflectionMs": 80.60000002384186,
+          "reflectedPrograms": 194,
+          "residencyDraws": [
+            {
+              "shadows": false,
+              "ms": 61.39999997615814
+            },
+            {
+              "shadows": true,
+              "ms": 63.80000001192093
+            }
+          ],
+          "assetsReady": true,
+          "elapsedMs": 4542.699999988079,
+          "errors": []
+        },
+        "cells": [
+          {
+            "originals": 0,
+            "instanceBatches": 0,
+            "mergedBatches": 0,
+            "savedDraws": 0
+          },
+          {
+            "originals": 0,
+            "instanceBatches": 0,
+            "mergedBatches": 0,
+            "savedDraws": 0
+          },
+          {
+            "originals": 266,
+            "instanceBatches": 0,
+            "mergedBatches": 34,
+            "savedDraws": 232
+          },
+          {
+            "originals": 6,
+            "instanceBatches": 0,
+            "mergedBatches": 1,
+            "savedDraws": 5
+          }
+        ],
+        "staticParcelTransforms": 122,
+        "vehicleGeometry": {
+          "hits": 0,
+          "misses": 0,
+          "groups": 0,
+          "bytes": 0
+        }
+      }
+    },
+    "pass": true
+  },
+  "diagnostics": {
+    "baseline-cpu-profile": {
+      "seed": 20261202,
+      "repeats": 1,
+      "duration": 3500,
+      "cases": [
+        [
+          "balanced",
+          "barrage"
+        ],
+        [
+          "cinematic",
+          "reset"
+        ],
+        [
+          "cinematic",
+          "camera"
+        ]
+      ],
+      "backend": "d3d11",
+      "host": {
+        "platform": "win32",
+        "os": "10.0.26300",
+        "cpu": "Intel(R) Core(TM) i5-14600K"
+      },
+      "runs": [
+        {
+          "label": "97276b932baa-1-balanced-barrage",
+          "pass": true,
+          "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "phases": [
+            {
+              "phase": "cold",
+              "frames": 204,
+              "p95": 17.5,
+              "p99": 37.3,
+              "max": 185.7,
+              "submitMax": 47.5,
+              "draws": 1389,
+              "stalls100": 1
+            },
+            {
+              "phase": "warm",
+              "frames": 212,
+              "p95": 16.8,
+              "p99": 16.9,
+              "max": 73.6,
+              "submitMax": 14.6,
+              "draws": 1281,
+              "stalls100": 0
+            }
+          ]
+        },
+        {
+          "label": "97276b932baa-1-cinematic-reset",
+          "pass": true,
+          "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "phases": [
+            {
+              "phase": "cold",
+              "frames": 213,
+              "p95": 16.9,
+              "p99": 26.6,
+              "max": 383.2,
+              "submitMax": 351.6,
+              "draws": 1619,
+              "stalls100": 2
+            },
+            {
+              "phase": "warm",
+              "frames": 212,
+              "p95": 17,
+              "p99": 22,
+              "max": 58.7,
+              "submitMax": 24,
+              "draws": 1653,
+              "stalls100": 0
+            }
+          ]
+        },
+        {
+          "label": "97276b932baa-1-cinematic-camera",
+          "pass": true,
+          "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "phases": [
+            {
+              "phase": "cold",
+              "frames": 209,
+              "p95": 17.5,
+              "p99": 19.8,
+              "max": 21.7,
+              "submitMax": 17.1,
+              "draws": 1609,
+              "stalls100": 0
+            },
+            {
+              "phase": "warm",
+              "frames": 209,
+              "p95": 16.9,
+              "p99": 17.8,
+              "max": 76.4,
+              "submitMax": 11.7,
+              "draws": 1885,
+              "stalls100": 0
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "driver": "NVIDIA GeForce RTX 3060, 621.40, 12288 MiB"
+    },
+    "indexed-geometry-pilot": {
+      "seed": 20261202,
+      "repeats": 1,
+      "duration": 4300,
+      "cases": [
+        [
+          "balanced",
+          "barrage"
+        ],
+        [
+          "cinematic",
+          "reset"
+        ],
+        [
+          "cinematic",
+          "transition"
+        ],
+        [
+          "cinematic",
+          "camera"
+        ]
+      ],
+      "backend": "d3d11",
+      "host": {
+        "platform": "win32",
+        "os": "10.0.26300",
+        "cpu": "Intel(R) Core(TM) i5-14600K"
+      },
+      "runs": [
+        {
+          "label": "97276b932baa-1-balanced-barrage",
+          "pass": true,
+          "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "phases": [
+            {
+              "phase": "cold",
+              "frames": 254,
+              "p95": 16.9,
+              "p99": 27.3,
+              "max": 169.7,
+              "submitMax": 42.9,
+              "draws": 1390,
+              "stalls100": 1
+            },
+            {
+              "phase": "warm",
+              "frames": 260,
+              "p95": 16.8,
+              "p99": 17,
+              "max": 113.3,
+              "submitMax": 13.2,
+              "draws": 1336,
+              "stalls100": 1
+            }
+          ]
+        },
+        {
+          "label": "7a3dbe64a206-1-balanced-barrage",
+          "pass": true,
+          "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "phases": [
+            {
+              "phase": "cold",
+              "frames": 254,
+              "p95": 16.9,
+              "p99": 22.8,
+              "max": 121.8,
+              "submitMax": 39.8,
+              "draws": 1338,
+              "stalls100": 1
+            },
+            {
+              "phase": "warm",
+              "frames": 260,
+              "p95": 16.8,
+              "p99": 16.9,
+              "max": 39.7,
+              "submitMax": 13.1,
+              "draws": 1293,
+              "stalls100": 0
+            }
+          ]
+        },
+        {
+          "label": "97276b932baa-1-cinematic-reset",
+          "pass": true,
+          "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "phases": [
+            {
+              "phase": "cold",
+              "frames": 260,
+              "p95": 16.9,
+              "p99": 23.4,
+              "max": 325.7,
+              "submitMax": 294,
+              "draws": 1619,
+              "stalls100": 2
+            },
+            {
+              "phase": "warm",
+              "frames": 262,
+              "p95": 16.9,
+              "p99": 17.1,
+              "max": 51.1,
+              "submitMax": 16.5,
+              "draws": 1583,
+              "stalls100": 0
+            }
+          ]
+        },
+        {
+          "label": "7a3dbe64a206-1-cinematic-reset",
+          "pass": true,
+          "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "phases": [
+            {
+              "phase": "cold",
+              "frames": 261,
+              "p95": 16.9,
+              "p99": 25.4,
+              "max": 311.2,
+              "submitMax": 283.8,
+              "draws": 1720,
+              "stalls100": 2
+            },
+            {
+              "phase": "warm",
+              "frames": 261,
+              "p95": 16.9,
+              "p99": 18.8,
+              "max": 36.6,
+              "submitMax": 16.9,
+              "draws": 1642,
+              "stalls100": 0
+            }
+          ]
+        },
+        {
+          "label": "97276b932baa-1-cinematic-transition",
+          "pass": true,
+          "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "phases": [
+            {
+              "phase": "cold",
+              "frames": 249,
+              "p95": 16.9,
+              "p99": 42.6,
+              "max": 141.4,
+              "submitMax": 39.6,
+              "draws": 1567,
+              "stalls100": 1
+            },
+            {
+              "phase": "warm",
+              "frames": 259,
+              "p95": 16.8,
+              "p99": 17.4,
+              "max": 63.5,
+              "submitMax": 13.8,
+              "draws": 1514,
+              "stalls100": 0
+            }
+          ]
+        },
+        {
+          "label": "7a3dbe64a206-1-cinematic-transition",
+          "pass": true,
+          "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "phases": [
+            {
+              "phase": "cold",
+              "frames": 250,
+              "p95": 16.9,
+              "p99": 38.2,
+              "max": 111.6,
+              "submitMax": 40.9,
+              "draws": 1522,
+              "stalls100": 1
+            },
+            {
+              "phase": "warm",
+              "frames": 258,
+              "p95": 16.9,
+              "p99": 17.8,
+              "max": 35.2,
+              "submitMax": 12.7,
+              "draws": 1565,
+              "stalls100": 0
+            }
+          ]
+        },
+        {
+          "label": "97276b932baa-1-cinematic-camera",
+          "pass": true,
+          "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "phases": [
+            {
+              "phase": "cold",
+              "frames": 258,
+              "p95": 16.9,
+              "p99": 17.1,
+              "max": 19,
+              "submitMax": 16.7,
+              "draws": 1613,
+              "stalls100": 0
+            },
+            {
+              "phase": "warm",
+              "frames": 259,
+              "p95": 16.9,
+              "p99": 17.2,
+              "max": 17.3,
+              "submitMax": 11.4,
+              "draws": 1763,
+              "stalls100": 0
+            }
+          ]
+        },
+        {
+          "label": "7a3dbe64a206-1-cinematic-camera",
+          "pass": true,
+          "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "phases": [
+            {
+              "phase": "cold",
+              "frames": 259,
+              "p95": 16.9,
+              "p99": 16.9,
+              "max": 17.1,
+              "submitMax": 9.2,
+              "draws": 1699,
+              "stalls100": 0
+            },
+            {
+              "phase": "warm",
+              "frames": 259,
+              "p95": 16.8,
+              "p99": 16.9,
+              "max": 21.3,
+              "submitMax": 17.6,
+              "draws": 1749,
+              "stalls100": 0
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "driver": "NVIDIA GeForce RTX 3060, 621.40, 12288 MiB"
+    },
+    "initial-reset-shader-trace": {
+      "seed": 20261202,
+      "repeats": 1,
+      "duration": 2800,
+      "cases": [
+        [
+          "cinematic",
+          "reset"
+        ]
+      ],
+      "backend": "d3d11",
+      "host": {
+        "platform": "win32",
+        "os": "10.0.26300",
+        "cpu": "Intel(R) Core(TM) i5-14600K"
+      },
+      "runs": [
+        {
+          "label": "7a3dbe64a206-1-cinematic-reset",
+          "pass": true,
+          "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "phases": [
+            {
+              "phase": "cold",
+              "frames": 170,
+              "p95": 17,
+              "p99": 51.3,
+              "max": 364.8,
+              "submitMax": 333.7,
+              "draws": 1644,
+              "stalls100": 1
+            },
+            {
+              "phase": "warm",
+              "frames": 172,
+              "p95": 16.8,
+              "p99": 17.4,
+              "max": 34.5,
+              "submitMax": 17.4,
+              "draws": 1639,
+              "stalls100": 0
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "driver": "NVIDIA GeForce RTX 3060, 621.40, 12288 MiB"
+    },
+    "shader-object-trace": {
+      "seed": 20261202,
+      "repeats": 1,
+      "duration": 2500,
+      "cases": [
+        [
+          "cinematic",
+          "reset"
+        ]
+      ],
+      "backend": "d3d11",
+      "host": {
+        "platform": "win32",
+        "os": "10.0.26300",
+        "cpu": "Intel(R) Core(TM) i5-14600K"
+      },
+      "runs": [
+        {
+          "label": "2de8f0f1707d-1-cinematic-reset",
+          "pass": true,
+          "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "phases": [
+            {
+              "phase": "cold",
+              "frames": 153,
+              "p95": 17,
+              "p99": 42.4,
+              "max": 308.3,
+              "submitMax": 280.4,
+              "draws": 1648,
+              "stalls100": 1
+            },
+            {
+              "phase": "warm",
+              "frames": 153,
+              "p95": 16.9,
+              "p99": 17,
+              "max": 33.7,
+              "submitMax": 16.1,
+              "draws": 1608,
+              "stalls100": 0
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "driver": "NVIDIA GeForce RTX 3060, 621.40, 12288 MiB"
+    },
+    "final-shader-trace": {
+      "seed": 20261202,
+      "repeats": 1,
+      "duration": 2600,
+      "cases": [
+        [
+          "cinematic",
+          "reset"
+        ]
+      ],
+      "backend": "d3d11",
+      "host": {
+        "platform": "win32",
+        "os": "10.0.26300",
+        "cpu": "Intel(R) Core(TM) i5-14600K"
+      },
+      "runs": [
+        {
+          "label": "d9ae86d5c613-1-cinematic-reset",
+          "pass": true,
+          "identity": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "phases": [
+            {
+              "phase": "cold",
+              "frames": 159,
+              "p95": 17.1,
+              "p99": 48.6,
+              "max": 96.1,
+              "submitMax": 39.2,
+              "draws": 1648,
+              "stalls100": 0
+            },
+            {
+              "phase": "warm",
+              "frames": 160,
+              "p95": 16.8,
+              "p99": 17,
+              "max": 29.7,
+              "submitMax": 8.4,
+              "draws": 1640,
+              "stalls100": 0
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "driver": "NVIDIA GeForce RTX 3060, 621.40, 12288 MiB"
+    }
+  },
+  "windowEndEastern": "2026-12-04T11:02:51-05:00",
+  "archive": {
+    "entries": 55,
+    "bytes": 2753621,
+    "sha256": "eb72fb52bfaaa97f4324832c172c5d1c2894c6843292dfcfb82313daaa39fc04"
+  }
+}
