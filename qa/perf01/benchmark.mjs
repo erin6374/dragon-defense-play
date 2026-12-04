@@ -53,9 +53,9 @@ async function sample(page, label, state) {
       const control = document.getElementById('graphics');
       control.value = value; control.dispatchEvent(new Event('change'));
     }
-    if (state.scene !== 'night') b.start(label);
+    if (!['night','ignition'].includes(state.scene)) b.start(label);
     setPreset(state.scene === 'transition' ? 'balanced' : state.preset);
-    q.start({idle:1,barrage:4,traffic:5,fire:7,transition:6,night:1}[state.scene]);
+    q.start({idle:1,barrage:4,traffic:5,fire:7,transition:6,night:1,ignition:1}[state.scene]);
     q.closeCinematic(); q.repairAllBuildings(); q.clearMeteors();
     q.toggleFreeFlight(state.scene !== 'barrage');
     q.setMusicMuted(true); q.setSfxMuted(true);
@@ -70,6 +70,7 @@ async function sample(page, label, state) {
         for (let i=0;i<6;i++) q.spawnCar(-35+i*14,i%2?13.5:19.5,i%2?1:-1,i===0?'fire':'sedan');
         break;
       case 'night':
+      case 'ignition':
         q.move(0,22);
         break;
       case 'fire':
@@ -85,14 +86,18 @@ async function sample(page, label, state) {
       default: throw Error('Unknown benchmark scene ' + state.scene);
     }
   },{label,state,seed});
-  if (state.scene === 'night') {
+  if (state.scene === 'night' || state.scene === 'ignition') {
     // Let the fixed day view settle. The measured action is the day-to-night
     // switch within that same session and camera, without wave or fire setup.
     await page.waitForTimeout(750);
-    await page.evaluate(label => {
+    await page.evaluate(({label,scene}) => {
       window.__DD_BENCHMARK.start(label);
       window.__DD_SANDBOX.setLevelAtmosphere(5);
-    },label);
+      if(scene==='ignition') {
+        document.getElementById('dd-tb-ignite-block')?.click();
+        window.__DD_SANDBOX.dispatchFirefighters();
+      }
+    },{label,scene:state.scene});
   }
   await page.waitForTimeout(duration);
   const result = await page.evaluate(() => {
@@ -164,7 +169,7 @@ async function run({head,url}, state) {
           for (let i=0;i<code.length;i++) hash=Math.imul(hash^code.charCodeAt(i),16777619);
           shaderInfo.set(shader,{name:/#define SHADER_NAME ([^\r\n]+)/.exec(code)?.[1].trim(),
             type:/#define SHADER_TYPE ([^\r\n]+)/.exec(code)?.[1].trim(),hash:(hash>>>0).toString(16),
-            features:relevant.filter(key=>code.includes(key))});
+            features:relevant.filter(key=>key.startsWith('USE_')?code.includes('#define '+key+'\n'):code.includes(key))});
           return source.call(this,shader,code);
         };
         proto.attachShader=function(program,shader){

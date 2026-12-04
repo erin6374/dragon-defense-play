@@ -4,7 +4,7 @@ import {createTransientRenderAssets} from './transient-assets.js';
 
 export function createPerf01(T,renderer,scene,camera,{
   street, effects, materials, sprites, textures, rockGeometry, shockGeometries, debrisGeometry, debrisMaterials,
-  parcelEntries=[], readiness=[], extraObjects=[], views=[], batch=true
+  parcelEntries=[], readiness=[], extraObjects=[], views=[], glassShard=null, batch=true
 }) {
   // Explicit roots with static transforms. The wind-animated public realm,
   // vegetation, expansion parcels and after-impact geometry are excluded.
@@ -16,15 +16,19 @@ export function createPerf01(T,renderer,scene,camera,{
   const batches = batch ? staticRoots.map(root=>batchStaticCells(T,root,{allowCraterMaterial:true})) : [];
   const transient = createTransientRenderAssets(T,parcelEntries);
   const meteorObjects = materials.map(material=>new T.Mesh(rockGeometry,material));
+  if (glassShard) meteorObjects.push(new T.Mesh(glassShard.geometry,glassShard.material));
   const objects = [...meteorObjects,...transient.objects,...extraObjects];
   const residencyObjects = [...meteorObjects,...transient.residency];
+  const debrisProbes = [];
   for (const material of sprites) objects.push(new T.Sprite(material));
   for (const [geometry,material] of shockGeometries) objects.push(new T.Mesh(geometry,material));
 
   // Match both regular debris and the baseline's existing instanced path.
   for (const material of debrisMaterials) {
     if (material.transparent) continue;
-    objects.push(new T.Mesh(debrisGeometry,material),new T.InstancedMesh(debrisGeometry,material,1));
+    const instanced = new T.InstancedMesh(debrisGeometry,material,1);
+    debrisProbes.push(instanced);
+    objects.push(new T.Mesh(debrisGeometry,material),instanced);
   }
   for (const {batches:cells} of batches) objects.push(...cells);
   effects.traverse(object=>{
@@ -51,9 +55,7 @@ export function createPerf01(T,renderer,scene,camera,{
     dispose(){
       warmup.dispose();
       transient.dispose();
-      for (const object of objects) {
-        if (object.isInstancedMesh && !object.parent && object.geometry === debrisGeometry) object.dispose();
-      }
+      for (const object of debrisProbes) object.dispose();
       for (const b of batches) b.dispose();
     }
   };

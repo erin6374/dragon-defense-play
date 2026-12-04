@@ -115,7 +115,7 @@ export function startRenderWarmup(T, renderer, scene, camera, {
   const drawProbes = new T.Group();
   let disposed = false;
 
-  async function reflect(programs) {
+  async function waitForLinks(programs) {
     let pending = programs.slice();
     const started = performance.now();
     while (pending.length && !disposed && !gl.isContextLost()) {
@@ -124,7 +124,10 @@ export function startRenderWarmup(T, renderer, scene, camera, {
       if (performance.now()-started > PREPARE_TIMEOUT_MS) throw Error('Shader warmup timed out');
       await new Promise(resolve=>setTimeout(resolve,10));
     }
-    telemetry.linkMs = performance.now()-started;
+    telemetry.linkMs += performance.now()-started;
+  }
+
+  async function reflect(programs) {
     const reflectStart = performance.now();
     let sliceStart = reflectStart;
     for (const program of programs) {
@@ -152,7 +155,7 @@ export function startRenderWarmup(T, renderer, scene, camera, {
         for (const material of [object.material].flat()) if (material) collectTextures(material,textures);
       });
       const originalShadows = renderer.shadowMap.enabled;
-      for (const shadows of [originalShadows,!originalShadows]) {
+      function queuePrograms(shadows) {
         const priorPrograms = renderer.info.programs.length;
         const started = performance.now();
         try {
@@ -162,11 +165,13 @@ export function startRenderWarmup(T, renderer, scene, camera, {
         } finally {renderer.shadowMap.enabled = originalShadows;}
         telemetry.worldPrograms.push({shadows,added:renderer.info.programs.length-priorPrograms,elapsedMs:performance.now()-started});
         telemetry.shadowConfigurations.push(shadows);
-        await yieldTask();
-        if (disposed || gl.isContextLost()) return;
+        return renderer.info.programs.slice(priorPrograms);
       }
+      const firstPrograms = queuePrograms(originalShadows);
+      await yieldTask();
 
-      // Submit texture uploads while the driver links both shadow configurations.
+      // Submit texture uploads while the active preset links. Resolve that queue
+      // before submitting alternate shadow variants to avoid driver backpressure.
       let sliceStart = performance.now();
       for (const texture of textures) {
         if (disposed || gl.isContextLost()) return;
@@ -181,6 +186,10 @@ export function startRenderWarmup(T, renderer, scene, camera, {
         telemetry.maxUploadMs = Math.max(telemetry.maxUploadMs,performance.now()-uploadStart);
         if (performance.now()-sliceStart >= 5) {await yieldTask();sliceStart = performance.now();}
       }
+      await waitForLinks(firstPrograms);
+      if (disposed || gl.isContextLost()) return;
+      const alternatePrograms = queuePrograms(!originalShadows);
+      await waitForLinks(alternatePrograms);
       await reflect(renderer.info.programs.slice());
       if (residency) for (const view of views) for (const shadows of [originalShadows,!originalShadows]) {
         if (disposed || gl.isContextLost()) return;

@@ -7433,6 +7433,7 @@ if(previewOptions.get('perf01')==='1'){
   shockGeometries:[[_sharedShockRingGeo,_sharedShockRingMat],[_sharedShockPlaneGeo,_sharedShockFlashMat]],
   debrisGeometry:cube,debrisMaterials:Object.values(mats),
   parcelEntries:northBroadModels.entries,readiness:[schoolRenderReady],views:[warmView],
+  glassShard:{geometry:glassShardGeometry,material:looseGlassShardMaterial},
   batch:previewOptions.get('perf01Batch')!=='0'
  });
  if(schoolQA)window.__DD_PERF01=perf01;

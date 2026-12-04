@@ -39,6 +39,50 @@ export async function runRegressions({chromium,url,head,output,backend}) {
       console.log('PERF01 PASS '+name);
     };
 
+    await check('global warmup is shared and restores renderer state on success and failure',async()=>{
+      const {startRenderWarmup,warmDraw}=await import('/src/rendering/perf01/render-warmup.js');
+      const T=window.__DD_THREE,r=window.__DD_RENDERER;
+      const joined=startRenderWarmup(T,r,window.__DD_SCENE,window.__DD_CAMERA);
+      const single=joined.ready===window.__DD_PERF01.ready;
+      const scene=new T.Scene();
+      const view=new T.PerspectiveCamera(48,1,.1,10);
+      view.position.z=3;
+      const target=new T.WebGLRenderTarget(16,16);
+      const previous={
+        target:r.getRenderTarget(),viewport:r.getViewport(new T.Vector4()),
+        scissor:r.getScissor(new T.Vector4()),scissorTest:r.getScissorTest()
+      };
+      const snapshot=()=>({
+        target:r.getRenderTarget()===target,viewport:r.getViewport(new T.Vector4()).toArray(),
+        scissor:r.getScissor(new T.Vector4()).toArray(),scissorTest:r.getScissorTest(),
+        shadows:r.shadowMap.enabled,autoClear:r.autoClear,visibility:r.domElement.style.visibility,
+        camera:view.matrixWorld.toArray()
+      });
+      r.setRenderTarget(target);
+      r.setViewport(1,2,13,12);
+      r.setScissor(3,4,7,6);
+      r.setScissorTest(true);
+      view.updateMatrixWorld();
+      const initial=snapshot();
+      let after,afterThrow,caught=false;
+      try {
+        warmDraw(T,r,scene,view,null,!initial.shadows);
+        after=snapshot();
+        scene.onBeforeRender=()=>{throw Error('intentional warmup fixture');};
+        try {warmDraw(T,r,scene,view,null,!initial.shadows);}
+        catch(e){caught=e.message==='intentional warmup fixture';}
+        afterThrow=snapshot();
+      } finally {
+        r.setViewport(previous.viewport);r.setScissor(previous.scissor);
+        r.setScissorTest(previous.scissorTest);r.setRenderTarget(previous.target);target.dispose();
+      }
+      return {single,caught,initial,after,afterThrow};
+    },r=>{
+      assert.ok(r.single&&r.caught);
+      assert.deepEqual(r.after,r.initial);
+      assert.deepEqual(r.afterThrow,r.initial);
+    });
+
     await check('Park13 breach changes the struck owner and repair restores it',async()=>{
       const q=window.__DD_QA;
       q.start(1);q.closeCinematic();q.toggleFreeFlight(true);q.toggleDragon(false);q.repairAllBuildings();
@@ -207,4 +251,3 @@ export async function runRegressions({chromium,url,head,output,backend}) {
   }
   return report;
 }
-
