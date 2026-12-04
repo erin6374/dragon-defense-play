@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 
+export function createSubwaySteelMaterial() {
+  return new THREE.MeshStandardMaterial({color:0x5e6670,roughness:0.35,metalness:0.85,fog:false});
+}
+
 // Cached annular scorch decal textures with 100% transparent center aperture
 let _cachedSubwayScorchTexture = null;
 let _cachedSurfaceScorchTexture = null;

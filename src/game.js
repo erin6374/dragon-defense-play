@@ -77,7 +77,7 @@ import {fitSchoolFromFacade,SCHOOL_SOURCE,SCHOOL_TARGET,classifyArchitecturalMes
 import {assessRowhouseSource} from './rendering/rowhouse-source-validation.js';
 import {createDestructibleSchool} from './rendering/destructible-school.js';
 import {createSchoolComponentIndex,sourceComponentMaterial} from './simulation/school-source-impact.js';
-import {syncThermalCraterLights,collectCraterResources,releaseCraterResources,createHeavedAsphaltRim,createVolumetricImpactBowl,createPulsatingThermalFissures,createFeatheredRadialSootDecal} from './rendering/procedural-crater.js';
+import {syncThermalCraterLights,collectCraterResources,releaseCraterResources,createHeavedAsphaltRim,createVolumetricImpactBowl,createPulsatingThermalFissures,createFeatheredRadialSootDecal,createSubwaySteelMaterial} from './rendering/procedural-crater.js';
 import {craterProfile,craterFootprintsOverlap,isDesignatedTrainReveal,FICTIONAL_TRAIN_SLOT} from './simulation/crater-profile.js';
 
 import {createVisualMaterials,enhanceDragon,enhanceCar,enhanceHelicopter,createCinematicWeather} from './rendering/cinematic-assets.js';
@@ -2579,12 +2579,12 @@ function addCrater(x,z,radius=3,opts={}){
   const ballastMat=new THREE.MeshStandardMaterial({color:0x1e1b18,roughness:0.98,metalness:0.02});
   const subwayTileMat=new THREE.MeshStandardMaterial({color:0xedebe6,roughness:0.38,metalness:0.04}); // Historic white ceramic subway tiles
   const septaGreenMat=new THREE.MeshStandardMaterial({color:0x1b5832,roughness:0.45,metalness:0.05}); // Authentic SEPTA green accent stripe
-  const steelMat=new THREE.MeshStandardMaterial({color:0x5e6670,roughness:0.35,metalness:0.85}); // Polished steel rails & I-beams
+  const steelMat=createSubwaySteelMaterial(); // Polished steel rails & I-beams
   const tieMat=new THREE.MeshStandardMaterial({color:0x271f18,roughness:0.92,metalness:0}); // Creosote wooden ties
   const slabMat=new THREE.MeshStandardMaterial({color:0x2b2826,roughness:0.92,metalness:0.04}); // Broken reinforced concrete road deck
   const rebarMat=new THREE.MeshStandardMaterial({color:0x594c42,roughness:0.65,metalness:0.75}); // Exposed twisted steel rebar
   const thirdRailMat=new THREE.MeshStandardMaterial({color:0xdf6d1f,roughness:0.35,metalness:0.85,emissive:0xff6611,emissiveIntensity:0.75}); // 600V DC third rail
-  for(const m of [ballastMat,subwayTileMat,septaGreenMat,steelMat,tieMat,slabMat,rebarMat,thirdRailMat])m.fog=false;
+  for(const m of [ballastMat,subwayTileMat,septaGreenMat,tieMat,slabMat,rebarMat,thirdRailMat])m.fog=false;
 
   // Cavern Ballast Floor
   const floor=new THREE.Mesh(new THREE.BoxGeometry(W*1.15,0.45,D*1.15),ballastMat);

@@ -108,6 +108,28 @@ export async function runRegressions({chromium,url,head,output,backend}) {
       assert.ok(r.cache.hits>0&&r.cache.bytes<48*1024*1024);
     });
 
+    await check('original parcels keep cached transforms and new children keep live transforms',()=>{
+      const T=window.__DD_THREE,q=window.__DD_QA,parcels=window.__DD_NORTH_BROAD;
+      const entry=parcels.entries.find(e=>e.renderCull?.model===e.model);
+      const mesh=entry.model.getObjectByProperty('isMesh',true);
+      const before=mesh.matrixWorld.toArray();
+      const replacement=new T.Group();
+      replacement.position.z=4.25;
+      parcels.root.add(replacement);
+      try {
+        q.renderFrame(null,0);
+        replacement.position.z=8.5;
+        q.renderFrame(null,0);
+        return {count:window.__DD_PERF01.snapshot().staticParcelTransforms,
+          cached:!entry.model.matrixWorldAutoUpdate,before,after:mesh.matrixWorld.toArray(),
+          replacementZ:replacement.matrixWorld.elements[14]};
+      } finally {replacement.removeFromParent();}
+    },r=>{
+      assert.ok(r.cached&&r.count>0);
+      assert.deepEqual(r.after,r.before);
+      assert.equal(r.replacementZ,8.5);
+    });
+
     await check('global warmup is shared and restores renderer state on success and failure',async()=>{
       const {startRenderWarmup,warmDraw}=await import('/src/rendering/perf01/render-warmup.js');
       const T=window.__DD_THREE,r=window.__DD_RENDERER,gl=r.getContext();
@@ -313,6 +335,13 @@ export async function runRegressions({chromium,url,head,output,backend}) {
 
     await page.evaluate(()=>window.__DD_QA.renderFrame(null,0));
     await page.screenshot({path:resolve(output,'perf01-game.png')});
+    target.searchParams.delete('perf01');
+    await page.goto(target.href);
+    await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:120000});
+    await check('ordinary startup leaves PERF01 disabled',()=>{
+      const entry=window.__DD_NORTH_BROAD.entries.find(e=>e.renderCull?.model===e.model);
+      return {prewarm:Boolean(window.__DD_PERF01),worldUpdates:entry.model.matrixWorldAutoUpdate,health:window.__DD_QA.getSchoolHp()};
+    },r=>assert.deepEqual(r,{prewarm:false,worldUpdates:true,health:100}));
     assert.deepEqual(report.errors,[]);
     report.pass=true;
   } catch(e) {

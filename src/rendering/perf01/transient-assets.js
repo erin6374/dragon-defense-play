@@ -1,5 +1,6 @@
 import {createParcelDamageMask} from '../parcel-damage-mask.js';
-import {collectCraterResources,createFeatheredRadialSootDecal,createHeavedAsphaltRim,releaseCraterResources} from '../procedural-crater.js';
+import {collectCraterResources,createFeatheredRadialSootDecal,createHeavedAsphaltRim,createSubwaySteelMaterial,releaseCraterResources} from '../procedural-crater.js';
+import {createRoadHeadlightBeam} from '../realistic-vehicles.js';
 
 const MAX_PARCEL_VARIANTS = 14;
 const emptyBounds = {minX:0,minY:0,minZ:0,maxX:1,maxY:1,maxZ:1};
@@ -8,7 +9,12 @@ const emptyBounds = {minX:0,minY:0,minZ:0,maxX:1,maxY:1,maxZ:1};
 // driver programs resident through repair, which releases the live masks.
 export function createTransientRenderAssets(T, parcelEntries) {
   const roots = [createHeavedAsphaltRim(3),createFeatheredRadialSootDecal(3),createFeatheredRadialSootDecal(3,true)];
-  const owned = collectCraterResources(roots);
+  // These layouts first appear after starting Wave 6 or moving traffic at
+  // night. Keep detached representatives resident across visual resets.
+  const subwaySteel = new T.Mesh(new T.CylinderGeometry(.22,.26,.18,12),createSubwaySteelMaterial());
+  const headlight = createRoadHeadlightBeam(T,3.7);
+  const lateObjects = [subwaySteel,headlight];
+  const owned = collectCraterResources([...roots,...lateObjects]);
   const objects = [];
   for (const root of roots) root.traverse(object=>{if (object.material) objects.push(object);});
 
@@ -36,10 +42,10 @@ export function createTransientRenderAssets(T, parcelEntries) {
   const mask = createParcelDamageMask(T,parcel,emptyBounds);
   const parcelObjects = parcel.children.slice();
   return {
-    objects:[...objects,...parcelObjects],
+    objects:[...objects,...parcelObjects,...lateObjects],
     // One real rim surface, both cached scorch textures, and the parcel
     // layouts are sufficient for the small driver-residency pass.
-    residency:[...objects.filter(object=>object.isMesh).slice(0,1),...roots.slice(1),...parcelObjects],
+    residency:[...objects.filter(object=>object.isMesh).slice(0,1),...roots.slice(1),...parcelObjects,...lateObjects],
     dispose(){
       mask.dispose();
       for (const object of parcelObjects) if (object.isInstancedMesh) object.dispose();
