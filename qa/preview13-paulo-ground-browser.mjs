@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
+import {BROAD_LANES} from '../src/simulation/road-corridors.js';
 
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const browser=await chromium.launch({
@@ -65,24 +66,31 @@ try{
  }
  assert.ok(plantedSamples>12&&maxSlide<.10&&minY>-.10&&maxY>.13,JSON.stringify({plantedSamples,maxSlide,minY,maxY}));
  console.log('PASS ordinary keyboard touchdown, four standing contacts and distance-synced gait',JSON.stringify({walk:walk.speed,fast:fast.speed,plantedSamples,maxSlide,minY,maxY}));
- const car=await page.evaluate(()=>{
+ const car=await page.evaluateHandle(()=>{
   const q=window.__DD_QA;
   const x=q.pavementEvidence().x+7;
-  q.spawnCar(x,13.5,1,'police');
-  return q.pavementEvidence().cars.at(-1);
+  return q.spawnCar(x,13.5,1,'police');
  });
+ const readCar=()=>car.evaluate(c=>({x:c.root.position.x,z:c.root.position.z,lane:c.laneZ,kick:c.pavementKick||0}));
+ const before=await readCar();
  let contact;
  for(let i=0;i<70&&!contact;i++){
   await step(1);
-  contact=(await read()).cars.find(c=>c.kick>0&&c.lane===car.lane);
+  const current=await readCar();
+  if(current.kick>0)contact=current;
  }
- assert.ok(contact,'no vehicle contact');
+ assert.ok(contact,'no contact with the spawned police vehicle');
  await step(2);
  await capture('03-contact');
- assert.equal(contact.z,car.z);
+ // Same-lane avoidance can move a car slightly off its lane's centerline.
+ const withinOriginalLane=({lane,z})=>lane===before.lane&&BROAD_LANES.every(center=>
+  Math.abs(z-lane)<=Math.abs(z-center));
+ const after=await readCar();
+ assert.ok(withinOriginalLane(contact)&&withinOriginalLane(after),JSON.stringify({before,contact,after}));
  assert.equal((await read()).hp,landing.hp);
  assert.equal((await read()).score,landing.score);
- console.log('PASS grounded vehicle displacement stays in its lane',JSON.stringify({before:car,contact}));
+ await car.dispose();
+ console.log('PASS grounded vehicle displacement stays in its lane',JSON.stringify({before,contact,after}));
  await page.keyboard.up('KeyD');
  await page.keyboard.down('KeyA');
  for(let i=0;i<40&&!(await read()).turn;i++)await step(1);
