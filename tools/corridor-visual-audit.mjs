@@ -203,7 +203,7 @@ async function main() {
   const outIdx = args.indexOf('--out');
   const outDir = outIdx >= 0 ? path.resolve(REPO, args[outIdx + 1]) : path.join(REPO, 'docs', 'preview13', 'evidence-corridor-refinement', 'before');
   const queryIdx = args.indexOf('--query');
-  const query = queryIdx >= 0 ? args[queryIdx + 1] : 'c02=1&benchmark=1&qa=1&motion=1&expansion3=1&expandedFlight=1';
+  const query = queryIdx >= 0 ? args[queryIdx + 1] : 'c02=1&benchmark=1&qa=1&motion=1&expansion3=1&exp3Atmos=1&disasterRealism=1&urbanLifeRealism=1&expandedFlight=1';
   mkdirSync(outDir, { recursive: true });
 
   const chrome = findChrome();

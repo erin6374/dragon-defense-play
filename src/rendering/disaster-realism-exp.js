@@ -39,6 +39,30 @@ const QUALITY_PROFILES = Object.freeze({
   })
 });
 
+// Zero-GC frozen lookup palettes for airborne threat wakes & impact classes
+const PALETTE_MEGA = Object.freeze([1.0, 0.92, 0.58, 1.0]);
+const PALETTE_BLUE = Object.freeze([0.22, 0.74, 1.0, 0.92]);
+const PALETTE_GREEN = Object.freeze([0.22, 0.96, 0.52, 0.92]);
+const PALETTE_PURPLE = Object.freeze([0.78, 0.36, 1.0, 0.92]);
+const PALETTE_STREAM = Object.freeze([1.0, 0.58, 0.18, 0.95]);
+const PALETTE_MOLTEN = Object.freeze([1.0, 0.44, 0.08, 0.88]);
+const PALETTE_FLAMING = Object.freeze([1.0, 0.52, 0.14, 0.78]);
+const PALETTE_IRON = Object.freeze([0.95, 0.56, 0.28, 0.48]);
+const PALETTE_STONE = Object.freeze([0.92, 0.54, 0.30, 0.36]);
+
+const IMPACT_SPECS = Object.freeze({
+  blue_plasma: Object.freeze({ colorHex: 0x55ccff, smokeRgb: [0.18, 0.24, 0.30], soot: 0.38, glow: 0.88 }),
+  blue_fireball: Object.freeze({ colorHex: 0x55ccff, smokeRgb: [0.18, 0.24, 0.30], soot: 0.38, glow: 0.88 }),
+  green_plasma: Object.freeze({ colorHex: 0x44ff88, smokeRgb: [0.16, 0.24, 0.20], soot: 0.42, glow: 0.85 }),
+  green_breath: Object.freeze({ colorHex: 0x44ff88, smokeRgb: [0.16, 0.24, 0.20], soot: 0.42, glow: 0.85 }),
+  purple_crystal: Object.freeze({ colorHex: 0xc070ff, smokeRgb: [0.24, 0.18, 0.28], soot: 0.48, glow: 0.82 }),
+  purple_ram: Object.freeze({ colorHex: 0xc070ff, smokeRgb: [0.24, 0.18, 0.28], soot: 0.48, glow: 0.82 }),
+  iron: Object.freeze({ colorHex: 0xffd28a, smokeRgb: [0.20, 0.20, 0.22], soot: 0.68, glow: 0.58 }),
+  stone: Object.freeze({ colorHex: 0xd98a4a, smokeRgb: [0.30, 0.27, 0.24], soot: 0.55, glow: 0.36 }),
+  flaming: Object.freeze({ colorHex: 0xff9438, smokeRgb: [0.18, 0.16, 0.16], soot: 0.84, glow: 0.72 }),
+  molten: Object.freeze({ colorHex: 0xff9d48, smokeRgb: [0.20, 0.18, 0.17], soot: 0.82, glow: 0.78 })
+});
+
 function resolveProfile(preset) {
   return QUALITY_PROFILES[preset] || QUALITY_PROFILES.balanced;
 }
@@ -50,6 +74,16 @@ function uploadPrefix(attribute, instances, stride) {
     attribute.addUpdateRange(0, instances * stride);
   }
   attribute.needsUpdate = true;
+}
+
+function syncBatchSphere(mesh, minX, maxX, minY, maxY, minZ, maxZ, pad = 20) {
+  if (!mesh.boundingSphere) mesh.boundingSphere = new THREE.Sphere();
+  const cx = (minX + maxX) * 0.5;
+  const cy = (minY + maxY) * 0.5;
+  const cz = (minZ + maxZ) * 0.5;
+  const r = Math.hypot(maxX - cx, maxY - cy, maxZ - cz) + pad;
+  mesh.boundingSphere.center.set(cx, cy, cz);
+  mesh.boundingSphere.radius = Math.max(pad, r);
 }
 
 // Fast deterministic PRNG for zero-GC visual placement/shimmer
@@ -75,9 +109,7 @@ function createWakeConeGeometry() {
   const uvs = [];
   const indices = [];
   for (let iy = 0; iy <= heightSegs; iy++) {
-    const v = iy / heightSegs; // 0 = nose stagnation lip, 1 = tail dissipation
-    // Nose wraps closely around radius ~1.12 of rock sphere (never jutting out front),
-    // compresses slightly in the near wake, then flares into turbulent plume toward tail.
+    const v = iy / heightSegs;
     let r, y;
     if (v <= 0.14) {
       const k = v / 0.14;
@@ -125,14 +157,18 @@ float drFbm(vec2 p,float detail){
 }
 `;
 
-export function createDisasterRealism(scene, { enabled = true, quality = 'balanced' } = {}) {
+export function createDisasterRealism(scene, { enabled = false, quality = 'balanced' } = {}) {
   let isEnabled = Boolean(enabled);
+  let isDisposed = false;
   let profile = resolveProfile(quality);
   let clock = 0;
   let darkness = 0;
   let disasterLevel = 0;
   let plumeSpawnAccumulator = 0;
   let cityScarScore = 0;
+  let dedupedEvents = 0;
+  let lastSurfaceType = 'none';
+  let lastCraterHaloCount = 0;
 
   const group = new THREE.Group();
   group.name = 'disaster-realism-exp';
@@ -154,7 +190,42 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
   const _v3 = new THREE.Vector3();
   const _col = new THREE.Color();
   const _q = new THREE.Quaternion();
-  const _rng = mulberry(0xD15A57E);
+  const _damagedCache = [];
+  let _rng = mulberry(0xD15A57E);
+
+  // Sliding event deduplication buffer against double/triple impact & blast calls
+  const seenEventIds = new Map();
+  const recentSpatialEvents = [];
+
+  function isDuplicateEvent(channel, x, y, z, eventId = null) {
+    if (eventId !== null && eventId !== undefined) {
+      const k = `${channel}:${eventId}`;
+      const tPrev = seenEventIds.get(k);
+      if (tPrev !== undefined && clock - tPrev < 0.25) {
+        dedupedEvents++;
+        return true;
+      }
+      if (seenEventIds.size > 48) {
+        const firstKey = seenEventIds.keys().next().value;
+        seenEventIds.delete(firstKey);
+      }
+      seenEventIds.set(k, clock);
+    }
+    for (let i = recentSpatialEvents.length - 1; i >= 0; i--) {
+      const ev = recentSpatialEvents[i];
+      if (clock - ev.t > 0.065) {
+        recentSpatialEvents.splice(0, i + 1);
+        break;
+      }
+      if (ev.channel === channel && Math.hypot(ev.x - x, ev.y - y, ev.z - z) < 0.95) {
+        dedupedEvents++;
+        return true;
+      }
+    }
+    recentSpatialEvents.push({ channel, x, y, z, t: clock });
+    if (recentSpatialEvents.length > 24) recentSpatialEvents.shift();
+    return false;
+  }
 
   // -------------------------------------------------------------------------
   // 1. VOLUMETRIC METEOR BOW-SHOCK & ATMOSPHERIC ENTRY PLASMA WAKE POOL
@@ -196,14 +267,11 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
       void main(){
         float t=uTime*(4.6+vParams.w*1.8)+vParams.z;
         float v=clamp(vUv.y,0.0,1.0);
-        // Turbulent supersonic wake streaks advected opposite motion along v
         float n=drFbm(vec2(vUv.x*9.0+sin(v*7.0+t)*0.32, v*4.8-t*2.1),uDetail);
         float fine=drFbm(vec2(vUv.x*18.0-t*0.6, v*11.0-t*3.3),uDetail);
-        // Tight aerodynamic bow-shock rim hugging leading surface (v ~ 0.04..0.18) without solid white fill
         float bow=exp(-pow((v-0.11)/0.075,2.0))*smoothstep(0.0,0.06,v);
         float tailMask=smoothstep(0.08,0.22,v)*pow(max(0.0,1.0-v),1.15);
         float filaments=smoothstep(0.20,0.78,n*0.68+fine*0.44);
-        // Silhouetted edge brightening on curved plasma sheath + wispy central filaments
         float edgeGlow=mix(0.32,0.92,pow(vViewRim,0.75));
         float alpha=(bow*0.44+tailMask*(0.22+filaments*0.62))*edgeGlow*vParams.x;
         alpha*=mix(0.95,0.78,uDarkness);
@@ -221,7 +289,8 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
   });
   const wakeMesh = new THREE.InstancedMesh(wakeGeo, wakeMat, MAX_WAKES);
   wakeMesh.name = 'disaster-meteor-wakes';
-  wakeMesh.frustumCulled = false;
+  wakeMesh.frustumCulled = true;
+  wakeMesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 60, 0), 400);
   wakeMesh.count = 0;
   wakeMesh.renderOrder = 3;
   wakeMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -270,7 +339,6 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
         float alpha=0.0;
         vec3 col=vColor;
         if(mode<0.5){
-          // Supersonic shockwave front: sharp bright compression wave + trailing dust halo
           float ringPos=mix(0.28,0.92,prog);
           float th=max(0.04,vParams.w*(1.0-prog*0.4));
           float wave=exp(-pow((r-ringPos)/th,2.0));
@@ -278,7 +346,6 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
           alpha=(wave*0.85+innerGlow*0.62)*vParams.y*(1.0-prog);
           col=mix(vColor,vec3(1.0,0.95,0.82),clamp(wave*0.6+innerGlow*0.7,0.0,1.0));
         }else{
-          // Crater subsurface ember halo around rim/aperture
           float ang=atan(c.y,c.x);
           float pulse=0.78+0.22*sin(uTime*3.6+vParams.w+sin(ang*5.0));
           float rim=exp(-pow((r-0.36)/0.22,2.0));
@@ -297,7 +364,8 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
   });
   const ringMesh = new THREE.InstancedMesh(ringPlaneGeo, ringMat, MAX_RINGS);
   ringMesh.name = 'disaster-shock-and-rim-rings';
-  ringMesh.frustumCulled = false;
+  ringMesh.frustumCulled = true;
+  ringMesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 8, 0), 320);
   ringMesh.count = 0;
   ringMesh.renderOrder = 2;
   ringMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -352,7 +420,8 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
   });
   const streakMesh = new THREE.InstancedMesh(streakGeo, streakMat, MAX_STREAKS);
   streakMesh.name = 'disaster-ejecta-streaks';
-  streakMesh.frustumCulled = false;
+  streakMesh.frustumCulled = true;
+  streakMesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 20, 0), 340);
   streakMesh.count = 0;
   streakMesh.renderOrder = 4;
   streakMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -404,14 +473,12 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
         float dist=length(p);
         if(dist>1.0)discard;
         float t=uTime*0.38+vParams.z;
-        // Volumetric billowing soot & ash clouds: dense optically coherent smoke mass
         float n=drFbm(p*2.4+vec2(vParams.z,-t*1.15),uDetail);
         float fine=drNoise(p*5.2+vec2(t*0.55,-t*1.9));
         float env=exp(-dist*dist*2.1)*smoothstep(1.0,0.18,dist);
         float cloud=smoothstep(0.12,0.68,n*0.75+fine*0.26+0.26*(1.0-dist));
         float a=clamp(env*cloud*vParams.x*1.55,0.0,0.88);
         if(a<0.01)discard;
-        // Crisp sunlit upper soot highlights vs dark charcoal core + moonlight edge & fire-belly bounce
         float topRim=clamp(vUv.y*0.72+n*0.45-0.08,0.0,1.0);
         vec3 coreSoot=mix(vColor*0.85,vec3(0.06,0.06,0.07),vParams.w);
         vec3 rimColor=mix(vec3(0.36,0.35,0.34),vec3(0.18,0.20,0.28),uDarkness);
@@ -429,7 +496,8 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
   });
   const plumeMesh = new THREE.InstancedMesh(plumeGeo, plumeMat, MAX_PLUMES);
   plumeMesh.name = 'disaster-smoke-plumes';
-  plumeMesh.frustumCulled = false;
+  plumeMesh.frustumCulled = true;
+  plumeMesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 40, 0), 360);
   plumeMesh.count = 0;
   plumeMesh.renderOrder = 2;
   plumeMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -486,7 +554,8 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
   });
   const ashMesh = new THREE.InstancedMesh(ashGeo, ashMat, MAX_ASH);
   ashMesh.name = 'disaster-ash-cinders';
-  ashMesh.frustumCulled = false;
+  ashMesh.frustumCulled = true;
+  ashMesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 26, 0), 220);
   ashMesh.count = 0;
   ashMesh.renderOrder = 3;
   ashMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -495,21 +564,29 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
   group.add(ashMesh);
 
   const ashPool = Array.from({ length: MAX_ASH }, (_, idx) => ({
-    x: (_rng() - 0.5) * 240,
-    y: 1.5 + _rng() * 52,
-    z: -35 + _rng() * 75,
-    vx: 2.5 + _rng() * 5.0,
-    vy: (_rng() - 0.3) * 1.4,
-    phase: idx * 0.618,
-    size: 0.14 + _rng() * 0.24,
-    isEmber: idx % 3 === 0 ? 1 : 0
+    x: 0, y: 0, z: 0, vx: 0, vy: 0, phase: idx * 0.618, size: 0.2, isEmber: idx % 3 === 0 ? 1 : 0
   }));
+
+  function initAshPool() {
+    for (let idx = 0; idx < MAX_ASH; idx++) {
+      const a = ashPool[idx];
+      a.x = (_rng() - 0.5) * 240;
+      a.y = 1.5 + _rng() * 52;
+      a.z = -35 + _rng() * 75;
+      a.vx = 2.5 + _rng() * 5.0;
+      a.vy = (_rng() - 0.3) * 1.4;
+      a.phase = idx * 0.618;
+      a.size = 0.14 + _rng() * 0.24;
+      a.isEmber = idx % 3 === 0 ? 1 : 0;
+    }
+  }
+  initAshPool();
 
   // -------------------------------------------------------------------------
   // SPAWN HELPERS
   // -------------------------------------------------------------------------
   function spawnRing(x, y, z, maxR, life = 0.6, colorHex = 0xffa854, thickness = 0.14, alpha = 0.88) {
-    if (!isEnabled) return;
+    if (!isEnabled || isDisposed) return;
     const slot = ringsPool[ringHead];
     ringHead = (ringHead + 1) % profile.maxRings;
     _col.setHex(colorHex);
@@ -523,7 +600,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
   }
 
   function spawnStreaks(x, y, z, count, power = 1.0, colorHex = 0xff8b28) {
-    if (!isEnabled) return;
+    if (!isEnabled || isDisposed) return;
     const maxBudget = profile.maxStreaks;
     const num = Math.min(28, Math.max(2, Math.round(count)));
     _col.setHex(colorHex);
@@ -549,7 +626,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
   }
 
   function spawnPlume(x, y, z, vx, vy, vz, life, size0, size1, maxAlpha, underGlow, soot, rgb) {
-    if (!isEnabled) return;
+    if (!isEnabled || isDisposed) return;
     const slot = plumesPool[plumeHead];
     plumeHead = (plumeHead + 1) % profile.maxPlumes;
     slot.active = true;
@@ -568,37 +645,61 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
   function resolveThreatPalette(m) {
     const kind = m.kind || '';
     const p = m.isPowerup || '';
-    if (p === 'mega_fire_breath') return [1.0, 0.92, 0.58, 1.0];
-    if (p === 'blue_fireball' || kind === 'blue_plasma') return [0.22, 0.74, 1.0, 0.92];
-    if (p === 'green_breath' || kind === 'green_plasma') return [0.22, 0.96, 0.52, 0.92];
-    if (p === 'purple_ram' || kind === 'purple_crystal') return [0.78, 0.36, 1.0, 0.92];
-    if (p === 'fire_stream' || kind === 'fizzing_flame') return [1.0, 0.58, 0.18, 0.95];
-    if (kind === 'molten' || m.boss || m.isMassive) return [1.0, 0.44, 0.08, 0.88];
-    if (kind === 'flaming' || m.fastImpact || m.burning) return [1.0, 0.52, 0.14, 0.78];
-    if (kind === 'iron') return [0.95, 0.56, 0.28, 0.48];
-    return [0.92, 0.54, 0.30, 0.36]; // stone atmospheric entry heat
+    if (p === 'mega_fire_breath') return PALETTE_MEGA;
+    if (p === 'blue_fireball' || kind === 'blue_plasma') return PALETTE_BLUE;
+    if (p === 'green_breath' || kind === 'green_plasma') return PALETTE_GREEN;
+    if (p === 'purple_ram' || kind === 'purple_crystal') return PALETTE_PURPLE;
+    if (p === 'fire_stream' || kind === 'fizzing_flame') return PALETTE_STREAM;
+    if (kind === 'molten' || m.boss || m.isMassive) return PALETTE_MOLTEN;
+    if (kind === 'flaming' || m.fastImpact || m.burning) return PALETTE_FLAMING;
+    if (kind === 'iron') return PALETTE_IRON;
+    return PALETTE_STONE;
   }
 
   // -------------------------------------------------------------------------
-  // PUBLIC EVENT HOOKS (NON-INVASIVE, NEVER OWNS DAMAGE OR PHYSICS)
+  // PUBLIC EVENT HOOKS (SURFACE-ANCHORED, DEDUPLICATED, NON-INVASIVE)
   // -------------------------------------------------------------------------
-  function onImpact(x, y, z, power = 1.0, kind = 'molten') {
-    if (!isEnabled) return;
-    const isGround = y < 3.2;
-    const colorHex = kind === 'blue_plasma' ? 0x55ccff : kind === 'green_plasma' ? 0x44ff88 : kind === 'purple_crystal' ? 0xc070ff : 0xff9d48;
-    if (isGround || power >= 0.7) {
-      spawnRing(x, Math.max(0.12, y), z, Math.min(24, 5.5 + power * 6.5), 0.52 + Math.min(0.35, power * 0.14), colorHex, 0.13, Math.min(0.92, 0.65 + power * 0.2));
+  function onImpact(x, y, z, power = 1.0, kindOrMeta = 'molten', extraMeta = null) {
+    if (!isEnabled || isDisposed) return;
+    const meta = (typeof kindOrMeta === 'object' && kindOrMeta !== null)
+      ? kindOrMeta
+      : (extraMeta && typeof extraMeta === 'object' ? { ...extraMeta, kind: kindOrMeta } : { kind: kindOrMeta });
+
+    const kind = meta.kind || 'molten';
+    // Resolve explicit gameplay surface rather than relying blindly on a y < 3.2 cutoff
+    const surfaceType = meta.surfaceType || (y <= 0.9 ? 'ground' : 'building');
+    lastSurfaceType = surfaceType;
+    const anchorY = Number.isFinite(meta.surfaceY)
+      ? meta.surfaceY
+      : (surfaceType === 'ground' || surfaceType === 'road' ? Math.max(0.12, Math.min(1.2, y)) : Math.max(0.25, y));
+
+    if (isDuplicateEvent('impact', x, anchorY, z, meta.eventId)) return;
+
+    const spec = IMPACT_SPECS[kind] || IMPACT_SPECS.molten;
+    const isSurfaceStrike = surfaceType === 'ground' || surfaceType === 'road' || surfaceType === 'roof' || surfaceType === 'building' || surfaceType === 'expansion' || surfaceType === 'vehicle';
+    if (isSurfaceStrike || power >= 0.7) {
+      spawnRing(
+        x,
+        anchorY,
+        z,
+        Math.min(24, 5.5 + power * 6.5),
+        0.52 + Math.min(0.35, power * 0.14),
+        spec.colorHex,
+        0.13,
+        Math.min(0.92, 0.65 + power * 0.2)
+      );
     }
     const streakCount = Math.round((6 + power * 11) * (profile.detail === 0 ? 0.55 : profile.detail === 1 ? 0.85 : 1.0));
-    spawnStreaks(x, y + 0.3, z, streakCount, Math.max(0.6, Math.min(1.8, power * 0.9)), colorHex);
-    if (isGround && power >= 0.65) {
+    spawnStreaks(x, anchorY + 0.3, z, streakCount, Math.max(0.6, Math.min(1.8, power * 0.9)), spec.colorHex);
+
+    if ((surfaceType === 'ground' || surfaceType === 'road' || surfaceType === 'roof' || surfaceType === 'building') && power >= 0.65) {
       const sootCount = profile.detail === 0 ? 2 : 4;
       for (let i = 0; i < sootCount; i++) {
         const ang = (i / sootCount) * Math.PI * 2 + _rng() * 0.7;
         const spd = 1.2 + _rng() * 2.4 * power;
         spawnPlume(
           x + Math.cos(ang) * 0.7,
-          Math.max(0.4, y + 0.35),
+          Math.max(0.4, anchorY + 0.35),
           z + Math.sin(ang) * 0.7,
           Math.cos(ang) * spd + 0.8,
           2.2 + _rng() * 2.4 * power,
@@ -607,27 +708,31 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
           2.0 + power * 1.1,
           5.8 + power * 2.4,
           0.52,
-          power >= 1.1 ? 0.62 : 0.28,
-          0.78,
-          [0.22, 0.20, 0.19]
+          (power >= 1.1 ? 0.62 : 0.28) * spec.glow,
+          spec.soot,
+          spec.smokeRgb
         );
       }
     }
   }
 
-  function onBlast(x, y, z, radius = 4, playerFire = false) {
-    if (!isEnabled) return;
-    const col = playerFire ? 0xffbb55 : 0xff7728;
-    spawnRing(x, Math.max(0.15, y), z, Math.max(4.5, radius * 1.25), 0.45, col, 0.11, 0.72);
+  function onBlast(x, y, z, radius = 4, playerFire = false, meta = null) {
+    if (!isEnabled || isDisposed) return;
+    const anchorY = Number.isFinite(meta?.surfaceY) ? meta.surfaceY : Math.max(0.15, y);
+    if (isDuplicateEvent('blast', x, anchorY, z, meta?.eventId)) return;
+    const spec = meta?.kind ? IMPACT_SPECS[meta.kind] : null;
+    const col = playerFire ? 0xffbb55 : (spec?.colorHex ?? 0xff7728);
+    spawnRing(x, anchorY, z, Math.max(4.5, radius * 1.25), 0.45, col, 0.11, 0.72);
     if (!playerFire) {
-      spawnStreaks(x, y, z, profile.detail === 0 ? 4 : 8, Math.min(1.4, radius * 0.22), col);
+      spawnStreaks(x, anchorY, z, profile.detail === 0 ? 4 : 8, Math.min(1.4, radius * 0.22), col);
     }
   }
 
   // -------------------------------------------------------------------------
-  // PER-FRAME UPDATE (BOUNDED POOLS, ZERO PER-FRAME ALLOCATION)
+  // PER-FRAME UPDATE (BOUNDED POOLS, SINGLE-PASS DAMAGE SCAN, ZERO GC)
   // -------------------------------------------------------------------------
   function update(dt, state = {}) {
+    if (isDisposed) return;
     group.visible = isEnabled;
     if (!isEnabled) {
       wakeMesh.count = ringMesh.count = streakMesh.count = plumeMesh.count = ashMesh.count = 0;
@@ -645,14 +750,18 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
     const schoolDamage = Number(state.schoolDamage || 0);
     const wave = Number(state.wave || 1);
 
-    // Compute unified disaster severity scalar (0..1)
-    let damagedBuildings = 0;
+    // Single combined damage pass (populates reusable _damagedCache without duplicate array scans)
+    _damagedCache.length = 0;
     for (let i = 0; i < buildings.length; i++) {
-      if ((buildings[i].damage || 0) > 0.22) damagedBuildings++;
+      const b = buildings[i];
+      if ((b.damage || 0) > 0.22) _damagedCache.push(b);
     }
     for (let i = 0; i < northBroadEntries.length; i++) {
-      if ((northBroadEntries[i].damage || 0) > 0.22) damagedBuildings++;
+      const e = northBroadEntries[i];
+      if ((e.damage || 0) > 0.22) _damagedCache.push(e);
     }
+    const damagedBuildings = _damagedCache.length;
+
     const rawDisaster = Math.max(
       schoolDamage * 0.95,
       Math.min(1, damagedBuildings * 0.12),
@@ -669,6 +778,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
 
     // 1. Update airborne meteor atmospheric entry bow-shocks & wakes
     let wakeIdx = 0;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
     const maxWakes = profile.maxWakes;
     for (let i = 0; i < meteors.length && wakeIdx < maxWakes; i++) {
       const m = meteors[i];
@@ -676,20 +786,26 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
       const spdSq = m.vel ? m.vel.lengthSq() : 0;
       if (spdSq < 1.5) continue;
       const spd = Math.sqrt(spdSq);
-      _v1.copy(m.vel).divideScalar(spd); // unit velocity direction (+Y of cone aligns to vel; cone flares opposite vel)
+      _v1.copy(m.vel).divideScalar(spd);
       const sz = Math.max(0.8, m.size || 1.5);
       const inStrat = m.mesh.position.y > 58;
       const wakeLen = Math.min(28, sz * (inStrat ? 4.8 : 3.2) + spd * 0.16);
       const wakeRad = sz * (m.boss ? 1.28 : 1.15);
 
-      _dummy.position.copy(m.mesh.position);
+      const mp = m.mesh.position;
+      if (mp.x < minX) minX = mp.x; if (mp.x > maxX) maxX = mp.x;
+      if (mp.y < minY) minY = mp.y; if (mp.y > maxY) maxY = mp.y;
+      if (mp.z < minZ) minZ = mp.z; if (mp.z > maxZ) maxZ = mp.z;
+
+      _dummy.position.copy(mp);
       _q.setFromUnitVectors(_upY, _v1);
       _dummy.quaternion.copy(_q);
       _dummy.scale.set(wakeRad, wakeLen, wakeRad);
       _dummy.updateMatrix();
       wakeMesh.setMatrixAt(wakeIdx, _dummy.matrix);
 
-      const [r, g, b, basePow] = resolveThreatPalette(m);
+      const pal = resolveThreatPalette(m);
+      const r = pal[0], g = pal[1], b = pal[2], basePow = pal[3];
       const hotCore = (m.burning || m.isPowerup || m.boss || m.fastImpact) ? 0.95 : 0.35;
       wakeColors.setXYZ(wakeIdx, r, g, b);
       wakeParams.setXYZW(
@@ -700,16 +816,13 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
         Math.min(2.5, spd / 18)
       );
 
-      // Keep wake centered over meteor rock without mutating mesh/sprite scale repeatedly across render ticks
-
-      // Emit trailing incandescent sparks along active wake
       if ((m.burning || m.isMassive || m.isPowerup || m.fastImpact) && _rng() < (profile.detail === 0 ? 0.18 : 0.36)) {
         const slot = streaksPool[streakHead];
         streakHead = (streakHead + 1) % profile.maxStreaks;
         slot.active = true;
-        slot.x = m.mesh.position.x + (_rng() - 0.5) * sz * 0.7;
-        slot.y = m.mesh.position.y + (_rng() - 0.5) * sz * 0.7;
-        slot.z = m.mesh.position.z + (_rng() - 0.5) * sz * 0.7;
+        slot.x = mp.x + (_rng() - 0.5) * sz * 0.7;
+        slot.y = mp.y + (_rng() - 0.5) * sz * 0.7;
+        slot.z = mp.z + (_rng() - 0.5) * sz * 0.7;
         slot.vx = -_v1.x * spd * 0.28 + (_rng() - 0.5) * 4.0;
         slot.vy = -_v1.y * spd * 0.28 + (_rng() - 0.5) * 3.0;
         slot.vz = -_v1.z * spd * 0.28 + (_rng() - 0.5) * 3.0;
@@ -719,11 +832,11 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
         slot.r = r; slot.g = g; slot.b = b;
         slot.gravity = 4.0;
       }
-
       wakeIdx++;
     }
     wakeMesh.count = wakeIdx;
     if (wakeIdx > 0) {
+      syncBatchSphere(wakeMesh, minX, maxX, minY, maxY, minZ, maxZ, 32);
       uploadPrefix(wakeMesh.instanceMatrix, wakeIdx, 16);
       uploadPrefix(wakeColors, wakeIdx, 3);
       uploadPrefix(wakeParams, wakeIdx, 4);
@@ -731,6 +844,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
 
     // 2. Update ground shockwaves & active crater thermal rim halos
     let ringIdx = 0;
+    minX = Infinity; maxX = -Infinity; minY = Infinity; maxY = -Infinity; minZ = Infinity; maxZ = -Infinity;
     for (let i = 0; i < profile.maxRings; i++) {
       const r = ringsPool[i];
       if (!r.active) continue;
@@ -741,6 +855,9 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
       }
       const prog = Math.min(1, r.age / r.life);
       const scale = r.maxR * (0.28 + 0.72 * Math.pow(prog, 0.48));
+      if (r.x < minX) minX = r.x; if (r.x > maxX) maxX = r.x;
+      if (r.y < minY) minY = r.y; if (r.y > maxY) maxY = r.y;
+      if (r.z < minZ) minZ = r.z; if (r.z > maxZ) maxZ = r.z;
       _dummy.position.set(r.x, r.y, r.z);
       _dummy.rotation.set(0, 0, 0);
       _dummy.scale.set(scale, 1, scale);
@@ -750,10 +867,14 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
       ringParams.setXYZW(ringIdx, prog, r.alpha, 0.0, r.thickness);
       ringIdx++;
     }
+    const activeShockRings = ringIdx;
     for (let i = 0; i < craters.length && i < profile.maxCraterGlows && ringIdx < MAX_RINGS; i++) {
       const c = craters[i];
       if (!c || c.waterOnly || c.life <= 0) continue;
       const rad = Math.max(2.4, (c.radius || 3.5) * 1.45);
+      if (c.x < minX) minX = c.x; if (c.x > maxX) maxX = c.x;
+      if (0.09 < minY) minY = 0.09; if (0.09 > maxY) maxY = 0.09;
+      if (c.z < minZ) minZ = c.z; if (c.z > maxZ) maxZ = c.z;
       _dummy.position.set(c.x, 0.09, c.z);
       _dummy.rotation.set(0, 0, 0);
       _dummy.scale.set(rad, 1, rad);
@@ -764,8 +885,10 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
       ringParams.setXYZW(ringIdx, 0, 0.65 * lifeFade, 1.0, i * 1.9);
       ringIdx++;
     }
+    lastCraterHaloCount = ringIdx - activeShockRings;
     ringMesh.count = ringIdx;
     if (ringIdx > 0) {
+      syncBatchSphere(ringMesh, minX, maxX, minY, maxY, minZ, maxZ, 28);
       uploadPrefix(ringMesh.instanceMatrix, ringIdx, 16);
       uploadPrefix(ringColors, ringIdx, 3);
       uploadPrefix(ringParams, ringIdx, 4);
@@ -773,6 +896,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
 
     // 3. Update ballistic ejecta & spark streaks (velocity-aligned quads)
     let streakIdx = 0;
+    minX = Infinity; maxX = -Infinity; minY = Infinity; maxY = -Infinity; minZ = Infinity; maxZ = -Infinity;
     const camRight = _v2;
     const camUp = _v3;
     let camYawAngle = 0;
@@ -799,6 +923,10 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
         s.vy = Math.abs(s.vy) * 0.25;
       }
 
+      if (s.x < minX) minX = s.x; if (s.x > maxX) maxX = s.x;
+      if (s.y < minY) minY = s.y; if (s.y > maxY) maxY = s.y;
+      if (s.z < minZ) minZ = s.z; if (s.z > maxZ) maxZ = s.z;
+
       const prog = s.age / s.life;
       const spd = Math.hypot(s.vx, s.vy, s.vz);
       const len = Math.max(s.width * 2.5, Math.min(4.2, spd * 0.14));
@@ -821,19 +949,19 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
     }
     streakMesh.count = streakIdx;
     if (streakIdx > 0) {
+      syncBatchSphere(streakMesh, minX, maxX, minY, maxY, minZ, maxZ, 12);
       uploadPrefix(streakMesh.instanceMatrix, streakIdx, 16);
       uploadPrefix(streakColors, streakIdx, 3);
       uploadPrefix(streakAlphas, streakIdx, 1);
     }
 
-    // 4. Emit buoyant rising smoke columns over active fires, craters & damaged blocks
+    // 4. Emit buoyant rising smoke columns over active fires, craters & cached damaged blocks
     plumeSpawnAccumulator += clampedDt * profile.plumeSpawnRate;
     if (plumeSpawnAccumulator >= 0.045) {
       plumeSpawnAccumulator = 0;
       const windX = 2.8 + Math.sin(clock * 0.17) * 0.7;
       const windZ = -0.5 + Math.cos(clock * 0.13) * 0.25;
 
-      // Active building & street fires produce tall dark soot pillars illuminated beneath
       for (let i = 0; i < fires.length && i < 12; i++) {
         if (_rng() > 0.78) continue;
         const f = fires[i];
@@ -859,7 +987,6 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
         );
       }
 
-      // Smoldering craters emit medium soot/ash plumes
       for (let i = 0; i < craters.length && i < 6; i++) {
         const c = craters[i];
         if (!c || c.waterOnly || c.life <= 0 || _rng() > 0.65) continue;
@@ -880,48 +1007,29 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
         );
       }
 
-      // Damaged foreground & North Broad buildings emit tall disaster smoke columns visible from aerial view
       let emittedDamaged = 0;
-      for (let i = 0; i < buildings.length && emittedDamaged < 4; i++) {
-        const b = buildings[i];
-        if ((b.damage || 0) <= 0.22 || _rng() > 0.55) continue;
+      for (let i = 0; i < _damagedCache.length && emittedDamaged < 8; i++) {
+        if (_rng() > 0.55) continue;
+        const entry = _damagedCache[i];
+        const pos = entry.def || entry;
+        const cx = pos.x ?? entry.centerX ?? 0;
+        const cz = pos.z ?? entry.centerZ ?? -12;
+        const ch = pos.h ?? 14;
+        const cw = pos.w ?? 10;
+        const cd = pos.d ?? 10;
         emittedDamaged++;
         spawnPlume(
-          b.x + (_rng() - 0.5) * (b.w || 10) * 0.45,
-          Math.max(6, (b.h || 12) * (1 - (b.damage || 0) * 0.35)),
-          b.z + (_rng() - 0.5) * (b.d || 10) * 0.35,
-          windX * 1.25,
-          7.5 + _rng() * 3.8,
+          cx + (_rng() - 0.5) * cw * 0.45,
+          Math.max(6, ch * (1 - (entry.damage || 0) * 0.3)),
+          cz + (_rng() - 0.5) * cd * 0.35,
+          windX * 1.2,
+          7.6 + _rng() * 4.0,
           windZ,
-          9.2 + _rng() * 3.0,
+          9.4 + _rng() * 3.0,
           4.8,
           19.5,
-          0.74,
-          0.62,
-          0.90,
-          [0.11, 0.11, 0.12]
-        );
-      }
-      for (let i = 0; i < northBroadEntries.length && emittedDamaged < 8; i++) {
-        const e = northBroadEntries[i];
-        if ((e.damage || 0) <= 0.22 || _rng() > 0.55) continue;
-        const pos = e.def || e;
-        const cx = pos.x ?? e.centerX ?? 0;
-        const cz = pos.z ?? e.centerZ ?? -12;
-        const ch = pos.h ?? 14;
-        emittedDamaged++;
-        spawnPlume(
-          cx + (_rng() - 0.5) * 6,
-          Math.max(6, ch * 0.72),
-          cz + (_rng() - 0.5) * 5,
-          windX * 1.2,
-          7.8 + _rng() * 4.0,
-          windZ,
-          9.5 + _rng() * 3.2,
-          5.0,
-          20.0,
-          0.76,
-          0.68,
+          0.75,
+          0.64,
           0.90,
           [0.11, 0.11, 0.12]
         );
@@ -930,6 +1038,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
 
     // Advect and render active plumes
     let plumeIdx = 0;
+    minX = Infinity; maxX = -Infinity; minY = Infinity; maxY = -Infinity; minZ = Infinity; maxZ = -Infinity;
     for (let i = 0; i < profile.maxPlumes; i++) {
       const p = plumesPool[i];
       if (!p.active) continue;
@@ -939,13 +1048,16 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
         continue;
       }
       const prog = p.age / p.life;
-      // Gradual deceleration upward + stronger lateral wind shear at altitude
       p.vx += clampedDt * 0.22;
       p.vy *= Math.max(0, 1 - clampedDt * 0.12);
       p.x += p.vx * clampedDt;
       p.y += p.vy * clampedDt;
       p.z += p.vz * clampedDt;
       p.rot += p.rotVel * clampedDt;
+
+      if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+      if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
 
       const size = p.size0 + (p.size1 - p.size0) * Math.pow(prog, 0.62);
       const fadeIn = Math.min(1, prog / 0.14);
@@ -966,6 +1078,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
     }
     plumeMesh.count = plumeIdx;
     if (plumeIdx > 0) {
+      syncBatchSphere(plumeMesh, minX, maxX, minY, maxY, minZ, maxZ, 24);
       uploadPrefix(plumeMesh.instanceMatrix, plumeIdx, 16);
       uploadPrefix(plumeColors, plumeIdx, 3);
       uploadPrefix(plumeParams, plumeIdx, 4);
@@ -975,15 +1088,19 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
     const targetAsh = Math.round(profile.maxAsh * Math.max(0.08, disasterLevel * 0.85 + Math.min(0.45, fires.length * 0.08)));
     let ashIdx = 0;
     const camX = renderCamera ? renderCamera.position.x : 0;
+    minX = Infinity; maxX = -Infinity; minY = Infinity; maxY = -Infinity; minZ = Infinity; maxZ = -Infinity;
     for (let i = 0; i < targetAsh && i < profile.maxAsh; i++) {
       const a = ashPool[i];
       a.x += (a.vx + Math.sin(clock * 0.8 + a.phase) * 0.9) * clampedDt;
       a.y += (a.vy + Math.cos(clock * 1.1 + a.phase) * 0.6) * clampedDt;
-      // Keep ash swirling smoothly inside the active urban camera window
       if (a.x > camX + 125) a.x = camX - 125;
       else if (a.x < camX - 125) a.x = camX + 125;
       if (a.y < 1.0) a.y = 46;
       else if (a.y > 54) a.y = 1.5;
+
+      if (a.x < minX) minX = a.x; if (a.x > maxX) maxX = a.x;
+      if (a.y < minY) minY = a.y; if (a.y > maxY) maxY = a.y;
+      if (a.z < minZ) minZ = a.z; if (a.z > maxZ) maxZ = a.z;
 
       const s = a.size * (0.7 + 0.4 * disasterLevel);
       _dummy.position.set(a.x, a.y, a.z);
@@ -998,6 +1115,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
     }
     ashMesh.count = ashIdx;
     if (ashIdx > 0) {
+      syncBatchSphere(ashMesh, minX, maxX, minY, maxY, minZ, maxZ, 12);
       uploadPrefix(ashMesh.instanceMatrix, ashIdx, 16);
       uploadPrefix(ashParams, ashIdx, 4);
     }
@@ -1007,7 +1125,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
    * Computes non-destructive fog/exposure harmony values synced with city disaster escalation & night.
    */
   function getAtmosphereAdjustment() {
-    if (!isEnabled) return { fogMultiplier: 1.0, exposureOffset: 0.0, nightEmissiveClamp: 1.0 };
+    if (!isEnabled || isDisposed) return { fogMultiplier: 1.0, exposureOffset: 0.0, nightEmissiveClamp: 1.0 };
     const fogMultiplier = 1.0 + disasterLevel * 0.32 * profile.fogScale;
     const exposureOffset = darkness > 0.45 ? -0.05 * darkness * disasterLevel : -0.02 * disasterLevel;
     return {
@@ -1017,22 +1135,42 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
     };
   }
 
+  // Track patched meteor materials for live toggling & full shader restoration in dispose()
+  const rimPatches = new Map();
+
   /**
-   * Enhances existing molten/flaming meteor materials with velocity/ram aerodynamic stagnation glow
-   * while remaining 100% reactive to sharedUniforms (`disasterRealism=0` zeroes it cleanly).
+   * Enhances existing molten/flaming meteor materials with velocity/ram aerodynamic stagnation glow.
+   * Preserves previous cache keys & callback receivers, updates uDrEnabled live, and unpatches on dispose().
    */
   function attachMeteorRimGlow(material, tintHex = 0xff7b28, strength = 1.15) {
-    if (!material || material.userData?.disasterRimPatched) return;
+    if (!material || isDisposed) return material;
+    if (rimPatches.has(material)) {
+      const rec = rimPatches.get(material);
+      rec.strength = strength;
+      rec.rimColor.setHex(tintHex);
+      rec.enabledUniform.value = isEnabled ? strength : 0.0;
+      return material;
+    }
+
     material.userData = material.userData || {};
-    material.userData.disasterRimPatched = true;
     const prevCompile = material.onBeforeCompile;
-    const rimCol = new THREE.Color(tintHex);
-    material.onBeforeCompile = (shader, renderer) => {
-      if (typeof prevCompile === 'function') prevCompile(shader, renderer);
+    const prevCacheKey = typeof material.customProgramCacheKey === 'function' ? material.customProgramCacheKey : null;
+    const patchRec = {
+      strength,
+      rimColor: new THREE.Color(tintHex),
+      enabledUniform: { value: isEnabled ? strength : 0.0 },
+      origCompile: prevCompile,
+      origCacheKey: prevCacheKey
+    };
+    rimPatches.set(material, patchRec);
+    material.userData.disasterRimPatched = true;
+    material.userData.drEnabledUniform = patchRec.enabledUniform;
+
+    material.onBeforeCompile = function (shader, renderer) {
+      if (typeof prevCompile === 'function') prevCompile.call(this, shader, renderer);
       shader.uniforms.uDrTime = sharedUniforms.uTime;
-      shader.uniforms.uDrEnabled = { value: isEnabled ? strength : 0.0 };
-      shader.uniforms.uDrRimCol = { value: rimCol };
-      material.userData.drEnabledUniform = shader.uniforms.uDrEnabled;
+      shader.uniforms.uDrEnabled = patchRec.enabledUniform;
+      shader.uniforms.uDrRimCol = { value: patchRec.rimColor };
       shader.vertexShader = 'varying vec3 drNormalView;\nvarying vec3 drViewDir;\nvarying vec3 drLocalPos;\n' + shader.vertexShader;
       shader.vertexShader = shader.vertexShader.replace(
         '#include <begin_vertex>',
@@ -1047,17 +1185,48 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
         totalEmissiveRadiance+=uDrRimCol*(drFresnel*drPulse*uDrEnabled);`
       );
     };
+    material.customProgramCacheKey = () => {
+      const prior = prevCacheKey ? prevCacheKey.call(material) : '';
+      return prior ? `${prior}|dr-rim-v2` : 'dr-rim-v2';
+    };
     material.needsUpdate = true;
+    return material;
   }
 
   function setEnabled(on) {
+    if (isDisposed) return;
     isEnabled = Boolean(on);
     group.visible = isEnabled;
+    for (const rec of rimPatches.values()) {
+      rec.enabledUniform.value = isEnabled ? rec.strength : 0.0;
+    }
+    if (!isEnabled) {
+      wakeMesh.count = ringMesh.count = streakMesh.count = plumeMesh.count = ashMesh.count = 0;
+    }
   }
 
   function setQuality(nextPreset) {
+    if (isDisposed) return;
     profile = resolveProfile(nextPreset);
     sharedUniforms.uDetail.value = profile.detail;
+    // Clear excess/inactive tail slots so downgraded effects never reappear as stale bursts on re-upgrade
+    for (let i = profile.maxRings; i < ringsPool.length; i++) ringsPool[i].active = false;
+    for (let i = profile.maxStreaks; i < streaksPool.length; i++) streaksPool[i].active = false;
+    for (let i = profile.maxPlumes; i < plumesPool.length; i++) plumesPool[i].active = false;
+    ringHead = ringHead % profile.maxRings;
+    streakHead = streakHead % profile.maxStreaks;
+    plumeHead = plumeHead % profile.maxPlumes;
+    let activeRings = 0;
+    for (let i = 0; i < profile.maxRings; i++) if (ringsPool[i].active) activeRings++;
+    let activeStreaks = 0;
+    for (let i = 0; i < profile.maxStreaks; i++) if (streaksPool[i].active) activeStreaks++;
+    let activePlumes = 0;
+    for (let i = 0; i < profile.maxPlumes; i++) if (plumesPool[i].active) activePlumes++;
+    wakeMesh.count = Math.min(wakeMesh.count, profile.maxWakes);
+    ringMesh.count = Math.min(ringMesh.count, activeRings + Math.min(lastCraterHaloCount, profile.maxCraterGlows));
+    streakMesh.count = Math.min(streakMesh.count, activeStreaks);
+    plumeMesh.count = Math.min(plumeMesh.count, activePlumes);
+    ashMesh.count = Math.min(ashMesh.count, profile.maxAsh);
   }
 
   function reset() {
@@ -1065,18 +1234,63 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
     for (const s of streaksPool) s.active = false;
     for (const p of plumesPool) p.active = false;
     ringHead = streakHead = plumeHead = 0;
+    clock = 0;
+    darkness = 0;
     disasterLevel = 0;
+    cityScarScore = 0;
     plumeSpawnAccumulator = 0;
+    _damagedCache.length = 0;
+    seenEventIds.clear();
+    recentSpatialEvents.length = 0;
+    _rng = mulberry(0xD15A57E);
+    initAshPool();
+    sharedUniforms.uTime.value = 0;
+    sharedUniforms.uDarkness.value = 0;
+    sharedUniforms.uDisaster.value = 0;
     wakeMesh.count = ringMesh.count = streakMesh.count = plumeMesh.count = ashMesh.count = 0;
+  }
+
+  function dispose() {
+    if (isDisposed) return;
+    isDisposed = true;
+    reset();
+    for (const [mat, rec] of rimPatches.entries()) {
+      mat.onBeforeCompile = rec.origCompile;
+      if (rec.origCacheKey) {
+        mat.customProgramCacheKey = rec.origCacheKey;
+      } else {
+        delete mat.customProgramCacheKey;
+      }
+      delete mat.userData.disasterRimPatched;
+      delete mat.userData.drEnabledUniform;
+      mat.needsUpdate = true;
+    }
+    rimPatches.clear();
+    group.parent?.remove(group);
+    wakeGeo.dispose();
+    wakeMat.dispose();
+    ringPlaneGeo.dispose();
+    ringMat.dispose();
+    streakGeo.dispose();
+    streakMat.dispose();
+    plumeGeo.dispose();
+    plumeMat.dispose();
+    ashGeo.dispose();
+    ashMat.dispose();
   }
 
   function stats() {
     return {
       enabled: isEnabled,
+      disposed: isDisposed,
       quality: profile.tier,
       detail: profile.detail,
+      clock: +clock.toFixed(3),
       disasterLevel: +disasterLevel.toFixed(3),
       damagedBuildingsTracked: cityScarScore,
+      patchedMaterialsCount: rimPatches.size,
+      dedupedEvents,
+      lastSurfaceType,
       drawBatches: isEnabled ? 5 : 0,
       wakes: wakeMesh.count,
       ringsAndCraterHalos: ringMesh.count,
@@ -1096,6 +1310,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
     setEnabled,
     setQuality,
     reset,
+    dispose,
     stats
   };
 }

@@ -1056,7 +1056,7 @@ export function buildExpandedNeighborhoodLayer(T, scene, dataset, options = {}) 
     const camera = lodOpts?.camera ?? null;
     const showCorridor = lodOpts?.showCorridor ?? true;
 
-    corridorOccluderGroup.visible = !!(showCorridor || gameIntegration?.smoothCorridorEye);
+    corridorOccluderGroup.visible = Boolean(showCorridor);
     lastCorridorVisible = corridorOccluderGroup.visible;
 
     let hasFrustum = false;

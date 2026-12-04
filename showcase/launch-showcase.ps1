@@ -18,7 +18,7 @@ $listener.Start()
 $Port = $listener.LocalEndpoint.Port
 $listener.Stop()
 
-$Url = "http://127.0.0.1:$Port/index.html?c02=1&t01=1&expansion3=1&disasterRealism=1&urbanLifeRealism=1&disasterQuality=$Quality"
+$Url = "http://127.0.0.1:$Port/index.html?c02=1&t01=1&expansion3=1&exp3Atmos=1&disasterRealism=1&urbanLifeRealism=1&disasterQuality=$Quality"
 if ($Wave -gt 1) {
   $Url += "&wave=$Wave"
 }

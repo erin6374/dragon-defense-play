@@ -6,17 +6,21 @@
  * T01 interiors, T04.4 static models, traffic lanes, pedestrian sidewalks, crater
  * chasms, or water suppression.
  *
- * Design boundaries verified against live Director manifest (P13-D05) & DD-09/DD-10/DD-13:
- *  - autoAssignDamageOwner: false (interactive damage/collision stays exclusively on
- *    existing C02 city + school + park13 foreground parcels; static expanded sectors are
- *    instanced/merged non-destructible architecture).
- *  - Exact single coordinate transform: +[VIEWER_TO_GAME_X, -0.34, VIEWER_TO_GAME_Z].
- *  - Replaces obsolete procedural RC174 placeholder boxes visually while keeping logical
- *    longRange combustion/telemetry hooks intact.
+ * Corrections (P13-D06-AG-VISUAL-CORRECTIONS / DD-11 #7385240467):
+ *  - Strictly opt-in `?exp3Atmos=1` (absent/0 = off, 1 or showcase=1 = on) with runtime toggle.
+ *  - Composes crater & expansion3 customProgramCacheKey and onBeforeCompile callbacks with
+ *    exact receiver + (shader, renderer) forwarding and full unpatching in dispose().
+ *  - Quaternion-, FOV-, aspect-, and altitude-continuous camera sightline aperture (no hard
+ *    y=95 step, no `|| true` showCorridor shortcut).
+ *  - Complete WebGL scissor rectangle/test & prior updateFrame input restoration in prewarm().
  */
 import { buildExpandedNeighborhoodLayer } from '../../broad-street/expanded-neighborhood.mjs';
 import { VIEWER_TO_GAME_X, VIEWER_TO_GAME_Z } from '../simulation/viewer-parcels.js';
-import { createExpansion3VisualUniforms, patchExpansion3Material } from './expansion3-atmosphere-exp.js';
+import {
+  createExpansion3VisualUniforms,
+  patchExpansion3Material,
+  unpatchExpansion3Materials
+} from './expansion3-atmosphere-exp.js';
 
 export async function loadExpansion3Dataset(fetcher = fetch) {
   const url = new URL('../../broad-street/expanded-neighborhood-data.json', import.meta.url);
@@ -40,6 +44,15 @@ export function buildExpansion3ExclusionSet({ buildings = [], park13Data = null 
   return excluded;
 }
 
+export function resolveExp3AtmosOptIn(search = typeof location !== 'undefined' ? location.search : '') {
+  if (!search) return false;
+  const params = new URLSearchParams(search);
+  const rawAtmos = params.get('exp3Atmos');
+  if (rawAtmos === '1') return true;
+  if (rawAtmos === '0') return false;
+  return params.get('showcase') === '1';
+}
+
 export function createExpansion3GameAdapter({
   THREE,
   scene,
@@ -55,12 +68,58 @@ export function createExpansion3GameAdapter({
     park13Data
   });
 
-  const queryAtmos = typeof location !== 'undefined'
-    ? new URLSearchParams(location.search).get('exp3Atmos') !== '0'
-    : true;
-  const exp3AtmosOn = atmosEnabled !== null ? !!atmosEnabled : queryAtmos;
+  const exp3AtmosOn = atmosEnabled !== null ? Boolean(atmosEnabled) : resolveExp3AtmosOptIn();
   const visualUniforms = createExpansion3VisualUniforms(THREE);
   visualUniforms.uAtmosEnabled.value = exp3AtmosOn ? 1.0 : 0.0;
+
+  // Compose crater shader cleanly without modifying base crater-holes.js:
+  // preserves prior Expansion3 onBeforeCompile (with receiver & renderer) AND composes cache keys.
+  const composedCraterPatchFn = patchCraterDiscardShader
+    ? (mat, craterTag = 'crater-discard') => {
+        if (!mat) return mat;
+        const priorCompile = mat.onBeforeCompile;
+        const priorKeyFn = typeof mat.customProgramCacheKey === 'function' ? mat.customProgramCacheKey : null;
+        const origExpState = mat.userData?.exp3OriginalCompile || null;
+
+        mat.onBeforeCompile = origExpState?.onBeforeCompile || null;
+        if (origExpState?.customProgramCacheKey) {
+          mat.customProgramCacheKey = origExpState.customProgramCacheKey;
+        } else {
+          delete mat.customProgramCacheKey;
+        }
+
+        patchCraterDiscardShader(mat, craterTag);
+        const craterCompile = mat.onBeforeCompile;
+        const craterKeyFn = typeof mat.customProgramCacheKey === 'function' ? mat.customProgramCacheKey : null;
+        const priorExpOnly = priorCompile && priorCompile !== origExpState?.onBeforeCompile ? priorCompile : null;
+
+        mat.onBeforeCompile = function (shader, renderer) {
+          if (typeof craterCompile === 'function') craterCompile.call(this, shader, renderer);
+          if (typeof priorExpOnly === 'function') {
+            // Execute prior Expansion3 extension without re-calling base compile
+            const savedOrig = mat.userData?.exp3OriginalCompile;
+            mat.userData.exp3OriginalCompile = savedOrig;
+            priorExpOnly.call(this, shader, renderer);
+          }
+        };
+        mat.customProgramCacheKey = () => {
+          const baseKey = priorKeyFn ? priorKeyFn.call(mat) : '';
+          const cKey = craterKeyFn ? craterKeyFn.call(mat) : craterTag;
+          if (!baseKey) return cKey;
+          if (!cKey || String(baseKey).includes(String(cKey))) return baseKey;
+          return `${baseKey}|${cKey}`;
+        };
+        if (origExpState) {
+          // Restore complete original unpatch target including crater hook if disposed cleanly later
+          mat.userData.exp3OriginalCompile = {
+            onBeforeCompile: craterCompile,
+            customProgramCacheKey: craterKeyFn
+          };
+        }
+        mat.needsUpdate = true;
+        return mat;
+      }
+    : null;
 
   const layer = buildExpandedNeighborhoodLayer(THREE, scene, dataset, {
     mountParent: staticGroup || scene,
@@ -69,8 +128,9 @@ export function createExpansion3GameAdapter({
       preserveBroadCorridor: true,
       cameraCorridorCutout: true,
       smoothCorridorEye: true,
-      craterPatchFn: patchCraterDiscardShader || null,
-      onPatchMaterial: (mat, role, corridorFade = false) => patchExpansion3Material(mat, role, visualUniforms, { corridorFade })
+      craterPatchFn: composedCraterPatchFn,
+      onPatchMaterial: (mat, role, corridorFade = false) =>
+        patchExpansion3Material(mat, role, visualUniforms, { corridorFade })
     }
   });
 
@@ -102,6 +162,17 @@ export function createExpansion3GameAdapter({
   let lastNightLevel = -1;
   let lastPrewarmMs = 0;
   let prewarmTexturesUploaded = 0;
+  let lastUpdateArgs = {
+    visualPreset: 'balanced',
+    darkness: 0,
+    brownout: 1,
+    t04Weight: 0,
+    forceWestCorridor: false
+  };
+
+  const _camForward = new THREE.Vector3();
+  const _camRight = new THREE.Vector3();
+  const _camUp = new THREE.Vector3();
 
   const PRESET_LOD = {
     mobile: { detailDist: 260, maxDist: 1150 },
@@ -114,8 +185,10 @@ export function createExpansion3GameAdapter({
     visualPreset = 'balanced',
     darkness = 0,
     brownout = 1,
+    t04Weight = 0,
     forceWestCorridor = false
   } = {}) {
+    lastUpdateArgs = { visualPreset, darkness, brownout, t04Weight, forceWestCorridor };
     if (!layer.root.visible) return;
 
     const lod = PRESET_LOD[visualPreset] || PRESET_LOD.balanced;
@@ -125,20 +198,49 @@ export function createExpansion3GameAdapter({
     const camX = camWorldX - VIEWER_TO_GAME_X;
     const camZ = camWorldZ - VIEWER_TO_GAME_Z;
 
-    // Update smooth sightline aperture + atmospheric horizon uniforms in game world space
+    // Derive true camera orientation, FOV, and aspect ratio for continuous corridor aperture
+    if (camera?.quaternion) {
+      _camForward.set(0, 0, -1).applyQuaternion(camera.quaternion).normalize();
+      _camRight.set(1, 0, 0).applyQuaternion(camera.quaternion).normalize();
+      _camUp.set(0, 1, 0).applyQuaternion(camera.quaternion).normalize();
+    } else {
+      _camForward.set(0, -0.09, -0.996).normalize();
+      _camRight.set(1, 0, 0);
+      _camUp.set(0, 0.996, -0.09).normalize();
+    }
+
+    const fovDeg = Number.isFinite(camera?.fov) ? camera.fov : 52;
+    const aspect = Number.isFinite(camera?.aspect) ? Math.max(0.42, Math.min(2.8, camera.aspect)) : 16 / 9;
+    const effZoom = Number.isFinite(camera?.zoom) ? Math.max(0.4, camera.zoom) : 1.0;
+    const tanHalfV = Math.tan((fovDeg * Math.PI) / 360) / effZoom;
+    const tanHalfH = tanHalfV * aspect;
+
+    // Limit aperture cutout strictly to foreground occluders in front of North Broad street plane (z >= 10)
+    const forwardZNeg = Math.max(0.25, -_camForward.z);
+    const maxCutAlong = camWorldZ > 10 ? Math.min(260, (camWorldZ - 10) / forwardZNeg) : 18;
+
     visualUniforms.uCamPos.value.set(camWorldX, camWorldY, camWorldZ);
     visualUniforms.uDarkness.value = Math.max(0, Math.min(1, darkness));
+    visualUniforms.uT04Weight.value = Math.max(0, Math.min(1, t04Weight));
+    visualUniforms.uCorridorForward.value.copy(_camForward);
+    visualUniforms.uCorridorRight.value.copy(_camRight);
+    visualUniforms.uCorridorUp.value.copy(_camUp);
+    visualUniforms.uCorridorProj.value.set(tanHalfH, tanHalfV, 2.0, maxCutAlong);
+
     if (scene?.fog?.color) {
       visualUniforms.uHazeColor.value.copy(scene.fog.color);
     } else {
       visualUniforms.uHazeColor.value.setHex(darkness > 0.5 ? 0x182133 : 0x9ab8cf);
     }
-    const corridorSightlineOpen = !forceWestCorridor && camWorldY < 92 && camWorldZ >= 22;
+
+    const corridorSightlineOpen = !forceWestCorridor && camWorldY < 92 && camWorldZ >= 18;
     visualUniforms.uCorridorEye.value.set(camWorldX, camWorldY, camWorldZ, corridorSightlineOpen ? 1.0 : 0.0);
 
-    // Keep West corridor group mounted for smooth wedge reveal, while updating frustum + distance LOD
-    const showCorridor = Boolean(forceWestCorridor || camWorldY >= 56 || camWorldZ < 60 || true);
-    const viewSpan = camWorldY >= 95 ? 700 : 120;
+    // Continuous frustum & altitude LOD span (no abrupt y=95 switch or misleading `|| true`)
+    const showCorridor = Boolean(forceWestCorridor || corridorSightlineOpen || camWorldY >= 54 || camWorldZ < 60);
+    const climbBlend = Math.max(0, Math.min(1, (camWorldY - 48) / 48));
+    const continuousSpan = Math.max(120, Math.min(820, 120 + camWorldY * tanHalfH * 2.2 + climbBlend * 380));
+    const viewSpan = forceWestCorridor ? Math.max(continuousSpan, 500) : continuousSpan;
 
     layer.updateLOD(camX, camZ, viewSpan, {
       detailDist: lod.detailDist,
@@ -181,15 +283,19 @@ export function createExpansion3GameAdapter({
     }
     prewarmTexturesUploaded = uploaded.size;
 
-    // 2. Compile and execute 1x1 scissor passes on the default framebuffer across
-    // daytime + nighttime emissive states and corridor + aerial frustums.
+    // 2. Capture complete renderer & camera state including scissor rectangle/test
     const prevPos = camera.position.clone();
     const prevQuat = camera.quaternion.clone();
     const prevFar = camera.far;
     const prevZoom = camera.zoom;
     const prevTarget = typeof renderer.getRenderTarget === 'function' ? renderer.getRenderTarget() : null;
     const prevAutoClear = renderer.autoClear;
+    const prevScissorTest = typeof renderer.getScissorTest === 'function' ? renderer.getScissorTest() : false;
+    const prevScissor = typeof renderer.getScissor === 'function'
+      ? renderer.getScissor(new THREE.Vector4())
+      : null;
     const prevNight = lastNightLevel < 0 ? 0 : lastNightLevel;
+    const prevUpdateState = { ...lastUpdateArgs };
 
     try {
       if (camera.far < 2100) {
@@ -215,18 +321,24 @@ export function createExpansion3GameAdapter({
           camera.position.set(...p.pos);
           camera.lookAt(...p.look);
           camera.updateMatrixWorld(true);
-          layer.setNight(p.night, true);
-          layer.updateLOD(
-            p.pos[0] - VIEWER_TO_GAME_X,
-            p.pos[2] - VIEWER_TO_GAME_Z,
-            p.pos[1] >= 95 ? 700 : 120,
-            { detailDist: 480, maxDist: 1650, camera, showCorridor: p.pos[1] >= 95 }
-          );
+          updateFrame({
+            camera,
+            visualPreset: 'cinematic',
+            darkness: p.night,
+            brownout: 1,
+            t04Weight: prevUpdateState.t04Weight,
+            forceWestCorridor: p.pos[1] >= 95
+          });
           renderer.render(scene, camera);
         }
       }
     } finally {
-      if (typeof renderer.setScissorTest === 'function') renderer.setScissorTest(false);
+      if (typeof renderer.setScissor === 'function' && prevScissor) {
+        renderer.setScissor(prevScissor);
+      }
+      if (typeof renderer.setScissorTest === 'function') {
+        renderer.setScissorTest(prevScissorTest);
+      }
       renderer.setRenderTarget?.(prevTarget);
       renderer.autoClear = prevAutoClear;
       camera.position.copy(prevPos);
@@ -237,7 +349,7 @@ export function createExpansion3GameAdapter({
       camera.updateMatrixWorld(true);
       layer.setNight(prevNight, true);
       lastNightLevel = prevNight;
-      updateFrame({ camera, darkness: prevNight });
+      updateFrame({ ...prevUpdateState, camera });
     }
 
     lastPrewarmMs = +((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0).toFixed(2);
@@ -250,6 +362,9 @@ export function createExpansion3GameAdapter({
     excludedBinCount: excludedBinIds.size,
     updateFrame,
     prewarm,
+    setAtmosEnabled(on) {
+      visualUniforms.uAtmosEnabled.value = on ? 1.0 : 0.0;
+    },
     setVisible(on) {
       layer.root.visible = !!on;
       for (const p of suppressedPlaceholders) {
@@ -259,7 +374,7 @@ export function createExpansion3GameAdapter({
     stats() {
       const climbReveal = Math.max(
         0,
-        Math.min(1, (visualUniforms.uCorridorEye.value.y - 56) / (92 - 56))
+        Math.min(1, (visualUniforms.uCorridorEye.value.y - 54) / (92 - 54))
       );
       return {
         ...layer.stats(),
@@ -275,6 +390,7 @@ export function createExpansion3GameAdapter({
       };
     },
     dispose() {
+      unpatchExpansion3Materials(visualUniforms);
       for (const p of suppressedPlaceholders) p.obj.visible = p.prev;
       layer.root.parent?.remove(layer.root);
       layer.dispose();

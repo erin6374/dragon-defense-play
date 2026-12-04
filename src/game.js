@@ -86,12 +86,14 @@ const combinedPreview=previewOptions.get('c02')==='1'||previewOptions.get('c01')
 const t01DestructionPreview=(previewOptions.get('t01')??(combinedPreview?'1':'0'))==='1';
 const expansion3Enabled=previewOptions.get('expansion3')==='1';
 const expandedFlightBoundsEnabled=previewOptions.get('expandedFlight')==='1';
+const showcaseMode=previewOptions.get('showcase')==='1';
 let visualWorldEnabled=previewOptions.get('visualWorld')==='1';
-let disasterRealismEnabled=previewOptions.get('disasterRealism')!=='0';
+let disasterRealismEnabled=previewOptions.get('disasterRealism')==='1'||(showcaseMode&&previewOptions.get('disasterRealism')!=='0');
 const disasterRealismQualityOverride=previewOptions.get('disasterQuality');
 let disasterRealism=null;
-let urbanLifeRealismEnabled=previewOptions.get('urbanLifeRealism')!=='0';
+let urbanLifeRealismEnabled=previewOptions.get('urbanLifeRealism')==='1'||(showcaseMode&&previewOptions.get('urbanLifeRealism')!=='0');
 let urbanLifeRealism=null;
+let nextImpactEventId=1;
 const mobileVisual=window.matchMedia('(pointer:coarse)').matches;
 let visualPreset=mobileVisual?'mobile':'balanced';
 // The result screen replaces #panel, so its initial controls cannot own
@@ -3576,7 +3578,7 @@ const trailSmokePool=new InstancedParticlePool({THREE,parent:effects,geometry:fx
 const trailEmberPool=new InstancedParticlePool({THREE,parent:effects,geometry:fxPlane,material:new THREE.MeshBasicMaterial({map:visualBank.images.flame,color:0xffbe62,transparent:true,opacity:.90,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}),capacity:110});
 const quality=new AdaptiveQuality();
 const impactParticles=[];const trailParticles=[];
-function emitImpact(x,y,z,count=170,power=1){
+function emitImpact(x,y,z,count=170,power=1,meta=null){
  if(!performanceLab.isEnabled('particles'))return;
  // Keep twelve slots available for high-priority meteor shrapnel. The total
  // impact-particle cap remains 210; generic smoke cannot crowd out every hit.
@@ -3587,11 +3589,11 @@ function emitImpact(x,y,z,count=170,power=1){
   const speed=(smoke?2.5:9+Math.random()*14)*power;
   impactParticles.push({pool:idx,position:new THREE.Vector3(x+(Math.random()-.5)*1.3,y+(Math.random()-.5)*1.3,z+(Math.random()-.5)*1.3),velocity:new THREE.Vector3(Math.cos(angle)*Math.cos(b)*speed,Math.sin(b)*speed+3,Math.sin(angle)*Math.cos(b)*speed),scale:(smoke?.47:.13)*(.5+Math.random()*1.4)*power,life:smoke?1.6:.64,ttl:smoke?1.6:.64,smoke});
  }
- if(effectObjects.length>14){disasterRealism?.onImpact?.(x,y,z,power);return;}
+ if(effectObjects.length>14){disasterRealism?.onImpact?.(x,y,z,power,meta||'molten');return;}
  const surface=y<2.5;
  const ring=acquireImpactFlash(surface);
  ring.position.set(x,y,z);effectObjects.push({mesh:ring,ring:surface,life:.26,ttl:.26});
- disasterRealism?.onImpact?.(x,y,z,power);
+ disasterRealism?.onImpact?.(x,y,z,power,meta||'molten');
 }
 function emitTrail(position,smoky){
  if(!performanceLab.isEnabled('particles'))return;
@@ -4603,7 +4605,7 @@ function remove(arr,i){
 }
 const sharedBlastGeometry=new THREE.PlaneGeometry(1,1);
 const blastMeshPool=[];const blastStats={created:0,reused:0};
-function blast(x,y,z,max=4,playerFire=false){
+function blast(x,y,z,max=4,playerFire=false,meta=null){
  if(trainingMissions?.isActive()){if(playerFire&&Math.hypot(x-14,y-8)<5&&trainingMissions.getStats().step===4)trainingMissions.extinguishFire();return;}
  cinematicFX.shock(new THREE.Vector3(x,y,z),max);
  if(y>85){
@@ -4615,7 +4617,7 @@ function blast(x,y,z,max=4,playerFire=false){
  }else blastStats.reused++;
  mesh.position.set(x,y,z);mesh.scale.setScalar(1);mesh.material.opacity=.86;scene.add(mesh);
  blasts.push({mesh,r:0,max,age:0,playerFire});flashAt(x,y,z,max/4);
- disasterRealism?.onBlast?.(x,y,z,max,playerFire);
+ disasterRealism?.onBlast?.(x,y,z,max,playerFire,meta);
 }
 // Small fragments predominate. Occasional larger chunks are reserved for silhouette and drama.
 const settledRubble=[];const MAX_RUBBLE=250;
@@ -4824,6 +4826,8 @@ function damage(x,z,y=7,meteor=null){
   return;
  }
  const profile=meteor?structuralImpactProfile(meteor):impactProfile(1.8);
+ const impactKind=meteor?.kind||'stone';
+ const impactEventId=meteor?(meteor._impactEventId??='imp-'+(nextImpactEventId++)):'imp-'+(nextImpactEventId++);
  // Expansion impacts own their parcel but do not change the original campaign
  // block-health denominator or enter the foreground building crunch path.
  const expansion=neighborhood.park13;
@@ -4832,7 +4836,7 @@ function damage(x,z,y=7,meteor=null){
   const budget=schoolMeteorBudget(meteor?.size??1.8);
   if(expansion.strikeTarget(expansionOwner.id,budget/.15,{x,y,z})){
    cinematicFX.dustBurst(new THREE.Vector3(x,y,z),Math.min(2.5,profile.strength),{brick:true,count:12,owner:`expansion:${expansionOwner.id}`});
-   emitImpact(x,y,z,40,profile.strength);sound('impact',{x});
+   emitImpact(x,y,z,40,profile.strength,{kind:impactKind,surfaceType:'expansion',surfaceY:y,eventId:impactEventId,buildingId:expansionOwner.id});sound('impact',{x});
   }
   return;
  }
@@ -4851,7 +4855,8 @@ function damage(x,z,y=7,meteor=null){
 
  const roadStrike=!targetBuilding&&targetY<=4.5&&isBroadRoad(targetX,hitZ);
  if(roadStrike){
-  strikeParkedCars(targetX,hitZ,profile.radius);shake=Math.max(shake,Math.min(1.4,profile.strength));emitImpact(targetX,1,hitZ,Math.round(55+profile.strength*45),profile.strength*1.4);blast(targetX,1,hitZ,profile.shockRadius);flashAt(targetX,1.8,hitZ,4.6);cinematicFX.burst(new THREE.Vector3(targetX,1.2,hitZ),profile.shockRadius*1.2);cinematicFX.fire(new THREE.Vector3(targetX,.4,hitZ),elapsed,Math.max(2.4,profile.radius*.9),.45,'structure');if(Math.random()<profile.fire*(diffMode==='hard'?1.6:1.2))ignite(targetX,1,hitZ);if(Math.random()<.55)ignite(targetX+(Math.random()-.5)*3.2,1,hitZ+(Math.random()-.5)*2.5);
+  const roadMeta={kind:impactKind,surfaceType:'ground',surfaceY:0.12,eventId:impactEventId};
+  strikeParkedCars(targetX,hitZ,profile.radius);shake=Math.max(shake,Math.min(1.4,profile.strength));emitImpact(targetX,1,hitZ,Math.round(55+profile.strength*45),profile.strength*1.4,roadMeta);blast(targetX,1,hitZ,profile.shockRadius,false,roadMeta);flashAt(targetX,1.8,hitZ,4.6);cinematicFX.burst(new THREE.Vector3(targetX,1.2,hitZ),profile.shockRadius*1.2);cinematicFX.fire(new THREE.Vector3(targetX,.4,hitZ),elapsed,Math.max(2.4,profile.radius*.9),.45,'structure');if(Math.random()<profile.fire*(diffMode==='hard'?1.6:1.2))ignite(targetX,1,hitZ);if(Math.random()<.55)ignite(targetX+(Math.random()-.5)*3.2,1,hitZ+(Math.random()-.5)*2.5);
   for(const c of cars)if(performanceLab.isEnabled('traffic')&&c.life>0&&Math.abs(c.root.position.x-targetX)<6&&Math.abs(c.root.position.z-hitZ)<5)explodeCar(c);
   const mSz=meteor?.size||(profile.radius*0.45);
   const isExtinction = mSz >= 13.0;
@@ -4870,10 +4875,14 @@ function damage(x,z,y=7,meteor=null){
 
  const effectiveTarget=targetBuilding;
  if(!effectiveTarget&&!isSchoolHit){
-  emitImpact(targetX,targetY,hitZ,50,profile.strength);
+  emitImpact(targetX,targetY,hitZ,50,profile.strength,{kind:impactKind,surfaceType:targetY<=0.95?'ground':'air',surfaceY:targetY<=0.95?0.12:targetY,eventId:impactEventId});
   sound('impact',{x:targetX});
   return;
  }
+ const strikeSurface=effectiveTarget
+  ?(targetY>=(effectiveTarget.h-1.6)?'roof':'building')
+  :(targetY>=(schoolMaxY-3.5)?'roof':'building');
+ const strikeMeta={kind:impactKind,surfaceType:strikeSurface,surfaceY:targetY,eventId:impactEventId,buildingId:effectiveTarget?effectiveTarget.id:'school'};
  let lost=0;
  if(effectiveTarget){
   for(const p of crowd)if(Math.abs(p.g.position.x-targetX)<25)p.dx=p.g.position.x<targetX?-1:1;
@@ -4882,7 +4891,7 @@ function damage(x,z,y=7,meteor=null){
   lost=effectiveTarget.damage>before?1:0;
   cinematicFX.dustBurst(new THREE.Vector3(targetX,targetY,hitZ),Math.min(2.5,blastStrength*1.2),{brick:true,count:16,owner:`building:${effectiveTarget.id}`});
   if(lost>0){emitMeteorShrapnel(new THREE.Vector3(targetX,targetY,hitZ),Math.min(4,lost*.3+1.2));for(let j=0;performanceLab.isEnabled('particles')&&j<Math.min(14,lost*3)&&impactParticles.length<210;j++)impactParticles.push({pool:5,position:new THREE.Vector3(targetX+(Math.random()-.5)*2,targetY+(Math.random()-.5)*1.4,hitZ+.3),velocity:new THREE.Vector3((Math.random()-.5)*7,2+Math.random()*5,(Math.random()-.5)*5),scale:.04+Math.random()*.12,life:.7+Math.random()*.5,ttl:1.2,smoke:false});}flashAt(targetX,targetY,hitZ,4.2);panicCrowdAt(targetX,hitZ,38);
-  emitImpact(targetX,targetY,hitZ,185,1.38);
+  emitImpact(targetX,targetY,hitZ,185,1.38,strikeMeta);
   if(lost>0&&Math.random()<profile.fire*(diffMode==='hard'?1.5:1)){ignite(targetX,targetY,hitZ);cinematicFX.fire(new THREE.Vector3(targetX,targetY,hitZ),elapsed,Math.max(2.5,profile.radius*1.1),.48,'structure',0,`building:${effectiveTarget.id}`);if(Math.random()<.82)ignite(targetX+(Math.random()-.5)*3.2,Math.max(1,targetY-1.2),hitZ-.20);
    if(Math.random()<.55)ignite(targetX+(Math.random()-.5)*4.5,Math.min(14,targetY+1.8),hitZ-.35);
   }
@@ -4894,7 +4903,7 @@ function damage(x,z,y=7,meteor=null){
    lost=architecture.impact(new THREE.Vector3(targetX,targetY,hitZ),r,
      (pos,type)=>debrisPiece(pos,type===2?'glass':type===3?'roof':type===4?'stone':'brick'));
   }
-  emitImpact(targetX,targetY,hitZ,180,1.3);flashAt(targetX,targetY,hitZ,4.4);cinematicFX.fire(new THREE.Vector3(targetX,targetY,hitZ),elapsed,Math.max(2.8,r*1.1),.45,'structure',0,'school');
+  emitImpact(targetX,targetY,hitZ,180,1.3,strikeMeta);flashAt(targetX,targetY,hitZ,4.4);cinematicFX.fire(new THREE.Vector3(targetX,targetY,hitZ),elapsed,Math.max(2.8,r*1.1),.45,'structure',0,'school');
   // Damage accumulates against the actual school. When the gauge reaches 0%,
   // the architectural building is fully removed, not just cosmetically scarred.
   const previousDamage=schoolDamage;
@@ -4942,7 +4951,7 @@ function damage(x,z,y=7,meteor=null){
  // Health represents the school's surviving structure; neighboring impacts
  // do not magically destroy the school. No wave-based health regeneration.
  hp=schoolDamage>=1?0:Math.max(1,Math.round((1-schoolDamage)*100));
- sound('impact',{x:targetX});shake=Math.min(1.5,profile.strength);blast(targetX,targetY,hitZ,profile.shockRadius);emitImpact(targetX,targetY,hitZ,Math.round(35+profile.strength*40),profile.strength);
+ sound('impact',{x:targetX});shake=Math.min(1.5,profile.strength);blast(targetX,targetY,hitZ,profile.shockRadius,false,strikeMeta);emitImpact(targetX,targetY,hitZ,Math.round(35+profile.strength*40),profile.strength,strikeMeta);
  updateHud();if(hp<=0)gameOver();
 }
 // v5.0 Preview 2: chapter progression is deliberately isolated from combat systems.
@@ -6726,7 +6735,8 @@ for(let i=shots.length-1;i>=0;i--){const s=shots[i];shotPrevious.copy(s.mesh.pos
     flashAt(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,2.8);
     cinematicFX.shock(m.mesh.position,4.2);
    }
-   emitImpact(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,s.blue?55:(s.mega?75:35),.4);
+   const airMeta={kind:m.kind||'stone',surfaceType:'air',surfaceY:m.mesh.position.y,eventId:'air-'+nextImpactEventId++};
+   emitImpact(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,s.blue?55:(s.mega?75:35),.4,airMeta);
    emitMeteorShrapnel(m.mesh.position,Math.min(3,m.size));
    checkBossFracture(m);
    if(m.hp>0){
@@ -6744,7 +6754,7 @@ for(let i=shots.length-1;i>=0;i--){const s=shots[i];shotPrevious.copy(s.mesh.pos
      sound('dragonRoar',{variant:'challenge'});
      cinematicFX.shock(m.mesh.position,9.0);
     }
-    if(!m.boss&&!m.fragment)blast(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,Math.min(5.5,Math.max(3.2,1.2*m.size)),true);
+    if(!m.boss&&!m.fragment)blast(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,Math.min(5.5,Math.max(3.2,1.2*m.size)),true,airMeta);
     remove(meteors,hitIndex);updateHud();
    }
    s.life=0;
@@ -7211,14 +7221,16 @@ if(m.grounded){
     const count=m.kind==='flaming'?5:3;
     for(let k=0;k<count;k++)ignite(m.target.x+(Math.random()-.5)*m.size*4,Math.max(.4,m.target.y),m.target.z+(Math.random()-.5)*2);
    }
+   m._impactEventId='imp-'+(nextImpactEventId++);
+   const detMeta={kind:m.kind||'stone',surfaceType:m.impactOwner?(m.impactOwner.kind==='expansion'?'expansion':m.target.y>=3.5?'roof':'building'):(m.target.y<=0.95?'ground':'roof'),surfaceY:m.target.y,eventId:m._impactEventId};
    damage(m.target.x,m.target.z,m.target.y,m);
-   if(m.size>1.5)blast(m.target.x,m.target.y,m.target.z,5*m.size);
+   if(m.size>1.5)blast(m.target.x,m.target.y,m.target.z,5*m.size,false,detMeta);
    strikeParkedCars(m.target.x,m.target.z,5.5*heat);
    for(const c of cars)if(performanceLab.isEnabled('traffic')&&Math.abs(c.root.position.x-m.target.x)<4&&Math.abs(c.root.position.z-m.target.z)<7&&m.target.y<5)explodeCar(c);
 
    // Realistic physics breakup: explosive detonation, shrapnel spray, and cascading debris
    // Meteors NEVER sit, linger, or remain inside buildings!
-   blast(m.target.x,m.target.y,m.target.z,Math.max(3.8,2.2*m.size));
+   blast(m.target.x,m.target.y,m.target.z,Math.max(3.8,2.2*m.size),false,detMeta);
    emitMeteorShrapnel(m.target,Math.min(10,3+m.size*2.5));
    sound('impact',{x:m.target.x});
    const pieceCount=Math.min(16,Math.round(5+m.size*3.0));
@@ -7236,14 +7248,15 @@ if(m.grounded){
  // Central fireball kills small meteors instantly; fringe hits chip larger rocks.
  const force=fireballMeteorDamage(m,b.playerFire,shockDamage(dist,reach,easyMode()));m.hp-=force;
  if(!m.boss&&m.size<2.0)m.mesh.scale.multiplyScalar(Math.max(.75,1-force*.035));
- emitImpact(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,Math.round(15+centrality*38),.3);emitMeteorShrapnel(m.mesh.position,Math.min(2,m.size));
+ const airBlastMeta={kind:m.kind||'stone',surfaceType:'air',surfaceY:m.mesh.position.y,eventId:'shk-'+(nextImpactEventId++)};
+ emitImpact(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,Math.round(15+centrality*38),.3,airBlastMeta);emitMeteorShrapnel(m.mesh.position,Math.min(2,m.size));
  checkBossFracture(m);
  if(m.hp<=0){
   b.killCount=(b.killCount||0)+1;
   if(b.killCount===2){score+=300;sessionStats.combos=(sessionStats.combos||0)+1;sound('combo');cinematicFX.shock(b.mesh.position,4.8);message('🔥 DOUBLE INTERCEPT! +300 PTS');}
   else if(b.killCount===3){score+=600;sessionStats.combos=(sessionStats.combos||0)+1;sound('combo');cinematicFX.shock(b.mesh.position,6.2);message('⚡ TRIPLE INTERCEPT! +600 PTS');}
   else if(b.killCount>=4){score+=1200;sessionStats.combos=(sessionStats.combos||0)+1;sound('combo');cinematicFX.shock(b.mesh.position,8.0);message('💥 MASS CONVERGENCE BLAST! +1200 PTS');}
-  fragmentMeteor(m);registerIntercept(m);score+=Math.round((100+wave*10)*m.damage);sound('intercept',{x:m.mesh.position.x});updateHud();if(!m.boss&&!m.fragment)blast(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,Math.min(5.5,Math.max(3.2,1.2*m.size)),b.playerFire);emitImpact(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,80*m.size,.7);remove(meteors,i);break;}
+  fragmentMeteor(m);registerIntercept(m);score+=Math.round((100+wave*10)*m.damage);sound('intercept',{x:m.mesh.position.x});updateHud();if(!m.boss&&!m.fragment)blast(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,Math.min(5.5,Math.max(3.2,1.2*m.size)),b.playerFire,airBlastMeta);emitImpact(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,80*m.size,.7,airBlastMeta);remove(meteors,i);break;}
  }}
 updateTransientDebris(dt);if(toastTimer>0&&(toastTimer-=dt)<=0)document.getElementById('toast').textContent=''}
 // Shared visual-only aging of existing blasts and debris; no damage or scoring.
@@ -7444,7 +7457,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  const renderCamera=captureCamera||camera;
  disasterRealism.update(cameraDt,{camera:renderCamera,darkness:displayedDarkness,meteors,fires:schoolFire,craters,buildings:neighborhood.targetBuildings,northBroadEntries:northBroadModels?.entries,schoolDamage,wave});
  urbanLifeRealism.update(cameraDt,{camera:renderCamera,darkness:displayedDarkness,cars,parkedCars,helicopters,policeBlockades,blockadeVisible:policeBlockadeGroup.visible});
- neighborhood.expansion3?.updateFrame?.({camera:renderCamera,visualPreset,darkness:displayedDarkness,brownout:powerGrid?powerGrid.getBrownoutFactor():1,forceWestCorridor:previewOptions.get('westCorridor')==='1'});
+ neighborhood.expansion3?.updateFrame?.({camera:renderCamera,visualPreset,darkness:displayedDarkness,brownout:powerGrid?powerGrid.getBrownoutFactor():1,t04Weight:worldLook.weight,forceWestCorridor:previewOptions.get('westCorridor')==='1'});
  // Reversible lighting grade: restore the authoritative lighting state after each frame.
  const grade=worldLook.lightWeight;
  if(grade){t04SavedSun.copy(sun.color);t04SavedAmbient.copy(ambience.color);t04SavedSunIntensity=sun.intensity;t04SavedAmbientIntensity=ambience.intensity;
@@ -7577,6 +7590,7 @@ window.__DD_QA={snap,
    getCinematicStats:()=>cinematicFX.stats?cinematicFX.stats():null,
     disasterRealismStats:()=>disasterRealism.stats(),
     setDisasterRealism:(opts={})=>{if(typeof opts.enabled==='boolean'){disasterRealismEnabled=opts.enabled;disasterRealism.setEnabled(opts.enabled);}if(typeof opts.quality==='string'){disasterRealism.setQuality(opts.quality);visualPreset=opts.quality;applyVisualPreset();}return disasterRealism.stats();},
+    setExp3Atmos:(on)=>{neighborhood.expansion3?.setAtmosEnabled?.(Boolean(on));return neighborhood.expansion3?.stats?.()??null;},
     urbanLifeStats:()=>urbanLifeRealism.stats(),
     setUrbanLifeRealism:(opts={})=>{if(typeof opts.enabled==='boolean'){urbanLifeRealismEnabled=opts.enabled;urbanLifeRealism.setEnabled(opts.enabled);for(const p of parkedCars)p.root.visible=!p.destroyed;}if(typeof opts.quality==='string'){urbanLifeRealism.setQuality(opts.quality);visualPreset=opts.quality;applyVisualPreset();}return urbanLifeRealism.stats();},
    getCinematicVisualBank:()=>visualBank,

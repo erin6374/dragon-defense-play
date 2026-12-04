@@ -5,13 +5,14 @@
  * neighborhood materials (preserving C02 game shaders, visual-world.js (DD-11),
  * perf01/ (DD-13), meteor shaders, and T04.4 viewer-city-models.js untouched).
  *
- * Provides:
- *  1. World-space masonry/roof weathering, sidewalk joints, asphalt grain, organic turf
- *     mottling, and Fresnel architectural sky glazing (zero texture upload bloat).
- *  2. Smooth 4x4 Bayer screen-door sightline aperture for the West Broad camera corridor
- *     (eliminates hard 85m visibility pops AND keeps North/South flanking West blocks solid).
- *  3. Distance-banded horizon atmospheric perspective & selective background contrast softening
- *     gated behind opt-in `?exp3Atmos=1` (coordinated with DD-11 depth specification #7356007865).
+ * Corrections (P13-D06-AG-VISUAL-CORRECTIONS / DD-11 #7385240467):
+ *  1. Fixes reversed smoothstep(34, 18, z) -> 1.0 - smoothstep(18, 34, z).
+ *  2. Composes prior customProgramCacheKey() and binds prevCompile.call(this, shader, renderer)
+ *     with full material restoration via unpatchExpansion3Materials().
+ *  3. Replaces fixed world-Z wedge with a true camera-quaternion, FOV, and aspect-aware
+ *     frustum sightline aperture across continuous altitude, yaw, pitch, and aspect ratios.
+ *  4. Strictly opt-in (`?exp3Atmos=1` or explicit enable) and avoids double atmospheric grading
+ *     when T04 visualWorld lighting/fog grading is active.
  */
 
 export function createExpansion3VisualUniforms(T) {
@@ -19,24 +20,68 @@ export function createExpansion3VisualUniforms(T) {
     uCamPos: { value: new T.Vector3(19, 34, 114) },
     uHazeColor: { value: new T.Color(0x9ab8cf) },
     uDarkness: { value: 0.0 },
-    uAtmosEnabled: { value: 1.0 },
+    // Strictly opt-in by default (0.0 until enabled via ?exp3Atmos=1 / showcase / adapter option)
+    uAtmosEnabled: { value: 0.0 },
+    uT04Weight: { value: 0.0 },
     // xyzw = (camWorldX, camWorldY, camWorldZ, sightlineFadeActive)
-    uCorridorEye: { value: new T.Vector4(19, 34, 114, 1.0) }
+    uCorridorEye: { value: new T.Vector4(19, 34, 114, 0.0) },
+    uCorridorForward: { value: new T.Vector3(0, -0.09, -0.996) },
+    uCorridorRight: { value: new T.Vector3(1, 0, 0) },
+    uCorridorUp: { value: new T.Vector3(0, 0.996, -0.09) },
+    // xyzw = (tanHalfH, tanHalfV, nearFadeStart, maxCutAlongRay)
+    uCorridorProj: { value: new T.Vector4(0.86, 0.48, 2.0, 108.0) },
+    _patched: new Set()
   };
+}
+
+export function unpatchExpansion3Materials(uniforms) {
+  if (!uniforms?._patched) return 0;
+  let restored = 0;
+  for (const mat of uniforms._patched) {
+    const orig = mat?.userData?.exp3OriginalCompile;
+    if (!orig) continue;
+    mat.onBeforeCompile = orig.onBeforeCompile;
+    if (orig.customProgramCacheKey) {
+      mat.customProgramCacheKey = orig.customProgramCacheKey;
+    } else {
+      delete mat.customProgramCacheKey;
+    }
+    delete mat.userData.exp3OriginalCompile;
+    delete mat.userData.exp3Patched;
+    mat.needsUpdate = true;
+    restored++;
+  }
+  uniforms._patched.clear();
+  return restored;
 }
 
 export function patchExpansion3Material(mat, role, uniforms, { corridorFade = false } = {}) {
   if (!mat || !uniforms) return mat;
-  const cacheTag = `exp3-${role}-${corridorFade ? 'corridor' : 'std'}`;
-  const prevCompile = mat.onBeforeCompile;
+  if (mat.userData?.exp3Patched) return mat;
 
-  mat.onBeforeCompile = (shader, renderer) => {
-    if (typeof prevCompile === 'function') prevCompile(shader, renderer);
+  mat.userData = mat.userData || {};
+  const cacheTag = `exp3-${role}-${corridorFade ? 'corridor' : 'std'}-v2`;
+  const prevCompile = mat.onBeforeCompile;
+  const prevCacheKey = typeof mat.customProgramCacheKey === 'function' ? mat.customProgramCacheKey : null;
+  mat.userData.exp3OriginalCompile = {
+    onBeforeCompile: prevCompile,
+    customProgramCacheKey: prevCacheKey
+  };
+  mat.userData.exp3Patched = true;
+  uniforms._patched?.add(mat);
+
+  mat.onBeforeCompile = function (shader, renderer) {
+    if (typeof prevCompile === 'function') prevCompile.call(this, shader, renderer);
     shader.uniforms.uExp3CamPos = uniforms.uCamPos;
     shader.uniforms.uExp3HazeColor = uniforms.uHazeColor;
     shader.uniforms.uExp3Darkness = uniforms.uDarkness;
     shader.uniforms.uExp3AtmosEnabled = uniforms.uAtmosEnabled;
+    shader.uniforms.uExp3T04Weight = uniforms.uT04Weight;
     shader.uniforms.uExp3CorridorEye = uniforms.uCorridorEye;
+    shader.uniforms.uExp3CorridorForward = uniforms.uCorridorForward;
+    shader.uniforms.uExp3CorridorRight = uniforms.uCorridorRight;
+    shader.uniforms.uExp3CorridorUp = uniforms.uCorridorUp;
+    shader.uniforms.uExp3CorridorProj = uniforms.uCorridorProj;
 
     // 1. World position + normal varyings (safe with instancing & merged BufferGeometry)
     shader.vertexShader = shader.vertexShader.replace(
@@ -61,8 +106,7 @@ export function patchExpansion3Material(mat, role, uniforms, { corridorFade = fa
       vExp3WorldNormal = normalize( mat3( modelMatrix ) * exp3Wn );`
     );
 
-    // 2. Fragment surface realism + smooth corridor Bayer aperture + distance contrast soften
-    const isCorridorShader = corridorFade ? '1' : '0';
+    // 2. Fragment surface realism + camera-frustum-aware corridor aperture + distance contrast soften
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <common>',
       `#include <common>
@@ -72,7 +116,12 @@ export function patchExpansion3Material(mat, role, uniforms, { corridorFade = fa
       uniform vec3 uExp3HazeColor;
       uniform float uExp3Darkness;
       uniform float uExp3AtmosEnabled;
+      uniform float uExp3T04Weight;
       uniform vec4 uExp3CorridorEye;
+      uniform vec3 uExp3CorridorForward;
+      uniform vec3 uExp3CorridorRight;
+      uniform vec3 uExp3CorridorUp;
+      uniform vec4 uExp3CorridorProj;
 
       float exp3Hash2(vec2 p) {
         return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -142,27 +191,37 @@ export function patchExpansion3Material(mat, role, uniforms, { corridorFade = fa
       `;
     }
 
-    const corridorDitherBlock =
-      isCorridorShader === '1'
-        ? `
+    const corridorDitherBlock = corridorFade
+      ? `
       if (uExp3CorridorEye.w > 0.5) {
-        // Perspective-matched camera sightline wedge: expands outside camera frustum edges when
-        // camera pulls back in Z (street play Z=114), while staying narrow along Broad St (Z=46).
-        float dzToCam = max(0.0, uExp3CorridorEye.z - vExp3WorldPos.z);
-        float backPull = smoothstep(52.0, 78.0, uExp3CorridorEye.z);
-        float wedgeHalf = mix(20.0, clamp(dzToCam * 1.72 + 34.0, 40.0, 185.0), backPull);
-        float latDx = abs(vExp3WorldPos.x - uExp3CorridorEye.x);
-        float eyeWedge = 1.0 - smoothstep(wedgeHalf * 0.80, wedgeHalf * 1.04, latDx);
-        float climbReveal = smoothstep(56.0, 92.0, uExp3CorridorEye.y);
-        float eastReveal = smoothstep(34.0, 18.0, uExp3CorridorEye.z);
-        float reveal = max(climbReveal, eastReveal);
+        // Quaternion-, FOV-, and aspect-aware sightline aperture in camera view space
+        vec3 rel = vExp3WorldPos - uExp3CamPos;
+        float along = dot(rel, uExp3CorridorForward);
+        float maxCut = max(uExp3CorridorProj.z + 6.0, uExp3CorridorProj.w);
+        float inFront = smoothstep(uExp3CorridorProj.z, uExp3CorridorProj.z + 10.0, along)
+                      * (1.0 - smoothstep(maxCut - 10.0, maxCut + 2.0, along));
+        float safeAlong = max(2.0, along);
+        float halfSpanH = max(4.0, safeAlong * max(0.32, uExp3CorridorProj.x));
+        float halfSpanV = max(3.5, safeAlong * max(0.28, uExp3CorridorProj.y));
+        float horizNorm = abs(dot(rel, uExp3CorridorRight)) / halfSpanH;
+        float vertNorm = abs(dot(rel, uExp3CorridorUp)) / halfSpanV;
+        float radialNorm = length(vec2(horizNorm * 0.92, vertNorm * 1.08));
+        float eyeWedge = (1.0 - smoothstep(0.60, 0.98, radialNorm)) * inFront;
+
+        // Valid monotonic smoothstep intervals across continuous altitude & Z sweeps
+        float climbReveal = smoothstep(54.0, 92.0, uExp3CorridorEye.y);
+        float eastReveal = 1.0 - smoothstep(18.0, 34.0, uExp3CorridorEye.z);
+        // Yaw reveal: fade aperture out smoothly when camera turns along-Broad (+/-X) instead of facing across (-Z)
+        float crossAxis = smoothstep(0.22, 0.72, -uExp3CorridorForward.z);
+        float reveal = clamp(max(max(climbReveal, eastReveal), 1.0 - crossAxis), 0.0, 1.0);
         float alphaKeep = mix(1.0, reveal, eyeWedge);
-        if (alphaKeep < 0.995 && alphaKeep <= exp3Bayer4(gl_FragCoord.xy)) {
+        float dither = mix(exp3Bayer4(gl_FragCoord.xy), exp3Hash2(floor(gl_FragCoord.xy * 0.5) + floor(vExp3WorldPos.xz * 0.5)), 0.18);
+        if (alphaKeep < 0.992 && alphaKeep <= clamp(dither, 0.02, 0.98)) {
           discard;
         }
       }
     `
-        : '';
+      : '';
 
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <color_fragment>',
@@ -171,25 +230,33 @@ export function patchExpansion3Material(mat, role, uniforms, { corridorFade = fa
       ${roleLogic}`
     );
 
-    // 3. Isolated Horizon Atmospheric Perspective & Selective Background Softness
-    if (role !== 'litGlass') {
-      shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <fog_fragment>',
-        `#include <fog_fragment>
-        if (uExp3AtmosEnabled > 0.5) {
-          float exp3Dist = length(vExp3WorldPos.xz - uExp3CamPos.xz);
-          float midBand = smoothstep(170.0, 520.0, exp3Dist);
-          float farBand = smoothstep(520.0, 1280.0, exp3Dist);
-          float luma = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
-          vec3 desaturated = mix(gl_FragColor.rgb, vec3(luma), midBand * 0.28 + farBand * 0.26);
-          vec3 compressed = mix(desaturated, uExp3HazeColor, midBand * 0.14 + farBand * 0.34);
-          gl_FragColor.rgb = compressed;
-        }`
-      );
-    }
+    // 3. Opt-in Horizon Atmospheric Perspective (reduces strength when T04 visualWorld is active,
+    //    and applies gentle long-range falloff to litGlass so far towers don't sparkle ungraded)
+    const isLitGlass = role === 'litGlass';
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <fog_fragment>',
+      `#include <fog_fragment>
+      if (uExp3AtmosEnabled > 0.5) {
+        float exp3Dist = length(vExp3WorldPos.xz - uExp3CamPos.xz);
+        float t04Reduce = 1.0 - 0.55 * clamp(uExp3T04Weight, 0.0, 1.0);
+        ${isLitGlass
+          ? `float farSoft = smoothstep(560.0, 1380.0, exp3Dist) * 0.36 * t04Reduce;
+             gl_FragColor.rgb = mix(gl_FragColor.rgb, uExp3HazeColor, farSoft);`
+          : `float midBand = smoothstep(170.0, 520.0, exp3Dist);
+             float farBand = smoothstep(520.0, 1280.0, exp3Dist);
+             float luma = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
+             vec3 desaturated = mix(gl_FragColor.rgb, vec3(luma), (midBand * 0.28 + farBand * 0.26) * t04Reduce);
+             vec3 compressed = mix(desaturated, uExp3HazeColor, (midBand * 0.14 + farBand * 0.34) * t04Reduce);
+             gl_FragColor.rgb = compressed;`
+        }
+      }`
+    );
   };
 
-  mat.customProgramCacheKey = () => cacheTag;
+  mat.customProgramCacheKey = () => {
+    const prevKey = prevCacheKey ? prevCacheKey.call(mat) : '';
+    return prevKey ? `${prevKey}|${cacheTag}` : cacheTag;
+  };
   mat.needsUpdate = true;
   return mat;
 }
