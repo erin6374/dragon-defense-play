@@ -67,7 +67,7 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
   const searchLens=new THREE.Mesh(ball,searchlightLensMat);
   searchLens.scale.setScalar(.20);searchLens.position.set(.5,1.15,-.65);turret.add(searchLens);
   scene.add(root);
-  vehicles.push({root,hull,turret,cannonGroup,launcher:turret,beacon,advanced,hp:advanced?7:5,cooldown:advanced?2.8:2.1,flash:0,
+  vehicles.push({root,hull,turret,cannonGroup,beacon,advanced,hp:advanced?7:5,cooldown:advanced?2.8:2.1,flash:0,
    patrolDir:Math.random()<.5?1:-1,speed:4.2+Math.random()*2.8,
    gasTime:0,searchlight,searchDir:new THREE.Vector3(0,1,0),searchTarget:new THREE.Vector3(0,1,0),searchClock:0});
   return root;
@@ -121,7 +121,6 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
    const dx=dragon.position.x-v.root.position.x,dz=dragon.position.z-v.root.position.z,dy=dragon.position.y-2.2;
    if(v.turret)v.turret.rotation.y=Math.atan2(-dz,dx);
    if(v.cannonGroup)v.cannonGroup.rotation.z=Math.atan2(dy,Math.sqrt(dx*dx+dz*dz));
-   v.launcher.rotation.z=Math.atan2(dy,dx)*.45;
    v.gasTime=Math.max(0,v.gasTime-dt);
    v.hull.material=v.gasTime>0?gasHullMat:hullMat;
    v.searchlight.visible=v.gasTime<=0;

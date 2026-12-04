@@ -1,9 +1,10 @@
 # Dragon Defense Preview 13 C02 staging
 
-Runtime `5.5.0-integration.11` (RC174), build `preview13-c02-intake3-r2-rc174-bsv21.1.69`.
+Runtime `5.5.0-integration.11` (RC174), build `preview13-c02-intake3-r3-rc174-bsv21.1.69`.
 The third compatibility stage adds meteor barrages and helicopter rescue to the
-legacy building damage, grounded movement, and water-spray changes. Windows ZIP
-and authenticated browser delivery are held for the remaining playtest gates.
+legacy building damage, grounded movement, and water-spray changes. This revision
+corrects the compact HUD, chapter playback, and military turret articulation.
+The authenticated browser and Windows packages are for staging playtests.
 
 ## Run a staging checkout on Windows
 

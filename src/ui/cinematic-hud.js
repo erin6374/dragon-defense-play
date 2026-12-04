@@ -3,20 +3,28 @@ const qs=new URLSearchParams(location.search);
 const button=document.getElementById('cinema-hud-toggle');
 const desktopAlerts=matchMedia('(min-width:851px)');
 const hud=document.getElementById('hud'),power=document.getElementById('power-status'),toast=document.getElementById('toast');
+const chapter=document.getElementById('campaign-chapter-label'),model=document.getElementById('model-status');
+const controls=document.getElementById('bottom');
+function setLayoutOffset(key,value){
+ const css=value+'px';
+ if(document.body.style.getPropertyValue(key)!==css)document.body.style.setProperty(key,css);
+}
 function layoutDesktopAlerts(){
+ if(controls)setLayoutOffset('--dd-inspector-bottom',Math.ceil(innerHeight-controls.getBoundingClientRect().top)+8);
  if(!desktopAlerts.matches||document.body.classList.contains('cinematic-hud')||!hud||!power||!toast)return;
  const powerTop=Math.max(120,Math.ceil(hud.getBoundingClientRect().bottom)+8);
  const toastTop=Math.max(166,powerTop+Math.ceil(power.getBoundingClientRect().height)+8);
  const warningTop=Math.max(208,toastTop+Math.ceil(toast.getBoundingClientRect().height)+8);
- for(const [key,value] of [['--dd-power-top',powerTop],['--dd-toast-top',toastTop],['--dd-warning-top',warningTop]]){
-  const css=value+'px';
-  if(document.body.style.getPropertyValue(key)!==css)document.body.style.setProperty(key,css);
- }
+ const chapterTop=Math.ceil(hud.getBoundingClientRect().bottom)+8;
+ const modelTop=chapterTop+Math.ceil(chapter.getBoundingClientRect().height)+6;
+ const barrageTop=modelTop+Math.ceil(model.getBoundingClientRect().height)+8;
+ for(const [key,value] of [['--dd-power-top',powerTop],['--dd-toast-top',toastTop],['--dd-warning-top',warningTop],
+  ['--dd-chapter-top',chapterTop],['--dd-model-top',modelTop],['--dd-barrage-top',barrageTop]])setLayoutOffset(key,value);
 }
 // Observe size changes, not text mutations or simulation frames. A wrapped
 // status or announcement gets new clearance; top-only writes do not resize it.
 const alertResize=new ResizeObserver(layoutDesktopAlerts);
-for(const el of [hud,power,toast])if(el)alertResize.observe(el);
+for(const el of [hud,power,toast,chapter,model,controls])if(el)alertResize.observe(el);
 desktopAlerts.addEventListener('change',layoutDesktopAlerts);
 window.addEventListener('resize',layoutDesktopAlerts);
 function setEnabled(on){

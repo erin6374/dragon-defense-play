@@ -5066,8 +5066,8 @@ const CAMPAIGN_CHAPTERS=[
  {start:1,title:'FLIGHT ACADEMY & METEOR STORM',cinematic:'./campaign/chapter1.html'},
  {start:3,title:'OPERATION SKYFALL: MASS EVACUATION',cinematic:'./campaign/chapter1.html'},
  {start:6,title:'THE DRAGON HUNT',cinematic:'./campaign/chapter2.html'},
- {start:11,title:'OPERATION DRAGON STRIKE',cinematic:'./campaign/chapters3-4.html'},
- {start:15,title:'THE LAST METEOR',cinematic:'./campaign/chapters3-4.html'}
+ {start:11,title:'OPERATION DRAGON STRIKE',cinematic:'./campaign/chapters3-4.html',segment:'occupation'},
+ {start:15,title:'THE LAST METEOR',cinematic:'./campaign/chapters3-4.html',segment:'finale'}
 ];
 function currentChapter(){for(let i=CAMPAIGN_CHAPTERS.length-1;i>=0;i--)if(wave>=CAMPAIGN_CHAPTERS[i].start)return CAMPAIGN_CHAPTERS[i];return CAMPAIGN_CHAPTERS[0];}
 // Integrated, skippable motion comics: never leave the game page or advance the wave twice.
@@ -5121,7 +5121,7 @@ function playChapterCinematic(chapter){
  document.getElementById('campaign-transition').hidden=true;
  document.getElementById('cinematic-chapter').textContent='CHAPTER '+(CAMPAIGN_CHAPTERS.indexOf(chapter)+1)+' · '+chapter.title;
  player.hidden=false;
- frame.src=chapter.cinematic+'?embedded=1';
+ frame.src=chapter.cinematic+'?embedded=1'+(chapter.segment?'&segment='+chapter.segment:'');
  requestAnimationFrame(()=>{if(cinematicActive&&generation===cinematicGeneration)player.classList.add('visible');});
  document.getElementById('cinematic-skip')?.focus?.({preventScroll:true});
  // Only guard startup. A ready comic owns its playback time (including pause and choices).
@@ -6126,6 +6126,9 @@ function switchSettingsTab(tabName){
 }
 
 function syncSettingsUI(){
+ const buildBadge=document.getElementById('dd-settings-build');
+ setHudText(buildBadge,GAME_VERSION);
+ if(buildBadge)buildBadge.title=BUILD_ID;
  const waveVal=readCampaignStartWave();
  const modalWave=document.getElementById('dd-modal-start-wave');
  const modalWaveVal=document.getElementById('dd-modal-start-wave-val');

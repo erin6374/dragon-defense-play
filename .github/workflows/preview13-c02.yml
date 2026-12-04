@@ -93,6 +93,7 @@ jobs:
               ;;
             tutorial)
               node qa/integration-tutorial-acceptance.mjs 'http://127.0.0.1:8765/?c02=1'
+              node qa/preview13-c02-release-ui.mjs 'http://127.0.0.1:8765/?c02=1'
               ;;
             meteor-encounters)
               c01_source=7c742f75d38bd4e02a4f4f5c021d7d877302f637
