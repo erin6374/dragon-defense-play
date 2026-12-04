@@ -194,13 +194,13 @@
       },
       "execution_registry": {
         "displayed_title": "DD-10 | CODEX | Architecture",
-        "recommended_title": "DD-10 | CODEX | T04.4 Completed",
+        "recommended_title": "DD-10 | CODEX | Architecture",
         "environment": "Codex local Windows",
         "identity_evidence": "Owner supplied registry response; existing T04.4 claim #7369921586 and branch HEAD verified, not the current expanded executor.",
         "direct_link_status": "unavailable",
         "local_access": "worker-reported Git access",
         "unpublished_work": "none reported in inspected checkout",
-        "status": "completed_waiting_not_current_dispatch_destination",
+        "status": "completed_historical_assignment_same_executor_reassigned_to_ARCH_EXP",
         "verified_date_et": "2026-12-04"
       }
     },
@@ -316,22 +316,31 @@
       "base_commit": "d6d66b34442829b069b1eb2ccece09917033b04d",
       "status": "ready",
       "source_commit": "73de5046265a4992b567024ad7e9d44327969193",
-      "objective": "Exclusive DD-10 expanded architecture derivative, existing local claim #7389320017, exact base d6d66b34442829b069b1eb2ccece09917033b04d. Selectively consume architecture code/data/manifests from 73de5046265a4992b567024ad7e9d44327969193 only; preserve earlier source and in-flight work. Exclude cinematic, urban life, camera/effects and unrelated game changes. Explicitly reconcile 40 vs 122 mapped foreground counts, 164 excluded IDs, polygon overlaps, Park13 PMA owner replacement and fence gap, T04.4 horizontal [255.88,0,22.06] versus expanded [255.88,-0.34,22.06] datum/terrain -0.58, no double offsets. Retain five-site geometry, protected owners, water-off, transactional fallback, route clearance, shared PERF01. No C02 merge.",
+      "objective": "Exclusive DD-10 expanded architecture derivative, exclusive replacement of revoked claim #7389320017 under owner-authorized transfer, exact base d6d66b34442829b069b1eb2ccece09917033b04d. Selectively consume architecture code/data/manifests from 73de5046265a4992b567024ad7e9d44327969193 only; preserve earlier source and in-flight work. Exclude cinematic, urban life, camera/effects and unrelated game changes. Explicitly reconcile 40 vs 122 mapped foreground counts, 164 excluded IDs, polygon overlaps, Park13 PMA owner replacement and fence gap, T04.4 horizontal [255.88,0,22.06] versus expanded [255.88,-0.34,22.06] datum/terrain -0.58, no double offsets. Retain five-site geometry, protected owners, water-off, transactional fallback, route clearance, shared PERF01. No C02 merge. Before edits inspect accessible predecessor workspaces and preserve recoverable work without resets. One replacement claim required; no competing executor.",
       "acceptance": "Fresh-process matched cold/warm tests, first-use stalls, day/night/corridor captures, owner/contact/water regression, failure injection and resource lifetime; exact candidate and evidence. Source approval independent.",
-      "prompt": "Resume existing local Codex claim #7389320017, thread 01a23d4e-1145-78c2-ad01-6af86ff6ea6c. Publish dispatch receipt for revised source authorization, preserve current local work and publish first safe remote checkpoint (label untested if necessary), then selectively incorporate 73de504 architecture deltas and verify exact runtime; no second executor or whole-chain merge.",
+      "prompt": "Reuse verified T04.4 Codex executor, historical claim #7369921586, thread 01a23a9f-6797-7271-a4e3-b5358690d91b. Register exactly one new ARCH-EXP replacement claim/receipt, old #7389320017 revoked. Verify live remote, preserve recoverable predecessor work, create assigned isolated branch from exact d6d66b34 if still absent, publish safe checkpoint, selectively consume 73de504 architecture per objective and DD-06 #7402095552. No C02 merge, no whole-chain intake.",
       "additional_source_review_only": null,
-      "execution_claim": 7389320017,
+      "execution_claim": null,
       "prior_source_commit": "16fe8e4b598f8c413ec6fea40fb158c68acc7085",
       "source_disposition": "Selective architectural source accepted on independent catalog/coordinate/source inspection #7395639091, not mesh, photo or runtime acceptance. No whole-chain merge. Earlier sources remain immutable rollback/reference. Preserve existing local implementation and reconcile deltas incrementally.",
       "execution_registry": {
-        "displayed_title": null,
-        "recommended_title": "DD-10 | CODEX | Expanded Architecture",
-        "environment": "Codex local Windows (prior claim receipt)",
-        "identity_evidence": "Existing exclusive claim #7389320017 identifies separate executor; current displayed title and current local access unverified.",
+        "displayed_title": "DD-10 | CODEX | Architecture (last verified title; owner may have renamed T04.4 Completed)",
+        "recommended_title": "DD-10 | CODEX | Architecture",
+        "environment": "Codex local Windows",
+        "identity_evidence": "Owner supplied verified T04.4 registry response; historical claim #7369921586; same executor now authorized for expanded assignment by explicit owner transfer.",
         "direct_link_status": "unavailable",
-        "status": "claimed_current_executor_not_reidentified",
-        "verified_date_et": "2026-12-04",
-        "routing_warning": "Do not dispatch expanded implementation to completed T04.4 session or open a competing executor. Locate original expanded executor using existing claim and thread from prior receipt."
+        "status": "exclusive_replacement_authorized_pending_receipt",
+        "verified_date_et": "2026-12-04"
+      },
+      "ownership_transfer": {
+        "predecessor_claim": 7389320017,
+        "predecessor_future_authority": "revoked",
+        "predecessor_stopped": "owner confirmed to best of knowledge; not independently observed",
+        "sole_replacement": "DD-10 verified former T04.4 executor",
+        "replacement_claim": null,
+        "verified_transfer_base": "d6d66b34442829b069b1eb2ccece09917033b04d",
+        "remote_branch_at_transfer": "not resolved",
+        "unpublished_work": "Inspect accessible prior checkout/worktrees/refs/stashes/patches non-destructively; preserve recovered work on distinct recovery ref or patch before edits; report inaccessible work. Never reset or overwrite unknown changes."
       }
     },
     {
@@ -470,6 +479,6 @@
     "c02_transfer": "Owner-confirmed predecessor stopped; DD-03 sole future executor. Historical claim preserved. Ready for single replacement claim.",
     "t044_transfer": "Owner-confirmed predecessor stopped; DD-10 sole future executor. Existing five-site scope unchanged; preserve recoverable unpublished work. Expansion III production intake remains held.",
     "receipts": "Owner approved permanent receipt protocol; applies to future dispatches and current outstanding work upon next substantive response. Existing claims and previous handoffs count as historical evidence, no retroactive duplicate claims.",
-    "session_routing": "DD-03 and DD-13 recovered; DD-10 named Architecture is completed T04.4, distinct from current ARCH-EXP executor. Keep workstream IDs stable but distinguish assignment-specific execution destinations. Never infer thread identity from title alone."
+    "session_routing": "Owner authorized exclusive ARCH-EXP transfer to verified former T04.4 executor. Old expanded claim #7389320017 revoked; retain historical records. One replacement claim pending. DD-03 and DD-13 original executors unchanged."
   }
 }
