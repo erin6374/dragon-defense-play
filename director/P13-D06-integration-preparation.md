@@ -1,0 +1,31 @@
+# Preview 13 — P13-D06 integration preparation
+Date: 2026-12-04 ET. Director documentation only; no merge or release authorization.
+## Immutable evidence and disposition
+- DD-03 staging e441b9ee24a5c501c1f6993481b0825b1b7f00a6, report #7416265302: producer CI 13/13, local 113 groups; continuous scripted ordinary-input Easy victory on ce713da4d5014d06c21e0d675d11e959a0a3334b (15 waves, 12 satellites, school 55%, score 254817, zero browser errors); final extraction differs by two HUD files, 394 matched payload files; exact final W15 victory, full final replay pending. Private staging package 37128442 bytes SHA256 981365974bd0247f7a22e9507d676548365d3958503550084134e2ed9fcbfba2. RTX3060 ANGLE D3D11 balanced 45 cap 1280x720 W3 p95 33.6ms max 1311.7ms, 7 >100ms. HOLD release. Producer evidence, no Director runtime rerun.
+- DD-10 replacement claim #7416129036 under #7404187578; old #7389320017 revoked. Remote checkpoint 5151e38c12cced1f975b170afdbba637c86d831e verified; title indicates audit, not runtime acceptance. Original workspace inaccessible, accessible work preserved. Base d6d66b34442829b069b1eb2ccece09917033b04d; selective source 73de5046265a4992b567024ad7e9d44327969193.
+- DD-13 continuation #7416234807 existing claim #7367254357. Runtime de9792c9720dccc115e58d00ead4930d1427d4a2, evidence 97276b932baaf361cf980bd931f91dde20baa038, report #7404329715. Isolated cold fire median maximum 500.3→23.4ms, broader reset/night max 176.3ms, warm barrage p95 17→21.4ms. Scoped evidence only; combined gate open.
+- AG e98367fabef3725e28c329e087c87d5f25de5ccb #7402536275: corrected shaders, toggle/lifetime, event metadata; selective review only, adapter-local prewarm still present. Owner reports restart dispatched; new receipt not verified.
+## Integration order (proposal, not dispatch)
+1. Freeze exact DD-03 final gameplay package and finish uninterrupted ordinary-input replay; preserve rollback C01 7c742f75d38bd4e02a4f4f5c021d7d877302f637.
+2. Require DD-10 tested architecture derivative and owner crosswalk. Reconcile raw rows, foreground and district parcels separately: AG 40/122 explanation disputed by DD-06 source inspection. Validate positive-area polygon intersections, school explicit exclusion, all LOD/accessory representations, Park13 replacement, PMA fence/route clearance, transform once (T04.4 horizontal [255.88,0,22.06]; expanded [255.88,-0.34,22.06], terrain -0.58). Static fallback noninteractive.
+3. Require DD-13 tested renderer-only patch; one global startRenderWarmup, adapters contribute objects/textures/readiness; replace AG game.js:6277 local prewarm call, no double compilation. Compare matched cold/warm and default-off on same hardware. 
+4. Require AG focused corrections: disaster-realism-exp.js:970 clamp suppression before threshold (no floor); :754–763 canonical-owner dedup; :1011–1037 no recurring hot damage-only plumes. Preserve legitimate active fire and cool finite dust. DD-06 #7405636776 also identifies game.js:3557/4843 ownerless crackWindows and road-before-school ordering; shared simulation changes require explicit owner disposition. No blanket experimental merge.
+5. DD-03 only integrates individually approved immutable patches, resolves overlapping hunks with owners, checkpoints each step, reruns matrix. No promotion until Director disposition.
+## Acceptance matrix
+| Gate | Required evidence |
+|---|---|
+| Gameplay | exact final 15-wave real-time normal input (scripted vs human labeled), tutorial/controls/touch/settings, W3 evacuation, escort/settlement/orbital/retry and actual defeat; preserve accepted M01/H01/G07 gates |
+| Meteors | finite W1–14 parent schedule, shot-driven 2 shards then fireballs, actual contact/warnings, school ordinary size <1.35 harmless, 1.35–2 5%, >=3.6 15%; no neighbor HP loss |
+| Architecture | canonical ID/owner crosswalk, no duplicate protected static shell at any LOD, footprint/transform audit, day/night views, road/sidewalk clearance, failure fallback |
+| Destruction | rowhouse shared-wall pair/commercial/church/institution/school/Park13; owner HP/window/fire state, collapse collision, repair restores model and masks, debris/crater cleanup |
+| Water/fire | water-off parity, suppressed hot emission counter stops, active-fire positive control, canonical owner dedup, cool residual smoke allowed |
+| Visual | flags absent/0/1/showcase, continuous yaw/FOV/aspect/altitude, shader callback/cache composition, renderer state restore, tier cleanup/reset/dispose, impact surface/event IDs |
+| Performance | matched physical RTX3060 cold/warm, W3/barrage/reset/night/camera/fire, raw frame and submission distributions, no post-ready >100ms stall per current proposed gate; report startup and warm p95 regressions; no waiver inferred |
+| Delivery | exact source/build/package SHA256 and size, extracted launcher, signed-in browser route, accessible owner delivery, no private URLs in public records |
+## Downtime specifications
+DD-04 #7405597179: preserve actual M01 parent counts normal 6/9/12 by wave groups, not earlier illustrative counts; distinguish legacy G05 conflict, hunters/fragments, early ambient vs hostile response, W3 school shield, W15 satellite clear. T03 timing proposal held, no second spawner.
+DD-06 #7405636776: proposed unexecuted unit/browser fixtures and exact source corrections above.
+DD-09 #7405724850: source planning only; prioritize Tech Freire 1003073, PMA li-1002344, Uptown li-1000272, verified commercial assets, churches, Park Ave ID/photo reconciliation. 738 catalog records; proposed footprint IoU >=95%, orientation <=2deg and measured height <=5% error where supported; no new photo certification.
+DD-01 closeout unverified. Master spec existing branch 9d6eaf7d66e2871c1aa4a367641d13c4158b3204 remains authoritative; consolidate by reference, do not duplicate. Street Explorer independent 3031142ea1c1ab8ff652cf3115c74aabf451c510: physical walking/Android first, synthetic relay before approved host adapter.
+## Operational rules
+Existing exclusive claims preserved. DD-03/DD-10/DD-13 actual Codex executors distinct from reporting chats. No duplicate prompts while executing. Receipt missing means unconfirmed, not stopped. No runtime claims from source inspections. Update only changed evidence; use exact pins and report ET timestamp.
