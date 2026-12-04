@@ -53,9 +53,9 @@ async function sample(page, label, state) {
       const control = document.getElementById('graphics');
       control.value = value; control.dispatchEvent(new Event('change'));
     }
-    b.start(label);
+    if (state.scene !== 'night') b.start(label);
     setPreset(state.scene === 'transition' ? 'balanced' : state.preset);
-    q.start({idle:1,barrage:4,traffic:5,fire:7,transition:6}[state.scene]);
+    q.start({idle:1,barrage:4,traffic:5,fire:7,transition:6,night:1}[state.scene]);
     q.closeCinematic(); q.repairAllBuildings(); q.clearMeteors();
     q.toggleFreeFlight(state.scene !== 'barrage');
     q.setMusicMuted(true); q.setSfxMuted(true);
@@ -68,6 +68,9 @@ async function sample(page, label, state) {
       case 'traffic':
         q.move(-18,.8);
         for (let i=0;i<6;i++) q.spawnCar(-35+i*14,i%2?13.5:19.5,i%2?1:-1,i===0?'fire':'sedan');
+        break;
+      case 'night':
+        q.move(0,22);
         break;
       case 'fire':
         window.__DD_SANDBOX.setLevelAtmosphere(5);
@@ -82,13 +85,23 @@ async function sample(page, label, state) {
       default: throw Error('Unknown benchmark scene ' + state.scene);
     }
   },{label,state,seed});
+  if (state.scene === 'night') {
+    // Let the fixed day view settle. The measured action is the day-to-night
+    // switch within that same session and camera, without wave or fire setup.
+    await page.waitForTimeout(750);
+    await page.evaluate(label => {
+      window.__DD_BENCHMARK.start(label);
+      window.__DD_SANDBOX.setLevelAtmosphere(5);
+    },label);
+  }
   await page.waitForTimeout(duration);
   const result = await page.evaluate(() => {
     const run = window.__DD_BENCHMARK.stop();
     const r = window.__DD_RENDERER;
     const memory = {...r.info.memory, programs:r.info.programs?.length};
     const longTasks = window.__perf01BenchmarkLongTasks.filter(t => t.utc >= run.startUTC && t.utc <= run.endUTC);
-    return {...run,memory,longTasks};
+    const programs=window.__perf01ProgramEvents?.filter(e=>e.utc>=run.startUTC&&e.utc<=run.endUTC);
+    return {...run,memory,longTasks,programs};
   });
   assert.ok(result.frames > 2, 'Insufficient rendered frames');
   assert.equal(result.droppedSamples,0);
@@ -133,14 +146,40 @@ async function run({head,url}, state) {
     page.on('console',m=>{
       if (/shader error|shader compilation|program not valid|GL_INVALID_OPERATION|WebGL context lost/i.test(m.text())) record.errors.push(m.text());
     });
-    await page.addInitScript(seed => {
+    await page.addInitScript(({seed,trace}) => {
       let s=seed;
       Math.random=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);
       window.__perf01BenchmarkLongTasks=[];
       new PerformanceObserver(list => {
         for (const e of list.getEntries()) window.__perf01BenchmarkLongTasks.push({utc:performance.timeOrigin+e.startTime,duration:e.duration});
       }).observe({type:'longtask',buffered:true});
-    },seed);
+      if (trace) {
+        const proto=WebGL2RenderingContext.prototype;
+        const shaderInfo=new WeakMap(), attached=new WeakMap();
+        const log=window.__perf01ProgramEvents=[];
+        const source=proto.shaderSource,attach=proto.attachShader,link=proto.linkProgram;
+        proto.shaderSource=function(shader,code){
+          const relevant=['vParcelDamageWorld','uCraterHoles','useFlipbook','vFxAlpha','instSmoke','USE_SHADOWMAP','USE_INSTANCING','USE_COLOR','DEPTH_PACKING','GLSL3','ALPHATEST','MAX_POWER','volumeNoise'];
+          let hash=2166136261;
+          for (let i=0;i<code.length;i++) hash=Math.imul(hash^code.charCodeAt(i),16777619);
+          shaderInfo.set(shader,{name:/#define SHADER_NAME ([^\r\n]+)/.exec(code)?.[1].trim(),
+            type:/#define SHADER_TYPE ([^\r\n]+)/.exec(code)?.[1].trim(),hash:(hash>>>0).toString(16),
+            features:relevant.filter(key=>code.includes(key))});
+          return source.call(this,shader,code);
+        };
+        proto.attachShader=function(program,shader){
+          const array=attached.get(program)??[];
+          array.push(shaderInfo.get(shader));attached.set(program,array);
+          return attach.call(this,program,shader);
+        };
+        proto.linkProgram=function(program){
+          const start=performance.now();
+          const result=link.call(this,program);
+          if(log.length<1500) log.push({utc:performance.timeOrigin+start,ms:performance.now()-start,shaders:attached.get(program)});
+          return result;
+        };
+      }
+    },{seed,trace:process.env.PERF01_TRACE==='1'});
     const candidateUrl = new URL(url);
     candidateUrl.search = 'c02=1&park13=1&qa=1&benchmark=1';
     if (process.env.PERF01_QUERY) for (const [key,value] of new URLSearchParams(process.env.PERF01_QUERY)) candidateUrl.searchParams.set(key,value);
@@ -148,7 +187,7 @@ async function run({head,url}, state) {
     await page.goto(candidateUrl.href,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(() => window.__DD_BENCHMARK && window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:120000,polling:250});
     record.schoolReadyMs = performance.now() - navigationStarted;
-    await page.evaluate(() => window.__DD_PERF01?.ready);
+    record.prepareResult = await page.evaluate(() => window.__DD_PERF01?.ready.then(()=>window.__DD_PERF01.snapshot()));
     record.readyMs = performance.now() - navigationStarted;
     record.identity = await page.evaluate(() => {
       const r = window.__DD_RENDERER;
@@ -212,4 +251,3 @@ try {
   await save();
 }
 if (manifest.errors.length) process.exitCode = 1;
-

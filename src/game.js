@@ -1154,8 +1154,7 @@ const physicalSign=new THREE.Mesh(new THREE.PlaneGeometry(7.6,1.4),new THREE.Mes
 const adjacentTownhouses=null;
 setMode('real');
 // Only an explicit source comparison loads the heavyweight Revit export here.
-if(schoolQA&&new URLSearchParams(location.search).get('schoolSource')==='full')loadActualSchoolOverlay();
-else loadPlaySchoolOverlay();
+const schoolRenderReady=schoolQA&&previewOptions.get('schoolSource')==='full'?loadActualSchoolOverlay():loadPlaySchoolOverlay();
 // V4.1 creature overhaul: sculpted meshes, smooth forms and articulated membrane wings.
 // No texture downloads; this asset ships in source and runs equally on Windows/Android WebGL.
 const dragon=new THREE.Group();scene.add(dragon);
@@ -7420,6 +7419,9 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  if(stall&&stallEvents.length<100)stallEvents.push({...stall,atSeconds:Math.round(elapsed),simulationCpuMs:stall.simMs,renderSubmissionCpuMs:stall.renderMs,observedRenderScale:+adaptiveResolution.toFixed(2)});
 }
 if(previewOptions.get('perf01')==='1'){
+ const warmView=new THREE.PerspectiveCamera(streetView.fov,16/9,1,1600);
+ warmView.position.set(streetView.x,streetView.y,streetView.z);
+ warmView.lookAt(0,streetView.targetY,streetView.targetZ);
  const perf01=createPerf01(THREE,renderer,scene,camera,{
   street:staticGroup.getObjectByName('Viewer street grid and public realm'), effects,
   materials:[...rockMaterialVariants,ironMeteorMaterial,moltenMaterial,flamingMaterial,fastImpactMaterial,
@@ -7430,6 +7432,7 @@ if(previewOptions.get('perf01')==='1'){
   rockGeometry:rockGeometryVariants[0],
   shockGeometries:[[_sharedShockRingGeo,_sharedShockRingMat],[_sharedShockPlaneGeo,_sharedShockFlashMat]],
   debrisGeometry:cube,debrisMaterials:Object.values(mats),
+  parcelEntries:northBroadModels.entries,readiness:[schoolRenderReady],views:[warmView],
   batch:previewOptions.get('perf01Batch')!=='0'
  });
  if(schoolQA)window.__DD_PERF01=perf01;
