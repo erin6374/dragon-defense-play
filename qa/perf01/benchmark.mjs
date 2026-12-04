@@ -214,7 +214,7 @@ async function run({head,url}, state) {
         const proto=WebGL2RenderingContext.prototype;
         const shaderInfo=new WeakMap(), attached=new WeakMap();
         const log=window.__perf01ProgramEvents=[];
-        const source=proto.shaderSource,attach=proto.attachShader,link=proto.linkProgram;
+        const source=proto.shaderSource,attach=proto.attachShader,link=proto.linkProgram,info=proto.getProgramInfoLog;
         proto.shaderSource=function(shader,code){
           const relevant=['vParcelDamageWorld','uCraterHoles','useFlipbook','vFxAlpha','instSmoke','USE_SHADOWMAP','USE_INSTANCING','USE_COLOR','DEPTH_PACKING','GLSL3','ALPHATEST','MAX_POWER','volumeNoise'];
           let hash=2166136261;
@@ -232,7 +232,16 @@ async function run({head,url}, state) {
         proto.linkProgram=function(program){
           const start=performance.now();
           const result=link.call(this,program);
-          if(log.length<1500) log.push({utc:performance.timeOrigin+start,ms:performance.now()-start,shaders:attached.get(program)});
+          if(log.length<1500) log.push({utc:performance.timeOrigin+start,ms:performance.now()-start,
+            shaders:attached.get(program),draw:window.__perf01CurrentDraw});
+          return result;
+        };
+        proto.getProgramInfoLog=function(program){
+          const start=performance.now();
+          const result=info.call(this,program);
+          const ms=performance.now()-start;
+          if(ms>1&&log.length<1500) log.push({utc:performance.timeOrigin+start,ms,
+            event:'reflection',shaders:attached.get(program),draw:window.__perf01CurrentDraw});
           return result;
         };
       }
@@ -246,6 +255,16 @@ async function run({head,url}, state) {
     record.schoolReadyMs = performance.now() - navigationStarted;
     record.prepareResult = await page.evaluate(() => window.__DD_PERF01?.ready.then(()=>window.__DD_PERF01.snapshot()));
     record.readyMs = performance.now() - navigationStarted;
+    if (process.env.PERF01_TRACE==='1') await page.evaluate(()=>{
+      const renderer=window.__DD_RENDERER,render=renderer.renderBufferDirect;
+      renderer.renderBufferDirect=function(camera,scene,geometry,material,object,group){
+        window.__perf01CurrentDraw={object:object.name,parent:object.parent?.name,grandparent:object.parent?.parent?.name,
+          type:object.type,material:material.name,materialType:material.type,fog:material.fog,transparent:material.transparent,
+          color:material.color?.getHex(),side:material.side,receiveShadow:object.receiveShadow,geometry:geometry.type};
+        try {return render.call(this,camera,scene,geometry,material,object,group);}
+        finally {window.__perf01CurrentDraw=undefined;}
+      };
+    });
     record.identity = await page.evaluate(() => {
       const r = window.__DD_RENDERER;
       const gl = r.getContext();
