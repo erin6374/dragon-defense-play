@@ -64,7 +64,10 @@ try{
  await record('Actual CDP touchCancel clears fire without triggering an attack',async()=>{
   await start();const p=await point('mobile-fire'),before=await state();
   await touch('touchStart',[{...p,id:2}]);const held=await state();assert.ok(action(held,'fire')&&String(held.holdOwner).startsWith('mobile:'));
-  await touch('touchCancel');const after=await state();assert.equal(after.holdOwner,null);assert.ok(!action(after,'fire'));assert.equal(after.shots,before.shots);assert.equal(after.gustId,before.gustId);return {before,held,after};
+  await touch('touchCancel');
+  // CDP can acknowledge cancellation before the page handles the pointer event.
+  await page.waitForFunction(()=>window.__DD_QA.inputEvidence().holdOwner===null,undefined,{timeout:2000});
+  const after=await state();assert.equal(after.holdOwner,null);assert.ok(!action(after,'fire'));assert.equal(after.shots,before.shots);assert.equal(after.gustId,before.gustId);return {before,held,after};
  });
  await record('Emulated short touch tap fires once',async()=>{
   await start();const p=await point('mobile-fire'),before=await state();await page.touchscreen.tap(p.x,p.y);const after=await state();
