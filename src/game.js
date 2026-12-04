@@ -66,6 +66,7 @@ import {installSchoolFlankingHouses} from './rendering/school-flanking-houses.js
 import {batchOpaqueRelief} from './rendering/viewer-building-fit.js';
 import {createViewerCityModels} from './rendering/viewer-city-models.js';
 import {createT044Architecture} from './rendering/t044-architecture.js';
+import {createExpandedArchitecture} from './rendering/expanded-architecture.js';
 import {BuildingAssetRegistry} from './rendering/building-registry.js';
 import {createStreetWaterRunoff} from './rendering/street-water-runoff.js';
 import {fitSchoolHorizontalEnvelope,transformSchoolComponentBounds} from './rendering/school-fit.js';
@@ -417,6 +418,11 @@ const viewerGrid=await loadViewerGrid();
 const park13Data=new URLSearchParams(location.search).get('park13')==='1'?await loadPark13Expansion():null;
 const neighborhood=buildNeighborhood({scene,staticGroup,block,material,visualBank,grid:viewerGrid,park13Data,park13TreesPreview:new URLSearchParams(location.search).get('park13trees')==='preview',park13InteriorPreview:new URLSearchParams(location.search).get('park13Interiors')==='1'});
 const t044Architecture=createT044Architecture(staticGroup,new URLSearchParams(location.search).get('t044')!=='0');
+const archPreview=new URLSearchParams(location.search);
+const expandedArchitecture=createExpandedArchitecture(staticGroup,{
+ enabled:archPreview.get('archExp')==='1',awaitPrewarm:archPreview.get('perf01')==='1',
+ legacyReservations:()=>neighborhood.longRange.architectureReservations()
+});
 // The school is drawn by the FBX ONLY when available. No second window/card facade.
 const northBroadModels=createViewerCityModels(scene,neighborhood.city);
 const parcelRenderCullEnabled=new URLSearchParams(location.search).get('parcelCull')!=='0';
@@ -7200,6 +7206,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  const renderStartUTC=Date.now();const renderStart=performance.now();
  const renderCamera=captureCamera||camera;
  t044Architecture.update(renderCamera);
+ expandedArchitecture.update(renderCamera,performanceLab.isEnabled('backgroundBuildings'));
  // Reversible lighting grade: restore the authoritative lighting state after each frame.
  const grade=worldLook.lightWeight;
  if(grade){t04SavedSun.copy(sun.color);t04SavedAmbient.copy(ambience.color);t04SavedSunIntensity=sun.intensity;t04SavedAmbientIntensity=ambience.intensity;
@@ -7230,14 +7237,15 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
 let perf01Warmup;
 let perf01Error;
 const perf01Ready=QUERY_PARAMS.get('perf01')==='1'
- ? Promise.all([t044Architecture.ready,schoolOverlayLoad,import('./rendering/perf01/render-warmup.js')])
-   .then(([, , {startRenderWarmup}])=>{
+ ? Promise.all([t044Architecture.ready,expandedArchitecture.ready,schoolOverlayLoad,import('./rendering/perf01/render-warmup.js')])
+   .then(([, , , {startRenderWarmup}])=>{
     perf01Warmup=startRenderWarmup(THREE,renderer,scene,camera,{
-     objects:t044Architecture.warmupObjects(),
+     objects:[...t044Architecture.warmupObjects(),...expandedArchitecture.warmupObjects()],
      textures:Object.values(visualBank.images).filter(texture=>texture?.isTexture)
     });
     return perf01Warmup.ready;
-   }).catch(error=>{perf01Error=String(error);console.warn('PERF01 startup failed',error);}).finally(animate)
+   }).catch(error=>{perf01Error=String(error);console.warn('PERF01 startup failed',error);})
+   .finally(()=>{expandedArchitecture.activate();animate();})
  : (animate(),null);
 
 // Fullscreen is a user-gesture operation; the browser must grant it.
@@ -7308,6 +7316,9 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
 window.__DD_QA={snap,
   t044Ready:()=>t044Architecture.ready,
   t044Stats:()=>t044Architecture.snapshot(),
+  expandedArchitectureReady:()=>expandedArchitecture.ready,
+  expandedArchitectureStats:()=>expandedArchitecture.snapshot(),
+  expandedArchitectureDispose:()=>expandedArchitecture.dispose(),
   t044WarmupObjects:()=>t044Architecture.warmupObjects(),
   t044Dispose:()=>t044Architecture.dispose(),
   t044Perf01Ready:()=>perf01Ready,

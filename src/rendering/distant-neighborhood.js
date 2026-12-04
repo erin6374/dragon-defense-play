@@ -964,6 +964,15 @@ export function createDistantNeighborhood({root,flameTexture,context}){
  }
  return {
   root,tiers,buildingCount:buildingDefs.length,drawCalls,streetNames:streetAxis.map(s=>s.name),
+  // Reserve original ownership extents even while an owner is damaged or
+  // hidden. Existing roads use the clipped, rendered instance extents.
+  architectureReservations(){
+   const owners=buildingDefs.map(b=>({id:'legacy:'+b.id,kind:'legacy-owner',
+    minX:b.x-b.w/2,maxX:b.x+b.w/2,minZ:b.z-b.d/2,maxZ:b.z+b.d/2}));
+   const routes=this.surfaceOccupancy({minX:-1550,maxX:1550,minZ:-1175,maxZ:150})
+    .filter(r=>r.kind==='road');
+   return [...owners,...routes];
+  },
   // On-demand QA only: read actual rendered instance transforms, not
   // unclipped procedural plans. No per-frame scanning or GPU work.
   surfaceOccupancy(bounds){

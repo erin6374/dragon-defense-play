@@ -1,0 +1,222 @@
+"""Compare the DD-10 opt-in layer with the protected five-site base in native Edge."""
+import argparse
+import base64
+from datetime import datetime
+import json
+from pathlib import Path
+import runpy
+import statistics
+import subprocess
+
+from playwright.sync_api import sync_playwright
+
+
+helpers=runpy.run_path(str(Path(__file__).with_name("t044-architecture-browser.py")))
+BASE=helpers["FRAME_ROUTE"]
+VIEWS={
+    "player": None,
+    "north": ([-215,29,44],[-420,9,-29]),
+    "south": ([188,43,68],[380,14,-86]),
+    "pma": ([137,19,-79],[131,1,-103]),
+    "aerial": ([48,230,156],[-112,0,-226]),
+}
+
+PROBE="""()=>{
+  const q=__DD_QA,T=__DD_THREE,r=__DD_RENDERER,gl=r.getContext();
+  const renderer=gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL);
+  const contact=(x,z)=>q.park13ProbeContact({x,y:95,z},{x,y:-1,z});
+  const owners={};
+  const source=q.getCity().buildings;
+  const wanted=['1005655','1003022','1005656','1007130'];
+  for(const id of wanted){
+    const building=source.find(b=>b.id===id);
+    if(!building)throw Error('Protected fixture is missing: '+id);
+    for(let dx=-.35;dx<=.36&&!owners[id];dx+=.1)for(let dz=-.35;dz<=.36&&!owners[id];dz+=.1){
+      const hit=contact(building.x+dx*building.w,building.z+dz*building.d);
+      if(hit?.id===id)owners[id]=hit;
+    }
+    if(!owners[id])throw Error('Protected fixture has no contact: '+id);
+  }
+  for(let x=-12;x<=12&&!owners.school;x+=2)for(let z=-29;z<0&&!owners.school;z+=2){
+    const hit=contact(x,z);
+    if(hit?.kind==='school')owners.school=hit;
+  }
+  let pmaPoint=null;
+  for(let x=79;x<171&&!pmaPoint;x++)for(let z=-130;z<-90&&!pmaPoint;z++){
+    const target=q.park13TargetAt(x,z);
+    if(target?.id==='park13-1002344')pmaPoint=target;
+  }
+  if(!owners.school||!pmaPoint)throw Error('Missing active school or PMA contact');
+  owners.pma=contact(pmaPoint.x,pmaPoint.z);
+  const t044=q.t044Stats();
+  return {renderer,owners,pmaPoint,t044:{offset:t044.offset,records:t044.records},park13:q.park13ExpansionStats().buildings,
+    foreground:q.northBroadModels().result.loadedCount,architecture:q.expandedArchitectureStats?.()??null};
+}"""
+
+CAPTURE="""({views,night})=>{
+  const q=__DD_QA,T=__DD_THREE,r=__DD_RENDERER,gl=r.getContext();
+  __DD_BENCHMARK.reseed(20261204);
+  q.start(night?14:1);q.closeCinematic();q.cinematicStage('quiet');q.clearMeteors();
+  q.setLevelAtmosphere(night?5:1);q.qaSettleAtmosphere();
+  const camera=new T.PerspectiveCamera(48,960/540,.1,1600);
+  const draw=active=>{
+    const start=performance.now();q.renderFrame(active,0);const submit=performance.now()-start;gl.finish();
+    return {submit,elapsed:performance.now()-start,draws:r.info.render.calls,triangles:r.info.render.triangles};
+  };
+  const out={};
+  for(const [name,placement] of Object.entries(views)){
+    if(placement){camera.position.fromArray(placement[0]);camera.lookAt(...placement[1]);}
+    const active=placement?camera:null;
+    const first=draw(active);
+    const jpeg=r.domElement.toDataURL('image/jpeg',.94).split(',')[1];
+    for(let i=0;i<3;i++)draw(active);
+    const warm=Array.from({length:15},()=>draw(active));
+    const s=q.expandedArchitectureStats?.();
+    out[name]={first,warm,jpeg,visibleSectors:s?.visibleSectors??0,detailedSectors:s?.detailedSectors??0};
+  }
+  if(gl.isContextLost())throw Error('Native context lost');
+  return out;
+}"""
+
+REGRESS="""({pmaPoint,record})=>{
+  const q=__DD_QA,T=__DD_THREE,r=__DD_RENDERER;
+  const before=q.park13OwnerState('park13-1002344');
+  const pma=q.park13TraceImpact({x:pmaPoint.x,y:pmaPoint.y+25,z:pmaPoint.z},
+    {x:pmaPoint.x,y:0,z:pmaPoint.z},4).result;
+  const pmaRepaired=q.park13RepairOwner('park13-1002344');
+  const commercial=q.damageNorthBroad('1005655',.55).result;
+  q.repairAllBuildings();
+  const repaired=q.northBroadModels().result.models.find(b=>b.id==='1005655');
+  q.triggerWaterMain(0,16.25,4.2);q.runPresetSubway();
+  q.advanceSimulation(12);q.renderFrame(null,0);
+  const water=q.waterVisualAudit(),train=q.getSubwayCarsCount();
+  const memoryBefore={...r.info.memory};
+  const root=__DD_SCENE.getObjectByName('DD-10 expanded architecture');
+  const names=root.children.map(o=>o.name);
+  // Check the PMA fence that belongs to the existing T04.4 layer.
+  const t044=__DD_SCENE.getObjectByName('T04.4 five-site architecture');
+  const fence=q.t044Stats().records.find(r=>r.id===record);
+  const loc=new T.Vector3(...fence.localPosition).add(t044.position).toArray();
+  const pmaAfter=q.park13OwnerState('park13-1002344');
+  q.expandedArchitectureDispose();q.expandedArchitectureDispose();
+  return {before,pma,pmaRepaired,pmaAfter,commercial,repaired,water,train,names,fence:loc,
+    memoryBefore,memoryAfter:{...r.info.memory},state:q.expandedArchitectureStats().state,
+    rootRetained:!!__DD_SCENE.getObjectByName('DD-10 expanded architecture'),t044Retained:!!t044.parent};
+}"""
+
+
+def captures(page, output, variant):
+    modes={}
+    for night in (False,True):
+        mode="night" if night else "day"
+        rows=page.evaluate(CAPTURE,{"views":VIEWS,"night":night})
+        for name,row in rows.items():
+            jpeg=base64.b64decode(row.pop("jpeg"))
+            assert len(jpeg)>2000, name
+            (output/f"{variant}-{mode}-{name}.jpg").write_bytes(jpeg)
+        modes[mode]=rows
+    return modes
+
+
+def metrics(rows):
+    return {phase:{k:{"draws":int(statistics.median(f["draws"] for f in row["warm"])),
+                      "triangles":int(statistics.median(f["triangles"] for f in row["warm"])),
+                      "p95Ms":round(sorted(f["elapsed"] for f in row["warm"])[13],2),
+                      "firstMs":round(row["first"]["elapsed"],2)}
+                   for k,row in values.items()} for phase,values in rows.items()}
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("baseline",type=Path)
+    parser.add_argument("output",type=Path)
+    args=parser.parse_args()
+    args.output.mkdir(parents=True,exist_ok=True)
+    checkout=Path(__file__).resolve().parents[1]
+    repos={"baseline":args.baseline.resolve(),"candidate":checkout}
+    servers={key:helpers["server_for"](path) for key,path in repos.items()}
+    report={"startET":datetime.now().astimezone().isoformat(timespec="seconds"),"errors":[],
+            "commits":{k:subprocess.check_output(["git","rev-parse","HEAD"],cwd=v,text=True).strip() for k,v in repos.items()}}
+    try:
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(channel="msedge",args=["--use-angle=d3d11","--ignore-gpu-blocklist"])
+            report["browser"]=browser.version
+            for name,server in servers.items():
+                print("Hardware capture",name,flush=True)
+                route=BASE+("&archExp=1" if name=="candidate" else "")
+                page=helpers["open_game"](browser,server,report["errors"],route)
+                page.evaluate("() => __DD_QA.expandedArchitectureReady?.()")
+                checked=page.evaluate(PROBE)
+                assert "RTX 3060" in checked["renderer"] and "Direct3D11" in checked["renderer"],checked["renderer"]
+                rows=captures(page,args.output,name)
+                report[name]={"probe":checked,"captures":rows,"summary":metrics(rows)}
+                if name=="candidate":
+                    s=checked["architecture"]
+                    assert s["state"]=="ready",s["error"]
+                    assert s["autoAssignDamageOwner"] is False and s["offset"]==[255.88,-.34,22.06]
+                    assert s["sectors"]>1 and len(s["renderedIds"])>100
+                    assert len(set(s["renderedIds"]))==len(s["renderedIds"])
+                    assert len(s["renderedIds"])+len(s["runtimeExclusions"])==s["counts"]["eligible"]
+                    ledger=json.loads((checkout/"handoff/expanded-architecture-exclusions.json").read_text())
+                    protected={r["id"] for r in ledger["exclusions"]}
+                    assert not protected.intersection(s["renderedIds"])
+                    assert rows["day"]["aerial"]["visibleSectors"]>0
+                    assert any(v["detailedSectors"]>0 for v in rows["day"].values())
+                    report["regressions"]=page.evaluate(REGRESS,{"pmaPoint":checked["pmaPoint"],
+                      "record":"p13-c02-pma-rear-picket-01"})
+                page.close()
+            print("Hardware fallback and PERF01",flush=True)
+            server=servers["candidate"]
+            blocked=helpers["open_game"](browser,server,report["errors"],BASE+"&archExp=1",
+                                         block="**/expanded-architecture/buildings.json")
+            report["fallback"]=blocked.evaluate("""async()=>{
+              const q=__DD_QA;await q.expandedArchitectureReady();
+              return {state:q.expandedArchitectureStats().state,root:!!__DD_SCENE.getObjectByName('DD-10 expanded architecture'),
+                fiveSites:q.t044Stats().records.length,park13:q.park13ExpansionStats().buildings};
+            }""")
+            blocked.close()
+            ordinary=helpers["open_game"](browser,server,report["errors"],"/?qa=1&archExp=1&perf01=1&park13=1")
+            ordinary.locator("#start").click()
+            ordinary.wait_for_function("() => __DD_QA.snap().active")
+            ordinary.evaluate("() => __DD_QA.t044Perf01Ready()")
+            ordinary.wait_for_function("() => window.__DD_LAST_RENDER_UTC > 0")
+            report["sharedPerf01"]=ordinary.evaluate("""()=>({
+              ready:__DD_QA.expandedArchitectureStats().state,active:__DD_QA.snap().active,
+              prewarm:__DD_QA.t044Perf01Stats(),water:__DD_QA.waterVisualAudit().enabled,
+              structures:__DD_QA.expandedArchitectureStats().renderedIds.length
+            })""")
+            ordinary.close()
+            disabled=helpers["open_game"](browser,server,report["errors"],BASE)
+            report["default"]=disabled.evaluate("""()=>({
+              state:__DD_QA.expandedArchitectureStats().state,
+              fetched:performance.getEntriesByType('resource').some(r=>r.name.includes('/expanded-architecture/')),
+              t044:__DD_QA.t044Stats().records.length
+            })""")
+            browser.close()
+        base=report["baseline"]["probe"]
+        cand=report["candidate"]["probe"]
+        assert base["owners"]==cand["owners"] and base["t044"]==cand["t044"]
+        assert cand["foreground"]==base["foreground"]==122 and cand["park13"]==base["park13"]==165
+        reg=report["regressions"]
+        assert reg["pma"]["id"]=="park13-1002344" and reg["pma"]["after"]>reg["before"]["damage"]
+        assert reg["pmaRepaired"] and reg["pmaAfter"]["damage"]==reg["before"]["damage"]
+        assert reg["commercial"]["damage"]>0 and reg["repaired"]["damage"]==0
+        assert reg["train"]==1 and reg["water"]["enabled"] is False and reg["water"]["renderedWaterBillboards"]==0
+        assert reg["state"]=="disposed" and not reg["rootRetained"] and reg["t044Retained"]
+        assert reg["memoryAfter"]["geometries"]<reg["memoryBefore"]["geometries"]
+        assert report["fallback"]=={"state":"fallback","root":False,"fiveSites":25,"park13":165}
+        assert report["default"]=={"state":"disabled","fetched":False,"t044":25}
+        prewarm=report["sharedPerf01"]
+        assert prewarm["ready"]=="ready" and prewarm["active"] and prewarm["water"] is False
+        assert prewarm["prewarm"]["state"]=="ready" and prewarm["structures"]>100,prewarm
+        assert not report["errors"],report["errors"]
+        report["pass"]=True
+        print(json.dumps({k:report[k]["summary"] for k in repos},indent=2))
+    finally:
+        report["finishET"]=datetime.now().astimezone().isoformat(timespec="seconds")
+        (args.output/"report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+        for s in servers.values():s.shutdown();s.server_close()
+
+
+if __name__=="__main__":
+    main()
