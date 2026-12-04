@@ -191,6 +191,17 @@
         "runtime": "71e934ce400f5b58c8e9c4af8811c3f8b8727a7e",
         "issue_comment": 7384113668,
         "disposition": "Scoped acceptance as expanded development foundation only; five-site functional evidence and opt-in first-day improvement accepted on producer evidence; default cold stalls and night >100ms shared renderer gate open; source approval and C02 intake held. Existing T04.4 execution batch closed; preserve claim history, DD-10 sole expanded executor."
+      },
+      "execution_registry": {
+        "displayed_title": "DD-10 | CODEX | Architecture",
+        "recommended_title": "DD-10 | CODEX | T04.4 Completed",
+        "environment": "Codex local Windows",
+        "identity_evidence": "Owner supplied registry response; existing T04.4 claim #7369921586 and branch HEAD verified, not the current expanded executor.",
+        "direct_link_status": "unavailable",
+        "local_access": "worker-reported Git access",
+        "unpublished_work": "none reported in inspected checkout",
+        "status": "completed_waiting_not_current_dispatch_destination",
+        "verified_date_et": "2026-12-04"
       }
     },
     {
@@ -311,7 +322,17 @@
       "additional_source_review_only": null,
       "execution_claim": 7389320017,
       "prior_source_commit": "16fe8e4b598f8c413ec6fea40fb158c68acc7085",
-      "source_disposition": "Selective architectural source accepted on independent catalog/coordinate/source inspection #7395639091, not mesh, photo or runtime acceptance. No whole-chain merge. Earlier sources remain immutable rollback/reference. Preserve existing local implementation and reconcile deltas incrementally."
+      "source_disposition": "Selective architectural source accepted on independent catalog/coordinate/source inspection #7395639091, not mesh, photo or runtime acceptance. No whole-chain merge. Earlier sources remain immutable rollback/reference. Preserve existing local implementation and reconcile deltas incrementally.",
+      "execution_registry": {
+        "displayed_title": null,
+        "recommended_title": "DD-10 | CODEX | Expanded Architecture",
+        "environment": "Codex local Windows (prior claim receipt)",
+        "identity_evidence": "Existing exclusive claim #7389320017 identifies separate executor; current displayed title and current local access unverified.",
+        "direct_link_status": "unavailable",
+        "status": "claimed_current_executor_not_reidentified",
+        "verified_date_et": "2026-12-04",
+        "routing_warning": "Do not dispatch expanded implementation to completed T04.4 session or open a competing executor. Locate original expanded executor using existing claim and thread from prior receipt."
+      }
     },
     {
       "assignment_id": "P13-D06-REVIEW-DAMAGE",
@@ -448,6 +469,7 @@
     "dispatch": "Owner authorized six recovery actions; visual correction branch ready, DD-03/DD-13 original Codex resume required, DD-10 checkpoint requested, DD-06/DD-08 source closeout requested. All receipts reconciled; no launches inferred.",
     "c02_transfer": "Owner-confirmed predecessor stopped; DD-03 sole future executor. Historical claim preserved. Ready for single replacement claim.",
     "t044_transfer": "Owner-confirmed predecessor stopped; DD-10 sole future executor. Existing five-site scope unchanged; preserve recoverable unpublished work. Expansion III production intake remains held.",
-    "receipts": "Owner approved permanent receipt protocol; applies to future dispatches and current outstanding work upon next substantive response. Existing claims and previous handoffs count as historical evidence, no retroactive duplicate claims."
+    "receipts": "Owner approved permanent receipt protocol; applies to future dispatches and current outstanding work upon next substantive response. Existing claims and previous handoffs count as historical evidence, no retroactive duplicate claims.",
+    "session_routing": "DD-03 and DD-13 recovered; DD-10 named Architecture is completed T04.4, distinct from current ARCH-EXP executor. Keep workstream IDs stable but distinguish assignment-specific execution destinations. Never infer thread identity from title alone."
   }
 }
