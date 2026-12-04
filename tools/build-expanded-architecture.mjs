@@ -110,8 +110,12 @@ assert.ok(buildings.every(r=>!binAliases(r).includes(school.sourceId)));
 const audit={source:EXPANDED_SOURCE,sources,counts,visualOffset:EXPANDED_OFFSET,terrainDatum:EXPANDED_GRADE,
   protectedSchool:school.sourceId,legacyMatches:legacy,exclusions:excluded,unresolvedCoordinateDifferences:offsetMismatches,
   deferred};
+// Keep evidence and the complete catalog at the pinned source. The browser
+// derivative carries only the fields read by the static shell renderer.
+const renderBuildings=buildings.map(({id,cx,cz,h,p,c,roofColor,tc,seed,zone,kind,stories,sash})=>
+  ({id,cx,cz,h,p,c,roofColor,tc,seed,zone,kind,stories,sash}));
 const runtime={schema:1,source:EXPANDED_SOURCE,coordinateSpace:'viewer',offset:EXPANDED_OFFSET,
-  grade:EXPANDED_GRADE,counts,buildings};
+  grade:EXPANDED_GRADE,counts,buildings:renderBuildings};
 const jobs=[['assets/models/expanded-architecture/buildings.json',runtime,true],
   ['handoff/expanded-architecture-exclusions.json',audit,false]];
 for(const [path,value,compact] of jobs){

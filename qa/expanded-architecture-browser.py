@@ -53,7 +53,7 @@ PROBE="""()=>{
     foreground:q.northBroadModels().result.loadedCount,architecture:q.expandedArchitectureStats?.()??null};
 }"""
 
-CAPTURE="""({views,night})=>{
+CAPTURE="""({views,night,shots})=>{
   const q=__DD_QA,T=__DD_THREE,r=__DD_RENDERER,gl=r.getContext();
   __DD_BENCHMARK.reseed(20261204);
   q.start(night?14:1);q.closeCinematic();q.cinematicStage('quiet');q.clearMeteors();
@@ -68,7 +68,7 @@ CAPTURE="""({views,night})=>{
     if(placement){camera.position.fromArray(placement[0]);camera.lookAt(...placement[1]);}
     const active=placement?camera:null;
     const first=draw(active);
-    const jpeg=r.domElement.toDataURL('image/jpeg',.94).split(',')[1];
+    const jpeg=shots?r.domElement.toDataURL('image/jpeg',.94).split(',')[1]:null;
     for(let i=0;i<3;i++)draw(active);
     const warm=Array.from({length:15},()=>draw(active));
     const s=q.expandedArchitectureStats?.();
@@ -78,14 +78,18 @@ CAPTURE="""({views,night})=>{
   return out;
 }"""
 
-REGRESS="""({pmaPoint,record})=>{
+REGRESS="""({pmaPoint,record,commercialPoint,schoolPoint})=>{
   const q=__DD_QA,T=__DD_THREE,r=__DD_RENDERER;
   const before=q.park13OwnerState('park13-1002344');
   const pma=q.park13TraceImpact({x:pmaPoint.x,y:pmaPoint.y+25,z:pmaPoint.z},
     {x:pmaPoint.x,y:0,z:pmaPoint.z},4).result;
   const pmaRepaired=q.park13RepairOwner('park13-1002344');
   const commercial=q.damageNorthBroad('1005655',.55).result;
+  const collapsed=q.collapseNorthBroad('1005655').result;
+  const trace=p=>q.park13ProbeContact({x:p.x,y:95,z:p.z},{x:p.x,y:-1,z:p.z});
+  const terminalContact=trace(commercialPoint),schoolContact=trace(schoolPoint);
   q.repairAllBuildings();
+  const repairedContact=trace(commercialPoint);
   const repaired=q.northBroadModels().result.models.find(b=>b.id==='1005655');
   q.triggerWaterMain(0,16.25,4.2);q.runPresetSubway();
   q.advanceSimulation(12);q.renderFrame(null,0);
@@ -99,21 +103,24 @@ REGRESS="""({pmaPoint,record})=>{
   const loc=new T.Vector3(...fence.localPosition).add(t044.position).toArray();
   const pmaAfter=q.park13OwnerState('park13-1002344');
   q.expandedArchitectureDispose();q.expandedArchitectureDispose();
-  return {before,pma,pmaRepaired,pmaAfter,commercial,repaired,water,train,names,fence:loc,
+  return {before,pma,pmaRepaired,pmaAfter,commercial,collapsed,terminalContact,schoolContact,
+    repaired,repairedContact,water,train,names,fence:loc,
     memoryBefore,memoryAfter:{...r.info.memory},state:q.expandedArchitectureStats().state,
     rootRetained:!!__DD_SCENE.getObjectByName('DD-10 expanded architecture'),t044Retained:!!t044.parent};
 }"""
 
 
-def captures(page, output, variant):
+def captures(page, output, variant, shots=True):
     modes={}
     for night in (False,True):
         mode="night" if night else "day"
-        rows=page.evaluate(CAPTURE,{"views":VIEWS,"night":night})
+        rows=page.evaluate(CAPTURE,{"views":VIEWS,"night":night,"shots":shots})
         for name,row in rows.items():
-            jpeg=base64.b64decode(row.pop("jpeg"))
-            assert len(jpeg)>2000, name
-            (output/f"{variant}-{mode}-{name}.jpg").write_bytes(jpeg)
+            jpeg=row.pop("jpeg")
+            if shots:
+                data=base64.b64decode(jpeg)
+                assert len(data)>2000, name
+                (output/f"{variant}-{mode}-{name}.jpg").write_bytes(data)
         modes[mode]=rows
     return modes
 
@@ -130,12 +137,13 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline",type=Path)
     parser.add_argument("output",type=Path)
+    parser.add_argument("--fresh-pairs",type=int,default=0)
     args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)
     checkout=Path(__file__).resolve().parents[1]
     repos={"baseline":args.baseline.resolve(),"candidate":checkout}
     servers={key:helpers["server_for"](path) for key,path in repos.items()}
-    report={"startET":datetime.now().astimezone().isoformat(timespec="seconds"),"errors":[],
+    report={"startET":datetime.now().astimezone().isoformat(timespec="seconds"),"errors":[],"freshPairs":[],
             "commits":{k:subprocess.check_output(["git","rev-parse","HEAD"],cwd=v,text=True).strip() for k,v in repos.items()}}
     try:
         with sync_playwright() as pw:
@@ -163,7 +171,8 @@ def main():
                     assert rows["day"]["aerial"]["visibleSectors"]>0
                     assert any(v["detailedSectors"]>0 for v in rows["day"].values())
                     report["regressions"]=page.evaluate(REGRESS,{"pmaPoint":checked["pmaPoint"],
-                      "record":"p13-c02-pma-rear-picket-01"})
+                      "record":"p13-c02-pma-rear-picket-01","commercialPoint":checked["owners"]["1005655"]["point"],
+                      "schoolPoint":checked["owners"]["school"]["point"]})
                 page.close()
             print("Hardware fallback and PERF01",flush=True)
             server=servers["candidate"]
@@ -193,6 +202,26 @@ def main():
               t044:__DD_QA.t044Stats().records.length
             })""")
             browser.close()
+            for i in range(args.fresh_pairs):
+                pair={}
+                names=list(servers) if i%2==0 else list(reversed(servers))
+                for name in names:
+                    print(f"Fresh process {i+1}/{args.fresh_pairs} {name}",flush=True)
+                    fresh=pw.chromium.launch(channel="msedge",args=["--use-angle=d3d11","--ignore-gpu-blocklist",
+                                                                    "--disable-gpu-shader-disk-cache"])
+                    try:
+                        route=BASE+("&archExp=1" if name=="candidate" else "")
+                        page=helpers["open_game"](fresh,servers[name],report["errors"],route)
+                        page.evaluate("() => __DD_QA.expandedArchitectureReady?.()")
+                        probe=page.evaluate(PROBE)
+                        assert "RTX 3060" in probe["renderer"] and "Direct3D11" in probe["renderer"]
+                        if name=="candidate":
+                            assert probe["architecture"]["state"]=="ready",probe["architecture"]
+                        rows=captures(page,args.output,name,shots=False)
+                        pair[name]={"captures":rows,"summary":metrics(rows),"renderer":probe["renderer"]}
+                    finally:
+                        fresh.close()
+                report["freshPairs"].append(pair)
         base=report["baseline"]["probe"]
         cand=report["candidate"]["probe"]
         assert base["owners"]==cand["owners"] and base["t044"]==cand["t044"]
@@ -201,6 +230,9 @@ def main():
         assert reg["pma"]["id"]=="park13-1002344" and reg["pma"]["after"]>reg["before"]["damage"]
         assert reg["pmaRepaired"] and reg["pmaAfter"]["damage"]==reg["before"]["damage"]
         assert reg["commercial"]["damage"]>0 and reg["repaired"]["damage"]==0
+        assert reg["collapsed"]["damage"]==1,reg["collapsed"]
+        assert not reg["terminalContact"] or reg["terminalContact"]["id"]!="1005655"
+        assert reg["repairedContact"]["id"]=="1005655" and reg["schoolContact"]["kind"]=="school"
         assert reg["train"]==1 and reg["water"]["enabled"] is False and reg["water"]["renderedWaterBillboards"]==0
         assert reg["state"]=="disposed" and not reg["rootRetained"] and reg["t044Retained"]
         assert reg["memoryAfter"]["geometries"]<reg["memoryBefore"]["geometries"]
