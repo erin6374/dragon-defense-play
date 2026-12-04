@@ -41,7 +41,7 @@ export async function runRegressions({chromium,url,head,output,backend}) {
 
     await check('global warmup is shared and restores renderer state on success and failure',async()=>{
       const {startRenderWarmup,warmDraw}=await import('/src/rendering/perf01/render-warmup.js');
-      const T=window.__DD_THREE,r=window.__DD_RENDERER;
+      const T=window.__DD_THREE,r=window.__DD_RENDERER,gl=r.getContext();
       const joined=startRenderWarmup(T,r,window.__DD_SCENE,window.__DD_CAMERA);
       const single=joined.ready===window.__DD_PERF01.ready;
       const scene=new T.Scene();
@@ -56,7 +56,10 @@ export async function runRegressions({chromium,url,head,output,backend}) {
         target:r.getRenderTarget()===target,viewport:r.getViewport(new T.Vector4()).toArray(),
         scissor:r.getScissor(new T.Vector4()).toArray(),scissorTest:r.getScissorTest(),
         shadows:r.shadowMap.enabled,autoClear:r.autoClear,visibility:r.domElement.style.visibility,
-        camera:view.matrixWorld.toArray()
+        camera:view.matrixWorld.toArray(),targetViewport:target.viewport.toArray(),
+        targetScissor:target.scissor.toArray(),targetScissorTest:target.scissorTest,
+        boundViewport:Array.from(gl.getParameter(gl.VIEWPORT)),
+        boundScissor:Array.from(gl.getParameter(gl.SCISSOR_BOX)),boundScissorTest:gl.isEnabled(gl.SCISSOR_TEST)
       });
       r.setRenderTarget(target);
       r.setViewport(1,2,13,12);

@@ -53,11 +53,11 @@ async function sample(page, label, state) {
       const control = document.getElementById('graphics');
       control.value = value; control.dispatchEvent(new Event('change'));
     }
-    if (!['night','ignition'].includes(state.scene)) b.start(label);
+    if (!['night','ignition','impact'].includes(state.scene)) b.start(label);
     setPreset(state.scene === 'transition' ? 'balanced' : state.preset);
-    q.start({idle:1,barrage:4,traffic:5,fire:7,transition:6,night:1,ignition:1}[state.scene]);
+    q.start({idle:1,barrage:4,traffic:5,fire:7,transition:6,night:1,ignition:1,impact:4}[state.scene]);
     q.closeCinematic(); q.repairAllBuildings(); q.clearMeteors();
-    q.toggleFreeFlight(state.scene !== 'barrage');
+    q.toggleFreeFlight(!['barrage','impact'].includes(state.scene));
     q.setMusicMuted(true); q.setSfxMuted(true);
     switch (state.scene) {
       case 'idle': q.move(0,22); break;
@@ -68,6 +68,8 @@ async function sample(page, label, state) {
       case 'traffic':
         q.move(-18,.8);
         for (let i=0;i<6;i++) q.spawnCar(-35+i*14,i%2?13.5:19.5,i%2?1:-1,i===0?'fire':'sedan');
+        break;
+      case 'impact':
         break;
       case 'night':
       case 'ignition':
@@ -86,12 +88,17 @@ async function sample(page, label, state) {
       default: throw Error('Unknown benchmark scene ' + state.scene);
     }
   },{label,state,seed});
-  if (state.scene === 'night' || state.scene === 'ignition') {
-    // Let the fixed day view settle. The measured action is the day-to-night
-    // switch within that same session and camera, without wave or fire setup.
+  if (['night','ignition','impact'].includes(state.scene)) {
+    // Isolate the trigger from the reset and QA snapshot overhead. The preset,
+    // camera and active session have already rendered before collection.
     await page.waitForTimeout(750);
     await page.evaluate(({label,scene}) => {
       window.__DD_BENCHMARK.start(label);
+      if(scene==='impact') {
+        window.__DD_SANDBOX.spawnMeteorBarrage();
+        window.__DD_SANDBOX.spawnMeteorBarrage();
+        return;
+      }
       window.__DD_SANDBOX.setLevelAtmosphere(5);
       if(scene==='ignition') {
         document.getElementById('dd-tb-ignite-block')?.click();

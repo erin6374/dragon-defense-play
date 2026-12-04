@@ -61,6 +61,12 @@ export function warmDraw(T, renderer, scene, view, probes, shadows) {
   const viewport = renderer.getViewport(new T.Vector4());
   const scissor = renderer.getScissor(new T.Vector4());
   const scissorTest = renderer.getScissorTest();
+  const gl = renderer.getContext();
+  const boundState = target ? {
+    viewport:renderer.getCurrentViewport(new T.Vector4()),
+    scissor:new T.Vector4().fromArray(gl.getParameter(gl.SCISSOR_BOX)),
+    scissorTest:gl.isEnabled(gl.SCISSOR_TEST)
+  } : null;
   const shadowEnabled = renderer.shadowMap.enabled;
   const renderInfo = {...renderer.info.render};
   const visibility = renderer.domElement.style.visibility;
@@ -83,7 +89,16 @@ export function warmDraw(T, renderer, scene, view, probes, shadows) {
     renderer.setViewport(viewport);
     renderer.setScissor(scissor);
     renderer.setScissorTest(scissorTest);
-    renderer.setRenderTarget(target,cubeFace,mip);
+    if (boundState) {
+      // This target may already have had viewport/scissor overrides applied
+      // after binding. Restore the bound GL state and keep its descriptor.
+      const descriptors = [target.viewport,target.scissor,target.scissorTest];
+      target.viewport = boundState.viewport;
+      target.scissor = boundState.scissor;
+      target.scissorTest = boundState.scissorTest;
+      try {renderer.setRenderTarget(target,cubeFace,mip);}
+      finally {[target.viewport,target.scissor,target.scissorTest]=descriptors;}
+    } else renderer.setRenderTarget(null);
     renderer.domElement.style.visibility = visibility;
     const frame = renderer.info.render.frame;
     Object.assign(renderer.info.render,renderInfo,{frame});
