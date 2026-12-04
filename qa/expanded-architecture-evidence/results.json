@@ -1,0 +1,359 @@
+{
+  "runtime": {
+    "baseline": "d6d66b34442829b069b1eb2ccece09917033b04d",
+    "candidate": "a440339ece1da268d44231205421dc6cbe171c8e"
+  },
+  "browser": "158.0.4370.45",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "timingET": {
+    "native": [
+      "2026-12-04T10:46:51-05:00",
+      "2026-12-04T10:48:39-05:00"
+    ],
+    "live": [
+      "2026-12-04T10:49:50-05:00",
+      "2026-12-04T10:50:15-05:00"
+    ]
+  },
+  "arch": {
+    "loadMs": 1254.0999999940395,
+    "counts": {
+      "rawMappedRows": 40,
+      "mappedForeground": 39,
+      "districtBackground": 83,
+      "viewerParcelDefinitions": 122,
+      "separateSchoolEnvelope": 1,
+      "park13Owners": 165,
+      "source": 8681,
+      "legacyMatch": 164,
+      "excluded": 740,
+      "deferred": 5368,
+      "eligible": 2573
+    },
+    "offset": [
+      255.88,
+      -0.34,
+      22.06
+    ],
+    "terrain": -0.58,
+    "sectors": 88,
+    "triangles": 42746
+  },
+  "mountedStructures": 955,
+  "runtimeExclusions": 1618,
+  "freshProcessPairMedian": {
+    "baseline": {
+      "day": {
+        "player": {
+          "draws": 1397,
+          "triangles": 816948,
+          "p95Ms": 8.5,
+          "firstMs": 8685.8
+        },
+        "north": {
+          "draws": 427,
+          "triangles": 285193,
+          "p95Ms": 3.4,
+          "firstMs": 251.3
+        },
+        "south": {
+          "draws": 483,
+          "triangles": 638923,
+          "p95Ms": 2.9,
+          "firstMs": 273.8
+        },
+        "pma": {
+          "draws": 154,
+          "triangles": 239571,
+          "p95Ms": 2.3,
+          "firstMs": 3.7
+        },
+        "aerial": {
+          "draws": 1162,
+          "triangles": 666174,
+          "p95Ms": 6.5,
+          "firstMs": 8.1
+        }
+      },
+      "night": {
+        "player": {
+          "draws": 1512,
+          "triangles": 759860,
+          "p95Ms": 10.4,
+          "firstMs": 242.1
+        },
+        "north": {
+          "draws": 427,
+          "triangles": 290425,
+          "p95Ms": 3.6,
+          "firstMs": 3.2
+        },
+        "south": {
+          "draws": 513,
+          "triangles": 630047,
+          "p95Ms": 5.3,
+          "firstMs": 4.3
+        },
+        "pma": {
+          "draws": 154,
+          "triangles": 239571,
+          "p95Ms": 4.8,
+          "firstMs": 2.3
+        },
+        "aerial": {
+          "draws": 1264,
+          "triangles": 685988,
+          "p95Ms": 9.1,
+          "firstMs": 5.1
+        }
+      }
+    },
+    "candidate": {
+      "day": {
+        "player": {
+          "draws": 1425,
+          "triangles": 821696,
+          "p95Ms": 7.7,
+          "firstMs": 8603.4
+        },
+        "north": {
+          "draws": 459,
+          "triangles": 303391,
+          "p95Ms": 3.8,
+          "firstMs": 256.5
+        },
+        "south": {
+          "draws": 498,
+          "triangles": 645005,
+          "p95Ms": 3.7,
+          "firstMs": 266.3
+        },
+        "pma": {
+          "draws": 156,
+          "triangles": 239843,
+          "p95Ms": 3.2,
+          "firstMs": 2.4
+        },
+        "aerial": {
+          "draws": 1197,
+          "triangles": 675366,
+          "p95Ms": 6.5,
+          "firstMs": 10
+        }
+      },
+      "night": {
+        "player": {
+          "draws": 1540,
+          "triangles": 764608,
+          "p95Ms": 6.6,
+          "firstMs": 242.4
+        },
+        "north": {
+          "draws": 459,
+          "triangles": 308623,
+          "p95Ms": 3.1,
+          "firstMs": 3.3
+        },
+        "south": {
+          "draws": 528,
+          "triangles": 636129,
+          "p95Ms": 3.4,
+          "firstMs": 3.8
+        },
+        "pma": {
+          "draws": 156,
+          "triangles": 239843,
+          "p95Ms": 2.1,
+          "firstMs": 2.2
+        },
+        "aerial": {
+          "draws": 1299,
+          "triangles": 695180,
+          "p95Ms": 5.8,
+          "firstMs": 6.3
+        }
+      }
+    }
+  },
+  "live": {
+    "baseline": {
+      "before": {
+        "x": 0,
+        "active": true,
+        "wave": 1,
+        "cars": 18,
+        "pedestrians": 42,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "after": {
+        "x": 23.14637234494126,
+        "active": true,
+        "wave": 1,
+        "cars": 18,
+        "pedestrians": 49,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "frames": 141,
+        "fps": 24.55,
+        "p50FrameMs": 16.7,
+        "p95FrameMs": 127.4,
+        "maxFrameMs": 233.4,
+        "maxDrawCalls": 1399,
+        "maxRendererSubmitMs": 574.5
+      }
+    },
+    "candidate": {
+      "before": {
+        "x": 0,
+        "active": true,
+        "wave": 1,
+        "cars": 18,
+        "pedestrians": 42,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "after": {
+        "x": 23.14637234494126,
+        "active": true,
+        "wave": 1,
+        "cars": 18,
+        "pedestrians": 52,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "frames": 339,
+        "fps": 59.83,
+        "p50FrameMs": 16.7,
+        "p95FrameMs": 16.9,
+        "maxFrameMs": 32.5,
+        "maxDrawCalls": 1433,
+        "maxRendererSubmitMs": 28.5
+      }
+    }
+  },
+  "sharedPerf01": {
+    "ready": "ready",
+    "active": true,
+    "prewarm": {
+      "state": "ready",
+      "textureUploads": 69,
+      "estimatedUploadBytes": 100582433,
+      "maxUploadMs": 24.900000005960464,
+      "shaderVariants": 41,
+      "worldPrograms": [
+        {
+          "shadows": false,
+          "added": 82,
+          "elapsedMs": 993.0999999940395
+        },
+        {
+          "shadows": true,
+          "added": 82,
+          "elapsedMs": 2054
+        }
+      ],
+      "shadowConfigurations": [
+        false,
+        true
+      ],
+      "elapsedMs": 3179.199999988079,
+      "errors": []
+    },
+    "water": false,
+    "structures": 955
+  },
+  "fallback": {
+    "state": "fallback",
+    "root": false,
+    "fiveSites": 25,
+    "park13": 165
+  },
+  "default": {
+    "state": "disabled",
+    "fetched": false,
+    "t044": 25
+  },
+  "captures": [
+    {
+      "file": "captures/baseline-day-aerial.jpg",
+      "sha256": "ed6f81438a76d616e43b8bdbd2f1763d2795ed9367662e36b7b9a3880c499ccc"
+    },
+    {
+      "file": "captures/baseline-day-north.jpg",
+      "sha256": "05cc92f16692504eea130b9f823e665bfcbb5affd7359a1a647fb7045de570c7"
+    },
+    {
+      "file": "captures/baseline-day-player.jpg",
+      "sha256": "d0d91c98024270c6e629d7743d17071dd2cdd398b6b8173cd164a49d921df0ee"
+    },
+    {
+      "file": "captures/baseline-day-pma.jpg",
+      "sha256": "b41863f2560b520750f40c68869cc266ba4f53ffd1ac0c68b5659c141cc8c490"
+    },
+    {
+      "file": "captures/baseline-day-south.jpg",
+      "sha256": "6f2df65124d2cee5c956e6532c3952f291f7834656887e60b12c6ea4dac925e3"
+    },
+    {
+      "file": "captures/baseline-night-aerial.jpg",
+      "sha256": "498aaadb1f4bad992c72cd12da6ecb9772434925e3437b30271a97f7165de53f"
+    },
+    {
+      "file": "captures/baseline-night-north.jpg",
+      "sha256": "55c5ad4269edfc30695f0aeadc6516573af702aacb5606c67caf8cbd7544cc7d"
+    },
+    {
+      "file": "captures/baseline-night-player.jpg",
+      "sha256": "b944c813472fb3640481451176abe89d9f0f69b99f990546d4590ccd2cda5a05"
+    },
+    {
+      "file": "captures/baseline-night-pma.jpg",
+      "sha256": "c06fe73095eab219be43d714c13cdfccf338916aef62c1d5df1349ec1cf1eed8"
+    },
+    {
+      "file": "captures/baseline-night-south.jpg",
+      "sha256": "9f9d1dec4aae75e84d6848c5d6d1096001f361e58a7236df316893b2be3e7499"
+    },
+    {
+      "file": "captures/candidate-day-aerial.jpg",
+      "sha256": "f2eef681681c994e145ab18b3ab860e2fa414d997756134c852115aa96e88c20"
+    },
+    {
+      "file": "captures/candidate-day-north.jpg",
+      "sha256": "d1415713594b0547c6484b4b3e20b34310e3a918ce61accaa24ea355ca0fee6c"
+    },
+    {
+      "file": "captures/candidate-day-player.jpg",
+      "sha256": "c9a15e90a23ff24ae0a8182c8221d12adb2b722d0fc9fb6ba0f3d91ca17ba00f"
+    },
+    {
+      "file": "captures/candidate-day-pma.jpg",
+      "sha256": "b41863f2560b520750f40c68869cc266ba4f53ffd1ac0c68b5659c141cc8c490"
+    },
+    {
+      "file": "captures/candidate-day-south.jpg",
+      "sha256": "a1a1183bfeac3a306e11b2030f5d9912b2142a95a28f1f724b9e5b64dee4aa3d"
+    },
+    {
+      "file": "captures/candidate-night-aerial.jpg",
+      "sha256": "e55c8e487a9438dfb9706f5025955ac114859beedfc0b311adfa58d23b1cb207"
+    },
+    {
+      "file": "captures/candidate-night-north.jpg",
+      "sha256": "17cb55e97e80deb29ea4fa3694dc948b5745b35f74385c885e7579be5709c495"
+    },
+    {
+      "file": "captures/candidate-night-player.jpg",
+      "sha256": "f12ab7cddff8e4a35519688df5a3a0771c39d1bb94843d6576cec3e898e78cc3"
+    },
+    {
+      "file": "captures/candidate-night-pma.jpg",
+      "sha256": "c06fe73095eab219be43d714c13cdfccf338916aef62c1d5df1349ec1cf1eed8"
+    },
+    {
+      "file": "captures/candidate-night-south.jpg",
+      "sha256": "0ed12afb3dfc6d79e360d2f8c37ddb08cf19a2a741469cf5786b6bfac70473ec"
+    }
+  ],
+  "telemetrySha256": "c883c2c7b4c418e860c1ac6b47b23145f9e35473ae8bd83644e22f506bdd2af2"
+}

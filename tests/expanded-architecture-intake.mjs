@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {binAliases,rectangle,reconcileExpandedBuildings,EXPANDED_OFFSET,EXPANDED_GRADE} from '../src/simulation/expanded-architecture-intake.js';
+import {binAliases,closedRing,rectangle,reconcileExpandedBuildings,EXPANDED_OFFSET,EXPANDED_GRADE} from '../src/simulation/expanded-architecture-intake.js';
+import {loadPark13Expansion} from '../src/rendering/park13-expansion.js';
+import {intersectionArea,AREA_TOLERANCE} from '../broad-street/park13-integration/park13-polygon-overlap.mjs';
 
 const square=(id,x,z,size,bin)=>({id,bin,p:[[x,z],[x+size,z],[x+size,z+size],[x,z+size]]});
 const owner=[
@@ -35,4 +37,18 @@ assert.equal(new Set(intake.buildings.map(r=>r.id)).size,audit.counts.eligible);
 assert.equal(audit.counts.mappedForeground+audit.counts.districtBackground,122);
 assert.deepEqual(intake.offset,EXPANDED_OFFSET);
 assert.equal(intake.grade,EXPANDED_GRADE);
-console.log('Expanded intake positive and negative controls passed', audit.counts);
+const park13=await loadPark13Expansion(async url=>({ok:true,json:async()=>JSON.parse(await readFile(url))}));
+const pma=park13.records.find(r=>r.id==='park13-1002344');
+const t044=await open('../assets/models/t044/placements.json');
+const pmaProps=t044.records.filter(r=>r.site==='pma');
+const overlaps=pmaProps.map(r=>{
+  const {min,max}=t044.models[r.asset][0].sourceBounds;
+  const yaw=r.yawDegrees*Math.PI/180,c=Math.cos(yaw),s=Math.sin(yaw),[x,,z]=r.position;
+  const corners=[[min[0],min[2]],[max[0],min[2]],[max[0],max[2]],[min[0],max[2]]]
+    .map(([a,b])=>[x+a*c+b*s,z-a*s+b*c]);
+  return intersectionArea(pma.polys,[[closedRing(corners)]]);
+});
+assert.equal(pmaProps.length,11);
+assert.ok(overlaps.every(area=>area<=AREA_TOLERANCE));
+console.log('Expanded intake positive and negative controls passed',
+  {...audit.counts,pmaProps:pmaProps.length,maxPmaOwnerOverlap:Math.max(...overlaps)});

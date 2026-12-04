@@ -133,11 +133,41 @@ def metrics(rows):
                    for k,row in values.items()} for phase,values in rows.items()}
 
 
+def live_play(browser, server, errors, candidate):
+    route="/?qa=1&benchmark=1&park13=1&perf01=1"+("&archExp=1" if candidate else "")
+    page=helpers["open_game"](browser,server,errors,route)
+    page.locator("#start").click()
+    page.wait_for_function("() => __DD_QA.snap().active")
+    page.evaluate("() => __DD_QA.t044Perf01Ready()")
+    page.wait_for_function("() => window.__DD_LAST_RENDER_UTC > 0")
+    page.wait_for_timeout(800)
+    state="""()=>{
+      const q=__DD_QA,s=q.snap(),d=q.simulationDetails(),r=__DD_RENDERER.getContext();
+      return {x:s.dragon.x,active:s.active,wave:s.wave,cars:d.cars.length,pedestrians:d.pedestrians.length,
+        renderer:r.getParameter(r.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)};
+    }"""
+    before=page.evaluate(state)
+    page.evaluate("() => {__DD_BENCHMARK.setCap(0);__DD_BENCHMARK.start('ordinary Start and keyboard flight');}")
+    page.keyboard.down("ArrowRight")
+    page.wait_for_timeout(850)
+    page.keyboard.up("ArrowRight")
+    page.wait_for_timeout(4800)
+    perf=page.evaluate("() => __DD_BENCHMARK.stop()")
+    after=page.evaluate(state)
+    assert after["active"] and after["x"]-before["x"]>2,(before,after)
+    assert max(before["cars"],after["cars"])>0 and max(before["pedestrians"],after["pedestrians"])>0,(before,after)
+    assert "RTX 3060" in after["renderer"]
+    perf.pop("scene",None)
+    page.close()
+    return {"before":before,"after":after,"telemetry":perf}
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline",type=Path)
     parser.add_argument("output",type=Path)
     parser.add_argument("--fresh-pairs",type=int,default=0)
+    parser.add_argument("--live-only",action="store_true")
     args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)
     checkout=Path(__file__).resolve().parents[1]
@@ -149,6 +179,13 @@ def main():
         with sync_playwright() as pw:
             browser=pw.chromium.launch(channel="msedge",args=["--use-angle=d3d11","--ignore-gpu-blocklist"])
             report["browser"]=browser.version
+            if args.live_only:
+                report["live"]={name:live_play(browser,server,report["errors"],name=="candidate")
+                                for name,server in servers.items()}
+                browser.close()
+                assert not report["errors"],report["errors"]
+                report["pass"]=True
+                return
             for name,server in servers.items():
                 print("Hardware capture",name,flush=True)
                 route=BASE+("&archExp=1" if name=="candidate" else "")
