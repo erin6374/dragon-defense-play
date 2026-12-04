@@ -10,7 +10,7 @@ function setLayoutOffset(key,value){
  if(document.body.style.getPropertyValue(key)!==css)document.body.style.setProperty(key,css);
 }
 function layoutDesktopAlerts(){
- if(controls)setLayoutOffset('--dd-inspector-bottom',Math.ceil(innerHeight-controls.getBoundingClientRect().top)+8);
+ if(controls)setLayoutOffset('--dd-controls-clearance',Math.ceil(innerHeight-controls.getBoundingClientRect().top)+8);
  if(!desktopAlerts.matches||document.body.classList.contains('cinematic-hud')||!hud||!power||!toast)return;
  const powerTop=Math.max(120,Math.ceil(hud.getBoundingClientRect().bottom)+8);
  const toastTop=Math.max(166,powerTop+Math.ceil(power.getBoundingClientRect().height)+8);

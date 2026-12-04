@@ -38,7 +38,7 @@ const layout = page => page.evaluate(() => {
     return { top, bottom, left, right };
   };
   return Object.fromEntries(['hud', 'bottom', 'game-build', 'developer-lab-link', 'meteor-zone-key',
-    'model-status', 'campaign-chapter-label', 'dd-inspector-card', 'incoming-radar'].map(id => [id, rect(id)]));
+    'model-status', 'campaign-chapter-label', 'dd-inspector-card', 'incoming-radar', 'wind-meter'].map(id => [id, rect(id)]));
 });
 function assertClear(l, a, b) {
   const x = l[a], y = l[b];
@@ -54,7 +54,7 @@ try {
       await page.screenshot({ path: join(out, 'full.png') });
       const l = await layout(page);
       for (const pair of [['model-status', 'campaign-chapter-label'], ['meteor-zone-key', 'bottom'],
-        ['game-build', 'developer-lab-link'], ['game-build', 'bottom']]) assertClear(l, ...pair);
+        ['game-build', 'developer-lab-link'], ['game-build', 'bottom'], ['wind-meter', 'bottom']]) assertClear(l, ...pair);
       assert.equal(l['dd-inspector-card'], null, 'A hidden inspector must stay hidden in campaign');
       return l;
     } finally { await page.close(); }

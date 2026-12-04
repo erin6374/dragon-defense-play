@@ -374,12 +374,13 @@ body.cinematic-hud #bottom #sandbox-btn {
   display: inline-block !important;
 }
 #dd-inspector-card[hidden]{display:none!important}
-#dd-inspector-card{bottom:var(--dd-inspector-bottom,78px)!important}
+#dd-inspector-card{bottom:var(--dd-controls-clearance,78px)!important}
 #meteor-zone-key{left:auto!important;right:14px;top:256px;bottom:auto!important;transform:none!important;width:160px;text-align:right}
 #incoming-radar{top:120px!important;bottom:auto!important}
 #developer-lab-link{left:12px;right:auto!important}
 @media(min-width:851px) and (pointer:fine){
   body:not(.cinematic-hud) #bottom{bottom:36px}
+  body:not(.cinematic-hud) #wind-meter{bottom:var(--dd-controls-clearance,130px)}
   body:not(.cinematic-hud) #campaign-chapter-label{top:var(--dd-chapter-top,105px)!important}
   body:not(.cinematic-hud) #model-status{top:var(--dd-model-top,134px)!important}
   body:not(.cinematic-hud) #meteor-barrage-alert{top:var(--dd-barrage-top,156px)!important}
