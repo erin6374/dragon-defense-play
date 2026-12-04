@@ -276,14 +276,25 @@
       "status": "ready",
       "objective": "Exclusive isolated performance assignment approved from exact intake2 base, after verify base and branch existence/no competing claim. Render-only instrumentation, shader/texture prewarm, bounded resource pools, render-only batching/culling/LOD and transition prewarm. Agree file-level ownership with DD-03 and DD-10 before shared-file edits. No gameplay, damage, collision, placement, HUD or staging changes. See #7362975935 and #7365383838. Publish remote checkpoints.",
       "acceptance": "Matched cold/warm benchmark evidence, raw frame/submit timing and shader/upload counts, visual and owner/water regression tests. Physical GPU results only when actually measured. Proposed no >100ms post-load first-use stalls; disclose failures. No promotion.",
-      "prompt": "Resume existing exclusive Codex claim #7367254357. Complete second correction batch and unified prewarm orchestration, including T04.4 warmupObjects/ready, fresh-process randomized geometry/warmup matrix, residual stalls, startup overhead and state restoration. Preserve default-off; publish raw evidence. No new claim, C02 edits or promotion. Prioritize DD-10 report #7384113668: first-night 216.6–216.7ms with architecture on vs 219.1–224.1ms off, shared renderer bottleneck. Integrate one warmup invocation only; retain default-off. Post receipt reusing claim. Execution recovery: original thread 01a23a12-807f-7f62-a397-272ef6dd7c7a; no duplicate executor. Publish exact local blocker or safe remote checkpoint.",
+      "prompt": "Resume existing DD-13 | CODEX | Performance under claim #7367254357 from verified remote 9c228548. First batch delivered; complete second correction batch and shared prewarm, night/fire/barrage stalls, startup and warm frame consistency. Preserve default-off and single global warmup, no C02 edits. Publish receipt and exact test evidence.",
       "execution_claim": 7367254357,
       "execution_recovery": {
-        "state": "blocked_in_reporting_chat; original local process unknown",
+        "state": "original_executor_recovered_by_owner; local access worker-reported; idle_ready_to_resume",
         "receipt": 7385248253,
         "thread": "01a23a12-807f-7f62-a397-272ef6dd7c7a",
         "claim": 7367254357,
-        "required_action": "Resume original Codex task directly; if unavailable owner must explicitly confirm stopped and authorize exclusive transfer; preserve unpublished work, no new competing claim."
+        "required_action": "Resume verified existing Codex execution session by displayed title; no replacement or duplicate claim. Local clean checkout worker-reported.",
+        "registry_date_et": "2026-12-04"
+      },
+      "execution_registry": {
+        "displayed_title": "DD-13 | CODEX | Performance",
+        "environment": "Codex local Windows",
+        "identity_evidence": "Owner supplied original executor registry response; existing thread and claim match prior records; remote HEAD independently verified by Director.",
+        "direct_link_status": "unavailable",
+        "local_access": "worker-reported verified PowerShell/Git",
+        "unpublished_work": "none reported in inspected checkout",
+        "status": "idle_ready_to_resume",
+        "verified_date_et": "2026-12-04"
       }
     },
     {
