@@ -39,6 +39,75 @@ export async function runRegressions({chromium,url,head,output,backend}) {
       console.log('PERF01 PASS '+name);
     };
 
+    await check('traffic geometry sharing preserves triangles and per-vehicle control',async()=>{
+      const T=window.__DD_THREE;
+      const {buildRoadVehicle,captureVehicleResources,releaseVehicleResources,setRoadVehicleNight}=
+        await import('/src/rendering/realistic-vehicles.js');
+      const {batchVehicleVisuals,batchVehicleArticulations}=await import('/src/rendering/vehicle-batch.js');
+      const {createVehicleGeometryCache}=await import('/src/rendering/perf01/vehicle-geometry.js');
+      const cache=createVehicleGeometryCache();
+      const result=[];
+      for (const config of [
+        {style:'sedan',length:3.7,bodyHex:0x223366},
+        {style:'wagon',length:8.8,bodyHex:0xc52c2b,ladder:true,fireTruck:true,emergency:true},
+        {style:'crossover',length:8,bodyHex:0x1a4574,bus:true}
+      ]) {
+        function build(bake,bodyHex) {
+          const root=new T.Group();
+          const {beacon,brakes}=buildRoadVehicle(T,root,{...config,bodyHex});
+          captureVehicleResources(T,root);
+          batchVehicleArticulations(T,root,bake);
+          bake(T,root,{exclude:[beacon,root.userData.headlightBeam,...brakes]});
+          captureVehicleResources(T,root,cache.isBorrowed);
+          const baked=[];
+          root.traverse(n=>{if(n.name==='batched-vehicle-material')baked.push(n);});
+          return {root,beacon,brakes,baked};
+        }
+        const original=build(batchVehicleVisuals,config.bodyHex);
+        const first=build(cache.bake,config.bodyHex);
+        const second=build(cache.bake,config.bodyHex+1);
+        let identical=first.baked.length===original.baked.length;
+        for (const [i,{geometry}] of first.baked.entries()) {
+          const reference=original.baked[i]?.geometry;
+          if (!reference||!geometry.index||geometry.index.count!==reference.attributes.position.count) {
+            identical=false;
+            continue;
+          }
+          for (const prop of ['position','normal','uv']) {
+            const a=geometry.attributes[prop],b=reference.attributes[prop];
+            for (let j=0;j<b.count;j++) for (let k=0;k<b.itemSize;k++) {
+              if (a.array[geometry.index.array[j]*a.itemSize+k]!==b.array[j*b.itemSize+k]) identical=false;
+            }
+          }
+        }
+        let sharedDisposals=0;
+        const shared=first.baked.every(({geometry},i)=>{
+          geometry.addEventListener('dispose',()=>{sharedDisposals++;});
+          return geometry===second.baked[i]?.geometry;
+        });
+        const steer=first.root.userData.frontSteer[0],otherSteer=second.root.userData.frontSteer[0];
+        steer.rotation.y=.31;
+        if (first.root.userData.ladder) first.root.userData.ladder.rotation.y=.43;
+        setRoadVehicleNight(first.root,1);
+        const controls=steer?.parent===first.root&&otherSteer?.rotation.y===0&&
+          first.brakes.every(b=>b.parent===first.root)&&second.brakes.every(b=>b.parent===second.root)&&
+          first.root.userData.headlightBeam!==second.root.userData.headlightBeam&&
+          (!config.ladder||(first.beacon?.parent===first.root&&second.root.userData.ladder.rotation.y===0));
+        releaseVehicleResources(first.root);
+        releaseVehicleResources(second.root);
+        releaseVehicleResources(original.root);
+        result.push({style:config.style,identical,shared,sharedDisposals,controls});
+      }
+      return {result,cache:cache.stats()};
+    },r=>{
+      assert.equal(r.result.length,3);
+      for (const v of r.result) {
+        assert.ok(v.identical&&v.shared&&v.controls,JSON.stringify(v));
+        assert.equal(v.sharedDisposals,0);
+      }
+      assert.ok(r.cache.hits>0&&r.cache.bytes<48*1024*1024);
+    });
+
     await check('global warmup is shared and restores renderer state on success and failure',async()=>{
       const {startRenderWarmup,warmDraw}=await import('/src/rendering/perf01/render-warmup.js');
       const T=window.__DD_THREE,r=window.__DD_RENDERER,gl=r.getContext();

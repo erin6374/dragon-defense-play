@@ -45,19 +45,63 @@ async function serve(root) {
 }
 
 async function sample(page, label, state) {
+  if (state.scene==='reset' || state.scene==='camera') {
+    await page.evaluate(({label,state,seed})=>{
+      const b=window.__DD_BENCHMARK;
+      b.reseed(seed);b.setCap(0);
+      const preset=document.getElementById('graphics');
+      preset.value=state.preset;preset.dispatchEvent(new Event('change'));
+      document.getElementById('start-wave').value='6';
+      if (state.scene==='reset') {
+        const button=document.getElementById(label==='cold'?'start':'restart');
+        button.addEventListener('pointerdown',()=>b.start(label),{once:true,capture:true});
+        let clickStarted;
+        button.addEventListener('click',()=>{clickStarted=performance.now();},{once:true,capture:true});
+        function measureClick(event) {
+          if (!button.contains(event.target)) return;
+          document.removeEventListener('click',measureClick);
+          window.__perf01ScenarioSteps={control:performance.now()-clickStarted};
+        }
+        document.addEventListener('click',measureClick);
+      }
+    },{label,state,seed});
+    if (state.scene==='reset') {
+      await page.locator(label==='cold'?'#start':'#restart').click();
+      assert.ok(await page.evaluate(()=>window.__DD_QA.snap().active),'Start/Restart entry point did not activate');
+    } else {
+      if (label==='cold') await page.locator('#start').click();
+      await page.waitForTimeout(750);
+      await page.evaluate(label=>{
+        const b=window.__DD_BENCHMARK;
+        b.start(label);
+        const start=performance.now();
+        if (!window.__DD_QA.setSubwayCam(true)) throw Error('Wave 6 subway camera was unavailable');
+        window.__perf01ScenarioSteps={control:performance.now()-start};
+        setTimeout(()=>window.__DD_QA.setSubwayCam(false),1000);
+      },label);
+    }
+  } else {
   await page.evaluate(({label,state,seed}) => {
     const q = window.__DD_QA;
     const b = window.__DD_BENCHMARK;
     b.reseed(seed); b.setCap(0);
+    const steps=window.__perf01ScenarioSteps={};
+    function timed(key,work) {
+      const start=performance.now();
+      work();
+      steps[key]=performance.now()-start;
+    }
     function setPreset(value) {
       const control = document.getElementById('graphics');
       control.value = value; control.dispatchEvent(new Event('change'));
     }
     if (!['night','ignition','impact'].includes(state.scene)) b.start(label);
-    setPreset(state.scene === 'transition' ? 'balanced' : state.preset);
-    q.start({idle:1,barrage:4,traffic:5,fire:7,transition:6,night:1,ignition:1,impact:4}[state.scene]);
-    q.closeCinematic(); q.repairAllBuildings(); q.clearMeteors();
-    q.toggleFreeFlight(!['barrage','impact'].includes(state.scene));
+    timed('preset',()=>setPreset(state.scene === 'transition' ? 'balanced' : state.preset));
+    timed('startAndSnapshot',()=>q.start({idle:1,barrage:4,traffic:5,fire:7,transition:6,night:1,ignition:1,impact:4}[state.scene]));
+    timed('closeAndSnapshot',()=>q.closeCinematic());
+    timed('repairAndSnapshot',()=>q.repairAllBuildings());
+    timed('clearAndSnapshot',()=>q.clearMeteors());
+    timed('modeAndSnapshot',()=>q.toggleFreeFlight(!['barrage','impact'].includes(state.scene)));
     q.setMusicMuted(true); q.setSfxMuted(true);
     switch (state.scene) {
       case 'idle': q.move(0,22); break;
@@ -106,6 +150,7 @@ async function sample(page, label, state) {
       }
     },{label,scene:state.scene});
   }
+  }
   await page.waitForTimeout(duration);
   const result = await page.evaluate(() => {
     const run = window.__DD_BENCHMARK.stop();
@@ -113,7 +158,7 @@ async function sample(page, label, state) {
     const memory = {...r.info.memory, programs:r.info.programs?.length};
     const longTasks = window.__perf01BenchmarkLongTasks.filter(t => t.utc >= run.startUTC && t.utc <= run.endUTC);
     const programs=window.__perf01ProgramEvents?.filter(e=>e.utc>=run.startUTC&&e.utc<=run.endUTC);
-    return {...run,memory,longTasks,programs};
+    return {...run,memory,longTasks,programs,scenarioSteps:window.__perf01ScenarioSteps,perf01:window.__DD_PERF01?.snapshot()};
   });
   assert.ok(result.frames > 2, 'Insufficient rendered frames');
   assert.equal(result.droppedSamples,0);
@@ -212,10 +257,20 @@ async function run({head,url}, state) {
     });
     if (backend === 'd3d11') assert.match(record.identity.renderer ?? '',/NVIDIA GeForce RTX 3060.*D3D11/i);
     if (record.identity.warmup) assert.equal(record.identity.warmup.warmup.state,'ready',JSON.stringify(record.identity.warmup));
+    const profiler = process.env.PERF01_CPU_PROFILE==='1' ? await page.context().newCDPSession(page) : null;
+    if (profiler) {
+      await profiler.send('Profiler.enable');
+      await profiler.send('Profiler.setSamplingInterval',{interval:200});
+    }
     for (const phase of ['cold','warm']) {
+      if (profiler) await profiler.send('Profiler.start');
       const result = await sample(page,phase,state);
-      const {samples, scene, ...summary} = result;
-      record.phases.push({phase,summary,samples,final:{counts:scene.counts,renderVisibility:scene.renderVisibility}});
+      if (profiler) {
+        const {profile}=await profiler.send('Profiler.stop');
+        await writeFile(resolve(output,label+'-'+phase+'.cpuprofile'),JSON.stringify(profile));
+      }
+      const {samples, scene, perf01, ...summary} = result;
+      record.phases.push({phase,summary,samples,final:{counts:scene.counts,renderVisibility:scene.renderVisibility,perf01}});
       console.log(label,phase,JSON.stringify({frames:result.frames,p95:result.p95FrameMs,p99:result.p99FrameMs,max:result.maxFrameMs,submitMax:result.maxRendererSubmitMs,draws:result.maxDrawCalls}));
     }
     assert.deepEqual(record.errors,[]);

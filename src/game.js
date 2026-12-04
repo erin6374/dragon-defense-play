@@ -61,6 +61,7 @@ import {createTrainingMissions} from './simulation/training-missions.js';
 import {createEvacuationChapter} from './simulation/evacuation-chapter.js';
 import {createPerformanceLab} from './core/performance-lab.js';
 import {createPerf01} from './rendering/perf01/startup.js';
+import {createVehicleGeometryCache} from './rendering/perf01/vehicle-geometry.js';
 import {createCaptureLab} from './core/capture-lab.js';
 import {batchStaticBim} from './rendering/static-bim-batch.js';
 import {createCrowdRenderer} from './rendering/crowd-renderer.js';
@@ -81,6 +82,7 @@ import {craterProfile,craterFootprintsOverlap,isDesignatedTrainReveal,FICTIONAL_
 
 import {createVisualMaterials,enhanceDragon,enhanceCar,enhanceHelicopter,createCinematicWeather} from './rendering/cinematic-assets.js';
 const previewOptions=new URLSearchParams(location.search);
+const perf01Enabled=previewOptions.get('perf01')==='1';
 const combinedPreview=previewOptions.get('c02')==='1'||previewOptions.get('c01')==='1';
 const t01DestructionPreview=(previewOptions.get('t01')??(combinedPreview?'1':'0'))==='1';
 let visualWorldEnabled=previewOptions.get('visualWorld')==='1';
@@ -1572,6 +1574,7 @@ function spawnBikerCompanion(leadX,leadZ,dir,offsetX,offsetZ,speed){
   serviceDeparture:0,serviceProgress:0,serviceTarget:null,hoseTime:0});
 }
 const vehiclePool=new Map();
+const perf01VehicleGeometry=perf01Enabled?createVehicleGeometryCache():null;
 const vehiclePoolStats={created:0,reused:0,recycled:0,explodedRemoved:0,originalMeshes:0,bakedBatches:0,drawCallsSaved:0,bakeFailures:0};
 const vehicleMaterials=new Map();
 function vehicleMaterial(hex){if(!vehicleMaterials.has(hex))vehicleMaterials.set(hex,material(hex));return vehicleMaterials.get(hex);}
@@ -1627,14 +1630,16 @@ function spawnCar(forcedX=null,forcedLaneZ=null,forcedDir=null,forcedType=null){
  const built=buildRoadVehicle(THREE,root,{style:bodyStyle,length,bodyHex,bike,scooter,bus,truck,garbage,van,police,ambulance,emergency,fireTruck,ladder,taxi});
  beacon=built.beacon;
   captureVehicleResources(THREE,root);
-  const articulated=batchVehicleArticulations(THREE,root);
-  const baked=batchVehicleVisuals(THREE,root,{exclude:[beacon,root.userData.headlightBeam,...(root.userData.brakes||[])]});
+  const geometryCache=bike?null:perf01VehicleGeometry;
+  const bake=geometryCache?.bake??batchVehicleVisuals;
+  const articulated=batchVehicleArticulations(THREE,root,bake);
+  const baked=bake(THREE,root,{exclude:[beacon,root.userData.headlightBeam,...(root.userData.brakes||[])]});
   vehiclePoolStats.originalMeshes+=baked.sourceMeshes+articulated.sourceMeshes;
   vehiclePoolStats.bakedBatches+=baked.batches+articulated.batches;
   vehiclePoolStats.drawCallsSaved+=baked.drawCallsSaved+articulated.drawCallsSaved;
   vehiclePoolStats.bakeFailures+=baked.failed+articulated.failed;
   root.userData.vehicleBeacon=beacon;
-  captureVehicleResources(THREE,root);
+  captureVehicleResources(THREE,root,geometryCache?.isBorrowed);
  }
  beacon=root.userData.vehicleBeacon||null;
  const isCorridor=!emergency&&!rearStreet&&!midgroundStreet&&!backgroundStreet&&!crossStreet;
@@ -7418,7 +7423,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
   drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,wave,collect:active&&!paused&&!motionQA&&forcedDt===null});
  if(stall&&stallEvents.length<100)stallEvents.push({...stall,atSeconds:Math.round(elapsed),simulationCpuMs:stall.simMs,renderSubmissionCpuMs:stall.renderMs,observedRenderScale:+adaptiveResolution.toFixed(2)});
 }
-if(previewOptions.get('perf01')==='1'){
+if(perf01Enabled){
  const warmView=new THREE.PerspectiveCamera(streetView.fov,16/9,1,1600);
  warmView.position.set(streetView.x,streetView.y,streetView.z);
  warmView.lookAt(0,streetView.targetY,streetView.targetZ);
@@ -7432,7 +7437,8 @@ if(previewOptions.get('perf01')==='1'){
   rockGeometry:rockGeometryVariants[0],
   shockGeometries:[[_sharedShockRingGeo,_sharedShockRingMat],[_sharedShockPlaneGeo,_sharedShockFlashMat]],
   debrisGeometry:cube,debrisMaterials:Object.values(mats),
-  parcelEntries:northBroadModels.entries,readiness:[schoolRenderReady],views:[warmView],
+  parcelEntries:northBroadModels.entries,parcelRoot:northBroadModels.root,
+  vehicleGeometry:perf01VehicleGeometry,readiness:[schoolRenderReady],views:[warmView],
   glassShard:{geometry:glassShardGeometry,material:looseGlassShardMaterial},
   batch:previewOptions.get('perf01Batch')!=='0'
  });

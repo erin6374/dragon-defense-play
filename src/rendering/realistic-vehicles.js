@@ -13,13 +13,13 @@ function kit(T){if(caches.has(T))return caches.get(T);const mats=new Map(),geo=n
 // Capture only builder-owned resources, never shared cache assets or later
 // gameplay attachments. Retain pre-bake resources until the model is retired.
 const modelResources=new WeakMap();
-export function captureVehicleResources(T,root){
+export function captureVehicleResources(T,root,isBorrowed){
  const k=kit(T),shared=new Set([k.sphere,k.box,...k.geo.values(),...k.mats.values()]);
  let owned=modelResources.get(root);
  if(!owned){owned=new Set();modelResources.set(root,owned);}
  root.traverse(node=>{
   if(!node.isMesh&&!node.isLine&&!node.isSprite)return;
-  if(node.geometry&&!shared.has(node.geometry))owned.add(node.geometry);
+  if(node.geometry&&!shared.has(node.geometry)&&!isBorrowed?.(node.geometry))owned.add(node.geometry);
   for(const m of [node.material].flat())if(m&&!shared.has(m))owned.add(m);
  });
  return owned.size;

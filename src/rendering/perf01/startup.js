@@ -2,9 +2,30 @@ import {batchStaticCells} from './static-cells.js';
 import {startRenderWarmup} from './render-warmup.js';
 import {createTransientRenderAssets} from './transient-assets.js';
 
+// The game scene and its original parcel container stay at their authored
+// transforms. A parcel replacement is a different object with normal updates.
+function cacheParcelTransforms(scene,root,entries) {
+  if (root?.parent!==scene) return {count:0,dispose(){}};
+  const models=entries.filter(({model,renderCull})=>renderCull?.model===model&&model.parent===root)
+    .map(({model})=>[model,model.matrixWorldAutoUpdate]);
+  scene.updateMatrixWorld(true);
+  const sceneAuto=scene.matrixAutoUpdate, rootAuto=root.matrixAutoUpdate;
+  scene.matrixAutoUpdate=false;
+  root.matrixAutoUpdate=false;
+  for (const [model] of models) model.matrixWorldAutoUpdate=false;
+  return {
+    count:models.length,
+    dispose(){
+      scene.matrixAutoUpdate=sceneAuto;
+      root.matrixAutoUpdate=rootAuto;
+      for (const [model,auto] of models) model.matrixWorldAutoUpdate=auto;
+    }
+  };
+}
+
 export function createPerf01(T,renderer,scene,camera,{
   street, effects, materials, sprites, textures, rockGeometry, shockGeometries, debrisGeometry, debrisMaterials,
-  parcelEntries=[], readiness=[], extraObjects=[], views=[], glassShard=null, batch=true
+  parcelEntries=[], parcelRoot, vehicleGeometry, readiness=[], extraObjects=[], views=[], glassShard=null, batch=true
 }) {
   // Explicit roots with static transforms. The wind-animated public realm,
   // vegetation, expansion parcels and after-impact geometry are excluded.
@@ -14,6 +35,7 @@ export function createPerf01(T,renderer,scene,camera,{
   ]);
   const staticRoots = street?.children.filter(root=>staticNames.has(root.name)) ?? [];
   const batches = batch ? staticRoots.map(root=>batchStaticCells(T,root,{allowCraterMaterial:true})) : [];
+  const parcelTransforms = cacheParcelTransforms(scene,parcelRoot,parcelEntries);
   const transient = createTransientRenderAssets(T,parcelEntries);
   const meteorObjects = materials.map(material=>new T.Mesh(rockGeometry,material));
   if (glassShard) meteorObjects.push(new T.Mesh(glassShard.geometry,glassShard.material));
@@ -51,9 +73,13 @@ export function createPerf01(T,renderer,scene,camera,{
   const warmup = startRenderWarmup(T,renderer,scene,camera,{objects,textures,readiness,views,residencyObjects});
   return {
     ready:warmup.ready,
-    snapshot:()=>({warmup:warmup.snapshot(),cells:batches.map(b=>b.stats)}),
+    snapshot:()=>({
+      warmup:warmup.snapshot(),cells:batches.map(b=>b.stats),
+      staticParcelTransforms:parcelTransforms.count,vehicleGeometry:vehicleGeometry?.stats()
+    }),
     dispose(){
       warmup.dispose();
+      parcelTransforms.dispose();
       transient.dispose();
       for (const object of debrisProbes) object.dispose();
       for (const b of batches) b.dispose();
