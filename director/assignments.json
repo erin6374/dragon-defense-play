@@ -238,7 +238,7 @@
       "assignment_id": "P13-D03-c02-integration",
       "worker_id": "DD-03",
       "branch": "staging/preview13-c02",
-      "observed_head": "a66d95f1f79eb5a09ed4d0084c70f8b4b30d354d",
+      "observed_head": "e441b9ee24a5c501c1f6993481b0825b1b7f00a6",
       "status": "ready",
       "objective": "P13-D06 third scoped C02 intake, sole replacement DD-03 | Integration and QA. Owner confirms predecessor stopped; historical claim #7337178350 is superseded for future execution, retained as evidence. Only DD-03 may claim and execute this assignment. Preserve D04 second intake and its exact test results, latest observed stage 59e63f4560820f3b7c0a1f3cf3309727bb885b2c; verify live HEAD before edits and reconcile any in-flight corrections. Accept scoped M01 runtime 87b2edefa7f441ceea471282034d8b76dae19d25, evidence/test harness 2b4ea759f228c90d37ec7eef0ad09e2680fe62d9, producer report #7351997026: 11 fixed-step checks + separate real-time keyboard/warning passed; preserve finite encounter schedule, shot-driven fragments, first-contact and school 5–15% damage, escort/orbital and failure/retry gates. Accept scoped H01 d97dd119e231bdf50375bb4d1315700442d8a463, report #7351762007: 7/7 focused Chromium and assisted 15-wave progression; preserve crash trajectory, individual crew exit, scoring, traffic, capped cleanup and mission gates. Both accepted on producer evidence and source/test inspection, not independent reruns, real-time crash capture and native GPU balance open. Shared historical source-regression missing createFlightBurst on C01 and both candidates must be classified and not silently ignored; focused combined tests required. Integrate both immutable runtime patches narrowly, do not overwrite whole overlapping files; include M01 harness corrections as QA only. Verify combined M01/H01 interactions with existing T01/T02/T04, G05/G06, school, one train, water, settings, inputs, 24-owner/legacy damage, all mission boundaries and actual wave3 evacuation; require real UI tests and preserve all prior successful tests. G07 recovery accepted scoped and closed; preserve separate runtime parent c6b583ddcacf621b29902f6a3a1142884a13c7b3 and QA-only recovery ea19efd104d4a410bf978c0ff59df1e44628bf6c. Complete M01/H01 combined gates first, then request explicit G07 integration disposition; see #7366822030. Architecture derivative separately authorized T04.3 preparation from Viewer f34875e7f1f788b704ab1d8f5caabe47fa0f5121, evidence 37ad06340521899a3d7adcd2ec79cf53a6fa5b52; no direct master merge or moving HEAD intake until tested game derivative and explicit Director acceptance. Existing AG02 #7352056983 independent physical GPU QA ongoing, retain report and consider release-critical findings. Final C02 package held until combined gates and explicit remaining G07/architecture/AG02 dispositions; avoid indefinite waiting for full neighborhood art, document release exclusions. No promotion; register private playable route and exact Windows package SHA/size/access. Preserve C01/I06/frozen baseline. P13-D06: owner explicitly confirms predecessor stopped and authorizes revocation of its future execution authority. DD-03 is sole replacement; historical claim preserved. The remote staging HEAD was independently checked before transfer. See #7365377664 for resolved ownership blocker. G07 scoped acceptance recorded; separate runtime/QA pins above; narrow intake order after M01/H01 combined tests and explicit integration disposition.",
       "acceptance": "Exact third-stage SHA/build label and combined test evidence for new meteor alerts, staged fragments, school budget, finite waves/escort gates; helicopter contact/egress/score/cleanup; grounded dragon; water-off after meteor/crash/emergency/terminal collapse; 24-owner legacy and rubble, controls, settings, full assisted progression and real-time representative play. Correct failures, disclose assisted vs normal play and hardware gaps. No final delivery without gates and Director disposition.",
@@ -252,12 +252,10 @@
         "verified_transfer_head": "59e63f4560820f3b7c0a1f3cf3309727bb885b2c"
       },
       "latest_evidence": {
-        "issue_comment": 7383665039,
-        "ci_run": 47065754479,
-        "verified_jobs_success": 13,
-        "artifacts": 0,
-        "scope": "automated regression candidate; normal uninterrupted campaign, physical GPU and delivery outstanding",
-        "disposition": "Director scoped automated M01/H01 regression acceptance at exact a66d95f1; no final release acceptance, G07 intake, or additional candidate merge."
+        "issue_comment": 7416265302,
+        "ci_run": 47287030696,
+        "scope": "producer CI 13/13; prior payload ordinary-input scripted victory; exact final full replay pending; delivery verified by producer; hardware gate failed",
+        "disposition": "staging only; no release promotion"
       },
       "execution_recovery": {
         "state": "original_executor_recovered_by_owner; local access worker-reported; idle_ready_to_resume",
@@ -274,7 +272,7 @@
         "direct_link_status": "unavailable",
         "local_access": "worker-reported verified PowerShell/Git",
         "unpublished_work": "none reported in inspected checkout; historical predecessor cloud checkout unknown",
-        "status": "idle_ready_to_resume",
+        "status": "continuation_verified",
         "verified_date_et": "2026-12-04"
       }
     },
@@ -282,7 +280,7 @@
       "assignment_id": "P13-D06-PERF01",
       "worker_id": "DD-13",
       "branch": "work/preview13-performance",
-      "observed_head": "9c228548ee48ca079cd604f66f9cb24e39fecd01",
+      "observed_head": "97276b932baaf361cf980bd931f91dde20baa038",
       "base_commit": "59e63f4560820f3b7c0a1f3cf3309727bb885b2c",
       "status": "ready",
       "objective": "Exclusive isolated performance assignment approved from exact intake2 base, after verify base and branch existence/no competing claim. Render-only instrumentation, shader/texture prewarm, bounded resource pools, render-only batching/culling/LOD and transition prewarm. Agree file-level ownership with DD-03 and DD-10 before shared-file edits. No gameplay, damage, collision, placement, HUD or staging changes. See #7362975935 and #7365383838. Publish remote checkpoints.",
@@ -304,15 +302,21 @@
         "direct_link_status": "unavailable",
         "local_access": "worker-reported verified PowerShell/Git",
         "unpublished_work": "none reported in inspected checkout",
-        "status": "idle_ready_to_resume",
+        "status": "continuation_verified",
         "verified_date_et": "2026-12-04"
+      },
+      "latest_evidence": {
+        "issue_comment": 7404329715,
+        "continuation_comment": 7416234807,
+        "runtime": "de9792c9720dccc115e58d00ead4930d1427d4a2",
+        "disposition": "scoped producer evidence, combined 100ms gate open"
       }
     },
     {
       "assignment_id": "P13-D06-ARCH-EXP",
       "worker_id": "DD-10",
       "branch": "work/preview13-expanded-architecture",
-      "observed_head": null,
+      "observed_head": "5151e38c12cced1f975b170afdbba637c86d831e",
       "base_commit": "d6d66b34442829b069b1eb2ccece09917033b04d",
       "status": "ready",
       "source_commit": "73de5046265a4992b567024ad7e9d44327969193",
@@ -320,7 +324,7 @@
       "acceptance": "Fresh-process matched cold/warm tests, first-use stalls, day/night/corridor captures, owner/contact/water regression, failure injection and resource lifetime; exact candidate and evidence. Source approval independent.",
       "prompt": "Reuse verified T04.4 Codex executor, historical claim #7369921586, thread 01a23a9f-6797-7271-a4e3-b5358690d91b. Register exactly one new ARCH-EXP replacement claim/receipt, old #7389320017 revoked. Verify live remote, preserve recoverable predecessor work, create assigned isolated branch from exact d6d66b34 if still absent, publish safe checkpoint, selectively consume 73de504 architecture per objective and DD-06 #7402095552. No C02 merge, no whole-chain intake.",
       "additional_source_review_only": null,
-      "execution_claim": null,
+      "execution_claim": 7416129036,
       "prior_source_commit": "16fe8e4b598f8c413ec6fea40fb158c68acc7085",
       "source_disposition": "Selective architectural source accepted on independent catalog/coordinate/source inspection #7395639091, not mesh, photo or runtime acceptance. No whole-chain merge. Earlier sources remain immutable rollback/reference. Preserve existing local implementation and reconcile deltas incrementally.",
       "execution_registry": {
@@ -329,7 +333,7 @@
         "environment": "Codex local Windows",
         "identity_evidence": "Owner supplied verified T04.4 registry response; historical claim #7369921586; same executor now authorized for expanded assignment by explicit owner transfer.",
         "direct_link_status": "unavailable",
-        "status": "exclusive_replacement_authorized_pending_receipt",
+        "status": "exclusive_replacement_claim_verified_remote_checkpoint",
         "verified_date_et": "2026-12-04"
       },
       "ownership_transfer": {
@@ -337,10 +341,14 @@
         "predecessor_future_authority": "revoked",
         "predecessor_stopped": "owner confirmed to best of knowledge; not independently observed",
         "sole_replacement": "DD-10 verified former T04.4 executor",
-        "replacement_claim": null,
+        "replacement_claim": 7416129036,
         "verified_transfer_base": "d6d66b34442829b069b1eb2ccece09917033b04d",
         "remote_branch_at_transfer": "not resolved",
         "unpublished_work": "Inspect accessible prior checkout/worktrees/refs/stashes/patches non-destructively; preserve recovered work on distinct recovery ref or patch before edits; report inaccessible work. Never reset or overwrite unknown changes."
+      },
+      "latest_evidence": {
+        "issue_comment": 7416129036,
+        "scope": "replacement receipt and independently verified audit checkpoint; runtime acceptance pending"
       }
     },
     {
@@ -463,22 +471,27 @@
       "worker_id": "Antigravity",
       "branch": "work/preview13-visual-corrections",
       "base_commit": "73de5046265a4992b567024ad7e9d44327969193",
-      "observed_head": null,
+      "observed_head": "e98367fabef3725e28c329e087c87d5f25de5ccb",
       "status": "ready",
       "objective": "Isolated experimental visual correction batch from exact corridor rollback. Address DD-11 #7385240467 and DD-12 #7385244084: reversed smoothstep, shader callback binding and cache-key composition, explicit default-off experimental production-compatible toggles, continuous camera aperture and readability, live uniforms, reset/disposal/unpatch, tier transitions, surface/event ID impact placement and dedup, transparent overdraw and allocations. Preserve all architecture and simulation; DD-13 owns global prewarm orchestration; no competing warmup, shared/production branch edits or promotion.",
       "acceptance": "Per-finding resolution matrix, matched baseline/off/on and tier tests, day/night continuous camera sweeps, live toggle/reset/lifetime, event replay and owner/water parity, raw hardware frame-time evidence and residual >100ms stalls, versioned browser/Windows launcher, reusable narrow patches. Explicitly distinguish assisted and ordinary gameplay.",
-      "prompt": "Verify exact base, create isolated branch, publish single claim/receipt, implement corrections and publish tested checkpoints. Preserve showcase rollout through explicit opt-in flags; no C02 or DD-10/DD-13 branch edits."
+      "prompt": "Verify exact base, create isolated branch, publish single claim/receipt, implement corrections and publish tested checkpoints. Preserve showcase rollout through explicit opt-in flags; no C02 or DD-10/DD-13 branch edits.",
+      "latest_evidence": {
+        "issue_comment": 7402536275,
+        "disposition": "producer delivery; new restart receipt unverified; suppression and shared prewarm corrections pending"
+      }
     }
   ],
   "previous_manifest": "9bc7f06c4747adbc5ac71fc3f130084a8f27503d",
   "verified_foundation": "aff3bfa692ee924ad913caf1437954b28db63ed0",
   "milestone_spec": "director/PREVIEW13-TRANSFORMATION.md",
   "director_notes": {
-    "architecture": "DD-10 existing exclusive claim #7389320017; latest 73de504 selectively authorized, DD-09 scoped source/metadata acceptance only. Preserve in-flight work and earlier rollback. No production intake.",
+    "architecture": "DD-10 exclusive replacement claim #7416129036 verified, revoked #7389320017 historical only; remote audit checkpoint 5151e38c, selective 73de504 source, no production intake.",
     "dispatch": "Owner authorized six recovery actions; visual correction branch ready, DD-03/DD-13 original Codex resume required, DD-10 checkpoint requested, DD-06/DD-08 source closeout requested. All receipts reconciled; no launches inferred.",
     "c02_transfer": "Owner-confirmed predecessor stopped; DD-03 sole future executor. Historical claim preserved. Ready for single replacement claim.",
     "t044_transfer": "Owner-confirmed predecessor stopped; DD-10 sole future executor. Existing five-site scope unchanged; preserve recoverable unpublished work. Expansion III production intake remains held.",
     "receipts": "Owner approved permanent receipt protocol; applies to future dispatches and current outstanding work upon next substantive response. Existing claims and previous handoffs count as historical evidence, no retroactive duplicate claims.",
-    "session_routing": "Owner authorized exclusive ARCH-EXP transfer to verified former T04.4 executor. Old expanded claim #7389320017 revoked; retain historical records. One replacement claim pending. DD-03 and DD-13 original executors unchanged."
+    "session_routing": "DD-10 replacement receipt verified; DD-03 and DD-13 original executors confirmed continuation; Antigravity new dispatch owner-reported, receipt unverified.",
+    "integration_preparation": "director/P13-D06-integration-preparation.md at 1a70ba03acbc39563aa1133ece0abc0e97ef83ea; proposed sequence and acceptance matrix, no additional merge authorization."
   }
 }
