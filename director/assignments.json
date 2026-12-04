@@ -231,7 +231,7 @@
       "status": "ready",
       "objective": "P13-D06 third scoped C02 intake, sole replacement DD-03 | Integration and QA. Owner confirms predecessor stopped; historical claim #7337178350 is superseded for future execution, retained as evidence. Only DD-03 may claim and execute this assignment. Preserve D04 second intake and its exact test results, latest observed stage 59e63f4560820f3b7c0a1f3cf3309727bb885b2c; verify live HEAD before edits and reconcile any in-flight corrections. Accept scoped M01 runtime 87b2edefa7f441ceea471282034d8b76dae19d25, evidence/test harness 2b4ea759f228c90d37ec7eef0ad09e2680fe62d9, producer report #7351997026: 11 fixed-step checks + separate real-time keyboard/warning passed; preserve finite encounter schedule, shot-driven fragments, first-contact and school 5–15% damage, escort/orbital and failure/retry gates. Accept scoped H01 d97dd119e231bdf50375bb4d1315700442d8a463, report #7351762007: 7/7 focused Chromium and assisted 15-wave progression; preserve crash trajectory, individual crew exit, scoring, traffic, capped cleanup and mission gates. Both accepted on producer evidence and source/test inspection, not independent reruns, real-time crash capture and native GPU balance open. Shared historical source-regression missing createFlightBurst on C01 and both candidates must be classified and not silently ignored; focused combined tests required. Integrate both immutable runtime patches narrowly, do not overwrite whole overlapping files; include M01 harness corrections as QA only. Verify combined M01/H01 interactions with existing T01/T02/T04, G05/G06, school, one train, water, settings, inputs, 24-owner/legacy damage, all mission boundaries and actual wave3 evacuation; require real UI tests and preserve all prior successful tests. G07 recovery accepted scoped and closed; preserve separate runtime parent c6b583ddcacf621b29902f6a3a1142884a13c7b3 and QA-only recovery ea19efd104d4a410bf978c0ff59df1e44628bf6c. Complete M01/H01 combined gates first, then request explicit G07 integration disposition; see #7366822030. Architecture derivative separately authorized T04.3 preparation from Viewer f34875e7f1f788b704ab1d8f5caabe47fa0f5121, evidence 37ad06340521899a3d7adcd2ec79cf53a6fa5b52; no direct master merge or moving HEAD intake until tested game derivative and explicit Director acceptance. Existing AG02 #7352056983 independent physical GPU QA ongoing, retain report and consider release-critical findings. Final C02 package held until combined gates and explicit remaining G07/architecture/AG02 dispositions; avoid indefinite waiting for full neighborhood art, document release exclusions. No promotion; register private playable route and exact Windows package SHA/size/access. Preserve C01/I06/frozen baseline. P13-D06: owner explicitly confirms predecessor stopped and authorizes revocation of its future execution authority. DD-03 is sole replacement; historical claim preserved. The remote staging HEAD was independently checked before transfer. See #7365377664 for resolved ownership blocker. G07 scoped acceptance recorded; separate runtime/QA pins above; narrow intake order after M01/H01 combined tests and explicit integration disposition.",
       "acceptance": "Exact third-stage SHA/build label and combined test evidence for new meteor alerts, staged fragments, school budget, finite waves/escort gates; helicopter contact/egress/score/cleanup; grounded dragon; water-off after meteor/crash/emergency/terminal collapse; 24-owner legacy and rubble, controls, settings, full assisted progression and real-time representative play. Correct failures, disclose assisted vs normal play and hardware gaps. No final delivery without gates and Director disposition.",
-      "prompt": "Retain claim #7370358579. Automated checkpoint accepted scoped; preserve exact SHA. Finish normal-input representative and uninterrupted campaign evidence and authenticated playable delivery, coordinate physical GPU checks, report remaining defects. G07 requires separate approval. Post dispatch receipt, no duplicate claim.",
+      "prompt": "Retain claim #7370358579. Automated checkpoint accepted scoped; preserve exact SHA. Finish normal-input representative and uninterrupted campaign evidence and authenticated playable delivery, coordinate physical GPU checks, report remaining defects. G07 requires separate approval. Post dispatch receipt, no duplicate claim. Execution recovery: original thread 01a23aac-9e12-7a63-aa8e-5ed1884990ad; no duplicate executor. Publish exact local blocker or safe remote checkpoint.",
       "ownership_transfer": {
         "predecessor_claim": 7337178350,
         "predecessor_future_authority": "revoked",
@@ -247,6 +247,13 @@
         "artifacts": 0,
         "scope": "automated regression candidate; normal uninterrupted campaign, physical GPU and delivery outstanding",
         "disposition": "Director scoped automated M01/H01 regression acceptance at exact a66d95f1; no final release acceptance, G07 intake, or additional candidate merge."
+      },
+      "execution_recovery": {
+        "state": "blocked_in_reporting_chat; original local process unknown",
+        "receipt": 7389206448,
+        "thread": "01a23aac-9e12-7a63-aa8e-5ed1884990ad",
+        "claim": 7370358579,
+        "required_action": "Resume original Codex task directly; if unavailable owner must explicitly confirm stopped and authorize exclusive transfer; preserve unpublished work, no new competing claim."
       }
     },
     {
@@ -258,8 +265,15 @@
       "status": "ready",
       "objective": "Exclusive isolated performance assignment approved from exact intake2 base, after verify base and branch existence/no competing claim. Render-only instrumentation, shader/texture prewarm, bounded resource pools, render-only batching/culling/LOD and transition prewarm. Agree file-level ownership with DD-03 and DD-10 before shared-file edits. No gameplay, damage, collision, placement, HUD or staging changes. See #7362975935 and #7365383838. Publish remote checkpoints.",
       "acceptance": "Matched cold/warm benchmark evidence, raw frame/submit timing and shader/upload counts, visual and owner/water regression tests. Physical GPU results only when actually measured. Proposed no >100ms post-load first-use stalls; disclose failures. No promotion.",
-      "prompt": "Resume existing exclusive Codex claim #7367254357. Complete second correction batch and unified prewarm orchestration, including T04.4 warmupObjects/ready, fresh-process randomized geometry/warmup matrix, residual stalls, startup overhead and state restoration. Preserve default-off; publish raw evidence. No new claim, C02 edits or promotion. Prioritize DD-10 report #7384113668: first-night 216.6–216.7ms with architecture on vs 219.1–224.1ms off, shared renderer bottleneck. Integrate one warmup invocation only; retain default-off. Post receipt reusing claim.",
-      "execution_claim": 7367254357
+      "prompt": "Resume existing exclusive Codex claim #7367254357. Complete second correction batch and unified prewarm orchestration, including T04.4 warmupObjects/ready, fresh-process randomized geometry/warmup matrix, residual stalls, startup overhead and state restoration. Preserve default-off; publish raw evidence. No new claim, C02 edits or promotion. Prioritize DD-10 report #7384113668: first-night 216.6–216.7ms with architecture on vs 219.1–224.1ms off, shared renderer bottleneck. Integrate one warmup invocation only; retain default-off. Post receipt reusing claim. Execution recovery: original thread 01a23a12-807f-7f62-a397-272ef6dd7c7a; no duplicate executor. Publish exact local blocker or safe remote checkpoint.",
+      "execution_claim": 7367254357,
+      "execution_recovery": {
+        "state": "blocked_in_reporting_chat; original local process unknown",
+        "receipt": 7385248253,
+        "thread": "01a23a12-807f-7f62-a397-272ef6dd7c7a",
+        "claim": 7367254357,
+        "required_action": "Resume original Codex task directly; if unavailable owner must explicitly confirm stopped and authorize exclusive transfer; preserve unpublished work, no new competing claim."
+      }
     },
     {
       "assignment_id": "P13-D06-ARCH-EXP",
@@ -268,11 +282,14 @@
       "observed_head": null,
       "base_commit": "d6d66b34442829b069b1eb2ccece09917033b04d",
       "status": "ready",
-      "source_commit": "16fe8e4b598f8c413ec6fea40fb158c68acc7085",
-      "objective": "Exclusive DD-10 isolated expanded architectural derivative from exact corrected T04.4 base d6d66b34442829b069b1eb2ccece09917033b04d. Reuse architecture/adapter only from 16fe8e4b598f8c413ec6fea40fb158c68acc7085. New refinement 5ed3581 review-only until DD-09 disposition and Director revised pin; do not intake cinematic/urban-life chain. Preserve five-site assets, owner registries, polygon+ID exclusions, transactional fallback, geographic transform once, terrain grade, traffic clearance, water suppression, shared PERF01. No C02 merge. Existing T04.4 batch closed, one new claim by DD-10 only.",
+      "source_commit": "73de5046265a4992b567024ad7e9d44327969193",
+      "objective": "Exclusive DD-10 expanded architecture derivative, existing local claim #7389320017, exact base d6d66b34442829b069b1eb2ccece09917033b04d. Selectively consume architecture code/data/manifests from 73de5046265a4992b567024ad7e9d44327969193 only; preserve earlier source and in-flight work. Exclude cinematic, urban life, camera/effects and unrelated game changes. Explicitly reconcile 40 vs 122 mapped foreground counts, 164 excluded IDs, polygon overlaps, Park13 PMA owner replacement and fence gap, T04.4 horizontal [255.88,0,22.06] versus expanded [255.88,-0.34,22.06] datum/terrain -0.58, no double offsets. Retain five-site geometry, protected owners, water-off, transactional fallback, route clearance, shared PERF01. No C02 merge.",
       "acceptance": "Fresh-process matched cold/warm tests, first-use stalls, day/night/corridor captures, owner/contact/water regression, failure injection and resource lifetime; exact candidate and evidence. Source approval independent.",
-      "prompt": "DD-10 verify exact base, reserved branch absent or exact matching base, no competing claim. Create isolated branch and register one claim/receipt; implement bounded derivative and test. Do not intake newer refinement until separate approval. Report shared renderer gate separately.",
-      "additional_source_review_only": "5ed35816784e07941879e5cb308873790e493638"
+      "prompt": "Resume existing local Codex claim #7389320017, thread 01a23d4e-1145-78c2-ad01-6af86ff6ea6c. Publish dispatch receipt for revised source authorization, preserve current local work and publish first safe remote checkpoint (label untested if necessary), then selectively incorporate 73de504 architecture deltas and verify exact runtime; no second executor or whole-chain merge.",
+      "additional_source_review_only": null,
+      "execution_claim": 7389320017,
+      "prior_source_commit": "16fe8e4b598f8c413ec6fea40fb158c68acc7085",
+      "source_disposition": "Selective architectural source accepted on independent catalog/coordinate/source inspection #7395639091, not mesh, photo or runtime acceptance. No whole-chain merge. Earlier sources remain immutable rollback/reference. Preserve existing local implementation and reconcile deltas incrementally."
     },
     {
       "assignment_id": "P13-D06-REVIEW-DAMAGE",
@@ -283,11 +300,10 @@
       "mode": "read-only-review",
       "objective": "Review static expansion exclusions and impact/damage/repair ownership, school damage limits, crater and water compatibility; test representative buildings without modifying candidate. Read exact pinned sources and reports; separate producer evidence, independent source review and actual runtime tests. Candidate branch is read-only; detached checkout allowed. No source edits, merges, competing claims or promotion.",
       "acceptance": "Exact pin, evidence inspected, actual tests if available, reproducible defects, acceptance recommendation and blockers posted to issue #8. No fabricated runtime evidence.",
-      "prompt": "DD-06 perform independent read-only review of 8dac333ecaa65d9de39220b5f84e655b5836b65a; Review static expansion exclusions and impact/damage/repair ownership, school damage limits, crater and water compatibility; test representative buildings without modifying candidate. Report exact evidence and recommendation to Director. No candidate edits.",
+      "prompt": "DD-06 perform independent read-only review of 8dac333ecaa65d9de39220b5f84e655b5836b65a; Review static expansion exclusions and impact/damage/repair ownership, school damage limits, crater and water compatibility; test representative buildings without modifying candidate. Report exact evidence and recommendation to Director. No candidate edits. Close existing source review now; report exact findings, tests actually performed, remaining runtime blockers and acceptance recommendation. No new execution claim.",
       "receipt_status": {
-        "state": "unconfirmed",
-        "checked_date_et": "2026-12-03",
-        "note": "No matching published receipt or closeout observed through issue comment 7384672228; not proof stopped. Existing assignment retained; no duplicate claims."
+        "state": "acknowledged_exact_pin_runtime_unavailable",
+        "issue_comment": 7385224344
       }
     },
     {
@@ -299,11 +315,10 @@
       "mode": "read-only-review",
       "objective": "Compare visual-only vehicle/crowd/rotor changes against H01 d97dd119e231bdf50375bb4d1315700442d8a463; verify route, collision, evacuation, crash and rescue invariants; assess extra draws and nighttime stalls. Read exact pinned sources and reports; separate producer evidence, independent source review and actual runtime tests. Candidate branch is read-only; detached checkout allowed. No source edits, merges, competing claims or promotion.",
       "acceptance": "Exact pin, evidence inspected, actual tests if available, reproducible defects, acceptance recommendation and blockers posted to issue #8. No fabricated runtime evidence.",
-      "prompt": "DD-08 perform independent read-only review of ef51058c0b7f8c564f135c0a6fdc9e00d47e00f5; Compare visual-only vehicle/crowd/rotor changes against H01 d97dd119e231bdf50375bb4d1315700442d8a463; verify route, collision, evacuation, crash and rescue invariants; assess extra draws and nighttime stalls. Report exact evidence and recommendation to Director. No candidate edits.",
+      "prompt": "DD-08 perform independent read-only review of ef51058c0b7f8c564f135c0a6fdc9e00d47e00f5; Compare visual-only vehicle/crowd/rotor changes against H01 d97dd119e231bdf50375bb4d1315700442d8a463; verify route, collision, evacuation, crash and rescue invariants; assess extra draws and nighttime stalls. Report exact evidence and recommendation to Director. No candidate edits. Close existing source review now; report exact findings, tests actually performed, remaining runtime blockers and acceptance recommendation. No new execution claim.",
       "receipt_status": {
-        "state": "unconfirmed",
-        "checked_date_et": "2026-12-03",
-        "note": "No matching published receipt or closeout observed through issue comment 7384672228; not proof stopped. Existing assignment retained; no duplicate claims."
+        "state": "acknowledged_exact_pin_runtime_unavailable",
+        "issue_comment": 7385228114
       }
     },
     {
@@ -311,15 +326,18 @@
       "worker_id": "DD-11",
       "branch": "work/preview13-expansion3-visual-realism",
       "observed_head": "16fe8e4b598f8c413ec6fea40fb158c68acc7085",
-      "status": "ready",
+      "status": "waiting",
       "mode": "read-only-review",
       "objective": "Review camera aperture, 414 building visibility transitions, haze, flight bounds, far plane, meteor readability, shader composition and day/night visual evidence. Read exact pinned sources and reports; separate producer evidence, independent source review and actual runtime tests. Candidate branch is read-only; detached checkout allowed. No source edits, merges, competing claims or promotion.",
       "acceptance": "Exact pin, evidence inspected, actual tests if available, reproducible defects, acceptance recommendation and blockers posted to issue #8. No fabricated runtime evidence.",
       "prompt": "DD-11 perform independent read-only review of 16fe8e4b598f8c413ec6fea40fb158c68acc7085; Review camera aperture, 414 building visibility transitions, haze, flight bounds, far plane, meteor readability, shader composition and day/night visual evidence. Report exact evidence and recommendation to Director. No candidate edits.",
       "receipt_status": {
-        "state": "unconfirmed",
-        "checked_date_et": "2026-12-03",
-        "note": "No matching published receipt or closeout observed through issue comment 7384672228; not proof stopped. Existing assignment retained; no duplicate claims."
+        "state": "source_review_delivered",
+        "issue_comment": 7385240467
+      },
+      "latest_evidence": {
+        "issue_comment": 7385240467,
+        "disposition": "Source review closed; production acceptance held pending corrective implementation and runtime verification."
       }
     },
     {
@@ -327,15 +345,18 @@
       "worker_id": "DD-12",
       "branch": "work/preview13-cinematic-disaster-realism",
       "observed_head": "8dac333ecaa65d9de39220b5f84e655b5836b65a",
-      "status": "ready",
+      "status": "waiting",
       "mode": "read-only-review",
       "objective": "Review VFX event contract, pooling, impact coordinates, fog/exposure, quality tiers, default-off parity, frame time and compatibility with existing effects ownership and PERF01. Read exact pinned sources and reports; separate producer evidence, independent source review and actual runtime tests. Candidate branch is read-only; detached checkout allowed. No source edits, merges, competing claims or promotion.",
       "acceptance": "Exact pin, evidence inspected, actual tests if available, reproducible defects, acceptance recommendation and blockers posted to issue #8. No fabricated runtime evidence.",
       "prompt": "DD-12 perform independent read-only review of 8dac333ecaa65d9de39220b5f84e655b5836b65a; Review VFX event contract, pooling, impact coordinates, fog/exposure, quality tiers, default-off parity, frame time and compatibility with existing effects ownership and PERF01. Report exact evidence and recommendation to Director. No candidate edits.",
       "receipt_status": {
-        "state": "unconfirmed",
-        "checked_date_et": "2026-12-03",
-        "note": "No matching published receipt or closeout observed through issue comment 7384672228; not proof stopped. Existing assignment retained; no duplicate claims."
+        "state": "source_review_delivered",
+        "issue_comment": 7385231122
+      },
+      "latest_evidence": {
+        "issue_comment": 7385244084,
+        "disposition": "Source review closed; production acceptance held pending corrective implementation and runtime verification."
       }
     },
     {
@@ -359,30 +380,50 @@
       "worker_id": "Antigravity",
       "branch": "work/preview13-corridor-refinement",
       "base_commit": "5ed35816784e07941879e5cb308873790e493638",
-      "observed_head": null,
-      "status": "ready",
+      "observed_head": "73de5046265a4992b567024ad7e9d44327969193",
+      "status": "waiting",
       "objective": "Isolated experimental high-fidelity immediate playable Broad Street corridor refinement, reference-backed individual buildings, preserve verified models, focus McDonald's CVS/Rite Aid AutoZone churches rowhouses and storefronts; generic interiors unless verified, attached geometry, day/night LOD and performance. Coordinate DD-09/DD-10; no production branch edits or expansion derivative duplication.",
       "acceptance": "Exact source provenance, individual building inventory and completion criteria, before/after captures, attached mesh/placement/owner/water checks, matched hardware results, reusable assets and patches; disclose unavailable photos. No promotion.",
-      "prompt": "Verify exact base 5ed3581, create reserved isolated branch, one claim and protocol receipt. Implement substantial reference-backed corridor batch; publish tested checkpoints."
+      "prompt": "Verify exact base 5ed3581, create reserved isolated branch, one claim and protocol receipt. Implement substantial reference-backed corridor batch; publish tested checkpoints.",
+      "latest_evidence": {
+        "issue_comment": 7385807621,
+        "disposition": "Delivered, closed implementation batch; scoped architecture source eligible for DD-10, runtime/photo acceptance held."
+      }
     },
     {
       "assignment_id": "P13-D06-REVIEW-REFINEMENT",
       "worker_id": "DD-09",
       "branch": "work/preview13-architectural-refinement",
       "observed_head": "5ed35816784e07941879e5cb308873790e493638",
-      "status": "ready",
+      "status": "waiting",
       "mode": "read-only-review",
       "objective": "Independently verify DD-09 findings corrected at 5ed3581 against prior 16fe8e4 and 0b17fffa, exact exclusion ledger, polygon/owner crosswalk, ground datum, height semantics, fence alignment, church classifications, source evidence, geometry manifests and count discrepancy (9+4+686=699 vs reported 698). Inspect real evidence; no edits. Separate source/math checks from mesh/photo/runtime.",
       "acceptance": "Exact scope acceptance/hold per correction, reproducible discrepancies, source provenance, tests actually performed, recommendation for revised DD-10 intake pin.",
-      "prompt": "DD-09 register review receipt, verify exact refinement candidate and publish scoped decision recommendation, no candidate edits."
+      "prompt": "DD-09 register review receipt, verify exact refinement candidate and publish scoped decision recommendation, no candidate edits.",
+      "latest_evidence": {
+        "issue_comment": 7395639091,
+        "receipt": 7395610266,
+        "disposition": "Review delivered and scoped catalog/coordinate/source findings accepted; no independent mesh/photo/runtime acceptance."
+      }
+    },
+    {
+      "assignment_id": "P13-D06-AG-VISUAL-CORRECTIONS",
+      "worker_id": "Antigravity",
+      "branch": "work/preview13-visual-corrections",
+      "base_commit": "73de5046265a4992b567024ad7e9d44327969193",
+      "observed_head": null,
+      "status": "ready",
+      "objective": "Isolated experimental visual correction batch from exact corridor rollback. Address DD-11 #7385240467 and DD-12 #7385244084: reversed smoothstep, shader callback binding and cache-key composition, explicit default-off experimental production-compatible toggles, continuous camera aperture and readability, live uniforms, reset/disposal/unpatch, tier transitions, surface/event ID impact placement and dedup, transparent overdraw and allocations. Preserve all architecture and simulation; DD-13 owns global prewarm orchestration; no competing warmup, shared/production branch edits or promotion.",
+      "acceptance": "Per-finding resolution matrix, matched baseline/off/on and tier tests, day/night continuous camera sweeps, live toggle/reset/lifetime, event replay and owner/water parity, raw hardware frame-time evidence and residual >100ms stalls, versioned browser/Windows launcher, reusable narrow patches. Explicitly distinguish assisted and ordinary gameplay.",
+      "prompt": "Verify exact base, create isolated branch, publish single claim/receipt, implement corrections and publish tested checkpoints. Preserve showcase rollout through explicit opt-in flags; no C02 or DD-10/DD-13 branch edits."
     }
   ],
   "previous_manifest": "9bc7f06c4747adbc5ac71fc3f130084a8f27503d",
   "verified_foundation": "aff3bfa692ee924ad913caf1437954b28db63ed0",
   "milestone_spec": "director/PREVIEW13-TRANSFORMATION.md",
   "director_notes": {
-    "architecture": "T04.4 tested candidate 84746125 remains separate; expanded assignment waiting for accepted corrected base pin; source 16fe8e4b exact. No C02 intake.",
-    "dispatch": "Owner approved scoped acceptances, DD-10 expanded implementation, Antigravity corridor and DD-09 refinement review; DD-13 existing resume. Missing review receipts flagged; no automatic launch.",
+    "architecture": "DD-10 existing exclusive claim #7389320017; latest 73de504 selectively authorized, DD-09 scoped source/metadata acceptance only. Preserve in-flight work and earlier rollback. No production intake.",
+    "dispatch": "Owner authorized six recovery actions; visual correction branch ready, DD-03/DD-13 original Codex resume required, DD-10 checkpoint requested, DD-06/DD-08 source closeout requested. All receipts reconciled; no launches inferred.",
     "c02_transfer": "Owner-confirmed predecessor stopped; DD-03 sole future executor. Historical claim preserved. Ready for single replacement claim.",
     "t044_transfer": "Owner-confirmed predecessor stopped; DD-10 sole future executor. Existing five-site scope unchanged; preserve recoverable unpublished work. Expansion III production intake remains held.",
     "receipts": "Owner approved permanent receipt protocol; applies to future dispatches and current outstanding work upon next substantive response. Existing claims and previous handoffs count as historical evidence, no retroactive duplicate claims."
