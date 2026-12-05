@@ -51,7 +51,7 @@ export async function runRegressions({chromium,url,head,output,backend}) {
       const clean=JSON.stringify(fingerprint());
       const attributes=new Set(parcel.parts.flatMap(({bucket})=>[
         bucket.mesh.instanceMatrix,bucket.mesh.instanceColor,bucket.broken.instanceMatrix
-      ]));
+      ]).filter(Boolean));
       const versions=()=>Array.from(attributes,attr=>attr.version);
       const stable=versions();
       q.repairAllBuildings();
