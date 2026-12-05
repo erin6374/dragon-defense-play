@@ -1,0 +1,39 @@
+diff --git a/tests/integration-preview-regressions.mjs b/tests/integration-preview-regressions.mjs
+index ce36e1b..40dc7b6 100644
+--- a/tests/integration-preview-regressions.mjs
++++ b/tests/integration-preview-regressions.mjs
+@@ -911,8 +911,9 @@ test('Structural GPU update ranges survive multiple simulation steps and intact
+  assert.ok(attr.updateRanges.length<=32);
+  const makeMesh=()=>({instanceMatrix:attribute(),visible:true,writes:[],setMatrixAt(i,m){this.writes.push([i,m]);}});
+  const mesh=makeMesh(),broken=makeMesh(),zero={zero:true},dummy={position:{copy(){}},rotation:{copy(){}},scale:{copy(){}},updateMatrix(){},matrix:{draw:true}};
+- const start=source.indexOf(' function write(p)'),end=source.indexOf(' function interiorFitsParcel',start);
+- const write=new Function('dummy','zero','markStructuralRange',source.slice(start,end)+'return write;')(dummy,zero,mark);
++ const start=source.indexOf(' function write('),end=source.indexOf(' function interiorFitsParcel',start);
++ const write=new Function('dummy','zero','markStructuralRange','finalized','dirtyPresentation',
++  source.slice(start,end)+'return write;')(dummy,zero,mark,true,null);
+  const p={bucket:{mesh,broken},building:{viewerParcel:true,hideIntactGeometry:true,exposedFloors:new Set([0])},type:'slab',floor:0,interiorFits:true,state:'attached',index:4};
+  write(p);p.state='falling';write(p);for(let i=0;i<120;i++)write(p);
+  assert.equal(mesh.writes.length,2);assert.equal(broken.writes.length,122);
+@@ -956,8 +957,10 @@ test('Dense structural slots transition correctly between intact, hidden, fallin
+  const mesh=()=>({instanceMatrix:{array:new Float32Array(32)},instanceColor:{array:new Float32Array(6)},setMatrixAt(i,m){this.instanceMatrix.array.set(m,i*16);},setColorAt(i,c){this.instanceColor.array.set(c,i*3);}});
+  const intact=mesh(),broken=mesh(),white=[1,1,1],zero=Array(16).fill(0),dummy={position:{copy(){}},rotation:{copy(){}},scale:{copy(){}},updateMatrix(){},matrix:Array(16).fill(1)};
+  const bucket={mesh:intact,broken,intactSlots:createDenseStructuralSlots(intact,2,white),brokenSlots:createDenseStructuralSlots(broken,2,white)};
+- const start=source.indexOf(' function write(p)'),end=source.indexOf(' function interiorFitsParcel',start);
+- const {write,colorPart}=new Function('dummy','zero','white','markStructuralRange',source.slice(start,end)+'return {write,colorPart};')(dummy,zero,white,()=>{});
++ const start=source.indexOf(' function write('),end=source.indexOf(' function interiorFitsParcel',start);
++ const dirtyPresentation=new Set();
++ const {write,colorPart}=new Function('dummy','zero','white','markStructuralRange','finalized','dirtyPresentation',
++  source.slice(start,end)+'return {write,colorPart};')(dummy,zero,white,()=>{},true,dirtyPresentation);
+  const building={viewerParcel:true,hideIntactGeometry:true,exposedFloors:new Set()},p={bucket,building,type:'slab',floor:0,interiorFits:true,state:'attached'};
+  write(p);assert.equal(intact.count,0);assert.equal(broken.count,0);
+  building.exposedFloors.add(0);write(p);assert.equal(intact.count,1);
+@@ -967,6 +970,9 @@ test('Dense structural slots transition correctly between intact, hidden, fallin
+  p.state='attached';building.exposedFloors.clear();colorPart(p,white);write(p);
+  assert.equal(intact.count,0);assert.equal(broken.count,0);
+  building.exposedFloors.add(0);write(p);assert.equal(intact.count,1);assert.equal(intact.instanceColor.array[0],1);
++ assert.ok(dirtyPresentation.has(p));
++ dirtyPresentation.clear();colorPart(p,white,false);write(p,false);
++ assert.equal(dirtyPresentation.size,0);
+ });
+ test('Debris render slots preserve logical ring reuse and reset without drawing unused capacity',()=>{
+  const source=read('src/rendering/structural-city.js');

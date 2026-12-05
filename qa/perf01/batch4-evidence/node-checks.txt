@@ -1,0 +1,139 @@
+combined candidate 1cb5103f8a4fdc8b308cc5d11be04d5a0bc7dc67
+node tests/integration-preview-regressions.mjs
+PASS Unique valid parcel inventory
+PASS Explicit responder roles
+PASS Rear-block response follows mapped road graph
+PASS Unreachable fire is rejected
+PASS Detour stays in direction of travel
+PASS Two hazards prevent unsafe lane change
+PASS Campaign and Sandbox flight reach both ends of imported Broad Street
+PASS School meteor budgets bounded between 5 and 15 percent for damaging rocks
+PASS Penetration spends budget once at any tested step size
+PASS Full collapse hides source FBX while retaining rubble and permits repair
+PASS Mapped school collapse settles within five seconds with bounded volumetric rubble and repairs
+PASS Campaign settings survive replacement of the startup panel and synchronize persistent modal
+PASS Background meteor barrage escalates with health, reserves distinct targets and caps streaks
+PASS Mapped street and campus planting responds to wind in real world coordinates and recovers
+PASS Actual building smoke buffers move downwind and thin only inside gust cone
+PASS Aerial roof tones use exact source IDs, addresses and existing cap geometry only
+PASS No global partial-damage floor clipping
+PASS Water-only preset is independent of subway breach
+PASS Every mapped building owns its vertical roof collision
+PASS 2207 provisional frontage is collision-owned without overwriting surveyed rear polygon or adjacent owners
+PASS Fast diagonal meteor hits facade even with endpoint beyond building
+PASS Ground and collapsed building collision
+PASS Penetration budget does not double-charge measured structural damage
+PASS Forced damage detaches only its missing quota, without premature flattening
+PASS Structural support queue drains after stable damage and retains delayed failures
+PASS Floor-indexed nearest supports match the original stable sort
+PASS Rubble writes are batched and capped
+PASS Barrage scheduler enforces a global cap and cancels pending launches
+PASS Cinematic particle upload ranges are bounded to active instances
+PASS Generic particle pool respects capacity and active matrix ranges
+PASS Parcel damage mask persists locally and restores original shared materials
+PASS Swept contact includes exact parcel edges without widening parcel ownership
+PASS Viewer damage never hides an entire floor band on a partial strike
+PASS Exposed interior geometry is floor-specific and conservatively footprint-contained
+PASS Landmark-aware interior profiles preserve open assembly spaces and school exception
+  Accepted interior furnishings: 1343
+PASS All 122 mapped parcels have interior profiles and conservative furnishing placement
+PASS School source fixtures retained only within the original school zone
+PASS Production FBX batching retains source interiors and suppresses approximate attached geometry
+PASS Crowd batches preserve poses and clear hidden or removed walkers
+PASS School play mesh matches the FBX source and stays within its render budget
+PASS Spatial batches separate floors and bays without clipping large components
+PASS Original school component index chooses only nearby materials
+PASS Source-school health gauge does not fabricate partial debris
+PASS Full collapse releases interior furnishings once while preserving foundations
+PASS Runoff restoration clears current and queued water and hides drain effects
+PASS Frozen vehicle recycling restores original materials and bounds idle smoke pools
+PASS Sandbox repair clears debris and vehicles without removing campaign meteors
+PASS Vehicle ownership preserves shared cache assets and releases unique pre-bake and baked resources once
+PASS Helicopter retirement bounds reuse and releases crashed model resources once
+PASS Road vehicle pool has per-variant and global retention limits
+PASS Frame pacing preserves requested average cadence at common refresh rates and recovers after stalls
+PASS Adaptive resolution ignores intentional cap delay but still responds to sustained overload
+PASS Stall diagnostics attribute only preceding frame work and preserve unknown external gaps
+PASS Game loop submits separate render, preparation and capture timings to stall diagnostics
+PASS Projectile retirement tolerates meshless water and preserves borrowed GPU resources
+PASS All current projectile producers borrow assets or use meshless markers
+PASS Crater retirement preserves borrowed rim assets and releases owned resources exactly once
+PASS Subway batching reclaims discarded resources and uses the subway scorch aperture
+PASS Thermal crater lights use a fixed budget, follow nearby craters and clear expired slots
+PASS Crater update uses external thermal lighting and cached animation references
+PASS Fire cluster counting preserves the 28 meter radius without allocating an array
+PASS Parcel render culling restores visibility, excludes swapped models and preserves shadow rendering
+PASS Parcel render culling with actual Three.js perspective and orthographic cameras
+PASS School play mesh indexes only identical position and normal tuples without changing any triangle
+School geometry storage: 12478824 -> 6332598 bytes; indexed batches 78
+PASS Packaged school model indexing preserves every decoded triangle and never increases batch storage
+PASS Optimized school volume matches the original stamp formula across impacts and ring-buffer wrap
+PASS Optimized parcel volume matches the original localized mask formula
+PASS Structural broad phase preserves exact narrow-phase hits and original component order
+PASS Structural GPU update ranges survive multiple simulation steps and intact meshes stop rewriting during rubble motion
+PASS Legacy school 2D canvases are QA-only while production uses the world-space damage volume
+PASS Dense opaque structural slots preserve matrix and color identity during compaction and reuse
+PASS Dense structural slots transition correctly between intact, hidden, falling and repaired states
+PASS Debris render slots preserve logical ring reuse and reset without drawing unused capacity
+PASS Per-floor slab candidate ordering is equivalent to the full-building lookup
+PASS Cached meteor screen projections preserve swept-circle impact selection, including new fragments and movement
+PASS Traffic neighbor filtering preserves speed, passing, crater detours and original order
+PASS Crowd renderer avoids unchanged color writes and offscreen limb traversal
+PASS Cinematic descriptors preserve scratch values, bound capacity and reset between simulation steps
+PASS Impact flash pooling preserves separate opacity and shared geometry, and reuses expired meshes
+PASS Sky shader retains moon and star formulas but gates zero-contribution noise work
+PASS Chapter settlement boundaries follow campaign starts, and escorts block premature progression
+PASS Cinematic completion consumes a pending transition once and invalidates earlier timers
+PASS Comic playback counts real visible elapsed time even when rendering stalls
+PASS Fully covering cinematics suspend normal WebGL renders and drain the gameplay clock
+PASS Crowd warnings do not injure pedestrians and remote street coordinates survive cleanup
+PASS Helicopter heading follows reversed travel, preserves hover and bounds turning
+PASS Meteor warnings use intact parcel ownership and exclude invalid or test objects
+PASS Normal campaign radar shows impact warnings and distinct pickup/hunter symbols without rally effects
+PASS Distant bolide palette stays cool in normal and escalated skyline variants
+PASS Camera zoom uses a bounded exponential interpolation and staging avoids redundant rebuilds
+PASS Training state machine requires real actions, supports retry, and exits exactly once
+PASS Production wave progression preserves capped budgets, escorts, boundaries and one-time finale
+PASS Finale powerup retry waits for spawn acknowledgement and avoids duplicate announcements
+PASS Actual chapter settlement phases complete exactly once at every boundary, including benchmark bypass
+PASS Tutorial objective framing stays player-led and vertical camera catch-up is bounded
+PASS Actual mapped inventory has exclusive parcel samples and school ownership stays stable after adjacent collapse
+PASS Replacement model envelope fit preserves proportions and contains all axes for the actual parcel inventory
+PASS Localized parcel strikes survive model replacement and are cleared on repair
+PASS Mapped school envelope has clearance from both adjacent rowhouses, retaining five-storey height
+PASS Horizontal source alignment preserves storey heights, source horizontal aspect and damage component registration
+PASS Gas sprite pool reuses unique materials, resets appearance and bounds idle storage
+PASS Opaque debris render batching preserves matrices, visibility, exclusions and borrowed resources
+PASS School structural instance uploads cover only the active matrix prefix
+PASS Loose planar glass shards use a single double-sided pass without changing windows
+PASS Vehicle articulation batching preserves pivot identities and excludes unrelated groups
+PASS Architectural relief clone preserves indexed triangles and exact source attributes
+PASS Gas immobilization lasts seven simulated seconds and each plume hits only once
+PASS HUD updates skip unchanged values while retaining exact display changes
+PASS School fire damage uses persistent structural health instead of a second transient HUD-only charge
+PASS Primary HUD skips unchanged DOM writes while reflecting training and health transitions
+PASS Subway repeated material batching retains singleton meshes and named rigid groups
+PASS Power grid spark instancing retains active motion and expires/reset-clears all instances
+PASS Ambient skyline spatial batching preserves geometry and landmark groups
+113 integration regression groups passed. Browser/GPU validation is separate.
+Exit code 0
+node qa/frame-governor-test.mjs
+RC58 sustained-slideshow framebuffer escape hatch, cooldown, focus, healthy and ordinary-window controls PASS
+Exit code 0
+node qa/performance-lab-capture-test.mjs
+60-second capture and unclipped 16-second stall PASS
+Exit code 0
+node qa/check-build-info.mjs
+Build labels agree: 5.5.0-integration.11 / preview13-c02-combined01-rc174
+Exit code 0
+
+isolated PERF01 aca070905c7f8578194886fd090fb6d58b9a32da
+node qa/frame-governor-test.mjs
+RC58 sustained-slideshow framebuffer escape hatch, cooldown, focus, healthy and ordinary-window controls PASS
+Exit code 0
+node qa/performance-lab-capture-test.mjs
+60-second capture and unclipped 16-second stall PASS
+Exit code 0
+node qa/check-build-info.mjs
+Build labels agree: 5.5.0-integration.11 / preview13-c02-intake2-rc174-bsv21.1.69
+Exit code 0

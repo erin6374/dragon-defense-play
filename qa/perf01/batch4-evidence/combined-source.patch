@@ -1,0 +1,209 @@
+diff --git a/src/game.js b/src/game.js
+index 28f2c11..a214cf7 100644
+--- a/src/game.js
++++ b/src/game.js
+@@ -449,7 +449,8 @@ import {legacyMeteorBudget} from './simulation/legacy-building-damage.js';
+ import {loadPark13Expansion} from './rendering/park13-expansion.js';
+ const viewerGrid=await loadViewerGrid();
+ const park13Data=combinedPreview||t01DestructionPreview||previewOptions.get('park13')==='1'?await loadPark13Expansion():null;
+-const neighborhood=buildNeighborhood({scene,staticGroup,block,material,visualBank,grid:viewerGrid,park13Data,park13TreesPreview:new URLSearchParams(location.search).get('park13trees')==='preview',park13InteriorPreview:new URLSearchParams(location.search).get('park13Interiors')==='1',t01DestructionPreview});
++const neighborhood=buildNeighborhood({scene,staticGroup,block,material,visualBank,grid:viewerGrid,park13Data,park13TreesPreview:new URLSearchParams(location.search).get('park13trees')==='preview',park13InteriorPreview:new URLSearchParams(location.search).get('park13Interiors')==='1',t01DestructionPreview,
++ sparsePresentationRestore:perf01Enabled&&previewOptions.get('perf01Reset')!=='0'});
+ const expandedArchitectureEnabled=previewOptions.get('archExp')==='1';
+ const t044Architecture=createT044Architecture(staticGroup,
+  previewOptions.get('t044')==='1'||(expandedArchitectureEnabled&&previewOptions.get('t044')!=='0'));
+diff --git a/src/neighborhood.js b/src/neighborhood.js
+index 3bd158d..b36ed51 100644
+--- a/src/neighborhood.js
++++ b/src/neighborhood.js
+@@ -47,7 +47,7 @@ export function createWindPlanting(T,roots){
+  };
+ }
+ 
+-export function buildNeighborhood({scene,staticGroup,block,material,visualBank,grid,park13Data=null,park13TreesPreview=false,park13InteriorPreview=false,t01DestructionPreview=false}) {
++export function buildNeighborhood({scene,staticGroup,block,material,visualBank,grid,park13Data=null,park13TreesPreview=false,park13InteriorPreview=false,t01DestructionPreview=false,sparsePresentationRestore=false}) {
+  const roadSurface=createBroadStreetSurface();
+  const site=createBlockGround();
+  const junctions=createJunctionApproaches(grid.streets);
+@@ -100,7 +100,7 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
+  const terrain=patchCraterDiscardShader(material(0x8d8a7e),'viewer-terrain-crater');
+  const foregroundGround=block(staticGroup,...VIEWER_TERRAIN.center,...VIEWER_TERRAIN.size,terrain);
+ 
+- const city=createStructuralCity(THREE,scene,visualBank);
++ const city=createStructuralCity(THREE,scene,visualBank,{sparsePresentationRestore});
+  for(const parcel of viewerParcels(grid.rows))city.addBuilding(parcel);
+  const school=city.addBuilding({name:'tech-freire-school',...schoolGameEnvelope(grid.rows),
+   stories:5,bays:6,school:true,kind:'brick'});
+diff --git a/src/rendering/perf01/evacuation-notice-gradient.png b/src/rendering/perf01/evacuation-notice-gradient.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..b148c39bec3cac40b311d84810d252e4efb85dc4
+GIT binary patch
+literal 388
+zcmV-~0ek+5P)<h;3K|Lk000e1NJLTq00031009691^@s6ay}fG0003wNkl<Zcma%(
+zQIf+T3_~TKVE^|Ld;fdwZ|D=GA(^%`nL#6LEE$LT`ThGZSt_-F71jV7Xji6WJ6OpE
+z`u2c^Oc}xY!lI0Y3Zi;p_}WeursyfkXC{^S7JzgqDmqvTBNSx>77Sm@oQv<8iLY4C
+zhHgv}V<wKrsSH|MAX-_w-j)t3y_{I?QI=|p+k!Pz4z~*1Qmg3QpJ`NjMX!y@otcXM
+zXiw$Awy+X!<HAU)I*fBoY%PG`NKCgoY?g%~r_sT@@7vdzyKy!8qofw>m`47L?Ns#G
+zwP(HA#zU!?_t@X0wZDjD_ZR{c=-i7E>%KC+pP2Z@=p5EnC=eb3EP!AsZnKxcQo-Vg
+z1!Njy3l?kPYx$Cm2NuMl^1_&!or;`OYUe-Nndm@E=(SN9-G_aipLOcx0RRC1{~VcQ
+iPyhe`21!IgR09AG!`3Ulim#mj0000<MNUMnLSTY-+OG`&
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/rendering/perf01/evacuation-notice.js b/src/rendering/perf01/evacuation-notice.js
+new file mode 100644
+index 0000000..1817bab
+--- /dev/null
++++ b/src/rendering/perf01/evacuation-notice.js
+@@ -0,0 +1,31 @@
++const gradient = new URL('./evacuation-notice-gradient.png',import.meta.url);
++const stretch = '100% 100%';
++
++// Use the existing notice's geometry and DOM text. Rasterize the authored
++// gradient once as an image so newly shown text reuses the same fill.
++export function prepareEvacuationNotice() {
++  const notice = globalThis.document?.getElementById('dd-evac-notice');
++  if (!notice || typeof Image === 'undefined') return null;
++  const style = notice.style;
++  const originalImage = style.backgroundImage, originalSize = style.backgroundSize;
++  const image = new Image();
++  if (typeof image.decode !== 'function') return null;
++  let appliedImage, disposed = false;
++  image.src = gradient.href;
++  const ready = image.decode().then(()=>{
++    if (disposed) return;
++    style.backgroundImage = 'url("'+gradient.href+'")';
++    appliedImage = style.backgroundImage;
++    style.backgroundSize = stretch;
++  },()=>{});
++  return {
++    ready,
++    dispose() {
++      disposed = true;
++      if (appliedImage && style.backgroundImage === appliedImage) {
++        style.backgroundImage = originalImage;
++        if (style.backgroundSize === stretch) style.backgroundSize = originalSize;
++      }
++    }
++  };
++}
+diff --git a/src/rendering/perf01/startup.js b/src/rendering/perf01/startup.js
+index 47eb4a5..0c58855 100644
+--- a/src/rendering/perf01/startup.js
++++ b/src/rendering/perf01/startup.js
+@@ -1,6 +1,7 @@
+ import {batchStaticCells} from './static-cells.js';
+ import {startRenderWarmup} from './render-warmup.js';
+ import {createTransientRenderAssets} from './transient-assets.js';
++import {prepareEvacuationNotice} from './evacuation-notice.js';
+ 
+ // The game scene and its original parcel container stay at their authored
+ // transforms. A parcel replacement is a different object with normal updates.
+@@ -70,7 +71,10 @@ export function createPerf01(T,renderer,scene,camera,{
+       residencyObjects.push(object);
+     }
+   });
+-  const warmup = startRenderWarmup(T,renderer,scene,camera,{objects,textures,readiness,views,residencyObjects});
++  const notice = prepareEvacuationNotice();
++  const warmup = startRenderWarmup(T,renderer,scene,camera,{
++    objects,textures,readiness:notice?[...readiness,notice.ready]:readiness,views,residencyObjects
++  });
+   return {
+     ready:warmup.ready,
+     snapshot:()=>({
+@@ -79,6 +83,7 @@ export function createPerf01(T,renderer,scene,camera,{
+     }),
+     dispose(){
+       warmup.dispose();
++      notice?.dispose();
+       parcelTransforms.dispose();
+       transient.dispose();
+       for (const object of debrisProbes) object.dispose();
+diff --git a/src/rendering/structural-city.js b/src/rendering/structural-city.js
+index c4f9976..a392af8 100644
+--- a/src/rendering/structural-city.js
++++ b/src/rendering/structural-city.js
+@@ -67,11 +67,13 @@ export function createDebrisRenderSlots(capacity){
+  },count:()=>count,reset(){slots.fill(-1);count=0;}};
+ }
+ 
+-export function createStructuralCity(THREE,scene,bank){
++export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore=false}={}){
+  const groups={front:new THREE.Group(),backNear:new THREE.Group(),backMid:new THREE.Group(),backFar:new THREE.Group(),school:new THREE.Group()};
+  for(const [name,g] of Object.entries(groups)){g.name='structural-'+name;scene.add(g)}
+  const buildings=[],parts=[],buckets=new Map(),moving=new Set(),supportWork=new Set();let finalized=false,time=0,particlesEnabled=true,rubbleVisible=true,supportPasses=0,impactQueries=0,impactBaselineCandidates=0,impactCandidates=0;
+  const impactIndexes=new WeakMap();
++ const dirtyPresentation=sparsePresentationRestore?new Set():null;
++ let lastPresentationRestore=null;
+  const white=new THREE.Color(0xffffff);
+  const brokenGeometry=new THREE.BoxGeometry(1,1,1,2,2,2);const bp=brokenGeometry.attributes.position;for(let i=0;i<bp.count;i++){const x=bp.getX(i),y=bp.getY(i),z=bp.getZ(i),r=Math.sin(x*71+y*93+z*39)*.045;bp.setXYZ(i,x+r,y+r*.7,z-r*.8)}brokenGeometry.computeVertexNormals();
+  const cube=new THREE.BoxGeometry(1,1,1),dummy=new THREE.Object3D(),zero=new THREE.Matrix4().makeScale(0,0,0);
+@@ -366,8 +368,9 @@ export function createStructuralCity(THREE,scene,bank){
+   for(const b of buildings){if(b.viewerParcel)for(const p of b.parts)if(['slab','column','partition','furniture'].includes(p.type))p.interiorFits=interiorFitsParcel(b,p);b.columns=b.parts.filter(p=>p.type==='column');const byFloor=Array.from({length:b.stories},()=>[]);for(const c of b.columns)(byFloor[c.floor]??=[]).push(c);for(const p of b.parts)p.supports=nearestSupports(p,byFloor);b.slabsByFloor=Array.from({length:b.stories},()=>[]);b.sectionsByFloor=Array.from({length:b.stories},()=>[]);for(const p of b.slabs)(b.slabsByFloor[p.floor]??=[]).push(p);for(const p of b.sections)(b.sectionsByFloor[p.floor]??=[]).push(p);impactIndexes.set(b,createStructuralImpactIndex(b.parts));}
+   finalized=true;
+  }
+- function write(p){
++ function write(p,track=true){
+   if(!p.bucket?.mesh)return;
++  if(track&&finalized)dirtyPresentation?.add(p);
+   const {mesh,broken}=p.bucket;
+   const detached=p.state==='falling'||p.state==='settled';
+   const exposedInterior=p.building.viewerParcel&&p.interiorFits&&p.building.exposedFloors?.has(p.floor)&&['slab','column','partition','furniture'].includes(p.type);
+@@ -395,7 +398,8 @@ export function createStructuralCity(THREE,scene,bank){
+   if(detached)broken.visible=true;
+   p.renderState=attached?'attached':detached?'broken':'hidden';
+  }
+- function colorPart(p,color){
++ function colorPart(p,color,track=true){
++  if(track&&finalized)dirtyPresentation?.add(p);
+   if(p.bucket.intactSlots){p.renderColor=color;p.bucket.intactSlots.recolor(p,color);}
+   else{p.bucket.mesh.setColorAt(p.index,color);markStructuralRange(p.bucket.mesh.instanceColor,p.index,3);}
+  }
+@@ -606,7 +610,37 @@ export function createStructuralCity(THREE,scene,bank){
+   let dustChanged=false;
+   for(let i=0;i<dust.length;i++){const d=dust[i];if(!d)continue;dustChanged=true;d.age+=dt;if(d.age>=d.life){dustMesh.setMatrixAt(i,zero);markStructuralRange(dustMesh.instanceMatrix,i,16);dust[i]=null;continue}d.position.addScaledVector(d.v,dt);d.v.multiplyScalar(Math.max(0,1-dt*.25));dummy.position.copy(d.position);dummy.rotation.set(-.15,.26,0);dummy.scale.setScalar(d.size*(1+d.age*.6));dummy.updateMatrix();dustMesh.setMatrixAt(i,dummy.matrix);dustAlpha.setX(i,Math.min(1,d.age*8)*(1-d.age/d.life));markStructuralRange(dustAlpha,i,1);markStructuralRange(dustMesh.instanceMatrix,i,16);}if(dustChanged){let count=dust.length;while(count>0&&!dust[count-1])count--;dustMesh.count=count;}
+  }
+- function restore(){moving.clear();supportWork.clear();supportPasses=0;impactQueries=impactBaselineCandidates=impactCandidates=0;pile.clear();contact.count=0;contactCursor=0;dust.length=0;dustCursor=0;dustMesh.count=0;for(let i=0;i<96;i++)dustMesh.setMatrixAt(i,zero);dustMesh.instanceMatrix.needsUpdate=true;for(const b of buildings){b.damage=0;b.pressure=0;b.collapseClock=0;b.supportRevision=0;b.fullCollapseReconciled=false;b.structuralDetached=0;b.fallenFloors?.clear();b.exposedFloors?.clear();b.fireDamage=0;b.radiantHeat=0;b.nextFireDamageAt=0;b.fireCollapsed=false;b.roofBreached=false;}for(const p of parts){p.failureAt=undefined;p.fractured=false;p.size.copy(p.original.size);colorPart(p,white);p.state='attached';p.health=p.initialHealth;p.age=0;p.spin.set(0,0,0);p.position.copy(p.original.position);p.rotation.copy(p.original.rotation);p.velocity.set(0,0,0);write(p)}for(const bucket of buckets.values()){bucket.broken.visible=false;bucket.mesh.visible=bucket.intactSlots?bucket.intactSlots.count()>0:bucket.parts.some(p=>!p.building.viewerParcel);}chips.length=0;activeChips.clear();chipCursor=0;for(const [i,m] of chipMeshes.entries()){m.visible=false;m.count=0;chipRenderSlots[i].reset();}}
++ function restore(){
++  moving.clear();supportWork.clear();supportPasses=0;impactQueries=impactBaselineCandidates=impactCandidates=0;
++  pile.clear();contact.count=0;contactCursor=0;
++  dust.length=0;dustCursor=0;dustMesh.count=0;
++  for(let i=0;i<96;i++)dustMesh.setMatrixAt(i,zero);
++  dustMesh.instanceMatrix.needsUpdate=true;
++  for(const b of buildings){
++   b.damage=0;b.pressure=0;b.collapseClock=0;b.supportRevision=0;b.fullCollapseReconciled=false;
++   b.structuralDetached=0;b.fallenFloors?.clear();b.exposedFloors?.clear();
++   b.fireDamage=0;b.radiantHeat=0;b.nextFireDamageAt=0;b.fireCollapsed=false;b.roofBreached=false;
++  }
++  const rewritten=dirtyPresentation?.size??parts.length;
++  // Restore all physical fields in their original order. Only components
++  // written since the last restore can have stale presentation data.
++  for(const p of parts){
++   const refresh=!dirtyPresentation||dirtyPresentation.has(p);
++   p.failureAt=undefined;p.fractured=false;p.size.copy(p.original.size);
++   if(refresh)colorPart(p,white,false);
++   p.state='attached';p.health=p.initialHealth;p.age=0;p.spin.set(0,0,0);
++   p.position.copy(p.original.position);p.rotation.copy(p.original.rotation);p.velocity.set(0,0,0);
++   if(refresh)write(p,false);
++  }
++  dirtyPresentation?.clear();
++  lastPresentationRestore={rewritten,components:parts.length};
++  for(const bucket of buckets.values()){
++   bucket.broken.visible=false;
++   bucket.mesh.visible=bucket.intactSlots?bucket.intactSlots.count()>0:bucket.parts.some(p=>!p.building.viewerParcel);
++  }
++  chips.length=0;activeChips.clear();chipCursor=0;
++  for(const [i,m] of chipMeshes.entries()){m.visible=false;m.count=0;chipRenderSlots[i].reset();}
++ }
+  function fireAnchorHeight(point){const b=buildings.find(b=>Math.abs(point.x-b.x)<b.w*.5&&Math.abs(point.z-b.z)<b.d*.5+1);if(!b)return point.y;let y=.35;for(const p of b.slabs)if(p.state==='attached'&&p.position.y<point.y+.3&&Math.abs(p.position.x-point.x)<p.size.x*.6&&Math.abs(p.position.z-point.z)<p.size.z*.6+1)y=Math.max(y,p.position.y+.4);return Math.min(point.y,y);}
+  function setIntactBuildingVisible(buildingName,visible){
+   const b=buildings.find(x=>x.name===buildingName);if(!b)return false;
+@@ -615,6 +649,7 @@ export function createStructuralCity(THREE,scene,bank){
+   return true;
+  }
+  return {fireAnchorHeight,buildings,groups,addBuilding,finalize,impact,commitViewerDamage,forceDamage,update,restore,fragmentBurst,setIntactBuildingVisible,exposeInterior,
++  presentationRestoreStats:()=>({enabled:!!dirtyPresentation,pending:dirtyPresentation?.size??0,last:lastPresentationRestore}),
+   setAtmosphere(darkness){materials.room.emissiveIntensity=.05+darkness*.55;materials.glass.color.setHex(0x7d9ea9).lerp(new THREE.Color(0xd4b184),darkness*.35)},
+   setParticlesEnabled(on){particlesEnabled=!!on;dustMesh.visible=!!on},
+   setRubbleVisible(on){rubbleVisible=on;contact.visible=on;for(const [i,m] of chipMeshes.entries())m.visible=on&&chips.slice(i*1600,(i+1)*1600).some(Boolean)},
