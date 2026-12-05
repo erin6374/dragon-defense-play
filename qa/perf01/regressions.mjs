@@ -22,15 +22,25 @@ export async function runRegressions({chromium,url,head,output,backend}) {
     });
     const target = new URL(url);
     target.search = 'c02=1&park13=1&qa=1&motion=1&benchmark=1&perf01=1';
+    const expandedArchitecture=process.env.PERF01_REGRESSION_ARCH==='1';
+    if (expandedArchitecture) target.searchParams.set('archExp','1');
     await page.goto(target.href);
     await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:120000});
     report.identity = await page.evaluate(async()=>{
+      const q=window.__DD_QA;
+      await q.combinedReadiness?.();
       await window.__DD_PERF01.ready;
       const gl=window.__DD_RENDERER.getContext(), e=gl.getExtension('WEBGL_debug_renderer_info');
-      return {renderer:e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):null,perf01:window.__DD_PERF01.snapshot()};
+      return {renderer:e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):null,perf01:window.__DD_PERF01.snapshot(),
+        combinedStartup:q.combinedStartup?.(),architecture:q.expandedArchitectureStats?.()};
     });
     assert.equal(report.identity.perf01.warmup.state,'ready');
     assert.ok(report.identity.perf01.cells.some(cell=>cell.savedDraws>0));
+    if (expandedArchitecture) {
+      assert.equal(report.identity.architecture.state,'ready');
+      assert.equal(report.identity.combinedStartup.gameStarts,1);
+      assert.equal(report.identity.combinedStartup.preparations,1);
+    }
     report.checks.push({name:'production bootstrap completed',result:report.identity.perf01});
     const check = async (name,input,validate) => {
       const result=await page.evaluate(input);
