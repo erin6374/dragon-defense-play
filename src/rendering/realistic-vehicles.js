@@ -13,13 +13,13 @@ function kit(T){if(caches.has(T))return caches.get(T);const mats=new Map(),geo=n
 // Capture only builder-owned resources, never shared cache assets or later
 // gameplay attachments. Retain pre-bake resources until the model is retired.
 const modelResources=new WeakMap();
-export function captureVehicleResources(T,root){
+export function captureVehicleResources(T,root,isBorrowed){
  const k=kit(T),shared=new Set([k.sphere,k.box,...k.geo.values(),...k.mats.values()]);
  let owned=modelResources.get(root);
  if(!owned){owned=new Set();modelResources.set(root,owned);}
  root.traverse(node=>{
   if(!node.isMesh&&!node.isLine&&!node.isSprite)return;
-  if(node.geometry&&!shared.has(node.geometry))owned.add(node.geometry);
+  if(node.geometry&&!shared.has(node.geometry)&&!isBorrowed?.(node.geometry))owned.add(node.geometry);
   for(const m of [node.material].flat())if(m&&!shared.has(m))owned.add(m);
  });
  return owned.size;
@@ -30,6 +30,20 @@ export function releaseVehicleResources(root){
  modelResources.delete(root);
  for(const resource of owned)resource.dispose?.();
  return owned.size;
+}
+export function createRoadHeadlightBeam(T,L){
+ // A feathered road pool follows the chassis without adding dynamic lights.
+ const beamMaterial=new T.ShaderMaterial({transparent:true,depthWrite:false,
+  blending:T.AdditiveBlending,uniforms:{strength:{value:0}},
+  vertexShader:'varying vec2 beamUV;void main(){beamUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec2 beamUV;uniform float strength;
+   void main(){float reach=beamUV.x;float lateral=abs(beamUV.y-.5);
+    float width=mix(.14,.48,reach);float edge=1.-smoothstep(width*.35,width,lateral);
+    float fade=smoothstep(0.,.06,reach)*pow(1.-reach,1.6);
+    gl_FragColor=vec4(1.,.86,.61,edge*fade*strength);}`});
+ const beam=new T.Mesh(new T.PlaneGeometry(9,3.8),beamMaterial);
+ beam.name='vehicle-headlight-road-pool';beam.rotation.x=-Math.PI/2;
+ beam.position.set(L/2+4.5,.045,0);beam.visible=false;return beam;
 }
 export function buildRoadVehicle(T,root,o){
  const k=kit(T),{mat,block,oval,rod,profile,part,geo}=k,L=o.length,body=mat(o.bodyHex,.32,.36),chrome=mat(0xaeb6ba,.78,.27),rubber=mat(0x171a1e,.03,.95),glass=mat(0x325264,.48,.16),black=mat(0x272e35,.22,.64),white=mat(0xe5e5df,.24,.42); const busGlass=mat(0xffe2a4,.15,.1); busGlass.emissive.setHex(0xe8be72); busGlass.emissiveIntensity=.38;
@@ -81,18 +95,7 @@ export function buildRoadVehicle(T,root,o){
  block(root,chrome,L/2+.07,.57,0,.14,.16,1.8);block(root,chrome,-L/2-.07,.57,0,.14,.16,1.8);
  for(let i=0;i<5;i++)block(root,black,L/2+.09,.78+i*.055,0,.035,.025,.74);
  const head=mat(0xffffd6,.08,.12);head.emissive.setHex(0xffedb4);head.emissiveIntensity=.15;
- // A feathered road pool follows the chassis without adding dynamic lights.
- const beamMaterial=new T.ShaderMaterial({transparent:true,depthWrite:false,
-  blending:T.AdditiveBlending,uniforms:{strength:{value:0}},
-  vertexShader:'varying vec2 beamUV;void main(){beamUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec2 beamUV;uniform float strength;
-   void main(){float reach=beamUV.x;float lateral=abs(beamUV.y-.5);
-    float width=mix(.14,.48,reach);float edge=1.-smoothstep(width*.35,width,lateral);
-    float fade=smoothstep(0.,.06,reach)*pow(1.-reach,1.6);
-    gl_FragColor=vec4(1.,.86,.61,edge*fade*strength);}`});
- const beam=new T.Mesh(new T.PlaneGeometry(9,3.8),beamMaterial);
- beam.name='vehicle-headlight-road-pool';beam.rotation.x=-Math.PI/2;
- beam.position.set(L/2+4.5,.045,0);beam.visible=false;root.add(beam);
+ const beam=createRoadHeadlightBeam(T,L);root.add(beam);
  root.userData.headlightBeam=beam;root.userData.headlightMaterial=head;
  for(const z of [-.65,.65]){block(root,head,L/2+.08,.88,z,.06,.19,.35);brakes.push(block(root,tailDim,-L/2-.09,.88,z,.06,.18,.31))}
  if(o.taxi)block(root,mat(0xfff2b4),-.4,top+.12,0,.55,.18,.4);

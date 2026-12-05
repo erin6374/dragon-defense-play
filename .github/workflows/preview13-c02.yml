@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [flight-input, grounded-dragon, destruction, destruction-ui, legacy-lifecycle, water, world-threat, school-crater, progression, tutorial, meteor-encounters, helicopter-rescue]
+        suite: [flight-input, grounded-dragon, destruction, destruction-ui, legacy-lifecycle, water, world-threat, school-crater, progression, tutorial, meteor-encounters, helicopter-rescue, combined-architecture]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -111,7 +111,22 @@ jobs:
             helicopter-rescue)
               node qa/preview13-helicopter-rescue.mjs 'http://127.0.0.1:8765/?c02=1'
               ;;
+            combined-architecture)
+              node tests/expanded-architecture-intake.mjs
+              node tests/preview13-c02-startup.mjs
+              git worktree add --detach "$RUNNER_TEMP/c02-rollback" e441b9ee24a5c501c1f6993481b0825b1b7f00a6
+              python3 -m http.server 8766 --bind 127.0.0.1 --directory "$RUNNER_TEMP/c02-rollback" > "$RUNNER_TEMP/c02-rollback-server.log" 2>&1 &
+              baseline_server=$!
+              trap 'kill "$server" "$baseline_server" 2>/dev/null || true' EXIT
+              curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8766/build-info.json >/dev/null
+              C02_CHECK_PERF01=1 C02_COMBINED_SOFTWARE=1 node qa/preview13-c02-combined-browser.mjs http://127.0.0.1:8765/ http://127.0.0.1:8766/
+              ;;
           esac
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.suite == 'combined-architecture'
+        with:
+          name: combined-architecture-evidence
+          path: qa-output/c02-combined
   windows-launchers:
     runs-on: windows-2025
     timeout-minutes: 18

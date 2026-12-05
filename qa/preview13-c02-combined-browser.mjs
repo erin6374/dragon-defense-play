@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE));
 const [candidate, rollback] = process.argv.slice(2);
 const out = process.env.C02_COMBINED_OUTPUT || 'qa-output/c02-combined';
+const withPerf01 = process.env.C02_CHECK_PERF01 === '1';
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', args: process.env.C02_COMBINED_SOFTWARE ?
   ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [] });
@@ -62,9 +63,13 @@ try {
   assert.equal(disabled.park13, 165);
   assert.equal(disabled.architecture.state, 'disabled');
   assert.equal(disabled.t044.state, 'disabled');
+  if (withPerf01) {
+    assert.equal(disabled.startup.gameStarts, 1);
+    assert.equal(disabled.startup.preparations, 0);
+  }
   report.checks.defaultOff = { baseline, disabled };
 
-  const flags = { archExp: 1, ...(process.env.C02_CHECK_PERF01 ? { perf01: 1 } : {}) };
+  const flags = { archExp: 1, ...(withPerf01 ? { perf01: 1 } : {}) };
   const active = await open(candidate, flags);
   const expanded = await snapshot(active);
   assert.deepEqual(expanded.owners, baseline.owners);
@@ -81,7 +86,9 @@ try {
     assert.equal(expanded.startup.gameStarts, 1);
     assert.equal(expanded.startup.preparations, 1);
     assert.ok(expanded.startup.architectureObjects >= 65);
+    assert.ok(expanded.startup.extraTextures > 0);
     assert.equal(expanded.startup.error, null);
+    assert.equal(expanded.startup.perf01.warmup.state, 'ready');
   }
   report.checks.protectedArchitecture = expanded;
   await active.click('#start');
@@ -131,6 +138,35 @@ try {
   await missing.waitForFunction(() => window.__DD_QA.snap().active && window.__DD_LAST_RENDER_UTC > 0);
   report.checks.missingPack = fallback;
   await missing.close();
+
+  const duplicate = await open(candidate, flags, page => page.route('**/expanded-architecture/buildings.json', async route => {
+    const original = await route.fetch();
+    const body = await original.json();
+    body.buildings[0].id = '1003073';
+    await route.fulfill({ response: original, json: body });
+  }));
+  const rejected = await snapshot(duplicate);
+  assert.equal(rejected.architecture.state, 'fallback');
+  assert.match(rejected.architecture.error, /parcel conflict: 1003073/i);
+  assert.equal(rejected.expandedLayers, 0);
+  assert.deepEqual(rejected.owners, baseline.owners);
+  report.checks.rejectedPack = rejected;
+  await duplicate.close();
+
+  if (flags.perf01) {
+    const broken = await open(candidate, flags, page => page.route('**/perf01/startup.js', route =>
+      route.fulfill({ contentType: 'text/javascript', body: `export function createPerf01(){throw Error('test warmup failure');}` })));
+    const recovered = await snapshot(broken);
+    assert.equal(recovered.startup.gameStarts, 1);
+    assert.equal(recovered.startup.preparations, 1);
+    assert.match(recovered.startup.error, /test warmup failure/);
+    assert.equal(recovered.architecture.state, 'ready');
+    assert.equal(recovered.expandedLayers, 1);
+    await broken.click('#start');
+    await broken.waitForFunction(() => window.__DD_QA.snap().active && window.__DD_LAST_RENDER_UTC > 0);
+    report.checks.failedWarmup = recovered;
+    await broken.close();
+  }
 } catch (error) {
   report.errors.push(error.stack || String(error));
 } finally {

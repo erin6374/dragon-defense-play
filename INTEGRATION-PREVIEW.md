@@ -1,16 +1,19 @@
 # Dragon Defense Preview 13 C02 staging
 
-Runtime `5.5.0-integration.11` (RC174), build `preview13-c02-intake3-r3-rc174-bsv21.1.69`.
+Runtime `5.5.0-integration.11` (RC174), build `preview13-c02-combined01-rc174`.
 The third compatibility stage adds meteor barrages and helicopter rescue to the
 legacy building damage, grounded movement, and water-spray changes. This revision
 corrects the compact HUD, chapter playback, and military turret articulation.
 The authenticated browser and Windows packages are for staging playtests.
+The combined route adds the DD-10 architecture layer and DD-13 renderer preparation.
+Antigravity visual corrections await a separate intake decision.
 
 ## Run a staging checkout on Windows
 
 1. Install Python 3 if it is missing.
-2. Double-click **PLAY-INTEGRATION-PREVIEW.cmd**. **PLAY-PARK13-PREVIEW.cmd**
-   also launches C02 and explicitly selects the Park-to-13th expansion.
+2. Double-click **PLAY-C02-COMBINED.cmd** to enable expanded architecture and
+   PERF01. **PLAY-INTEGRATION-PREVIEW.cmd** starts the base C02 route.
+   **PLAY-PARK13-PREVIEW.cmd** explicitly selects the Park-to-13th expansion.
 3. Keep the launcher window open. It serves the game on a private loopback
    address and opens your default browser. Copy the printed URL if needed.
 

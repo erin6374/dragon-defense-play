@@ -41,7 +41,7 @@ try{
   assert.equal(await page.locator('#c01-destruction').innerText(),'Destruction kit on');
   assert.equal(await page.locator('#c01-world').innerText(),'Cinematic atmosphere off');
   if(smokeOnly){
-   await action('start-sandbox-direct');
+   await page.locator('#start-sandbox-direct').click({timeout:120000});
    assert.equal(await page.locator('#dd-t01-owner option').count(),ownerCount);
    assert.ok(await page.locator('#dd-tb-flight-practice').isVisible());
    const modules=['src/game.js','src/dragon/paulo-flight.js','src/rendering/t01-destruction-kit.js',

@@ -667,7 +667,7 @@ test('Stall diagnostics attribute only preceding frame work and preserve unknown
  health.dispose();
 });
 test('Game loop submits separate render, preparation and capture timings to stall diagnostics',()=>{
- const a=game.indexOf('function renderFrame('),b=game.indexOf('}animate();',a);
+ const a=game.indexOf('function renderFrame('),b=game.indexOf('\nconst combinedStartup=',a);
  assert.ok(a>=0&&b>a);const frame=game.slice(a,b+1);
  const prepare=frame.indexOf('const prepareStart='),render=frame.indexOf('const renderStart='),submit=frame.indexOf('renderer.render('),capture=frame.indexOf('const captureStart='),report=frame.indexOf('frameHealth.observe(');
  assert.ok(prepare>=0&&prepare<render&&render<submit&&submit<capture&&capture<report);
@@ -1610,7 +1610,8 @@ test('Vehicle articulation batching preserves pivot identities and excludes unre
  assert.equal(ladder.parent,root);assert.equal(ladder.rotation.z,.35);assert.equal(ladder.position.y,2.35);
  assert.deepEqual(wheelA.position.toArray(),[2,0,.9]);
  assert.equal(beacon.parent,root);assert.equal(unattached.parent,null);
- assert.ok(game.includes('const articulated=batchVehicleArticulations(THREE,root)'));
+ assert.ok(game.includes('const bake=geometryCache?.bake??batchVehicleVisuals'));
+ assert.ok(game.includes('const articulated=batchVehicleArticulations(THREE,root,bake)'));
  assert.ok(game.includes('vehiclePoolStats.drawCallsSaved+=baked.drawCallsSaved+articulated.drawCallsSaved'));
 });
 test('Architectural relief clone preserves indexed triangles and exact source attributes',()=>{

@@ -23,15 +23,16 @@ for key in ("version", "build"):
 preview_query = "c02" if manifest["build"].startswith("preview13-c02-") else "c01"
 print("Runtime manifest SHA-256:", hashlib.sha256(manifest_bytes).hexdigest(), flush=True)
 
-for expansion in (False, True):
-    name = "PLAY-PARK13-PREVIEW.cmd" if expansion else "PLAY-INTEGRATION-PREVIEW.cmd"
+for name, mode, extra_query in (
+    ("PLAY-INTEGRATION-PREVIEW.cmd", [], {}),
+    ("PLAY-PARK13-PREVIEW.cmd", ["--park13"], {"park13": ["1"]}),
+    ("PLAY-C02-COMBINED.cmd", ["--combined-c02"], {"archExp": ["1"], "perf01": ["1"]}),
+):
     flags = ["--port", "0", "--no-browser"]
     if os.name == "nt":
         command = ["cmd.exe", "/d", "/c", name, *flags]
     else:
-        command = [sys.executable, "tools/launch-integration-preview.py", "--preview13", *flags]
-        if expansion:
-            command.append("--park13")
+        command = [sys.executable, "tools/launch-integration-preview.py", "--preview13", *flags, *mode]
     log = Path(sys.argv[1]).with_name(name + ".log")
     with log.open("wb") as stream:
         process = subprocess.Popen(command, cwd=game, stdin=subprocess.DEVNULL,
@@ -48,17 +49,19 @@ for expansion in (False, True):
                 time.sleep(.25)
             if not url:
                 raise RuntimeError(log.read_text(encoding="utf-8", errors="replace"))
-            query = {preview_query: ["1"]}
-            if expansion:
-                query["park13"] = ["1"]
+            query = {preview_query: ["1"], **extra_query}
             assert parse_qs(urlsplit(url).query) == query, url
             base = url.split("?")[0]
             with urlopen(base + "__build", timeout=10) as response:
                 info = json.load(response)
             for key in ("version", "build"):
                 assert info[key] == manifest[key]
-            for path in ("src/game.js", "assets/tech-freire-play-mesh-v1.bin",
-                         "broad-street/park13-integration/park13-background.mjs"):
+            paths = ["src/game.js", "assets/tech-freire-play-mesh-v1.bin",
+                     "broad-street/park13-integration/park13-background.mjs"]
+            if mode == ["--combined-c02"]:
+                paths += ["assets/models/expanded-architecture/buildings.json", "assets/models/t044/models/packed.glb.gz",
+                          "src/rendering/perf01/startup.js"]
+            for path in paths:
                 with urlopen(base + path, timeout=15) as response:
                     assert hashlib.sha256(response.read()).hexdigest() == manifest["files"][path]["sha256"]
                     if path.endswith((".js", ".mjs")):

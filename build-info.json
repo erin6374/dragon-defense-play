@@ -1,8 +1,8 @@
 {
   "project": "Dragon Defense — Integration Preview",
   "version": "5.5.0-integration.11",
-  "build": "preview13-c02-combined01-architecture-rc174",
-  "timestamp": "2026-12-05T02:54:44Z",
+  "build": "preview13-c02-combined01-rc174",
+  "timestamp": "2026-12-05T02:58:54Z",
   "sources": {
     "gameplay": {
       "version": "5.5.0-rc.174",
@@ -40,7 +40,7 @@
       "scope": "opt-in Park-to-13th integration; 165 new parcel-owned progressive destruction targets; original 122 campaign parcels retained; campus links integrated; held 2438 N Clarion unmodeled"
     }
   },
-  "releaseStatus": "Preview 13 C02 third intake, staging QA only",
+  "releaseStatus": "Preview 13 C02 private architecture and PERF01 staging",
   "checkpoint": {
     "assignment": "P13-D03-c02-integration",
     "directorManifest": "35b29881434242f34d1a5a91868faeacba8c6f83",
@@ -61,6 +61,15 @@
       "M01": "87b2edefa7f441ceea471282034d8b76dae19d25",
       "M01QA": "2b4ea759f228c90d37ec7eef0ad09e2680fe62d9",
       "H01": "d97dd119e231bdf50375bb4d1315700442d8a463"
+    },
+    "combinedIntake": {
+      "assignment": "P13-D06-C02-COMBINED-01",
+      "directorManifest": "2b14abe717c079a5b7932840712b7b24b5346154",
+      "rollback": "e441b9ee24a5c501c1f6993481b0825b1b7f00a6",
+      "architecture": "fb2760d6da8827e1d3a0f4e6fa47e09fbd824796",
+      "architectureEvidence": "cb6bfe4e38582858a7bed8ec07c04b614f93270a",
+      "perf01": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+      "perf01Evidence": "dbc0b295bf17abe40d766b24703ab3c3cb331543"
     }
   },
   "developmentSnapshot": "4319c92d7679a6451e935decc23db9d222b30c73",

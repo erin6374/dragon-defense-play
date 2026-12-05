@@ -62,6 +62,9 @@ import {createTrainingMissions} from './simulation/training-missions.js';
 import {createEvacuationChapter} from './simulation/evacuation-chapter.js';
 import {createHelicopterRescue,releaseHelicopterWreck} from './simulation/helicopter-crash.js';
 import {createPerformanceLab} from './core/performance-lab.js';
+import {createPerf01} from './rendering/perf01/startup.js';
+import {createVehicleGeometryCache} from './rendering/perf01/vehicle-geometry.js';
+import {collectStartupInputs} from './rendering/c02-startup.js';
 import {createCaptureLab} from './core/capture-lab.js';
 import {batchStaticBim} from './rendering/static-bim-batch.js';
 import {createCrowdRenderer} from './rendering/crowd-renderer.js';
@@ -79,11 +82,12 @@ import {fitSchoolFromFacade,SCHOOL_SOURCE,SCHOOL_TARGET,classifyArchitecturalMes
 import {assessRowhouseSource} from './rendering/rowhouse-source-validation.js';
 import {createDestructibleSchool} from './rendering/destructible-school.js';
 import {createSchoolComponentIndex,sourceComponentMaterial} from './simulation/school-source-impact.js';
-import {syncThermalCraterLights,collectCraterResources,releaseCraterResources,createHeavedAsphaltRim,createVolumetricImpactBowl,createPulsatingThermalFissures,createFeatheredRadialSootDecal} from './rendering/procedural-crater.js';
+import {syncThermalCraterLights,collectCraterResources,releaseCraterResources,createHeavedAsphaltRim,createVolumetricImpactBowl,createPulsatingThermalFissures,createFeatheredRadialSootDecal,createSubwaySteelMaterial} from './rendering/procedural-crater.js';
 import {craterProfile,craterFootprintsOverlap,isDesignatedTrainReveal,FICTIONAL_TRAIN_SLOT} from './simulation/crater-profile.js';
 
 import {createVisualMaterials,enhanceDragon,enhanceCar,enhanceHelicopter,createCinematicWeather} from './rendering/cinematic-assets.js';
 const previewOptions=new URLSearchParams(location.search);
+const perf01Enabled=previewOptions.get('perf01')==='1';
 const combinedPreview=previewOptions.get('c02')==='1'||previewOptions.get('c01')==='1';
 const t01DestructionPreview=(previewOptions.get('t01')??(combinedPreview?'1':'0'))==='1';
 let visualWorldEnabled=previewOptions.get('visualWorld')==='1';
@@ -451,6 +455,7 @@ const t044Architecture=createT044Architecture(staticGroup,
  previewOptions.get('t044')==='1'||(expandedArchitectureEnabled&&previewOptions.get('t044')!=='0'));
 const expandedArchitecture=createExpandedArchitecture(staticGroup,{
  enabled:expandedArchitectureEnabled,
+ awaitPrewarm:perf01Enabled,
  legacyReservations:()=>neighborhood.longRange.architectureReservations(),
  activeParcels:()=>({viewers:neighborhood.targetBuildings,school:neighborhood.school,
   schoolRow:viewerGrid.rows.find(row=>row.school),park13:park13Data}),
@@ -963,9 +968,11 @@ async function loadPlaySchoolOverlay(){
   console.warn('School play mesh loading failed',error);
  }
 }
-function loadActualSchoolOverlay(){
+async function loadActualSchoolOverlay(){
  const loader=new FBXLoader();
- loader.load('./assets/tech-freire-original.fbx',fbx=>{
+ let fbx;
+ try{fbx=await loader.loadAsync('./assets/tech-freire-original.fbx');}
+ catch(err){status.textContent='FBX SOURCE FAILED TO LOAD · PROCEDURAL FALLBACK';console.warn('Tech Freire FBX loading failed',err);return;}
   try{
    // One source coordinate frame and ONE uniform scale for all three masses.
    fbx.rotation.x=-Math.PI/2;
@@ -1059,7 +1066,6 @@ function loadActualSchoolOverlay(){
    syncStructuralDamage();
    console.info('Tech Freire three-building source partition',actualSchoolOverlayStats);cinematicLighting?.update?.(0,0);
   }catch(err){status.textContent='FBX CONVERSION FAILED · PROCEDURAL FALLBACK';console.warn('Three-building FBX conversion failed',err);}
- },undefined,err=>{status.textContent='FBX SOURCE FAILED TO LOAD · PROCEDURAL FALLBACK';console.warn('Tech Freire FBX loading failed',err)});
 }
 // Kept as a compatibility shim for the existing impact and QA call sites.
 function syncDamageHoles(){} 
@@ -1173,8 +1179,7 @@ const physicalSign=new THREE.Mesh(new THREE.PlaneGeometry(7.6,1.4),new THREE.Mes
 const adjacentTownhouses=null;
 setMode('real');
 // Only an explicit source comparison loads the heavyweight Revit export here.
-if(schoolQA&&new URLSearchParams(location.search).get('schoolSource')==='full')loadActualSchoolOverlay();
-else loadPlaySchoolOverlay();
+const schoolRenderReady=schoolQA&&previewOptions.get('schoolSource')==='full'?loadActualSchoolOverlay():loadPlaySchoolOverlay();
 // V4.1 creature overhaul: sculpted meshes, smooth forms and articulated membrane wings.
 // No texture downloads; this asset ships in source and runs equally on Windows/Android WebGL.
 const dragon=new THREE.Group();scene.add(dragon);
@@ -1592,6 +1597,7 @@ function spawnBikerCompanion(leadX,leadZ,dir,offsetX,offsetZ,speed){
   serviceDeparture:0,serviceProgress:0,serviceTarget:null,hoseTime:0});
 }
 const vehiclePool=new Map();
+const perf01VehicleGeometry=perf01Enabled?createVehicleGeometryCache():null;
 const vehiclePoolStats={created:0,reused:0,recycled:0,explodedRemoved:0,originalMeshes:0,bakedBatches:0,drawCallsSaved:0,bakeFailures:0};
 const vehicleMaterials=new Map();
 function vehicleMaterial(hex){if(!vehicleMaterials.has(hex))vehicleMaterials.set(hex,material(hex));return vehicleMaterials.get(hex);}
@@ -1647,14 +1653,16 @@ function spawnCar(forcedX=null,forcedLaneZ=null,forcedDir=null,forcedType=null){
  const built=buildRoadVehicle(THREE,root,{style:bodyStyle,length,bodyHex,bike,scooter,bus,truck,garbage,van,police,ambulance,emergency,fireTruck,ladder,taxi});
  beacon=built.beacon;
   captureVehicleResources(THREE,root);
-  const articulated=batchVehicleArticulations(THREE,root);
-  const baked=batchVehicleVisuals(THREE,root,{exclude:[beacon,root.userData.headlightBeam,...(root.userData.brakes||[])]});
+  const geometryCache=bike?null:perf01VehicleGeometry;
+  const bake=geometryCache?.bake??batchVehicleVisuals;
+  const articulated=batchVehicleArticulations(THREE,root,bake);
+  const baked=bake(THREE,root,{exclude:[beacon,root.userData.headlightBeam,...(root.userData.brakes||[])]});
   vehiclePoolStats.originalMeshes+=baked.sourceMeshes+articulated.sourceMeshes;
   vehiclePoolStats.bakedBatches+=baked.batches+articulated.batches;
   vehiclePoolStats.drawCallsSaved+=baked.drawCallsSaved+articulated.drawCallsSaved;
   vehiclePoolStats.bakeFailures+=baked.failed+articulated.failed;
   root.userData.vehicleBeacon=beacon;
-  captureVehicleResources(THREE,root);
+  captureVehicleResources(THREE,root,geometryCache?.isBorrowed);
  }
  beacon=root.userData.vehicleBeacon||null;
  const isCorridor=!emergency&&!rearStreet&&!midgroundStreet&&!backgroundStreet&&!crossStreet;
@@ -2700,12 +2708,12 @@ function addCrater(x,z,radius=3,opts={}){
   const ballastMat=new THREE.MeshStandardMaterial({color:0x1e1b18,roughness:0.98,metalness:0.02});
   const subwayTileMat=new THREE.MeshStandardMaterial({color:0xedebe6,roughness:0.38,metalness:0.04}); // Historic white ceramic subway tiles
   const septaGreenMat=new THREE.MeshStandardMaterial({color:0x1b5832,roughness:0.45,metalness:0.05}); // Authentic SEPTA green accent stripe
-  const steelMat=new THREE.MeshStandardMaterial({color:0x5e6670,roughness:0.35,metalness:0.85}); // Polished steel rails & I-beams
+  const steelMat=createSubwaySteelMaterial(); // Polished steel rails & I-beams
   const tieMat=new THREE.MeshStandardMaterial({color:0x271f18,roughness:0.92,metalness:0}); // Creosote wooden ties
   const slabMat=new THREE.MeshStandardMaterial({color:0x2b2826,roughness:0.92,metalness:0.04}); // Broken reinforced concrete road deck
   const rebarMat=new THREE.MeshStandardMaterial({color:0x594c42,roughness:0.65,metalness:0.75}); // Exposed twisted steel rebar
   const thirdRailMat=new THREE.MeshStandardMaterial({color:0xdf6d1f,roughness:0.35,metalness:0.85,emissive:0xff6611,emissiveIntensity:0.75}); // 600V DC third rail
-  for(const m of [ballastMat,subwayTileMat,septaGreenMat,steelMat,tieMat,slabMat,rebarMat,thirdRailMat])m.fog=false;
+  for(const m of [ballastMat,subwayTileMat,septaGreenMat,tieMat,slabMat,rebarMat,thirdRailMat])m.fog=false;
 
   // Cavern Ballast Floor
   const floor=new THREE.Mesh(new THREE.BoxGeometry(W*1.15,0.45,D*1.15),ballastMat);
@@ -7584,7 +7592,57 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  const stall=frameHealth.observe({frameMs:dt*1000,frameStart:present,simMs,renderMs,setupMs,cameraAudioMs,prepareMs,captureMs,bookkeepingMs,
   drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,wave,collect:active&&!paused&&!motionQA&&forcedDt===null});
  if(stall&&stallEvents.length<100)stallEvents.push({...stall,atSeconds:Math.round(elapsed),simulationCpuMs:stall.simMs,renderSubmissionCpuMs:stall.renderMs,observedRenderScale:+adaptiveResolution.toFixed(2)});
-}animate();
+}
+
+const combinedStartup={gameStarts:0,preparations:0,architectureObjects:0,extraTextures:0,fallbacks:[],error:null};
+let perf01;
+function startGameRendering(){
+ if(combinedStartup.gameStarts)return;
+ combinedStartup.gameStarts++;
+ animate();
+}
+async function prepareCombinedStartup(){
+ const menuButtons=['start','start-training','start-sandbox-direct','start-trial','restart']
+  .map(id=>document.getElementById(id)).filter(button=>button&&!button.disabled);
+ for(const button of menuButtons)button.disabled=true;
+ try{
+  const layers=[
+   {name:'T04.4',ready:t044Architecture.ready,objects:t044Architecture.warmupObjects,discard:t044Architecture.dispose},
+   {name:'Expanded architecture',ready:expandedArchitecture.ready,objects:expandedArchitecture.warmupObjects,discard:expandedArchitecture.dispose},
+   {name:'School overlay',ready:schoolRenderReady},
+  ];
+  const {objects,textures,fallbacks}=await collectStartupInputs(layers);
+  Object.assign(combinedStartup,{architectureObjects:objects.length,extraTextures:textures.length,fallbacks});
+  const warmView=new THREE.PerspectiveCamera(streetView.fov,16/9,1,1600);
+  warmView.position.set(streetView.x,streetView.y,streetView.z);
+  warmView.lookAt(0,streetView.targetY,streetView.targetZ);
+  combinedStartup.preparations++;
+  perf01=createPerf01(THREE,renderer,scene,camera,{
+   street:staticGroup.getObjectByName('Viewer street grid and public realm'),effects,
+   materials:[...rockMaterialVariants,ironMeteorMaterial,moltenMaterial,flamingMaterial,fastImpactMaterial,
+    bluePlasmaMaterial,greenPlasmaMaterial,fizzingFireMaterial,goldRedPlasmaMaterial,purpleCrystalMaterial],
+   sprites:[threatCoronaMat,bluePowerupCoronaMat,greenPowerupCoronaMat,purplePowerupCoronaMat,
+    fizzingPowerupCoronaMat,goldRedPowerupCoronaMat,...flameMats,smokeSpriteMat],
+   textures:[...new Set([...textures,...Object.values(visualBank.images).filter(texture=>texture?.isTexture)])],
+   extraObjects:objects,rockGeometry:rockGeometryVariants[0],
+   shockGeometries:[[_sharedShockRingGeo,_sharedShockRingMat],[_sharedShockPlaneGeo,_sharedShockFlashMat]],
+   debrisGeometry:cube,debrisMaterials:Object.values(mats),
+   parcelEntries:northBroadModels.entries,parcelRoot:northBroadModels.root,vehicleGeometry:perf01VehicleGeometry,
+   views:[warmView],glassShard:{geometry:glassShardGeometry,material:looseGlassShardMaterial},
+   batch:previewOptions.get('perf01Batch')!=='0',
+  });
+  if(schoolQA)window.__DD_PERF01=perf01;
+  await perf01.ready;
+ }catch(error){
+  combinedStartup.error=String(error);
+  console.warn('PERF01 startup fallback',error);
+ }finally{
+  expandedArchitecture.activate();
+  for(const button of menuButtons)button.disabled=false;
+  startGameRendering();
+ }
+}
+const combinedReadiness=perf01Enabled?prepareCombinedStartup():(startGameRendering(),Promise.resolve());
 
 // Fullscreen is a user-gesture operation; the browser must grant it.
 document.getElementById('fullscreen-btn').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(e){message('FULLSCREEN UNAVAILABLE');}});
@@ -7662,6 +7720,8 @@ window.__DD_QA={snap,
   expandedArchitectureReady:()=>expandedArchitecture.ready,
   expandedArchitectureStats:()=>expandedArchitecture.snapshot(),
   expandedArchitectureDispose:()=>expandedArchitecture.dispose(),
+  combinedReadiness:()=>combinedReadiness,
+  combinedStartup:()=>({...combinedStartup,perf01:perf01?.snapshot()??null}),
   setVisualWorld:(on)=>{visualWorldEnabled=!!on;cinematicFX.setVisualOptions({farStructureSmoke:visualWorldEnabled&&cinematicVisualQuery.get('farSmoke')!=='0'});scene.fog.color.copy(scene.background);return visualWorldEnabled;},
   visualWorld:()=>({enabled:visualWorldEnabled,fogDensity:scene.fog.density,fogColor:scene.fog.color.getHex(),skylineOpacity:skylineAirUniforms.opacity.value}),
   inspectSchool:()=>getBuildingInspectorInfo(neighborhood.school),
