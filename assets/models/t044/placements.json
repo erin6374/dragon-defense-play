@@ -1,0 +1,1333 @@
+{
+  "source": {
+    "commit": "f34875e7f1f788b704ab1d8f5caabe47fa0f5121",
+    "evidence": "37ad06340521899a3d7adcd2ec79cf53a6fa5b52",
+    "assetCommit": "a88645becbc07b101c762775f0916c7483fd53c4",
+    "archiveSha256": "7761935446eff76c44d71bf146512666dbd18290632e52e8a5af73e1dce1170a",
+    "placementSha256": "88093bf67e7a91a7ca2d0f9ccab10bf3334e7740fd9b3914623b656155167413"
+  },
+  "coordinateSpace": "viewer",
+  "pavement": {
+    "id": "pma-rear-court-parking-apron",
+    "y": 0.134,
+    "ring": [
+      [
+        -138.4,
+        -123.14
+      ],
+      [
+        -99.7,
+        -122.4
+      ],
+      [
+        -99.7,
+        -131.8
+      ],
+      [
+        -138.4,
+        -131.8
+      ],
+      [
+        -138.4,
+        -123.14
+      ]
+    ]
+  },
+  "sites": {
+    "pma": {
+      "owner": "park13-1002344"
+    },
+    "mcdonalds": {
+      "owner": "1005655"
+    },
+    "archwell": {
+      "owner": "1003022"
+    },
+    "tech": {
+      "owner": "1003073"
+    },
+    "york": {
+      "owner": "broad-york-public-realm"
+    }
+  },
+  "models": {
+    "dd-arch-furn-bigbelly-dual": [
+      {
+        "file": "models/dd-arch-furn-bigbelly-dual_lod0.glb",
+        "distance": 0,
+        "triangles": 254,
+        "sourceSha256": "f15821c73bb53f5b1d8e3ab045c63feb463e8f4826104bb501d846b9c3ff8c9b",
+        "sourceBounds": {
+          "min": [
+            -0.64,
+            0.0,
+            -0.3365
+          ],
+          "max": [
+            0.64,
+            1.2454,
+            0.39
+          ]
+        },
+        "sha256": "66f40fc3d0e8f1fa94bd18d6ec1e581b38cef532e872269ea4d51f8b2b571543"
+      },
+      {
+        "file": "models/dd-arch-furn-bigbelly-dual_lod1.glb",
+        "distance": 35,
+        "triangles": 158,
+        "sourceSha256": "0aff728ef8dfe4c689042123f29987f91bb8e7446fb05aabb74439bb91095721",
+        "sourceBounds": {
+          "min": [
+            -0.64,
+            0.0,
+            -0.3365
+          ],
+          "max": [
+            0.64,
+            1.2454,
+            0.39
+          ]
+        },
+        "sha256": "b5571f89ad6463bdb4f0f5c22bf9c7e829df572056c8543741a4b7f97c8231f7"
+      },
+      {
+        "file": "models/dd-arch-furn-bigbelly-dual_lod2.glb",
+        "distance": 95,
+        "triangles": 134,
+        "sourceSha256": "0cee501e9b0f05a34ce4ad66a8859255685a9f62d607e5d69befe6117bc8dc4b",
+        "sourceBounds": {
+          "min": [
+            -0.64,
+            0.0,
+            -0.3365
+          ],
+          "max": [
+            0.64,
+            1.2454,
+            0.38
+          ]
+        },
+        "sha256": "4e1c0b8deaeb960113091b7aaaebd6bcaeb3a38ea332d0ee9457814f80cf2fe5"
+      }
+    ],
+    "dd-arch-furn-bike-rack-u": [
+      {
+        "file": "models/dd-arch-furn-bike-rack-u_lod0.glb",
+        "distance": 0,
+        "triangles": 704,
+        "sourceSha256": "a09edce46254ff4c92f533931f351a347bfda48c8a75e6a8ca11668254701720",
+        "sourceBounds": {
+          "min": [
+            -0.435,
+            0.0,
+            -0.075
+          ],
+          "max": [
+            0.435,
+            0.888,
+            0.075
+          ]
+        },
+        "sha256": "a09edce46254ff4c92f533931f351a347bfda48c8a75e6a8ca11668254701720"
+      },
+      {
+        "file": "models/dd-arch-furn-bike-rack-u_lod1.glb",
+        "distance": 35,
+        "triangles": 264,
+        "sourceSha256": "7152dc080d9d5ea32308fe8be3a38496261f658e2ad9687c60ce6f724d3c84f5",
+        "sourceBounds": {
+          "min": [
+            -0.435,
+            0.0,
+            -0.075
+          ],
+          "max": [
+            0.435,
+            0.888,
+            0.075
+          ]
+        },
+        "sha256": "7152dc080d9d5ea32308fe8be3a38496261f658e2ad9687c60ce6f724d3c84f5"
+      },
+      {
+        "file": "models/dd-arch-furn-bike-rack-u_lod2.glb",
+        "distance": 95,
+        "triangles": 176,
+        "sourceSha256": "2f991dd6707c9688797e5845944c8dca72eae75a4cede7058f282ff07f1487ca",
+        "sourceBounds": {
+          "min": [
+            -0.425,
+            0.0,
+            -0.075
+          ],
+          "max": [
+            0.425,
+            0.888,
+            0.075
+          ]
+        },
+        "sha256": "2f991dd6707c9688797e5845944c8dca72eae75a4cede7058f282ff07f1487ca"
+      }
+    ],
+    "dd-arch-lot-dumpster-enclosure": [
+      {
+        "file": "models/dd-arch-lot-dumpster-enclosure_lod0.glb",
+        "distance": 0,
+        "triangles": 204,
+        "sourceSha256": "9ac1935833c05682e570d3ed44358de2a5c2a209e5af4d6577bed06553d4ef49",
+        "sourceBounds": {
+          "min": [
+            -1.4,
+            0.0,
+            -1.25
+          ],
+          "max": [
+            1.4,
+            1.98,
+            1.25
+          ]
+        },
+        "sha256": "3e9e28ba3024a79e5e91e11c1ec71663b658c6fe2ccb5ed2de3ce9be0e94149e"
+      },
+      {
+        "file": "models/dd-arch-lot-dumpster-enclosure_lod1.glb",
+        "distance": 35,
+        "triangles": 204,
+        "sourceSha256": "2dd160b91d5405cc32a2d7da58edc4e74f91974a9be2286c26a4f6e837ea6b77",
+        "sourceBounds": {
+          "min": [
+            -1.4,
+            0.0,
+            -1.25
+          ],
+          "max": [
+            1.4,
+            1.98,
+            1.25
+          ]
+        },
+        "sha256": "9402913b7d943da2b868aafe9baf1653ef29bda5cf58a9b266dddac8645c96e2"
+      },
+      {
+        "file": "models/dd-arch-lot-dumpster-enclosure_lod2.glb",
+        "distance": 95,
+        "triangles": 204,
+        "sourceSha256": "7d7a8486184d75c611208fcfae6976998b93c4db312b6d82103a80b901808164",
+        "sourceBounds": {
+          "min": [
+            -1.4,
+            0.0,
+            -1.25
+          ],
+          "max": [
+            1.4,
+            1.98,
+            1.25
+          ]
+        },
+        "sha256": "b5a4da70cd5b25167b9aa4b9f9a277350f7b49bbfa463803b79f0c2ab3556835"
+      }
+    ],
+    "dd-arch-lot-light-pole-twin": [
+      {
+        "file": "models/dd-arch-lot-light-pole-twin_lod0.glb",
+        "distance": 0,
+        "triangles": 252,
+        "sourceSha256": "df876ecd9a8478fda5bd3fd9c10a69004d46eabde3ae0fbf535fca367f6348a0",
+        "sourceBounds": {
+          "min": [
+            -1.36,
+            0.0,
+            -0.3
+          ],
+          "max": [
+            1.36,
+            7.46,
+            0.3
+          ]
+        },
+        "sha256": "e9829b0f45f8ab203cc1fdfa00ef41232b27555eb910c609da3835d5f266bbf6"
+      },
+      {
+        "file": "models/dd-arch-lot-light-pole-twin_lod1.glb",
+        "distance": 35,
+        "triangles": 140,
+        "sourceSha256": "ef04a354c04349e25f35893fe48177c45bdfe107029d3c0bbbd5d3b135df7eb6",
+        "sourceBounds": {
+          "min": [
+            -1.36,
+            0.0,
+            -0.3
+          ],
+          "max": [
+            1.36,
+            7.46,
+            0.3
+          ]
+        },
+        "sha256": "5faeb19d210bbb48aa6359ebf930bcd2f4dc6459441112def60b265e9514f439"
+      },
+      {
+        "file": "models/dd-arch-lot-light-pole-twin_lod2.glb",
+        "distance": 95,
+        "triangles": 132,
+        "sourceSha256": "ca5e9a9ebba1e9b9f3a84500280b97b553951e8e948a34966f2d284241f7977f",
+        "sourceBounds": {
+          "min": [
+            -1.36,
+            0.0,
+            -0.3
+          ],
+          "max": [
+            1.36,
+            7.46,
+            0.3
+          ]
+        },
+        "sha256": "1863f9dbeb1c2e1b6aa410e9a0b06ce3e7ddc7388d3a80627aedcf4ca888cb7c"
+      }
+    ],
+    "dd-arch-lot-wheel-stop": [
+      {
+        "file": "models/dd-arch-lot-wheel-stop_lod0.glb",
+        "distance": 0,
+        "triangles": 92,
+        "sourceSha256": "cef8b7e8ce161d6081feed24e8d616479038df9095b1d3f385b96a16b2cecb8b",
+        "sourceBounds": {
+          "min": [
+            -0.915,
+            0.0,
+            -0.085
+          ],
+          "max": [
+            0.915,
+            0.14,
+            0.085
+          ]
+        },
+        "sha256": "bc76359304a1ffe0d9abb5866ef945a730dcc639c029b973328148705640bab8"
+      },
+      {
+        "file": "models/dd-arch-lot-wheel-stop_lod1.glb",
+        "distance": 35,
+        "triangles": 76,
+        "sourceSha256": "20c67706104f381a4122b5ecc2a8bb21fc7f3c718c2df813359adf839c976dbe",
+        "sourceBounds": {
+          "min": [
+            -0.915,
+            0.0,
+            -0.085
+          ],
+          "max": [
+            0.915,
+            0.14,
+            0.085
+          ]
+        },
+        "sha256": "eac7a8d948f4ae87dcf2f3bfb444672248fbb1267f228500219053896a2f23b4"
+      },
+      {
+        "file": "models/dd-arch-lot-wheel-stop_lod2.glb",
+        "distance": 95,
+        "triangles": 36,
+        "sourceSha256": "828a915f5a645f0a3173f86a5264c0515502a9b83752d76c0879767964b04287",
+        "sourceBounds": {
+          "min": [
+            -0.915,
+            0.0,
+            -0.085
+          ],
+          "max": [
+            0.915,
+            0.128,
+            0.085
+          ]
+        },
+        "sha256": "e5d135bfa43ce68df8d108b47ec292f279267fc1ac5be38e8494fdc9fe2621af"
+      }
+    ],
+    "dd-arch-pma-fence-chainlink-3m": [
+      {
+        "file": "models/dd-arch-pma-fence-chainlink-3m_lod0.glb",
+        "distance": 0,
+        "triangles": 636,
+        "sourceSha256": "869cac1432301db47aa504eacf3436e904be057e7cddd343ac67c79a7fe24074",
+        "sourceBounds": {
+          "min": [
+            -1.5941,
+            0.0,
+            -0.12
+          ],
+          "max": [
+            1.5941,
+            2.4524,
+            0.2357
+          ]
+        },
+        "sha256": "28e6f9d05b7b3541c14e8439ceed2e3153eb7d4f905db74dcf38c8efe29ee0ed"
+      },
+      {
+        "file": "models/dd-arch-pma-fence-chainlink-3m_lod1.glb",
+        "distance": 35,
+        "triangles": 468,
+        "sourceSha256": "0ff9b23c24b59bb1908f140910ad827e06c33f4bd0a8b3d68fd9862e5470193a",
+        "sourceBounds": {
+          "min": [
+            -1.6,
+            0.0,
+            -0.12
+          ],
+          "max": [
+            1.6,
+            2.4524,
+            0.2357
+          ]
+        },
+        "sha256": "24d90590ad1d4de10665a342fda508eadf7343daa8178eb96b942def9fc71669"
+      },
+      {
+        "file": "models/dd-arch-pma-fence-chainlink-3m_lod2.glb",
+        "distance": 95,
+        "triangles": 288,
+        "sourceSha256": "1c9d1c392a3f459eb49aa96d3fae185c54711be63b1a33a79ded9778dbf236dc",
+        "sourceBounds": {
+          "min": [
+            -1.5839,
+            0.0,
+            -0.12
+          ],
+          "max": [
+            1.5839,
+            2.4524,
+            0.2357
+          ]
+        },
+        "sha256": "6f833de6ccb7ae17e08be9f9c03767ea7a892a9c1e9b076db4a798402894a5a0"
+      }
+    ],
+    "dd-arch-pma-fence-picket-3m": [
+      {
+        "file": "models/dd-arch-pma-fence-picket-3m_lod0.glb",
+        "distance": 0,
+        "triangles": 928,
+        "sourceSha256": "3a553a25d3f17df4bd1d7219068a64253bc2c85d7a904ce381507f53426202e5",
+        "sourceBounds": {
+          "min": [
+            -1.5075,
+            0.0,
+            -0.19
+          ],
+          "max": [
+            1.5075,
+            2.2325,
+            0.19
+          ]
+        },
+        "sha256": "78ae2cd78ee7906cc918d942fd0b0ff258dd55f3cf7247299ce8f244aa093975"
+      },
+      {
+        "file": "models/dd-arch-pma-fence-picket-3m_lod1.glb",
+        "distance": 35,
+        "triangles": 432,
+        "sourceSha256": "eba0be9cc01981aa8479570ebae7b342a4e6f74b0316c861cf4e31e0e2e8debe",
+        "sourceBounds": {
+          "min": [
+            -1.5,
+            0.0,
+            -0.19
+          ],
+          "max": [
+            1.5,
+            2.2325,
+            0.19
+          ]
+        },
+        "sha256": "bd31bb91c4ea1b095b4b9a7ae15b67eed7b1fb29ece8064c8cb5a6ed8ed3da7d"
+      },
+      {
+        "file": "models/dd-arch-pma-fence-picket-3m_lod2.glb",
+        "distance": 95,
+        "triangles": 228,
+        "sourceSha256": "c831ae93788be0ca2f13d17cc623f3ff8379a796da4fe8a3441f47c3275e5e2c",
+        "sourceBounds": {
+          "min": [
+            -1.5,
+            0.0,
+            -0.19
+          ],
+          "max": [
+            1.5,
+            2.21,
+            0.19
+          ]
+        },
+        "sha256": "7beec2c8dc975162dbcbed42c75f59bbf82020bdf369b294eb339025f118bc5a"
+      }
+    ],
+    "dd-arch-pma-gate-pedestrian": [
+      {
+        "file": "models/dd-arch-pma-gate-pedestrian_lod0.glb",
+        "distance": 0,
+        "triangles": 906,
+        "sourceSha256": "bc004a60534761377d2f5e786bd61a05754617440454b26d3e52f60106899552",
+        "sourceBounds": {
+          "min": [
+            -1.43,
+            0.0,
+            -0.29
+          ],
+          "max": [
+            1.43,
+            3.172,
+            0.29
+          ]
+        },
+        "sha256": "779e10769367ac29ea9df0f0ccd7d6000d7655814cbae3aa47f2d16367050ff8"
+      },
+      {
+        "file": "models/dd-arch-pma-gate-pedestrian_lod1.glb",
+        "distance": 35,
+        "triangles": 550,
+        "sourceSha256": "22165c1f34a1db363a4f70d8ae4495a1ecd11b98128ae114eca69044ed48cf2d",
+        "sourceBounds": {
+          "min": [
+            -1.43,
+            0.0,
+            -0.29
+          ],
+          "max": [
+            1.43,
+            3.172,
+            0.29
+          ]
+        },
+        "sha256": "47d2b341e94145f5c5d27b4a60187978cd3f2bbb100a41b3b4518497b8445efc"
+      },
+      {
+        "file": "models/dd-arch-pma-gate-pedestrian_lod2.glb",
+        "distance": 95,
+        "triangles": 374,
+        "sourceSha256": "474073d08a1a90f3a34b552b96ea63c2c794d47a433a3c8f6a5d213a59843a57",
+        "sourceBounds": {
+          "min": [
+            -1.43,
+            0.0,
+            -0.29
+          ],
+          "max": [
+            1.43,
+            3.172,
+            0.29
+          ]
+        },
+        "sha256": "9b7804d99006fa9edde629d965a3285b6ef2a8d08266717a9ec0245f11d54d1b"
+      }
+    ],
+    "dd-arch-pma-pier-masonry": [
+      {
+        "file": "models/dd-arch-pma-pier-masonry_lod0.glb",
+        "distance": 0,
+        "triangles": 182,
+        "sourceSha256": "38f9192bbe5111cff655e0b0121b9ec8a56a8490fbebb26357f8cc2dd5bec946",
+        "sourceBounds": {
+          "min": [
+            -0.37,
+            0.0,
+            -0.37
+          ],
+          "max": [
+            0.37,
+            2.58,
+            0.37
+          ]
+        },
+        "sha256": "0f73626603707106795a11e4ecd3168e0a7929f2164b0df501e9ce52a4fa63b2"
+      },
+      {
+        "file": "models/dd-arch-pma-pier-masonry_lod1.glb",
+        "distance": 35,
+        "triangles": 86,
+        "sourceSha256": "0b8099e8448738e4933e59424715dfdef8792fc05a47efabbe7a665351674908",
+        "sourceBounds": {
+          "min": [
+            -0.37,
+            0.0,
+            -0.37
+          ],
+          "max": [
+            0.37,
+            2.58,
+            0.37
+          ]
+        },
+        "sha256": "b8670225e1be82b7e95f01133e5ffc5e288cbe07649d354640744e7284477162"
+      },
+      {
+        "file": "models/dd-arch-pma-pier-masonry_lod2.glb",
+        "distance": 95,
+        "triangles": 86,
+        "sourceSha256": "1c7f9c737059f6fc15c0c419924c2b32671a807f652e88f4b70a38199a29f9ca",
+        "sourceBounds": {
+          "min": [
+            -0.37,
+            0.0,
+            -0.37
+          ],
+          "max": [
+            0.37,
+            2.58,
+            0.37
+          ]
+        },
+        "sha256": "8917bddb59a0dac9bb0643b80d0399141259755fc2963d4567c4a9fcf383d55d"
+      }
+    ],
+    "dd-arch-veh-parked-delivery-van": [
+      {
+        "file": "models/dd-arch-veh-parked-delivery-van_lod0.glb",
+        "distance": 0,
+        "triangles": 1382,
+        "sourceSha256": "206e34beebf83e4d8630ee69e56711432a35598ac17c8c6bf707ed60fff9a42a",
+        "sourceBounds": {
+          "min": [
+            -2.94,
+            0.0,
+            -1.18
+          ],
+          "max": [
+            2.84,
+            2.52,
+            1.18
+          ]
+        },
+        "sha256": "f0d728087fff5dc2e8f72eda304901595e2a359d4f015a29d19e4f12cb8a9966"
+      },
+      {
+        "file": "models/dd-arch-veh-parked-delivery-van_lod1.glb",
+        "distance": 35,
+        "triangles": 642,
+        "sourceSha256": "0445c562e683cd2dbf06d0f059b72db6ae08daa8a4b239cbcac6c55f33f414f1",
+        "sourceBounds": {
+          "min": [
+            -2.94,
+            0.0,
+            -1.18
+          ],
+          "max": [
+            2.84,
+            2.52,
+            1.18
+          ]
+        },
+        "sha256": "e0822be9f55e75c2065d446d1497c52de7437ec7d4816234b676d3eaefa59cba"
+      },
+      {
+        "file": "models/dd-arch-veh-parked-delivery-van_lod2.glb",
+        "distance": 95,
+        "triangles": 356,
+        "sourceSha256": "f74fe9cf2c5d0c4336faf2a543744c73ff2470aa60280b3bade6c35ee17b7d91",
+        "sourceBounds": {
+          "min": [
+            -2.94,
+            0.0,
+            -1.065
+          ],
+          "max": [
+            2.84,
+            2.52,
+            1.065
+          ]
+        },
+        "sha256": "f74fe9cf2c5d0c4336faf2a543744c73ff2470aa60280b3bade6c35ee17b7d91"
+      }
+    ],
+    "dd-arch-veh-parked-pickup": [
+      {
+        "file": "models/dd-arch-veh-parked-pickup_lod0.glb",
+        "distance": 0,
+        "triangles": 1426,
+        "sourceSha256": "9b3f38311d08264ae624ae9c9575210725b31558c9b60aeea51769ed6f242c0d",
+        "sourceBounds": {
+          "min": [
+            -2.73,
+            0.0,
+            -1.16
+          ],
+          "max": [
+            2.76,
+            1.8775,
+            1.16
+          ]
+        },
+        "sha256": "8eff88bb304776d45479eec7b26be0619e138d6b00f6dc4d5f50138ceb63c526"
+      },
+      {
+        "file": "models/dd-arch-veh-parked-pickup_lod1.glb",
+        "distance": 35,
+        "triangles": 686,
+        "sourceSha256": "01706884cbf86effc76040c3a1c923fef7307454027408f90057e95c48644cc3",
+        "sourceBounds": {
+          "min": [
+            -2.73,
+            0.0,
+            -1.16
+          ],
+          "max": [
+            2.76,
+            1.8775,
+            1.16
+          ]
+        },
+        "sha256": "bc03bc261890d6baafe651c5799d2133bacce790af2df136141cce0af33d240d"
+      },
+      {
+        "file": "models/dd-arch-veh-parked-pickup_lod2.glb",
+        "distance": 95,
+        "triangles": 400,
+        "sourceSha256": "f08769be63dcfbb1e5cea9bb3f10184f26a7e29a04647b567bd7b433c5b68272",
+        "sourceBounds": {
+          "min": [
+            -2.73,
+            0.0,
+            -1.09
+          ],
+          "max": [
+            2.76,
+            1.8775,
+            1.09
+          ]
+        },
+        "sha256": "f08769be63dcfbb1e5cea9bb3f10184f26a7e29a04647b567bd7b433c5b68272"
+      }
+    ],
+    "dd-arch-veh-parked-school-utility": [
+      {
+        "file": "models/dd-arch-veh-parked-school-utility_lod0.glb",
+        "distance": 0,
+        "triangles": 1650,
+        "sourceSha256": "f3c08e1a9cbbfd3f8c60a413e50744600cb524d6f74a74c85ce6aafe5f262d3f",
+        "sourceBounds": {
+          "min": [
+            -2.55,
+            0.0,
+            -1.14
+          ],
+          "max": [
+            2.58,
+            2.104,
+            1.14
+          ]
+        },
+        "sha256": "43dc4682a87f1e490e22a1cfaf9dcd5bc8789cef14ebeee13325172716e38e5e"
+      },
+      {
+        "file": "models/dd-arch-veh-parked-school-utility_lod1.glb",
+        "distance": 35,
+        "triangles": 894,
+        "sourceSha256": "0190796cb9d9d31b6ad835ed569b54a4fea648cb88e99f5d856ef42146f9cca8",
+        "sourceBounds": {
+          "min": [
+            -2.55,
+            0.0,
+            -1.14
+          ],
+          "max": [
+            2.58,
+            2.102,
+            1.14
+          ]
+        },
+        "sha256": "1d9adaa45360c0c9dae22270b43641694cedb2d6c917b71a6e4a0a0e5ff52e6f"
+      },
+      {
+        "file": "models/dd-arch-veh-parked-school-utility_lod2.glb",
+        "distance": 95,
+        "triangles": 592,
+        "sourceSha256": "c7d6056e2c11f67c035f7e8183e9e7aaf4fc5dbca294bbea79130753cc70c342",
+        "sourceBounds": {
+          "min": [
+            -2.55,
+            0.0,
+            -1.02
+          ],
+          "max": [
+            2.58,
+            2.104,
+            1.02
+          ]
+        },
+        "sha256": "c7d6056e2c11f67c035f7e8183e9e7aaf4fc5dbca294bbea79130753cc70c342"
+      }
+    ],
+    "dd-arch-veh-parked-sedan": [
+      {
+        "file": "models/dd-arch-veh-parked-sedan_lod0.glb",
+        "distance": 0,
+        "triangles": 1446,
+        "sourceSha256": "5130f70c64466cc1cd20394ef58f872ba2f769a550ebc150dfe313058c0370cd",
+        "sourceBounds": {
+          "min": [
+            -2.23,
+            0.0,
+            -1.06
+          ],
+          "max": [
+            2.24,
+            1.4375,
+            1.06
+          ]
+        },
+        "sha256": "573b13331280d9490e360033d6f4038be37e09ebf5e51437a673abc6a68b19c8"
+      },
+      {
+        "file": "models/dd-arch-veh-parked-sedan_lod1.glb",
+        "distance": 35,
+        "triangles": 642,
+        "sourceSha256": "24bc283cddfdb31fbb22fc443af7547e75936b7cfdb55d3b974becab115b00bf",
+        "sourceBounds": {
+          "min": [
+            -2.23,
+            0.0,
+            -1.06
+          ],
+          "max": [
+            2.24,
+            1.4375,
+            1.06
+          ]
+        },
+        "sha256": "51a450b260b1f7f8378274425cb4244a74b85489859cf6fa494d739d35098109"
+      },
+      {
+        "file": "models/dd-arch-veh-parked-sedan_lod2.glb",
+        "distance": 95,
+        "triangles": 340,
+        "sourceSha256": "69a6efcd11ef5559938656fe0e86ab3387555d39fa74bc02aa8acc221fbbbf2e",
+        "sourceBounds": {
+          "min": [
+            -2.23,
+            0.0,
+            -0.95
+          ],
+          "max": [
+            2.24,
+            1.4375,
+            0.95
+          ]
+        },
+        "sha256": "69a6efcd11ef5559938656fe0e86ab3387555d39fa74bc02aa8acc221fbbbf2e"
+      }
+    ],
+    "dd-arch-veh-parked-suv": [
+      {
+        "file": "models/dd-arch-veh-parked-suv_lod0.glb",
+        "distance": 0,
+        "triangles": 1486,
+        "sourceSha256": "877f0ab0d9d7762f1315e7322f6ed4a22975a8ca652126550e0ed0a19132f67a",
+        "sourceBounds": {
+          "min": [
+            -2.37,
+            0.0,
+            -1.11
+          ],
+          "max": [
+            2.38,
+            1.735,
+            1.11
+          ]
+        },
+        "sha256": "9711b02dd6a3dbf6015f3a28c016b54ed21360a60964c7bf291be3b6ecd9ad18"
+      },
+      {
+        "file": "models/dd-arch-veh-parked-suv_lod1.glb",
+        "distance": 35,
+        "triangles": 714,
+        "sourceSha256": "e73d663e0e048fc9955ed3fd8d48d1006682da770298c6d28f42784e3ba1761d",
+        "sourceBounds": {
+          "min": [
+            -2.37,
+            0.0,
+            -1.11
+          ],
+          "max": [
+            2.38,
+            1.7317,
+            1.11
+          ]
+        },
+        "sha256": "8fd5a0a4fa32bb03cbcf53ec9d4d0ae8eb8675a04e2a603cd05a632058fc26d0"
+      },
+      {
+        "file": "models/dd-arch-veh-parked-suv_lod2.glb",
+        "distance": 95,
+        "triangles": 396,
+        "sourceSha256": "bd869ad03ad27a3c9aabd9457cefeeffdfc59fa94ae718ff6b0ee85ead111ea1",
+        "sourceBounds": {
+          "min": [
+            -2.37,
+            0.0,
+            -1.015
+          ],
+          "max": [
+            2.38,
+            1.735,
+            1.015
+          ]
+        },
+        "sha256": "bd869ad03ad27a3c9aabd9457cefeeffdfc59fa94ae718ff6b0ee85ead111ea1"
+      }
+    ]
+  },
+  "records": [
+    {
+      "id": "p13-c02-pma-rear-pier-north",
+      "site": "pma",
+      "asset": "dd-arch-pma-pier-masonry",
+      "position": [
+        -137.9,
+        0.1,
+        -122.82
+      ],
+      "yawDegrees": 0,
+      "surface": "ground",
+      "owner": "park13-1002344",
+      "dimensions": [
+        0.74,
+        2.58,
+        0.74
+      ]
+    },
+    {
+      "id": "p13-c02-pma-rear-picket-01",
+      "site": "pma",
+      "asset": "dd-arch-pma-fence-picket-3m",
+      "position": [
+        -135.99,
+        0.1,
+        -122.8
+      ],
+      "yawDegrees": 0,
+      "surface": "ground",
+      "owner": "park13-1002344",
+      "dimensions": [
+        3.015,
+        2.2325,
+        0.38
+      ]
+    },
+    {
+      "id": "p13-c02-pma-rear-ped-gate",
+      "site": "pma",
+      "asset": "dd-arch-pma-gate-pedestrian",
+      "position": [
+        -132.99,
+        0.1,
+        -122.76
+      ],
+      "yawDegrees": 0,
+      "surface": "ground",
+      "owner": "park13-1002344",
+      "dimensions": [
+        2.86,
+        3.172,
+        0.58
+      ]
+    },
+    {
+      "id": "p13-c02-pma-rear-picket-02",
+      "site": "pma",
+      "asset": "dd-arch-pma-fence-picket-3m",
+      "position": [
+        -129.97,
+        0.1,
+        -122.72
+      ],
+      "yawDegrees": 0,
+      "surface": "ground",
+      "owner": "park13-1002344",
+      "dimensions": [
+        3.015,
+        2.2325,
+        0.38
+      ]
+    },
+    {
+      "id": "p13-c02-pma-rear-pier-south",
+      "site": "pma",
+      "asset": "dd-arch-pma-pier-masonry",
+      "position": [
+        -128.06,
+        0.1,
+        -122.7
+      ],
+      "yawDegrees": 0,
+      "surface": "ground",
+      "owner": "park13-1002344",
+      "dimensions": [
+        0.74,
+        2.58,
+        0.74
+      ]
+    },
+    {
+      "id": "p13-c02-pma-rear-chainlink-01",
+      "site": "pma",
+      "asset": "dd-arch-pma-fence-chainlink-3m",
+      "position": [
+        -124.4,
+        0.1,
+        -122.63
+      ],
+      "yawDegrees": 0,
+      "surface": "ground",
+      "owner": "park13-1002344",
+      "dimensions": [
+        3.1883,
+        2.4524,
+        0.3557
+      ]
+    },
+    {
+      "id": "p13-c02-pma-rear-chainlink-02",
+      "site": "pma",
+      "asset": "dd-arch-pma-fence-chainlink-3m",
+      "position": [
+        -121.17,
+        0.1,
+        -122.63
+      ],
+      "yawDegrees": 0,
+      "surface": "ground",
+      "owner": "park13-1002344",
+      "dimensions": [
+        3.1883,
+        2.4524,
+        0.3557
+      ]
+    },
+    {
+      "id": "p13-c02-pma-rear-chainlink-03",
+      "site": "pma",
+      "asset": "dd-arch-pma-fence-chainlink-3m",
+      "position": [
+        -117.94,
+        0.1,
+        -122.58
+      ],
+      "yawDegrees": 0,
+      "surface": "ground",
+      "owner": "park13-1002344",
+      "dimensions": [
+        3.1883,
+        2.4524,
+        0.3557
+      ]
+    },
+    {
+      "id": "p13-c02-pma-court-stall-01",
+      "site": "pma",
+      "asset": "dd-arch-veh-parked-school-utility",
+      "position": [
+        -110,
+        0.134,
+        -125.98
+      ],
+      "yawDegrees": -90,
+      "surface": "pma-rear-court-parking-apron",
+      "owner": "park13-1002344",
+      "dimensions": [
+        5.13,
+        2.104,
+        2.28
+      ]
+    },
+    {
+      "id": "p13-c02-pma-court-stall-02",
+      "site": "pma",
+      "asset": "dd-arch-veh-parked-sedan",
+      "position": [
+        -128.33,
+        0.134,
+        -125.6
+      ],
+      "yawDegrees": -90,
+      "surface": "pma-rear-court-parking-apron",
+      "owner": "park13-1002344",
+      "dimensions": [
+        4.47,
+        1.4375,
+        2.12
+      ]
+    },
+    {
+      "id": "p13-c02-pma-court-stall-03",
+      "site": "pma",
+      "asset": "dd-arch-veh-parked-suv",
+      "position": [
+        -115.45,
+        0.134,
+        -125.75
+      ],
+      "yawDegrees": -90,
+      "surface": "pma-rear-court-parking-apron",
+      "owner": "park13-1002344",
+      "dimensions": [
+        4.75,
+        1.735,
+        2.22
+      ]
+    },
+    {
+      "id": "p13-c02-mcd-side-stall-01",
+      "site": "mcdonalds",
+      "asset": "dd-arch-veh-parked-sedan",
+      "position": [
+        -48.75,
+        0.134,
+        -55.65
+      ],
+      "yawDegrees": 180,
+      "surface": "mcdonalds-side-parking",
+      "owner": "1005655",
+      "dimensions": [
+        4.47,
+        1.4375,
+        2.12
+      ]
+    },
+    {
+      "id": "p13-c02-mcd-side-stall-02",
+      "site": "mcdonalds",
+      "asset": "dd-arch-veh-parked-suv",
+      "position": [
+        -48.75,
+        0.134,
+        -47.55
+      ],
+      "yawDegrees": 180,
+      "surface": "mcdonalds-side-parking",
+      "owner": "1005655",
+      "dimensions": [
+        4.75,
+        1.735,
+        2.22
+      ]
+    },
+    {
+      "id": "p13-c02-mcd-side-stall-03",
+      "site": "mcdonalds",
+      "asset": "dd-arch-veh-parked-pickup",
+      "position": [
+        -49.25,
+        0.134,
+        -36.75
+      ],
+      "yawDegrees": 180,
+      "surface": "mcdonalds-side-parking",
+      "owner": "1005655",
+      "dimensions": [
+        5.49,
+        1.8775,
+        2.32
+      ]
+    },
+    {
+      "id": "p13-c02-mcd-side-stop-01",
+      "site": "mcdonalds",
+      "asset": "dd-arch-lot-wheel-stop",
+      "position": [
+        -51.83,
+        0.134,
+        -55.65
+      ],
+      "yawDegrees": 90,
+      "surface": "mcdonalds-side-parking",
+      "owner": "1005655",
+      "dimensions": [
+        1.83,
+        0.14,
+        0.17
+      ]
+    },
+    {
+      "id": "p13-c02-mcd-side-stop-02",
+      "site": "mcdonalds",
+      "asset": "dd-arch-lot-wheel-stop",
+      "position": [
+        -51.83,
+        0.134,
+        -47.55
+      ],
+      "yawDegrees": 90,
+      "surface": "mcdonalds-side-parking",
+      "owner": "1005655",
+      "dimensions": [
+        1.83,
+        0.14,
+        0.17
+      ]
+    },
+    {
+      "id": "p13-c02-archwell-north-stall-01",
+      "site": "archwell",
+      "asset": "dd-arch-veh-parked-pickup",
+      "position": [
+        -166.05,
+        0.134,
+        -33.075
+      ],
+      "yawDegrees": 180,
+      "surface": "archwell-north-parking",
+      "owner": "1003022",
+      "dimensions": [
+        5.49,
+        1.8775,
+        2.32
+      ]
+    },
+    {
+      "id": "p13-c02-archwell-north-stall-02",
+      "site": "archwell",
+      "asset": "dd-arch-veh-parked-delivery-van",
+      "position": [
+        -165.95,
+        0.134,
+        -43.675
+      ],
+      "yawDegrees": 180,
+      "surface": "archwell-north-parking",
+      "owner": "1003022",
+      "dimensions": [
+        5.78,
+        2.52,
+        2.36
+      ]
+    },
+    {
+      "id": "p13-c02-archwell-north-stall-03",
+      "site": "archwell",
+      "asset": "dd-arch-veh-parked-sedan",
+      "position": [
+        -165.95,
+        0.134,
+        -56.925
+      ],
+      "yawDegrees": 180,
+      "surface": "archwell-north-parking",
+      "owner": "1003022",
+      "dimensions": [
+        4.47,
+        1.4375,
+        2.12
+      ]
+    },
+    {
+      "id": "p13-c02-archwell-north-stall-04",
+      "site": "archwell",
+      "asset": "dd-arch-veh-parked-suv",
+      "position": [
+        -165.95,
+        0.134,
+        -75.475
+      ],
+      "yawDegrees": 180,
+      "surface": "archwell-north-parking",
+      "owner": "1003022",
+      "dimensions": [
+        4.75,
+        1.735,
+        2.22
+      ]
+    },
+    {
+      "id": "p13-c02-archwell-north-light",
+      "site": "archwell",
+      "asset": "dd-arch-lot-light-pole-twin",
+      "position": [
+        -169.15,
+        0.134,
+        -86.8
+      ],
+      "yawDegrees": 90,
+      "surface": "archwell-north-parking",
+      "owner": "1003022",
+      "dimensions": [
+        2.72,
+        7.46,
+        0.6
+      ]
+    },
+    {
+      "id": "p13-c02-archwell-service-enclosure",
+      "site": "archwell",
+      "asset": "dd-arch-lot-dumpster-enclosure",
+      "position": [
+        -115.02,
+        0.134,
+        -94.48
+      ],
+      "yawDegrees": 180,
+      "surface": "archwell-south-parking",
+      "owner": "1003022",
+      "dimensions": [
+        2.8,
+        1.98,
+        2.5
+      ]
+    },
+    {
+      "id": "p13-c02-archwell-north-stop-01",
+      "site": "archwell",
+      "asset": "dd-arch-lot-wheel-stop",
+      "position": [
+        -168.75,
+        0.134,
+        -56.925
+      ],
+      "yawDegrees": 90,
+      "surface": "archwell-north-parking",
+      "owner": "1003022",
+      "dimensions": [
+        1.83,
+        0.14,
+        0.17
+      ]
+    },
+    {
+      "id": "p13-c02-tech-curbside-bike-rack",
+      "site": "tech",
+      "asset": "dd-arch-furn-bike-rack-u",
+      "position": [
+        -265.9,
+        0.29,
+        -18.9
+      ],
+      "yawDegrees": 0,
+      "surface": "sidewalk-edge",
+      "owner": "1003073",
+      "dimensions": [
+        0.87,
+        0.888,
+        0.15
+      ]
+    },
+    {
+      "id": "p13-c02-york-curbside-waste-station",
+      "site": "york",
+      "asset": "dd-arch-furn-bigbelly-dual",
+      "position": [
+        -505.6,
+        0.29,
+        -18.92
+      ],
+      "yawDegrees": 0,
+      "surface": "sidewalk-edge",
+      "owner": "broad-york-public-realm",
+      "dimensions": [
+        1.28,
+        1.2454,
+        0.7265
+      ]
+    }
+  ]
+}

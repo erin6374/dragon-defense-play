@@ -70,6 +70,8 @@ import {batchStaticStreetProps} from './rendering/static-prop-batch.js';
 import {installSchoolFlankingHouses} from './rendering/school-flanking-houses.js';
 import {batchOpaqueRelief} from './rendering/viewer-building-fit.js';
 import {createViewerCityModels} from './rendering/viewer-city-models.js';
+import {createT044Architecture} from './rendering/t044-architecture.js';
+import {createExpandedArchitecture} from './rendering/expanded-architecture.js';
 import {BuildingAssetRegistry} from './rendering/building-registry.js';
 import {createStreetWaterRunoff} from './rendering/street-water-runoff.js';
 import {fitSchoolHorizontalEnvelope,transformSchoolComponentBounds} from './rendering/school-fit.js';
@@ -444,6 +446,16 @@ import {loadPark13Expansion} from './rendering/park13-expansion.js';
 const viewerGrid=await loadViewerGrid();
 const park13Data=combinedPreview||t01DestructionPreview||previewOptions.get('park13')==='1'?await loadPark13Expansion():null;
 const neighborhood=buildNeighborhood({scene,staticGroup,block,material,visualBank,grid:viewerGrid,park13Data,park13TreesPreview:new URLSearchParams(location.search).get('park13trees')==='preview',park13InteriorPreview:new URLSearchParams(location.search).get('park13Interiors')==='1',t01DestructionPreview});
+const expandedArchitectureEnabled=previewOptions.get('archExp')==='1';
+const t044Architecture=createT044Architecture(staticGroup,
+ previewOptions.get('t044')==='1'||(expandedArchitectureEnabled&&previewOptions.get('t044')!=='0'));
+const expandedArchitecture=createExpandedArchitecture(staticGroup,{
+ enabled:expandedArchitectureEnabled,
+ legacyReservations:()=>neighborhood.longRange.architectureReservations(),
+ activeParcels:()=>({viewers:neighborhood.targetBuildings,school:neighborhood.school,
+  schoolRow:viewerGrid.rows.find(row=>row.school),park13:park13Data}),
+ groundMeshes:neighborhood.architectureTerrain,
+});
 // The school is drawn by the FBX ONLY when available. No second window/card facade.
 const northBroadModels=createViewerCityModels(scene,neighborhood.city);
 const parcelRenderCullEnabled=new URLSearchParams(location.search).get('parcelCull')!=='0';
@@ -7545,6 +7557,8 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  if(useCrowdBatch)crowdRenderer.update(crowd,captureCamera||camera,performanceLab.isEnabled('pedestrians'));
  const renderStartUTC=Date.now();const renderStart=performance.now();
  const renderCamera=captureCamera||camera;
+ t044Architecture.update(renderCamera);
+ expandedArchitecture.update(renderCamera,performanceLab.isEnabled('backgroundBuildings'));
  helicopterRescue.render(renderCamera,!trainingMissions?.isActive());
  // Reversible lighting grade: restore the authoritative lighting state after each frame.
  const grade=worldLook.lightWeight;
@@ -7642,6 +7656,12 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
  const qaDragonCamera=new THREE.PerspectiveCamera(42,16/9,.1,250);
  window.__DD_SCENE=scene;window.__DD_RENDERER=renderer;window.__DD_CAMERA=camera;window.__DD_THREE=THREE;
 window.__DD_QA={snap,
+  t044Ready:()=>t044Architecture.ready,
+  t044Stats:()=>t044Architecture.snapshot(),
+  t044Dispose:()=>t044Architecture.dispose(),
+  expandedArchitectureReady:()=>expandedArchitecture.ready,
+  expandedArchitectureStats:()=>expandedArchitecture.snapshot(),
+  expandedArchitectureDispose:()=>expandedArchitecture.dispose(),
   setVisualWorld:(on)=>{visualWorldEnabled=!!on;cinematicFX.setVisualOptions({farStructureSmoke:visualWorldEnabled&&cinematicVisualQuery.get('farSmoke')!=='0'});scene.fog.color.copy(scene.background);return visualWorldEnabled;},
   visualWorld:()=>({enabled:visualWorldEnabled,fogDensity:scene.fog.density,fogColor:scene.fog.color.getHex(),skylineOpacity:skylineAirUniforms.opacity.value}),
   inspectSchool:()=>getBuildingInspectorInfo(neighborhood.school),

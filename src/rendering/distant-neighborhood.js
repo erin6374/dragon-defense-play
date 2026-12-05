@@ -1,4 +1,5 @@
 import {CROSS_STREETS, occupiesCrossStreet} from '../simulation/road-corridors.js';
+import {distantTerrain} from '../simulation/neighborhood-terrain.js';
 import * as THREE from 'three';
 import {contextIntersectsExpansion,clipContextRect,legacyStreetAxisMasks} from './park13-expansion.js';
 import {createBuildingCombustion} from './building-combustion.js';
@@ -71,9 +72,9 @@ export function createDistantNeighborhood({root,flameTexture,context}){
   canopy:new THREE.MeshLambertMaterial({color:0x647c5e}),
   trunk:new THREE.MeshLambertMaterial({color:0x685746}),
  };
- const baseDepth=context?rearEdge+1175:1220;
- const base=new THREE.Mesh(new THREE.BoxGeometry(2800,.2,baseDepth),materials.walk);
- base.position.set(0,-.63,context?rearEdge-baseDepth/2:-565);root.add(base);
+ const ground=distantTerrain(context?rearEdge:undefined);
+ const base=new THREE.Mesh(new THREE.BoxGeometry(...ground.size),materials.walk);
+ base.position.fromArray(ground.center);root.add(base);
  const buildingDefs=[];
  const groups=tiers.map(t=>{const g=new THREE.Group();g.name='DISTANT_NEIGHBORHOOD_'+t.name;root.add(g);t.group=g;return g;});
  // The underlying street mesh and its buildings share the same fixed world coordinates.
@@ -964,6 +965,15 @@ export function createDistantNeighborhood({root,flameTexture,context}){
  }
  return {
   root,tiers,buildingCount:buildingDefs.length,drawCalls,streetNames:streetAxis.map(s=>s.name),
+  architectureTerrain:()=>base,
+  // Reserve original owner extents and the roads that actually render.
+  architectureReservations(){
+   const owners=buildingDefs.map(b=>({id:'legacy:'+b.id,kind:'legacy-owner',
+    minX:b.x-b.w/2,maxX:b.x+b.w/2,minZ:b.z-b.d/2,maxZ:b.z+b.d/2}));
+   const routes=this.surfaceOccupancy({minX:-1550,maxX:1550,minZ:-1175,maxZ:150})
+    .filter(r=>r.kind==='road');
+   return [...owners,...routes];
+  },
   // On-demand QA only: read actual rendered instance transforms, not
   // unclipped procedural plans. No per-frame scanning or GPU work.
   surfaceOccupancy(bounds){

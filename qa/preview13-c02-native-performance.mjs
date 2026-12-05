@@ -7,14 +7,15 @@ import { pathToFileURL } from 'node:url';
 
 const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE));
 const url = new URL(process.argv[2]);
-url.search = '?c02=1&qa=1&benchmark=1';
+for (const flag of ['c02', 'qa', 'benchmark']) url.searchParams.set(flag, '1');
 const out = process.env.C02_NATIVE_OUTPUT || 'qa-output/c02-native';
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: false });
 const report = {
   source: process.env.QA_SOURCE_SHA, browser: browser.version(),
   device: execFileSync('nvidia-smi', ['--query-gpu=name,driver_version', '--format=csv,noheader'], { encoding: 'utf8' }).trim(),
-  renderer: null, wave: 3, viewport: { width: 1280, height: 720 }, seed: 20261204, errors: []
+  renderer: null, flags: Object.fromEntries(url.searchParams), wave: 3,
+  viewport: { width: 1280, height: 720 }, seed: 20261204, errors: []
 };
 try {
   const page = await browser.newPage({ viewport: report.viewport, serviceWorkers: 'block', deviceScaleFactor: 1 });
@@ -35,6 +36,10 @@ try {
     return ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
   }, report.seed);
   assert.match(report.renderer, /NVIDIA GeForce RTX 3060.*D3D11/);
+  if (url.searchParams.get('archExp') === '1') {
+    await page.waitForFunction(() => window.__DD_QA.expandedArchitectureStats()?.state === 'ready', null,
+      { timeout: 120000 });
+  }
   await page.locator('#start-wave').fill(String(report.wave));
   await page.click('#start');
   await page.evaluate(() => window.__DD_BENCHMARK.start('wave-3-evacuation-and-barrages'));
