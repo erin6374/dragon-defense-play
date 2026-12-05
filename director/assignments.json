@@ -331,7 +331,7 @@
       "assignment_id": "P13-D06-ARCH-EXP",
       "worker_id": "DD-10",
       "branch": "work/preview13-expanded-architecture",
-      "observed_head": "53f0b1ee96a9dc9621def6fa6d881a6c0b7732b2",
+      "observed_head": "cb6bfe4e38582858a7bed8ec07c04b614f93270a",
       "base_commit": "d6d66b34442829b069b1eb2ccece09917033b04d",
       "status": "ready",
       "source_commit": "73de5046265a4992b567024ad7e9d44327969193",
@@ -362,10 +362,10 @@
         "unpublished_work": "Inspect accessible prior checkout/worktrees/refs/stashes/patches non-destructively; preserve recovered work on distinct recovery ref or patch before edits; report inaccessible work. Never reset or overwrite unknown changes."
       },
       "latest_evidence": {
-        "issue_comment": 7416522923,
-        "runtime": "a440339ece1da268d44231205421dc6cbe171c8e",
-        "scope": "955 opt-in static structures; native producer tests; 39 non-school plus 83 district parcel definitions",
-        "disposition": "tested producer checkpoint; selective intake pending; first-night stall and deferred geometry remain"
+        "issue_comment": 7430357143,
+        "runtime": "fb2760d6da8827e1d3a0f4e6fa47e09fbd824796",
+        "scope": "974 static shells, schema2 pack, 35 shell and 30 detail batches, producer native owner/repair/water/fallback tests and matched RTX3060 evidence",
+        "disposition": "producer checkpoint verified; first-night 230.7ms remains open; no full neighborhood or production intake"
       }
     },
     {
@@ -505,13 +505,13 @@
   "verified_foundation": "aff3bfa692ee924ad913caf1437954b28db63ed0",
   "milestone_spec": "director/PREVIEW13-TRANSFORMATION.md",
   "director_notes": {
-    "architecture": "DD-10 replacement claim #7416129036; tested producer runtime a440339e and evidence 53f0b1ee; additive opt-in only; no production intake.",
+    "architecture": "DD-10 replacement claim #7416129036; latest producer runtime fb2760d6, evidence cb6bfe4e, 974 opt-in static shells; selective intake pending.",
     "dispatch": "Owner authorized six recovery actions; visual correction branch ready, DD-03/DD-13 original Codex resume required, DD-10 checkpoint requested, DD-06/DD-08 source closeout requested. All receipts reconciled; no launches inferred.",
     "c02_transfer": "Owner-confirmed predecessor stopped; DD-03 sole future executor. Historical claim preserved. Ready for single replacement claim.",
     "t044_transfer": "Owner-confirmed predecessor stopped; DD-10 sole future executor. Existing five-site scope unchanged; preserve recoverable unpublished work. Expansion III production intake remains held.",
     "receipts": "Owner approved permanent receipt protocol; applies to future dispatches and current outstanding work upon next substantive response. Existing claims and previous handoffs count as historical evidence, no retroactive duplicate claims.",
     "session_routing": "All four restart receipts reconciled, existing claims preserved; no duplicate dispatches. Mandatory session identity gate retained.",
-    "integration_preparation": "director/P13-D06-integration-preparation.md at e3c75134662ce0efa6f3fd88f3191c23964d2002; evening evidence reconciliation; no additional merge authorization.",
+    "integration_preparation": "director/P13-D06-integration-preparation.md at 64d8b55a1c5d2e8c49fb722d21f8a929fa912f58; file-level composition and single createPerf01 startup contract; no additional merge authorization.",
     "session_identity_gate": "Owner explicitly adopted mandatory dispatch identity check and verified session routing on 2026-12-04 ET; canonical dispatch_policy.session_identity_gate applies to all future development dispatches."
   }
 }
