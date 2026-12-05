@@ -79,9 +79,20 @@ async function run({source,tree,url},scenario,repeat) {
       b.setCap(45);
       const gl=r.getContext(),extension=gl.getExtension('WEBGL_debug_renderer_info');
       const canvas=r.domElement,hud=document.querySelector('#hud > div');
+      const notice=document.getElementById('dd-evac-notice');
+      if (notice) {
+        let previous;
+        const events=window.__perf01NoticeEvents=[];
+        new MutationObserver(()=>{
+          const text=notice.style.display==='none'?'':notice.textContent;
+          if(text&&text!==previous) events.push({utc:performance.timeOrigin+performance.now(),text});
+          previous=text;
+        }).observe(notice,{attributes:true,attributeFilter:['style'],childList:true,subtree:true});
+      }
       return {renderer:extension&&gl.getParameter(extension.UNMASKED_RENDERER_WEBGL),
         context:gl.getContextAttributes(),startup:q.combinedStartup(),architecture:q.expandedArchitectureStats(),
-        presentation:{canvasFilter:getComputedStyle(canvas).filter,hudBackdrop:getComputedStyle(hud).backdropFilter}};
+        presentation:{canvasFilter:getComputedStyle(canvas).filter,hudBackdrop:getComputedStyle(hud).backdropFilter,
+          noticeBackground:notice&&getComputedStyle(notice).backgroundImage.split('(')[0]}};
     },preset);
     assert.match(report.ready.renderer,/NVIDIA GeForce RTX 3060.*D3D11/);
     assert.equal(report.ready.architecture.state,'ready');
@@ -136,6 +147,7 @@ async function run({source,tree,url},scenario,repeat) {
     report.metrics=metrics;
     report.observations={wave:scene.wave,elapsed:scene.elapsed,focus:samples.filter(f=>f.focused).length,
       contextLost:samples.filter(f=>f.contextLost).length};
+    report.noticeEvents=await page.evaluate(()=>window.__perf01NoticeEvents);
     report.end=await point();
     assert.equal(scene.wave,wave);
     assert.equal(metrics.testSettings.preset,preset);
@@ -144,6 +156,7 @@ async function run({source,tree,url},scenario,repeat) {
     assert.ok(report.observations.focus>=samples.length*.95);
     assert.equal(report.observations.contextLost,0);
     assert.equal(report.actions.every(action=>action.events.length===2),true);
+    if (wave===3) assert.ok(report.noticeEvents.length>0,'The route did not display an evacuation notice');
     await writeFile(resolve(dir,'frames.json'),JSON.stringify(samples));
   } catch(e) {report.errors.push(String(e.stack??e));}
   finally {

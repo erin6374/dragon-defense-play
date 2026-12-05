@@ -49,6 +49,20 @@ export async function runRegressions({chromium,url,head,output,backend}) {
       console.log('PERF01 PASS '+name);
     };
 
+    await check('evacuation notice reuses its background and retains text presentation',()=>{
+      const notice=document.getElementById('dd-evac-notice');
+      const style=getComputedStyle(notice);
+      return {background:style.backgroundImage,backgroundSize:style.backgroundSize,
+        shadow:style.boxShadow,border:style.borderTopWidth,position:style.position,visibility:style.display};
+    },r=>{
+      assert.match(r.background,/evacuation-notice-gradient\.png/);
+      assert.equal(r.backgroundSize,'100% 100%');
+      assert.notEqual(r.shadow,'none');
+      assert.equal(r.border,'2px');
+      assert.equal(r.position,'fixed');
+      assert.equal(r.visibility,'none');
+    });
+
     await check('sparse structural reset restores damage and leaves clean attributes alone',()=>{
       const q=window.__DD_QA,city=q.getCity(),T=window.__DD_THREE;
       q.repairAllBuildings();
@@ -389,9 +403,11 @@ export async function runRegressions({chromium,url,head,output,backend}) {
     await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:120000});
     await check('ordinary startup leaves PERF01 disabled',()=>{
       const entry=window.__DD_NORTH_BROAD.entries.find(e=>e.renderCull?.model===e.model);
+      const notice=document.getElementById('dd-evac-notice');
       return {prewarm:Boolean(window.__DD_PERF01),worldUpdates:entry.model.matrixWorldAutoUpdate,
-        health:window.__DD_QA.getSchoolHp(),sparseRestore:window.__DD_QA.getCity().presentationRestoreStats().enabled};
-    },r=>assert.deepEqual(r,{prewarm:false,worldUpdates:true,health:100,sparseRestore:false}));
+        health:window.__DD_QA.getSchoolHp(),sparseRestore:window.__DD_QA.getCity().presentationRestoreStats().enabled,
+        originalNotice:getComputedStyle(notice).backgroundImage.startsWith('linear-gradient(')};
+    },r=>assert.deepEqual(r,{prewarm:false,worldUpdates:true,health:100,sparseRestore:false,originalNotice:true}));
     assert.deepEqual(report.errors,[]);
     report.pass=true;
   } catch(e) {
