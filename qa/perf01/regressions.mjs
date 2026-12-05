@@ -39,6 +39,45 @@ export async function runRegressions({chromium,url,head,output,backend}) {
       console.log('PERF01 PASS '+name);
     };
 
+    await check('sparse structural reset restores damage and leaves clean attributes alone',()=>{
+      const q=window.__DD_QA,city=q.getCity(),T=window.__DD_THREE;
+      q.repairAllBuildings();
+      const parcel=city.buildings.find(b=>b.id==='1050174');
+      const before=city.presentationRestoreStats();
+      const fingerprint=()=>parcel.parts.map(p=>[
+        p.state,p.health,p.renderState,...p.position.toArray(),...p.size.toArray(),...p.rotation.toArray(),
+        Boolean(p.bucket.intactSlots?.has(p)),Boolean(p.bucket.brokenSlots?.has(p))
+      ]);
+      const clean=JSON.stringify(fingerprint());
+      const attributes=new Set(parcel.parts.flatMap(({bucket})=>[
+        bucket.mesh.instanceMatrix,bucket.mesh.instanceColor,bucket.broken.instanceMatrix
+      ]));
+      const versions=()=>Array.from(attributes,attr=>attr.version);
+      const stable=versions();
+      q.repairAllBuildings();
+      const repeated=city.presentationRestoreStats();
+      const cleanAttributes=JSON.stringify(stable)===JSON.stringify(versions());
+      const exposed=city.exposeInterior(parcel,new T.Vector3(parcel.x,parcel.floorHeight*.5,parcel.z),.8);
+      city.forceDamage(parcel,1);
+      q.renderFrame(null,0);
+      const damaged=parcel.damage;
+      const pending=city.presentationRestoreStats().pending;
+      q.repairAllBuildings();
+      const restored=city.presentationRestoreStats();
+      return {before,repeated,cleanAttributes,exposed,damaged,pending,restored,
+        damage:parcel.damage,restoredGeometry:clean===JSON.stringify(fingerprint())};
+    },r=>{
+      assert.equal(r.before.enabled,true);
+      assert.equal(r.repeated.last.rewritten,0);
+      assert.equal(r.cleanAttributes,true);
+      assert.ok(r.exposed>0&&r.pending>0);
+      assert.equal(r.damaged,1);
+      assert.equal(r.damage,0);
+      assert.equal(r.restored.pending,0);
+      assert.ok(r.restored.last.rewritten>0&&r.restored.last.rewritten<r.restored.last.components);
+      assert.equal(r.restoredGeometry,true);
+    });
+
     await check('traffic geometry sharing preserves triangles and per-vehicle control',async()=>{
       const T=window.__DD_THREE;
       const {buildRoadVehicle,captureVehicleResources,releaseVehicleResources,setRoadVehicleNight}=
@@ -340,8 +379,9 @@ export async function runRegressions({chromium,url,head,output,backend}) {
     await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:120000});
     await check('ordinary startup leaves PERF01 disabled',()=>{
       const entry=window.__DD_NORTH_BROAD.entries.find(e=>e.renderCull?.model===e.model);
-      return {prewarm:Boolean(window.__DD_PERF01),worldUpdates:entry.model.matrixWorldAutoUpdate,health:window.__DD_QA.getSchoolHp()};
-    },r=>assert.deepEqual(r,{prewarm:false,worldUpdates:true,health:100}));
+      return {prewarm:Boolean(window.__DD_PERF01),worldUpdates:entry.model.matrixWorldAutoUpdate,
+        health:window.__DD_QA.getSchoolHp(),sparseRestore:window.__DD_QA.getCity().presentationRestoreStats().enabled};
+    },r=>assert.deepEqual(r,{prewarm:false,worldUpdates:true,health:100,sparseRestore:false}));
     assert.deepEqual(report.errors,[]);
     report.pass=true;
   } catch(e) {

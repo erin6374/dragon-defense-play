@@ -46,7 +46,7 @@ export function createWindPlanting(T,roots){
  };
 }
 
-export function buildNeighborhood({scene,staticGroup,block,material,visualBank,grid,park13Data=null,park13TreesPreview=false,park13InteriorPreview=false,t01DestructionPreview=false}) {
+export function buildNeighborhood({scene,staticGroup,block,material,visualBank,grid,park13Data=null,park13TreesPreview=false,park13InteriorPreview=false,t01DestructionPreview=false,sparsePresentationRestore=false}) {
  const roadSurface=createBroadStreetSurface();
  const site=createBlockGround();
  const junctions=createJunctionApproaches(grid.streets);
@@ -99,7 +99,7 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
  const terrain=patchCraterDiscardShader(material(0x8d8a7e),'viewer-terrain-crater');
  block(staticGroup,0,-.69,-19,2400,.24,235,terrain);
 
- const city=createStructuralCity(THREE,scene,visualBank);
+ const city=createStructuralCity(THREE,scene,visualBank,{sparsePresentationRestore});
  for(const parcel of viewerParcels(grid.rows))city.addBuilding(parcel);
  const school=city.addBuilding({name:'tech-freire-school',...schoolGameEnvelope(grid.rows),
   stories:5,bays:6,school:true,kind:'brick'});
