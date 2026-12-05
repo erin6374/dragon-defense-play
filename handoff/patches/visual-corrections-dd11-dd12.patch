@@ -1,4 +1,4 @@
-﻿diff --git a/broad-street/expanded-neighborhood.mjs b/broad-street/expanded-neighborhood.mjs
+diff --git a/broad-street/expanded-neighborhood.mjs b/broad-street/expanded-neighborhood.mjs
 index c4b3d2e..4fc989d 100644
 --- a/broad-street/expanded-neighborhood.mjs
 +++ b/broad-street/expanded-neighborhood.mjs
@@ -13,17 +13,28 @@ index c4b3d2e..4fc989d 100644
      let hasFrustum = false;
 diff --git a/docs/preview13/VISUAL-CORRECTIONS-REPORT.md b/docs/preview13/VISUAL-CORRECTIONS-REPORT.md
 new file mode 100644
-index 0000000..d58fb07
+index 0000000..c6106ad
 --- /dev/null
 +++ b/docs/preview13/VISUAL-CORRECTIONS-REPORT.md
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,81 @@
 +# Visual System Corrections & Stabilization Report (`P13-D06-AG-VISUAL-CORRECTIONS`)
 +
-+- **Generated:** 2026-12-04T05:33:40Z
-+- **Assignment:** `P13-D06-AG-VISUAL-CORRECTIONS` (`#7398483518`, Auth `5d730126dfae6ddfb966713e1363e9af23acf142`)
 +- **Branch:** `work/preview13-visual-corrections`
++- **Resumed From:** `e98367fabef3725e28c329e087c87d5f25de5ccb`
 +- **Base Commit Preserved:** `73de5046265a4992b567024ad7e9d44327969193` (`work/preview13-corridor-refinement`)
-+- **Protected Targets Untouched:** `staging/preview13-c02`, `work/preview13-corridor-refinement`, `d6d66b34`, DD-10 T04.4 `placements.json`, `src/rendering/crater-holes.js`, `src/rendering/park13-expansion.js`.
++- **Director Authorization / Receipts:** `#7398483518` (Manifest `ac0332c5a1efebe38bf8b2ea9cdd6502e6d5de40`), initial receipt `#7402283909`, restart continuation receipt `#7428141527`
++- **Protected Targets Untouched:** `staging/preview13-c02`, `work/preview13-corridor-refinement`, `d6d66b34`, DD-10 `work/preview13-expanded-architecture`/`work/preview13-visual-world`, DD-13 `work/preview13-performance`, `src/rendering/crater-holes.js`, `src/rendering/park13-expansion.js`.
++
++---
++
++## Finalization Corrections (`DD-06 #7405636776` & `DD-13 #7404108627`)
++
++| Finding / Requirement | Correction Implemented | Primary Files & Symbols |
++| --- | --- | --- |
++| **DD-06 F02: Suppressed fire heated smoke (`disaster-realism-exp.js:970-971`)** | Removed `Math.max(0.2, ...)` floor that made `power <= 0.15` unreachable; added exported pure `fireEmissionPower(suppression)` (`clamp [0,1]`, `1 - clamped <= 0.15 + 1e-9 -> 0`) and excluded suppressed fires from `activeFireCount` / `rawDisaster` / `targetAsh` while preserving existing plumes to decay as cool residual smoke. | `src/rendering/disaster-realism-exp.js` (`fireEmissionPower`, `update`) |
++| **DD-06 F02: Duplicate damage-owner emissions (`disaster-realism-exp.js:754-763`)** | Replaced combined `buildings` + `northBroadEntries` push with canonical `buildings` (`targetBuildings`) deduplicated by owner key (`_seenDamageOwners`); indexed `northBroadEntries` into `_viewerGeoById` strictly for geometry bounds/anchor lookup, never as extra emitters. | `src/rendering/disaster-realism-exp.js` (`update`) |
++| **DD-06 F02: Recurring heated damage-only plumes (`disaster-realism-exp.js:1011-1037`)** | Removed recurring `underGlow = 0.64` damage-only plume loop; added finite cool dust (`underGlow = 0`, `heatedDamage = 0`) triggered solely on live upward damage deltas of tracked canonical owners, plus `spawnCounts` (`fire`, `crater`, `impact`, `damageDust`, `heatedDamage`) reset in `reset()`. | `src/rendering/disaster-realism-exp.js` (`spawnPlume`, `update`, `reset`, `stats`) |
++| **DD-13 #7403892941 / #7404108627: Replace adapter-local startup prewarm with PERF01 inputs** | Removed adapter-local `prewarm()` (`renderer.initTexture` / `renderer.compile` / `renderer.render` / scissor state) and removed `src/game.js:6277` startup invocation; exposed pure `warmupObjects()`, `warmupTextures()`, and `warmupInputs()` on `expansion3` adapter and `disasterRealism`, plus `collectVisualWarmupInputs()` / `__DD_QA.getVisualWarmupInputs()` returning empty arrays when default-off. | `src/rendering/expansion3-game-adapter.js`, `src/rendering/disaster-realism-exp.js`, `src/game.js` |
 +
 +---
 +
@@ -56,14 +67,14 @@ index 0000000..d58fb07
 +
 +---
 +
-+## Paired Hardware WebGL Verification (`tools/visual-corrections-verify.mjs`, ANGLE D3D11)
++## Paired Hardware WebGL Verification (`tools/visual-corrections-verify.mjs`, Edge ANGLE D3D11)
 +
-+| Mode | Opt-In Flags (`dr` / `ul` / `exp3Atmos`) | FPS Est | Frame P50 (ms) | Frame P95 (ms) | Render P95 (ms) | Draw Calls Med / Peak | Checks (`traffic` / `school` / `intercept` / `waterOff` / `resetZero`) | Errors |
-+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-+| `default-off` (`?c02=1&expansion3=1`) | `false / false / false` | **54.3** | 18.4 | 35.7 | 15.9 | 1421 / 1473 | `true / true / true / true / true` | **0** |
-+| `showcase-mobile` | `true / true / true` | **47.2** | 21.2 | 67.1 | 19.4 | 1360 / 1400 | `true / true / true / true / true` | **0** |
-+| `showcase-balanced` | `true / true / true` | **49.5** | 20.2 | 67.0 | 20.3 | 1367 / 1405 | `true / true / true / true / true` | **0** |
-+| `showcase-cinematic` | `true / true / true` | **52.6** | 19.0 | 61.2 | 18.0 | 1365 / 1405 | `true / true / true / true / true` | **0** |
++| Mode | Opt-In Flags (`dr` / `ul` / `exp3Atmos`) | Warmup Inputs (`obj` / `tex`) | FPS Est | Frame P50 (ms) | Frame P95 (ms) | Render P95 (ms) | Draw Calls Med / Peak | Checks (`traffic` / `school` / `intercept` / `waterOff` / `resetZero` / `resetSpawns`) | Errors |
++| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
++| `default-off` (`?c02=1&expansion3=1`) | `false / false / false` | `59 / 2` | **46.5** | 21.5 | 97.2 | 20.1 | 1428 / 1473 | `true / true / true / true / true / true` | **0** |
++| `showcase-mobile` | `true / true / true` | `64 / 2` | **47.6** | 21.0 | 89.9 | 20.1 | 1364 / 1400 | `true / true / true / true / true / true` | **0** |
++| `showcase-balanced` | `true / true / true` | `64 / 2` | **45.7** | 21.9 | 80.5 | 21.7 | 1372 / 1405 | `true / true / true / true / true / true` | **0** |
++| `showcase-cinematic` | `true / true / true` | `64 / 2` | **48.3** | 20.7 | 64.9 | 21.4 | 1365 / 1405 | `true / true / true / true / true / true` | **0** |
 +
 +### Live Browser Sweep Screenshots (`docs/preview13/evidence-visual-corrections/`)
 +- `01-street-landscape-day.png` — Default 16:9 street combat view (`1280x720`)
@@ -77,16 +88,16 @@ index 0000000..d58fb07
 +---
 +
 +## Automated Unit & Regression Suites (Post-Final-Edit)
-+- `tests/visual-corrections.mjs`: **4 / 4 PASS** (`exp3Atmos` absent/`0`/`1`/showcase, monotonic smoothstep & composed cache keys + receiver + unpatch, crater key composition + `prewarm` scissor/pose restore + continuous portrait/altitude sweep, DD-12 default-off + live uniform toggle + tier downgrade cleanup + dedup + `reset()` + `dispose()` unpatch)
-+- `tests/expansion3-game-poc.mjs`: **2 / 2 PASS**
-+- `tests/disaster-realism.mjs`: **2 / 2 PASS**
-+- `tests/urban-life-realism.mjs`: **4 / 4 PASS**
-+- `tests/consolidated-showcase.mjs`: **3 / 3 PASS**
-+- `tests/arch-refinement.mjs`: **3 / 3 PASS**
-+- `tests/corridor-refinement.mjs`: **5 / 5 PASS**
-+- `qa/frontage-contract.mjs`: **8 / 8 PASS**
-+- `tests/t043-water-visuals.mjs`: **PASS**
-+- `broad-street/expanded-neighborhood-audit.mjs`: **PASS** (`addedBuildings: 8681`, `meshCount: 320`, `nonFinite: 0`)
++- `tests/disaster-realism.mjs` (**3 / 3 PASS**, including DD-06 suppressed fire `suppression=1.0 / 0.9 / 0.85` zero heated smoke, duplicate owner dedup, active fire positive control, mid-run suppression with cool decay, finite cool `damageDust` with `heatedDamage === 0`, and full `reset()`)
++- `tests/visual-corrections.mjs` (**4 / 4 PASS**, including `exp3Atmos` absent/`0`/`1`/showcase, monotonic smoothstep & composed cache keys + receiver + unpatch, crater key composition + PERF01 `warmupInputs` without local prewarm + continuous portrait/altitude sweep, DD-12 default-off + live uniform toggle + tier downgrade cleanup + dedup + `reset()` + `dispose()` unpatch)
++- `tests/expansion3-game-poc.mjs` (**2 / 2 PASS**), `tests/urban-life-realism.mjs` (**4 / 4 PASS**), `tests/consolidated-showcase.mjs` (**3 / 3 PASS**), `tests/arch-refinement.mjs` (**3 / 3 PASS**), `tests/corridor-refinement.mjs` (**5 / 5 PASS**) -> **24 / 24 PASS**
++- `qa/frontage-contract.mjs` (**8 / 8 PASS**), `qa/facade-atlas-contract.mjs` (**PASS**), `qa/street-surface-contract.mjs` (**PASS**), `qa/skyline-ignition-contract.mjs` (**PASS**), `qa/smoke-plume-contract.mjs` (**PASS**), `qa/frame-governor-test.mjs` (**PASS**), `qa/check-build-info.mjs` (**PASS**), `tests/t043-water-visuals.mjs` (**PASS**), `broad-street/expanded-neighborhood-audit.mjs` (**PASS**, `addedBuildings: 8681`, `meshCount: 320`, `nonFinite: 0`), `qa/windows-preview-server-test.py` (**8 / 8 PASS**)
++
++---
++
++## Modular Patches (`73de5046..HEAD`)
++- `handoff/patches/visual-corrections-runtime-only.patch`: narrow code-only patch (`src/game.js`, `src/rendering/disaster-realism-exp.js`, `src/rendering/expansion3-atmosphere-exp.js`, `src/rendering/expansion3-game-adapter.js`, `broad-street/expanded-neighborhood.mjs`, `showcase/launch-showcase.ps1`) for DD-03 / DD-10 / DD-13 composition.
++- `handoff/patches/visual-corrections-dd11-dd12.patch`: full text diff including focused unit tests (`tests/disaster-realism.mjs`, `tests/visual-corrections.mjs`) and verification tooling (`tools/corridor-visual-audit.mjs`, `tools/visual-corrections-verify.mjs`).
 diff --git a/showcase/launch-showcase.ps1 b/showcase/launch-showcase.ps1
 index 278192a..61281de 100644
 --- a/showcase/launch-showcase.ps1
@@ -101,7 +112,7 @@ index 278192a..61281de 100644
    $Url += "&wave=$Wave"
  }
 diff --git a/src/game.js b/src/game.js
-index 6165491..560f3d8 100644
+index 6165491..9f4d966 100644
 --- a/src/game.js
 +++ b/src/game.js
 @@ -86,12 +86,14 @@ const combinedPreview=previewOptions.get('c02')==='1'||previewOptions.get('c01')
@@ -233,7 +244,29 @@ index 6165491..560f3d8 100644
   updateHud();if(hp<=0)gameOver();
  }
  // v5.0 Preview 2: chapter progression is deliberately isolated from combat systems.
-@@ -6726,7 +6735,8 @@ for(let i=shots.length-1;i>=0;i--){const s=shots[i];shotPrevious.copy(s.mesh.pos
+@@ -6261,11 +6270,16 @@ function safelyStart(){
+   }
+  }
+ }
+-if(neighborhood.expansion3){
+- renderer.setSize(innerWidth,innerHeight,false);
+- camera.aspect=innerWidth/Math.max(1,innerHeight);
+- camera.updateProjectionMatrix();
+- neighborhood.expansion3.prewarm({renderer,camera});
++function collectVisualWarmupInputs(){
++ const objects=[];const textures=[];const readiness=[];const seenObj=new Set();const seenTex=new Set();
++ for(const source of [neighborhood?.expansion3,disasterRealism]){
++  const inp=source?.warmupInputs?.();
++  if(!inp)continue;
++  for(const o of inp.objects||[]){if(o&&!seenObj.has(o)){seenObj.add(o);objects.push(o);}}
++  for(const t of inp.textures||[]){if(t&&!seenTex.has(t)){seenTex.add(t);textures.push(t);}}
++  for(const r of inp.readiness||[]){if(r)readiness.push(r);}
++ }
++ return {objects,textures,readiness};
+ }
+ window.__DD_BOOT_OK=true;
+ const QUERY_PARAMS=new URLSearchParams(location.search);
+@@ -6726,7 +6740,8 @@ for(let i=shots.length-1;i>=0;i--){const s=shots[i];shotPrevious.copy(s.mesh.pos
      flashAt(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,2.8);
      cinematicFX.shock(m.mesh.position,4.2);
     }
@@ -243,7 +276,7 @@ index 6165491..560f3d8 100644
     emitMeteorShrapnel(m.mesh.position,Math.min(3,m.size));
     checkBossFracture(m);
     if(m.hp>0){
-@@ -6744,7 +6754,7 @@ for(let i=shots.length-1;i>=0;i--){const s=shots[i];shotPrevious.copy(s.mesh.pos
+@@ -6744,7 +6759,7 @@ for(let i=shots.length-1;i>=0;i--){const s=shots[i];shotPrevious.copy(s.mesh.pos
       sound('dragonRoar',{variant:'challenge'});
       cinematicFX.shock(m.mesh.position,9.0);
      }
@@ -252,7 +285,7 @@ index 6165491..560f3d8 100644
      remove(meteors,hitIndex);updateHud();
     }
     s.life=0;
-@@ -7211,14 +7221,16 @@ if(m.grounded){
+@@ -7211,14 +7226,16 @@ if(m.grounded){
      const count=m.kind==='flaming'?5:3;
      for(let k=0;k<count;k++)ignite(m.target.x+(Math.random()-.5)*m.size*4,Math.max(.4,m.target.y),m.target.z+(Math.random()-.5)*2);
     }
@@ -271,7 +304,7 @@ index 6165491..560f3d8 100644
     emitMeteorShrapnel(m.target,Math.min(10,3+m.size*2.5));
     sound('impact',{x:m.target.x});
     const pieceCount=Math.min(16,Math.round(5+m.size*3.0));
-@@ -7236,14 +7248,15 @@ if(m.grounded){
+@@ -7236,14 +7253,15 @@ if(m.grounded){
   // Central fireball kills small meteors instantly; fringe hits chip larger rocks.
   const force=fireballMeteorDamage(m,b.playerFire,shockDamage(dist,reach,easyMode()));m.hp-=force;
   if(!m.boss&&m.size<2.0)m.mesh.scale.multiplyScalar(Math.max(.75,1-force*.035));
@@ -289,7 +322,7 @@ index 6165491..560f3d8 100644
   }}
  updateTransientDebris(dt);if(toastTimer>0&&(toastTimer-=dt)<=0)document.getElementById('toast').textContent=''}
  // Shared visual-only aging of existing blasts and debris; no damage or scoring.
-@@ -7444,7 +7457,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
+@@ -7444,7 +7462,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
   const renderCamera=captureCamera||camera;
   disasterRealism.update(cameraDt,{camera:renderCamera,darkness:displayedDarkness,meteors,fires:schoolFire,craters,buildings:neighborhood.targetBuildings,northBroadEntries:northBroadModels?.entries,schoolDamage,wave});
   urbanLifeRealism.update(cameraDt,{camera:renderCamera,darkness:displayedDarkness,cars,parkedCars,helicopters,policeBlockades,blockadeVisible:policeBlockadeGroup.visible});
@@ -298,19 +331,20 @@ index 6165491..560f3d8 100644
   // Reversible lighting grade: restore the authoritative lighting state after each frame.
   const grade=worldLook.lightWeight;
   if(grade){t04SavedSun.copy(sun.color);t04SavedAmbient.copy(ambience.color);t04SavedSunIntensity=sun.intensity;t04SavedAmbientIntensity=ambience.intensity;
-@@ -7577,6 +7590,7 @@ window.__DD_QA={snap,
+@@ -7577,6 +7595,8 @@ window.__DD_QA={snap,
     getCinematicStats:()=>cinematicFX.stats?cinematicFX.stats():null,
      disasterRealismStats:()=>disasterRealism.stats(),
      setDisasterRealism:(opts={})=>{if(typeof opts.enabled==='boolean'){disasterRealismEnabled=opts.enabled;disasterRealism.setEnabled(opts.enabled);}if(typeof opts.quality==='string'){disasterRealism.setQuality(opts.quality);visualPreset=opts.quality;applyVisualPreset();}return disasterRealism.stats();},
 +    setExp3Atmos:(on)=>{neighborhood.expansion3?.setAtmosEnabled?.(Boolean(on));return neighborhood.expansion3?.stats?.()??null;},
++    getVisualWarmupInputs:()=>collectVisualWarmupInputs(),
      urbanLifeStats:()=>urbanLifeRealism.stats(),
      setUrbanLifeRealism:(opts={})=>{if(typeof opts.enabled==='boolean'){urbanLifeRealismEnabled=opts.enabled;urbanLifeRealism.setEnabled(opts.enabled);for(const p of parkedCars)p.root.visible=!p.destroyed;}if(typeof opts.quality==='string'){urbanLifeRealism.setQuality(opts.quality);visualPreset=opts.quality;applyVisualPreset();}return urbanLifeRealism.stats();},
     getCinematicVisualBank:()=>visualBank,
 diff --git a/src/rendering/disaster-realism-exp.js b/src/rendering/disaster-realism-exp.js
-index dbdee8c..0276d85 100644
+index dbdee8c..e811138 100644
 --- a/src/rendering/disaster-realism-exp.js
 +++ b/src/rendering/disaster-realism-exp.js
-@@ -39,6 +39,30 @@ const QUALITY_PROFILES = Object.freeze({
+@@ -39,10 +39,41 @@ const QUALITY_PROFILES = Object.freeze({
    })
  });
  
@@ -341,7 +375,18 @@ index dbdee8c..0276d85 100644
  function resolveProfile(preset) {
    return QUALITY_PROFILES[preset] || QUALITY_PROFILES.balanced;
  }
-@@ -52,6 +76,16 @@ function uploadPrefix(attribute, instances, stride) {
+ 
++export function fireEmissionPower(suppression) {
++  const rawSup = Number.isFinite(suppression) ? suppression : 0;
++  const clampedSup = Math.min(1, Math.max(0, rawSup));
++  const power = 1 - clampedSup;
++  return power <= 0.15 + 1e-9 ? 0 : power;
++}
++
+ function uploadPrefix(attribute, instances, stride) {
+   if (!attribute || instances <= 0) return;
+   if (typeof attribute.addUpdateRange === 'function' && typeof attribute.clearUpdateRanges === 'function') {
+@@ -52,6 +83,16 @@ function uploadPrefix(attribute, instances, stride) {
    attribute.needsUpdate = true;
  }
  
@@ -358,7 +403,7 @@ index dbdee8c..0276d85 100644
  // Fast deterministic PRNG for zero-GC visual placement/shimmer
  function mulberry(seed) {
    let a = seed >>> 0;
-@@ -75,9 +109,7 @@ function createWakeConeGeometry() {
+@@ -75,9 +116,7 @@ function createWakeConeGeometry() {
    const uvs = [];
    const indices = [];
    for (let iy = 0; iy <= heightSegs; iy++) {
@@ -369,7 +414,7 @@ index dbdee8c..0276d85 100644
      let r, y;
      if (v <= 0.14) {
        const k = v / 0.14;
-@@ -125,14 +157,18 @@ float drFbm(vec2 p,float detail){
+@@ -125,14 +164,25 @@ float drFbm(vec2 p,float detail){
  }
  `;
  
@@ -386,15 +431,25 @@ index dbdee8c..0276d85 100644
 +  let dedupedEvents = 0;
 +  let lastSurfaceType = 'none';
 +  let lastCraterHaloCount = 0;
++  const spawnCounts = {
++    fire: 0,
++    crater: 0,
++    impact: 0,
++    damageDust: 0,
++    heatedDamage: 0
++  };
  
    const group = new THREE.Group();
    group.name = 'disaster-realism-exp';
-@@ -154,7 +190,42 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -154,7 +204,45 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
    const _v3 = new THREE.Vector3();
    const _col = new THREE.Color();
    const _q = new THREE.Quaternion();
 -  const _rng = mulberry(0xD15A57E);
 +  const _damagedCache = [];
++  const _seenDamageOwners = new Set();
++  const _viewerGeoById = new Map();
++  const _lastOwnerDamage = new Map();
 +  let _rng = mulberry(0xD15A57E);
 +
 +  // Sliding event deduplication buffer against double/triple impact & blast calls
@@ -433,7 +488,7 @@ index dbdee8c..0276d85 100644
  
    // -------------------------------------------------------------------------
    // 1. VOLUMETRIC METEOR BOW-SHOCK & ATMOSPHERIC ENTRY PLASMA WAKE POOL
-@@ -196,14 +267,11 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -196,14 +284,11 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
        void main(){
          float t=uTime*(4.6+vParams.w*1.8)+vParams.z;
          float v=clamp(vUv.y,0.0,1.0);
@@ -448,7 +503,7 @@ index dbdee8c..0276d85 100644
          float edgeGlow=mix(0.32,0.92,pow(vViewRim,0.75));
          float alpha=(bow*0.44+tailMask*(0.22+filaments*0.62))*edgeGlow*vParams.x;
          alpha*=mix(0.95,0.78,uDarkness);
-@@ -221,7 +289,8 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -221,7 +306,8 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
    });
    const wakeMesh = new THREE.InstancedMesh(wakeGeo, wakeMat, MAX_WAKES);
    wakeMesh.name = 'disaster-meteor-wakes';
@@ -458,7 +513,7 @@ index dbdee8c..0276d85 100644
    wakeMesh.count = 0;
    wakeMesh.renderOrder = 3;
    wakeMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-@@ -270,7 +339,6 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -270,7 +356,6 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
          float alpha=0.0;
          vec3 col=vColor;
          if(mode<0.5){
@@ -466,7 +521,7 @@ index dbdee8c..0276d85 100644
            float ringPos=mix(0.28,0.92,prog);
            float th=max(0.04,vParams.w*(1.0-prog*0.4));
            float wave=exp(-pow((r-ringPos)/th,2.0));
-@@ -278,7 +346,6 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -278,7 +363,6 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
            alpha=(wave*0.85+innerGlow*0.62)*vParams.y*(1.0-prog);
            col=mix(vColor,vec3(1.0,0.95,0.82),clamp(wave*0.6+innerGlow*0.7,0.0,1.0));
          }else{
@@ -474,7 +529,7 @@ index dbdee8c..0276d85 100644
            float ang=atan(c.y,c.x);
            float pulse=0.78+0.22*sin(uTime*3.6+vParams.w+sin(ang*5.0));
            float rim=exp(-pow((r-0.36)/0.22,2.0));
-@@ -297,7 +364,8 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -297,7 +381,8 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
    });
    const ringMesh = new THREE.InstancedMesh(ringPlaneGeo, ringMat, MAX_RINGS);
    ringMesh.name = 'disaster-shock-and-rim-rings';
@@ -484,7 +539,7 @@ index dbdee8c..0276d85 100644
    ringMesh.count = 0;
    ringMesh.renderOrder = 2;
    ringMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-@@ -352,7 +420,8 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -352,7 +437,8 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
    });
    const streakMesh = new THREE.InstancedMesh(streakGeo, streakMat, MAX_STREAKS);
    streakMesh.name = 'disaster-ejecta-streaks';
@@ -494,7 +549,7 @@ index dbdee8c..0276d85 100644
    streakMesh.count = 0;
    streakMesh.renderOrder = 4;
    streakMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-@@ -404,14 +473,12 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -404,14 +490,12 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
          float dist=length(p);
          if(dist>1.0)discard;
          float t=uTime*0.38+vParams.z;
@@ -509,7 +564,7 @@ index dbdee8c..0276d85 100644
          float topRim=clamp(vUv.y*0.72+n*0.45-0.08,0.0,1.0);
          vec3 coreSoot=mix(vColor*0.85,vec3(0.06,0.06,0.07),vParams.w);
          vec3 rimColor=mix(vec3(0.36,0.35,0.34),vec3(0.18,0.20,0.28),uDarkness);
-@@ -429,7 +496,8 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -429,7 +513,8 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
    });
    const plumeMesh = new THREE.InstancedMesh(plumeGeo, plumeMat, MAX_PLUMES);
    plumeMesh.name = 'disaster-smoke-plumes';
@@ -519,7 +574,7 @@ index dbdee8c..0276d85 100644
    plumeMesh.count = 0;
    plumeMesh.renderOrder = 2;
    plumeMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-@@ -486,7 +554,8 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -486,7 +571,8 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
    });
    const ashMesh = new THREE.InstancedMesh(ashGeo, ashMat, MAX_ASH);
    ashMesh.name = 'disaster-ash-cinders';
@@ -529,7 +584,7 @@ index dbdee8c..0276d85 100644
    ashMesh.count = 0;
    ashMesh.renderOrder = 3;
    ashMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-@@ -495,21 +564,29 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -495,21 +581,29 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
    group.add(ashMesh);
  
    const ashPool = Array.from({ length: MAX_ASH }, (_, idx) => ({
@@ -568,7 +623,7 @@ index dbdee8c..0276d85 100644
      const slot = ringsPool[ringHead];
      ringHead = (ringHead + 1) % profile.maxRings;
      _col.setHex(colorHex);
-@@ -523,7 +600,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -523,7 +617,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
    }
  
    function spawnStreaks(x, y, z, count, power = 1.0, colorHex = 0xff8b28) {
@@ -577,16 +632,29 @@ index dbdee8c..0276d85 100644
      const maxBudget = profile.maxStreaks;
      const num = Math.min(28, Math.max(2, Math.round(count)));
      _col.setHex(colorHex);
-@@ -549,7 +626,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -548,8 +642,8 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+     }
    }
  
-   function spawnPlume(x, y, z, vx, vy, vz, life, size0, size1, maxAlpha, underGlow, soot, rgb) {
+-  function spawnPlume(x, y, z, vx, vy, vz, life, size0, size1, maxAlpha, underGlow, soot, rgb) {
 -    if (!isEnabled) return;
++  function spawnPlume(x, y, z, vx, vy, vz, life, size0, size1, maxAlpha, underGlow, soot, rgb, source = null) {
 +    if (!isEnabled || isDisposed) return;
      const slot = plumesPool[plumeHead];
      plumeHead = (plumeHead + 1) % profile.maxPlumes;
      slot.active = true;
-@@ -568,37 +645,61 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -563,42 +657,72 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+     slot.underGlow = underGlow;
+     slot.soot = soot;
+     slot.r = rgb[0]; slot.g = rgb[1]; slot.b = rgb[2];
++    if (source && Object.prototype.hasOwnProperty.call(spawnCounts, source)) {
++      spawnCounts[source]++;
++      if (source === 'damageDust' && underGlow > 0) {
++        spawnCounts.heatedDamage++;
++      }
++    }
+   }
+ 
    function resolveThreatPalette(m) {
      const kind = m.kind || '';
      const p = m.isPowerup || '';
@@ -667,7 +735,7 @@ index dbdee8c..0276d85 100644
            z + Math.sin(ang) * 0.7,
            Math.cos(ang) * spd + 0.8,
            2.2 + _rng() * 2.4 * power,
-@@ -607,27 +708,31 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -607,27 +731,32 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
            2.0 + power * 1.1,
            5.8 + power * 2.4,
            0.52,
@@ -676,7 +744,8 @@ index dbdee8c..0276d85 100644
 -          [0.22, 0.20, 0.19]
 +          (power >= 1.1 ? 0.62 : 0.28) * spec.glow,
 +          spec.soot,
-+          spec.smokeRgb
++          spec.smokeRgb,
++          'impact'
          );
        }
      }
@@ -708,30 +777,56 @@ index dbdee8c..0276d85 100644
      group.visible = isEnabled;
      if (!isEnabled) {
        wakeMesh.count = ringMesh.count = streakMesh.count = plumeMesh.count = ashMesh.count = 0;
-@@ -645,14 +750,18 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -645,18 +774,42 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
      const schoolDamage = Number(state.schoolDamage || 0);
      const wave = Number(state.wave || 1);
  
 -    // Compute unified disaster severity scalar (0..1)
 -    let damagedBuildings = 0;
-+    // Single combined damage pass (populates reusable _damagedCache without duplicate array scans)
++    // Canonical damage-owner pass (sole damage authority = buildings; viewer entries = geometry lookup only)
 +    _damagedCache.length = 0;
++    _seenDamageOwners.clear();
++    _viewerGeoById.clear();
++    for (let i = 0; i < northBroadEntries.length; i++) {
++      const e = northBroadEntries[i];
++      const id = e?.def?.id ?? e?.targetBuilding?.id ?? e?.id;
++      if (id != null && !_viewerGeoById.has(String(id))) {
++        _viewerGeoById.set(String(id), e);
++      }
++    }
      for (let i = 0; i < buildings.length; i++) {
 -      if ((buildings[i].damage || 0) > 0.22) damagedBuildings++;
 +      const b = buildings[i];
-+      if ((b.damage || 0) > 0.22) _damagedCache.push(b);
++      if (!b) continue;
++      const ownerKey = b.id != null
++        ? String(b.id)
++        : (b.targetBuilding?.id != null
++            ? String(b.targetBuilding.id)
++            : (b.def?.id != null ? String(b.def.id) : b));
++      if (_seenDamageOwners.has(ownerKey)) continue;
++      _seenDamageOwners.add(ownerKey);
++      const dmg = Number.isFinite(b.damage) ? b.damage : 0;
++      if (dmg > 0.22) _damagedCache.push(b);
      }
-     for (let i = 0; i < northBroadEntries.length; i++) {
+-    for (let i = 0; i < northBroadEntries.length; i++) {
 -      if ((northBroadEntries[i].damage || 0) > 0.22) damagedBuildings++;
-+      const e = northBroadEntries[i];
-+      if ((e.damage || 0) > 0.22) _damagedCache.push(e);
-     }
 +    const damagedBuildings = _damagedCache.length;
++
++    let activeFireCount = 0;
++    for (let i = 0; i < fires.length; i++) {
++      const f = fires[i];
++      if (f && f.root?.position && fireEmissionPower(f.suppression) > 0) activeFireCount++;
+     }
 +
      const rawDisaster = Math.max(
        schoolDamage * 0.95,
        Math.min(1, damagedBuildings * 0.12),
-@@ -669,6 +778,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+-      Math.min(1, fires.length * 0.14 + craters.length * 0.16),
++      Math.min(1, activeFireCount * 0.14 + craters.length * 0.16),
+       wave >= 12 ? 0.35 : 0
+     );
+     disasterLevel = Math.max(0, Math.min(1, disasterLevel + (rawDisaster - disasterLevel) * Math.min(1, clampedDt * 1.5)));
+@@ -669,6 +822,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
  
      // 1. Update airborne meteor atmospheric entry bow-shocks & wakes
      let wakeIdx = 0;
@@ -739,7 +834,7 @@ index dbdee8c..0276d85 100644
      const maxWakes = profile.maxWakes;
      for (let i = 0; i < meteors.length && wakeIdx < maxWakes; i++) {
        const m = meteors[i];
-@@ -676,20 +786,26 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -676,20 +830,26 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
        const spdSq = m.vel ? m.vel.lengthSq() : 0;
        if (spdSq < 1.5) continue;
        const spd = Math.sqrt(spdSq);
@@ -769,7 +864,7 @@ index dbdee8c..0276d85 100644
        const hotCore = (m.burning || m.isPowerup || m.boss || m.fastImpact) ? 0.95 : 0.35;
        wakeColors.setXYZ(wakeIdx, r, g, b);
        wakeParams.setXYZW(
-@@ -700,16 +816,13 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -700,16 +860,13 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
          Math.min(2.5, spd / 18)
        );
  
@@ -789,7 +884,7 @@ index dbdee8c..0276d85 100644
          slot.vx = -_v1.x * spd * 0.28 + (_rng() - 0.5) * 4.0;
          slot.vy = -_v1.y * spd * 0.28 + (_rng() - 0.5) * 3.0;
          slot.vz = -_v1.z * spd * 0.28 + (_rng() - 0.5) * 3.0;
-@@ -719,11 +832,11 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -719,11 +876,11 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
          slot.r = r; slot.g = g; slot.b = b;
          slot.gravity = 4.0;
        }
@@ -802,7 +897,7 @@ index dbdee8c..0276d85 100644
        uploadPrefix(wakeMesh.instanceMatrix, wakeIdx, 16);
        uploadPrefix(wakeColors, wakeIdx, 3);
        uploadPrefix(wakeParams, wakeIdx, 4);
-@@ -731,6 +844,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -731,6 +888,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
  
      // 2. Update ground shockwaves & active crater thermal rim halos
      let ringIdx = 0;
@@ -810,7 +905,7 @@ index dbdee8c..0276d85 100644
      for (let i = 0; i < profile.maxRings; i++) {
        const r = ringsPool[i];
        if (!r.active) continue;
-@@ -741,6 +855,9 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -741,6 +899,9 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
        }
        const prog = Math.min(1, r.age / r.life);
        const scale = r.maxR * (0.28 + 0.72 * Math.pow(prog, 0.48));
@@ -820,7 +915,7 @@ index dbdee8c..0276d85 100644
        _dummy.position.set(r.x, r.y, r.z);
        _dummy.rotation.set(0, 0, 0);
        _dummy.scale.set(scale, 1, scale);
-@@ -750,10 +867,14 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -750,10 +911,14 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
        ringParams.setXYZW(ringIdx, prog, r.alpha, 0.0, r.thickness);
        ringIdx++;
      }
@@ -835,7 +930,7 @@ index dbdee8c..0276d85 100644
        _dummy.position.set(c.x, 0.09, c.z);
        _dummy.rotation.set(0, 0, 0);
        _dummy.scale.set(rad, 1, rad);
-@@ -764,8 +885,10 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -764,8 +929,10 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
        ringParams.setXYZW(ringIdx, 0, 0.65 * lifeFade, 1.0, i * 1.9);
        ringIdx++;
      }
@@ -846,7 +941,7 @@ index dbdee8c..0276d85 100644
        uploadPrefix(ringMesh.instanceMatrix, ringIdx, 16);
        uploadPrefix(ringColors, ringIdx, 3);
        uploadPrefix(ringParams, ringIdx, 4);
-@@ -773,6 +896,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -773,6 +940,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
  
      // 3. Update ballistic ejecta & spark streaks (velocity-aligned quads)
      let streakIdx = 0;
@@ -854,7 +949,7 @@ index dbdee8c..0276d85 100644
      const camRight = _v2;
      const camUp = _v3;
      let camYawAngle = 0;
-@@ -799,6 +923,10 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -799,6 +967,10 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
          s.vy = Math.abs(s.vy) * 0.25;
        }
  
@@ -865,7 +960,7 @@ index dbdee8c..0276d85 100644
        const prog = s.age / s.life;
        const spd = Math.hypot(s.vx, s.vy, s.vz);
        const len = Math.max(s.width * 2.5, Math.min(4.2, spd * 0.14));
-@@ -821,19 +949,19 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -821,26 +993,26 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
      }
      streakMesh.count = streakIdx;
      if (streakIdx > 0) {
@@ -876,7 +971,7 @@ index dbdee8c..0276d85 100644
      }
  
 -    // 4. Emit buoyant rising smoke columns over active fires, craters & damaged blocks
-+    // 4. Emit buoyant rising smoke columns over active fires, craters & cached damaged blocks
++    // 4. Emit buoyant rising smoke columns over active fires, craters & finite cool damage-step dust
      plumeSpawnAccumulator += clampedDt * profile.plumeSpawnRate;
      if (plumeSpawnAccumulator >= 0.045) {
        plumeSpawnAccumulator = 0;
@@ -885,22 +980,49 @@ index dbdee8c..0276d85 100644
  
 -      // Active building & street fires produce tall dark soot pillars illuminated beneath
        for (let i = 0; i < fires.length && i < 12; i++) {
-         if (_rng() > 0.78) continue;
+-        if (_rng() > 0.78) continue;
          const f = fires[i];
-@@ -859,7 +987,6 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+-        const pos = f.root?.position;
++        const pos = f?.root?.position;
+         if (!pos) continue;
+-        const power = Math.max(0.2, 1 - (f.suppression || 0));
+-        if (power <= 0.15) continue;
++        const power = fireEmissionPower(f.suppression);
++        if (power <= 0) continue;
++        if (_rng() > 0.78) continue;
+         const sz = (f.size || 1.3) * (0.9 + power * 0.65);
+         spawnPlume(
+           pos.x + (_rng() - 0.5) * 2.2,
+@@ -855,14 +1027,14 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+           0.78 * power,
+           1.05 * power,
+           0.90,
+-          [0.12, 0.11, 0.12]
++          [0.12, 0.11, 0.12],
++          'fire'
          );
        }
  
 -      // Smoldering craters emit medium soot/ash plumes
        for (let i = 0; i < craters.length && i < 6; i++) {
          const c = craters[i];
-         if (!c || c.waterOnly || c.life <= 0 || _rng() > 0.65) continue;
-@@ -880,48 +1007,29 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+-        if (!c || c.waterOnly || c.life <= 0 || _rng() > 0.65) continue;
++        if (!c || c.waterOnly || c.suppressed || c.life <= 0 || _rng() > 0.65) continue;
+         spawnPlume(
+           c.x + (_rng() - 0.5) * 1.6,
+           0.7,
+@@ -876,60 +1048,53 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+           0.62,
+           0.80,
+           0.80,
+-          [0.16, 0.15, 0.14]
++          [0.16, 0.15, 0.14],
++          'crater'
          );
        }
  
 -      // Damaged foreground & North Broad buildings emit tall disaster smoke columns visible from aerial view
-       let emittedDamaged = 0;
+-      let emittedDamaged = 0;
 -      for (let i = 0; i < buildings.length && emittedDamaged < 4; i++) {
 -        const b = buildings[i];
 -        if ((b.damage || 0) <= 0.22 || _rng() > 0.55) continue;
@@ -927,41 +1049,59 @@ index dbdee8c..0276d85 100644
 -        const pos = e.def || e;
 -        const cx = pos.x ?? e.centerX ?? 0;
 -        const cz = pos.z ?? e.centerZ ?? -12;
-+      for (let i = 0; i < _damagedCache.length && emittedDamaged < 8; i++) {
-+        if (_rng() > 0.55) continue;
+-        const ch = pos.h ?? 14;
+-        emittedDamaged++;
++      // Finite cool dust ONLY on live canonical damage increase (never recurring heated plumes)
++      for (let i = 0; i < _damagedCache.length; i++) {
 +        const entry = _damagedCache[i];
-+        const pos = entry.def || entry;
-+        const cx = pos.x ?? entry.centerX ?? 0;
-+        const cz = pos.z ?? entry.centerZ ?? -12;
-         const ch = pos.h ?? 14;
-+        const cw = pos.w ?? 10;
-+        const cd = pos.d ?? 10;
-         emittedDamaged++;
++        const ownerKey = entry.id != null
++          ? String(entry.id)
++          : (entry.targetBuilding?.id != null
++              ? String(entry.targetBuilding.id)
++              : (entry.def?.id != null ? String(entry.def.id) : entry));
++        const dmg = Number.isFinite(entry.damage) ? entry.damage : 0;
++        const prevDmg = _lastOwnerDamage.get(ownerKey);
++        _lastOwnerDamage.set(ownerKey, dmg);
++        if (prevDmg === undefined || dmg <= prevDmg + 0.02) continue;
++        const geoEntry = typeof ownerKey === 'string' ? _viewerGeoById.get(ownerKey) : null;
++        const pos = geoEntry?.anchor || geoEntry?.def || entry.def || entry;
++        const bounds = geoEntry?.worldBounds;
++        const cx = pos.x ?? entry.x ?? entry.centerX ?? 0;
++        const cz = pos.z ?? entry.z ?? entry.centerZ ?? -12;
++        const ch = bounds ? Math.max(4, bounds.maxY - bounds.minY) : (pos.h ?? entry.h ?? 14);
++        const cw = bounds ? Math.max(4, bounds.maxX - bounds.minX) : (pos.w ?? entry.w ?? 10);
++        const cd = bounds ? Math.max(4, bounds.maxZ - bounds.minZ) : (pos.d ?? entry.d ?? 10);
          spawnPlume(
 -          cx + (_rng() - 0.5) * 6,
 -          Math.max(6, ch * 0.72),
 -          cz + (_rng() - 0.5) * 5,
-+          cx + (_rng() - 0.5) * cw * 0.45,
-+          Math.max(6, ch * (1 - (entry.damage || 0) * 0.3)),
-+          cz + (_rng() - 0.5) * cd * 0.35,
-           windX * 1.2,
+-          windX * 1.2,
 -          7.8 + _rng() * 4.0,
-+          7.6 + _rng() * 4.0,
-           windZ,
+-          windZ,
 -          9.5 + _rng() * 3.2,
 -          5.0,
 -          20.0,
 -          0.76,
 -          0.68,
-+          9.4 + _rng() * 3.0,
-+          4.8,
-+          19.5,
-+          0.75,
-+          0.64,
-           0.90,
-           [0.11, 0.11, 0.12]
+-          0.90,
+-          [0.11, 0.11, 0.12]
++          cx + (_rng() - 0.5) * cw * 0.35,
++          Math.max(4, ch * (1 - dmg * 0.3)),
++          cz + (_rng() - 0.5) * cd * 0.35,
++          windX * 0.85,
++          3.4 + _rng() * 2.0,
++          windZ * 0.7,
++          2.6 + _rng() * 1.1,
++          3.4,
++          9.5,
++          0.42,
++          0.0,
++          0.25,
++          [0.36, 0.34, 0.32],
++          'damageDust'
          );
-@@ -930,6 +1038,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+       }
+     }
  
      // Advect and render active plumes
      let plumeIdx = 0;
@@ -969,7 +1109,7 @@ index dbdee8c..0276d85 100644
      for (let i = 0; i < profile.maxPlumes; i++) {
        const p = plumesPool[i];
        if (!p.active) continue;
-@@ -939,7 +1048,6 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -939,7 +1104,6 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
          continue;
        }
        const prog = p.age / p.life;
@@ -977,7 +1117,7 @@ index dbdee8c..0276d85 100644
        p.vx += clampedDt * 0.22;
        p.vy *= Math.max(0, 1 - clampedDt * 0.12);
        p.x += p.vx * clampedDt;
-@@ -947,6 +1055,10 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -947,6 +1111,10 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
        p.z += p.vz * clampedDt;
        p.rot += p.rotVel * clampedDt;
  
@@ -988,7 +1128,7 @@ index dbdee8c..0276d85 100644
        const size = p.size0 + (p.size1 - p.size0) * Math.pow(prog, 0.62);
        const fadeIn = Math.min(1, prog / 0.14);
        const fadeOut = Math.pow(Math.max(0, 1 - prog), 1.35);
-@@ -966,6 +1078,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -966,25 +1134,30 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
      }
      plumeMesh.count = plumeIdx;
      if (plumeIdx > 0) {
@@ -996,8 +1136,11 @@ index dbdee8c..0276d85 100644
        uploadPrefix(plumeMesh.instanceMatrix, plumeIdx, 16);
        uploadPrefix(plumeColors, plumeIdx, 3);
        uploadPrefix(plumeParams, plumeIdx, 4);
-@@ -975,16 +1088,20 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
-     const targetAsh = Math.round(profile.maxAsh * Math.max(0.08, disasterLevel * 0.85 + Math.min(0.45, fires.length * 0.08)));
+     }
+ 
+     // 5. Update ambient drifting ash & windblown cinders scaling smoothly with disaster progression
+-    const targetAsh = Math.round(profile.maxAsh * Math.max(0.08, disasterLevel * 0.85 + Math.min(0.45, fires.length * 0.08)));
++    const targetAsh = Math.round(profile.maxAsh * Math.max(0.08, disasterLevel * 0.85 + Math.min(0.45, activeFireCount * 0.08)));
      let ashIdx = 0;
      const camX = renderCamera ? renderCamera.position.x : 0;
 +    minX = Infinity; maxX = -Infinity; minY = Infinity; maxY = -Infinity; minZ = Infinity; maxZ = -Infinity;
@@ -1018,7 +1161,7 @@ index dbdee8c..0276d85 100644
        const s = a.size * (0.7 + 0.4 * disasterLevel);
        _dummy.position.set(a.x, a.y, a.z);
        if (renderCamera) _dummy.quaternion.copy(renderCamera.quaternion);
-@@ -998,6 +1115,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -998,6 +1171,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
      }
      ashMesh.count = ashIdx;
      if (ashIdx > 0) {
@@ -1026,7 +1169,7 @@ index dbdee8c..0276d85 100644
        uploadPrefix(ashMesh.instanceMatrix, ashIdx, 16);
        uploadPrefix(ashParams, ashIdx, 4);
      }
-@@ -1007,7 +1125,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -1007,7 +1181,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
     * Computes non-destructive fog/exposure harmony values synced with city disaster escalation & night.
     */
    function getAtmosphereAdjustment() {
@@ -1035,7 +1178,7 @@ index dbdee8c..0276d85 100644
      const fogMultiplier = 1.0 + disasterLevel * 0.32 * profile.fogScale;
      const exposureOffset = darkness > 0.45 ? -0.05 * darkness * disasterLevel : -0.02 * disasterLevel;
      return {
-@@ -1017,22 +1135,42 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -1017,22 +1191,42 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
      };
    }
  
@@ -1088,7 +1231,7 @@ index dbdee8c..0276d85 100644
        shader.vertexShader = 'varying vec3 drNormalView;\nvarying vec3 drViewDir;\nvarying vec3 drLocalPos;\n' + shader.vertexShader;
        shader.vertexShader = shader.vertexShader.replace(
          '#include <begin_vertex>',
-@@ -1047,17 +1185,48 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -1047,17 +1241,48 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
          totalEmissiveRadiance+=uDrRimCol*(drFresnel*drPulse*uDrEnabled);`
        );
      };
@@ -1137,7 +1280,7 @@ index dbdee8c..0276d85 100644
    }
  
    function reset() {
-@@ -1065,18 +1234,63 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -1065,18 +1290,85 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
      for (const s of streaksPool) s.active = false;
      for (const p of plumesPool) p.active = false;
      ringHead = streakHead = plumeHead = 0;
@@ -1147,8 +1290,16 @@ index dbdee8c..0276d85 100644
 +    cityScarScore = 0;
      plumeSpawnAccumulator = 0;
 +    _damagedCache.length = 0;
++    _seenDamageOwners.clear();
++    _viewerGeoById.clear();
++    _lastOwnerDamage.clear();
 +    seenEventIds.clear();
 +    recentSpatialEvents.length = 0;
++    spawnCounts.fire = 0;
++    spawnCounts.crater = 0;
++    spawnCounts.impact = 0;
++    spawnCounts.damageDust = 0;
++    spawnCounts.heatedDamage = 0;
 +    _rng = mulberry(0xD15A57E);
 +    initAshPool();
 +    sharedUniforms.uTime.value = 0;
@@ -1186,6 +1337,19 @@ index dbdee8c..0276d85 100644
 +    ashMat.dispose();
 +  }
 +
++  function warmupObjects() {
++    if (!isEnabled || isDisposed) return [];
++    return [wakeMesh, ringMesh, streakMesh, plumeMesh, ashMesh];
++  }
++
++  function warmupInputs() {
++    return {
++      objects: warmupObjects(),
++      textures: [],
++      readiness: []
++    };
++  }
++
    function stats() {
      return {
        enabled: isEnabled,
@@ -1198,10 +1362,16 @@ index dbdee8c..0276d85 100644
 +      patchedMaterialsCount: rimPatches.size,
 +      dedupedEvents,
 +      lastSurfaceType,
++      spawnCounts: { ...spawnCounts },
        drawBatches: isEnabled ? 5 : 0,
        wakes: wakeMesh.count,
        ringsAndCraterHalos: ringMesh.count,
-@@ -1096,6 +1310,7 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+@@ -1093,9 +1385,12 @@ export function createDisasterRealism(scene, { enabled = true, quality = 'balanc
+     update,
+     getAtmosphereAdjustment,
+     attachMeteorRimGlow,
++    warmupObjects,
++    warmupInputs,
      setEnabled,
      setQuality,
      reset,
@@ -1437,10 +1607,10 @@ index a9119d8..7f8d3ae 100644
    return mat;
  }
 diff --git a/src/rendering/expansion3-game-adapter.js b/src/rendering/expansion3-game-adapter.js
-index aa426ac..e374b97 100644
+index aa426ac..3c6f3b9 100644
 --- a/src/rendering/expansion3-game-adapter.js
 +++ b/src/rendering/expansion3-game-adapter.js
-@@ -6,17 +6,21 @@
+@@ -6,17 +6,22 @@
   * T01 interiors, T04.4 static models, traffic lanes, pedestrian sidewalks, crater
   * chasms, or water suppression.
   *
@@ -1457,7 +1627,8 @@ index aa426ac..e374b97 100644
 + *    exact receiver + (shader, renderer) forwarding and full unpatching in dispose().
 + *  - Quaternion-, FOV-, aspect-, and altitude-continuous camera sightline aperture (no hard
 + *    y=95 step, no `|| true` showCorridor shortcut).
-+ *  - Complete WebGL scissor rectangle/test & prior updateFrame input restoration in prewarm().
++ *  - Exposes pure PERF01 compatibility inputs (`warmupObjects`, `warmupTextures`,
++ *    `warmupInputs`) without running an adapter-local compiler/renderer prewarm.
   */
  import { buildExpandedNeighborhoodLayer } from '../../broad-street/expanded-neighborhood.mjs';
  import { VIEWER_TO_GAME_X, VIEWER_TO_GAME_Z } from '../simulation/viewer-parcels.js';
@@ -1470,7 +1641,7 @@ index aa426ac..e374b97 100644
  
  export async function loadExpansion3Dataset(fetcher = fetch) {
    const url = new URL('../../broad-street/expanded-neighborhood-data.json', import.meta.url);
-@@ -40,6 +44,15 @@ export function buildExpansion3ExclusionSet({ buildings = [], park13Data = null
+@@ -40,6 +45,15 @@ export function buildExpansion3ExclusionSet({ buildings = [], park13Data = null
    return excluded;
  }
  
@@ -1486,7 +1657,7 @@ index aa426ac..e374b97 100644
  export function createExpansion3GameAdapter({
    THREE,
    scene,
-@@ -55,13 +68,59 @@ export function createExpansion3GameAdapter({
+@@ -55,13 +69,59 @@ export function createExpansion3GameAdapter({
      park13Data
    });
  
@@ -1550,7 +1721,7 @@ index aa426ac..e374b97 100644
    const layer = buildExpandedNeighborhoodLayer(THREE, scene, dataset, {
      mountParent: staticGroup || scene,
      excludedBinIds,
-@@ -69,8 +128,9 @@ export function createExpansion3GameAdapter({
+@@ -69,8 +129,9 @@ export function createExpansion3GameAdapter({
        preserveBroadCorridor: true,
        cameraCorridorCutout: true,
        smoothCorridorEye: true,
@@ -1562,17 +1733,12 @@ index aa426ac..e374b97 100644
      }
    });
  
-@@ -102,6 +162,17 @@ export function createExpansion3GameAdapter({
+@@ -100,8 +161,10 @@ export function createExpansion3GameAdapter({
+   }
+ 
    let lastNightLevel = -1;
-   let lastPrewarmMs = 0;
-   let prewarmTexturesUploaded = 0;
-+  let lastUpdateArgs = {
-+    visualPreset: 'balanced',
-+    darkness: 0,
-+    brownout: 1,
-+    t04Weight: 0,
-+    forceWestCorridor: false
-+  };
+-  let lastPrewarmMs = 0;
+-  let prewarmTexturesUploaded = 0;
 +
 +  const _camForward = new THREE.Vector3();
 +  const _camRight = new THREE.Vector3();
@@ -1580,18 +1746,15 @@ index aa426ac..e374b97 100644
  
    const PRESET_LOD = {
      mobile: { detailDist: 260, maxDist: 1150 },
-@@ -114,8 +185,10 @@ export function createExpansion3GameAdapter({
+@@ -114,6 +177,7 @@ export function createExpansion3GameAdapter({
      visualPreset = 'balanced',
      darkness = 0,
      brownout = 1,
 +    t04Weight = 0,
      forceWestCorridor = false
    } = {}) {
-+    lastUpdateArgs = { visualPreset, darkness, brownout, t04Weight, forceWestCorridor };
      if (!layer.root.visible) return;
- 
-     const lod = PRESET_LOD[visualPreset] || PRESET_LOD.balanced;
-@@ -125,20 +198,49 @@ export function createExpansion3GameAdapter({
+@@ -125,20 +189,49 @@ export function createExpansion3GameAdapter({
      const camX = camWorldX - VIEWER_TO_GAME_X;
      const camZ = camWorldZ - VIEWER_TO_GAME_Z;
  
@@ -1646,32 +1809,81 @@ index aa426ac..e374b97 100644
  
      layer.updateLOD(camX, camZ, viewSpan, {
        detailDist: lod.detailDist,
-@@ -181,15 +283,19 @@ export function createExpansion3GameAdapter({
+@@ -154,94 +247,61 @@ export function createExpansion3GameAdapter({
      }
-     prewarmTexturesUploaded = uploaded.size;
+   }
  
+-  function prewarm({ renderer, camera } = {}) {
+-    if (!renderer || !scene || !camera) return { skipped: true };
+-    const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+-
+-    // 1. Pre-upload all scene textures via initTexture() to prevent cold draw stalls
+-    const uploaded = new Set();
+-    if (typeof renderer.initTexture === 'function') {
+-      scene.traverse((obj) => {
+-        const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
+-        for (const m of mats) {
+-          if (!m) continue;
+-          for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap']) {
+-            const tex = m[key];
+-            if (tex && !uploaded.has(tex)) {
+-              uploaded.add(tex);
+-              try {
+-                renderer.initTexture(tex);
+-              } catch {
+-                // Skip stubbed/unsupported textures in headless unit mocks
+-              }
+-            }
+-          }
+-        }
+-      });
++  function collectMaterialTextures(material, outSet) {
++    if (!material) return;
++    for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap', 'aoMap']) {
++      const tex = material[key];
++      if (tex?.isTexture) outSet.add(tex);
+     }
+-    prewarmTexturesUploaded = uploaded.size;
+-
 -    // 2. Compile and execute 1x1 scissor passes on the default framebuffer across
 -    // daytime + nighttime emissive states and corridor + aerial frustums.
-+    // 2. Capture complete renderer & camera state including scissor rectangle/test
-     const prevPos = camera.position.clone();
-     const prevQuat = camera.quaternion.clone();
-     const prevFar = camera.far;
-     const prevZoom = camera.zoom;
-     const prevTarget = typeof renderer.getRenderTarget === 'function' ? renderer.getRenderTarget() : null;
-     const prevAutoClear = renderer.autoClear;
-+    const prevScissorTest = typeof renderer.getScissorTest === 'function' ? renderer.getScissorTest() : false;
-+    const prevScissor = typeof renderer.getScissor === 'function'
-+      ? renderer.getScissor(new THREE.Vector4())
-+      : null;
-     const prevNight = lastNightLevel < 0 ? 0 : lastNightLevel;
-+    const prevUpdateState = { ...lastUpdateArgs };
+-    const prevPos = camera.position.clone();
+-    const prevQuat = camera.quaternion.clone();
+-    const prevFar = camera.far;
+-    const prevZoom = camera.zoom;
+-    const prevTarget = typeof renderer.getRenderTarget === 'function' ? renderer.getRenderTarget() : null;
+-    const prevAutoClear = renderer.autoClear;
+-    const prevNight = lastNightLevel < 0 ? 0 : lastNightLevel;
+-
+-    try {
+-      if (camera.far < 2100) {
+-        camera.far = 2100;
+-        camera.updateProjectionMatrix();
+-      }
+-      if (typeof renderer.compile === 'function') {
+-        renderer.compile(scene, camera);
++    if (material.uniforms) {
++      for (const uniform of Object.values(material.uniforms)) {
++        if (uniform?.value?.isTexture) outSet.add(uniform.value);
+       }
++    }
++  }
  
-     try {
-       if (camera.far < 2100) {
-@@ -215,18 +321,24 @@ export function createExpansion3GameAdapter({
-           camera.position.set(...p.pos);
-           camera.lookAt(...p.look);
-           camera.updateMatrixWorld(true);
+-      if (typeof renderer.setScissorTest === 'function') {
+-        renderer.setRenderTarget?.(null);
+-        renderer.autoClear = false;
+-        renderer.setScissorTest(true);
+-        renderer.setScissor(0, 0, 1, 1);
+-
+-        const poses = [
+-          { pos: [19, 34, 114], look: [0, 24, -8], night: 0 },
+-          { pos: [-520, 48, 120], look: [-640, 16, -40], night: 1 },
+-          { pos: [0, 145, 95], look: [0, 0, -180], night: 0 }
+-        ];
+-        for (const p of poses) {
+-          camera.position.set(...p.pos);
+-          camera.lookAt(...p.look);
+-          camera.updateMatrixWorld(true);
 -          layer.setNight(p.night, true);
 -          layer.updateLOD(
 -            p.pos[0] - VIEWER_TO_GAME_X,
@@ -1679,48 +1891,83 @@ index aa426ac..e374b97 100644
 -            p.pos[1] >= 95 ? 700 : 120,
 -            { detailDist: 480, maxDist: 1650, camera, showCorridor: p.pos[1] >= 95 }
 -          );
-+          updateFrame({
-+            camera,
-+            visualPreset: 'cinematic',
-+            darkness: p.night,
-+            brownout: 1,
-+            t04Weight: prevUpdateState.t04Weight,
-+            forceWestCorridor: p.pos[1] >= 95
-+          });
-           renderer.render(scene, camera);
+-          renderer.render(scene, camera);
++  function warmupObjects() {
++    if (!layer.root?.visible) return [];
++    const seen = new Set();
++    const objects = [];
++    layer.root.traverse((obj) => {
++      if (!obj || (!obj.isMesh && !obj.isInstancedMesh && !obj.isSprite)) return;
++      if (obj.isSkinnedMesh || !obj.material) return;
++      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
++      const layout = Object.keys(obj.geometry?.attributes ?? {}).sort().join(',');
++      const colorSize = obj.geometry?.attributes?.color?.itemSize ?? '';
++      let keep = false;
++      for (const m of mats) {
++        if (!m) continue;
++        const key = `${m.id}/${obj.type}/${Boolean(obj.receiveShadow)}/${Boolean(obj.instanceColor)}/${colorSize}/${layout}`;
++        if (!seen.has(key)) {
++          seen.add(key);
++          keep = true;
          }
        }
-     } finally {
+-    } finally {
 -      if (typeof renderer.setScissorTest === 'function') renderer.setScissorTest(false);
-+      if (typeof renderer.setScissor === 'function' && prevScissor) {
-+        renderer.setScissor(prevScissor);
-+      }
-+      if (typeof renderer.setScissorTest === 'function') {
-+        renderer.setScissorTest(prevScissorTest);
-+      }
-       renderer.setRenderTarget?.(prevTarget);
-       renderer.autoClear = prevAutoClear;
-       camera.position.copy(prevPos);
-@@ -237,7 +349,7 @@ export function createExpansion3GameAdapter({
-       camera.updateMatrixWorld(true);
-       layer.setNight(prevNight, true);
-       lastNightLevel = prevNight;
+-      renderer.setRenderTarget?.(prevTarget);
+-      renderer.autoClear = prevAutoClear;
+-      camera.position.copy(prevPos);
+-      camera.quaternion.copy(prevQuat);
+-      camera.far = prevFar;
+-      camera.zoom = prevZoom;
+-      camera.updateProjectionMatrix();
+-      camera.updateMatrixWorld(true);
+-      layer.setNight(prevNight, true);
+-      lastNightLevel = prevNight;
 -      updateFrame({ camera, darkness: prevNight });
-+      updateFrame({ ...prevUpdateState, camera });
-     }
+-    }
++      if (keep) objects.push(obj);
++    });
++    return objects;
++  }
  
-     lastPrewarmMs = +((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0).toFixed(2);
-@@ -250,6 +362,9 @@ export function createExpansion3GameAdapter({
+-    lastPrewarmMs = +((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0).toFixed(2);
+-    return { texturesUploaded: prewarmTexturesUploaded, prewarmMs: lastPrewarmMs };
++  function warmupTextures() {
++    if (!layer.root?.visible) return [];
++    const textures = new Set();
++    layer.root.traverse((obj) => {
++      const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
++      for (const m of mats) collectMaterialTextures(m, textures);
++    });
++    return [...textures];
++  }
++
++  function warmupInputs() {
++    const objects = warmupObjects();
++    const textures = warmupTextures();
++    return {
++      objects,
++      textures,
++      readiness: objects.length || textures.length ? [Promise.resolve(true)] : []
++    };
+   }
+ 
+   return {
+@@ -249,7 +309,12 @@ export function createExpansion3GameAdapter({
+     root: layer.root,
      excludedBinCount: excludedBinIds.size,
      updateFrame,
-     prewarm,
+-    prewarm,
++    warmupObjects,
++    warmupTextures,
++    warmupInputs,
 +    setAtmosEnabled(on) {
 +      visualUniforms.uAtmosEnabled.value = on ? 1.0 : 0.0;
 +    },
      setVisible(on) {
        layer.root.visible = !!on;
        for (const p of suppressedPlaceholders) {
-@@ -259,7 +374,7 @@ export function createExpansion3GameAdapter({
+@@ -259,15 +324,16 @@ export function createExpansion3GameAdapter({
      stats() {
        const climbReveal = Math.max(
          0,
@@ -1729,7 +1976,18 @@ index aa426ac..e374b97 100644
        );
        return {
          ...layer.stats(),
-@@ -275,6 +390,7 @@ export function createExpansion3GameAdapter({
+         mountedInGame: true,
+         alignmentOffset: [VIEWER_TO_GAME_X, -0.34, VIEWER_TO_GAME_Z],
+         excludedForegroundBins: excludedBinIds.size,
+-        prewarmTexturesUploaded,
+-        prewarmMs: lastPrewarmMs,
++        prewarmMode: 'perf01-inputs',
++        warmupObjectCount: warmupObjects().length,
++        warmupTextureCount: warmupTextures().length,
+         atmosEnabled: visualUniforms.uAtmosEnabled.value > 0.5,
+         corridorSightlineFadeActive: visualUniforms.uCorridorEye.value.w > 0.5,
+         corridorClimbReveal: +climbReveal.toFixed(3),
+@@ -275,6 +341,7 @@ export function createExpansion3GameAdapter({
        };
      },
      dispose() {
@@ -1737,12 +1995,171 @@ index aa426ac..e374b97 100644
        for (const p of suppressedPlaceholders) p.obj.visible = p.prev;
        layer.root.parent?.remove(layer.root);
        layer.dispose();
+diff --git a/tests/disaster-realism.mjs b/tests/disaster-realism.mjs
+index 022aa4d..e6deb99 100644
+--- a/tests/disaster-realism.mjs
++++ b/tests/disaster-realism.mjs
+@@ -1,7 +1,7 @@
+ import assert from 'node:assert/strict';
+ import test from 'node:test';
+ import * as THREE from 'three';
+-import { createDisasterRealism } from '../src/rendering/disaster-realism-exp.js';
++import { createDisasterRealism, fireEmissionPower } from '../src/rendering/disaster-realism-exp.js';
+ 
+ test('Disaster realism supports mobile, balanced, and cinematic quality scaling plus instant disabled rollback', () => {
+   const scene = new THREE.Scene();
+@@ -73,4 +73,145 @@ test('Disaster realism bounds pools, updates meteor wakes, impact shockwaves, pl
+   assert.equal(afterReset.streaks, 0);
+   assert.equal(afterReset.plumes, 0);
+   assert.equal(afterReset.ash, 0);
++  assert.equal(afterReset.spawnCounts.fire, 0);
++  assert.equal(afterReset.spawnCounts.crater, 0);
++  assert.equal(afterReset.spawnCounts.impact, 0);
++  assert.equal(afterReset.spawnCounts.damageDust, 0);
++  assert.equal(afterReset.spawnCounts.heatedDamage, 0);
++});
++
++test('DD-06: Suppressed fires emit zero heated smoke, duplicate damage owners dedup, active fire & cool decay preserved', () => {
++  assert.equal(fireEmissionPower(1), 0);
++  assert.equal(fireEmissionPower(0.9), 0);
++  assert.equal(fireEmissionPower(0.85), 0);
++  assert.equal(fireEmissionPower(0.5), 0.5);
++  assert.equal(fireEmissionPower(0), 1);
++  assert.equal(fireEmissionPower(NaN), 1);
++
++  const scene = new THREE.Scene();
++  const dr = createDisasterRealism(scene, { enabled: true, quality: 'balanced' });
++  const camera = new THREE.PerspectiveCamera(52, 16 / 9, 1, 1600);
++  camera.position.set(0, 26, 114);
++
++  const suppressedFire = {
++    root: { position: new THREE.Vector3(-4, 6, 0.5) },
++    size: 1.5,
++    suppression: 1.0
++  };
++  const ownerA = { id: 'owner-100', damage: 0.6, x: 20, z: -4, w: 12, d: 12, h: 14 };
++  const duplicateOwnerA = { id: 'owner-100', damage: 0.6, x: 20, z: -4, w: 12, d: 12, h: 14 };
++  const viewerMirrorA = {
++    def: { id: 'owner-100', x: 20, z: -4 },
++    targetBuilding: ownerA,
++    damage: 0.6,
++    anchor: new THREE.Vector3(20, 0, -4),
++    worldBounds: { minX: 14, maxX: 26, minY: 0, maxY: 14, minZ: -10, maxZ: 2 }
++  };
++
++  // 120 x 0.1s with fully suppressed fire and duplicate damaged owner records, no craters/meteors
++  for (let i = 0; i < 120; i++) {
++    dr.update(0.1, {
++      camera,
++      darkness: 0.5,
++      fires: [suppressedFire],
++      buildings: [ownerA, duplicateOwnerA],
++      northBroadEntries: [viewerMirrorA],
++      craters: [],
++      meteors: [],
++      schoolDamage: 0,
++      wave: 4
++    });
++  }
++
++  const afterSuppressed = dr.stats();
++  assert.equal(afterSuppressed.damagedBuildingsTracked, 1, 'Duplicate target/viewer records must dedup to 1 canonical owner');
++  assert.equal(afterSuppressed.spawnCounts.fire, 0, 'Fully suppressed fire must emit 0 fire plumes');
++  assert.equal(afterSuppressed.spawnCounts.heatedDamage, 0, 'Damage-only records must emit 0 heated plumes');
++  assert.equal(afterSuppressed.spawnCounts.damageDust, 0, 'Static damaged records must not emit recurring dust');
++
++  // Active fire positive control
++  const activeFire = {
++    root: { position: new THREE.Vector3(4, 6, 0.5) },
++    size: 1.6,
++    suppression: 0
++  };
++  for (let i = 0; i < 20; i++) {
++    dr.update(0.1, {
++      camera,
++      darkness: 0.5,
++      fires: [activeFire],
++      buildings: [ownerA],
++      northBroadEntries: [viewerMirrorA],
++      craters: [],
++      meteors: [],
++      schoolDamage: 0,
++      wave: 4
++    });
++  }
++  const afterActive = dr.stats();
++  assert.ok(afterActive.spawnCounts.fire > 0, 'Active fire positive control must emit fire plumes');
++  assert.ok(afterActive.plumes > 0, 'Active fire must populate visible plume instances');
++
++  // Suppress fire WITHOUT reset -> counter stops increasing while residual smoke decays naturally
++  const fireSpawnsAtSuppress = afterActive.spawnCounts.fire;
++  activeFire.suppression = 1.0;
++  dr.update(0.1, {
++    camera,
++    darkness: 0.5,
++    fires: [activeFire],
++    buildings: [ownerA],
++    northBroadEntries: [viewerMirrorA],
++    craters: [],
++    meteors: [],
++    schoolDamage: 0,
++    wave: 4
++  });
++  const immediatePostSuppress = dr.stats();
++  assert.equal(immediatePostSuppress.spawnCounts.fire, fireSpawnsAtSuppress, 'Suppressed fire counter must stop immediately');
++  assert.ok(immediatePostSuppress.plumes > 0, 'Existing residual smoke must be preserved to decay naturally');
++
++  for (let i = 0; i < 200; i++) {
++    dr.update(0.06, {
++      camera,
++      darkness: 0.5,
++      fires: [activeFire],
++      buildings: [ownerA],
++      northBroadEntries: [viewerMirrorA],
++      craters: [],
++      meteors: [],
++      schoolDamage: 0,
++      wave: 4
++    });
++  }
++  const afterDecay = dr.stats();
++  assert.equal(afterDecay.spawnCounts.fire, fireSpawnsAtSuppress, 'Fire spawn count must not increase while suppressed');
++  assert.equal(afterDecay.plumes, 0, 'Residual smoke must decay cleanly to 0 after plume lifetime');
++
++  // Live damage increase emits finite cool dust (underGlow=0), never heated & never recurring
++  ownerA.damage = 0.85;
++  for (let i = 0; i < 20; i++) {
++    dr.update(0.1, {
++      camera,
++      darkness: 0.5,
++      fires: [activeFire],
++      buildings: [ownerA, duplicateOwnerA],
++      northBroadEntries: [viewerMirrorA],
++      craters: [],
++      meteors: [],
++      schoolDamage: 0,
++      wave: 4
++    });
++  }
++  const afterDamageStep = dr.stats();
++  assert.equal(afterDamageStep.spawnCounts.damageDust, 1, 'Live damage delta emits 1 deduplicated cool dust puff');
++  assert.equal(afterDamageStep.spawnCounts.heatedDamage, 0, 'Damage dust must have zero underGlow (never heated)');
++
++  // Reset clears all counters & tracked owners
++  dr.reset();
++  const afterFinalReset = dr.stats();
++  assert.equal(afterFinalReset.spawnCounts.fire, 0);
++  assert.equal(afterFinalReset.spawnCounts.damageDust, 0);
++  assert.equal(afterFinalReset.spawnCounts.heatedDamage, 0);
++  assert.equal(afterFinalReset.damagedBuildingsTracked, 0);
++  dr.dispose();
+ });
 diff --git a/tests/visual-corrections.mjs b/tests/visual-corrections.mjs
 new file mode 100644
-index 0000000..33ed796
+index 0000000..5fc8a9c
 --- /dev/null
 +++ b/tests/visual-corrections.mjs
-@@ -0,0 +1,216 @@
+@@ -0,0 +1,213 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
@@ -1810,7 +2227,7 @@ index 0000000..33ed796
 +  assert.equal(mat.customProgramCacheKey(), 'base-mat-v1');
 +});
 +
-+test('DD-11: Adapter composes crater shader keys, prewarm restores scissor & pose, and camera sweeps transition continuously', () => {
++test('DD-11/DD-13: Adapter composes crater shader keys, exposes PERF01 warmup inputs without local prewarm, and sweeps camera continuously', () => {
 +  const scene = new THREE.Scene();
 +  const staticGroup = new THREE.Group();
 +  scene.add(staticGroup);
@@ -1841,24 +2258,9 @@ index 0000000..33ed796
 +  assert.ok(groundKey.includes('exp3-ground-std-v2') && groundKey.includes('expanded-terrain-crater'),
 +    `Expected composed cache key for ground + crater, got: ${groundKey}`);
 +
-+  // Prewarm scissor / camera / darkness state restoration
-+  let scissor = new THREE.Vector4(12, 24, 320, 240);
-+  let scissorEnabled = true;
-+  const mockRenderer = {
-+    autoClear: true,
-+    initTexture() {},
-+    compile() {},
-+    getRenderTarget: () => null,
-+    setRenderTarget() {},
-+    getScissorTest: () => scissorEnabled,
-+    setScissorTest(v) { scissorEnabled = Boolean(v); },
-+    getScissor(target) { return target.copy(scissor); },
-+    setScissor(x, y, w, h) {
-+      if (x && typeof x === 'object') scissor.copy(x);
-+      else scissor.set(x, y, w, h);
-+    },
-+    render() {}
-+  };
++  // Verify adapter-local prewarm is removed and pure PERF01 inputs are exposed cleanly
++  assert.equal(adapter.prewarm, undefined, 'Adapter must not run a competing local prewarm routine');
++  assert.equal(adapter.stats().prewarmMode, 'perf01-inputs');
 +
 +  const cam = new THREE.PerspectiveCamera(52, 9 / 16, 1, 1600); // Portrait aspect sweep
 +  cam.position.set(19, 64, 48);
@@ -1866,11 +2268,20 @@ index 0000000..33ed796
 +  cam.updateMatrixWorld(true);
 +
 +  adapter.updateFrame({ camera: cam, visualPreset: 'mobile', darkness: 0.72, brownout: 0.8 });
-+  const prewarmRes = adapter.prewarm({ renderer: mockRenderer, camera: cam });
-+  assert.ok(prewarmRes.prewarmMs >= 0);
-+  assert.equal(scissorEnabled, true, 'prewarm must restore prior scissorTest state');
-+  assert.deepEqual(scissor.toArray(), [12, 24, 320, 240], 'prewarm must restore exact prior scissor rect');
-+  assert.equal(cam.position.y, 64);
++  const warmupInputs = adapter.warmupInputs();
++  assert.ok(Array.isArray(warmupInputs.objects) && warmupInputs.objects.length > 0, 'Expected PERF01 warmupObjects');
++  assert.ok(Array.isArray(warmupInputs.textures), 'Expected PERF01 warmupTextures array');
++  assert.ok(Array.isArray(warmupInputs.readiness) && warmupInputs.readiness.length === 1, 'Expected PERF01 readiness promise');
++  for (const obj of warmupInputs.objects) {
++    assert.ok(obj.material && obj.geometry, 'Every warmup object must carry material + geometry for PERF01 probes');
++  }
++
++  // Reversible visibility disables warmup contribution
++  adapter.setVisible(false);
++  assert.equal(adapter.warmupObjects().length, 0);
++  assert.equal(adapter.warmupTextures().length, 0);
++  adapter.setVisible(true);
++  assert.ok(adapter.warmupObjects().length > 0);
 +
 +  // Continuous sweep altitude 54 -> 92 & Z 18 -> 34
 +  let prevClimb = -1;
@@ -1892,6 +2303,7 @@ index 0000000..33ed796
 +  const dr = createDisasterRealism(scene, { quality: 'cinematic' });
 +  assert.equal(dr.stats().enabled, false, 'createDisasterRealism must default OFF when enabled omitted');
 +  assert.equal(dr.stats().drawBatches, 0);
++  assert.equal(dr.warmupObjects().length, 0, 'Disabled disaster realism must contribute 0 PERF01 warmup objects');
 +
 +  // Compile patched meteor material while enabled=false -> enable live -> verify uniform updates cleanly
 +  const moltenMat = new THREE.MeshStandardMaterial({ color: 0xff4400 });
@@ -1918,8 +2330,10 @@ index 0000000..33ed796
 +
 +  dr.setEnabled(true);
 +  assert.equal(shader.uniforms.uDrEnabled.value, 1.25, 'setEnabled(true) must update live compiled uDrEnabled uniform');
++  assert.equal(dr.warmupObjects().length, 5, 'Enabled disaster realism exposes 5 instanced batches to PERF01');
 +  dr.setEnabled(false);
 +  assert.equal(shader.uniforms.uDrEnabled.value, 0.0, 'setEnabled(false) must zero live compiled uDrEnabled uniform');
++  assert.equal(dr.warmupObjects().length, 0, 'Disabling disaster realism zeroes PERF01 warmup objects');
 +  dr.setEnabled(true);
 +
 +  // Spawn cinematic bursts exceeding mobile tier cap -> downgrade to mobile -> upgrade back -> zero stale bursts
@@ -1974,10 +2388,10 @@ index 4fd1668..f17f74e 100644
    const chrome = findChrome();
 diff --git a/tools/visual-corrections-verify.mjs b/tools/visual-corrections-verify.mjs
 new file mode 100644
-index 0000000..c90cc1f
+index 0000000..bc822b6
 --- /dev/null
 +++ b/tools/visual-corrections-verify.mjs
-@@ -0,0 +1,353 @@
+@@ -0,0 +1,360 @@
 +/**
 + * Live Headless ANGLE D3D11 WebGL Verification & Paired Benchmark
 + * P13-D06-AG-VISUAL-CORRECTIONS (DD-11 #7385240467 + DD-12 #7385244084)
@@ -2098,6 +2512,8 @@ index 0000000..c90cc1f
 +    findChrome(),
 +    [
 +      '--headless=new',
++      '--no-first-run',
++      '--disable-extensions',
 +      '--disable-gpu-sandbox',
 +      '--use-gl=angle',
 +      '--use-angle=d3d11',
@@ -2156,7 +2572,11 @@ index 0000000..c90cc1f
 +    const initStats = await tab.cdp.eval(`(() => ({
 +      dr: window.__DD_QA.disasterRealismStats?.(),
 +      ul: window.__DD_QA.urbanLifeStats?.(),
-+      exp3: window.__DD_EXPANSION3?.stats?.() ?? null
++      exp3: window.__DD_EXPANSION3?.stats?.() ?? null,
++      warmupInputs: (() => {
++        const w = window.__DD_QA.getVisualWarmupInputs?.();
++        return w ? { objects: w.objects.length, textures: w.textures.length, readiness: w.readiness.length } : null;
++      })()
 +    }))()`);
 +
 +    await tab.cdp.eval(`(() => {
@@ -2179,7 +2599,7 @@ index 0000000..c90cc1f
 +      const hpAfter = q.getSchoolHp();
 +      const intercept = q.stagePlayerInterception(0.7, false);
 +      const water = q.waterVisualAudit();
-+      // Test live reset & replay parity
++      // Test live reset, suppression & replay parity
 +      q.start(1); q.closeCinematic(); q.clearMeteors();
 +      const afterResetDr = q.disasterRealismStats();
 +      return {
@@ -2187,7 +2607,8 @@ index 0000000..c90cc1f
 +        schoolDamagedProperly: hpAfter < hpBefore && schoolImpact?.result?.owner === 'school',
 +        interceptWorked: Boolean(intercept?.ok && (intercept?.result?.directRemoved || (intercept?.result?.fragments?.length ?? 0) > 0)),
 +        waterSuppressed: water.enabled === false && water.waterBillboards === 0,
-+        resetClearedCounts: (afterResetDr.ringsAndCraterHalos + afterResetDr.streaks + afterResetDr.plumes) === 0
++        resetClearedCounts: (afterResetDr.ringsAndCraterHalos + afterResetDr.streaks + afterResetDr.plumes) === 0,
++        resetClearedSpawns: (afterResetDr.spawnCounts?.fire ?? 0) === 0 && (afterResetDr.spawnCounts?.heatedDamage ?? 0) === 0
 +      };
 +    })()`);
 +
