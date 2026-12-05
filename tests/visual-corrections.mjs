@@ -65,7 +65,7 @@ test('DD-11: Shader has monotonic smoothstep edges, composes cache keys & binds 
   assert.equal(mat.customProgramCacheKey(), 'base-mat-v1');
 });
 
-test('DD-11: Adapter composes crater shader keys, prewarm restores scissor & pose, and camera sweeps transition continuously', () => {
+test('DD-11/DD-13: Adapter composes crater shader keys, exposes PERF01 warmup inputs without local prewarm, and sweeps camera continuously', () => {
   const scene = new THREE.Scene();
   const staticGroup = new THREE.Group();
   scene.add(staticGroup);
@@ -96,24 +96,9 @@ test('DD-11: Adapter composes crater shader keys, prewarm restores scissor & pos
   assert.ok(groundKey.includes('exp3-ground-std-v2') && groundKey.includes('expanded-terrain-crater'),
     `Expected composed cache key for ground + crater, got: ${groundKey}`);
 
-  // Prewarm scissor / camera / darkness state restoration
-  let scissor = new THREE.Vector4(12, 24, 320, 240);
-  let scissorEnabled = true;
-  const mockRenderer = {
-    autoClear: true,
-    initTexture() {},
-    compile() {},
-    getRenderTarget: () => null,
-    setRenderTarget() {},
-    getScissorTest: () => scissorEnabled,
-    setScissorTest(v) { scissorEnabled = Boolean(v); },
-    getScissor(target) { return target.copy(scissor); },
-    setScissor(x, y, w, h) {
-      if (x && typeof x === 'object') scissor.copy(x);
-      else scissor.set(x, y, w, h);
-    },
-    render() {}
-  };
+  // Verify adapter-local prewarm is removed and pure PERF01 inputs are exposed cleanly
+  assert.equal(adapter.prewarm, undefined, 'Adapter must not run a competing local prewarm routine');
+  assert.equal(adapter.stats().prewarmMode, 'perf01-inputs');
 
   const cam = new THREE.PerspectiveCamera(52, 9 / 16, 1, 1600); // Portrait aspect sweep
   cam.position.set(19, 64, 48);
@@ -121,11 +106,20 @@ test('DD-11: Adapter composes crater shader keys, prewarm restores scissor & pos
   cam.updateMatrixWorld(true);
 
   adapter.updateFrame({ camera: cam, visualPreset: 'mobile', darkness: 0.72, brownout: 0.8 });
-  const prewarmRes = adapter.prewarm({ renderer: mockRenderer, camera: cam });
-  assert.ok(prewarmRes.prewarmMs >= 0);
-  assert.equal(scissorEnabled, true, 'prewarm must restore prior scissorTest state');
-  assert.deepEqual(scissor.toArray(), [12, 24, 320, 240], 'prewarm must restore exact prior scissor rect');
-  assert.equal(cam.position.y, 64);
+  const warmupInputs = adapter.warmupInputs();
+  assert.ok(Array.isArray(warmupInputs.objects) && warmupInputs.objects.length > 0, 'Expected PERF01 warmupObjects');
+  assert.ok(Array.isArray(warmupInputs.textures), 'Expected PERF01 warmupTextures array');
+  assert.ok(Array.isArray(warmupInputs.readiness) && warmupInputs.readiness.length === 1, 'Expected PERF01 readiness promise');
+  for (const obj of warmupInputs.objects) {
+    assert.ok(obj.material && obj.geometry, 'Every warmup object must carry material + geometry for PERF01 probes');
+  }
+
+  // Reversible visibility disables warmup contribution
+  adapter.setVisible(false);
+  assert.equal(adapter.warmupObjects().length, 0);
+  assert.equal(adapter.warmupTextures().length, 0);
+  adapter.setVisible(true);
+  assert.ok(adapter.warmupObjects().length > 0);
 
   // Continuous sweep altitude 54 -> 92 & Z 18 -> 34
   let prevClimb = -1;
@@ -147,6 +141,7 @@ test('DD-12: Default-off gating, live rim shader uniform toggle, tier downgrade 
   const dr = createDisasterRealism(scene, { quality: 'cinematic' });
   assert.equal(dr.stats().enabled, false, 'createDisasterRealism must default OFF when enabled omitted');
   assert.equal(dr.stats().drawBatches, 0);
+  assert.equal(dr.warmupObjects().length, 0, 'Disabled disaster realism must contribute 0 PERF01 warmup objects');
 
   // Compile patched meteor material while enabled=false -> enable live -> verify uniform updates cleanly
   const moltenMat = new THREE.MeshStandardMaterial({ color: 0xff4400 });
@@ -173,8 +168,10 @@ test('DD-12: Default-off gating, live rim shader uniform toggle, tier downgrade 
 
   dr.setEnabled(true);
   assert.equal(shader.uniforms.uDrEnabled.value, 1.25, 'setEnabled(true) must update live compiled uDrEnabled uniform');
+  assert.equal(dr.warmupObjects().length, 5, 'Enabled disaster realism exposes 5 instanced batches to PERF01');
   dr.setEnabled(false);
   assert.equal(shader.uniforms.uDrEnabled.value, 0.0, 'setEnabled(false) must zero live compiled uDrEnabled uniform');
+  assert.equal(dr.warmupObjects().length, 0, 'Disabling disaster realism zeroes PERF01 warmup objects');
   dr.setEnabled(true);
 
   // Spawn cinematic bursts exceeding mobile tier cap -> downgrade to mobile -> upgrade back -> zero stale bursts

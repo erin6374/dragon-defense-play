@@ -1,10 +1,10 @@
 {
-  "measuredAt": "2026-12-04T05:33:08.889Z",
+  "measuredAt": "2026-12-05T00:28:06.918Z",
   "benchmarks": {
     "defaultOptOut": {
       "label": "default-off",
       "errors": 0,
-      "samples": 65,
+      "samples": 51,
       "initStats": {
         "dr": {
           "enabled": false,
@@ -17,6 +17,13 @@
           "patchedMaterialsCount": 6,
           "dedupedEvents": 0,
           "lastSurfaceType": "none",
+          "spawnCounts": {
+            "fire": 0,
+            "crater": 0,
+            "impact": 0,
+            "damageDust": 0,
+            "heatedDamage": 0
+          },
           "drawBatches": 0,
           "wakes": 0,
           "ringsAndCraterHalos": 0,
@@ -70,44 +77,58 @@
             22.06
           ],
           "excludedForegroundBins": 204,
-          "prewarmTexturesUploaded": 121,
-          "prewarmMs": 5976.3,
+          "prewarmMode": "perf01-inputs",
+          "warmupObjectCount": 59,
+          "warmupTextureCount": 2,
           "atmosEnabled": false,
           "corridorSightlineFadeActive": true,
           "corridorClimbReveal": 0,
           "autoAssignDamageOwner": false
+        },
+        "warmupInputs": {
+          "objects": 59,
+          "textures": 2,
+          "readiness": 1
         }
       },
-      "fpsEst": 54.3,
-      "frameMsP50": 18.4,
-      "frameMsP95": 35.7,
-      "renderMsP95": 15.9,
-      "drawCallsMedian": 1421,
+      "fpsEst": 46.5,
+      "frameMsP50": 21.5,
+      "frameMsP95": 97.2,
+      "renderMsP95": 20.1,
+      "drawCallsMedian": 1428,
       "drawCallsPeak": 1473,
       "checks": {
         "trafficActive": true,
         "schoolDamagedProperly": true,
         "interceptWorked": true,
         "waterSuppressed": true,
-        "resetClearedCounts": true
+        "resetClearedCounts": true,
+        "resetClearedSpawns": true
       }
     },
     "showcaseMobile": {
       "label": "showcase-mobile",
       "errors": 0,
-      "samples": 53,
+      "samples": 49,
       "initStats": {
         "dr": {
           "enabled": true,
           "disposed": false,
           "quality": "mobile",
           "detail": 0,
-          "clock": 0.245,
+          "clock": 0.299,
           "disasterLevel": 0,
           "damagedBuildingsTracked": 0,
           "patchedMaterialsCount": 6,
           "dedupedEvents": 0,
           "lastSurfaceType": "none",
+          "spawnCounts": {
+            "fire": 0,
+            "crater": 0,
+            "impact": 0,
+            "damageDust": 0,
+            "heatedDamage": 0
+          },
           "drawBatches": 5,
           "wakes": 0,
           "ringsAndCraterHalos": 0,
@@ -161,44 +182,58 @@
             22.06
           ],
           "excludedForegroundBins": 204,
-          "prewarmTexturesUploaded": 121,
-          "prewarmMs": 5673,
+          "prewarmMode": "perf01-inputs",
+          "warmupObjectCount": 59,
+          "warmupTextureCount": 2,
           "atmosEnabled": true,
           "corridorSightlineFadeActive": true,
           "corridorClimbReveal": 0,
           "autoAssignDamageOwner": false
+        },
+        "warmupInputs": {
+          "objects": 64,
+          "textures": 2,
+          "readiness": 1
         }
       },
-      "fpsEst": 47.2,
-      "frameMsP50": 21.2,
-      "frameMsP95": 67.1,
-      "renderMsP95": 19.4,
-      "drawCallsMedian": 1360,
+      "fpsEst": 47.6,
+      "frameMsP50": 21,
+      "frameMsP95": 89.9,
+      "renderMsP95": 20.1,
+      "drawCallsMedian": 1364,
       "drawCallsPeak": 1400,
       "checks": {
         "trafficActive": true,
         "schoolDamagedProperly": true,
         "interceptWorked": true,
         "waterSuppressed": true,
-        "resetClearedCounts": true
+        "resetClearedCounts": true,
+        "resetClearedSpawns": true
       }
     },
     "showcaseBalanced": {
       "label": "showcase-balanced",
       "errors": 0,
-      "samples": 57,
+      "samples": 51,
       "initStats": {
         "dr": {
           "enabled": true,
           "disposed": false,
           "quality": "balanced",
           "detail": 1,
-          "clock": 0.214,
+          "clock": 0.287,
           "disasterLevel": 0,
           "damagedBuildingsTracked": 0,
           "patchedMaterialsCount": 6,
           "dedupedEvents": 0,
           "lastSurfaceType": "none",
+          "spawnCounts": {
+            "fire": 0,
+            "crater": 0,
+            "impact": 0,
+            "damageDust": 0,
+            "heatedDamage": 0
+          },
           "drawBatches": 5,
           "wakes": 0,
           "ringsAndCraterHalos": 0,
@@ -252,44 +287,58 @@
             22.06
           ],
           "excludedForegroundBins": 204,
-          "prewarmTexturesUploaded": 121,
-          "prewarmMs": 5710.7,
+          "prewarmMode": "perf01-inputs",
+          "warmupObjectCount": 59,
+          "warmupTextureCount": 2,
           "atmosEnabled": true,
           "corridorSightlineFadeActive": true,
           "corridorClimbReveal": 0,
           "autoAssignDamageOwner": false
+        },
+        "warmupInputs": {
+          "objects": 64,
+          "textures": 2,
+          "readiness": 1
         }
       },
-      "fpsEst": 49.5,
-      "frameMsP50": 20.2,
-      "frameMsP95": 67,
-      "renderMsP95": 20.3,
-      "drawCallsMedian": 1367,
+      "fpsEst": 45.7,
+      "frameMsP50": 21.9,
+      "frameMsP95": 80.5,
+      "renderMsP95": 21.7,
+      "drawCallsMedian": 1372,
       "drawCallsPeak": 1405,
       "checks": {
         "trafficActive": true,
         "schoolDamagedProperly": true,
         "interceptWorked": true,
         "waterSuppressed": true,
-        "resetClearedCounts": true
+        "resetClearedCounts": true,
+        "resetClearedSpawns": true
       }
     },
     "showcaseCinematic": {
       "label": "showcase-cinematic",
       "errors": 0,
-      "samples": 55,
+      "samples": 59,
       "initStats": {
         "dr": {
           "enabled": true,
           "disposed": false,
           "quality": "cinematic",
           "detail": 2,
-          "clock": 0.242,
+          "clock": 0.188,
           "disasterLevel": 0,
           "damagedBuildingsTracked": 0,
           "patchedMaterialsCount": 6,
           "dedupedEvents": 0,
           "lastSurfaceType": "none",
+          "spawnCounts": {
+            "fire": 0,
+            "crater": 0,
+            "impact": 0,
+            "damageDust": 0,
+            "heatedDamage": 0
+          },
           "drawBatches": 5,
           "wakes": 0,
           "ringsAndCraterHalos": 0,
@@ -343,18 +392,24 @@
             22.06
           ],
           "excludedForegroundBins": 204,
-          "prewarmTexturesUploaded": 121,
-          "prewarmMs": 5693.5,
+          "prewarmMode": "perf01-inputs",
+          "warmupObjectCount": 59,
+          "warmupTextureCount": 2,
           "atmosEnabled": true,
           "corridorSightlineFadeActive": true,
           "corridorClimbReveal": 0,
           "autoAssignDamageOwner": false
+        },
+        "warmupInputs": {
+          "objects": 64,
+          "textures": 2,
+          "readiness": 1
         }
       },
-      "fpsEst": 52.6,
-      "frameMsP50": 19,
-      "frameMsP95": 61.2,
-      "renderMsP95": 18,
+      "fpsEst": 48.3,
+      "frameMsP50": 20.7,
+      "frameMsP95": 64.9,
+      "renderMsP95": 21.4,
       "drawCallsMedian": 1365,
       "drawCallsPeak": 1405,
       "checks": {
@@ -362,7 +417,8 @@
         "schoolDamagedProperly": true,
         "interceptWorked": true,
         "waterSuppressed": true,
-        "resetClearedCounts": true
+        "resetClearedCounts": true,
+        "resetClearedSpawns": true
       }
     }
   },
@@ -402,8 +458,9 @@
             22.06
           ],
           "excludedForegroundBins": 204,
-          "prewarmTexturesUploaded": 121,
-          "prewarmMs": 2725.4,
+          "prewarmMode": "perf01-inputs",
+          "warmupObjectCount": 59,
+          "warmupTextureCount": 2,
           "atmosEnabled": true,
           "corridorSightlineFadeActive": true,
           "corridorClimbReveal": 0,
@@ -420,6 +477,13 @@
           "patchedMaterialsCount": 6,
           "dedupedEvents": 0,
           "lastSurfaceType": "building",
+          "spawnCounts": {
+            "fire": 0,
+            "crater": 0,
+            "impact": 4,
+            "damageDust": 0,
+            "heatedDamage": 0
+          },
           "drawBatches": 5,
           "wakes": 0,
           "ringsAndCraterHalos": 1,
@@ -495,8 +559,9 @@
             22.06
           ],
           "excludedForegroundBins": 204,
-          "prewarmTexturesUploaded": 121,
-          "prewarmMs": 2725.4,
+          "prewarmMode": "perf01-inputs",
+          "warmupObjectCount": 59,
+          "warmupTextureCount": 2,
           "atmosEnabled": true,
           "corridorSightlineFadeActive": true,
           "corridorClimbReveal": 0,
@@ -513,6 +578,13 @@
           "patchedMaterialsCount": 6,
           "dedupedEvents": 0,
           "lastSurfaceType": "building",
+          "spawnCounts": {
+            "fire": 0,
+            "crater": 0,
+            "impact": 4,
+            "damageDust": 0,
+            "heatedDamage": 0
+          },
           "drawBatches": 5,
           "wakes": 0,
           "ringsAndCraterHalos": 1,
@@ -588,8 +660,9 @@
             22.06
           ],
           "excludedForegroundBins": 204,
-          "prewarmTexturesUploaded": 121,
-          "prewarmMs": 2725.4,
+          "prewarmMode": "perf01-inputs",
+          "warmupObjectCount": 59,
+          "warmupTextureCount": 2,
           "atmosEnabled": true,
           "corridorSightlineFadeActive": true,
           "corridorClimbReveal": 0.553,
@@ -606,6 +679,13 @@
           "patchedMaterialsCount": 6,
           "dedupedEvents": 0,
           "lastSurfaceType": "building",
+          "spawnCounts": {
+            "fire": 0,
+            "crater": 0,
+            "impact": 4,
+            "damageDust": 0,
+            "heatedDamage": 0
+          },
           "drawBatches": 5,
           "wakes": 0,
           "ringsAndCraterHalos": 1,
@@ -681,8 +761,9 @@
             22.06
           ],
           "excludedForegroundBins": 204,
-          "prewarmTexturesUploaded": 121,
-          "prewarmMs": 2725.4,
+          "prewarmMode": "perf01-inputs",
+          "warmupObjectCount": 59,
+          "warmupTextureCount": 2,
           "atmosEnabled": true,
           "corridorSightlineFadeActive": true,
           "corridorClimbReveal": 0,
@@ -699,6 +780,13 @@
           "patchedMaterialsCount": 6,
           "dedupedEvents": 0,
           "lastSurfaceType": "building",
+          "spawnCounts": {
+            "fire": 0,
+            "crater": 0,
+            "impact": 4,
+            "damageDust": 0,
+            "heatedDamage": 0
+          },
           "drawBatches": 5,
           "wakes": 0,
           "ringsAndCraterHalos": 1,
@@ -774,8 +862,9 @@
             22.06
           ],
           "excludedForegroundBins": 204,
-          "prewarmTexturesUploaded": 121,
-          "prewarmMs": 2725.4,
+          "prewarmMode": "perf01-inputs",
+          "warmupObjectCount": 59,
+          "warmupTextureCount": 2,
           "atmosEnabled": true,
           "corridorSightlineFadeActive": true,
           "corridorClimbReveal": 0,
@@ -792,6 +881,13 @@
           "patchedMaterialsCount": 6,
           "dedupedEvents": 0,
           "lastSurfaceType": "building",
+          "spawnCounts": {
+            "fire": 1,
+            "crater": 2,
+            "impact": 0,
+            "damageDust": 0,
+            "heatedDamage": 0
+          },
           "drawBatches": 5,
           "wakes": 3,
           "ringsAndCraterHalos": 1,
@@ -878,8 +974,9 @@
             22.06
           ],
           "excludedForegroundBins": 204,
-          "prewarmTexturesUploaded": 121,
-          "prewarmMs": 2725.4,
+          "prewarmMode": "perf01-inputs",
+          "warmupObjectCount": 59,
+          "warmupTextureCount": 2,
           "atmosEnabled": true,
           "corridorSightlineFadeActive": true,
           "corridorClimbReveal": 0,
@@ -896,6 +993,13 @@
           "patchedMaterialsCount": 6,
           "dedupedEvents": 0,
           "lastSurfaceType": "roof",
+          "spawnCounts": {
+            "fire": 0,
+            "crater": 0,
+            "impact": 12,
+            "damageDust": 0,
+            "heatedDamage": 0
+          },
           "drawBatches": 5,
           "wakes": 0,
           "ringsAndCraterHalos": 3,
@@ -951,6 +1055,13 @@
         "patchedMaterialsCount": 6,
         "dedupedEvents": 0,
         "lastSurfaceType": "roof",
+        "spawnCounts": {
+          "fire": 0,
+          "crater": 0,
+          "impact": 12,
+          "damageDust": 0,
+          "heatedDamage": 0
+        },
         "drawBatches": 5,
         "wakes": 0,
         "ringsAndCraterHalos": 3,
@@ -969,6 +1080,13 @@
         "patchedMaterialsCount": 6,
         "dedupedEvents": 0,
         "lastSurfaceType": "roof",
+        "spawnCounts": {
+          "fire": 0,
+          "crater": 0,
+          "impact": 12,
+          "damageDust": 0,
+          "heatedDamage": 0
+        },
         "drawBatches": 0,
         "wakes": 0,
         "ringsAndCraterHalos": 0,
@@ -987,6 +1105,13 @@
         "patchedMaterialsCount": 6,
         "dedupedEvents": 0,
         "lastSurfaceType": "roof",
+        "spawnCounts": {
+          "fire": 0,
+          "crater": 0,
+          "impact": 12,
+          "damageDust": 0,
+          "heatedDamage": 0
+        },
         "drawBatches": 5,
         "wakes": 0,
         "ringsAndCraterHalos": 0,

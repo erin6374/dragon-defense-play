@@ -1,10 +1,21 @@
 # Visual System Corrections & Stabilization Report (`P13-D06-AG-VISUAL-CORRECTIONS`)
 
-- **Generated:** 2026-12-04T05:33:40Z
-- **Assignment:** `P13-D06-AG-VISUAL-CORRECTIONS` (`#7398483518`, Auth `5d730126dfae6ddfb966713e1363e9af23acf142`)
 - **Branch:** `work/preview13-visual-corrections`
+- **Resumed From:** `e98367fabef3725e28c329e087c87d5f25de5ccb`
 - **Base Commit Preserved:** `73de5046265a4992b567024ad7e9d44327969193` (`work/preview13-corridor-refinement`)
-- **Protected Targets Untouched:** `staging/preview13-c02`, `work/preview13-corridor-refinement`, `d6d66b34`, DD-10 T04.4 `placements.json`, `src/rendering/crater-holes.js`, `src/rendering/park13-expansion.js`.
+- **Director Authorization / Receipts:** `#7398483518` (Manifest `ac0332c5a1efebe38bf8b2ea9cdd6502e6d5de40`), initial receipt `#7402283909`, restart continuation receipt `#7428141527`
+- **Protected Targets Untouched:** `staging/preview13-c02`, `work/preview13-corridor-refinement`, `d6d66b34`, DD-10 `work/preview13-expanded-architecture`/`work/preview13-visual-world`, DD-13 `work/preview13-performance`, `src/rendering/crater-holes.js`, `src/rendering/park13-expansion.js`.
+
+---
+
+## Finalization Corrections (`DD-06 #7405636776` & `DD-13 #7404108627`)
+
+| Finding / Requirement | Correction Implemented | Primary Files & Symbols |
+| --- | --- | --- |
+| **DD-06 F02: Suppressed fire heated smoke (`disaster-realism-exp.js:970-971`)** | Removed `Math.max(0.2, ...)` floor that made `power <= 0.15` unreachable; added exported pure `fireEmissionPower(suppression)` (`clamp [0,1]`, `1 - clamped <= 0.15 + 1e-9 -> 0`) and excluded suppressed fires from `activeFireCount` / `rawDisaster` / `targetAsh` while preserving existing plumes to decay as cool residual smoke. | `src/rendering/disaster-realism-exp.js` (`fireEmissionPower`, `update`) |
+| **DD-06 F02: Duplicate damage-owner emissions (`disaster-realism-exp.js:754-763`)** | Replaced combined `buildings` + `northBroadEntries` push with canonical `buildings` (`targetBuildings`) deduplicated by owner key (`_seenDamageOwners`); indexed `northBroadEntries` into `_viewerGeoById` strictly for geometry bounds/anchor lookup, never as extra emitters. | `src/rendering/disaster-realism-exp.js` (`update`) |
+| **DD-06 F02: Recurring heated damage-only plumes (`disaster-realism-exp.js:1011-1037`)** | Removed recurring `underGlow = 0.64` damage-only plume loop; added finite cool dust (`underGlow = 0`, `heatedDamage = 0`) triggered solely on live upward damage deltas of tracked canonical owners, plus `spawnCounts` (`fire`, `crater`, `impact`, `damageDust`, `heatedDamage`) reset in `reset()`. | `src/rendering/disaster-realism-exp.js` (`spawnPlume`, `update`, `reset`, `stats`) |
+| **DD-13 #7403892941 / #7404108627: Replace adapter-local startup prewarm with PERF01 inputs** | Removed adapter-local `prewarm()` (`renderer.initTexture` / `renderer.compile` / `renderer.render` / scissor state) and removed `src/game.js:6277` startup invocation; exposed pure `warmupObjects()`, `warmupTextures()`, and `warmupInputs()` on `expansion3` adapter and `disasterRealism`, plus `collectVisualWarmupInputs()` / `__DD_QA.getVisualWarmupInputs()` returning empty arrays when default-off. | `src/rendering/expansion3-game-adapter.js`, `src/rendering/disaster-realism-exp.js`, `src/game.js` |
 
 ---
 
@@ -37,14 +48,14 @@
 
 ---
 
-## Paired Hardware WebGL Verification (`tools/visual-corrections-verify.mjs`, ANGLE D3D11)
+## Paired Hardware WebGL Verification (`tools/visual-corrections-verify.mjs`, Edge ANGLE D3D11)
 
-| Mode | Opt-In Flags (`dr` / `ul` / `exp3Atmos`) | FPS Est | Frame P50 (ms) | Frame P95 (ms) | Render P95 (ms) | Draw Calls Med / Peak | Checks (`traffic` / `school` / `intercept` / `waterOff` / `resetZero`) | Errors |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `default-off` (`?c02=1&expansion3=1`) | `false / false / false` | **54.3** | 18.4 | 35.7 | 15.9 | 1421 / 1473 | `true / true / true / true / true` | **0** |
-| `showcase-mobile` | `true / true / true` | **47.2** | 21.2 | 67.1 | 19.4 | 1360 / 1400 | `true / true / true / true / true` | **0** |
-| `showcase-balanced` | `true / true / true` | **49.5** | 20.2 | 67.0 | 20.3 | 1367 / 1405 | `true / true / true / true / true` | **0** |
-| `showcase-cinematic` | `true / true / true` | **52.6** | 19.0 | 61.2 | 18.0 | 1365 / 1405 | `true / true / true / true / true` | **0** |
+| Mode | Opt-In Flags (`dr` / `ul` / `exp3Atmos`) | Warmup Inputs (`obj` / `tex`) | FPS Est | Frame P50 (ms) | Frame P95 (ms) | Render P95 (ms) | Draw Calls Med / Peak | Checks (`traffic` / `school` / `intercept` / `waterOff` / `resetZero` / `resetSpawns`) | Errors |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `default-off` (`?c02=1&expansion3=1`) | `false / false / false` | `59 / 2` | **46.5** | 21.5 | 97.2 | 20.1 | 1428 / 1473 | `true / true / true / true / true / true` | **0** |
+| `showcase-mobile` | `true / true / true` | `64 / 2` | **47.6** | 21.0 | 89.9 | 20.1 | 1364 / 1400 | `true / true / true / true / true / true` | **0** |
+| `showcase-balanced` | `true / true / true` | `64 / 2` | **45.7** | 21.9 | 80.5 | 21.7 | 1372 / 1405 | `true / true / true / true / true / true` | **0** |
+| `showcase-cinematic` | `true / true / true` | `64 / 2` | **48.3** | 20.7 | 64.9 | 21.4 | 1365 / 1405 | `true / true / true / true / true / true` | **0** |
 
 ### Live Browser Sweep Screenshots (`docs/preview13/evidence-visual-corrections/`)
 - `01-street-landscape-day.png` — Default 16:9 street combat view (`1280x720`)
@@ -58,13 +69,13 @@
 ---
 
 ## Automated Unit & Regression Suites (Post-Final-Edit)
-- `tests/visual-corrections.mjs`: **4 / 4 PASS** (`exp3Atmos` absent/`0`/`1`/showcase, monotonic smoothstep & composed cache keys + receiver + unpatch, crater key composition + `prewarm` scissor/pose restore + continuous portrait/altitude sweep, DD-12 default-off + live uniform toggle + tier downgrade cleanup + dedup + `reset()` + `dispose()` unpatch)
-- `tests/expansion3-game-poc.mjs`: **2 / 2 PASS**
-- `tests/disaster-realism.mjs`: **2 / 2 PASS**
-- `tests/urban-life-realism.mjs`: **4 / 4 PASS**
-- `tests/consolidated-showcase.mjs`: **3 / 3 PASS**
-- `tests/arch-refinement.mjs`: **3 / 3 PASS**
-- `tests/corridor-refinement.mjs`: **5 / 5 PASS**
-- `qa/frontage-contract.mjs`: **8 / 8 PASS**
-- `tests/t043-water-visuals.mjs`: **PASS**
-- `broad-street/expanded-neighborhood-audit.mjs`: **PASS** (`addedBuildings: 8681`, `meshCount: 320`, `nonFinite: 0`)
+- `tests/disaster-realism.mjs` (**3 / 3 PASS**, including DD-06 suppressed fire `suppression=1.0 / 0.9 / 0.85` zero heated smoke, duplicate owner dedup, active fire positive control, mid-run suppression with cool decay, finite cool `damageDust` with `heatedDamage === 0`, and full `reset()`)
+- `tests/visual-corrections.mjs` (**4 / 4 PASS**, including `exp3Atmos` absent/`0`/`1`/showcase, monotonic smoothstep & composed cache keys + receiver + unpatch, crater key composition + PERF01 `warmupInputs` without local prewarm + continuous portrait/altitude sweep, DD-12 default-off + live uniform toggle + tier downgrade cleanup + dedup + `reset()` + `dispose()` unpatch)
+- `tests/expansion3-game-poc.mjs` (**2 / 2 PASS**), `tests/urban-life-realism.mjs` (**4 / 4 PASS**), `tests/consolidated-showcase.mjs` (**3 / 3 PASS**), `tests/arch-refinement.mjs` (**3 / 3 PASS**), `tests/corridor-refinement.mjs` (**5 / 5 PASS**) -> **24 / 24 PASS**
+- `qa/frontage-contract.mjs` (**8 / 8 PASS**), `qa/facade-atlas-contract.mjs` (**PASS**), `qa/street-surface-contract.mjs` (**PASS**), `qa/skyline-ignition-contract.mjs` (**PASS**), `qa/smoke-plume-contract.mjs` (**PASS**), `qa/frame-governor-test.mjs` (**PASS**), `qa/check-build-info.mjs` (**PASS**), `tests/t043-water-visuals.mjs` (**PASS**), `broad-street/expanded-neighborhood-audit.mjs` (**PASS**, `addedBuildings: 8681`, `meshCount: 320`, `nonFinite: 0`), `qa/windows-preview-server-test.py` (**8 / 8 PASS**)
+
+---
+
+## Modular Patches (`73de5046..HEAD`)
+- `handoff/patches/visual-corrections-runtime-only.patch`: narrow code-only patch (`src/game.js`, `src/rendering/disaster-realism-exp.js`, `src/rendering/expansion3-atmosphere-exp.js`, `src/rendering/expansion3-game-adapter.js`, `broad-street/expanded-neighborhood.mjs`, `showcase/launch-showcase.ps1`) for DD-03 / DD-10 / DD-13 composition.
+- `handoff/patches/visual-corrections-dd11-dd12.patch`: full text diff including focused unit tests (`tests/disaster-realism.mjs`, `tests/visual-corrections.mjs`) and verification tooling (`tools/corridor-visual-audit.mjs`, `tools/visual-corrections-verify.mjs`).

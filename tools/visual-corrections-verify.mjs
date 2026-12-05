@@ -118,6 +118,8 @@ async function openTab(port, query, width = 1280, height = 720) {
     findChrome(),
     [
       '--headless=new',
+      '--no-first-run',
+      '--disable-extensions',
       '--disable-gpu-sandbox',
       '--use-gl=angle',
       '--use-angle=d3d11',
@@ -176,7 +178,11 @@ async function runBenchmarkMode(port, label, query) {
     const initStats = await tab.cdp.eval(`(() => ({
       dr: window.__DD_QA.disasterRealismStats?.(),
       ul: window.__DD_QA.urbanLifeStats?.(),
-      exp3: window.__DD_EXPANSION3?.stats?.() ?? null
+      exp3: window.__DD_EXPANSION3?.stats?.() ?? null,
+      warmupInputs: (() => {
+        const w = window.__DD_QA.getVisualWarmupInputs?.();
+        return w ? { objects: w.objects.length, textures: w.textures.length, readiness: w.readiness.length } : null;
+      })()
     }))()`);
 
     await tab.cdp.eval(`(() => {
@@ -199,7 +205,7 @@ async function runBenchmarkMode(port, label, query) {
       const hpAfter = q.getSchoolHp();
       const intercept = q.stagePlayerInterception(0.7, false);
       const water = q.waterVisualAudit();
-      // Test live reset & replay parity
+      // Test live reset, suppression & replay parity
       q.start(1); q.closeCinematic(); q.clearMeteors();
       const afterResetDr = q.disasterRealismStats();
       return {
@@ -207,7 +213,8 @@ async function runBenchmarkMode(port, label, query) {
         schoolDamagedProperly: hpAfter < hpBefore && schoolImpact?.result?.owner === 'school',
         interceptWorked: Boolean(intercept?.ok && (intercept?.result?.directRemoved || (intercept?.result?.fragments?.length ?? 0) > 0)),
         waterSuppressed: water.enabled === false && water.waterBillboards === 0,
-        resetClearedCounts: (afterResetDr.ringsAndCraterHalos + afterResetDr.streaks + afterResetDr.plumes) === 0
+        resetClearedCounts: (afterResetDr.ringsAndCraterHalos + afterResetDr.streaks + afterResetDr.plumes) === 0,
+        resetClearedSpawns: (afterResetDr.spawnCounts?.fire ?? 0) === 0 && (afterResetDr.spawnCounts?.heatedDamage ?? 0) === 0
       };
     })()`);
 

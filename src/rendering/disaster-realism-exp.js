@@ -67,6 +67,13 @@ function resolveProfile(preset) {
   return QUALITY_PROFILES[preset] || QUALITY_PROFILES.balanced;
 }
 
+export function fireEmissionPower(suppression) {
+  const rawSup = Number.isFinite(suppression) ? suppression : 0;
+  const clampedSup = Math.min(1, Math.max(0, rawSup));
+  const power = 1 - clampedSup;
+  return power <= 0.15 + 1e-9 ? 0 : power;
+}
+
 function uploadPrefix(attribute, instances, stride) {
   if (!attribute || instances <= 0) return;
   if (typeof attribute.addUpdateRange === 'function' && typeof attribute.clearUpdateRanges === 'function') {
@@ -169,6 +176,13 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
   let dedupedEvents = 0;
   let lastSurfaceType = 'none';
   let lastCraterHaloCount = 0;
+  const spawnCounts = {
+    fire: 0,
+    crater: 0,
+    impact: 0,
+    damageDust: 0,
+    heatedDamage: 0
+  };
 
   const group = new THREE.Group();
   group.name = 'disaster-realism-exp';
@@ -191,6 +205,9 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
   const _col = new THREE.Color();
   const _q = new THREE.Quaternion();
   const _damagedCache = [];
+  const _seenDamageOwners = new Set();
+  const _viewerGeoById = new Map();
+  const _lastOwnerDamage = new Map();
   let _rng = mulberry(0xD15A57E);
 
   // Sliding event deduplication buffer against double/triple impact & blast calls
@@ -625,7 +642,7 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
     }
   }
 
-  function spawnPlume(x, y, z, vx, vy, vz, life, size0, size1, maxAlpha, underGlow, soot, rgb) {
+  function spawnPlume(x, y, z, vx, vy, vz, life, size0, size1, maxAlpha, underGlow, soot, rgb, source = null) {
     if (!isEnabled || isDisposed) return;
     const slot = plumesPool[plumeHead];
     plumeHead = (plumeHead + 1) % profile.maxPlumes;
@@ -640,6 +657,12 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
     slot.underGlow = underGlow;
     slot.soot = soot;
     slot.r = rgb[0]; slot.g = rgb[1]; slot.b = rgb[2];
+    if (source && Object.prototype.hasOwnProperty.call(spawnCounts, source)) {
+      spawnCounts[source]++;
+      if (source === 'damageDust' && underGlow > 0) {
+        spawnCounts.heatedDamage++;
+      }
+    }
   }
 
   function resolveThreatPalette(m) {
@@ -710,7 +733,8 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
           0.52,
           (power >= 1.1 ? 0.62 : 0.28) * spec.glow,
           spec.soot,
-          spec.smokeRgb
+          spec.smokeRgb,
+          'impact'
         );
       }
     }
@@ -750,22 +774,42 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
     const schoolDamage = Number(state.schoolDamage || 0);
     const wave = Number(state.wave || 1);
 
-    // Single combined damage pass (populates reusable _damagedCache without duplicate array scans)
+    // Canonical damage-owner pass (sole damage authority = buildings; viewer entries = geometry lookup only)
     _damagedCache.length = 0;
-    for (let i = 0; i < buildings.length; i++) {
-      const b = buildings[i];
-      if ((b.damage || 0) > 0.22) _damagedCache.push(b);
-    }
+    _seenDamageOwners.clear();
+    _viewerGeoById.clear();
     for (let i = 0; i < northBroadEntries.length; i++) {
       const e = northBroadEntries[i];
-      if ((e.damage || 0) > 0.22) _damagedCache.push(e);
+      const id = e?.def?.id ?? e?.targetBuilding?.id ?? e?.id;
+      if (id != null && !_viewerGeoById.has(String(id))) {
+        _viewerGeoById.set(String(id), e);
+      }
+    }
+    for (let i = 0; i < buildings.length; i++) {
+      const b = buildings[i];
+      if (!b) continue;
+      const ownerKey = b.id != null
+        ? String(b.id)
+        : (b.targetBuilding?.id != null
+            ? String(b.targetBuilding.id)
+            : (b.def?.id != null ? String(b.def.id) : b));
+      if (_seenDamageOwners.has(ownerKey)) continue;
+      _seenDamageOwners.add(ownerKey);
+      const dmg = Number.isFinite(b.damage) ? b.damage : 0;
+      if (dmg > 0.22) _damagedCache.push(b);
     }
     const damagedBuildings = _damagedCache.length;
+
+    let activeFireCount = 0;
+    for (let i = 0; i < fires.length; i++) {
+      const f = fires[i];
+      if (f && f.root?.position && fireEmissionPower(f.suppression) > 0) activeFireCount++;
+    }
 
     const rawDisaster = Math.max(
       schoolDamage * 0.95,
       Math.min(1, damagedBuildings * 0.12),
-      Math.min(1, fires.length * 0.14 + craters.length * 0.16),
+      Math.min(1, activeFireCount * 0.14 + craters.length * 0.16),
       wave >= 12 ? 0.35 : 0
     );
     disasterLevel = Math.max(0, Math.min(1, disasterLevel + (rawDisaster - disasterLevel) * Math.min(1, clampedDt * 1.5)));
@@ -955,7 +999,7 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
       uploadPrefix(streakAlphas, streakIdx, 1);
     }
 
-    // 4. Emit buoyant rising smoke columns over active fires, craters & cached damaged blocks
+    // 4. Emit buoyant rising smoke columns over active fires, craters & finite cool damage-step dust
     plumeSpawnAccumulator += clampedDt * profile.plumeSpawnRate;
     if (plumeSpawnAccumulator >= 0.045) {
       plumeSpawnAccumulator = 0;
@@ -963,12 +1007,12 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
       const windZ = -0.5 + Math.cos(clock * 0.13) * 0.25;
 
       for (let i = 0; i < fires.length && i < 12; i++) {
-        if (_rng() > 0.78) continue;
         const f = fires[i];
-        const pos = f.root?.position;
+        const pos = f?.root?.position;
         if (!pos) continue;
-        const power = Math.max(0.2, 1 - (f.suppression || 0));
-        if (power <= 0.15) continue;
+        const power = fireEmissionPower(f.suppression);
+        if (power <= 0) continue;
+        if (_rng() > 0.78) continue;
         const sz = (f.size || 1.3) * (0.9 + power * 0.65);
         spawnPlume(
           pos.x + (_rng() - 0.5) * 2.2,
@@ -983,13 +1027,14 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
           0.78 * power,
           1.05 * power,
           0.90,
-          [0.12, 0.11, 0.12]
+          [0.12, 0.11, 0.12],
+          'fire'
         );
       }
 
       for (let i = 0; i < craters.length && i < 6; i++) {
         const c = craters[i];
-        if (!c || c.waterOnly || c.life <= 0 || _rng() > 0.65) continue;
+        if (!c || c.waterOnly || c.suppressed || c.life <= 0 || _rng() > 0.65) continue;
         spawnPlume(
           c.x + (_rng() - 0.5) * 1.6,
           0.7,
@@ -1003,35 +1048,46 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
           0.62,
           0.80,
           0.80,
-          [0.16, 0.15, 0.14]
+          [0.16, 0.15, 0.14],
+          'crater'
         );
       }
 
-      let emittedDamaged = 0;
-      for (let i = 0; i < _damagedCache.length && emittedDamaged < 8; i++) {
-        if (_rng() > 0.55) continue;
+      // Finite cool dust ONLY on live canonical damage increase (never recurring heated plumes)
+      for (let i = 0; i < _damagedCache.length; i++) {
         const entry = _damagedCache[i];
-        const pos = entry.def || entry;
-        const cx = pos.x ?? entry.centerX ?? 0;
-        const cz = pos.z ?? entry.centerZ ?? -12;
-        const ch = pos.h ?? 14;
-        const cw = pos.w ?? 10;
-        const cd = pos.d ?? 10;
-        emittedDamaged++;
+        const ownerKey = entry.id != null
+          ? String(entry.id)
+          : (entry.targetBuilding?.id != null
+              ? String(entry.targetBuilding.id)
+              : (entry.def?.id != null ? String(entry.def.id) : entry));
+        const dmg = Number.isFinite(entry.damage) ? entry.damage : 0;
+        const prevDmg = _lastOwnerDamage.get(ownerKey);
+        _lastOwnerDamage.set(ownerKey, dmg);
+        if (prevDmg === undefined || dmg <= prevDmg + 0.02) continue;
+        const geoEntry = typeof ownerKey === 'string' ? _viewerGeoById.get(ownerKey) : null;
+        const pos = geoEntry?.anchor || geoEntry?.def || entry.def || entry;
+        const bounds = geoEntry?.worldBounds;
+        const cx = pos.x ?? entry.x ?? entry.centerX ?? 0;
+        const cz = pos.z ?? entry.z ?? entry.centerZ ?? -12;
+        const ch = bounds ? Math.max(4, bounds.maxY - bounds.minY) : (pos.h ?? entry.h ?? 14);
+        const cw = bounds ? Math.max(4, bounds.maxX - bounds.minX) : (pos.w ?? entry.w ?? 10);
+        const cd = bounds ? Math.max(4, bounds.maxZ - bounds.minZ) : (pos.d ?? entry.d ?? 10);
         spawnPlume(
-          cx + (_rng() - 0.5) * cw * 0.45,
-          Math.max(6, ch * (1 - (entry.damage || 0) * 0.3)),
+          cx + (_rng() - 0.5) * cw * 0.35,
+          Math.max(4, ch * (1 - dmg * 0.3)),
           cz + (_rng() - 0.5) * cd * 0.35,
-          windX * 1.2,
-          7.6 + _rng() * 4.0,
-          windZ,
-          9.4 + _rng() * 3.0,
-          4.8,
-          19.5,
-          0.75,
-          0.64,
-          0.90,
-          [0.11, 0.11, 0.12]
+          windX * 0.85,
+          3.4 + _rng() * 2.0,
+          windZ * 0.7,
+          2.6 + _rng() * 1.1,
+          3.4,
+          9.5,
+          0.42,
+          0.0,
+          0.25,
+          [0.36, 0.34, 0.32],
+          'damageDust'
         );
       }
     }
@@ -1085,7 +1141,7 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
     }
 
     // 5. Update ambient drifting ash & windblown cinders scaling smoothly with disaster progression
-    const targetAsh = Math.round(profile.maxAsh * Math.max(0.08, disasterLevel * 0.85 + Math.min(0.45, fires.length * 0.08)));
+    const targetAsh = Math.round(profile.maxAsh * Math.max(0.08, disasterLevel * 0.85 + Math.min(0.45, activeFireCount * 0.08)));
     let ashIdx = 0;
     const camX = renderCamera ? renderCamera.position.x : 0;
     minX = Infinity; maxX = -Infinity; minY = Infinity; maxY = -Infinity; minZ = Infinity; maxZ = -Infinity;
@@ -1240,8 +1296,16 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
     cityScarScore = 0;
     plumeSpawnAccumulator = 0;
     _damagedCache.length = 0;
+    _seenDamageOwners.clear();
+    _viewerGeoById.clear();
+    _lastOwnerDamage.clear();
     seenEventIds.clear();
     recentSpatialEvents.length = 0;
+    spawnCounts.fire = 0;
+    spawnCounts.crater = 0;
+    spawnCounts.impact = 0;
+    spawnCounts.damageDust = 0;
+    spawnCounts.heatedDamage = 0;
     _rng = mulberry(0xD15A57E);
     initAshPool();
     sharedUniforms.uTime.value = 0;
@@ -1279,6 +1343,19 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
     ashMat.dispose();
   }
 
+  function warmupObjects() {
+    if (!isEnabled || isDisposed) return [];
+    return [wakeMesh, ringMesh, streakMesh, plumeMesh, ashMesh];
+  }
+
+  function warmupInputs() {
+    return {
+      objects: warmupObjects(),
+      textures: [],
+      readiness: []
+    };
+  }
+
   function stats() {
     return {
       enabled: isEnabled,
@@ -1291,6 +1368,7 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
       patchedMaterialsCount: rimPatches.size,
       dedupedEvents,
       lastSurfaceType,
+      spawnCounts: { ...spawnCounts },
       drawBatches: isEnabled ? 5 : 0,
       wakes: wakeMesh.count,
       ringsAndCraterHalos: ringMesh.count,
@@ -1307,6 +1385,8 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
     update,
     getAtmosphereAdjustment,
     attachMeteorRimGlow,
+    warmupObjects,
+    warmupInputs,
     setEnabled,
     setQuality,
     reset,

@@ -12,7 +12,8 @@
  *    exact receiver + (shader, renderer) forwarding and full unpatching in dispose().
  *  - Quaternion-, FOV-, aspect-, and altitude-continuous camera sightline aperture (no hard
  *    y=95 step, no `|| true` showCorridor shortcut).
- *  - Complete WebGL scissor rectangle/test & prior updateFrame input restoration in prewarm().
+ *  - Exposes pure PERF01 compatibility inputs (`warmupObjects`, `warmupTextures`,
+ *    `warmupInputs`) without running an adapter-local compiler/renderer prewarm.
  */
 import { buildExpandedNeighborhoodLayer } from '../../broad-street/expanded-neighborhood.mjs';
 import { VIEWER_TO_GAME_X, VIEWER_TO_GAME_Z } from '../simulation/viewer-parcels.js';
@@ -160,15 +161,6 @@ export function createExpansion3GameAdapter({
   }
 
   let lastNightLevel = -1;
-  let lastPrewarmMs = 0;
-  let prewarmTexturesUploaded = 0;
-  let lastUpdateArgs = {
-    visualPreset: 'balanced',
-    darkness: 0,
-    brownout: 1,
-    t04Weight: 0,
-    forceWestCorridor: false
-  };
 
   const _camForward = new THREE.Vector3();
   const _camRight = new THREE.Vector3();
@@ -188,7 +180,6 @@ export function createExpansion3GameAdapter({
     t04Weight = 0,
     forceWestCorridor = false
   } = {}) {
-    lastUpdateArgs = { visualPreset, darkness, brownout, t04Weight, forceWestCorridor };
     if (!layer.root.visible) return;
 
     const lod = PRESET_LOD[visualPreset] || PRESET_LOD.balanced;
@@ -256,104 +247,61 @@ export function createExpansion3GameAdapter({
     }
   }
 
-  function prewarm({ renderer, camera } = {}) {
-    if (!renderer || !scene || !camera) return { skipped: true };
-    const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
-
-    // 1. Pre-upload all scene textures via initTexture() to prevent cold draw stalls
-    const uploaded = new Set();
-    if (typeof renderer.initTexture === 'function') {
-      scene.traverse((obj) => {
-        const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
-        for (const m of mats) {
-          if (!m) continue;
-          for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap']) {
-            const tex = m[key];
-            if (tex && !uploaded.has(tex)) {
-              uploaded.add(tex);
-              try {
-                renderer.initTexture(tex);
-              } catch {
-                // Skip stubbed/unsupported textures in headless unit mocks
-              }
-            }
-          }
-        }
-      });
+  function collectMaterialTextures(material, outSet) {
+    if (!material) return;
+    for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap', 'aoMap']) {
+      const tex = material[key];
+      if (tex?.isTexture) outSet.add(tex);
     }
-    prewarmTexturesUploaded = uploaded.size;
-
-    // 2. Capture complete renderer & camera state including scissor rectangle/test
-    const prevPos = camera.position.clone();
-    const prevQuat = camera.quaternion.clone();
-    const prevFar = camera.far;
-    const prevZoom = camera.zoom;
-    const prevTarget = typeof renderer.getRenderTarget === 'function' ? renderer.getRenderTarget() : null;
-    const prevAutoClear = renderer.autoClear;
-    const prevScissorTest = typeof renderer.getScissorTest === 'function' ? renderer.getScissorTest() : false;
-    const prevScissor = typeof renderer.getScissor === 'function'
-      ? renderer.getScissor(new THREE.Vector4())
-      : null;
-    const prevNight = lastNightLevel < 0 ? 0 : lastNightLevel;
-    const prevUpdateState = { ...lastUpdateArgs };
-
-    try {
-      if (camera.far < 2100) {
-        camera.far = 2100;
-        camera.updateProjectionMatrix();
+    if (material.uniforms) {
+      for (const uniform of Object.values(material.uniforms)) {
+        if (uniform?.value?.isTexture) outSet.add(uniform.value);
       }
-      if (typeof renderer.compile === 'function') {
-        renderer.compile(scene, camera);
-      }
+    }
+  }
 
-      if (typeof renderer.setScissorTest === 'function') {
-        renderer.setRenderTarget?.(null);
-        renderer.autoClear = false;
-        renderer.setScissorTest(true);
-        renderer.setScissor(0, 0, 1, 1);
-
-        const poses = [
-          { pos: [19, 34, 114], look: [0, 24, -8], night: 0 },
-          { pos: [-520, 48, 120], look: [-640, 16, -40], night: 1 },
-          { pos: [0, 145, 95], look: [0, 0, -180], night: 0 }
-        ];
-        for (const p of poses) {
-          camera.position.set(...p.pos);
-          camera.lookAt(...p.look);
-          camera.updateMatrixWorld(true);
-          updateFrame({
-            camera,
-            visualPreset: 'cinematic',
-            darkness: p.night,
-            brownout: 1,
-            t04Weight: prevUpdateState.t04Weight,
-            forceWestCorridor: p.pos[1] >= 95
-          });
-          renderer.render(scene, camera);
+  function warmupObjects() {
+    if (!layer.root?.visible) return [];
+    const seen = new Set();
+    const objects = [];
+    layer.root.traverse((obj) => {
+      if (!obj || (!obj.isMesh && !obj.isInstancedMesh && !obj.isSprite)) return;
+      if (obj.isSkinnedMesh || !obj.material) return;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      const layout = Object.keys(obj.geometry?.attributes ?? {}).sort().join(',');
+      const colorSize = obj.geometry?.attributes?.color?.itemSize ?? '';
+      let keep = false;
+      for (const m of mats) {
+        if (!m) continue;
+        const key = `${m.id}/${obj.type}/${Boolean(obj.receiveShadow)}/${Boolean(obj.instanceColor)}/${colorSize}/${layout}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          keep = true;
         }
       }
-    } finally {
-      if (typeof renderer.setScissor === 'function' && prevScissor) {
-        renderer.setScissor(prevScissor);
-      }
-      if (typeof renderer.setScissorTest === 'function') {
-        renderer.setScissorTest(prevScissorTest);
-      }
-      renderer.setRenderTarget?.(prevTarget);
-      renderer.autoClear = prevAutoClear;
-      camera.position.copy(prevPos);
-      camera.quaternion.copy(prevQuat);
-      camera.far = prevFar;
-      camera.zoom = prevZoom;
-      camera.updateProjectionMatrix();
-      camera.updateMatrixWorld(true);
-      layer.setNight(prevNight, true);
-      lastNightLevel = prevNight;
-      updateFrame({ ...prevUpdateState, camera });
-    }
+      if (keep) objects.push(obj);
+    });
+    return objects;
+  }
 
-    lastPrewarmMs = +((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0).toFixed(2);
-    return { texturesUploaded: prewarmTexturesUploaded, prewarmMs: lastPrewarmMs };
+  function warmupTextures() {
+    if (!layer.root?.visible) return [];
+    const textures = new Set();
+    layer.root.traverse((obj) => {
+      const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
+      for (const m of mats) collectMaterialTextures(m, textures);
+    });
+    return [...textures];
+  }
+
+  function warmupInputs() {
+    const objects = warmupObjects();
+    const textures = warmupTextures();
+    return {
+      objects,
+      textures,
+      readiness: objects.length || textures.length ? [Promise.resolve(true)] : []
+    };
   }
 
   return {
@@ -361,7 +309,9 @@ export function createExpansion3GameAdapter({
     root: layer.root,
     excludedBinCount: excludedBinIds.size,
     updateFrame,
-    prewarm,
+    warmupObjects,
+    warmupTextures,
+    warmupInputs,
     setAtmosEnabled(on) {
       visualUniforms.uAtmosEnabled.value = on ? 1.0 : 0.0;
     },
@@ -381,8 +331,9 @@ export function createExpansion3GameAdapter({
         mountedInGame: true,
         alignmentOffset: [VIEWER_TO_GAME_X, -0.34, VIEWER_TO_GAME_Z],
         excludedForegroundBins: excludedBinIds.size,
-        prewarmTexturesUploaded,
-        prewarmMs: lastPrewarmMs,
+        prewarmMode: 'perf01-inputs',
+        warmupObjectCount: warmupObjects().length,
+        warmupTextureCount: warmupTextures().length,
         atmosEnabled: visualUniforms.uAtmosEnabled.value > 0.5,
         corridorSightlineFadeActive: visualUniforms.uCorridorEye.value.w > 0.5,
         corridorClimbReveal: +climbReveal.toFixed(3),
