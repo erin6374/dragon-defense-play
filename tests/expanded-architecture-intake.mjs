@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {binAliases,closedRing,rectangle,reconcileExpandedBuildings,EXPANDED_OFFSET,EXPANDED_GRADE} from '../src/simulation/expanded-architecture-intake.js';
+import {binAliases,closedRing,rectangle,reconcileExpandedBuildings,createTerrainSupport,
+  EXPANDED_OFFSET,EXPANDED_GRADE} from '../src/simulation/expanded-architecture-intake.js';
 import {loadPark13Expansion} from '../src/rendering/park13-expansion.js';
 import {intersectionArea,AREA_TOLERANCE} from '../broad-street/park13-integration/park13-polygon-overlap.mjs';
 
@@ -23,6 +24,15 @@ assert.equal(excluded[2].overlaps[0].id,'route');
 assert.equal(excluded[3].overlaps[0].id,'courtyard');
 assert.deepEqual(binAliases({id:'park13-li-456',bin:'123',sourceRow:{bin:'001'}}),['456','123','001']);
 
+const [ox,,oz]=EXPANDED_OFFSET;
+const pad=(x,z,X,Z,top)=>({minX:x+ox,minZ:z+oz,maxX:X+ox,maxZ:Z+oz,top});
+const left=pad(0,0,5,10,-.53),right=pad(5,0,10,10,-.57);
+const joined=createTerrainSupport([left,right]);
+assert.equal(joined(rectangle(4,3,6,7)),true);
+assert.equal(joined(rectangle(4,3,6,11)),false);
+assert.equal(createTerrainSupport([left,pad(5.2,0,10,10,-.57)])(rectangle(4,3,6,7)),false);
+assert.equal(createTerrainSupport([left,{...right,top:-.85}])(rectangle(4,3,6,7)),false);
+
 const open=async path=>JSON.parse(await readFile(new URL(path,import.meta.url)));
 const audit=await open('../handoff/expanded-architecture-exclusions.json');
 const intake=await open('../assets/models/expanded-architecture/buildings.json');
@@ -37,6 +47,9 @@ assert.equal(new Set(intake.buildings.map(r=>r.id)).size,audit.counts.eligible);
 assert.equal(audit.counts.mappedForeground+audit.counts.districtBackground,122);
 assert.deepEqual(intake.offset,EXPANDED_OFFSET);
 assert.equal(intake.grade,EXPANDED_GRADE);
+assert.equal(intake.schema,2);
+const confirmedTerrain=createTerrainSupport(audit.terrainSurfaces);
+assert.ok(intake.buildings.every(b=>confirmedTerrain([[closedRing(b.p)]])));
 const park13=await loadPark13Expansion(async url=>({ok:true,json:async()=>JSON.parse(await readFile(url))}));
 const pma=park13.records.find(r=>r.id==='park13-1002344');
 const t044=await open('../assets/models/t044/placements.json');

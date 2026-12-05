@@ -37,7 +37,8 @@ def server_for(path):
     return server
 
 
-def open_game(browser, server, errors, route=FRAME_ROUTE, block=None, disable_decompression=False):
+def open_game(browser, server, errors, route=FRAME_ROUTE, block=None, disable_decompression=False,
+              replacement=None):
     page = browser.new_page(viewport={"width": 960, "height": 540}, device_scale_factor=1, service_workers="block")
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.add_init_script(
@@ -45,6 +46,9 @@ def open_game(browser, server, errors, route=FRAME_ROUTE, block=None, disable_de
     )
     if block:
         page.route(block, lambda route: route.abort())
+    if replacement:
+        pattern, body=replacement
+        page.route(pattern, lambda route: route.fulfill(json=body))
     if disable_decompression:
         page.add_init_script("Object.defineProperty(window,'DecompressionStream',{value:undefined});")
     page.goto(f"http://127.0.0.1:{server.server_port}{route}", wait_until="domcontentloaded")

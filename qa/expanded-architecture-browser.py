@@ -1,6 +1,7 @@
 """Compare the DD-10 opt-in layer with the protected five-site base in native Edge."""
 import argparse
 import base64
+from copy import deepcopy
 from datetime import datetime
 import json
 from pathlib import Path
@@ -19,6 +20,7 @@ VIEWS={
     "south": ([188,43,68],[380,14,-86]),
     "pma": ([137,19,-79],[131,1,-103]),
     "aerial": ([48,230,156],[-112,0,-226]),
+    "recovered": ([-836,36,-118],[-932,3,-152]),
 }
 
 PROBE="""()=>{
@@ -109,6 +111,26 @@ REGRESS="""({pmaPoint,record,commercialPoint,schoolPoint})=>{
     rootRetained:!!__DD_SCENE.getObjectByName('DD-10 expanded architecture'),t044Retained:!!t044.parent};
 }"""
 
+PLACEMENT="""({id,p,h})=>{
+  const q=__DD_QA,T=__DD_THREE;
+  const root=__DD_SCENE.getObjectByName('DD-10 expanded architecture');
+  const [x,z]=p[0];
+  const matches=[];
+  for(const mesh of root.children.filter(o=>o.name.startsWith('expanded-shell:'))){
+    const positions=mesh.geometry.attributes.position;
+    for(let i=0;i<positions.count;i++){
+      if(Math.abs(positions.getX(i)-x)>.001||Math.abs(positions.getZ(i)-z)>.001)continue;
+      const world=mesh.localToWorld(new T.Vector3().fromBufferAttribute(positions,i));
+      matches.push(world.toArray());
+    }
+  }
+  const groundRoot=__DD_SCENE.getObjectByName('RC174 residential context beyond Viewer grid');
+  const ground=new T.Box3().setFromObject(groundRoot.children[0]);
+  return {id,mounted:q.expandedArchitectureStats().renderedIds.includes(id),matches,
+    worldExpected:{x:x+255.88,z:z+22.06,roof:h-.34,foundation:-.60},
+    ground:{min:ground.min.toArray(),max:ground.max.toArray()}};
+}"""
+
 
 def captures(page, output, variant, shots=True):
     modes={}
@@ -162,16 +184,55 @@ def live_play(browser, server, errors, candidate):
     return {"before":before,"after":after,"telemetry":perf}
 
 
+def verify_fallback(browser, server, errors, pack, school):
+    pattern="**/expanded-architecture/buildings.json"
+    x,z=(school[k] for k in ("x","z"))
+    x-=pack["offset"][0]
+    z-=pack["offset"][2]
+    alias={"id":"fixture-school-bin","bin":"1003073"}
+    footprint={"id":"fixture-school-overlap","p":[[x-.5,z-.5],[x+.5,z-.5],[x+.5,z+.5],[x-.5,z+.5]],
+               "cx":x,"cz":z}
+    duplicate={k:pack["buildings"][1][k] for k in ("p","cx","cz")}
+    failures={"schoolBin":(alias,"school:1003073"),"schoolFootprint":(footprint,"school:1003073"),
+              "duplicateFootprint":({"id":"fixture-duplicate",**duplicate},"fixture-duplicate")}
+    outcomes={}
+    for name in ("missing",*failures):
+        opts={"block":pattern}
+        if name!="missing":
+            changes,expected=failures[name]
+            body=deepcopy(pack)
+            body["buildings"][0].pop("bin",None)
+            body["buildings"][0].update(changes)
+            opts={"replacement":(pattern,body)}
+        page=helpers["open_game"](browser,server,errors,BASE+"&archExp=1",**opts)
+        outcomes[name]=page.evaluate("""async()=> {
+          const q=__DD_QA;await q.expandedArchitectureReady();
+          const s=q.expandedArchitectureStats();
+          return {state:s.state,error:s.error,root:!!__DD_SCENE.getObjectByName('DD-10 expanded architecture'),
+            fiveSites:q.t044Stats().records.length,park13:q.park13ExpansionStats().buildings};
+        }""")
+        page.close()
+        actual=outcomes[name]
+        assert actual["state"]=="fallback" and not actual["root"] and actual["fiveSites"]==25
+        assert actual["park13"]==165,actual
+        if name!="missing":
+            assert "Expanded parcel conflict" in actual["error"] and expected in actual["error"],actual
+    return outcomes
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline",type=Path)
     parser.add_argument("output",type=Path)
     parser.add_argument("--fresh-pairs",type=int,default=0)
     parser.add_argument("--live-only",action="store_true")
+    parser.add_argument("--baseline-expanded",action="store_true")
     args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)
     checkout=Path(__file__).resolve().parents[1]
     repos={"baseline":args.baseline.resolve(),"candidate":checkout}
+    asset="assets/models/expanded-architecture/buildings.json"
+    pack=json.loads((checkout/asset).read_text())
     servers={key:helpers["server_for"](path) for key,path in repos.items()}
     report={"startET":datetime.now().astimezone().isoformat(timespec="seconds"),"errors":[],"freshPairs":[],
             "commits":{k:subprocess.check_output(["git","rev-parse","HEAD"],cwd=v,text=True).strip() for k,v in repos.items()}}
@@ -180,7 +241,7 @@ def main():
             browser=pw.chromium.launch(channel="msedge",args=["--use-angle=d3d11","--ignore-gpu-blocklist"])
             report["browser"]=browser.version
             if args.live_only:
-                report["live"]={name:live_play(browser,server,report["errors"],name=="candidate")
+                report["live"]={name:live_play(browser,server,report["errors"],name=="candidate" or args.baseline_expanded)
                                 for name,server in servers.items()}
                 browser.close()
                 assert not report["errors"],report["errors"]
@@ -188,7 +249,7 @@ def main():
                 return
             for name,server in servers.items():
                 print("Hardware capture",name,flush=True)
-                route=BASE+("&archExp=1" if name=="candidate" else "")
+                route=BASE+("&archExp=1" if name=="candidate" or args.baseline_expanded else "")
                 page=helpers["open_game"](browser,server,report["errors"],route)
                 page.evaluate("() => __DD_QA.expandedArchitectureReady?.()")
                 checked=page.evaluate(PROBE)
@@ -207,20 +268,25 @@ def main():
                     assert not protected.intersection(s["renderedIds"])
                     assert rows["day"]["aerial"]["visibleSectors"]>0
                     assert any(v["detailedSectors"]>0 for v in rows["day"].values())
+                    fixture=next(row for row in pack["buildings"] if row["id"]=="li-1048421")
+                    placement=page.evaluate(PLACEMENT,{k:fixture[k] for k in ("id","p","h")})
+                    expected=placement["worldExpected"]
+                    assert placement["mounted"] and placement["matches"],placement
+                    assert all(abs(x-expected["x"])<.001 and abs(z-expected["z"])<.001
+                               for x,y,z in placement["matches"])
+                    assert any(abs(y-expected["roof"])<.001 for x,y,z in placement["matches"])
+                    assert any(abs(y-expected["foundation"])<.001 for x,y,z in placement["matches"])
+                    assert abs(placement["ground"]["max"][1]+.53)<.001
+                    assert placement["ground"]["min"][2]<expected["z"]<placement["ground"]["max"][2]
+                    report["placement"]=placement
                     report["regressions"]=page.evaluate(REGRESS,{"pmaPoint":checked["pmaPoint"],
                       "record":"p13-c02-pma-rear-picket-01","commercialPoint":checked["owners"]["1005655"]["point"],
                       "schoolPoint":checked["owners"]["school"]["point"]})
                 page.close()
             print("Hardware fallback and PERF01",flush=True)
             server=servers["candidate"]
-            blocked=helpers["open_game"](browser,server,report["errors"],BASE+"&archExp=1",
-                                         block="**/expanded-architecture/buildings.json")
-            report["fallback"]=blocked.evaluate("""async()=>{
-              const q=__DD_QA;await q.expandedArchitectureReady();
-              return {state:q.expandedArchitectureStats().state,root:!!__DD_SCENE.getObjectByName('DD-10 expanded architecture'),
-                fiveSites:q.t044Stats().records.length,park13:q.park13ExpansionStats().buildings};
-            }""")
-            blocked.close()
+            report["fallbacks"]=verify_fallback(browser,server,report["errors"],pack,
+                                             report["candidate"]["probe"]["owners"]["school"]["point"])
             ordinary=helpers["open_game"](browser,server,report["errors"],"/?qa=1&archExp=1&perf01=1&park13=1")
             ordinary.locator("#start").click()
             ordinary.wait_for_function("() => __DD_QA.snap().active")
@@ -247,7 +313,7 @@ def main():
                     fresh=pw.chromium.launch(channel="msedge",args=["--use-angle=d3d11","--ignore-gpu-blocklist",
                                                                     "--disable-gpu-shader-disk-cache"])
                     try:
-                        route=BASE+("&archExp=1" if name=="candidate" else "")
+                        route=BASE+("&archExp=1" if name=="candidate" or args.baseline_expanded else "")
                         page=helpers["open_game"](fresh,servers[name],report["errors"],route)
                         page.evaluate("() => __DD_QA.expandedArchitectureReady?.()")
                         probe=page.evaluate(PROBE)
@@ -263,6 +329,21 @@ def main():
         cand=report["candidate"]["probe"]
         assert base["owners"]==cand["owners"] and base["t044"]==cand["t044"]
         assert cand["foreground"]==base["foreground"]==122 and cand["park13"]==base["park13"]==165
+        if args.baseline_expanded:
+            old=base["architecture"]
+            new=cand["architecture"]
+            previous=set(old["renderedIds"])
+            current=set(new["renderedIds"])
+            assert old["state"]=="ready" and previous < current
+            old_pack=json.loads((repos["baseline"]/asset).read_text())
+            new_by_id={b["id"]:b for b in pack["buildings"]}
+            for b in old_pack["buildings"]:
+                if b["id"] in previous:
+                    retained={k:v for k,v in new_by_id[b["id"]].items() if k!="bin"}
+                    assert retained==b,b["id"]
+            assert new["sectors"]<old["sectors"]
+            report["retainedStructures"]=len(previous)
+            report["newStructureIds"]=sorted(current-previous)
         reg=report["regressions"]
         assert reg["pma"]["id"]=="park13-1002344" and reg["pma"]["after"]>reg["before"]["damage"]
         assert reg["pmaRepaired"] and reg["pmaAfter"]["damage"]==reg["before"]["damage"]
@@ -271,9 +352,9 @@ def main():
         assert not reg["terminalContact"] or reg["terminalContact"]["id"]!="1005655"
         assert reg["repairedContact"]["id"]=="1005655" and reg["schoolContact"]["kind"]=="school"
         assert reg["train"]==1 and reg["water"]["enabled"] is False and reg["water"]["renderedWaterBillboards"]==0
+        assert all(abs(a-b)<.00001 for a,b in zip(reg["fence"],[119.89,-.53,-100.74]))
         assert reg["state"]=="disposed" and not reg["rootRetained"] and reg["t044Retained"]
         assert reg["memoryAfter"]["geometries"]<reg["memoryBefore"]["geometries"]
-        assert report["fallback"]=={"state":"fallback","root":False,"fiveSites":25,"park13":165}
         assert report["default"]=={"state":"disabled","fetched":False,"t044":25}
         prewarm=report["sharedPerf01"]
         assert prewarm["ready"]=="ready" and prewarm["active"] and prewarm["water"] is False

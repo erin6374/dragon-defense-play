@@ -421,7 +421,10 @@ const t044Architecture=createT044Architecture(staticGroup,new URLSearchParams(lo
 const archPreview=new URLSearchParams(location.search);
 const expandedArchitecture=createExpandedArchitecture(staticGroup,{
  enabled:archPreview.get('archExp')==='1',awaitPrewarm:archPreview.get('perf01')==='1',
- legacyReservations:()=>neighborhood.longRange.architectureReservations()
+ legacyReservations:()=>neighborhood.longRange.architectureReservations(),
+ activeParcels:()=>({viewers:neighborhood.targetBuildings,school:neighborhood.school,
+  schoolRow:viewerGrid.rows.find(row=>row.school),park13:park13Data}),
+ groundMeshes:neighborhood.architectureTerrain,
 });
 // The school is drawn by the FBX ONLY when available. No second window/card facade.
 const northBroadModels=createViewerCityModels(scene,neighborhood.city);

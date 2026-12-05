@@ -14,6 +14,7 @@ import { groundWindStrength } from './simulation/ground-wind.js';
 import { roads } from '../broad-street/district.js';
 import {createPark13Expansion} from './rendering/park13-expansion.js';
 import {createInteriorVisibilityAdapter} from './rendering/interior-visibility-adapter.js';
+import {VIEWER_TERRAIN,rearStreetEndpoints,rearTerrainEdge} from './simulation/neighborhood-terrain.js';
 
 // Register only existing, explicitly named foliage; never move fixtures or
 // invent vegetation to satisfy a wind test. Cache real world-space anchors.
@@ -96,7 +97,7 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
   return Math.max(peak,previewWind.peak);
  };
  const terrain=patchCraterDiscardShader(material(0x8d8a7e),'viewer-terrain-crater');
- block(staticGroup,0,-.69,-19,2400,.24,235,terrain);
+ const foregroundGround=block(staticGroup,...VIEWER_TERRAIN.center,...VIEWER_TERRAIN.size,terrain);
 
  const city=createStructuralCity(THREE,scene,visualBank);
  for(const parcel of viewerParcels(grid.rows))city.addBuilding(parcel);
@@ -109,10 +110,8 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
 
  // Park/Liacouras marks the rear of the surveyed map. Continue cross
  // streets from the imported endpoints into the RC residential grid.
- const rearEndpoints=roads.flatMap(([name,points])=>points
-  .filter(([,z])=>z+VIEWER_TO_GAME_Z<=-90)
-  .map(([x,z])=>({name,x:x+VIEWER_TO_GAME_X,z:z+VIEWER_TO_GAME_Z})));
- const rearEdge=Math.min(...rearEndpoints.map(point=>point.z),...buildings.map(b=>b.z-b.d/2));
+ const rearEndpoints=rearStreetEndpoints(roads);
+ const rearEdge=rearTerrainEdge(rearEndpoints,buildings);
  const crossStreetX=[...new Map(rearEndpoints
   .filter(p=>!['PARK','LIACOURAS','WATTS'].includes(p.name))
   .map(p=>[p.name,p.x])).values()];
@@ -137,6 +136,7 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
  return {
   city,school,updateWindPlanting,vegetationPreviewStats:()=>preview?{...preview.stats,hiddenOriginalMeshes:preview.hiddenOriginalMeshes,wind:previewWind,approximate:true}:null,windPlantingCount:planting.count,windPlantingSites:planting.sites,publicLandscapeTreeCount:landscape.userData.treeCount,schoolGroup:city.groups.school,targetBuildings:buildings,buildings,windowSurfaces:[],
   foreground,longRange,park13,activeAt,inspectionBounds,
+  architectureTerrain:()=>[foregroundGround,longRange.architectureTerrain()],
   park13InteriorState:id=>interiors?{...interiors.describe(id),presentation:interiors.presentation(id),enabled:interiors.root.visible,error:interiorError}:null,
   park13InteriorLOD:(id,lod)=>interiors?.setLOD(id,lod)??false,
   bounds:buildings.filter(b=>!b.background).map(b=>[b.x-b.w/2,b.x+b.w/2]),

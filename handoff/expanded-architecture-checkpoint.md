@@ -20,3 +20,10 @@ The native candidate is `a440339ece1da268d44231205421dc6cbe171c8e`. Enable its s
 - DD-06’s owner/exclusion findings are covered by the ledger and native regression checks. The separate effects and damage proposals in #7405636776 remain in their own workstreams. DD-09’s proposed landmark survey and imagery work in #7405724850 remains source-side review. No independent photographic acceptance is claimed.
 
 [Native game evidence and reproduction](../qa/expanded-architecture-evidence/README.md)
+
+## Continuation on the same branch
+
+- The intake now takes horizontal support from the full footprint and the union of the two unchanged game terrain meshes. Both mesh definitions feed the offline check. The browser then verifies against the meshes' world bounds and admits only the registered support elevations under the existing foundation. The 8,681 source records still reconcile to 740 exclusions, with 5,314 held for terrain support and 2,627 passed to the live legacy checks. The old 164-ID ledger remains exact.
+- Runtime schema 2 carries each source ID plus any BIN. Before constructing meshes, the expanded stage reruns the parcel test against the live mapped and district buildings, the source school polygon and the school game envelope, and the active Park13 owners and surfaces. A protected or internal duplicate aborts the expanded transaction. Live legacy building or road conflicts are held individually. Keep all protected geometry and proxy ownership on their existing paths.
+- The shell batches use 256 m cells and a 900 m maximum distance. The close façade batches keep 128 m cells and a 230 m maximum distance. Each set uses its own frustum bounds and retains the side-view exclusion. Both sets supply their actual meshes to the one existing PERF01 call.
+- Reproduce the continuation against detached checkpoint `53f0b1ee96a9dc9621def6fa6d881a6c0b7732b2` with `py -3 qa/expanded-architecture-browser.py <prior-checkout> <output> --baseline-expanded --fresh-pairs 3`. For normal Start and keyboard flight, use the same checkout arguments with `--baseline-expanded --live-only`.

@@ -4,6 +4,7 @@ import {VIEWER_TO_GAME_X, VIEWER_TO_GAME_Z} from './viewer-parcels.js';
 export const EXPANDED_SOURCE = '73de5046265a4992b567024ad7e9d44327969193';
 export const EXPANDED_OFFSET = Object.freeze([VIEWER_TO_GAME_X, -.34, VIEWER_TO_GAME_Z]);
 export const EXPANDED_GRADE = -.58;
+export const EXPANDED_FOUNDATION = -.26;
 const GRID_SIZE = 64;
 
 export function binAliases(record) {
@@ -35,6 +36,39 @@ export function footprintBox(polys) {
     box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], z);
   }
   return box;
+}
+
+export function protectedParcels(viewers, schoolRow, school, park13) {
+  if(!schoolRow?.polys?.length||String(schoolRow.id)!==school.sourceId) {
+    throw Error('Missing expanded architecture school reservation');
+  }
+  const protectedFootprints=viewers.map(v=>({id:v.id,kind:v.background?'district-owner':'mapped-owner',
+    aliases:binAliases(v),polys:toViewerFootprint(v.polys)}));
+  protectedFootprints.push({id:'school:'+school.sourceId,kind:'school',aliases:binAliases(schoolRow),
+    polys:[...schoolRow.polys,...toViewerFootprint(rectangle(school.minX,school.minZ,school.maxX,school.maxZ))]});
+  for(const r of park13?.records??[]) {
+    protectedFootprints.push({id:r.id,kind:'park13-owner',aliases:binAliases(r),polys:r.polys});
+  }
+  for(const s of park13?.surfaces??[])for(const [i,r] of s.items.entries()) {
+    protectedFootprints.push({id:'park13-'+s.kind+':'+(r.id??i),kind:'protected-route',polys:r.polys});
+  }
+  return protectedFootprints;
+}
+
+export function createTerrainSupport(surfaces) {
+  const [ox,oy,oz]=EXPANDED_OFFSET;
+  const boxes=surfaces
+    .filter(s=>s.top>=oy+EXPANDED_FOUNDATION&&s.top<=EXPANDED_GRADE+.06)
+    .map(s=>[s.minX-ox,s.minZ-oz,s.maxX-ox,s.maxZ-oz]);
+  const union=boxes.flatMap(box=>rectangle(...box));
+  return polys=>{
+    if(!boxes.length)return false;
+    const [x,z,X,Z]=footprintBox(polys);
+    if(boxes.some(([a,b,A,B])=>x>=a&&z>=b&&X<=A&&Z<=B))return true;
+    if(!boxes.some(([a,b,A,B])=>x<A&&z<B&&X>a&&Z>b))return false;
+    const area=intersectionArea(polys,polys);
+    return area>AREA_TOLERANCE&&area-intersectionArea(polys,union)<=AREA_TOLERANCE;
+  };
 }
 
 export function createFootprintIndex() {

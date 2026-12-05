@@ -24,8 +24,8 @@
     "source": 8681,
     "legacyMatch": 164,
     "excluded": 740,
-    "deferred": 5368,
-    "eligible": 2573
+    "deferred": 5314,
+    "eligible": 2627
   },
   "visualOffset": [
     255.88,
@@ -34,6 +34,22 @@
   ],
   "terrainDatum": -0.58,
   "protectedSchool": "1003073",
+  "terrainSurfaces": [
+    {
+      "minX": -1200,
+      "maxX": 1200,
+      "minZ": -136.5,
+      "maxZ": 98.5,
+      "top": -0.57
+    },
+    {
+      "minX": -1400,
+      "maxX": 1400,
+      "minZ": -1175,
+      "maxZ": -93.94000000000005,
+      "top": -0.53
+    }
+  ],
   "legacyMatches": [
     {
       "id": "li-1026166",
@@ -10872,14 +10888,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1001314",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1547103",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1549103",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -11036,15 +11044,7 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1048308",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1211732",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1048309",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -11052,15 +11052,7 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1048421",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1022812",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1048301",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -11069,10 +11061,6 @@
     },
     {
       "id": "li-1048004",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1048420",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -11133,10 +11121,6 @@
     },
     {
       "id": "li-1202285",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1048299",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -11336,10 +11320,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1022702",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1059133",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -11349,10 +11329,6 @@
     },
     {
       "id": "li-1068329",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1022709",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -11417,10 +11393,6 @@
     },
     {
       "id": "li-1064676",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1022707",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -11768,10 +11740,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1075750",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1040624",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -11832,15 +11800,7 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1075752",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1067724",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1071389",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -11892,10 +11852,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1075377",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1070666",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -11905,10 +11861,6 @@
     },
     {
       "id": "li-1001667",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1071390",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -12052,10 +12004,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1071391",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1023906",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -12180,10 +12128,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1048197",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1038741",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -12232,10 +12176,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1048193",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1011461",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -12245,10 +12185,6 @@
     },
     {
       "id": "li-1074641",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1048195",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -12412,10 +12348,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1048192",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1544606",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -12425,10 +12357,6 @@
     },
     {
       "id": "li-1018247",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1048191",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -12620,10 +12548,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1015115",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1031070",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -12748,10 +12672,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1016090",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1004570",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -12828,10 +12748,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1022703",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1022356",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -12865,10 +12781,6 @@
     },
     {
       "id": "li-1040054",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1016085",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -12961,10 +12873,6 @@
     },
     {
       "id": "li-1059117",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1048422",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -13504,10 +13412,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1015113",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1189934",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -13668,10 +13572,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1067439",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1075660",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -13777,10 +13677,6 @@
     },
     {
       "id": "li-1189822",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1022712",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -14113,10 +14009,6 @@
     },
     {
       "id": "li-1037820",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1046521",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -16893,10 +16785,6 @@
     },
     {
       "id": "li-1025786",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1015114",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -24104,10 +23992,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1004208",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1067777",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -26964,10 +26848,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1004177",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1001240",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -27236,10 +27116,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1004881",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1007166",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -27393,10 +27269,6 @@
     },
     {
       "id": "li-1514611",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1004571",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -27644,10 +27516,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1004707",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1001478",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -27884,10 +27752,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1004880",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1005903",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -28081,10 +27945,6 @@
     },
     {
       "id": "li-1005355",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1003976",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -28345,10 +28205,6 @@
     },
     {
       "id": "li-1003381",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1497664",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -28804,15 +28660,7 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1003949",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1001148",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1003791",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -29240,10 +29088,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1004348",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1001644",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -29289,10 +29133,6 @@
     },
     {
       "id": "li-1007988",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1003933",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -29540,10 +29380,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1004105",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1000014",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -29696,10 +29532,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1004176",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1514605",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -29725,10 +29557,6 @@
     },
     {
       "id": "li-1000119",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1003982",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -30264,10 +30092,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1016084",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1079016",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -30365,10 +30189,6 @@
     },
     {
       "id": "li-1029448",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1046522",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
@@ -31236,10 +31056,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1002323",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1001507",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -31408,10 +31224,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1006776",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1002739",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -31484,10 +31296,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1005761",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1001704",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -31540,10 +31348,6 @@
       "reason": "outside-confirmed-baseline-terrains"
     },
     {
-      "id": "li-1003980",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
       "id": "li-1003945",
       "reason": "outside-confirmed-baseline-terrains"
     },
@@ -31557,10 +31361,6 @@
     },
     {
       "id": "li-1003522",
-      "reason": "outside-confirmed-baseline-terrains"
-    },
-    {
-      "id": "li-1005639",
       "reason": "outside-confirmed-baseline-terrains"
     },
     {

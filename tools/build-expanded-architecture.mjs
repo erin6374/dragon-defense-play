@@ -6,9 +6,11 @@ import {fileURLToPath} from 'node:url';
 import {registerHooks} from 'node:module';
 import {loadPark13Expansion} from '../src/rendering/park13-expansion.js';
 import {viewerParcels,schoolGameEnvelope} from '../src/simulation/viewer-parcels.js';
+import {VIEWER_TERRAIN,distantTerrain,rearStreetEndpoints,rearTerrainEdge,terrainExtent}
+  from '../src/simulation/neighborhood-terrain.js';
 import {roads} from '../broad-street/district.js';
 import {EXPANDED_SOURCE,EXPANDED_OFFSET,EXPANDED_GRADE,binAliases,closedRing,rectangle,
-  toViewerFootprint,reconcileExpandedBuildings} from '../src/simulation/expanded-architecture-intake.js';
+  protectedParcels,createTerrainSupport,reconcileExpandedBuildings} from '../src/simulation/expanded-architecture-intake.js';
 
 const root=new URL('../',import.meta.url);
 const read=async path=>JSON.parse(await readFile(new URL(path,root)));
@@ -49,13 +51,7 @@ for(const b of dataset.buildings){
     offsetMismatches.push({id:b.id,viewer:[b.cx,b.cz],manifestGame:[p.gameX,p.gameZ]});
 }
 const badCoordinates=new Set(offsetMismatches.map(r=>r.id));
-const protection=viewers.map(v=>({id:v.id,kind:v.background?'district-owner':'mapped-owner',
-  aliases:binAliases(v),polys:toViewerFootprint(v.polys)}));
-protection.push({id:'school:'+school.sourceId,kind:'school',aliases:binAliases(rawSchool),
-  polys:[...rawSchool.polys,...toViewerFootprint(rectangle(school.minX,school.minZ,school.maxX,school.maxZ))]});
-for(const r of park13.records)protection.push({id:r.id,kind:'park13-owner',aliases:binAliases(r),polys:r.polys});
-for(const s of park13.surfaces)for(const [i,r] of s.items.entries())
-  protection.push({id:'park13-'+s.kind+':'+(r.id??i),kind:'protected-route',polys:r.polys});
+const protection=protectedParcels(viewers,rawSchool,school,park13);
 
 for(const r of t044.records){
   const {min,max}=t044.models[r.asset][0].sourceBounds;
@@ -87,14 +83,13 @@ for(const [id,,x,z,X,Z] of GROUND_ZONES)
 // Reproduce the prior PoC's ID-only count before applying the stricter policy.
 const legacyAliases=new Set([...mapped.map(v=>v.id),...park13.records.map(v=>v.id.replace(/^park13-/,'').replace(/^li-/,''))]);
 const {legacy,excluded,accepted}=reconcileExpandedBuildings(dataset.buildings,protection,legacyAliases);
-const surfaceTest=b=>b.p.every(([x,z])=>{
-  const X=x+EXPANDED_OFFSET[0],Z=z+EXPANDED_OFFSET[2];
-  return Z<=-158?Math.abs(X)<=1400:Math.abs(X)<=1200&&Z>=-136.5&&Z<=98.5;
-});
+const terrainSurfaces=[VIEWER_TERRAIN,distantTerrain(rearTerrainEdge(rearStreetEndpoints(roads),viewers))]
+  .map(terrainExtent);
+const surfaceTest=createTerrainSupport(terrainSurfaces);
 const deferred=[],buildings=[];
 for(const b of accepted){
   const reason=badCoordinates.has(b.id)?'source-manifest-center-mismatch':
-    !surfaceTest(b)?'outside-confirmed-baseline-terrains':null;
+    !surfaceTest([[closedRing(b.p)]])?'outside-confirmed-baseline-terrains':null;
   if(reason){deferred.push({id:b.id,reason});continue;}
   buildings.push(b);
 }
@@ -108,13 +103,13 @@ assert.ok(excluded.some(r=>r.id==='li-1002344'&&r.matchedOwners.includes('park13
 assert.equal(school.sourceId,'1003073');
 assert.ok(buildings.every(r=>!binAliases(r).includes(school.sourceId)));
 const audit={source:EXPANDED_SOURCE,sources,counts,visualOffset:EXPANDED_OFFSET,terrainDatum:EXPANDED_GRADE,
-  protectedSchool:school.sourceId,legacyMatches:legacy,exclusions:excluded,unresolvedCoordinateDifferences:offsetMismatches,
+  protectedSchool:school.sourceId,terrainSurfaces,legacyMatches:legacy,exclusions:excluded,unresolvedCoordinateDifferences:offsetMismatches,
   deferred};
 // Keep evidence and the complete catalog at the pinned source. The browser
 // derivative carries only the fields read by the static shell renderer.
-const renderBuildings=buildings.map(({id,cx,cz,h,p,c,roofColor,tc,seed,zone,kind,stories,sash})=>
-  ({id,cx,cz,h,p,c,roofColor,tc,seed,zone,kind,stories,sash}));
-const runtime={schema:1,source:EXPANDED_SOURCE,coordinateSpace:'viewer',offset:EXPANDED_OFFSET,
+const renderBuildings=buildings.map(({id,bin,cx,cz,h,p,c,roofColor,tc,seed,zone,kind,stories,sash})=>
+  ({id,bin,cx,cz,h,p,c,roofColor,tc,seed,zone,kind,stories,sash}));
+const runtime={schema:2,source:EXPANDED_SOURCE,coordinateSpace:'viewer',offset:EXPANDED_OFFSET,
   grade:EXPANDED_GRADE,counts,buildings:renderBuildings};
 const jobs=[['assets/models/expanded-architecture/buildings.json',runtime,true],
   ['handoff/expanded-architecture-exclusions.json',audit,false]];
