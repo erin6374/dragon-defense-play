@@ -257,7 +257,7 @@
       "status": "ready",
       "objective": "P13-D06 third scoped C02 intake, sole replacement DD-03 | Integration and QA. Owner confirms predecessor stopped; historical claim #7337178350 is superseded for future execution, retained as evidence. Only DD-03 may claim and execute this assignment. Preserve D04 second intake and its exact test results, latest observed stage 59e63f4560820f3b7c0a1f3cf3309727bb885b2c; verify live HEAD before edits and reconcile any in-flight corrections. Accept scoped M01 runtime 87b2edefa7f441ceea471282034d8b76dae19d25, evidence/test harness 2b4ea759f228c90d37ec7eef0ad09e2680fe62d9, producer report #7351997026: 11 fixed-step checks + separate real-time keyboard/warning passed; preserve finite encounter schedule, shot-driven fragments, first-contact and school 5–15% damage, escort/orbital and failure/retry gates. Accept scoped H01 d97dd119e231bdf50375bb4d1315700442d8a463, report #7351762007: 7/7 focused Chromium and assisted 15-wave progression; preserve crash trajectory, individual crew exit, scoring, traffic, capped cleanup and mission gates. Both accepted on producer evidence and source/test inspection, not independent reruns, real-time crash capture and native GPU balance open. Shared historical source-regression missing createFlightBurst on C01 and both candidates must be classified and not silently ignored; focused combined tests required. Integrate both immutable runtime patches narrowly, do not overwrite whole overlapping files; include M01 harness corrections as QA only. Verify combined M01/H01 interactions with existing T01/T02/T04, G05/G06, school, one train, water, settings, inputs, 24-owner/legacy damage, all mission boundaries and actual wave3 evacuation; require real UI tests and preserve all prior successful tests. G07 recovery accepted scoped and closed; preserve separate runtime parent c6b583ddcacf621b29902f6a3a1142884a13c7b3 and QA-only recovery ea19efd104d4a410bf978c0ff59df1e44628bf6c. Complete M01/H01 combined gates first, then request explicit G07 integration disposition; see #7366822030. Architecture derivative separately authorized T04.3 preparation from Viewer f34875e7f1f788b704ab1d8f5caabe47fa0f5121, evidence 37ad06340521899a3d7adcd2ec79cf53a6fa5b52; no direct master merge or moving HEAD intake until tested game derivative and explicit Director acceptance. Existing AG02 #7352056983 independent physical GPU QA ongoing, retain report and consider release-critical findings. Final C02 package held until combined gates and explicit remaining G07/architecture/AG02 dispositions; avoid indefinite waiting for full neighborhood art, document release exclusions. No promotion; register private playable route and exact Windows package SHA/size/access. Preserve C01/I06/frozen baseline. P13-D06: owner explicitly confirms predecessor stopped and authorizes revocation of its future execution authority. DD-03 is sole replacement; historical claim preserved. The remote staging HEAD was independently checked before transfer. See #7365377664 for resolved ownership blocker. G07 scoped acceptance recorded; separate runtime/QA pins above; narrow intake order after M01/H01 combined tests and explicit integration disposition.",
       "acceptance": "Exact third-stage SHA/build label and combined test evidence for new meteor alerts, staged fragments, school budget, finite waves/escort gates; helicopter contact/egress/score/cleanup; grounded dragon; water-off after meteor/crash/emergency/terminal collapse; 24-owner legacy and rubble, controls, settings, full assisted progression and real-time representative play. Correct failures, disclose assisted vs normal play and hardware gaps. No final delivery without gates and Director disposition.",
-      "prompt": "Resume existing DD-03 | CODEX | Integration under claim #7370358579 from verified staging HEAD a66d95f1. Complete existing normal-input campaign, physical GPU and candidate delivery gates; preserve scoped CI acceptance. No G07 intake, promotion or duplicate executor. Publish dispatch receipt and exact evidence.",
+      "prompt": "SESSION VERIFICATION — BEFORE BEGINNING\nIs this the right session for this prompt?\nVerify your actual session identity, environment, assigned workstream, exclusive execution authority, target branch and current remote HEAD or detached source pin against the live Director manifest and coordination issue #8. Do not infer identity merely from this prompt or its intended title.\nIf this is the correct authorized session and all existing dispatch gates pass, confirm your identity and proceed immediately with the assignment below without asking for another user approval. If identity, authority, scope, environment or branch cannot be verified, stop before edits or execution and explain the mismatch or blocker; identify the correct execution session and its verified direct link if available. Do not create competing claims, duplicate work, or change files before verification.\n\nResume existing DD-03 claim #7370358579, P13-D06-C02-COMBINED-01, exact staging rollback e441b9ee24a5c501c1f6993481b0825b1b7f00a6. Follow combined_intake and director/P13-D06-integration-preparation.md at 64d8b55a. Architecture and PERF01 private intake authorized at immutable pins; visual actual intake held until final handoff and Director disposition. Preserve prior package, gameplay, protected owners and single startup. Publish receipt, focused test evidence and exact private playable checkpoint, disclose failures; no release promotion.",
       "ownership_transfer": {
         "predecessor_claim": 7337178350,
         "predecessor_future_authority": "revoked",
@@ -289,6 +289,47 @@
         "unpublished_work": "none reported in inspected checkout; historical predecessor cloud checkout unknown",
         "status": "checkpoint_verified",
         "verified_date_et": "2026-12-04"
+      },
+      "combined_intake": {
+        "revision": "P13-D06-C02-COMBINED-01",
+        "owner_authorized": true,
+        "authorized_date_et": "2026-12-04",
+        "execution_claim": 7370358579,
+        "target_branch": "staging/preview13-c02",
+        "rollback": "e441b9ee24a5c501c1f6993481b0825b1b7f00a6",
+        "architecture": {
+          "runtime": "fb2760d6da8827e1d3a0f4e6fa47e09fbd824796",
+          "evidence": "cb6bfe4e38582858a7bed8ec07c04b614f93270a",
+          "report": 7430357143,
+          "disposition": "scoped private intake authorized; include only required pinned T04.4 foundation dependencies after compatibility check; schema2 pack, 974 static shells, no damage owner transfer"
+        },
+        "performance": {
+          "runtime": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+          "evidence": "dbc0b295bf17abe40d766b24703ab3c3cb331543",
+          "report": 7416846075,
+          "disposition": "scoped private intake authorized; createPerf01 sole host, architecture readiness and extraObjects composed; no release waiver"
+        },
+        "visual": {
+          "review_pin": "1f2e0b66d29528d8712498121c98d8384e008b92",
+          "receipt": 7428141527,
+          "disposition": "HOLD actual visual intake pending final handoff, exact tested runtime pin and Director selective acceptance; prepare interface only; no competing expansion layer or urban-life intake"
+        },
+        "checklist_commit": "64d8b55a1c5d2e8c49fb722d21f8a929fa912f58",
+        "order": [
+          "Preserve exact rollback and owner-only prior package; verify current remote and exclusive identity; one continuation receipt.",
+          "Architecture-only checkpoint, then PERF01 composition; preserve T04.4 and all existing gameplay; focused default-off, owner, water, fallback and physical GPU regressions at each step.",
+          "Private architecture+PERF01 playable checkpoint permitted if functional checks pass; label performance failures and visual exclusions; no production promotion.",
+          "Visual integration only after explicit subsequent Director disposition; then combined regression and uninterrupted ordinary-input campaign on exact changed candidate."
+        ],
+        "holds": [
+          "G07 additional intake",
+          "T03 balancing",
+          "shared damage ownership or window attribution changes",
+          "road/school ordering changes",
+          "whole-chain experimental merges",
+          "production promotion"
+        ],
+        "acceptance": "Private preview functionality, exact build/package hash and access verification; distinguish scripted/human tests and report unresolved 100ms physical GPU gate; no final release waiver."
       }
     },
     {
@@ -512,6 +553,7 @@
     "receipts": "Owner approved permanent receipt protocol; applies to future dispatches and current outstanding work upon next substantive response. Existing claims and previous handoffs count as historical evidence, no retroactive duplicate claims.",
     "session_routing": "All four restart receipts reconciled, existing claims preserved; no duplicate dispatches. Mandatory session identity gate retained.",
     "integration_preparation": "director/P13-D06-integration-preparation.md at 64d8b55a1c5d2e8c49fb722d21f8a929fa912f58; file-level composition and single createPerf01 startup contract; no additional merge authorization.",
-    "session_identity_gate": "Owner explicitly adopted mandatory dispatch identity check and verified session routing on 2026-12-04 ET; canonical dispatch_policy.session_identity_gate applies to all future development dispatches."
+    "session_identity_gate": "Owner explicitly adopted mandatory dispatch identity check and verified session routing on 2026-12-04 ET; canonical dispatch_policy.session_identity_gate applies to all future development dispatches.",
+    "combined_intake": "Owner authorized private combined C02 preparation; narrow architecture and PERF01 intake ready, visual held until final handoff and explicit selective disposition. Existing DD-03 claim retained; no production promotion."
   }
 }
