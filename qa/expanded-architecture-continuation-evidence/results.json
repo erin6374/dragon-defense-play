@@ -1,0 +1,646 @@
+{
+  "commits": {
+    "baseline": "53f0b1ee96a9dc9621def6fa6d881a6c0b7732b2",
+    "candidate": "fb2760d6da8827e1d3a0f4e6fa47e09fbd824796"
+  },
+  "nativeIntervalET": [
+    "2026-12-04T21:29:09-05:00",
+    "2026-12-04T21:30:56-05:00"
+  ],
+  "liveIntervalET": [
+    "2026-12-04T21:30:57-05:00",
+    "2026-12-04T21:31:21-05:00"
+  ],
+  "browser": "158.0.4370.45",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "freshProcessPairs": 3,
+  "architecture": {
+    "baseline": {
+      "state": "ready",
+      "loadMs": 1253.5999999940395,
+      "counts": {
+        "rawMappedRows": 40,
+        "mappedForeground": 39,
+        "districtBackground": 83,
+        "viewerParcelDefinitions": 122,
+        "separateSchoolEnvelope": 1,
+        "park13Owners": 165,
+        "source": 8681,
+        "legacyMatch": 164,
+        "excluded": 740,
+        "deferred": 5368,
+        "eligible": 2573
+      },
+      "offset": [
+        255.88,
+        -0.34,
+        22.06
+      ],
+      "terrain": -0.58,
+      "triangles": 42746,
+      "sectors": 88,
+      "mounted": 955,
+      "runtimeExclusions": 1618
+    },
+    "candidate": {
+      "state": "ready",
+      "loadMs": 1143.5999999940395,
+      "counts": {
+        "rawMappedRows": 40,
+        "mappedForeground": 39,
+        "districtBackground": 83,
+        "viewerParcelDefinitions": 122,
+        "separateSchoolEnvelope": 1,
+        "park13Owners": 165,
+        "source": 8681,
+        "legacyMatch": 164,
+        "excluded": 740,
+        "deferred": 5314,
+        "eligible": 2627
+      },
+      "offset": [
+        255.88,
+        -0.34,
+        22.06
+      ],
+      "terrain": -0.58,
+      "triangles": 43346,
+      "sectors": 35,
+      "mounted": 974,
+      "runtimeExclusions": 1653,
+      "detailBatches": 30
+    }
+  },
+  "newStructureIds": [
+    "li-1016084",
+    "li-1016085",
+    "li-1022707",
+    "li-1022709",
+    "li-1022712",
+    "li-1046521",
+    "li-1046522",
+    "li-1048191",
+    "li-1048192",
+    "li-1048193",
+    "li-1048299",
+    "li-1048301",
+    "li-1048420",
+    "li-1048421",
+    "li-1048422",
+    "li-1071389",
+    "li-1071390",
+    "li-1071391",
+    "li-1075377"
+  ],
+  "retainedStructures": 955,
+  "contactOwners": {
+    "1003022": {
+      "kind": "building",
+      "id": "1003022",
+      "point": {
+        "x": 112.1725,
+        "y": 5.790000000000006,
+        "z": -63.076
+      }
+    },
+    "1005655": {
+      "kind": "building",
+      "id": "1005655",
+      "point": {
+        "x": 185.61849999999998,
+        "y": 5.180000000000007,
+        "z": -29.293999999999997
+      }
+    },
+    "1005656": {
+      "kind": "building",
+      "id": "1005656",
+      "point": {
+        "x": 221.968,
+        "y": 16.760000000000005,
+        "z": -41.275999999999996
+      }
+    },
+    "1007130": {
+      "kind": "building",
+      "id": "1007130",
+      "point": {
+        "x": 43.2055,
+        "y": 14.329999999999998,
+        "z": -39.855999999999995
+      }
+    },
+    "school": {
+      "kind": "school",
+      "id": null,
+      "point": {
+        "x": -10,
+        "y": 28,
+        "z": -29
+      }
+    },
+    "pma": {
+      "kind": "expansion",
+      "id": "park13-1002344",
+      "point": {
+        "x": 86,
+        "y": 18.287999999999997,
+        "z": -130
+      }
+    }
+  },
+  "placement": {
+    "id": "li-1048421",
+    "mounted": true,
+    "matches": [
+      [
+        -956.7199755859375,
+        -0.5999999904632569,
+        -152.13999694824219
+      ],
+      [
+        -956.7199755859375,
+        8.429999504089356,
+        -152.13999694824219
+      ],
+      [
+        -956.7199755859375,
+        -0.5999999904632569,
+        -152.13999694824219
+      ],
+      [
+        -956.7199755859375,
+        -0.5999999904632569,
+        -152.13999694824219
+      ],
+      [
+        -956.7199755859375,
+        8.429999504089356,
+        -152.13999694824219
+      ],
+      [
+        -956.7199755859375,
+        -0.5999999904632569,
+        -152.13999694824219
+      ],
+      [
+        -956.7199755859375,
+        8.429999504089356,
+        -152.13999694824219
+      ],
+      [
+        -956.7199755859375,
+        8.429999504089356,
+        -152.13999694824219
+      ]
+    ],
+    "worldExpected": {
+      "x": -956.7199999999999,
+      "z": -152.14,
+      "roof": 8.43,
+      "foundation": -0.6
+    },
+    "ground": {
+      "min": [
+        -1400,
+        -0.7300000014901161,
+        -1175.000029296875
+      ],
+      "max": [
+        1400,
+        -0.5299999985098839,
+        -93.93997070312503
+      ]
+    }
+  },
+  "fallbacks": {
+    "missing": {
+      "state": "fallback",
+      "error": "TypeError: Failed to fetch",
+      "root": false,
+      "fiveSites": 25,
+      "park13": 165
+    },
+    "schoolBin": {
+      "state": "fallback",
+      "error": "Error: Expanded parcel conflict: fixture-school-bin / school:1003073",
+      "root": false,
+      "fiveSites": 25,
+      "park13": 165
+    },
+    "schoolFootprint": {
+      "state": "fallback",
+      "error": "Error: Expanded parcel conflict: fixture-school-overlap / school:1003073",
+      "root": false,
+      "fiveSites": 25,
+      "park13": 165
+    },
+    "duplicateFootprint": {
+      "state": "fallback",
+      "error": "Error: Expanded parcel conflict: li-1077493 / fixture-duplicate",
+      "root": false,
+      "fiveSites": 25,
+      "park13": 165
+    }
+  },
+  "default": {
+    "state": "disabled",
+    "fetched": false,
+    "t044": 25
+  },
+  "sharedPerf01": {
+    "ready": "ready",
+    "active": true,
+    "prewarm": {
+      "state": "ready",
+      "textureUploads": 69,
+      "estimatedUploadBytes": 100582433,
+      "maxUploadMs": 19.299999982118607,
+      "shaderVariants": 41,
+      "worldPrograms": [
+        {
+          "shadows": false,
+          "added": 82,
+          "elapsedMs": 963.4000000059605
+        },
+        {
+          "shadows": true,
+          "added": 82,
+          "elapsedMs": 2019
+        }
+      ],
+      "shadowConfigurations": [
+        false,
+        true
+      ],
+      "elapsedMs": 3097.4000000059605,
+      "errors": []
+    },
+    "water": false,
+    "structures": 974
+  },
+  "regressions": {
+    "pmaFence": [
+      119.88999999999999,
+      -0.53,
+      -100.74
+    ],
+    "water": {
+      "enabled": false,
+      "drawBatches": 6,
+      "waterVisualsEnabled": false,
+      "blockedWaterCalls": 48,
+      "waterBillboards": 0,
+      "renderedWaterBillboards": 0,
+      "activeWaterParticles": 0,
+      "activeRuptureParticles": 0,
+      "structureSmokeEnabled": true,
+      "ruptureSprayEnabled": false,
+      "farStructureSmokeEnabled": false,
+      "activeDustPuffs": 60,
+      "activeBrickDustPuffs": 0,
+      "activeSparks": 92,
+      "smokePuffs": 24,
+      "windStrength": 0,
+      "submittedBillboards": 182,
+      "billboardCapacity": 1452,
+      "waterfalls": [
+        {
+          "name": "subway-waterfall-north",
+          "visible": false
+        },
+        {
+          "name": "subway-waterfall-south",
+          "visible": false
+        }
+      ],
+      "waterOnly": 1,
+      "subway": 1,
+      "waterShots": 0,
+      "runoff": {
+        "activeDrains": 14,
+        "runoffVolume": 0.36,
+        "isFlowing": true,
+        "ripplePulse": 2.14,
+        "gutterWidthMeters": 0.68,
+        "northGutterZ": 6.4099999999999975,
+        "southGutterZ": 27.41
+      },
+      "suppression": []
+    },
+    "train": 1,
+    "memoryBefore": {
+      "geometries": 1863,
+      "textures": 107
+    },
+    "memoryAfter": {
+      "geometries": 1828,
+      "textures": 107
+    }
+  },
+  "paired": {
+    "day": {
+      "player": {
+        "baseline": {
+          "draws": 1425,
+          "triangles": 821696,
+          "p95Ms": 5.97,
+          "firstMs": 7877.4
+        },
+        "candidate": {
+          "draws": 1407,
+          "triangles": 824780,
+          "p95Ms": 6.25,
+          "firstMs": 7831.6
+        }
+      },
+      "north": {
+        "baseline": {
+          "draws": 459,
+          "triangles": 303391,
+          "p95Ms": 3.67,
+          "firstMs": 247.2
+        },
+        "candidate": {
+          "draws": 442,
+          "triangles": 305651,
+          "p95Ms": 5.2,
+          "firstMs": 243.8
+        }
+      },
+      "south": {
+        "baseline": {
+          "draws": 498,
+          "triangles": 645005,
+          "p95Ms": 2.85,
+          "firstMs": 257.8
+        },
+        "candidate": {
+          "draws": 496,
+          "triangles": 648265,
+          "p95Ms": 2.86,
+          "firstMs": 258.8
+        }
+      },
+      "pma": {
+        "baseline": {
+          "draws": 156,
+          "triangles": 239843,
+          "p95Ms": 1.76,
+          "firstMs": 2.4
+        },
+        "candidate": {
+          "draws": 156,
+          "triangles": 239979,
+          "p95Ms": 2.02,
+          "firstMs": 2.3
+        }
+      },
+      "aerial": {
+        "baseline": {
+          "draws": 1197,
+          "triangles": 675366,
+          "p95Ms": 5.1,
+          "firstMs": 7.7
+        },
+        "candidate": {
+          "draws": 1176,
+          "triangles": 677118,
+          "p95Ms": 4.86,
+          "firstMs": 7.1
+        }
+      },
+      "recovered": {
+        "baseline": {
+          "draws": 20,
+          "triangles": 8718,
+          "p95Ms": 1.13,
+          "firstMs": 1.6
+        },
+        "candidate": {
+          "draws": 17,
+          "triangles": 11202,
+          "p95Ms": 1.12,
+          "firstMs": 1.5
+        }
+      }
+    },
+    "night": {
+      "player": {
+        "baseline": {
+          "draws": 1540,
+          "triangles": 764608,
+          "p95Ms": 6.23,
+          "firstMs": 227.9
+        },
+        "candidate": {
+          "draws": 1522,
+          "triangles": 767692,
+          "p95Ms": 6.13,
+          "firstMs": 230.7
+        }
+      },
+      "north": {
+        "baseline": {
+          "draws": 459,
+          "triangles": 308623,
+          "p95Ms": 2.88,
+          "firstMs": 3.5
+        },
+        "candidate": {
+          "draws": 442,
+          "triangles": 310883,
+          "p95Ms": 2.59,
+          "firstMs": 2.6
+        }
+      },
+      "south": {
+        "baseline": {
+          "draws": 528,
+          "triangles": 636129,
+          "p95Ms": 2.66,
+          "firstMs": 2.8
+        },
+        "candidate": {
+          "draws": 526,
+          "triangles": 639389,
+          "p95Ms": 2.63,
+          "firstMs": 2.7
+        }
+      },
+      "pma": {
+        "baseline": {
+          "draws": 156,
+          "triangles": 239843,
+          "p95Ms": 2.03,
+          "firstMs": 1.6
+        },
+        "candidate": {
+          "draws": 156,
+          "triangles": 239979,
+          "p95Ms": 1.66,
+          "firstMs": 2.1
+        }
+      },
+      "aerial": {
+        "baseline": {
+          "draws": 1299,
+          "triangles": 695180,
+          "p95Ms": 5.06,
+          "firstMs": 4.7
+        },
+        "candidate": {
+          "draws": 1278,
+          "triangles": 696932,
+          "p95Ms": 4.75,
+          "firstMs": 5.2
+        }
+      },
+      "recovered": {
+        "baseline": {
+          "draws": 20,
+          "triangles": 8718,
+          "p95Ms": 1.19,
+          "firstMs": 1.6
+        },
+        "candidate": {
+          "draws": 17,
+          "triangles": 11202,
+          "p95Ms": 1.13,
+          "firstMs": 1.2
+        }
+      }
+    }
+  },
+  "live": {
+    "baseline": {
+      "before": {
+        "x": 0,
+        "active": true,
+        "wave": 1,
+        "cars": 18,
+        "pedestrians": 42,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "after": {
+        "x": 22.779705678274592,
+        "active": true,
+        "wave": 1,
+        "cars": 18,
+        "pedestrians": 53,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "durationSec": 5.67,
+        "frames": 312,
+        "fps": 55.08,
+        "p50FrameMs": 16.7,
+        "p95FrameMs": 16.9,
+        "p99FrameMs": 17.2,
+        "maxFrameMs": 426.4,
+        "stalls100": 1,
+        "testSettings": {
+          "fpsCap": 0,
+          "preset": "balanced",
+          "pixelRatio": 0.96,
+          "shadowMap": false,
+          "enabled": {
+            "skyline": true,
+            "backgroundBuildings": true,
+            "schoolModel": true,
+            "traffic": true,
+            "pedestrians": true,
+            "helicopters": true,
+            "backgroundMeteors": true,
+            "particles": true,
+            "fires": true,
+            "weather": true,
+            "shadows": true,
+            "rubble": true
+          },
+          "recording": false
+        }
+      }
+    },
+    "candidate": {
+      "before": {
+        "x": 0,
+        "active": true,
+        "wave": 1,
+        "cars": 17,
+        "pedestrians": 42,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "after": {
+        "x": 22.779705678274592,
+        "active": true,
+        "wave": 1,
+        "cars": 18,
+        "pedestrians": 47,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "telemetry": {
+        "durationSec": 5.67,
+        "frames": 328,
+        "fps": 57.89,
+        "p50FrameMs": 16.7,
+        "p95FrameMs": 16.8,
+        "p99FrameMs": 17,
+        "maxFrameMs": 229,
+        "stalls100": 1,
+        "testSettings": {
+          "fpsCap": 0,
+          "preset": "balanced",
+          "pixelRatio": 0.96,
+          "shadowMap": false,
+          "enabled": {
+            "skyline": true,
+            "backgroundBuildings": true,
+            "schoolModel": true,
+            "traffic": true,
+            "pedestrians": true,
+            "helicopters": true,
+            "backgroundMeteors": true,
+            "particles": true,
+            "fires": true,
+            "weather": true,
+            "shadows": true,
+            "rubble": true
+          },
+          "recording": false
+        }
+      }
+    }
+  },
+  "inputSHA256": {
+    "assets/models/expanded-architecture/buildings.json": "d6f3e8eeb4f9763406318811cf57f3d38cf2e1304cb7e8d6f2ba33024bd09f07",
+    "handoff/expanded-architecture-exclusions.json": "ae24fb98fda4ad98cf4ec864cb931564a0a4105c9cf1b93ff74711acb46a6431"
+  },
+  "telemetrySHA256": "ca0ad759f441d11648fab1d001348041e309c34d3067c68550b457e76b0d57e3",
+  "captureSHA256": {
+    "baseline-day-aerial.jpg": "f2eef681681c994e145ab18b3ab860e2fa414d997756134c852115aa96e88c20",
+    "baseline-day-north.jpg": "d1415713594b0547c6484b4b3e20b34310e3a918ce61accaa24ea355ca0fee6c",
+    "baseline-day-player.jpg": "c9a15e90a23ff24ae0a8182c8221d12adb2b722d0fc9fb6ba0f3d91ca17ba00f",
+    "baseline-day-pma.jpg": "b41863f2560b520750f40c68869cc266ba4f53ffd1ac0c68b5659c141cc8c490",
+    "baseline-day-recovered.jpg": "e901033ab83bb618606981ff812dc5da974f3b5e61e89c97e7b98933b19639c0",
+    "baseline-day-south.jpg": "a1a1183bfeac3a306e11b2030f5d9912b2142a95a28f1f724b9e5b64dee4aa3d",
+    "baseline-night-aerial.jpg": "e55c8e487a9438dfb9706f5025955ac114859beedfc0b311adfa58d23b1cb207",
+    "baseline-night-north.jpg": "17cb55e97e80deb29ea4fa3694dc948b5745b35f74385c885e7579be5709c495",
+    "baseline-night-player.jpg": "f12ab7cddff8e4a35519688df5a3a0771c39d1bb94843d6576cec3e898e78cc3",
+    "baseline-night-pma.jpg": "c06fe73095eab219be43d714c13cdfccf338916aef62c1d5df1349ec1cf1eed8",
+    "baseline-night-recovered.jpg": "1b6ae6086bc5ea98400eeea2220f4a660a41ce08416b429687d0063ba20e538d",
+    "baseline-night-south.jpg": "0ed12afb3dfc6d79e360d2f8c37ddb08cf19a2a741469cf5786b6bfac70473ec",
+    "candidate-day-aerial.jpg": "5f8758fe70cd3ad03af671e50775feacd2a55166ac6feb334d15fb4f9397d180",
+    "candidate-day-north.jpg": "ceff5117610634f9e938345590e6f4cde0e16000b0cb55646c6ec77aeb3c29ac",
+    "candidate-day-player.jpg": "0fdd6a42adaf7668ba87b7e31423ebebc64b7a2787b334d6dd04c69789d63c31",
+    "candidate-day-pma.jpg": "b41863f2560b520750f40c68869cc266ba4f53ffd1ac0c68b5659c141cc8c490",
+    "candidate-day-recovered.jpg": "520224da23824499c9d0290073eb32ed632daefe4538ee5908f94f6073274822",
+    "candidate-day-south.jpg": "433d2069471818e2012313dd6b0362c5673c405da2802ee7316c5aacbaaebe9a",
+    "candidate-night-aerial.jpg": "57e6a70dd9072084f1ac0e36fcbc6b5503da7bd7423917678e4dd6f3948b707e",
+    "candidate-night-north.jpg": "a867051cf77ab66d09c557e6e097780b1d32ecc0121ca7b5221278da0843b9fe",
+    "candidate-night-player.jpg": "f90061166f2c7b6e80b1e463937905dc8fc597e196037b9d408c545e36009617",
+    "candidate-night-pma.jpg": "c06fe73095eab219be43d714c13cdfccf338916aef62c1d5df1349ec1cf1eed8",
+    "candidate-night-recovered.jpg": "902cbc2ae21f0d33d74b98d220cbc6b90c3e59056095221226247afddfd4df6b",
+    "candidate-night-south.jpg": "97658872c442f8e99f9f8dff12b0c16970379ba5ae741d5fb780af45d93aee0a"
+  }
+}

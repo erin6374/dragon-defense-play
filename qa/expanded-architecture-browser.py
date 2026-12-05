@@ -150,7 +150,8 @@ def captures(page, output, variant, shots=True):
 def metrics(rows):
     return {phase:{k:{"draws":int(statistics.median(f["draws"] for f in row["warm"])),
                       "triangles":int(statistics.median(f["triangles"] for f in row["warm"])),
-                      "p95Ms":round(sorted(f["elapsed"] for f in row["warm"])[13],2),
+                      "p95Ms":round(statistics.quantiles([f["elapsed"] for f in row["warm"]],
+                                                        n=100,method="inclusive")[94],2),
                       "firstMs":round(row["first"]["elapsed"],2)}
                    for k,row in values.items()} for phase,values in rows.items()}
 
