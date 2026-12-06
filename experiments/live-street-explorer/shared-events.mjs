@@ -63,3 +63,13 @@ export const SHARED_DEMO=Object.freeze({schema:SHARED_SCHEMA,map:MAP_ID,period:4
  {id:'impact-c',type:'impact',at:23,duration:10,x:75,z:22,radius:1.5},
  {id:'dragon-return',type:'dragon',at:24,duration:23,from:{x:170,y:34,z:17},to:{x:-150,y:27,z:17}}
 ]});
+
+// Longer independent host demo. Classic recording stays unchanged for v0.6 compatibility.
+export const EXTENDED_DEMO=Object.freeze({schema:SHARED_SCHEMA,map:MAP_ID,period:72,events:[
+ ...SHARED_DEMO.events,
+ {id:'second-fire',type:'damage',at:32,duration:27,buildingId:'1007133',severity:.72},
+ {id:'late-impact',type:'impact',at:40,duration:17,x:42,z:11.5,radius:2.3},
+ {id:'late-police',type:'emergency',at:42,duration:22,kind:'police',fromX:-90,toX:125,z:14.6},
+ {id:'late-dragon',type:'dragon',at:48,duration:23,from:{x:-150,y:34,z:17},to:{x:170,y:27,z:17}},
+ {id:'late-debris',type:'impact',at:54,duration:13,x:-35,z:22,radius:2.4}
+].sort((a,b)=>a.at-b.at)});
