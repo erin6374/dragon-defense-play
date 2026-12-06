@@ -6,18 +6,19 @@ export const VEHICLES=Object.freeze({
  crossover:{label:'Crossover',style:'crossover',color:0x55795b,maxSpeed:22,accel:4.6,brake:10,grip:1.12,eye:1.53}
 });
 export const COURSE_ID='broad-stadium-v2';
-export function stadium(half=100,low=11.5,high=22){
+export function stadium(half=100,low=11.5,high=22,center=0,id=COURSE_ID){
  const r=(high-low)/2,mid=(high+low)/2,arc=Math.PI*r,straight=half*2,length=straight*2+arc*2;
  // s=0 is the start line at x=0 on the increasing-X lane.
- function at(s){
+ function atRaw(s){
   let d=((s+half)%length+length)%length;
   if(d<straight)return {x:-half+d,z:low,yaw:0};
   d-=straight;if(d<arc){const a=d/r;return {x:half+r*Math.sin(a),z:mid-r*Math.cos(a),yaw:-a};}
   d-=arc;if(d<straight)return {x:half-d,z:high,yaw:Math.PI};
   d-=straight;const a=d/r;return {x:-half-r*Math.sin(a),z:mid+r*Math.cos(a),yaw:Math.PI-a};
  }
+ function at(s){const p=atRaw(s);return {...p,x:p.x+center};}
  const gates=[{s:half,name:'South approach'},{s:half+arc/2,name:'South turn'},{s:half+arc+straight,name:'North approach'},{s:half+arc+straight+arc/2,name:'North turn'},{s:length,name:'Finish'}].map(g=>({...at(g.s),s:g.s,name:g.name,radius:3.2}));
- return {id:COURSE_ID,length,at,gates,radius:r};
+ return {id,length,at,gates,radius:r,half,center};
 }
 export function validateTrack(track,blocked,surface,spacing=.5){
  const n=Math.ceil(track.length/spacing),failures=[];
@@ -26,8 +27,8 @@ export function validateTrack(track,blocked,surface,spacing=.5){
 }
 export function agent(id,track,s,speed,vehicle='sedan'){return {id,s,speed:0,target:speed,vehicle,...track.at(s),distance:0,stalled:0};}
 export function updateAgent(a,track,dt,blocked){
- dt=clamp(dt,0,.1);const target=a.target;
- let speed=Math.min(target,a.speed+2.4*dt),distance=speed*dt;
+ dt=clamp(dt,0,.1);const ahead=track.at(a.s+Math.max(2,a.speed*.75)),now=track.at(a.s),angle=Math.abs(Math.atan2(Math.sin(ahead.yaw-now.yaw),Math.cos(ahead.yaw-now.yaw))),target=Math.min(a.target,angle>.09?Math.sqrt(track.radius*4.5):a.target);
+ let speed=a.speed>target?Math.max(target,a.speed-4.8*dt):Math.min(target,a.speed+2.4*dt),distance=speed*dt;
  // Look ahead by stopping distance to yield; never teleport or traverse a blocked envelope.
  const look=Math.max(.5,speed*speed/9+1.0);let hazard=false;
  for(let d=.5;d<=look;d+=.5){if(blocked(track.at(a.s+d))){hazard=true;break;}}
@@ -74,3 +75,15 @@ export function playbackStep(s,dt,admit){
 }
 export function hazardBlocked(p,hazards){const f=forward(p.yaw);return hazards.some(h=>[-CAR.axle,0,CAR.axle].some(d=>Math.hypot(p.x+f.x*d-h.x,p.z+f.z*d-h.z)<h.radius+CAR.radius));}
 export const SYNTHETIC=Object.freeze({schema:EVENT_SCHEMA,map:MAP_ID,events:[{id:'demo-impact-1',type:'impact',at:4,x:42,z:11.5,radius:1.8,duration:12},{id:'demo-impact-2',type:'impact',at:12,x:-35,z:22,radius:2.2,duration:15},{id:'demo-impact-3',type:'impact',at:23,x:75,z:22,radius:1.5,duration:10}]});
+
+export const CIRCUITS=Object.freeze([
+ {name:'Broad Classic',track:stadium()},
+ {name:'Tech Freire Sprint',track:stadium(55,11.5,22,-15,'broad-sprint')},
+ {name:'North Broad Endurance',track:stadium(145,11.5,22,-10,'broad-endurance')}
+]);
+export const DIFFICULTY=Object.freeze({easy:[6.5,7.5],normal:[8,9.3],hard:[11,12.5]});
+export function contestKey(track,vehicle,laps,kind,difficulty,weather){return [track,vehicle,laps,kind,kind==='solo'?'solo':difficulty,weather].join(':');}
+export function countdownAt(now,start){return now<start?Math.max(1,Math.ceil(start-now)):0;}
+export function loadBests(raw){try{const parsed=JSON.parse(raw||'{}');return new Map(Object.entries(parsed).filter(([k,v])=>k.length<160&&Number.isFinite(v)&&v>0&&v<36000));}catch{return new Map();}}
+export function saveBest(map,key,time){if(!Number.isFinite(time)||time<=0||time>=36000)return false;const previous=map.get(key);if(previous!==undefined&&time>=previous)return false;map.set(key,time);return true;}
+export function weatherGrip(weather){return weather==='wet'?.72:1;}
