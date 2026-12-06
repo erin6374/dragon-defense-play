@@ -15,7 +15,7 @@ if not errorlevel 1 (
 )
 set "BIND=127.0.0.1"
 if /i "%~1"=="lan" set "BIND=0.0.0.0"
-echo Street Explorer 0.6.0
+echo Street Explorer 0.7.0
 echo Keep this window open. Ctrl+C stops the server.
 if "%BIND%"=="0.0.0.0" (
   echo Trusted private LAN only. Use ipconfig for PC IPv4 address.
@@ -23,6 +23,6 @@ if "%BIND%"=="0.0.0.0" (
   echo Both browsers: select Join LAN events for a common synthetic timeline.
   echo Never forward port 8778 to the internet.
 )
-%PY% serve_explorer.py --bind %BIND% --port 8778
+%PY% serve_explorer.py --bind %BIND% --port 8778 --scenario extended
 if errorlevel 1 echo Server failed. Check Python 3 and whether port 8778 is in use.
 pause
