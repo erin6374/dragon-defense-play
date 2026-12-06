@@ -1,3 +1,16 @@
+# Live Street Explorer 0.2.0 — LSE-02
+
+Independent experiment; continuation receipt #7454436699; original checkpoint and rollback 3031142ea1c1ab8ff652cf3115c74aabf451c510 retained. Current scope walking only; no release promotion.
+
+## December 6 continuation
+- Base C01 7c742f75d38bd4e02a4f4f5c021d7d877302f637 / BSV 21.1.69 unchanged. Existing Park13 renderer and six source manifests (source 8c101b70d6771ac50a0a9f7dc70af6696ff94f9e) now load: 165 buildings, 343 roads, 686 sidewalks, 51 paths. Exact footprint comparison: no positive-area overlap with mapped or district records.
+- DD-10 pack d957a457c028530ad2b9bb6d972d22d23c2030dc at cb6bfe4e38582858a7bed8ec07c04b614f93270a, exact shell module blob 2941eac0b98ed825b25772c0c7c4de6afd48e1e8 reused. 2,627 eligible source records: 2,471 outside bounded scope, 17 protected conflicts, 139 retained (98 opposite side, 41 modeled side). Reserved 1,471 existing footprint and route polygons. Source subset and rejection ledger in expanded-shells.json. No new architectural authoring or game staging changes. This is not the full 974-shell game selection or latest authored storefront layer. T04.4 and later authored geometry held for compatibility.
+- 64m static shell sectors, offset [255.88,-.34,22.06] once; original Viewer/Park13 offset [255.88,0,22.06]. Expanded walking bounds reach 13th Street; source road/walk/path grade and road priority, approximate remaining terrain. 1.65m eye height. Combined 429 collision polygon pieces. Safe selectable Broad, Watts, Park, 13th destinations. Focus and pointer-lock exit clear inputs. Wall-clock FPS, p50/p95 frame timing, draws and triangles exposed through __LSE_INSPECT.
+- 26/26 actual V8 source and logic checks passed: module-body syntax with imports stripped, real Park13 preparation, counts, IDs/census, coordinate offset, spawn and school collision, radius/hole/sliding/tunneling/bounds/movement, road grades and three destination clearances. Tested Watts (-12.34,-53.38), Park (76.65535,-93.74), 13th (3.80470,-169.89624), in game metres. No continuous route, actual browser, Android, Windows, GPU, LAN or launcher verification. No performance results. Optional layer failure is labeled with reduced destinations.
+- Next: physical browser boot, continuous walking routes, grade seams, mobile multitouch, measured frame times, then isolated driving. No live network or main-game host adapter until separately approved.
+
+## Original setup, provenance and verification instructions (0.1.0 preserved below)
+
 # Live Street Explorer 0.1.0 — LSE-01
 Independent experiment; not a Preview 13 release dependency. Owner assignment December 3, 2026. Coordination receipt #7384564396 in issue #8.
  
