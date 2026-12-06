@@ -1,0 +1,66 @@
+{
+  "scope": "V8 exact source geometry and two AI path followers; not browser or physical LAN",
+  "polygons": 429,
+  "impacts": [
+    {
+      "id": "impact-a",
+      "road": true,
+      "clear": true
+    },
+    {
+      "id": "impact-b",
+      "road": true,
+      "clear": true
+    },
+    {
+      "id": "impact-c",
+      "road": true,
+      "clear": true
+    }
+  ],
+  "anchors": [
+    {
+      "id": "1007134",
+      "valid": true,
+      "x": 19.875,
+      "z": -13.419999999999998,
+      "y": 12.8
+    }
+  ],
+  "responders": [
+    {
+      "id": "police",
+      "samples": 481,
+      "failed": 0,
+      "first": []
+    },
+    {
+      "id": "ambulance",
+      "samples": 501,
+      "failed": 0,
+      "first": []
+    }
+  ],
+  "hazardRace": {
+    "finished": [
+      true,
+      true
+    ],
+    "times": [
+      130.73333333333332,
+      146.5
+    ],
+    "lapTimes": [
+      [
+        73.06666666666668,
+        57.66666666666664
+      ],
+      [
+        74.6,
+        71.9
+      ]
+    ],
+    "hazardStopSamples": 908,
+    "staticAndAgentCollisionViolations": 0
+  }
+}
