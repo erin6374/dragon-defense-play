@@ -1,6 +1,7 @@
 import {batchStaticCells} from './static-cells.js';
 import {startRenderWarmup} from './render-warmup.js';
 import {createTransientRenderAssets} from './transient-assets.js';
+import {prepareEvacuationNotice} from './evacuation-notice.js';
 
 // The game scene and its original parcel container stay at their authored
 // transforms. A parcel replacement is a different object with normal updates.
@@ -70,7 +71,10 @@ export function createPerf01(T,renderer,scene,camera,{
       residencyObjects.push(object);
     }
   });
-  const warmup = startRenderWarmup(T,renderer,scene,camera,{objects,textures,readiness,views,residencyObjects});
+  const notice = prepareEvacuationNotice();
+  const warmup = startRenderWarmup(T,renderer,scene,camera,{
+    objects,textures,readiness:notice?[...readiness,notice.ready]:readiness,views,residencyObjects
+  });
   return {
     ready:warmup.ready,
     snapshot:()=>({
@@ -79,6 +83,7 @@ export function createPerf01(T,renderer,scene,camera,{
     }),
     dispose(){
       warmup.dispose();
+      notice?.dispose();
       parcelTransforms.dispose();
       transient.dispose();
       for (const object of debrisProbes) object.dispose();

@@ -9,9 +9,9 @@ import { createParcelDamageMask } from './parcel-damage-mask.js';
 export function createParcelRenderCuller(T,entries) {
  const frustum=new T.Frustum(),projection=new T.Matrix4(),hidden=[];
  const stats={eligible:0,culled:0,skippedObjects:0,enabled:false};
- function render(camera,draw,{enabled=true,shadows=false}={}){
+ function render(camera,draw,{enabled=true,shadows=false,allowShadowNeutral=false}={}){
   stats.eligible=stats.culled=stats.skippedObjects=0;
-  stats.enabled=!!(enabled&&!shadows&&camera);
+  stats.enabled=!!(enabled&&camera&&(!shadows||allowShadowNeutral));
   if(!stats.enabled)return draw();
   camera.updateWorldMatrix(true,false);
   projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
@@ -20,6 +20,7 @@ export function createParcelRenderCuller(T,entries) {
    for(const entry of entries){
     const model=entry.model,info=entry.renderCull;
     if(!model?.visible||!info||info.model!==model||!info.bounds)continue;
+    if(shadows&&!info.shadowNeutral)continue;
     stats.eligible++;
     if(frustum.intersectsBox(info.bounds))continue;
     hidden.push({entry,model});model.visible=false;
@@ -43,10 +44,15 @@ export function createViewerCityModels(scene,city) {
     const def={id:b.id,name:b.name,address:b.name,gameBuilding:b.name,frontWidth:b.w,
       position:[b.x,0,b.front],isChurch:b.id==='1005656'};
     root.add(model);
-    let objects=0,staticOnly=true;
-    model.traverse(node=>{objects++;if(node.isLight||node.isSkinnedMesh||node.morphTargetInfluences?.length||node.isLOD)staticOnly=false;});
+    let objects=0,staticOnly=true,shadowNeutral=true;
+    model.traverse(node=>{
+      objects++;
+      if(node.isLight||node.isSkinnedMesh||node.morphTargetInfluences?.length||node.isLOD)staticOnly=false;
+      if(node.castShadow||node.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender||
+        node.onAfterRender!==THREE.Object3D.prototype.onAfterRender)shadowNeutral=false;
+    });
     // A small safety margin absorbs floating-point and bounds-edge variation.
-    const renderCull=staticOnly?{model,bounds:bounds.clone().expandByScalar(.5),objects}:null;
+    const renderCull=staticOnly?{model,bounds:bounds.clone().expandByScalar(.5),objects,shadowNeutral}:null;
     return {def,targetBuilding,model,renderCull,loaded:true,damage:0,
       anchor:new THREE.Vector3(b.x,0,b.z),architectureSource:'Broad Street Viewer',
       worldBounds:{minX:bounds.min.x,maxX:bounds.max.x,minY:bounds.min.y,maxY:bounds.max.y,minZ:bounds.min.z,maxZ:bounds.max.z}};

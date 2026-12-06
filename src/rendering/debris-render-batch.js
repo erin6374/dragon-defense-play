@@ -3,9 +3,11 @@
 export function createDebrisRenderBatch(T,scene,geometry,materials,capacity=220){
  const allowed=new Set(materials),groups=new Map(),hidden=[];
  const stats={eligible:0,batched:0,batches:0,savedDraws:0,enabled:false};
- function render(debris,draw,{enabled=true,shadows=false}={}){
+ function render(debris,draw,{enabled=true,shadows=false,allowShadowNeutral=false}={}){
   stats.eligible=stats.batched=stats.batches=stats.savedDraws=0;
-  stats.enabled=!!(enabled&&!shadows);
+  // Eligibility already excludes both shadow casters and receivers. The
+  // opt-in path can reuse the same draw batches while the world uses shadows.
+  stats.enabled=!!(enabled&&(!shadows||allowShadowNeutral));
   if(!stats.enabled)return draw();
   for(const g of groups.values())g.items.length=0;
   try{
