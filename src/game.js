@@ -64,6 +64,7 @@ import {createHelicopterRescue,releaseHelicopterWreck} from './simulation/helico
 import {createPerformanceLab} from './core/performance-lab.js';
 import {createPerf01} from './rendering/perf01/startup.js';
 import {createDisasterRealism} from './rendering/disaster-realism-exp.js';
+import {createAdaptiveCameraController,normalizeCameraMode} from './rendering/adaptive-camera.js';
 import {objectiveProjection} from './simulation/c02-objective-projection.js';
 import {createUrbanLifeRealism} from './rendering/showcase-urban-halos.js';
 import {createVehicleGeometryCache} from './rendering/perf01/vehicle-geometry.js';
@@ -178,6 +179,9 @@ const visualBank=createVisualMaterials(THREE);
 const scene=new THREE.Scene();
 const chapterStaging=createChapterStaging(scene);scene.background=new THREE.Color(0xa9c8e0);scene.fog=new THREE.FogExp2(0xacc9dc,.00175);
 const streetView={x:19,y:34,z:114,targetY:24,targetZ:-8,fov:52};
+const adaptiveCamAvailable=showcaseOptIn('adaptiveCam');
+const adaptiveCamera=createAdaptiveCameraController({enabled:adaptiveCamAvailable,initialMode:normalizeCameraMode(previewOptions.get('camMode'),'adaptive'),baseFov:streetView.fov});
+let lastAdaptivePose=null,lastCameraFrameOrder='not-rendered',lastCameraSimPose=null;
 const skyScreenHeight=2*streetView.z*Math.tan(THREE.MathUtils.degToRad(streetView.fov*.5));
 const flightCeiling=44+skyScreenHeight*3;
 function skyCameraLift(altitude){
@@ -472,7 +476,7 @@ const t044Architecture=createT044Architecture(staticGroup,
 const expandedArchitecture=createExpandedArchitecture(staticGroup,{
  enabled:expandedArchitectureEnabled,
  awaitPrewarm:perf01Enabled,
- showcaseAtmos:showcaseOptIn('exp3Atmos'),
+ showcaseAtmos:showcaseOptIn('exp3Atmos')||adaptiveCamAvailable,adaptiveCamera:adaptiveCamAvailable,
  authoredDetails:showcaseOptIn('authoredA01'),authoredA02:showcaseOptIn('authoredA02'),clearanceMeshes:neighborhood.architectureClearance,
  legacyReservations:()=>neighborhood.longRange.architectureReservations(),
  activeParcels:()=>({viewers:neighborhood.targetBuildings,school:neighborhood.school,
@@ -5475,7 +5479,7 @@ function newWave(){waveClearZoomBlend=0.0;const chapterIndex=(wave<=5?1:wave<=10
  }
  if(wave===3){message('WAVE 3: MASS EVACUATION — PROTECT CHINOOK CHOPPERS!');evacuationChapter?.start();schoolShieldUntil=elapsed+9999;shieldMesh.visible=true;} if(wave===7||wave===9||wave===12||wave===13){secondaryEscortTimer=5.5;} if(!skipChapterIntroCinematic&&CAMPAIGN_CHAPTERS.some(c=>c.start===wave))showChapterTransition();if(wave>=6&&!schoolFire.some(f=>Math.abs(f.root.position.x-20.2)<2&&Math.abs(f.root.position.y-8.8)<2))ignite(20.2,8.8,-1.0);if(wave>=6&&!craters.some(cr=>cr.isSubway))addCrater(FICTIONAL_TRAIN_SLOT.x,FICTIONAL_TRAIN_SLOT.z,5.5,{designatedReveal:true,size:6.8,isMassive:true});if(wave>=6)addStorefrontSpiderwebCrack();if(wave===6)message('ICE PURSUIT — AVOID ELECTRICAL BEAMS');if(wave===11)message('MILITARY OCCUPATION — DODGE OR INTERCEPT MISSILES');if(wave===6||wave===11||wave===15)message('A NEW CHAPTER BEGINS — THE STREET RESETS, BUT SCARS REMAIN.');
 }
-function reset(){meteorEncounter=null;meteorAlert.hidden=true;flightBurst.reset();gasWakePose=0;readCampaignStartWave();readCampaignDifficulty();trainingMissions?.reset();cancelChapterCinematic();clearPendingBarrages();setInspectionCamera('street');northBroadModels?.restore?.();tacticalTrialActive=false;trialCompleted=false;trialTimer=0;rallyShieldQueued=false;schoolReconstruction?.reset();finalSquadron.clear();militaryOccupation.reset();cinematicFX.reset();resetShowcaseDisaster();frameHealth.reset();playtestFrameMs.length=0;peakDrawCalls=0;stallEvents.length=0;for(const a of Object.values(detailedTimings))a.length=0;frameGovernor.reset();adaptiveResolution=1;adaptiveAdjustments=0;applyVisualPreset();nextLaneByDirection.east=0;nextLaneByDirection.west=0;resetParkedCars();settledRubble.length=0;rubbleDirty=false;rubblePool.clear();helicopterRescue.clear();skylineEventTimer=3;distantTimer=3;backgroundDamageTimer=2.5;for(const h of helicopters)retireHelicopter(h);helicopters.length=0;helicopterLightPool.reset();for(const p of crowd)scene.remove(p.g);crowd.length=0;clearGasClouds();
+function reset(){meteorEncounter=null;meteorAlert.hidden=true;flightBurst.reset();gasWakePose=0;if(adaptiveCamera.enabled)adaptiveCamera.configure({immediate:true});readCampaignStartWave();readCampaignDifficulty();trainingMissions?.reset();cancelChapterCinematic();clearPendingBarrages();setInspectionCamera('street');northBroadModels?.restore?.();tacticalTrialActive=false;trialCompleted=false;trialTimer=0;rallyShieldQueued=false;schoolReconstruction?.reset();finalSquadron.clear();militaryOccupation.reset();cinematicFX.reset();resetShowcaseDisaster();frameHealth.reset();playtestFrameMs.length=0;peakDrawCalls=0;stallEvents.length=0;for(const a of Object.values(detailedTimings))a.length=0;frameGovernor.reset();adaptiveResolution=1;adaptiveAdjustments=0;applyVisualPreset();nextLaneByDirection.east=0;nextLaneByDirection.west=0;resetParkedCars();settledRubble.length=0;rubbleDirty=false;rubblePool.clear();helicopterRescue.clear();skylineEventTimer=3;distantTimer=3;backgroundDamageTimer=2.5;for(const h of helicopters)retireHelicopter(h);helicopters.length=0;helicopterLightPool.reset();for(const p of crowd)scene.remove(p.g);crowd.length=0;clearGasClouds();
  while(skyBursts.length)releaseSkyObject(skyBursts.pop());for(const m of distantStreaks)m.sprite.removeFromParent();distantStreaks.length=0;dangerZones.length=0;
  for(const crack of windowDamage){scene.remove(crack);crack.geometry.dispose()}windowDamage.length=0;for(const w of nightWindows){w.broken=false;w.mesh.visible=true;}helicopterTimer=7;crowdTimer=0;dragonLives=3;invulnerable=0;dragonStun=0;iceGroundHits=0;blockCharge=0;blockShield=0;blockScene=0;gasCooldown=0;waterDisable=0;windCooldown=0;gustTime=0;cancelBreathHold();windActive=false;gustRoadNotified=false;gustMissileNotified=false;windVisual.visible=false;clearWindDebris();updateWindPlanting(1);cinematicFX.setWind(null,null,0);chapterSettlement={active:false,phase:'idle',timer:0,nextWave:null,fromChapter:null};postCutsceneWave=null;skipChapterIntroCinematic=false;setChapterFade(false);iceWarning.style.display='none';policeBlockadeGroup.visible=false;chapterStaging.setChapter(0);for(const b of burningVehicles){if(b.driver)scene.remove(b.driver)}burningVehicles.length=0;facing=1;turnTime=0;recoveryLift=0;dragonGroundImpact=false;gasPose=0;dragon.scale.set(1,1,1);explosionLightPool.reset();explosionLights.length=0;for(const c of cars)recycleCar(c);cars.length=0;carTimer=0;damageHoles.length=0;resetSchoolDamageMasks();schoolDamage=0;schoolFragments.count=0;schoolFragments.instanceMatrix.needsUpdate=true;clearFires();syncDamageHoles();neighborhood.restore();
  if(architecturalModel){architecturalModel.visible=false;syncStructuralDamage()}if(voxelReady)architecture.restore();for(const e of effectObjects)releaseImpactFlash(e);effectObjects.length=0;impactParticles.length=0;trailParticles.length=0;for(const pool of impactPools)pool.clear();trailSmokePool.clear();trailEmberPool.clear();quality.reset();for(const arr of [meteors,shots,blasts,debris]){while(arr.length)remove(arr,arr.length-1)}if(!architecturalReady)buildSchool();setMode(viewMode);score=0;hp=100;wave=playTrainingMode?1:readCampaignStartWave();bossSpawned=false;bossDefeated=false;skylineDamage=0;schoolRubblePlaced=false;schoolDamage=0;damageHoles.length=0;syncDamageHoles();syncStructuralDamage();skylineBackdrop.reset();Object.assign(sessionStats,{start:Date.now(),shots:0,intercepts:0,schoolFireDamage:0,militaryInterceptions:0,hunters:0,damage:0,highestWave:wave,deaths:0,powerups:0,frames:0,frameTimeTotal:0,galeConvergences:0,combos:0,lastSecondSaves:0,nearMisses:0,wetShots:0});waveStats.length=0;dragonMeteorTimer=7;interceptionStreak=0;rapidFireUntil=0;schoolShieldUntil=0;blueFireballUntil=0;greenBreathUntil=0;fireStreamUntil=0;megaFireBreathUntil=0;purpleRamUntil=0;waveBlueMeteorsRemaining=2;waveGreenMeteorRemaining=1;waveFireStreamRemaining=1;wavePurpleRemaining=1;purpleRamShieldMesh.visible=false;satellitesCleared=false;finaleAscentPrompted=false;lastWingFlapTime=0;lastDiveWhooshTime=0;diveSonicBoomTriggered=false;introZoomProgress=(wave===1?1.0:0.0);waveClearZoomBlend=0.0;orbitalTheater?.reset();foregroundMeteors?.reset();if(wave>1)trainingMissions?.reset();evacuationChapter?.reset();secondaryEscortTimer=0;busterRamCollided=false;powerGrid?.reset?.();shieldMesh.visible=false;streetStop=0;for(const c of craters)disposeCrater(c);craters.length=0;neighborhood.syncCraterHoles?.([]);cinematicFX.syncSubwayCraters?.([]);streetWaterRunoff.reset();updateAtmosphere();displayedPhase=dayPhase(wave);displayedDarkness=dayDarkness(wave);scene.background.copy(skyTarget);updateNight(0);elapsed=0;cooldown=0;between=0;paused=false;active=true;perchDragon(wave===1);cameraScrollX=0;cameraFollowY=null;qaCameraScrollX=null;skyline.position.x=skylineAnchor;celestial.position.x=0;if(actualSchoolOverlay)syncStructuralDamage();document.getElementById('overlay').style.display='none';document.getElementById('campaign-transition').hidden=true;if(cinematicActive)closeChapterTransition();document.getElementById('pause').textContent='Pause';updateHud();if(playTrainingMode){remaining=0;spawnTimer=9999;dragon.position.set(0,16,15);dragonLeavingRoof=true;trainingMissions.start();updateHud();}else{newWave();seedChapterTrafficAndCrowd(wave<=5?1:wave<=10?2:wave<=14?3:4);}for(const [k,on] of Object.entries(performanceLab.states()))applyDiagnosticSystem(k,on);if(trainingMissions.isActive())setCitySceneVisible(false);}
@@ -6237,6 +6241,44 @@ function syncSettingsUI(){
   cinemaBtn.textContent=cOn?'🎬 Cinema HUD: ON':'🎬 Cinema HUD: OFF';
   cinemaBtn.classList.toggle('active',cOn);
  }
+ syncAdaptiveCameraUI();
+}
+
+function syncAdaptiveCameraUI(){
+ const st=adaptiveCamera.snapshot();
+ if(!adaptiveCamAvailable){for(const el of document.querySelectorAll('[id^="dd-cam-"]')){const row=el.closest('.dd-settings-row');if(row)row.style.display='none';}}
+ const hudBtn=document.getElementById('cam-mode-btn');
+ if(hudBtn){
+  hudBtn.hidden=!st.enabled;
+  hudBtn.textContent=`📷 Cam: ${st.label.split(' ')[0]} (${st.modeCode})`;
+ }
+ const enBtn=document.getElementById('dd-cam-enabled-btn');
+ if(enBtn){
+  enBtn.textContent=st.enabled?'📷 Adaptive: ON':'📷 Adaptive: OFF';
+  enBtn.classList.toggle('active',st.enabled);
+ }
+ const modeSel=document.getElementById('dd-cam-mode');
+ if(modeSel)modeSel.value=st.mode;
+ const setSlider=(id,valId,val,fmt)=>{
+  const el=document.getElementById(id),lbl=document.getElementById(valId);
+  if(el)el.value=String(val);
+  if(lbl)lbl.textContent=fmt(val);
+ };
+ setSlider('dd-cam-fov','dd-cam-fov-val',Math.round(st.targetFov),v=>`${v}°`);
+ setSlider('dd-cam-height','dd-cam-height-val',st.targetHeightOffset,v=>`${v}m`);
+ setSlider('dd-cam-distance','dd-cam-distance-val',st.targetDistanceOffset,v=>`${v}m`);
+ setSlider('dd-cam-opacity','dd-cam-opacity-val',Math.round(st.foregroundOpacity*100),v=>`${v}%`);
+ setSlider('dd-cam-speed','dd-cam-speed-val',st.transitionSpeed,v=>`${Number(v).toFixed(2)}s`);
+ const outBtn=document.getElementById('dd-cam-outlines-btn');
+ if(outBtn){
+  outBtn.textContent=st.outlinesVisible?'Outlines: ON':'Outlines: OFF';
+  outBtn.classList.toggle('active',st.outlinesVisible);
+ }
+ const fbBtn=document.getElementById('dd-cam-fallback-btn');
+ if(fbBtn){
+  fbBtn.textContent=st.rooftopFallbackToAdaptive?'Roof Fallback: ON':'Roof Fallback: OFF';
+  fbBtn.classList.toggle('active',st.rooftopFallbackToAdaptive);
+ }
 }
 
 // Wire up event listeners for Unified Settings & Director Toolbar
@@ -6276,6 +6318,53 @@ function initUnifiedSettingsEvents(){
   if(lab)lab.hidden=false;
  });
  document.getElementById('dd-modal-export-stats-btn')?.addEventListener('click',exportTelemetry);
+ document.getElementById('cam-mode-btn')?.addEventListener('click',()=>{
+  const st=adaptiveCamera.cycleMode();
+  syncAdaptiveCameraUI();
+  message(`📷 CAMERA: ${st.label.toUpperCase()} (${st.modeCode})`);
+ });
+ document.getElementById('dd-cam-enabled-btn')?.addEventListener('click',()=>{
+  adaptiveCamera.setEnabled(!adaptiveCamera.enabled,{immediate:true});
+  syncAdaptiveCameraUI();
+ });
+ document.getElementById('dd-cam-mode')?.addEventListener('change',e=>{
+  if(!adaptiveCamera.enabled)adaptiveCamera.setEnabled(true);
+  adaptiveCamera.setMode(e.target.value);
+  syncAdaptiveCameraUI();
+ });
+ document.getElementById('dd-cam-fov')?.addEventListener('input',e=>{
+  adaptiveCamera.configure({enabled:true,fov:Number(e.target.value)});
+  syncAdaptiveCameraUI();
+ });
+ document.getElementById('dd-cam-height')?.addEventListener('input',e=>{
+  adaptiveCamera.configure({enabled:true,heightOffset:Number(e.target.value)});
+  syncAdaptiveCameraUI();
+ });
+ document.getElementById('dd-cam-distance')?.addEventListener('input',e=>{
+  adaptiveCamera.configure({enabled:true,distanceOffset:Number(e.target.value)});
+  syncAdaptiveCameraUI();
+ });
+ document.getElementById('dd-cam-opacity')?.addEventListener('input',e=>{
+  adaptiveCamera.configure({enabled:true,foregroundOpacity:Number(e.target.value)/100});
+  syncAdaptiveCameraUI();
+ });
+ document.getElementById('dd-cam-speed')?.addEventListener('input',e=>{
+  adaptiveCamera.configure({enabled:true,transitionSpeed:Number(e.target.value)});
+  syncAdaptiveCameraUI();
+ });
+ document.getElementById('dd-cam-outlines-btn')?.addEventListener('click',()=>{
+  adaptiveCamera.configure({enabled:true,outlinesVisible:!adaptiveCamera.snapshot().outlinesVisible});
+  syncAdaptiveCameraUI();
+ });
+ document.getElementById('dd-cam-fallback-btn')?.addEventListener('click',()=>{
+  adaptiveCamera.configure({enabled:true,rooftopFallbackToAdaptive:!adaptiveCamera.snapshot().rooftopFallbackToAdaptive});
+  syncAdaptiveCameraUI();
+ });
+ document.getElementById('dd-cam-reset-btn')?.addEventListener('click',()=>{
+  adaptiveCamera.reset({immediate:true});
+  syncAdaptiveCameraUI();
+ });
+ syncAdaptiveCameraUI();
  document.getElementById('dd-audio-master-btn')?.addEventListener('click',()=>{
   window.__DD_AUDIO.setMuted(!soundEngine.isMuted());
  });
@@ -6398,6 +6487,10 @@ window.addEventListener('keydown',e=>{
  }else if(e.key==='F2'){
   openUnifiedSettings();
   e.preventDefault();
+ }else if(e.code==='KeyV'&&!e.repeat&&adaptiveCamera.enabled&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'')){
+  const st=adaptiveCamera.cycleMode();
+  syncAdaptiveCameraUI();
+  message(`📷 CAMERA: ${st.label.toUpperCase()} (${st.modeCode})`);
  }
 });
 
@@ -7510,7 +7603,17 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
   quality.sample(dt);evaluateRenderPressure(dt,active&&!paused&&!document.hidden&&document.hasFocus());
  }
  hostMetricTime+=dt;hostMetricFrames++;
- sessionStats.frames++;sessionStats.frameTimeTotal+=dt;const simStart=performance.now();const effectiveDt=dt*(freeFlightMode?sandboxTimeScale:1.0);const step=neighborhood.park13?neighborhood.park13.batchDamage(()=>fixedStep.advance(effectiveDt,update)):fixedStep.advance(effectiveDt,update);refreshRubble();const simMs=performance.now()-simStart;
+ sessionStats.frames++;sessionStats.frameTimeTotal+=dt;
+ // Ordinary/disabled and inspection routes retain original simulation-before-camera order.
+ const adaptiveFrame=adaptiveCamera.enabled&&!captureCamera&&!t01InspectId&&!subwayCamActive&&!basementCamActive&&!trainingMissions?.isActive()&&!cinematicActive;
+ let simStart=0,simMs=0,step;
+ const advanceFrameSimulation=()=>{
+  simStart=performance.now();const effectiveDt=dt*(freeFlightMode?sandboxTimeScale:1.0);
+  step=neighborhood.park13?neighborhood.park13.batchDamage(()=>fixedStep.advance(effectiveDt,update)):fixedStep.advance(effectiveDt,update);
+  refreshRubble();simMs=performance.now()-simStart;
+ };
+ lastCameraFrameOrder=adaptiveFrame?'pose-before-simulation':'simulation-before-pose';
+ if(!adaptiveFrame){lastCameraSimPose=lastAdaptivePose?.poseId??null;advanceFrameSimulation();}
  const w=innerWidth,h=innerHeight;
  const resized=w!==lastW||h!==lastH;
  if(resized){
@@ -7563,6 +7666,20 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  // T01 inspection is sandbox-only and exits through existing camera reset.
  const t01Record=freeFlightMode&&t01InspectId?park13Data?.records.find(r=>r.id===t01InspectId):null;
  const t01Pose=t01Record?t01InspectionPose(t01Record):null;
+ const bypassAdaptive=!adaptiveFrame;
+ const baseEyeZ=streetView.z+Math.pow(altRatio,1.1)*24.0;
+ const baseEyeX=streetView.x+cameraScrollX+jitter;
+ const baseEyeY=streetView.y+follow+pavementFollow*0.4+worldLook.cameraY;
+ const heroBlend=waveClearZoomBlend*0.25;
+ const heroLookX=THREE.MathUtils.lerp(cameraScrollX,dragon.position.x*0.35,heroBlend);
+ const baseLookY=streetView.targetY+follow+pavementFollow*0.4+pitchLift*0.5+verticalVelocityLead+worldLook.cameraTargetY;
+ const heroLookY=THREE.MathUtils.lerp(baseLookY,dragon.position.y*0.25+baseLookY*0.75,heroBlend);
+ const heroLookZ=THREE.MathUtils.lerp(streetView.targetZ,dragon.position.z,heroBlend);
+ const adaptivePose=adaptiveCamera.step(cameraDt,{
+  baseEyeX,baseEyeY,baseEyeZ,lookX:heroLookX,baseLookX:heroLookX,baseLookY:heroLookY,baseLookZ:heroLookZ,
+  bypass:bypassAdaptive,queryWestRoofTop:expandedArchitecture.queryWestRoofTop
+ });
+ lastAdaptivePose=adaptivePose;
  if(t01Pose){camera.position.set(...t01Pose.position);camera.lookAt(...t01Pose.target);targetZoom=1;t01Controls?.update(t01Record.id,neighborhood.park13.damageOf(t01Record.id)??0);}
  else if(subwayView){
   camera.position.set(subwayView.x,Math.max(2.5,subwayView.radius*.8),subwayView.z+subwayView.radius*.6);
@@ -7573,24 +7690,21 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
   camera.lookAt(0,-2.4,-36.0);
   targetZoom=1;
  }else{
-  const cameraZ=streetView.z+Math.pow(altRatio,1.1)*24.0;
-  camera.position.set(streetView.x+cameraScrollX+jitter,streetView.y+follow+pavementFollow*0.4+worldLook.cameraY,cameraZ);
-
-  const heroBlend=waveClearZoomBlend*0.25;
-  const heroLookX=THREE.MathUtils.lerp(cameraScrollX,dragon.position.x*0.35,heroBlend);
-  const baseLookY=streetView.targetY+follow+pavementFollow*0.4+pitchLift*0.5+verticalVelocityLead+worldLook.cameraTargetY;
-  const heroLookY=THREE.MathUtils.lerp(baseLookY,dragon.position.y*0.25+baseLookY*0.75,heroBlend);
-  const heroLookZ=THREE.MathUtils.lerp(streetView.targetZ,dragon.position.z,heroBlend);
-
-  camera.lookAt(heroLookX,heroLookY,heroLookZ);
+  camera.position.set(adaptivePose.eyeX,adaptivePose.eyeY,adaptivePose.eyeZ);
+  camera.lookAt(adaptivePose.lookX,adaptivePose.lookY,adaptivePose.lookZ);
  }
 
  // Softened, non-disorienting Dutch tilt (clamped to [-0.012, 0.012])
  const targetDutchTilt=THREE.MathUtils.clamp(-flightRoll*0.008-(dragonVelX*0.0003),-0.012,0.012);
  if(!subwayView&&!basementCamActive&&!t01Pose)camera.rotation.z+=targetDutchTilt;
 
+ const targetFov=adaptiveFrame?adaptivePose.fov:streetView.fov;
+ const fovChanged=Math.abs(camera.fov-targetFov)>.001;
+ if(fovChanged)camera.fov=targetFov;
  const nextZoom=THREE.MathUtils.lerp(camera.zoom,targetZoom,1-Math.exp(-cameraDt*(introZoomProgress<1||waveClearZoomBlend>0.08?3.5:2.5)));
- if(resized||Math.abs(nextZoom-camera.zoom)>.0001){camera.zoom=nextZoom;camera.updateProjectionMatrix();}
+ if(resized||fovChanged||Math.abs(nextZoom-camera.zoom)>.0001){camera.zoom=nextZoom;camera.updateProjectionMatrix();}
+ // Update uses the same camera matrices as the render on adaptive combat frames.
+ if(adaptiveFrame){camera.updateMatrixWorld(true);lastCameraSimPose=adaptivePose.poseId;advanceFrameSimulation();}
  soundEngine.update(dt,camera.position.y,368,altRatio>0.15,{wave,active:active&&!paused,meteorsCount:meteors.filter(m=>!m.grounded).length,bossActive:bossSpawned&&!bossDefeated,schoolHp:hp,dragonVelY,isBoosting,elapsed});
  if(active&&!paused&&elapsed-lastIntenseRoarElapsed>12.0){
   const nearbyMeteors=meteors.filter(m=>!m.grounded&&Math.hypot(m.mesh.position.x-dragon.position.x,m.mesh.position.y-dragon.position.y)<26.0).length;
@@ -7628,7 +7742,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
   if(visible)showcaseDisaster.update(active&&!paused?cameraDt:0,{camera:renderCamera,darkness:displayedDarkness,meteors,fires:schoolFire,craters,buildings:neighborhood.targetBuildings,northBroadEntries:northBroadModels.entries,schoolDamage,wave});
  }
  t044Architecture.update(renderCamera);
- expandedArchitecture.update(renderCamera,performanceLab.isEnabled('backgroundBuildings'),{darkness:displayedDarkness,t04Weight:worldLook.weight,hazeColor:scene.fog.color,forceWestCorridor:previewOptions.get('westCorridor')==='1'});
+ expandedArchitecture.update(renderCamera,performanceLab.isEnabled('backgroundBuildings'),{darkness:displayedDarkness,t04Weight:worldLook.weight,hazeColor:scene.fog.color,forceWestCorridor:previewOptions.get('westCorridor')==='1',...(adaptiveFrame?{apertureEnabled:adaptivePose.apertureEnabled,minAlpha:adaptivePose.minAlpha,apertureWeight:adaptivePose.apertureWeight,outlinesVisible:adaptivePose.outlinesVisible,allowProtectSideView:adaptivePose.allowProtectSideView}:{apertureEnabled:true,minAlpha:0,apertureWeight:1,outlinesVisible:false})});
  if(showcaseUrban){
   const visible=!trainingMissions?.isActive()&&!subwayCamActive&&!basementCamActive&&performanceLab.isEnabled('traffic');
   showcaseUrban.setEnabled(visible);
@@ -7789,6 +7903,13 @@ window.__DD_QA={snap,
   showcaseAtmosStats:()=>expandedArchitecture.atmosphereStats(),
   showcaseAuthoredStats:()=>expandedArchitecture.authoredStats(),
   showcaseObjective:()=>currentObjectiveProjection(),
+  adaptiveCameraState:()=>adaptiveCamera.snapshot(),
+  setAdaptiveCamera:(opts)=>{const s=adaptiveCamera.configure(adaptiveCamAvailable?opts:{...opts,enabled:false});syncAdaptiveCameraUI();return s;},
+  setAdaptiveCameraMode:(mode,opts)=>{const s=adaptiveCamera.setMode(mode,opts);syncAdaptiveCameraUI();return s;},
+  resetAdaptiveCamera:()=>{const s=adaptiveCamera.reset({immediate:true});syncAdaptiveCameraUI();return s;},
+  cameraProjectionState:()=>({fov:camera.fov,zoom:camera.zoom,aspect:camera.aspect,pos:camera.position.toArray(),poseId:lastAdaptivePose?.poseId??null,reticle:{x:pointer.x,y:pointer.y,z:pointer.z}}),
+
+  cameraFrameOrder:()=>({order:lastCameraFrameOrder,simPose:lastCameraSimPose,renderPose:lastAdaptivePose?.poseId??null}),
   t044Ready:()=>t044Architecture.ready,
   t044Stats:()=>t044Architecture.snapshot(),
   t044Dispose:()=>t044Architecture.dispose(),

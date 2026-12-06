@@ -1,7 +1,7 @@
 name: Preview 13 C02 staging compatibility
 on:
   push:
-    branches: ['staging/preview13-c02']
+    branches: ['staging/preview13-c02','candidate/dd03-c02-camera-intake']
 permissions:
   contents: read
 concurrency:
@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [flight-input, grounded-dragon, destruction, destruction-ui, legacy-lifecycle, water, world-threat, school-crater, progression, tutorial, meteor-encounters, helicopter-rescue, combined-architecture, showcase-disaster]
+        suite: [flight-input, grounded-dragon, destruction, destruction-ui, legacy-lifecycle, water, world-threat, school-crater, progression, tutorial, meteor-encounters, helicopter-rescue, combined-architecture, showcase-disaster, adaptive-camera]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -110,6 +110,10 @@ jobs:
               ;;
             helicopter-rescue)
               node qa/preview13-helicopter-rescue.mjs 'http://127.0.0.1:8765/?c02=1'
+              ;;
+            adaptive-camera)
+              node qa/adaptive-camera-contract.mjs
+              node qa/c02-camera-intake.mjs 'http://127.0.0.1:8765/'
               ;;
             showcase-disaster)
               node --import ./tests/three-vendor-hook.mjs --test tests/disaster-realism.mjs tests/dd06-integrated-disaster.mjs tests/c02-showcase-presentation.mjs tests/c02-authored-intake.mjs tests/c02-objective-projection.mjs tests/c02-showcase-vehicle-visual.mjs tests/c02-a02-intake.mjs
