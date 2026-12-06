@@ -1,8 +1,8 @@
 // Crowd members keep their existing pose hierarchy and gameplay state. Submit
 // visible body parts in shared geometry batches instead of one draw per limb.
-export function createCrowdRenderer(THREE,scene){
+export function createCrowdRenderer(THREE,scene,{showcase=false}={}){
  const batches=new Map(),partsByPerson=new WeakMap();
- const material=new THREE.MeshStandardMaterial({color:0xffffff,metalness:.15,roughness:.55});
+ const material=new THREE.MeshStandardMaterial({color:0xffffff,metalness:showcase?.03:.15,roughness:showcase?.84:.55});
  const frustum=new THREE.Frustum(),viewProjection=new THREE.Matrix4();
  const bounds=new THREE.Sphere();
  const center=new THREE.Vector3();

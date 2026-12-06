@@ -94,6 +94,7 @@ const perf01Enabled=previewOptions.get('perf01')==='1';
 // Private showcase opt-in; explicit zero overrides showcase mode.
 const showcaseDisasterEnabled=previewOptions.get('disasterRealism')==='1'||(previewOptions.get('showcase')==='1'&&previewOptions.get('disasterRealism')!=='0');
 const showcaseOptIn=key=>previewOptions.get(key)==='1'||(previewOptions.get('showcase')==='1'&&previewOptions.get(key)!=='0');
+const showcaseVehicleVisual=showcaseOptIn('vehicleVisual')?Object.freeze({metalness:.42,roughness:.30}):null;
 let showcaseUrban=null;
 let showcaseDisaster=null;
 let showcaseContactSequence=0,showcaseLastContact=null;
@@ -1572,7 +1573,7 @@ for(const crossX of CROSS_STREET_X){
  for(const z of [11.5, 36.5]){
   const cruiser=new THREE.Group();cruiser.position.set(crossX+(crossX>0?3.2:-3.2),-.36,z);
   cruiser.rotation.y=(crossX>0?-1:1)*0.55;
-  const {beacon,brakes}=buildRoadVehicle(THREE,cruiser,{length:4.2,bodyHex:0xf1f1e8,police:true,emergency:true});
+  const {beacon,brakes}=buildRoadVehicle(THREE,cruiser,{length:4.2,bodyHex:0xf1f1e8,police:true,emergency:true,showcaseVisual:showcaseVehicleVisual});
   batchVehicleArticulations(THREE,cruiser);
   batchVehicleVisuals(THREE,cruiser,{exclude:[beacon,cruiser.userData.headlightBeam,...(brakes||[])]});
   policeBlockadeGroup.add(cruiser);
@@ -1667,7 +1668,7 @@ function spawnCar(forcedX=null,forcedLaneZ=null,forcedDir=null,forcedType=null){
  const length=bike?2.55:ladder?8.8:bus?8:emergency&&!police?7.2:garbage?7.6:truck?6.5:van?4.9:3.7;
  let beacon=null;
  if(!reused){
- const built=buildRoadVehicle(THREE,root,{style:bodyStyle,length,bodyHex,bike,scooter,bus,truck,garbage,van,police,ambulance,emergency,fireTruck,ladder,taxi});
+ const built=buildRoadVehicle(THREE,root,{style:bodyStyle,length,bodyHex,bike,scooter,bus,truck,garbage,van,police,ambulance,emergency,fireTruck,ladder,taxi,showcaseVisual:showcaseVehicleVisual});
  beacon=built.beacon;
   captureVehicleResources(THREE,root);
   const geometryCache=bike?null:perf01VehicleGeometry;
@@ -1759,7 +1760,7 @@ const parkedCars=[];
 const parkedMaterials=[0x596d79,0x9aaca7,0x444750,0xa69b90,0x963c36].map(vehicleMaterial);
 for(const [i,x,z] of [[0,-43,7.3],[1,-10,7.3],[2,26,7.3],[3,-31,25.8],[4,34,25.8],[0,70,25.8]]){
  const root=new THREE.Group();root.position.set(x,-.35,z);if(z>BROAD_CENTER)root.rotation.y=Math.PI;scene.add(root);
- buildRoadVehicle(THREE,root,{length:3.9,bodyHex:parkedMaterials[i].color.getHex()});
+ buildRoadVehicle(THREE,root,{length:3.9,bodyHex:parkedMaterials[i].color.getHex(),showcaseVisual:showcaseVehicleVisual});
  batchVehicleArticulations(THREE,root);
  batchVehicleVisuals(THREE,root,{exclude:[root.userData.headlightBeam,...(root.userData.brakes||[])]});parkedCars.push({root,destroyed:false,originalPos:new THREE.Vector3(x,-.35,z)});
 }
@@ -2027,7 +2028,7 @@ if(!updateVehicleRoute(c,dt))c.root.position.x+=c.dir*c.speed*dt*(c.windRecovery
  }
 }
 // Dynamic arcade city activity. Stylized, not real-world simulation.
-const crowdRenderer=createCrowdRenderer(THREE,scene);
+const crowdRenderer=createCrowdRenderer(THREE,scene,{showcase:!!showcaseVehicleVisual});
 // QA can compare the same crowd with per-component draws.
 const useCrowdBatch=!(schoolQA&&new URLSearchParams(location.search).get('crowdRender')==='individual');
 const helicopters=[],crowd=[],gasClouds=[];
@@ -2255,7 +2256,7 @@ function spawnCrowd(forcedX=null,forcedZ=null){
  if(crowd.length>=crowdCap&&forcedX===null)return;
  const count=forcedX!==null?1:Math.min(4,crowdCap-crowd.length);
  for(let i=0;i<count;i++){
-  const g=buildPerson(THREE,Math.floor(Math.random()*12));
+  const g=buildPerson(THREE,Math.floor(Math.random()*12),!!showcaseVehicleVisual);
   if(useCrowdBatch)crowdRenderer.register(g);
   scene.add(g);
   const jaywalker=forcedX===null&&Math.random()<.18,crossing=forcedX===null?(i<2||jaywalker):CROSS_STREET_X.some(cx=>Math.abs(cx-forcedX)<.5),fromFar=forcedZ!==null?forcedZ>BROAD_CENTER:Math.random()<.5;

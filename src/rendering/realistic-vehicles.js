@@ -46,7 +46,7 @@ export function createRoadHeadlightBeam(T,L){
  beam.position.set(L/2+4.5,.045,0);beam.visible=false;return beam;
 }
 export function buildRoadVehicle(T,root,o){
- const k=kit(T),{mat,block,oval,rod,profile,part,geo}=k,L=o.length,body=mat(o.bodyHex,.32,.36),chrome=mat(0xaeb6ba,.78,.27),rubber=mat(0x171a1e,.03,.95),glass=mat(0x325264,.48,.16),black=mat(0x272e35,.22,.64),white=mat(0xe5e5df,.24,.42); const busGlass=mat(0xffe2a4,.15,.1); busGlass.emissive.setHex(0xe8be72); busGlass.emissiveIntensity=.38;
+ const k=kit(T),{mat,block,oval,rod,profile,part,geo}=k,L=o.length,body=mat(o.bodyHex,o.showcaseVisual?.metalness??.32,o.showcaseVisual?.roughness??.36),chrome=mat(0xaeb6ba,.78,.27),rubber=mat(0x171a1e,.03,.95),glass=o.showcaseVisual?mat(0x182a38,.30,.16):mat(0x325264,.48,.16),black=mat(0x272e35,.22,.64),white=mat(0xe5e5df,.24,.42); const busGlass=mat(0xffe2a4,.15,.1); busGlass.emissive.setHex(0xe8be72); busGlass.emissiveIntensity=.38;
  const brakes=[];const tailDim=mat(0x7d1715,.1,.3),tailBright=new T.MeshStandardMaterial({color:0xff3023,emissive:0xff2014,emissiveIntensity:2.2,roughness:.2});
  const frontSteer=[];
  const wheel=(x,z,r=.44)=>{
@@ -98,6 +98,15 @@ export function buildRoadVehicle(T,root,o){
  const beam=createRoadHeadlightBeam(T,L);root.add(beam);
  root.userData.headlightBeam=beam;root.userData.headlightMaterial=head;
  for(const z of [-.65,.65]){block(root,head,L/2+.08,.88,z,.06,.19,.35);brakes.push(block(root,tailDim,-L/2-.09,.88,z,.06,.18,.31))}
+ // Narrow AG presentation intake: chassis-mounted trim only, no new owners or pivots.
+ if(o.showcaseVisual){
+  const plate=mat(0xf3f2e8,.08,.50),trim=mat(0x272e35,.16,.68);
+  block(root,plate,-L/2-.09,.72,0,.03,.18,.36);
+  if(!heavy&&!o.van){for(const z of [-.855,.855]){
+   block(root,chrome,.10,.96,z,.18,.032,.025);
+   block(root,trim,.24,.74,z,.018,.33,.018);
+  }}
+ }
  if(o.taxi)block(root,mat(0xfff2b4),-.4,top+.12,0,.55,.18,.4);
  let beacon=null;if(o.emergency){if(o.police){const bar=new T.Group();bar.position.set(L/2-1.1,top+.13,0);root.add(bar);block(bar,chrome,0,-.04,0,.55,.05,.85);block(bar,mat(0xee2211,.1,.2),0,.02,-.28,.28,.14,.32);block(bar,mat(0x1177ee,.1,.2),0,.02,.28,.28,.14,.32);beacon=block(bar,mat(0xffffff,.1,.1),0,.02,0,.26,.14,.22);}else beacon=block(root,mat(0x287eff),L/2-1.1,top+.13,0,.7,.17,.8);}
  root.userData.frontSteer=frontSteer;root.userData.brakes=brakes;root.userData.tailDim=tailDim;root.userData.tailBright=tailBright;
@@ -159,8 +168,10 @@ export function buildHelicopter(T,root,variant=0){
  root.userData.searchlightMount=searchlightMount;
  root.userData.aircraftVariant=['news-camera-helicopter','police-patrol-helicopter','firefighting-tanker'][variant];return {rotor,tail,beacon,strobe,cockpitGlow,searchlightCone,searchlightGimbal,firefighting:fire};
 }
-export function buildPerson(T,seed=0){const {mat,oval,rod}=kit(T),g=new T.Group(),cloth=mat([0x4f687c,0x865853,0x5e685c,0xada394][seed%4]),skin=mat([0xb98564,0x76503a,0xd5ac87][seed%3]),pants=mat(0x303942),shoe=mat(0x252629);
- oval(g,cloth,0,.93,0,.20,.32,.14);oval(g,skin,0,1.39,0,.125,.16,.12);oval(g,mat(0x45382c),0,1.49,-.02,.128,.09,.12);const limbs=[];
+export function buildPerson(T,seed=0,showcase=false){const {mat,oval,rod}=kit(T),g=new T.Group(),cloth=showcase?mat([0x385470,0x8f3a34,0x3b4d3f,0xc29838,0x4b465c,0x2a2f36,0x9b5a3c,0x5c7282,0x7c435a,0xd1cdc4][seed%10],.02,.88):mat([0x4f687c,0x865853,0x5e685c,0xada394][seed%4]),skin=showcase?mat([0xc99672,0x84573e,0xdcb896,0x5c3c2a,0xb58160][seed%5],.02,.72):mat([0xb98564,0x76503a,0xd5ac87][seed%3]),pants=showcase?mat([0x24303c,0x1e2024,0x3c3732,0x4e483c,0x293b52][seed%5],.02,.90):mat(0x303942),shoe=mat(0x252629);
+ oval(g,cloth,0,.93,0,.20,.32,.14);oval(g,skin,0,1.39,0,.125,.16,.12);oval(g,showcase?mat([0x241d18,0x453224,0x6b4b2f,0x161618,0x8d8882][seed%5],.04,.86):mat(0x45382c),0,1.49,-.02,.128,.09,.12);
+ if(showcase&&seed%4===0)oval(g,mat(0x283440,.04,.85),0,.98,-.12,.14,.18,.08);
+ const limbs=[];
  for(const side of [-1,1]){const leg=new T.Group();leg.position.set(side*.105,.71,0);g.add(leg);rod(leg,pants,[0,0,0],[0,-.58,0],.073);oval(leg,shoe,0,-.6,.055,.09,.06,.16);limbs.push(leg);const arm=new T.Group();arm.position.set(side*.22,1.12,0);g.add(arm);rod(arm,cloth,[0,0,0],[side*.04,-.35,0],.055);oval(arm,skin,side*.04,-.39,0,.055,.07,.05);limbs.push(arm)}g.userData.limbs=limbs;return g}
 export function animatePerson(g,t,moving=true,panicked=false){
  if(!g.userData.limbs)return;

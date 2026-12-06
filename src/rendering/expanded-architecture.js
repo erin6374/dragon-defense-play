@@ -167,7 +167,7 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
         ...(kind==='glass'?{transparent:true,opacity:glow,depthWrite:false,side:T.DoubleSide}:{}),
         ...(kind==='lit'?{emissive:0xffbf78,emissiveIntensity:0}:{} )});
       if(kind==='lit')nightMaterials.push({mat,glow});
-      atmosphere?.patch(mat,kind==='glass'?'glass':kind==='lit'?'litGlass':kind==='masonry'?'masonry':kind==='ground'?'ground':kind==='asphalt'?'asphalt':'concrete',west);
+      atmosphere?.patch(mat,kind==='glass'?'glass':kind==='lit'?'litGlass':kind==='masonry'?'masonry':kind==='ground'?'ground':kind==='foliage'?'foliage':kind==='asphalt'?'asphalt':'concrete',west);
       materials.push(mat);roleMats.set(key,mat);return mat;
     }
     function roleOf(part){return part.material==='glass'?'glass:'+(part.opacity??.35):part.nightEmissive>0?'lit:'+part.nightEmissive:part.role.includes('glazing')?'glass:0.9':'masonry';}
@@ -219,7 +219,7 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
       const polys=[[closedRing(site.ground.ring)]];
       const groups=new Map(),sector={nearWest:site.ground.ring.some(([,z])=>z+EXPANDED_OFFSET[2]>34&&z+EXPANDED_OFFSET[2]<115)};
       addRole(groups,site.kind==='parking-lot'?'asphalt':'ground',realmGeometry(T,site));
-      for(const part of site.parts){addRole(groups,'concrete',partGeometry(T,part));partCounts.realm++;}
+      for(const part of site.parts){addRole(groups,part.role==='low-shrub'?'foliage':'concrete',partGeometry(T,part));partCounts.realm++;}
       stageRoles(groups,'authored-realm:'+site.id,sector);realmIds.push(site.id);placement.add({id:site.id,kind:'authored-realm',polys});
     }
     loadMs=performance.now()-start;
