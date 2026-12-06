@@ -290,10 +290,22 @@ export function createAdaptiveCameraController({
     // Clamp camera Z to stay safely in front of Broad Street (z >= 52) so projection never nears z=0..34
     const clampedZ = Math.max(52 - baseEyeZ, desiredZ);
 
-    // Rate-limit per-frame mode shifts to satisfy <=2 units / <=1 deg at 60Hz (<= 114 units/s, 57 deg/s)
+    // Rate-limit per-frame mode shifts to satisfy <=2 units (Euclidean) / <=1 deg at 60Hz
     currentFov = stepDampedBounded(currentFov, targetFov, k, safeDt, 56);
-    currentYOffset = stepDampedBounded(currentYOffset, desiredY, k, safeDt, 110);
-    currentZOffset = stepDampedBounded(currentZOffset, clampedZ, k, safeDt, 110);
+    const nextY = stepDampedBounded(currentYOffset, desiredY, k, safeDt, 114);
+    const nextZ = stepDampedBounded(currentZOffset, clampedZ, k, safeDt, 114);
+    const dy = nextY - currentYOffset;
+    const dz = nextZ - currentZOffset;
+    const stepLen = Math.hypot(dy, dz);
+    const maxTransStep = 114 * safeDt;
+    if (stepLen > maxTransStep && stepLen > 1e-6) {
+      const s = maxTransStep / stepLen;
+      currentYOffset += dy * s;
+      currentZOffset += dz * s;
+    } else {
+      currentYOffset = nextY;
+      currentZOffset = nextZ;
+    }
     currentLookYOffset = stepDampedBounded(currentLookYOffset, desiredLookYDelta, k, safeDt, 40);
     lastAppliedRoofLift = Math.max(0, currentYOffset - targetHeightOffset);
 
