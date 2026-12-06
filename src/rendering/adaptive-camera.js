@@ -114,6 +114,8 @@ export function createAdaptiveCameraController({
   let foregroundOpacity = preset.foregroundOpacity;
   let outlinesVisible = preset.outlinesVisible;
   let roofClearance = preset.roofClearance || 4;
+  let rooftopFallbackToAdaptive = false;
+  let rooftopFallbackOpacity = 0.20;
   let transitionSpeed = 0.75; // seconds to 95% convergence (0.4..1.2s)
   let fadeTime = 0.24;        // seconds for aperture fade-in
   let restoreTime = 0.35;     // seconds for aperture restore
@@ -164,6 +166,7 @@ export function createAdaptiveCameraController({
     if (opts.outlinesVisible !== undefined) outlinesVisible = Boolean(opts.outlinesVisible);
     if (opts.transitionSpeed !== undefined) transitionSpeed = clamp(Number(opts.transitionSpeed), 0.4, 1.2);
     if (opts.roofClearance !== undefined) roofClearance = clamp(Number(opts.roofClearance), 3, 6);
+    if (opts.rooftopFallbackToAdaptive !== undefined) rooftopFallbackToAdaptive = Boolean(opts.rooftopFallbackToAdaptive);
     if (opts.immediate) snapToTarget();
     return snapshot();
   }
@@ -309,12 +312,14 @@ export function createAdaptiveCameraController({
     currentLookYOffset = stepDampedBounded(currentLookYOffset, desiredLookYDelta, k, safeDt, 40);
     lastAppliedRoofLift = Math.max(0, currentYOffset - targetHeightOffset);
 
-    // Hysteresis + smooth fade/restore for foreground aperture
-    const desiredAperture = preset.apertureEnabled && foregroundOpacity < 0.995;
-    if (desiredAperture !== lastDesiredAperture) {
+    // Hysteresis + smooth fade/restore for foreground aperture (or explicit Mode B tall-roof fallback)
+    const fallbackActive = modeId === 'rooftop' && occludedByTallRoof && rooftopFallbackToAdaptive;
+    const effectiveOpacity = fallbackActive ? rooftopFallbackOpacity : foregroundOpacity;
+    const wantApertureNow = (preset.apertureEnabled && foregroundOpacity < 0.995) || fallbackActive;
+    if (wantApertureNow !== lastDesiredAperture) {
       apertureHoldTimer += safeDt;
       if (apertureHoldTimer >= hysteresisTime) {
-        lastDesiredAperture = desiredAperture;
+        lastDesiredAperture = wantApertureNow;
         apertureHoldTimer = 0;
       }
     } else {
@@ -327,7 +332,7 @@ export function createAdaptiveCameraController({
       0,
       1
     );
-    const targetAlpha = preset.apertureEnabled ? foregroundOpacity : 1.0;
+    const targetAlpha = (preset.apertureEnabled || fallbackActive) ? effectiveOpacity : 1.0;
     currentMinAlpha = clamp(
       currentMinAlpha + (targetAlpha - currentMinAlpha) * (1 - Math.exp(-apRate * safeDt)),
       0.05,
@@ -352,7 +357,8 @@ export function createAdaptiveCameraController({
       apertureEnabled: currentApertureWeight > 0.005 && currentMinAlpha < 0.995,
       minAlpha: currentMinAlpha,
       apertureWeight: currentApertureWeight,
-      outlinesVisible: Boolean(preset.apertureEnabled && outlinesVisible),
+      outlinesVisible: Boolean((preset.apertureEnabled && outlinesVisible) || fallbackActive),
+      fallbackActive,
       allowProtectSideView: preset.allowProtectSideView
     };
   }
@@ -375,6 +381,7 @@ export function createAdaptiveCameraController({
       outlinesVisible,
       transitionSpeed,
       roofClearance,
+      rooftopFallbackToAdaptive,
       rooftopLift: +lastAppliedRoofLift.toFixed(3),
       occludedByTallRoof,
       localMaxRoofY: +lastRoofQuery.maxTopY.toFixed(3),

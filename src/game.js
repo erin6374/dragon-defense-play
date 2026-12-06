@@ -6272,6 +6272,11 @@ function syncAdaptiveCameraUI(){
   outBtn.textContent=st.outlinesVisible?'Outlines: ON':'Outlines: OFF';
   outBtn.classList.toggle('active',st.outlinesVisible);
  }
+ const fbBtn=document.getElementById('dd-cam-fallback-btn');
+ if(fbBtn){
+  fbBtn.textContent=st.rooftopFallbackToAdaptive?'Roof Fallback: ON':'Roof Fallback: OFF';
+  fbBtn.classList.toggle('active',st.rooftopFallbackToAdaptive);
+ }
 }
 
 // Wire up event listeners for Unified Settings & Director Toolbar
@@ -6347,6 +6352,10 @@ function initUnifiedSettingsEvents(){
  });
  document.getElementById('dd-cam-outlines-btn')?.addEventListener('click',()=>{
   adaptiveCamera.configure({enabled:true,outlinesVisible:!adaptiveCamera.snapshot().outlinesVisible});
+  syncAdaptiveCameraUI();
+ });
+ document.getElementById('dd-cam-fallback-btn')?.addEventListener('click',()=>{
+  adaptiveCamera.configure({enabled:true,rooftopFallbackToAdaptive:!adaptiveCamera.snapshot().rooftopFallbackToAdaptive});
   syncAdaptiveCameraUI();
  });
  document.getElementById('dd-cam-reset-btn')?.addEventListener('click',()=>{

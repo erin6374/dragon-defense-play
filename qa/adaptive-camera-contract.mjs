@@ -61,6 +61,14 @@ for (let i = 0; i < 60; i++) {
   roofPose = ctrl.step(1 / 60, { baseEyeX: 19, baseEyeY: 34, baseEyeZ: 114, baseLookX: 0, baseLookY: 24, baseLookZ: -8, queryWestRoofTop: tallRoofQuery });
 }
 assert.equal(ctrl.snapshot().occludedByTallRoof, true, 'reports tall roof occlusion when exceeding +35m cap');
+assert.equal(roofPose.apertureEnabled, false, 'rooftop fallback is never silent by default');
+ctrl.configure({ rooftopFallbackToAdaptive: true });
+for (let i = 0; i < 30; i++) {
+  roofPose = ctrl.step(1 / 60, { baseEyeX: 19, baseEyeY: 34, baseEyeZ: 114, baseLookX: 0, baseLookY: 24, baseLookZ: -8, queryWestRoofTop: tallRoofQuery });
+}
+assert.equal(roofPose.fallbackActive, true, 'explicit rooftop fallback activates aperture only when opted in');
+assert.equal(roofPose.apertureEnabled, true);
+ctrl.configure({ rooftopFallbackToAdaptive: false });
 
 // 6. Mode D architectural neutral pose, no aperture, no outlines, no protectSideView
 ctrl.setMode('architectural', { immediate: true });
