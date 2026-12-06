@@ -27,6 +27,7 @@ for name, mode, extra_query in (
     ("PLAY-INTEGRATION-PREVIEW.cmd", [], {}),
     ("PLAY-PARK13-PREVIEW.cmd", ["--park13"], {"park13": ["1"]}),
     ("PLAY-C02-COMBINED.cmd", ["--combined-c02"], {"archExp": ["1"], "perf01": ["1"]}),
+    ("PLAY-C02-SHOWCASE.cmd", ["--showcase-c02"], {"archExp": ["1"], "perf01": ["1"], "showcase": ["1"]}),
 ):
     flags = ["--port", "0", "--no-browser"]
     if os.name == "nt":
@@ -58,7 +59,7 @@ for name, mode, extra_query in (
                 assert info[key] == manifest[key]
             paths = ["src/game.js", "assets/tech-freire-play-mesh-v1.bin",
                      "broad-street/park13-integration/park13-background.mjs"]
-            if mode == ["--combined-c02"]:
+            if mode in (["--combined-c02"], ["--showcase-c02"]):
                 paths += ["assets/models/expanded-architecture/buildings.json", "assets/models/t044/models/packed.glb.gz",
                           "src/rendering/perf01/startup.js"]
             for path in paths:

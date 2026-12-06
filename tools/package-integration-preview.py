@@ -16,7 +16,7 @@ ROOT_FILES = {
     "index.html", "build-info.json", "model-inspector.html",
     "manifest.webmanifest", "sw.js", "icon-192.png", "icon-512.png",
     "PLAY-INTEGRATION-PREVIEW.cmd", "INTEGRATION-PREVIEW.md",
-    "PLAY-PARK13-PREVIEW.cmd", "PLAY-C02-COMBINED.cmd",
+    "PLAY-PARK13-PREVIEW.cmd", "PLAY-C02-COMBINED.cmd", "PLAY-C02-SHOWCASE.cmd",
 }
 TOOL_FILES = {"tools/launch-integration-preview.py", "tools/windows-preview-server.py",
               "tools/launch-preview10-rollback.py"}
