@@ -44,7 +44,7 @@
       "kind": "police",
       "fromX": -125,
       "toX": 115,
-      "z": 16.75
+      "z": 14.6
     },
     {
       "id": "impact-b",
@@ -63,7 +63,7 @@
       "kind": "ambulance",
       "fromX": 125,
       "toX": -125,
-      "z": 16.75
+      "z": 18.9
     },
     {
       "id": "impact-c",
