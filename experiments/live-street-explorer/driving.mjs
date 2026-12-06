@@ -30,7 +30,7 @@ export function stepCar(s,input,dt,world){
   const a=yaw+deltaYaw/steps,v=forward((a+yaw)/2);
   const q={x:x+v.x*nextSpeed*dt/steps,z:z+v.z*nextSpeed*dt/steps,yaw:a};
   const grade=world.floor(q.x,q.z)-world.floor(x,z);
-  if(world.blocked(q)||grade>.34||grade<-.46){hit=true;impact=Math.abs(nextSpeed);nextSpeed=0;break;}
+  if(world.blocked(q,{x,z,yaw})||grade>.34||grade<-.46){hit=true;impact=Math.abs(nextSpeed);nextSpeed=0;break;}
   // curb contact slows forward motion; suspension follows the sampled grade.
   if(grade>.085&&Math.abs(nextSpeed)>3)nextSpeed*=.72;
   x=q.x;z=q.z;yaw=a;
