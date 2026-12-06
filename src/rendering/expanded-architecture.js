@@ -3,6 +3,7 @@ import {EXPANDED_SOURCE,EXPANDED_OFFSET,EXPANDED_GRADE,EXPANDED_FOUNDATION,close
   footprintBox,createTerrainSupport,createFootprintIndex,protectedParcels,reconcileExpandedBuildings}
   from '../simulation/expanded-architecture-intake.js';
 import {buildColoredExtrusion,mergeColoredGeometries} from './expanded-architecture-shell.js';
+import {createShowcaseAtmosphere} from './showcase-atmosphere.js';
 
 const PACK=new URL('../../assets/models/expanded-architecture/buildings.json',import.meta.url);
 const SHELL_SECTOR_SIZE=256, DETAIL_SECTOR_SIZE=128, MAX_METRES=900, DETAIL_METRES=230;
@@ -92,7 +93,7 @@ function makeFacadeCards(buildings){
   return geo;
 }
 
-export function createExpandedArchitecture(parent,{enabled,legacyReservations,activeParcels,groundMeshes,awaitPrewarm=false}){
+export function createExpandedArchitecture(parent,{enabled,legacyReservations,activeParcels,groundMeshes,awaitPrewarm=false,showcaseAtmos=false}){
   const root=new T.Group();
   root.name='DD-10 expanded architecture';
   root.position.fromArray(EXPANDED_OFFSET);
@@ -100,10 +101,12 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
   root.matrixAutoUpdate=false;
   const frustum=new T.Frustum(),projection=new T.Matrix4(),eye=new T.Vector3();
   const shellBatches=[],detailBatches=[],objects=[],ids=[],materials=[];
+  const atmosphere=enabled&&showcaseAtmos?createShowcaseAtmosphere(T):null;
   let state=enabled?'loading':'disabled',error=null,excluded=[],counts=null,triangles=0,loadMs=0;
 
   function release(){
     root.removeFromParent();
+    atmosphere?.dispose();
     for(const mesh of objects)mesh.geometry.dispose();
     for(const mat of materials)mat.dispose();
     objects.length=materials.length=shellBatches.length=detailBatches.length=ids.length=0;
@@ -132,6 +135,12 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
     const detailMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.65,
       polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
     materials.push(material,detailMaterial);
+    const westShell=atmosphere?material.clone():material,westDetail=atmosphere?detailMaterial.clone():detailMaterial;
+    if(atmosphere){
+      materials.push(westShell,westDetail);
+      atmosphere.patch(material,'masonry');atmosphere.patch(detailMaterial,'glass');
+      atmosphere.patch(westShell,'masonry',true);atmosphere.patch(westDetail,'glass',true);
+    }
     function stageBatch(batches,key,sector,geometry,material){
       const mesh=new T.Mesh(geometry,material);
       mesh.name=key;
@@ -148,7 +157,7 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
       const shapes=sector.buildings.map(b=>buildColoredExtrusion(T,b.p,b.h-EXPANDED_FOUNDATION,b.c,b.roofColor??0x454849,
         EXPANDED_FOUNDATION,b.tc??null,b.seed??0));
       if(shapes.some(s=>!s?.attributes.position.count))throw Error('Empty expanded shell in sector '+key);
-      stageBatch(shellBatches,'expanded-shell:'+key,sector,mergeColoredGeometries(T,shapes),material);
+      stageBatch(shellBatches,'expanded-shell:'+key,sector,mergeColoredGeometries(T,shapes),sector.nearWest?westShell:material);
       for(const b of sector.buildings)ids.push(b.id);
     }
     for(const [key,sector] of selected.details){
@@ -156,7 +165,7 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
       if(!cards)continue;
       await yieldToFrame();
       if(state==='disposed'){cards.dispose();return;}
-      stageBatch(detailBatches,'expanded-facades:'+key,sector,cards,detailMaterial);
+      stageBatch(detailBatches,'expanded-facades:'+key,sector,cards,sector.nearWest?westDetail:detailMaterial);
     }
     loadMs=performance.now()-start;
     if(!ids.length)throw Error('No admissible expanded geometry');
@@ -175,14 +184,15 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
     state='ready';
   }
 
-  function update(camera,visible){
+  function update(camera,visible,visualState){
     if(state!=='ready')return;
     root.visible=visible;
     if(!visible)return;
     camera.updateWorldMatrix(true,false);
     eye.setFromMatrixPosition(camera.matrixWorld);
     frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-    const protectSideView=eye.y<58&&eye.z>=75;
+    atmosphere?.update(camera,visualState);
+    const protectSideView=!atmosphere&&eye.y<58&&eye.z>=75;
     for(const [batches,limit] of [[shellBatches,MAX_METRES],[detailBatches,DETAIL_METRES]]){
       for(const {mesh,bounds,nearWest} of batches){
         mesh.visible=!(protectSideView&&nearWest)&&bounds.distanceToPoint(eye)<limit&&frustum.intersectsBox(bounds);
@@ -191,6 +201,7 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
   }
   return {
     ready,activate,update,warmupObjects:()=>objects.slice(),
+    atmosphereStats:()=>atmosphere?.snapshot()??null,
     dispose(){state='disposed';release();},
     snapshot:()=>({state,error,loadMs,counts,offset:EXPANDED_OFFSET,terrain:EXPANDED_GRADE,renderedIds:ids.slice(),
       runtimeExclusions:excluded,triangles,sectors:shellBatches.length,detailBatches:detailBatches.length,

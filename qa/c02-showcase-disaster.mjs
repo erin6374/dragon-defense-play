@@ -14,6 +14,8 @@ try {
   if(flag==='0')assert.equal(before.stats,null);
   else{
    assert.equal(before.stats.enabled,true);
+   await page.locator('#start').click();
+   await page.waitForFunction(()=>window.__DD_QA.snap().active,null,{timeout:30000});
    await page.evaluate(()=>{window.__DD_QA.igniteAt(0,8,-20);});
    await page.waitForFunction(()=>window.__DD_QA.showcaseDisasterStats().spawnCounts.fire>0,null,{timeout:30000});
    const repaired=await page.evaluate(()=>{window.__DD_QA.repairAllBuildings();return window.__DD_QA.showcaseDisasterStats();});

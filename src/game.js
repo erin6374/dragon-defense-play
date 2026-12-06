@@ -64,6 +64,7 @@ import {createHelicopterRescue,releaseHelicopterWreck} from './simulation/helico
 import {createPerformanceLab} from './core/performance-lab.js';
 import {createPerf01} from './rendering/perf01/startup.js';
 import {createDisasterRealism} from './rendering/disaster-realism-exp.js';
+import {createUrbanLifeRealism} from './rendering/showcase-urban-halos.js';
 import {createVehicleGeometryCache} from './rendering/perf01/vehicle-geometry.js';
 import {collectStartupInputs} from './rendering/c02-startup.js';
 import {createCaptureLab} from './core/capture-lab.js';
@@ -91,9 +92,11 @@ const previewOptions=new URLSearchParams(location.search);
 const perf01Enabled=previewOptions.get('perf01')==='1';
 // Private showcase opt-in; explicit zero overrides showcase mode.
 const showcaseDisasterEnabled=previewOptions.get('disasterRealism')==='1'||(previewOptions.get('showcase')==='1'&&previewOptions.get('disasterRealism')!=='0');
+const showcaseOptIn=key=>previewOptions.get(key)==='1'||(previewOptions.get('showcase')==='1'&&previewOptions.get(key)!=='0');
+let showcaseUrban=null;
 let showcaseDisaster=null;
 let showcaseContactSequence=0,showcaseLastContact=null;
-function resetShowcaseDisaster(){showcaseDisaster?.reset();showcaseContactSequence=0;showcaseLastContact=null;}
+function resetShowcaseDisaster(){showcaseUrban?.reset();showcaseDisaster?.reset();showcaseContactSequence=0;showcaseLastContact=null;}
 const combinedPreview=previewOptions.get('c02')==='1'||previewOptions.get('c01')==='1';
 const t01DestructionPreview=(previewOptions.get('t01')??(combinedPreview?'1':'0'))==='1';
 let visualWorldEnabled=previewOptions.get('visualWorld')==='1';
@@ -149,7 +152,7 @@ function applyVisualPreset(){
  if(Math.abs(renderer.getPixelRatio()-ratio)>1e-6)renderer.setPixelRatio(ratio);
  renderer.shadowMap.enabled=visualPreset==='cinematic'&&performanceLab.isEnabled('shadows');
  renderer.toneMappingExposure=visualPreset==='cinematic'?1.18:visualPreset==='balanced'?1.12:1.06;
- showcaseDisaster?.setQuality(visualPreset);
+ showcaseDisaster?.setQuality(visualPreset);showcaseUrban?.setQuality(visualPreset);
 }
 // All on-screen build stamps use one canonical source; visible in browser captures.
 const buildStamp=`v${GAME_VERSION} · ${BUILD_ID}`;
@@ -200,6 +203,7 @@ const cinematicFX=createCinematicEffects(THREE,scene,camera,visualBank,{structur
 window.__DD_CINEMATIC_FX=cinematicFX;
 // No allocation, shader modification or additional startup on the ordinary route.
 if(showcaseDisasterEnabled)showcaseDisaster=createDisasterRealism(scene,{enabled:true,quality:visualPreset});
+if(showcaseOptIn('urbanLifeRealism'))showcaseUrban=createUrbanLifeRealism(scene,{enabled:true,quality:visualPreset});
 const finalSquadron=createFinalSquadron(scene);
 const powerGrid=createPowerGrid(THREE,scene,{batchSparks:new URLSearchParams(location.search).get('powerSparkBatch')!=='0'});
 const buildingElectricalShorts=createBuildingElectricalShorts(THREE,scene);
@@ -466,6 +470,7 @@ const t044Architecture=createT044Architecture(staticGroup,
 const expandedArchitecture=createExpandedArchitecture(staticGroup,{
  enabled:expandedArchitectureEnabled,
  awaitPrewarm:perf01Enabled,
+ showcaseAtmos:showcaseOptIn('exp3Atmos'),
  legacyReservations:()=>neighborhood.longRange.architectureReservations(),
  activeParcels:()=>({viewers:neighborhood.targetBuildings,school:neighborhood.school,
   schoolRow:viewerGrid.rows.find(row=>row.school),park13:park13Data}),
@@ -7606,7 +7611,12 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
   if(visible)showcaseDisaster.update(active&&!paused?cameraDt:0,{camera:renderCamera,darkness:displayedDarkness,meteors,fires:schoolFire,craters,buildings:neighborhood.targetBuildings,northBroadEntries:northBroadModels.entries,schoolDamage,wave});
  }
  t044Architecture.update(renderCamera);
- expandedArchitecture.update(renderCamera,performanceLab.isEnabled('backgroundBuildings'));
+ expandedArchitecture.update(renderCamera,performanceLab.isEnabled('backgroundBuildings'),{darkness:displayedDarkness,t04Weight:worldLook.weight,hazeColor:scene.fog.color,forceWestCorridor:previewOptions.get('westCorridor')==='1'});
+ if(showcaseUrban){
+  const visible=!trainingMissions?.isActive()&&!subwayCamActive&&!basementCamActive&&performanceLab.isEnabled('traffic');
+  showcaseUrban.setEnabled(visible);
+  if(visible)showcaseUrban.update(active&&!paused?cameraDt:0,{camera:renderCamera,darkness:displayedDarkness,cars,parkedCars,helicopters,policeBlockades,blockadeVisible:policeBlockadeGroup.visible});
+ }
  helicopterRescue.render(renderCamera,!trainingMissions?.isActive());
  // Reversible lighting grade: restore the authoritative lighting state after each frame.
  const grade=worldLook.lightWeight;
@@ -7650,6 +7660,7 @@ async function prepareCombinedStartup(){
    {name:'T04.4',ready:t044Architecture.ready,objects:t044Architecture.warmupObjects,discard:t044Architecture.dispose},
    {name:'Expanded architecture',ready:expandedArchitecture.ready,objects:expandedArchitecture.warmupObjects,discard:expandedArchitecture.dispose},
    {name:'School overlay',ready:schoolRenderReady},
+   {name:'Showcase urban halos',ready:Promise.resolve(),objects:()=>showcaseUrban?.warmupObjects()??[],discard:()=>{showcaseUrban?.dispose();showcaseUrban=null;}},
    {name:'Showcase disaster visuals',ready:Promise.resolve(),objects:()=>showcaseDisaster?.warmupObjects()??[],discard:()=>{showcaseDisaster?.dispose();showcaseDisaster=null;}},
   ];
   const {objects,textures,fallbacks}=await collectStartupInputs(layers);
@@ -7757,6 +7768,8 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
 window.__DD_QA={snap,
   showcaseDisasterStats:()=>showcaseDisaster?.stats()??null,
   showcaseLastContact:()=>showcaseLastContact?{...showcaseLastContact}:null,
+  showcaseUrbanStats:()=>showcaseUrban?.stats()??null,
+  showcaseAtmosStats:()=>expandedArchitecture.atmosphereStats(),
   t044Ready:()=>t044Architecture.ready,
   t044Stats:()=>t044Architecture.snapshot(),
   t044Dispose:()=>t044Architecture.dispose(),
