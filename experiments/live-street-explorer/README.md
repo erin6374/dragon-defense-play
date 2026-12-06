@@ -1,3 +1,31 @@
+# Live Street Explorer 0.7.0 — LSE-07
+
+Owner/DD-00 continuation #7462737493. Prior 0.6.0 audit pin b80c06c9acbdd7f8a0360a25252aebe21227f430 (#7455599501) remains immutable. Antigravity read-only audit receipt #7462729293; no actual LSE findings posted to issue #8 at the final pre-publication review of 296 comments. Do not conflate the v0.6 audit with v0.7 acceptance.
+
+## Implementation
+
+- Retained all walking, vehicle modes, three vehicle profiles, race modes/circuits and existing city assets. Bounded sideslip, swept glancing scrape (clear tangential axis only), full stop on head-on or excessive grade, damage/contact latch retained. Scrape telemetry. Steering response Gentle/Normal/Responsive and smoothed throttle, inputs clear on blur. Drag driving view to look around; returns toward forward view, driver offset, chase clearance segment checks. Stylized dashboard, not detailed cockpit or calibrated physics.
+- Racing AI now tries a 2.65m passing offset on sufficiently clear straights, rate-limited lateral transition, swept clearance and early merge. No blind teleport or guaranteed overtake; path-following agents, not full independent dynamic drivers. Gate-based rank remains coarse between gates.
+- Up to 14 animated pedestrians reuse existing buildPerson model and exact sidewalk rectangles, conservative footprint-cleared longitudinal segments. Move back/forth, yield to cars and other walkers, flee nearby road hazards. Player and AI car collision includes active pedestrian envelopes; no pedestrian injury simulation. Crowd Low/Full/Off (mobile defaults low). No intersection crossing, destination graph or crowd navigation. Existing architecture pins unchanged; no competing building authoring. DD-10 A03 separate and not integrated.
+- Classic 48s/8-event timeline retained. New extended 72s/13-event sequence (shared-extended.json, matching EXTENDED_DEMO) includes two mapped fire/damage anchors, five impact occurrences (three unique sites), three emergency passes and three dragon flights. Pooled ground warning rings, brief impact dust, alternating response beacons. Rooftop damage presentation only; emergency response paths are synthetic.
+- Standalone local synthetic host now selects classic/extended with --scenario, launch defaults extended. Both observers receive same server generation, recording and monotonic time; client midpoint latency estimate (cap .5s), 1–8s bounded retry backoff, stale freeze, explicit leave, generation reset. Independent player and race state; no shared vehicle/authoritative gameplay. Same trusted-LAN restriction. New host selection/restart test provided but v0.7 Python execution not confirmed in current session.
+
+## Launch and verify
+
+Download full exact checkout, run Start-Street-Explorer.cmd (Python 3.8+), open http://127.0.0.1:8778/experiments/live-street-explorer/ if browser does not open. PC plus Android: from experiment directory run Start-Street-Explorer.cmd lan, use http://PC-LAN-IP:8778/experiments/live-street-explorer/ on same trusted private network. Choose Join LAN events on both after Ready, confirm same generation and scenario; compare observed event times, disconnect/reconnect, restart host, verify new generation and stale/retry behavior. Do not forward port. Optional manual classic host: python serve_explorer.py --scenario classic --bind 127.0.0.1.
+
+## Actual evidence and outstanding gates
+
+- 21+25+12+28 prior tests and 21 new street-life checks = 107/107 logic assertions passed in connector V8 (exact module/test bodies, imports stripped, equivalent assertion). Final HTML module and visual module syntax checked. Node reproduction: node street-life.test.mjs and prior four suites. New Python test_host_scenarios.py prepared; execute with python test_host_scenarios.py; optional existing test_observer_browser.py remains. v0.6 exact server passed loopback test; do not treat as v0.7 host acceptance.
+- v07-life-evidence.json: pinned 429 polygon map, 14 sidewalk routes, 60s simulation of 14 walkers, 0 building collision violations, 177 panic samples; one actual source-map passing maneuver succeeded with max offset 2.65m and zero static/agent overlaps. Extended two-agent hazard race (no player) completed 2 laps each in 142.467 and 124.367 simulated seconds with zero static/agent overlap violations; passing-lane return counts 2/1 are not proof of that many completed overtakes. Two valid building anchors, five clear impact occurrences, 1413/1413 emergency route samples. These are source/logic checks, not browser FPS or player performance.
+- No native browser/WebGL, human-driven lap, physical device, actual v0.7 two-client LAN, launcher, or GPU acceptance obtained. Prior v0.6 browser environment blocked; Antigravity audit is read-only and pinned. New findings require explicit reproduction and regression against the exact affected checkpoint.
+
+## Engineering progress estimate (provisional, equal category weights)
+
+Owner gave project 63% / LSE 40%; individual prior category values were not supplied and are reconstructed to average exactly 40%, not historical measurements. Current categories average 46%. Walking 65→68; driving 50→57; racing 45→55; environment 45→50; shared-world events 40→49; multiplayer synchronization 20→27; device compatibility 15→16. No project-wide recalculation: 63% baseline retained pending Director reconciliation. Remaining: verified complete walking/drive routes, native handling/camera, competitive AI/overtake with player, geometry and performance intake, actual host event capture and rendering, two-client physical LAN/reconnect, physical Windows/Android tests. Estimates measure development completeness, not pass fraction or runtime release readiness.
+
+## Previous checkpoints (preserved)
+
 # Live Street Explorer 0.6.0 — LSE-06 shared-world checkpoint
 
 Overnight owner/DD-00 continuation #7455325654. Prior 0.5.0 exact checkpoint a511afc51269dc1d1edafcb2e5984bec770bdd3b (#7455374245), original 0.4.0 rollback 55e8ec1e44e32a46773f46e79935541e526e3030 retained. All changes isolated under experiments/live-street-explorer. No main authoritative interface, architecture producer branch, Codex or Work changes.
