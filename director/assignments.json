@@ -273,7 +273,9 @@
         "disposition": "Remote checkpoint independently verified; pin mismatch resolved; combined 100ms gate remains open; no promotion.",
         "checkpoint": "07808459512fc962ad5fea59c7a4d5c9775d5aed",
         "receipt": 7441953237,
-        "checkpoint_report": 7430864445
+        "checkpoint_report": 7430864445,
+        "review_only_receipt": 7452851012,
+        "review_disposition": "Detached patch tree and G07 compatibility review delivered on unchanged staging; no runtime rerun or intake authorization."
       },
       "execution_recovery": {
         "state": "original_executor_recovered_by_owner; local access worker-reported; idle_ready_to_resume",
@@ -339,12 +341,12 @@
       "assignment_id": "P13-D06-PERF01",
       "worker_id": "DD-13",
       "branch": "work/preview13-performance",
-      "observed_head": "afdbb2107696d9cc49cf3d71ce61b893cae7cc64",
+      "observed_head": "5ecb3fa9d071154d3c80ca26fe8a54f909e17c14",
       "base_commit": "59e63f4560820f3b7c0a1f3cf3309727bb885b2c",
       "status": "ready",
       "objective": "Exclusive isolated performance assignment approved from exact intake2 base, after verify base and branch existence/no competing claim. Render-only instrumentation, shader/texture prewarm, bounded resource pools, render-only batching/culling/LOD and transition prewarm. Agree file-level ownership with DD-03 and DD-10 before shared-file edits. No gameplay, damage, collision, placement, HUD or staging changes. See #7362975935 and #7365383838. Publish remote checkpoints.",
       "acceptance": "Matched cold/warm benchmark evidence, raw frame/submit timing and shader/upload counts, visual and owner/water regression tests. Physical GPU results only when actually measured. Proposed no >100ms post-load first-use stalls; disclose failures. No promotion.",
-      "prompt": "Resume existing DD-13 | CODEX | Performance under claim #7367254357 from verified remote afdbb2107696d9cc49cf3d71ce61b893cae7cc64. Batch 4 checkpoint published; Wave 3 producer-reported pass, Wave 6 gate open. Continue bounded render-only investigation; coordinate audio and shared presentation ownership before edits. Preserve default-off and single global warmup, no C02 edits. Publish receipt and exact test evidence.",
+      "prompt": "Resume existing DD-13 | CODEX | Performance under claim #7367254357 from verified remote 5ecb3fa9d071154d3c80ca26fe8a54f909e17c14. Batch 5 checkpoint published; matched Wave 6 worst 99.8 ms but no consistent improvement and overall gate open. No shared HUD/audio edits. Continue bounded render-only investigation; coordinate audio and shared presentation ownership before edits. Preserve default-off and single global warmup, no C02 edits. Publish receipt and exact test evidence.",
       "execution_claim": 7367254357,
       "execution_recovery": {
         "state": "original_executor_recovered_by_owner; local access worker-reported; idle_ready_to_resume",
@@ -365,12 +367,14 @@
         "verified_date_et": "2026-12-04"
       },
       "latest_evidence": {
-        "issue_comment": 7442468105,
-        "runtime": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
-        "scope": "batch 3 physical RTX3060 evidence; worst112.9ms; six cold setup misses",
-        "disposition": "Remote checkpoint independently verified; producer-reported Wave 3 pass, Wave 6 worst 105.8ms; no intake or promotion authorization.",
-        "checkpoint": "afdbb2107696d9cc49cf3d71ce61b893cae7cc64",
-        "receipt": 7441924397
+        "issue_comment": 7453112634,
+        "runtime": "f2ba57ca09a88835f32d75479ec43f079daba9dd",
+        "scope": "Producer physical RTX3060 matched tests: W6 worst 99.8 ms, W14 draw calls 2085 to 1760, 14 focused checks and 113 deterministic groups; raw telemetry not independently rerun.",
+        "disposition": "Remote checkpoint independently verified; retain claim, no intake or promotion; normal-browser gate open.",
+        "checkpoint": "5ecb3fa9d071154d3c80ca26fe8a54f909e17c14",
+        "receipt": 7452866314,
+        "prior_checkpoint": "afdbb2107696d9cc49cf3d71ce61b893cae7cc64",
+        "combined_runtime": "1d13593471b8aef0667cc0819eaf150cff957411"
       }
     },
     {
