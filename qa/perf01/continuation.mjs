@@ -11,7 +11,7 @@ assert.ok(destination&&checkouts.length,'Usage: node qa/perf01/continuation.mjs 
 const output=resolve(destination);
 const repeats=Number(process.env.PERF01_REPEATS??3);
 const cases=(process.env.PERF01_CASES??'wave3,wave6').split(',');
-assert.ok(Number.isInteger(repeats)&&repeats>0&&cases.every(c=>c==='wave3'||c==='wave6'));
+assert.ok(Number.isInteger(repeats)&&repeats>0&&cases.every(c=>['wave3','wave6','stress'].includes(c)));
 const disableGraphite=process.env.PERF01_GRAPHITE==='0';
 const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)));
 const device=execFileSync('nvidia-smi',['--query-gpu=name,driver_version','--format=csv,noheader'],{encoding:'utf8'}).trim();
@@ -45,7 +45,7 @@ async function serve(dir) {
 }
 
 async function run({source,tree,url},scenario,repeat) {
-  const wave=scenario==='wave3'?3:6;
+  const wave={wave3:3,wave6:6,stress:14}[scenario];
   const preset=wave===3?'balanced':'cinematic';
   const label=[source.slice(0,12),scenario,repeat].join('-');
   const report={source,tree,scenario,repeat,device,flags:Object.fromEntries(url.searchParams),errors:[]};
@@ -134,14 +134,21 @@ async function run({source,tree,url},scenario,repeat) {
     if (wave===6) await arm();
     report.actions.push(await click('start'));
     if (wave===3) await arm();
-    for (const [index,key] of ['KeyD','KeyA','KeyD','KeyA'].entries()) {
-      if (wave===6&&index===2) report.actions.push(await click('restart'));
-      await page.keyboard.down(key);
-      await page.keyboard.down('KeyW');
-      await page.waitForTimeout(850);
-      await page.keyboard.up('KeyW');
-      await page.waitForTimeout(4100);
-      await page.keyboard.up(key);
+    if (scenario==='stress') {
+      report.stress=await runStress(page,arm);
+      assert.ok(Math.max(...report.stress.map(s=>s.fragments))>=8);
+      assert.ok(Math.max(...report.stress.map(s=>s.fires))>=2);
+      assert.ok(report.stress.at(-1).damage>report.stress[0].damage);
+    } else {
+      for (const [index,key] of ['KeyD','KeyA','KeyD','KeyA'].entries()) {
+        if (wave===6&&index===2) report.actions.push(await click('restart'));
+        await page.keyboard.down(key);
+        await page.keyboard.down('KeyW');
+        await page.waitForTimeout(850);
+        await page.keyboard.up('KeyW');
+        await page.waitForTimeout(4100);
+        await page.keyboard.up(key);
+      }
     }
     const {samples,scene,...metrics}=await page.evaluate(()=>window.__DD_BENCHMARK.stop());
     report.metrics=metrics;
@@ -167,6 +174,38 @@ async function run({source,tree,url},scenario,repeat) {
     ['p50FrameMs','p95FrameMs','p99FrameMs','maxFrameMs','stalls50','stalls100','maxRendererSubmitMs'].map(k=>[k,report.metrics[k]])),
     errors:report.errors}));
   return report.errors.length===0;
+}
+
+async function runStress(page,arm) {
+  await page.evaluate(()=>{
+    const q=window.__DD_QA;
+    q.toggleFreeFlight(true);
+    q.clearMeteors();
+    q.setLevelAtmosphere(5);
+    q.move(0,20);
+  });
+  await page.waitForTimeout(450);
+  await arm();
+  const phases=[];
+  for (const damage of [.24,.54,.86]) {
+    phases.push(await page.evaluate(damage=>{
+      const q=window.__DD_QA, r=window.__DD_RENDERER;
+      const began=performance.now();
+      const parcel=q.getCity().buildings.find(b=>b.id==='1050174');
+      if (!parcel) throw Error('Stress parcel missing');
+      q.damageNorthBroad(parcel.id,damage);
+      q.actualSchoolImpact();
+      for (const [x,y,z] of [[-19,5,-4],[0,8,4],[21,8.8,-1]]) q.igniteAt(x,y,z);
+      if (damage===.24) q.stageBossForVisualQA();
+      for (let i=0;i<6;i++) q.fragmentOne();
+      const state=q.snap();
+      return {utc:performance.timeOrigin+began,actionMs:performance.now()-began,damage:parcel.damage,
+        fires:q.getFiresCount(),fragments:state.counts.fragmentMeteors,debris:state.counts.debris,
+        memory:{...r.info.memory,programs:r.info.programs.length}};
+    },damage));
+    await page.waitForTimeout(4100);
+  }
+  return phases;
 }
 
 const sources=[];

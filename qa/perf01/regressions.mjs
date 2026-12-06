@@ -49,6 +49,54 @@ export async function runRegressions({chromium,url,head,output,backend}) {
       console.log('PERF01 PASS '+name);
     };
 
+    await check('cinematic debris batches preserve pixels and exclude shadow participants',async()=>{
+      const T=window.__DD_THREE;
+      const {createDebrisRenderBatch}=await import('/src/rendering/debris-render-batch.js');
+      const {createParcelRenderCuller}=await import('/src/rendering/viewer-city-models.js');
+      const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
+      renderer.setSize(160,96,false);renderer.shadowMap.enabled=true;
+      const scene=new T.Scene(),camera=new T.PerspectiveCamera(45,160/96,.1,40);
+      camera.position.set(0,3,9);camera.lookAt(0,.5,0);
+      scene.add(new T.HemisphereLight(0xffe2c3,0x665544,1.5));
+      const light=new T.DirectionalLight(0xffffff,2);
+      light.castShadow=true;light.position.set(4,6,4);scene.add(light);
+      const geometry=new T.BoxGeometry(1,1,1),material=new T.MeshStandardMaterial({color:0xa57138});
+      const meshes=[-2,0,2,3.5].map(x=>{
+        const mesh=new T.Mesh(geometry,material);mesh.position.set(x,.45,0);scene.add(mesh);return mesh;
+      });
+      meshes[2].castShadow=true;meshes[3].receiveShadow=true;
+      const debris=meshes.map(mesh=>({mesh})),batch=createDebrisRenderBatch(T,scene,geometry,[material]);
+      function pixels(){
+        renderer.render(scene,camera);
+        const gl=renderer.getContext(),out=new Uint8Array(160*96*4);
+        gl.readPixels(0,0,160,96,gl.RGBA,gl.UNSIGNED_BYTE,out);
+        return out;
+      }
+      const normal=batch.render(debris,pixels,{shadows:true});
+      let visibility;
+      const actual=batch.render(debris,()=>{
+        visibility=meshes.map(m=>m.visible);
+        return pixels();
+      },{shadows:true,allowShadowNeutral:true});
+      let maxDelta=0;
+      for(let i=0;i<normal.length;i++)maxDelta=Math.max(maxDelta,Math.abs(normal[i]-actual[i]));
+      const stats=batch.stats(),restored=meshes.every(m=>m.visible);
+      const offscreen=new T.Box3(new T.Vector3(100,1,0),new T.Vector3(102,2,1));
+      const culler=createParcelRenderCuller(T,meshes.slice(2).map((model,i)=>({
+        model,renderCull:{model,bounds:offscreen,objects:1,shadowNeutral:i===1}
+      })));
+      const during=culler.render(camera,()=>meshes.slice(2).map(m=>m.visible),{shadows:true,allowShadowNeutral:true});
+      const cullRestored=meshes.every(m=>m.visible);
+      batch.dispose();geometry.dispose();material.dispose();renderer.dispose();renderer.forceContextLoss();
+      return {maxDelta,visibility,stats,restored,during,cullRestored};
+    },r=>{
+      assert.ok(r.maxDelta<=1);
+      assert.deepEqual(r.visibility,[false,false,true,true]);
+      assert.equal(r.stats.savedDraws,1);
+      assert.deepEqual(r.during,[true,false]);
+      assert.ok(r.restored&&r.cullRestored);
+    });
+
     await check('evacuation notice reuses its background and retains text presentation',()=>{
       const notice=document.getElementById('dd-evac-notice');
       const style=getComputedStyle(notice);

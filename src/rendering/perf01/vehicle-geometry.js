@@ -3,6 +3,49 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const MAX_GROUPS = 128;
 const MAX_BYTES = 48 * 1024 * 1024;
 
+function floatLayout(attribute, width) {
+  return attribute?.itemSize===width && attribute.array instanceof Float32Array &&
+    !attribute.normalized && !attribute.isInterleavedBufferAttribute;
+}
+
+function buildVehicleBuffers(T,meshes) {
+  let vertices=0,indices=0;
+  for (const {geometry} of meshes) {
+    const {position,normal,uv}=geometry.attributes;
+    if (!floatLayout(position,3)||!floatLayout(normal,3)||position.count!==normal.count||
+        (uv&&(!floatLayout(uv,2)||uv.count!==position.count))) return null;
+    vertices+=position.count;
+    indices+=geometry.index?.count??position.count;
+  }
+  const position=new Float32Array(vertices*3),normal=new Float32Array(vertices*3),uv=new Float32Array(vertices*2);
+  const index=vertices>65535?new Uint32Array(indices):new Uint16Array(indices);
+  const point=new T.Vector3(),direction=new T.Vector3(),normalMatrix=new T.Matrix3();
+  let vertexStart=0,indexStart=0;
+  for (const mesh of meshes) {
+    const source=mesh.geometry,attrs=source.attributes,count=attrs.position.count;
+    normalMatrix.getNormalMatrix(mesh.matrix);
+    for (let i=0;i<count;i++) {
+      const offset=(vertexStart+i)*3;
+      point.fromBufferAttribute(attrs.position,i).applyMatrix4(mesh.matrix).toArray(position,offset);
+      direction.fromBufferAttribute(attrs.normal,i).applyNormalMatrix(normalMatrix).toArray(normal,offset);
+    }
+    if (attrs.uv) uv.set(attrs.uv.array,vertexStart*2);
+    if (source.index) {
+      for (let i=0;i<source.index.count;i++) index[indexStart++]=vertexStart+source.index.getX(i);
+    } else {
+      for (let i=0;i<count;i++) index[indexStart++]=vertexStart+i;
+    }
+    vertexStart+=count;
+  }
+  const result=new T.BufferGeometry();
+  result.setAttribute('position',new T.BufferAttribute(position,3));
+  result.setAttribute('normal',new T.BufferAttribute(normal,3));
+  result.setAttribute('uv',new T.BufferAttribute(uv,2));
+  result.setIndex(new T.BufferAttribute(index,1));
+  result.computeBoundingSphere();
+  return result;
+}
+
 // Road vehicles are built from immutable kit geometry. Interning the fitted
 // buffers keeps each vehicle's materials, lights and articulated pivots local.
 export function createVehicleGeometryCache() {
@@ -49,6 +92,10 @@ export function createVehicleGeometryCache() {
 
       try {
         const geometry = obtain(key,()=>{
+          // The normal vehicle kit can write straight into the final buffers.
+          // Keep the existing general path for other attribute layouts.
+          const fitted=buildVehicleBuffers(T,meshes);
+          if(fitted)return fitted;
           const copies=[];
           try {
             for (const mesh of meshes) {
