@@ -1,0 +1,181 @@
+{
+  "scope": "Exact pinned map source, V8 simulation, no WebGL/device",
+  "polygons": 429,
+  "pedestrians": {
+    "routes": 14,
+    "routeDetails": [
+      {
+        "id": "walk-0",
+        "x0": -93.01,
+        "x1": 67.79,
+        "z": 4.235
+      },
+      {
+        "id": "walk-1",
+        "x0": -93.01,
+        "x1": 67.79,
+        "z": 29.46
+      },
+      {
+        "id": "walk-2",
+        "x0": 91.18,
+        "x1": 178.78,
+        "z": 4.334370786516853
+      },
+      {
+        "id": "walk-3",
+        "x0": 87.16,
+        "x1": 245.16,
+        "z": 29.65874157303371
+      },
+      {
+        "id": "walk-4",
+        "x0": -261.84,
+        "x1": -110.64,
+        "z": 4.1590133928571404
+      },
+      {
+        "id": "walk-5",
+        "x0": -261.84,
+        "x1": -110.64,
+        "z": 29.358684523809522
+      },
+      {
+        "id": "walk-6",
+        "x0": 183.58,
+        "x1": 245.18,
+        "z": 4.334370786516853
+      },
+      {
+        "id": "walk-7",
+        "x0": -394.52,
+        "x1": -278.52,
+        "z": 4.06294502617801
+      },
+      {
+        "id": "walk-8",
+        "x0": 266.28,
+        "x1": 413.08,
+        "z": 4.3845
+      },
+      {
+        "id": "walk-9",
+        "x0": 266.28,
+        "x1": 413.08,
+        "z": 29.86
+      },
+      {
+        "id": "walk-10",
+        "x0": -428.5,
+        "x1": -278.5,
+        "z": 29.21589005235602
+      },
+      {
+        "id": "walk-11",
+        "x0": -428.5,
+        "x1": -402.1,
+        "z": 4.06294502617801
+      },
+      {
+        "id": "walk-12",
+        "x0": -459.32,
+        "x1": -445.72,
+        "z": 4.037227748691098
+      },
+      {
+        "id": "walk-13",
+        "x0": -459.32,
+        "x1": -445.72,
+        "z": 29.1644554973822
+      }
+    ],
+    "seconds": 60,
+    "distances": [
+      69,
+      76.1,
+      69,
+      69,
+      69,
+      69,
+      69,
+      69,
+      69,
+      69,
+      69,
+      69,
+      69,
+      69
+    ],
+    "collisionViolations": 0,
+    "panicSamples": 177
+  },
+  "passing": {
+    "passed": true,
+    "maxOffset": 2.65,
+    "violations": 0
+  },
+  "hazardRace": {
+    "finished": [
+      true,
+      true
+    ],
+    "times": [
+      142.46666666666667,
+      124.36666666666667
+    ],
+    "passes": [
+      2,
+      1
+    ],
+    "collisionViolations": 0
+  },
+  "anchors": [
+    {
+      "id": "1007134",
+      "valid": true
+    },
+    {
+      "id": "1007133",
+      "valid": true
+    }
+  ],
+  "impacts": [
+    {
+      "id": "impact-a",
+      "clear": true
+    },
+    {
+      "id": "impact-b",
+      "clear": true
+    },
+    {
+      "id": "impact-c",
+      "clear": true
+    },
+    {
+      "id": "late-impact",
+      "clear": true
+    },
+    {
+      "id": "late-debris",
+      "clear": true
+    }
+  ],
+  "responders": [
+    {
+      "id": "police",
+      "samples": 481,
+      "failed": 0
+    },
+    {
+      "id": "ambulance",
+      "samples": 501,
+      "failed": 0
+    },
+    {
+      "id": "late-police",
+      "samples": 431,
+      "failed": 0
+    }
+  ]
+}
