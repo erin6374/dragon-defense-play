@@ -1,0 +1,75 @@
+// Explorer-only path following, pedestrian routes and input/camera helpers.
+import {clamp,forward,CAR} from './driving.mjs';
+export const PASS_OFFSET=2.65;
+export function lanePose(track,s,offset=0){
+ const p=track.at(s),f=forward(p.yaw);
+ return {...p,x:p.x-f.z*offset,z:p.z+f.x*offset};
+}
+export function straightAhead(track,s,dist=12){
+ const a=track.at(s-3),b=track.at(s+dist),c=track.at(s);
+ const angle=(u,v)=>Math.abs(Math.atan2(Math.sin(u-v),Math.cos(u-v)));
+ return angle(a.yaw,c.yaw)<.04&&angle(b.yaw,c.yaw)<.04;
+}
+export function stepRacer(a,track,dt,blocked,surface){
+ dt=clamp(dt,0,.1);
+ const lane=a.lane??0,prev={...a},pass=a.pass??false;
+ const centerBlocked=Array.from({length:12},(_,i)=>i+1).some(d=>blocked(lanePose(track,a.s+d),prev));
+ const clearLane=(offset)=>{for(let d=0;d<=12;d+=.5){const q=lanePose(track,a.s+d,offset);if(surface(q.x,q.z)!=='road'||blocked(q,prev))return false;}return true;};
+ const straight=straightAhead(track,a.s,Math.max(18,a.speed*2.5));
+ let targetLane=0;
+ if(straight&&(centerBlocked||pass)&&clearLane(PASS_OFFSET))targetLane=PASS_OFFSET;
+ if(pass&&!centerBlocked&&clearLane(0))targetLane=0;
+ // Lateral movement is rate-limited and continuously sampled, not a teleport.
+ const nextLane=lane+clamp(targetLane-lane,-1.25*dt,1.25*dt);
+ const ahead=track.at(a.s+Math.max(3,a.speed*.8)),now=track.at(a.s),curve=Math.abs(Math.atan2(Math.sin(ahead.yaw-now.yaw),Math.cos(ahead.yaw-now.yaw)));
+ const target=Math.min(a.target,curve>.08?Math.sqrt(track.radius*4.5):a.target);
+ let speed=a.speed>target?Math.max(target,a.speed-4.8*dt):Math.min(target,a.speed+2.6*dt);
+ const look=Math.max(1,speed*speed/10+1.5);
+ let danger=false;
+ for(let d=.5;d<=look;d+=.5){
+  const offset=lane+clamp(targetLane-lane,-1.25*d/Math.max(speed,1),1.25*d/Math.max(speed,1)),q=lanePose(track,a.s+d,offset);
+  if(surface(q.x,q.z)!=='road'||blocked(q,prev)){danger=true;break;}
+ }
+ if(danger)speed=Math.max(0,a.speed-6.5*dt);
+ const distance=speed*dt,n=Math.max(1,Math.ceil(Math.max(distance,Math.abs(nextLane-lane))/.12));
+ let pose=lanePose(track,a.s,lane),moved=0,offset=lane;
+ for(let i=1;i<=n;i++){
+  const t=i/n,q=lanePose(track,a.s+distance*t,lane+(nextLane-lane)*t);
+  if(surface(q.x,q.z)!=='road'||blocked(q,prev)){speed=0;break;}
+  pose=q;moved=distance*t;offset=lane+(nextLane-lane)*t;
+ }
+ // Offset may remain nonzero near a bend if blocked; the sweeps still enforce clearance.
+ return {...a,...pose,s:a.s+moved,speed,lane:offset,pass:targetLane>0||offset>.05,distance:a.distance+moved,stalled:moved<.001?(a.stalled||0)+dt:0,passes:(a.passes||0)+Number(lane>.3&&offset<=.3&&!centerBlocked)};
+}
+export function makePedRoutes(parts,ox,oz,blocked,limit=14){
+ const routes=[];
+ for(const p of parts.filter(p=>/^sidewalk-(west|east)$/.test(p.kind)).sort((a,b)=>Math.abs((a.x0+a.x1)/2+ox)-Math.abs((b.x0+b.x1)/2+ox))){
+  const z=(p.z0+p.z1)/2+oz,lo=p.x0+ox+.8,hi=p.x1+ox-.8;
+  if(hi-lo<6||p.z1-p.z0<1.2)continue;
+  let start=null;
+  for(let x=lo;x<=hi+.001;x+=.4){
+   const good=!blocked(x,z)&&!blocked(x,z-.32)&&!blocked(x,z+.32);
+   if(good&&start===null)start=x;
+   if((!good||x+.4>hi)&&start!==null){const end=good?x:x-.4;if(end-start>=6){routes.push({id:'walk-'+routes.length,x0:start,x1:end,z});if(routes.length>=limit)return routes;}start=null;}
+  }
+ }
+ return routes;
+}
+export function makePed(route,i=0){return {id:'ped-'+i,route,x:route.x0+(route.x1-route.x0)*(.25+(i%3)*.2),z:route.z,dir:i%2?-1:1,phase:0,moving:false,panicked:false};}
+export function stepPed(p,dt,blocked,hazards=[]){
+ dt=clamp(dt,0,.1);const close=hazards.find(h=>Math.hypot(p.x-h.x,p.z-h.z)<h.radius+14),panicked=!!close;
+ let dir=close?(p.x>=close.x?1:-1):p.dir, speed=panicked?2.35:1.15;
+ if(p.x+dir*speed*dt>p.route.x1||p.x+dir*speed*dt<p.route.x0){if(panicked)return {...p,moving:false,panicked};dir=-dir;}
+ const x=clamp(p.x+dir*speed*dt,p.route.x0,p.route.x1);
+ if(blocked(x,p.z))return {...p,dir,moving:false,panicked};
+ return {...p,x,dir,phase:p.phase+speed*dt*6,moving:Math.abs(x-p.x)>.0001,panicked};
+}
+export function smoothControl(previous,target,dt,rate=8){return previous+(clamp(target,-1,1)-previous)*(1-Math.exp(-Math.max(0,dt)*rate));}
+export function cameraClip(origin,target,blocked,padding=.55){
+ const dx=target.x-origin.x,dz=target.z-origin.z,len=Math.hypot(dx,dz);
+ if(len<.001)return {...target};
+ for(let d=.25;d<=len+.001;d+=.25){if(blocked(origin.x+dx*d/len,origin.z+dz*d/len)){const t=Math.max(0,d-padding)/len;return {x:origin.x+dx*t,z:origin.z+dz*t};}}
+ return {...target};
+}
+export function retryDelay(failures){return Math.min(8000,1000*2**Math.min(3,Math.max(0,failures)));}
+export function observerEstimate(payload,sent,received){const rtt=Math.max(0,received-sent);return {...payload,elapsed:payload.elapsed+Math.min(.5,rtt/2000)};}
