@@ -1,0 +1,139 @@
+diff --git a/src/game.js b/src/game.js
+index a214cf7..bc4cc6e 100644
+--- a/src/game.js
++++ b/src/game.js
+@@ -7576,7 +7576,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
+   ambience.color.lerp(t04Tint.copy(t04DayAmbient).lerp(t04NightAmbient,displayedDarkness),grade*.62);
+   sun.intensity*=1+grade*.10*(1-displayedDarkness);ambience.intensity*=1+grade*.10*displayedDarkness;
+  }
+- try{northBroadModels.renderCuller.render(renderCamera,()=>debrisRenderBatch.render(debris,()=>renderer.render(scene,renderCamera),{enabled:debrisBatchEnabled,shadows:renderer.shadowMap.enabled}),{enabled:parcelRenderCullEnabled,shadows:renderer.shadowMap.enabled});}finally{if(grade){sun.color.copy(t04SavedSun);ambience.color.copy(t04SavedAmbient);sun.intensity=t04SavedSunIntensity;ambience.intensity=t04SavedAmbientIntensity;}}const renderMs=performance.now()-renderStart;const renderEndUTC=Date.now();if(renderMs>=100){diagnosticFrames.rendererBlocks100++;diagnosticFrames.maxRendererBlockMs=Math.max(diagnosticFrames.maxRendererBlockMs,renderMs);diagnosticFrames.lastRendererBlockUTC=renderEndUTC;}window.__DD_LAST_RENDER_UTC=renderEndUTC;diagnosticFrames.rendered++;diagnosticFrames.lastRenderUTC=window.__DD_LAST_RENDER_UTC;const captureStart=performance.now();captureLab.afterRender();const captureEnd=performance.now();
++ try{northBroadModels.renderCuller.render(renderCamera,()=>debrisRenderBatch.render(debris,()=>renderer.render(scene,renderCamera),{enabled:debrisBatchEnabled,shadows:renderer.shadowMap.enabled,allowShadowNeutral:perf01Enabled}),{enabled:parcelRenderCullEnabled,shadows:renderer.shadowMap.enabled,allowShadowNeutral:perf01Enabled});}finally{if(grade){sun.color.copy(t04SavedSun);ambience.color.copy(t04SavedAmbient);sun.intensity=t04SavedSunIntensity;ambience.intensity=t04SavedAmbientIntensity;}}const renderMs=performance.now()-renderStart;const renderEndUTC=Date.now();if(renderMs>=100){diagnosticFrames.rendererBlocks100++;diagnosticFrames.maxRendererBlockMs=Math.max(diagnosticFrames.maxRendererBlockMs,renderMs);diagnosticFrames.lastRendererBlockUTC=renderEndUTC;}window.__DD_LAST_RENDER_UTC=renderEndUTC;diagnosticFrames.rendered++;diagnosticFrames.lastRenderUTC=window.__DD_LAST_RENDER_UTC;const captureStart=performance.now();captureLab.afterRender();const captureEnd=performance.now();
+  const setupMs=simStart-present,cameraAudioMs=prepareStart-simStart-simMs,prepareMs=renderStart-prepareStart,captureMs=captureEnd-captureStart;
+  if(hostMetricTime>=1){
+   window.__DD_GAME_METRICS={wave,fps:Math.round(hostMetricFrames/hostMetricTime*10)/10,drawCalls:renderer.info.render.calls,
+diff --git a/src/rendering/debris-render-batch.js b/src/rendering/debris-render-batch.js
+index 90c689f..3237338 100644
+--- a/src/rendering/debris-render-batch.js
++++ b/src/rendering/debris-render-batch.js
+@@ -3,9 +3,11 @@
+ export function createDebrisRenderBatch(T,scene,geometry,materials,capacity=220){
+  const allowed=new Set(materials),groups=new Map(),hidden=[];
+  const stats={eligible:0,batched:0,batches:0,savedDraws:0,enabled:false};
+- function render(debris,draw,{enabled=true,shadows=false}={}){
++ function render(debris,draw,{enabled=true,shadows=false,allowShadowNeutral=false}={}){
+   stats.eligible=stats.batched=stats.batches=stats.savedDraws=0;
+-  stats.enabled=!!(enabled&&!shadows);
++  // Eligibility already excludes both shadow casters and receivers. The
++  // opt-in path can reuse the same draw batches while the world uses shadows.
++  stats.enabled=!!(enabled&&(!shadows||allowShadowNeutral));
+   if(!stats.enabled)return draw();
+   for(const g of groups.values())g.items.length=0;
+   try{
+diff --git a/src/rendering/perf01/vehicle-geometry.js b/src/rendering/perf01/vehicle-geometry.js
+index bf8deaa..76da108 100644
+--- a/src/rendering/perf01/vehicle-geometry.js
++++ b/src/rendering/perf01/vehicle-geometry.js
+@@ -3,6 +3,49 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+ const MAX_GROUPS = 128;
+ const MAX_BYTES = 48 * 1024 * 1024;
+ 
++function floatLayout(attribute, width) {
++  return attribute?.itemSize===width && attribute.array instanceof Float32Array &&
++    !attribute.normalized && !attribute.isInterleavedBufferAttribute;
++}
++
++function buildVehicleBuffers(T,meshes) {
++  let vertices=0,indices=0;
++  for (const {geometry} of meshes) {
++    const {position,normal,uv}=geometry.attributes;
++    if (!floatLayout(position,3)||!floatLayout(normal,3)||position.count!==normal.count||
++        (uv&&(!floatLayout(uv,2)||uv.count!==position.count))) return null;
++    vertices+=position.count;
++    indices+=geometry.index?.count??position.count;
++  }
++  const position=new Float32Array(vertices*3),normal=new Float32Array(vertices*3),uv=new Float32Array(vertices*2);
++  const index=vertices>65535?new Uint32Array(indices):new Uint16Array(indices);
++  const point=new T.Vector3(),direction=new T.Vector3(),normalMatrix=new T.Matrix3();
++  let vertexStart=0,indexStart=0;
++  for (const mesh of meshes) {
++    const source=mesh.geometry,attrs=source.attributes,count=attrs.position.count;
++    normalMatrix.getNormalMatrix(mesh.matrix);
++    for (let i=0;i<count;i++) {
++      const offset=(vertexStart+i)*3;
++      point.fromBufferAttribute(attrs.position,i).applyMatrix4(mesh.matrix).toArray(position,offset);
++      direction.fromBufferAttribute(attrs.normal,i).applyNormalMatrix(normalMatrix).toArray(normal,offset);
++    }
++    if (attrs.uv) uv.set(attrs.uv.array,vertexStart*2);
++    if (source.index) {
++      for (let i=0;i<source.index.count;i++) index[indexStart++]=vertexStart+source.index.getX(i);
++    } else {
++      for (let i=0;i<count;i++) index[indexStart++]=vertexStart+i;
++    }
++    vertexStart+=count;
++  }
++  const result=new T.BufferGeometry();
++  result.setAttribute('position',new T.BufferAttribute(position,3));
++  result.setAttribute('normal',new T.BufferAttribute(normal,3));
++  result.setAttribute('uv',new T.BufferAttribute(uv,2));
++  result.setIndex(new T.BufferAttribute(index,1));
++  result.computeBoundingSphere();
++  return result;
++}
++
+ // Road vehicles are built from immutable kit geometry. Interning the fitted
+ // buffers keeps each vehicle's materials, lights and articulated pivots local.
+ export function createVehicleGeometryCache() {
+@@ -49,6 +92,10 @@ export function createVehicleGeometryCache() {
+ 
+       try {
+         const geometry = obtain(key,()=>{
++          // The normal vehicle kit can write straight into the final buffers.
++          // Keep the existing general path for other attribute layouts.
++          const fitted=buildVehicleBuffers(T,meshes);
++          if(fitted)return fitted;
+           const copies=[];
+           try {
+             for (const mesh of meshes) {
+diff --git a/src/rendering/viewer-city-models.js b/src/rendering/viewer-city-models.js
+index 972edfb..c15bcf2 100644
+--- a/src/rendering/viewer-city-models.js
++++ b/src/rendering/viewer-city-models.js
+@@ -9,9 +9,9 @@ import { createParcelDamageMask } from './parcel-damage-mask.js';
+ export function createParcelRenderCuller(T,entries) {
+  const frustum=new T.Frustum(),projection=new T.Matrix4(),hidden=[];
+  const stats={eligible:0,culled:0,skippedObjects:0,enabled:false};
+- function render(camera,draw,{enabled=true,shadows=false}={}){
++ function render(camera,draw,{enabled=true,shadows=false,allowShadowNeutral=false}={}){
+   stats.eligible=stats.culled=stats.skippedObjects=0;
+-  stats.enabled=!!(enabled&&!shadows&&camera);
++  stats.enabled=!!(enabled&&camera&&(!shadows||allowShadowNeutral));
+   if(!stats.enabled)return draw();
+   camera.updateWorldMatrix(true,false);
+   projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+@@ -20,6 +20,7 @@ export function createParcelRenderCuller(T,entries) {
+    for(const entry of entries){
+     const model=entry.model,info=entry.renderCull;
+     if(!model?.visible||!info||info.model!==model||!info.bounds)continue;
++    if(shadows&&!info.shadowNeutral)continue;
+     stats.eligible++;
+     if(frustum.intersectsBox(info.bounds))continue;
+     hidden.push({entry,model});model.visible=false;
+@@ -43,10 +44,15 @@ export function createViewerCityModels(scene,city) {
+     const def={id:b.id,name:b.name,address:b.name,gameBuilding:b.name,frontWidth:b.w,
+       position:[b.x,0,b.front],isChurch:b.id==='1005656'};
+     root.add(model);
+-    let objects=0,staticOnly=true;
+-    model.traverse(node=>{objects++;if(node.isLight||node.isSkinnedMesh||node.morphTargetInfluences?.length||node.isLOD)staticOnly=false;});
++    let objects=0,staticOnly=true,shadowNeutral=true;
++    model.traverse(node=>{
++      objects++;
++      if(node.isLight||node.isSkinnedMesh||node.morphTargetInfluences?.length||node.isLOD)staticOnly=false;
++      if(node.castShadow||node.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender||
++        node.onAfterRender!==THREE.Object3D.prototype.onAfterRender)shadowNeutral=false;
++    });
+     // A small safety margin absorbs floating-point and bounds-edge variation.
+-    const renderCull=staticOnly?{model,bounds:bounds.clone().expandByScalar(.5),objects}:null;
++    const renderCull=staticOnly?{model,bounds:bounds.clone().expandByScalar(.5),objects,shadowNeutral}:null;
+     return {def,targetBuilding,model,renderCull,loaded:true,damage:0,
+       anchor:new THREE.Vector3(b.x,0,b.z),architectureSource:'Broad Street Viewer',
+       worldBounds:{minX:bounds.min.x,maxX:bounds.max.x,minY:bounds.min.y,maxY:bounds.max.y,minZ:bounds.min.z,maxZ:bounds.max.z}};
