@@ -1,3 +1,13 @@
+# Live Street Explorer 0.5.0 — LSE-05 racing update
+
+Continuation #7455325654, previous rollback 55e8ec1e44e32a46773f46e79935541e526e3030. Same architectural pins and launch method as 0.4.0. No main/shared edits.
+
+Three rounded Broad Street circuit variants: Tech Freire Sprint 253 m, Broad Classic 433 m, North Broad Endurance 613 m. They share the same lane alignment, differ in length and turn positions, and are not separate neighborhood street layouts. Each candidate is offered only after runtime source-footprint/road clearance sampling. Select solo/AI, difficulty Easy/Normal/Hard, 1–3 laps, dry/wet handling, sedan/wagon/crossover. Three-second simulation-time countdown freezes vehicles and race progression. AI decelerates ahead of bends and yields to obstacles; path-followers still cannot overtake in a single lane. Wet condition lowers grip (0.72 multiplier) and changes sky/light, not a simulated water layer. Browser-local bests keyed by course, vehicle, lap count, competition, difficulty and weather. Compact HUD and larger safe-area mobile pedals. No real vehicle physics calibration or verified manual lap.
+
+Actual exact source map evidence v05-circuit-evidence.json: 429 footprint polygons, four parked cars, 2598/2598 oriented course samples (506/866/1226), nine course/difficulty profiles each with two interacting AI agents (no player): all 18 completed, zero overlap violations. 21 previous driving + 25 previous simulation + 12 new racing tests passed in connector V8 (module/test bodies, imports stripped, equivalent assertion). Node reproduction: node experiments/live-street-explorer/racing.test.mjs, and prior suites. No WebGL/browser, PC/Android, LAN, GPU performance, or physical playtest performed. Check actual countdown, wet handling, each course, persistence/reload, touch layout and full laps before accepting. No new architecture production.
+
+## Previous checkpoint documentation
+
 # Live Street Explorer 0.4.0 — LSE-04
 
 Owner/DD-00 continuation receipt #7455114261. Rollback v0.3.0: 8ec96d172be1a6e1fac69ff23afef790e6bfddd0. Architecture and existing vehicle asset source unchanged. All changes confined to experiments/live-street-explorer.
