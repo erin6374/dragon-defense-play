@@ -208,6 +208,7 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
   const _seenDamageOwners = new Set();
   const _viewerGeoById = new Map();
   const _lastOwnerDamage = new Map();
+  const _pendingOwnerDust = new Map();
   let _rng = mulberry(0xD15A57E);
 
   // Sliding event deduplication buffer against double/triple impact & blast calls
@@ -227,6 +228,7 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
         seenEventIds.delete(firstKey);
       }
       seenEventIds.set(k, clock);
+      return false; // Distinct explicit contacts never use anonymous spatial dedup.
     }
     for (let i = recentSpatialEvents.length - 1; i >= 0; i--) {
       const ev = recentSpatialEvents[i];
@@ -700,7 +702,7 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
 
     const spec = IMPACT_SPECS[kind] || IMPACT_SPECS.molten;
     const isSurfaceStrike = surfaceType === 'ground' || surfaceType === 'road' || surfaceType === 'roof' || surfaceType === 'building' || surfaceType === 'expansion' || surfaceType === 'vehicle';
-    if (isSurfaceStrike || power >= 0.7) {
+    if (isSurfaceStrike || (surfaceType !== 'air' && power >= 0.7)) {
       spawnRing(
         x,
         anchorY,
@@ -715,7 +717,7 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
     const streakCount = Math.round((6 + power * 11) * (profile.detail === 0 ? 0.55 : profile.detail === 1 ? 0.85 : 1.0));
     spawnStreaks(x, anchorY + 0.3, z, streakCount, Math.max(0.6, Math.min(1.8, power * 0.9)), spec.colorHex);
 
-    if ((surfaceType === 'ground' || surfaceType === 'road' || surfaceType === 'roof' || surfaceType === 'building') && power >= 0.65) {
+    if ((surfaceType === 'ground' || surfaceType === 'road' || surfaceType === 'roof' || surfaceType === 'building' || surfaceType === 'expansion') && power >= 0.65) {
       const sootCount = profile.detail === 0 ? 2 : 4;
       for (let i = 0; i < sootCount; i++) {
         const ang = (i / sootCount) * Math.PI * 2 + _rng() * 0.7;
@@ -746,6 +748,10 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
     if (isDuplicateEvent('blast', x, anchorY, z, meta?.eventId)) return;
     const spec = meta?.kind ? IMPACT_SPECS[meta.kind] : null;
     const col = playerFire ? 0xffbb55 : (spec?.colorHex ?? 0xff7728);
+    if (meta?.surfaceType === 'air') {
+      spawnStreaks(x, anchorY, z, profile.detail === 0 ? 4 : 8, Math.min(1.4, radius * 0.22), col);
+      return;
+    }
     spawnRing(x, anchorY, z, Math.max(4.5, radius * 1.25), 0.45, col, 0.11, 0.72);
     if (!playerFire) {
       spawnStreaks(x, anchorY, z, profile.detail === 0 ? 4 : 8, Math.min(1.4, radius * 0.22), col);
@@ -796,8 +802,13 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
       if (_seenDamageOwners.has(ownerKey)) continue;
       _seenDamageOwners.add(ownerKey);
       const dmg = Number.isFinite(b.damage) ? b.damage : 0;
+      const previous = _lastOwnerDamage.get(ownerKey);
+      _lastOwnerDamage.set(ownerKey, dmg);
+      if (previous !== undefined && dmg < previous) _pendingOwnerDust.delete(ownerKey);
+      if (previous !== undefined && dmg > 0.22 && dmg > previous + 0.02) _pendingOwnerDust.set(ownerKey, b);
       if (dmg > 0.22) _damagedCache.push(b);
     }
+    for (const id of _lastOwnerDamage.keys()) if (!_seenDamageOwners.has(id)) { _lastOwnerDamage.delete(id); _pendingOwnerDust.delete(id); }
     const damagedBuildings = _damagedCache.length;
 
     let activeFireCount = 0;
@@ -1054,17 +1065,10 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
       }
 
       // Finite cool dust ONLY on live canonical damage increase (never recurring heated plumes)
-      for (let i = 0; i < _damagedCache.length; i++) {
-        const entry = _damagedCache[i];
-        const ownerKey = entry.id != null
-          ? String(entry.id)
-          : (entry.targetBuilding?.id != null
-              ? String(entry.targetBuilding.id)
-              : (entry.def?.id != null ? String(entry.def.id) : entry));
+      for (const [ownerKey, entry] of _pendingOwnerDust) {
+        _pendingOwnerDust.delete(ownerKey);
         const dmg = Number.isFinite(entry.damage) ? entry.damage : 0;
-        const prevDmg = _lastOwnerDamage.get(ownerKey);
-        _lastOwnerDamage.set(ownerKey, dmg);
-        if (prevDmg === undefined || dmg <= prevDmg + 0.02) continue;
+        if (dmg <= 0.22) continue;
         const geoEntry = typeof ownerKey === 'string' ? _viewerGeoById.get(ownerKey) : null;
         const pos = geoEntry?.anchor || geoEntry?.def || entry.def || entry;
         const bounds = geoEntry?.worldBounds;
@@ -1251,7 +1255,9 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
 
   function setEnabled(on) {
     if (isDisposed) return;
-    isEnabled = Boolean(on);
+    const next = Boolean(on);
+    if (isEnabled && !next) reset();
+    isEnabled = next;
     group.visible = isEnabled;
     for (const rec of rimPatches.values()) {
       rec.enabledUniform.value = isEnabled ? rec.strength : 0.0;
@@ -1299,6 +1305,10 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
     _seenDamageOwners.clear();
     _viewerGeoById.clear();
     _lastOwnerDamage.clear();
+    _pendingOwnerDust.clear();
+    dedupedEvents = 0;
+    lastSurfaceType = 'none';
+    lastCraterHaloCount = 0;
     seenEventIds.clear();
     recentSpatialEvents.length = 0;
     spawnCounts.fire = 0;
