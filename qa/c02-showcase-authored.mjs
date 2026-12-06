@@ -12,7 +12,10 @@ try{
  assert.equal(result.arch.state,'ready');assert.equal(result.arch.renderedIds.length,974);assert.equal(result.arch.autoAssignDamageOwner,false);
  assert.equal(result.startup.gameStarts,1);assert.equal(result.startup.preparations,1);assert.equal(result.water,false);
  assert.ok(result.authored.facadeIds.every(id=>result.arch.renderedIds.includes(id)));assert.ok(result.authored.facadeIds.length>0,'no A01 storefronts mounted');
- assert.ok(result.atmos.patched>=4);assert.equal(result.urban.enabled,true);assert.equal(result.disaster.enabled,true);
+ assert.equal(result.authored.facadeIds.length,23);assert.equal(result.authored.realmIds.length,6);
+ const a02=result.authored.a02;assert.equal(a02.enabled,true);assert.ok(a02.detailIds.length>0);assert.ok(a02.signIds.length>0);assert.ok(a02.realmPatches.length>0);
+ assert.ok(a02.detailIds.every(id=>result.arch.renderedIds.includes(id)&&!result.authored.facadeIds.includes(id)));assert.ok(a02.signIds.every(id=>result.authored.facadeIds.includes(id.split(':')[0])));
+ assert.ok(a02.area<=3672);assert.ok(result.atmos.patched>=4);assert.equal(result.urban.enabled,true);assert.equal(result.disaster.enabled,true);
  console.log('A01 FULL OPT-IN',JSON.stringify({authored:result.authored,atmos:result.atmos,startup:result.startup}));
  await page.locator('#start').click();await page.waitForFunction(()=>window.__DD_QA.snap().active,null,{timeout:30000});
  await page.waitForTimeout(1000);assert.deepEqual(errors,[]);

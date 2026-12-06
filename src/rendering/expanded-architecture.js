@@ -6,6 +6,8 @@ import {buildColoredExtrusion,mergeColoredGeometries} from './expanded-architect
 import {createShowcaseAtmosphere} from './showcase-atmosphere.js';
 import {matchFacade,partGeometry,cutFacadeWall,partFootprint,partBox,PUBLIC_REALM,realmGeometry,canPlaceRealm,A01_SOURCE} from './c02-authored-intake.js';
 
+import {A02_SOURCE,matchA02,matchingSign,signGeometry,a02Role,selectRealmPatches,recordRanges} from './c02-a02-intake.js';
+
 const PACK=new URL('../../assets/models/expanded-architecture/buildings.json',import.meta.url);
 const SHELL_SECTOR_SIZE=256, DETAIL_SECTOR_SIZE=128, MAX_METRES=900, DETAIL_METRES=230;
 const yieldToFrame=()=>new Promise(resolve=>setTimeout(resolve,0));
@@ -96,7 +98,7 @@ function makeFacadeCards(buildings,authored=new Map()){
   return geo;
 }
 
-export function createExpandedArchitecture(parent,{enabled,legacyReservations,activeParcels,groundMeshes,clearanceMeshes=()=>[],awaitPrewarm=false,showcaseAtmos=false,authoredDetails=false}){
+export function createExpandedArchitecture(parent,{enabled,legacyReservations,activeParcels,groundMeshes,clearanceMeshes=()=>[],awaitPrewarm=false,showcaseAtmos=false,authoredDetails=false,authoredA02=false}){
   const root=new T.Group();
   root.name='DD-10 expanded architecture';
   root.position.fromArray(EXPANDED_OFFSET);
@@ -106,6 +108,7 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
   const shellBatches=[],detailBatches=[],objects=[],ids=[],materials=[];
   const atmosphere=enabled&&showcaseAtmos?createShowcaseAtmosphere(T):null;
   const authored=new Map(),authoredBatches=[],nightMaterials=[],realmIds=[],held=[],partCounts={facade:0,realm:0,projectingHeld:0};
+  const a02={enabled:authoredDetails&&authoredA02,source:A02_SOURCE,detailIds:[],signIds:[],realmPatches:[],held:[],parts:0,signTriangles:0,realmParts:0,area:0};
   let state=enabled?'loading':'disabled',error=null,excluded=[],counts=null,triangles=0,loadMs=0;
 
   function release(){
@@ -114,6 +117,7 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
     for(const mesh of objects)mesh.geometry.dispose();
     for(const mat of materials)mat.dispose();
     objects.length=materials.length=shellBatches.length=detailBatches.length=ids.length=0;
+    a02.detailIds.length=a02.signIds.length=a02.realmPatches.length=a02.held.length=0;a02.parts=a02.signTriangles=a02.realmParts=a02.area=0;
     root.clear();authored.clear();authoredBatches.length=nightMaterials.length=realmIds.length=held.length=0;
   }
 
@@ -163,16 +167,20 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
     function roleMaterial(role,west){
       const key=role+':'+Number(west);if(roleMats.has(key))return roleMats.get(key);
       const [kind,value]=role.split(':');const glow=Number(value)||0;
-      const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:kind==='glass'?.18:.76,
+      const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:kind==='glass'||kind==='opaqueGlass'?.18:kind==='metal'?.35:.76,metalness:kind==='metal'?.45:0,
         ...(kind==='glass'?{transparent:true,opacity:glow,depthWrite:false,side:T.DoubleSide}:{}),
         ...(kind==='lit'?{emissive:0xffbf78,emissiveIntensity:0}:{} )});
       if(kind==='lit')nightMaterials.push({mat,glow});
-      atmosphere?.patch(mat,kind==='glass'?'glass':kind==='lit'?'litGlass':kind==='masonry'?'masonry':kind==='ground'?'ground':kind==='foliage'?'foliage':kind==='asphalt'?'asphalt':'concrete',west);
+      atmosphere?.patch(mat,kind==='glass'||kind==='opaqueGlass'?'glass':kind==='lit'?'litGlass':kind==='masonry'?'masonry':kind==='ground'?'ground':kind==='foliage'?'foliage':kind==='asphalt'?'asphalt':'concrete',west);
       materials.push(mat);roleMats.set(key,mat);return mat;
     }
     function roleOf(part){return part.material==='glass'?'glass:'+(part.opacity??.35):part.nightEmissive>0?'lit:'+part.nightEmissive:part.role.includes('glazing')?'glass:0.9':'masonry';}
-    function addRole(groups,role,geo){if(!groups.has(role))groups.set(role,[]);groups.get(role).push(geo);}
-    function stageRoles(groups,key,sector){for(const [role,geos] of groups)stageBatch(authoredBatches,key+':'+role,sector,mergeColoredGeometries(T,geos),roleMaterial(role,sector.nearWest));}
+    function addRole(groups,role,geo,group=null){geo.userData.occlusionGroup=group;if(!groups.has(role))groups.set(role,[]);groups.get(role).push(geo);}
+    function stageRoles(groups,key,sector){for(const [role,geos] of groups){const ranges=recordRanges(geos);const merged=mergeColoredGeometries(T,geos);merged.userData.visualGroupRanges=ranges;stageBatch(authoredBatches,key+':'+role,sector,merged,roleMaterial(role,sector.nearWest));}}
+    function clearPart(part,f,b){
+      const box=partBox(part,f),hits=placement.conflicts(partFootprint(part,f)).filter(x=>x.id!==b.id&&x.kind!=='public-realm');
+      return !hits.length&&!solidBoxes.some(q=>q.minX<box.maxX&&q.maxX>box.minX&&q.minY<box.maxY&&q.maxY>box.minY&&q.minZ<box.maxZ&&q.maxZ>box.minZ);
+    }
     function stageBatch(batches,key,sector,geometry,material){
       const mesh=new T.Mesh(geometry,material);
       mesh.name=key;
@@ -190,16 +198,28 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
       const shapes=sector.buildings.map(b=>{
         const shell=buildColoredExtrusion(T,b.p,b.h-EXPANDED_FOUNDATION,b.c,b.roofColor??0x454849,EXPANDED_FOUNDATION,b.tc??null,b.seed??0);
         if(!authoredDetails)return shell;
-        const f=matchFacade(b);if(!f)return shell;
+        const f=matchFacade(b);
+        if(!f){
+          if(a02.enabled){const profile=matchA02(b);if(profile){
+            const parts=profile.parts.filter(p=>!p.requiresClearance||clearPart(p,profile,b));
+            // All-or-nothing relief per edge avoids removing useful original cards when glazing is blocked.
+            if(parts.length!==profile.parts.length)a02.held.push({id:b.id,reason:'facade clearance',heldParts:profile.parts.length-parts.length});
+            else if(parts.length){for(const part of parts)addRole(groups,a02Role(part),partGeometry(T,part,profile),b.id);a02.parts+=parts.length;a02.detailIds.push(b.id);authored.set(b.id,profile);}
+          }}
+          return shell;
+        }
         const cut=cutFacadeWall(T,shell,f);if(!cut){held.push({id:b.id,reason:'exact wall cut failed'});return shell;}
+        let fasciaMounted=false;
         for(const part of f.parts){
           if(part.requiresClearance){
             const box=partBox(part,f),hits=placement.conflicts(partFootprint(part,f)).filter(x=>x.id!==b.id&&x.kind!=='public-realm');
             const blocked=solidBoxes.some(q=>q.minX<box.maxX&&q.maxX>box.minX&&q.minY<box.maxY&&q.maxY>box.minY&&q.minZ<box.maxZ&&q.maxZ>box.minZ);
             if(hits.length||blocked){partCounts.projectingHeld++;continue;}
           }
-          addRole(groups,roleOf(part),partGeometry(T,part,f));partCounts.facade++;
+          addRole(groups,roleOf(part),partGeometry(T,part,f),b.id);partCounts.facade++;
+          if(part.role==='sign-fascia')fasciaMounted=true;
         }
+        if(a02.enabled){const sign=matchingSign(f,fasciaMounted);if(sign){addRole(groups,'signLettering',signGeometry(T,sign),b.id);a02.signIds.push(sign.id);a02.signTriangles+=sign.indices.length/3;}}
         shell.dispose();authored.set(b.id,f);return cut;
       });
       if(shapes.some(s=>!s?.attributes.position.count))throw Error('Empty expanded shell in sector '+key);
@@ -221,6 +241,21 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
       addRole(groups,site.kind==='parking-lot'?'asphalt':'ground',realmGeometry(T,site));
       for(const part of site.parts){addRole(groups,part.role==='low-shrub'?'foliage':'concrete',partGeometry(T,part));partCounts.realm++;}
       stageRoles(groups,'authored-realm:'+site.id,sector);realmIds.push(site.id);placement.add({id:site.id,kind:'authored-realm',polys});
+    }
+    if(a02.enabled){
+      const recovery=selectRealmPatches(placement,support),sectors=new Map();a02.held.push(...recovery.held);
+      for(const site of recovery.accepted){
+        const reason=Math.abs(site.ground.top+EXPANDED_OFFSET[1]-EXPANDED_GRADE-.015)>.002?'grade':null;
+        if(reason){a02.held.push({id:site.id,reason});continue;}
+        const ring=site.ground.ring,[minX,minZ,maxX,maxZ]=footprintBox([[closedRing(ring)]]);
+        const nearWest=ring.some(([,z])=>z+EXPANDED_OFFSET[2]>34&&z+EXPANDED_OFFSET[2]<115);
+        const key=[Math.floor(minX/DETAIL_SECTOR_SIZE),Math.floor(minZ/DETAIL_SECTOR_SIZE),Number(nearWest)].join(':');
+        if(!sectors.has(key))sectors.set(key,{nearWest,groups:new Map()});const {groups}=sectors.get(key);
+        addRole(groups,'asphalt',realmGeometry(T,site),site.id);
+        for(const part of site.parts){addRole(groups,a02Role(part),partGeometry(T,part),site.id);a02.realmParts++;}
+        a02.realmPatches.push({id:site.id,sourceId:site.sourceId});a02.area+=(maxX-minX)*(maxZ-minZ);
+      }
+      for(const [key,sector] of sectors)stageRoles(sector.groups,'authored-realm-a02:'+key,sector);
     }
     loadMs=performance.now()-start;
     if(!ids.length)throw Error('No admissible expanded geometry');
@@ -258,7 +293,7 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
   return {
     ready,activate,update,warmupObjects:()=>objects.slice(),
     atmosphereStats:()=>atmosphere?.snapshot()??null,
-    authoredStats:()=>({enabled:authoredDetails,source:A01_SOURCE,facadeIds:[...authored.keys()],realmIds:realmIds.slice(),held:held.slice(),partCounts:{...partCounts},batches:authoredBatches.length}),
+    authoredStats:()=>({enabled:authoredDetails,source:A01_SOURCE,facadeIds:[...authored.keys()].filter(id=>!a02.detailIds.includes(id)),realmIds:realmIds.slice(),a02:{...a02,detailIds:a02.detailIds.slice(),signIds:a02.signIds.slice(),realmPatches:a02.realmPatches.slice(),held:a02.held.slice()},held:held.slice(),partCounts:{...partCounts},batches:authoredBatches.length}),
     dispose(){state='disposed';release();},
     snapshot:()=>({state,error,loadMs,counts,offset:EXPANDED_OFFSET,terrain:EXPANDED_GRADE,renderedIds:ids.slice(),
       runtimeExclusions:excluded,triangles,sectors:shellBatches.length,detailBatches:detailBatches.length,
