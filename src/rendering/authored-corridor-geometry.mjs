@@ -28,7 +28,9 @@ export const METADATA = {
     "li-1007658",
     "li-1550412"
   ],
-  "validation": "Executed pure JS source-ring equality, unique ID, one entry, finite box mesh, facade bounds and sampled lot containment checks; no runtime/browser/GPU or independent clearance verification."
+  "validation": "Executed pure JS source-ring equality, unique ID, one entry, finite box mesh, facade bounds and sampled lot containment checks; no runtime/browser/GPU or independent clearance verification. All 401 public realm part bases checked against the rebased candidate ground surface, 0.015 m above nominal game grade.",
+  "publicRealmLocalGroundTop": -0.225,
+  "publicRealmWorldGroundTop": -0.565
 };
 export const FACADES = [
  {
@@ -20979,14 +20981,16 @@ export const PUBLIC_REALM = [
     ]
    ],
    "color": 4277320,
-   "top": 0.114
+   "top": -0.225,
+   "sourceViewerTop": 0.114,
+   "requiresSupportedTerrain": true
   },
   "parts": [
    {
     "role": "wheel-stop",
     "center": [
      349.5,
-     0.184,
+     -0.155,
      19.5
     ],
     "size": [
@@ -21000,7 +21004,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      348.25,
-     0.12,
+     -0.219,
      17.4
     ],
     "size": [
@@ -21014,7 +21018,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      350.75,
-     0.12,
+     -0.219,
      17.4
     ],
     "size": [
@@ -21028,7 +21032,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      352.6,
-     0.184,
+     -0.155,
      19.5
     ],
     "size": [
@@ -21042,7 +21046,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      351.35,
-     0.12,
+     -0.219,
      17.4
     ],
     "size": [
@@ -21056,7 +21060,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      353.85,
-     0.12,
+     -0.219,
      17.4
     ],
     "size": [
@@ -21070,7 +21074,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      355.7,
-     0.184,
+     -0.155,
      19.5
     ],
     "size": [
@@ -21084,7 +21088,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      354.45,
-     0.12,
+     -0.219,
      17.4
     ],
     "size": [
@@ -21098,7 +21102,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      356.95,
-     0.12,
+     -0.219,
      17.4
     ],
     "size": [
@@ -21112,7 +21116,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      358.8,
-     0.184,
+     -0.155,
      19.5
     ],
     "size": [
@@ -21126,7 +21130,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      357.55,
-     0.12,
+     -0.219,
      17.4
     ],
     "size": [
@@ -21140,7 +21144,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      360.05,
-     0.12,
+     -0.219,
      17.4
     ],
     "size": [
@@ -21154,7 +21158,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      361.9,
-     0.184,
+     -0.155,
      19.5
     ],
     "size": [
@@ -21168,7 +21172,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      360.65,
-     0.12,
+     -0.219,
      17.4
     ],
     "size": [
@@ -21182,7 +21186,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      363.15,
-     0.12,
+     -0.219,
      17.4
     ],
     "size": [
@@ -21196,7 +21200,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      365,
-     0.184,
+     -0.155,
      19.5
     ],
     "size": [
@@ -21210,7 +21214,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      363.75,
-     0.12,
+     -0.219,
      17.4
     ],
     "size": [
@@ -21224,7 +21228,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      366.25,
-     0.12,
+     -0.219,
      17.4
     ],
     "size": [
@@ -21238,7 +21242,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      368.1,
-     0.184,
+     -0.155,
      19.5
     ],
     "size": [
@@ -21252,7 +21256,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      366.85,
-     0.12,
+     -0.219,
      17.4
     ],
     "size": [
@@ -21266,7 +21270,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      369.35,
-     0.12,
+     -0.219,
      17.4
     ],
     "size": [
@@ -21330,14 +21334,16 @@ export const PUBLIC_REALM = [
     ]
    ],
    "color": 4277320,
-   "top": 0.114
+   "top": -0.225,
+   "sourceViewerTop": 0.114,
+   "requiresSupportedTerrain": true
   },
   "parts": [
    {
     "role": "wheel-stop",
     "center": [
      -62.7,
-     0.184,
+     -0.155,
      -102.6
     ],
     "size": [
@@ -21351,7 +21357,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -63.95,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21365,7 +21371,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -61.45,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21379,7 +21385,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -59.6,
-     0.184,
+     -0.155,
      -102.6
     ],
     "size": [
@@ -21393,7 +21399,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -60.85,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21407,7 +21413,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -58.35,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21421,7 +21427,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -56.5,
-     0.184,
+     -0.155,
      -102.6
     ],
     "size": [
@@ -21435,7 +21441,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -57.75,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21449,7 +21455,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -55.25,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21463,7 +21469,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -53.4,
-     0.184,
+     -0.155,
      -102.6
     ],
     "size": [
@@ -21477,7 +21483,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -54.65,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21491,7 +21497,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -52.15,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21505,7 +21511,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -50.3,
-     0.184,
+     -0.155,
      -102.6
     ],
     "size": [
@@ -21519,7 +21525,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -51.55,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21533,7 +21539,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -49.05,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21547,7 +21553,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -47.2,
-     0.184,
+     -0.155,
      -102.6
     ],
     "size": [
@@ -21561,7 +21567,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -48.45,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21575,7 +21581,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -45.95,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21589,7 +21595,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -44.1,
-     0.184,
+     -0.155,
      -102.6
     ],
     "size": [
@@ -21603,7 +21609,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -45.35,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21617,7 +21623,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -42.85,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21631,7 +21637,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -41,
-     0.184,
+     -0.155,
      -102.6
     ],
     "size": [
@@ -21645,7 +21651,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -42.25,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21659,7 +21665,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -39.75,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21673,7 +21679,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -37.9,
-     0.184,
+     -0.155,
      -102.6
     ],
     "size": [
@@ -21687,7 +21693,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -39.15,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21701,7 +21707,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -36.65,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21715,7 +21721,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -34.8,
-     0.184,
+     -0.155,
      -102.6
     ],
     "size": [
@@ -21729,7 +21735,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -36.05,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21743,7 +21749,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -33.55,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21757,7 +21763,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -31.7,
-     0.184,
+     -0.155,
      -102.6
     ],
     "size": [
@@ -21771,7 +21777,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -32.95,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21785,7 +21791,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -30.45,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21799,7 +21805,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -28.6,
-     0.184,
+     -0.155,
      -102.6
     ],
     "size": [
@@ -21813,7 +21819,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -29.85,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21827,7 +21833,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -27.35,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21841,7 +21847,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -25.5,
-     0.184,
+     -0.155,
      -102.6
     ],
     "size": [
@@ -21855,7 +21861,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -26.75,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21869,7 +21875,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -24.25,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21883,7 +21889,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -22.4,
-     0.184,
+     -0.155,
      -102.6
     ],
     "size": [
@@ -21897,7 +21903,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -23.65,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21911,7 +21917,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -21.15,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21925,7 +21931,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -19.3,
-     0.184,
+     -0.155,
      -102.6
     ],
     "size": [
@@ -21939,7 +21945,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -20.55,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21953,7 +21959,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -18.05,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21967,7 +21973,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -16.2,
-     0.184,
+     -0.155,
      -102.6
     ],
     "size": [
@@ -21981,7 +21987,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -17.45,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -21995,7 +22001,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -14.95,
-     0.12,
+     -0.219,
      -104.7
     ],
     "size": [
@@ -22083,14 +22089,16 @@ export const PUBLIC_REALM = [
     ]
    ],
    "color": 4277320,
-   "top": 0.114
+   "top": -0.225,
+   "sourceViewerTop": 0.114,
+   "requiresSupportedTerrain": true
   },
   "parts": [
    {
     "role": "wheel-stop",
     "center": [
      -444.8,
-     0.184,
+     -0.155,
      16.3
     ],
     "size": [
@@ -22104,7 +22112,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -446.05,
-     0.12,
+     -0.219,
      14.2
     ],
     "size": [
@@ -22118,7 +22126,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -443.55,
-     0.12,
+     -0.219,
      14.2
     ],
     "size": [
@@ -22132,7 +22140,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -441.7,
-     0.184,
+     -0.155,
      16.3
     ],
     "size": [
@@ -22146,7 +22154,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -442.95,
-     0.12,
+     -0.219,
      14.2
     ],
     "size": [
@@ -22160,7 +22168,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -440.45,
-     0.12,
+     -0.219,
      14.2
     ],
     "size": [
@@ -22174,7 +22182,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -438.6,
-     0.184,
+     -0.155,
      16.3
     ],
     "size": [
@@ -22188,7 +22196,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -439.85,
-     0.12,
+     -0.219,
      14.2
     ],
     "size": [
@@ -22202,7 +22210,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -437.35,
-     0.12,
+     -0.219,
      14.2
     ],
     "size": [
@@ -22258,14 +22266,16 @@ export const PUBLIC_REALM = [
     ]
    ],
    "color": 4277320,
-   "top": 0.114
+   "top": -0.225,
+   "sourceViewerTop": 0.114,
+   "requiresSupportedTerrain": true
   },
   "parts": [
    {
     "role": "wheel-stop",
     "center": [
      -515.5,
-     0.184,
+     -0.155,
      16.4
     ],
     "size": [
@@ -22279,7 +22289,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -516.75,
-     0.12,
+     -0.219,
      14.3
     ],
     "size": [
@@ -22293,7 +22303,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -514.25,
-     0.12,
+     -0.219,
      14.3
     ],
     "size": [
@@ -22307,7 +22317,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -512.4,
-     0.184,
+     -0.155,
      16.4
     ],
     "size": [
@@ -22321,7 +22331,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -513.65,
-     0.12,
+     -0.219,
      14.3
     ],
     "size": [
@@ -22335,7 +22345,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -511.15,
-     0.12,
+     -0.219,
      14.3
     ],
     "size": [
@@ -22349,7 +22359,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -509.3,
-     0.184,
+     -0.155,
      16.4
     ],
     "size": [
@@ -22363,7 +22373,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -510.55,
-     0.12,
+     -0.219,
      14.3
     ],
     "size": [
@@ -22377,7 +22387,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -508.05,
-     0.12,
+     -0.219,
      14.3
     ],
     "size": [
@@ -22391,7 +22401,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -506.2,
-     0.184,
+     -0.155,
      16.4
     ],
     "size": [
@@ -22405,7 +22415,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -507.45,
-     0.12,
+     -0.219,
      14.3
     ],
     "size": [
@@ -22419,7 +22429,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -504.95,
-     0.12,
+     -0.219,
      14.3
     ],
     "size": [
@@ -22433,7 +22443,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -503.1,
-     0.184,
+     -0.155,
      16.4
     ],
     "size": [
@@ -22447,7 +22457,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -504.35,
-     0.12,
+     -0.219,
      14.3
     ],
     "size": [
@@ -22461,7 +22471,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -501.85,
-     0.12,
+     -0.219,
      14.3
     ],
     "size": [
@@ -22517,14 +22527,16 @@ export const PUBLIC_REALM = [
     ]
    ],
    "color": 4277320,
-   "top": 0.114
+   "top": -0.225,
+   "sourceViewerTop": 0.114,
+   "requiresSupportedTerrain": true
   },
   "parts": [
    {
     "role": "wheel-stop",
     "center": [
      -347.8,
-     0.184,
+     -0.155,
      44
     ],
     "size": [
@@ -22538,7 +22550,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -349.05,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22552,7 +22564,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -346.55,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22566,7 +22578,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -344.7,
-     0.184,
+     -0.155,
      44
     ],
     "size": [
@@ -22580,7 +22592,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -345.95,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22594,7 +22606,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -343.45,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22608,7 +22620,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -341.6,
-     0.184,
+     -0.155,
      44
     ],
     "size": [
@@ -22622,7 +22634,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -342.85,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22636,7 +22648,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -340.35,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22650,7 +22662,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -338.5,
-     0.184,
+     -0.155,
      44
     ],
     "size": [
@@ -22664,7 +22676,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -339.75,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22678,7 +22690,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -337.25,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22692,7 +22704,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -335.4,
-     0.184,
+     -0.155,
      44
     ],
     "size": [
@@ -22706,7 +22718,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -336.65,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22720,7 +22732,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -334.15,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22734,7 +22746,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -332.3,
-     0.184,
+     -0.155,
      44
     ],
     "size": [
@@ -22748,7 +22760,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -333.55,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22762,7 +22774,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -331.05,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22776,7 +22788,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -329.2,
-     0.184,
+     -0.155,
      44
     ],
     "size": [
@@ -22790,7 +22802,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -330.45,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22804,7 +22816,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -327.95,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22818,7 +22830,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -326.1,
-     0.184,
+     -0.155,
      44
     ],
     "size": [
@@ -22832,7 +22844,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -327.35,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22846,7 +22858,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -324.85,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22860,7 +22872,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -323,
-     0.184,
+     -0.155,
      44
     ],
     "size": [
@@ -22874,7 +22886,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -324.25,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22888,7 +22900,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -321.75,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22902,7 +22914,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -319.9,
-     0.184,
+     -0.155,
      44
     ],
     "size": [
@@ -22916,7 +22928,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -321.15,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22930,7 +22942,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -318.65,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22944,7 +22956,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -316.8,
-     0.184,
+     -0.155,
      44
     ],
     "size": [
@@ -22958,7 +22970,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -318.05,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -22972,7 +22984,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -315.55,
-     0.12,
+     -0.219,
      41.9
     ],
     "size": [
@@ -23076,7 +23088,9 @@ export const PUBLIC_REALM = [
     ]
    ],
    "color": 4277320,
-   "top": 0.114
+   "top": -0.225,
+   "sourceViewerTop": 0.114,
+   "requiresSupportedTerrain": true
   },
   "parts": [],
   "activation": "candidate-only; requires live terrain, route, protected parcel and duplicate-surface clearance"
@@ -23156,7 +23170,9 @@ export const PUBLIC_REALM = [
     ]
    ],
    "color": 4277320,
-   "top": 0.114
+   "top": -0.225,
+   "sourceViewerTop": 0.114,
+   "requiresSupportedTerrain": true
   },
   "parts": [],
   "activation": "candidate-only; requires live terrain, route, protected parcel and duplicate-surface clearance"
@@ -23204,14 +23220,16 @@ export const PUBLIC_REALM = [
     ]
    ],
    "color": 4277320,
-   "top": 0.114
+   "top": -0.225,
+   "sourceViewerTop": 0.114,
+   "requiresSupportedTerrain": true
   },
   "parts": [
    {
     "role": "wheel-stop",
     "center": [
      -928.5,
-     0.184,
+     -0.155,
      182.9
     ],
     "size": [
@@ -23225,7 +23243,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -929.75,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23239,7 +23257,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -927.25,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23253,7 +23271,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -925.4,
-     0.184,
+     -0.155,
      182.9
     ],
     "size": [
@@ -23267,7 +23285,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -926.65,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23281,7 +23299,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -924.15,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23295,7 +23313,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -922.3,
-     0.184,
+     -0.155,
      182.9
     ],
     "size": [
@@ -23309,7 +23327,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -923.55,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23323,7 +23341,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -921.05,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23337,7 +23355,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -919.2,
-     0.184,
+     -0.155,
      182.9
     ],
     "size": [
@@ -23351,7 +23369,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -920.45,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23365,7 +23383,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -917.95,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23379,7 +23397,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -916.1,
-     0.184,
+     -0.155,
      182.9
     ],
     "size": [
@@ -23393,7 +23411,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -917.35,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23407,7 +23425,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -914.85,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23421,7 +23439,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -913,
-     0.184,
+     -0.155,
      182.9
     ],
     "size": [
@@ -23435,7 +23453,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -914.25,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23449,7 +23467,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -911.75,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23463,7 +23481,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -909.9,
-     0.184,
+     -0.155,
      182.9
     ],
     "size": [
@@ -23477,7 +23495,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -911.15,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23491,7 +23509,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -908.65,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23505,7 +23523,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -906.8,
-     0.184,
+     -0.155,
      182.9
     ],
     "size": [
@@ -23519,7 +23537,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -908.05,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23533,7 +23551,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -905.55,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23547,7 +23565,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -903.7,
-     0.184,
+     -0.155,
      182.9
     ],
     "size": [
@@ -23561,7 +23579,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -904.95,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23575,7 +23593,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -902.45,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23589,7 +23607,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -900.6,
-     0.184,
+     -0.155,
      182.9
     ],
     "size": [
@@ -23603,7 +23621,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -901.85,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23617,7 +23635,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -899.35,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23631,7 +23649,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -897.5,
-     0.184,
+     -0.155,
      182.9
     ],
     "size": [
@@ -23645,7 +23663,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -898.75,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23659,7 +23677,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -896.25,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23673,7 +23691,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -894.4,
-     0.184,
+     -0.155,
      182.9
     ],
     "size": [
@@ -23687,7 +23705,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -895.65,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23701,7 +23719,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -893.15,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23715,7 +23733,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -891.3,
-     0.184,
+     -0.155,
      182.9
     ],
     "size": [
@@ -23729,7 +23747,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -892.55,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23743,7 +23761,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -890.05,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23757,7 +23775,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -888.2,
-     0.184,
+     -0.155,
      182.9
     ],
     "size": [
@@ -23771,7 +23789,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -889.45,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23785,7 +23803,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -886.95,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23799,7 +23817,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -885.1,
-     0.184,
+     -0.155,
      182.9
     ],
     "size": [
@@ -23813,7 +23831,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -886.35,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23827,7 +23845,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -883.85,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23841,7 +23859,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -882,
-     0.184,
+     -0.155,
      182.9
     ],
     "size": [
@@ -23855,7 +23873,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -883.25,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23869,7 +23887,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -880.75,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23883,7 +23901,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -878.9,
-     0.184,
+     -0.155,
      182.9
     ],
     "size": [
@@ -23897,7 +23915,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -880.15,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23911,7 +23929,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -877.65,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23925,7 +23943,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -875.8,
-     0.184,
+     -0.155,
      182.9
     ],
     "size": [
@@ -23939,7 +23957,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -877.05,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -23953,7 +23971,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -874.55,
-     0.12,
+     -0.219,
      180.8
     ],
     "size": [
@@ -24089,14 +24107,16 @@ export const PUBLIC_REALM = [
     ]
    ],
    "color": 4277320,
-   "top": 0.114
+   "top": -0.225,
+   "sourceViewerTop": 0.114,
+   "requiresSupportedTerrain": true
   },
   "parts": [
    {
     "role": "wheel-stop",
     "center": [
      10.9,
-     0.184,
+     -0.155,
      17.3
     ],
     "size": [
@@ -24110,7 +24130,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      9.65,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24124,7 +24144,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      12.15,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24138,7 +24158,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      14,
-     0.184,
+     -0.155,
      17.3
     ],
     "size": [
@@ -24152,7 +24172,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      12.75,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24166,7 +24186,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      15.25,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24180,7 +24200,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      17.1,
-     0.184,
+     -0.155,
      17.3
     ],
     "size": [
@@ -24194,7 +24214,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      15.85,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24208,7 +24228,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      18.35,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24222,7 +24242,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      20.2,
-     0.184,
+     -0.155,
      17.3
     ],
     "size": [
@@ -24236,7 +24256,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      18.95,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24250,7 +24270,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      21.45,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24264,7 +24284,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      23.3,
-     0.184,
+     -0.155,
      17.3
     ],
     "size": [
@@ -24278,7 +24298,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      22.05,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24292,7 +24312,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      24.55,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24306,7 +24326,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      26.4,
-     0.184,
+     -0.155,
      17.3
     ],
     "size": [
@@ -24320,7 +24340,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      25.15,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24334,7 +24354,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      27.65,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24348,7 +24368,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      29.5,
-     0.184,
+     -0.155,
      17.3
     ],
     "size": [
@@ -24362,7 +24382,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      28.25,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24376,7 +24396,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      30.75,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24390,7 +24410,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      32.6,
-     0.184,
+     -0.155,
      17.3
     ],
     "size": [
@@ -24404,7 +24424,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      31.35,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24418,7 +24438,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      33.85,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24432,7 +24452,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      35.7,
-     0.184,
+     -0.155,
      17.3
     ],
     "size": [
@@ -24446,7 +24466,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      34.45,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24460,7 +24480,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      36.95,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24474,7 +24494,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      38.8,
-     0.184,
+     -0.155,
      17.3
     ],
     "size": [
@@ -24488,7 +24508,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      37.55,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24502,7 +24522,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      40.05,
-     0.12,
+     -0.219,
      15.2
     ],
     "size": [
@@ -24614,14 +24634,16 @@ export const PUBLIC_REALM = [
     ]
    ],
    "color": 4277320,
-   "top": 0.114
+   "top": -0.225,
+   "sourceViewerTop": 0.114,
+   "requiresSupportedTerrain": true
   },
   "parts": [
    {
     "role": "wheel-stop",
     "center": [
      126.8,
-     0.184,
+     -0.155,
      178.7
     ],
     "size": [
@@ -24635,7 +24657,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      125.55,
-     0.12,
+     -0.219,
      176.6
     ],
     "size": [
@@ -24649,7 +24671,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      128.05,
-     0.12,
+     -0.219,
      176.6
     ],
     "size": [
@@ -24663,7 +24685,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      129.9,
-     0.184,
+     -0.155,
      178.7
     ],
     "size": [
@@ -24677,7 +24699,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      128.65,
-     0.12,
+     -0.219,
      176.6
     ],
     "size": [
@@ -24691,7 +24713,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      131.15,
-     0.12,
+     -0.219,
      176.6
     ],
     "size": [
@@ -24705,7 +24727,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      133,
-     0.184,
+     -0.155,
      178.7
     ],
     "size": [
@@ -24719,7 +24741,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      131.75,
-     0.12,
+     -0.219,
      176.6
     ],
     "size": [
@@ -24733,7 +24755,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      134.25,
-     0.12,
+     -0.219,
      176.6
     ],
     "size": [
@@ -24813,14 +24835,16 @@ export const PUBLIC_REALM = [
     ]
    ],
    "color": 4277320,
-   "top": 0.114
+   "top": -0.225,
+   "sourceViewerTop": 0.114,
+   "requiresSupportedTerrain": true
   },
   "parts": [
    {
     "role": "wheel-stop",
     "center": [
      -236.3,
-     0.184,
+     -0.155,
      102
     ],
     "size": [
@@ -24834,7 +24858,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -237.55,
-     0.12,
+     -0.219,
      99.9
     ],
     "size": [
@@ -24848,7 +24872,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -235.05,
-     0.12,
+     -0.219,
      99.9
     ],
     "size": [
@@ -24862,7 +24886,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -233.2,
-     0.184,
+     -0.155,
      102
     ],
     "size": [
@@ -24876,7 +24900,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -234.45,
-     0.12,
+     -0.219,
      99.9
     ],
     "size": [
@@ -24890,7 +24914,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -231.95,
-     0.12,
+     -0.219,
      99.9
     ],
     "size": [
@@ -24904,7 +24928,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -230.1,
-     0.184,
+     -0.155,
      102
     ],
     "size": [
@@ -24918,7 +24942,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -231.35,
-     0.12,
+     -0.219,
      99.9
     ],
     "size": [
@@ -24932,7 +24956,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -228.85,
-     0.12,
+     -0.219,
      99.9
     ],
     "size": [
@@ -24946,7 +24970,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -227,
-     0.184,
+     -0.155,
      102
     ],
     "size": [
@@ -24960,7 +24984,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -228.25,
-     0.12,
+     -0.219,
      99.9
     ],
     "size": [
@@ -24974,7 +24998,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -225.75,
-     0.12,
+     -0.219,
      99.9
     ],
     "size": [
@@ -24988,7 +25012,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -223.9,
-     0.184,
+     -0.155,
      102
     ],
     "size": [
@@ -25002,7 +25026,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -225.15,
-     0.12,
+     -0.219,
      99.9
     ],
     "size": [
@@ -25016,7 +25040,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -222.65,
-     0.12,
+     -0.219,
      99.9
     ],
     "size": [
@@ -25030,7 +25054,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -220.8,
-     0.184,
+     -0.155,
      102
     ],
     "size": [
@@ -25044,7 +25068,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -222.05,
-     0.12,
+     -0.219,
      99.9
     ],
     "size": [
@@ -25058,7 +25082,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -219.55,
-     0.12,
+     -0.219,
      99.9
     ],
     "size": [
@@ -25250,14 +25274,16 @@ export const PUBLIC_REALM = [
     ]
    ],
    "color": 4277320,
-   "top": 0.114
+   "top": -0.225,
+   "sourceViewerTop": 0.114,
+   "requiresSupportedTerrain": true
   },
   "parts": [
    {
     "role": "wheel-stop",
     "center": [
      -894.9,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -25271,7 +25297,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -896.15,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25285,7 +25311,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -893.65,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25299,7 +25325,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -891.8,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -25313,7 +25339,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -893.05,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25327,7 +25353,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -890.55,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25341,7 +25367,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -888.7,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -25355,7 +25381,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -889.95,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25369,7 +25395,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -887.45,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25383,7 +25409,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -885.6,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -25397,7 +25423,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -886.85,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25411,7 +25437,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -884.35,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25425,7 +25451,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -882.5,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -25439,7 +25465,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -883.75,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25453,7 +25479,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -881.25,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25467,7 +25493,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -879.4,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -25481,7 +25507,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -880.65,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25495,7 +25521,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -878.15,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25509,7 +25535,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -876.3,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -25523,7 +25549,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -877.55,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25537,7 +25563,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -875.05,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25551,7 +25577,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -873.2,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -25565,7 +25591,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -874.45,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25579,7 +25605,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -871.95,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25593,7 +25619,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -870.1,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -25607,7 +25633,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -871.35,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25621,7 +25647,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -868.85,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25635,7 +25661,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -867,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -25649,7 +25675,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -868.25,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25663,7 +25689,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -865.75,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25677,7 +25703,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -863.9,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -25691,7 +25717,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -865.15,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25705,7 +25731,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -862.65,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25719,7 +25745,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -860.8,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -25733,7 +25759,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -862.05,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25747,7 +25773,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -859.55,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25761,7 +25787,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -857.7,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -25775,7 +25801,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -858.95,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25789,7 +25815,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -856.45,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25803,7 +25829,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -854.6,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -25817,7 +25843,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -855.85,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25831,7 +25857,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -853.35,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25845,7 +25871,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -851.5,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -25859,7 +25885,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -852.75,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25873,7 +25899,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -850.25,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25887,7 +25913,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -848.4,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -25901,7 +25927,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -849.65,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25915,7 +25941,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -847.15,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25929,7 +25955,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -845.3,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -25943,7 +25969,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -846.55,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25957,7 +25983,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -844.05,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25971,7 +25997,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -842.2,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -25985,7 +26011,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -843.45,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -25999,7 +26025,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -840.95,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -26013,7 +26039,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -839.1,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -26027,7 +26053,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -840.35,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -26041,7 +26067,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -837.85,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -26055,7 +26081,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -836,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -26069,7 +26095,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -837.25,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -26083,7 +26109,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -834.75,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -26097,7 +26123,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -832.9,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -26111,7 +26137,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -834.15,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -26125,7 +26151,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -831.65,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -26139,7 +26165,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -829.8,
-     0.184,
+     -0.155,
      -181.2
     ],
     "size": [
@@ -26153,7 +26179,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -831.05,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -26167,7 +26193,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -828.55,
-     0.12,
+     -0.219,
      -183.3
     ],
     "size": [
@@ -26223,14 +26249,16 @@ export const PUBLIC_REALM = [
     ]
    ],
    "color": 4277320,
-   "top": 0.114
+   "top": -0.225,
+   "sourceViewerTop": 0.114,
+   "requiresSupportedTerrain": true
   },
   "parts": [
    {
     "role": "wheel-stop",
     "center": [
      -816.3,
-     0.184,
+     -0.155,
      15.2
     ],
     "size": [
@@ -26244,7 +26272,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -817.55,
-     0.12,
+     -0.219,
      13.1
     ],
     "size": [
@@ -26258,7 +26286,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -815.05,
-     0.12,
+     -0.219,
      13.1
     ],
     "size": [
@@ -26272,7 +26300,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -813.2,
-     0.184,
+     -0.155,
      15.2
     ],
     "size": [
@@ -26286,7 +26314,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -814.45,
-     0.12,
+     -0.219,
      13.1
     ],
     "size": [
@@ -26300,7 +26328,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -811.95,
-     0.12,
+     -0.219,
      13.1
     ],
     "size": [
@@ -26356,14 +26384,16 @@ export const PUBLIC_REALM = [
     ]
    ],
    "color": 4277320,
-   "top": 0.114
+   "top": -0.225,
+   "sourceViewerTop": 0.114,
+   "requiresSupportedTerrain": true
   },
   "parts": [
    {
     "role": "wheel-stop",
     "center": [
      -446.8,
-     0.184,
+     -0.155,
      16.2
     ],
     "size": [
@@ -26377,7 +26407,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -448.05,
-     0.12,
+     -0.219,
      14.1
     ],
     "size": [
@@ -26391,7 +26421,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -445.55,
-     0.12,
+     -0.219,
      14.1
     ],
     "size": [
@@ -26405,7 +26435,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -443.7,
-     0.184,
+     -0.155,
      16.2
     ],
     "size": [
@@ -26419,7 +26449,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -444.95,
-     0.12,
+     -0.219,
      14.1
     ],
     "size": [
@@ -26433,7 +26463,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -442.45,
-     0.12,
+     -0.219,
      14.1
     ],
     "size": [
@@ -26447,7 +26477,7 @@ export const PUBLIC_REALM = [
     "role": "wheel-stop",
     "center": [
      -440.6,
-     0.184,
+     -0.155,
      16.2
     ],
     "size": [
@@ -26461,7 +26491,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -441.85,
-     0.12,
+     -0.219,
      14.1
     ],
     "size": [
@@ -26475,7 +26505,7 @@ export const PUBLIC_REALM = [
     "role": "stall-stripe",
     "center": [
      -439.35,
-     0.12,
+     -0.219,
      14.1
     ],
     "size": [
@@ -26531,14 +26561,16 @@ export const PUBLIC_REALM = [
     ]
    ],
    "color": 5135426,
-   "top": 0.114
+   "top": -0.225,
+   "sourceViewerTop": 0.114,
+   "requiresSupportedTerrain": true
   },
   "parts": [
    {
     "role": "pedestrian-path-panel",
     "center": [
      -579,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -26552,7 +26584,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -576,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -26566,7 +26598,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -573,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -26580,7 +26612,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -570,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -26594,7 +26626,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -567,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -26608,7 +26640,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -564,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -26622,7 +26654,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -561,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -26636,7 +26668,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -558,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -26650,7 +26682,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -555,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -26664,7 +26696,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -552,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -26678,7 +26710,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -549,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -26692,7 +26724,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -546,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -26706,7 +26738,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -543,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -26720,7 +26752,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -540,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -26734,7 +26766,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -537,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -26748,7 +26780,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -578,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -26762,7 +26794,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -578,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
@@ -26776,7 +26808,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -571,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -26790,7 +26822,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -571,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
@@ -26804,7 +26836,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -564,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -26818,7 +26850,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -564,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
@@ -26832,7 +26864,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -557,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -26846,7 +26878,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -557,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
@@ -26860,7 +26892,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -550,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -26874,7 +26906,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -550,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
@@ -26888,7 +26920,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -543,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -26902,7 +26934,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -543,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
@@ -26958,14 +26990,16 @@ export const PUBLIC_REALM = [
     ]
    ],
    "color": 4675132,
-   "top": 0.114
+   "top": -0.225,
+   "sourceViewerTop": 0.114,
+   "requiresSupportedTerrain": true
   },
   "parts": [
    {
     "role": "pedestrian-path-panel",
     "center": [
      -631,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -26979,7 +27013,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -628,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -26993,7 +27027,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -625,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27007,7 +27041,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -622,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27021,7 +27055,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -619,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27035,7 +27069,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -616,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27049,7 +27083,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -613,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27063,7 +27097,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -610,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27077,7 +27111,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -607,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27091,7 +27125,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -604,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27105,7 +27139,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -601,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27119,7 +27153,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -598,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27133,7 +27167,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -595,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27147,7 +27181,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -592,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27161,7 +27195,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -589,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27175,7 +27209,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -630,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -27189,7 +27223,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -630,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
@@ -27203,7 +27237,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -623,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -27217,7 +27251,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -623,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
@@ -27231,7 +27265,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -616,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -27245,7 +27279,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -616,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
@@ -27259,7 +27293,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -609,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -27273,7 +27307,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -609,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
@@ -27287,7 +27321,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -602,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -27301,7 +27335,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -602,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
@@ -27315,7 +27349,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -595,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -27329,7 +27363,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -595,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
@@ -27385,14 +27419,16 @@ export const PUBLIC_REALM = [
     ]
    ],
    "color": 5398597,
-   "top": 0.114
+   "top": -0.225,
+   "sourceViewerTop": 0.114,
+   "requiresSupportedTerrain": true
   },
   "parts": [
    {
     "role": "pedestrian-path-panel",
     "center": [
      -683.5,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27406,7 +27442,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -680.5,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27420,7 +27456,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -677.5,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27434,7 +27470,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -674.5,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27448,7 +27484,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -671.5,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27462,7 +27498,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -668.5,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27476,7 +27512,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -665.5,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27490,7 +27526,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -662.5,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27504,7 +27540,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -659.5,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27518,7 +27554,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -656.5,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27532,7 +27568,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -653.5,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27546,7 +27582,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -650.5,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27560,7 +27596,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -647.5,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27574,7 +27610,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -644.5,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27588,7 +27624,7 @@ export const PUBLIC_REALM = [
     "role": "pedestrian-path-panel",
     "center": [
      -641.5,
-     0.1365,
+     -0.2025,
      11.1
     ],
     "size": [
@@ -27602,7 +27638,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -682.5,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -27616,7 +27652,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -682.5,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
@@ -27630,7 +27666,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -675.5,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -27644,7 +27680,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -675.5,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
@@ -27658,7 +27694,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -668.5,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -27672,7 +27708,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -668.5,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
@@ -27686,7 +27722,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -661.5,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -27700,7 +27736,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -661.5,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
@@ -27714,7 +27750,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -654.5,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -27728,7 +27764,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -654.5,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
@@ -27742,7 +27778,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -647.5,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -27756,7 +27792,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -647.5,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
@@ -27770,7 +27806,7 @@ export const PUBLIC_REALM = [
     "role": "landscape-planter",
     "center": [
      -640.5,
-     0.224,
+     -0.115,
      32.8
     ],
     "size": [
@@ -27784,7 +27820,7 @@ export const PUBLIC_REALM = [
     "role": "low-shrub",
     "center": [
      -640.5,
-     0.389,
+     0.05,
      32.8
     ],
     "size": [
