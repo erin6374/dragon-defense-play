@@ -253,7 +253,7 @@
       "assignment_id": "P13-D03-c02-integration",
       "worker_id": "DD-03",
       "branch": "staging/preview13-c02",
-      "observed_head": "a3b0e89efa0763fb3ae3e9c069f564934e41c569",
+      "observed_head": "9ee889d241beec5af1e23bf0e5856622721c8c0b",
       "status": "ready",
       "objective": "Owner-directed highest priority: deliver a single private playable showcase-consolidated reference build, not another review-only report. DD-03 | CHATGPT | Integration is temporary sole executor under existing claim lineage #7370358579; original Codex authority suspended. Continue from verified staging ada129d1dae8b3f469456e6d291bf096c735a6c3; preserve prior playable rollback 07808459512fc962ad5fea59c7a4d5c9775d5aed, prior packages and recoverable local candidate b55e9f21d8d3e812944b20c856669b0cf29328b9. PERF01 checkpoint already integrated; do not duplicate. Visual reference d08724b7 (original showcase), corrected AG source 1f2e0b66d29528d8712498121c98d8384e008b92, corridor source 73de5046265a4992b567024ad7e9d44327969193. Explicitly authorize selective visual implementation and private staging intake from pinned sources after local compatibility checks; no dependency on further AG paperwork. Use published report, verification-results and runtime patch, not wholesale branch merge. Preserve DD-10 integrated architecture and existing simulation/owner contracts; port camera aperture, facade/night glazing, masonry/foliage, atmosphere, disaster VFX, urban-life presentation, street furniture/lighting, curb/pole placement, with no second geometry layer, no replacement gameplay engine, one PERF01 coordinator and default-off ordinary route. Inventory every showcased feature and completed worker feature, identify exact source and disposition. Incorporate validated separate PERF01 fixes and narrow G07 objective projection (no legacy scheduler takeover; preserve M01/H01) in ordered checkpoints; GEM patches only after actual apply/test and owner conflict checks, no duplicate curb correction. Distinguish implemented candidates from unimplemented requests; defer new T03 tuning until consolidated baseline delivered. Do actual integration, targeted tests and private playable delivery, not another planning-only cycle. If individual feature fails, isolate with toggle, document specific reproduction and continue remaining integration. Do not silently omit features or block entire private preview for nonfatal performance/art issues. Production release remains held; safety/functional gates (boot, ordinary controls, owner damage, water suppression, one train, progression/retry, no fatal errors) mandatory. Disclose native timing, ordinary versus assisted tests, unintegrated items, exact SHA/package checksum and verified owner-only launch route. Regular ChatGPT GitHub execution authorized immediately after verification and continuation receipt; perform reversible source composition and available CI, disclose unavailable physical browser/GPU tests. Prioritize reported missing storefront depth, awnings, mullioned glazing, lit interiors, parking lots, paths and landscaping; compare exact showcase camera views where possible. Do not replace 974 owner-safe shells with an unfiltered second expansion layer. Continue from verified batch 1 d659923efb1e474891b3a093ff1e19ace83d0840; all 14 ordinary-route CI jobs passed. Correct DD-06 I01/I02/I04 in narrow presentation-only patch and I03 contact metadata/air interception separately, execute targeted opt-in tests. Use DD-08 #7454158528 for vehicle model selection, preserve H01 and PERF01. DD-10 owns authored architecture geometry/data; integrate its exact handoffs without duplicate layers. No further generic audits.",
       "acceptance": "Private playable functional gates and feature parity ledger; nonfatal performance/art limitations disclosed, 100ms final production gate remains open until passed.",
@@ -267,11 +267,11 @@
         "verified_transfer_head": "59e63f4560820f3b7c0a1f3cf3309727bb885b2c"
       },
       "latest_evidence": {
-        "issue_comment": 7430229016,
-        "ci_run": 47630134063,
+        "issue_comment": 7455411074,
+        "ci_run": 47635102656,
         "scope": "exact final package uninterrupted scripted ordinary-input Easy victory; 113 regression groups and 13 CI jobs producer-reported; delivery verified by producer",
-        "disposition": "15/15 latest run jobs independently retrieved successful; run-to-SHA association producer-reported. A01 opt-in and narrow G07 presentation checkpoint registered, no scheduler changes or release acceptance. Native and private package gates pending.",
-        "checkpoint": "a3b0e89efa0763fb3ae3e9c069f564934e41c569",
+        "disposition": "15/15 CI jobs independently retrieved; exact head association producer-reported. Frozen a3b0e89 package retained. Camera intake held until DD-11 review and ordinary-route ordering fix.",
+        "checkpoint": "9ee889d241beec5af1e23bf0e5856622721c8c0b",
         "receipt": 7441953237,
         "checkpoint_report": 7454711578,
         "review_only_receipt": 7452851012,
@@ -635,7 +635,7 @@
       "assignment_id": "P13-D06-AG-ADAPTIVE-CAMERA",
       "worker_id": "Antigravity",
       "branch": "work/preview13-adaptive-camera",
-      "observed_head": "a3b0e89efa0763fb3ae3e9c069f564934e41c569",
+      "observed_head": "a7a110ca064bb6e9d3f548dadfe89b5d0b83723e",
       "base_commit": "a3b0e89efa0763fb3ae3e9c069f564934e41c569",
       "status": "ready",
       "mode": "isolated-implementation",
@@ -647,11 +647,17 @@
         "environment": "Google Antigravity Windows local isolated checkout",
         "identity_evidence": "Owner dispatch and session authorization request #7455020567",
         "direct_link_status": "unavailable",
-        "status": "authorized_pending_claim",
+        "status": "delivered_candidate_review_pending",
         "verified_date_et": "2026-12-06",
         "workspace": "H:\\Downloads\\1.Dragons Defence\\adaptive-camera"
       },
-      "authorization_request": 7455020567
+      "authorization_request": 7455020567,
+      "latest_evidence": {
+        "checkpoint": "a7a110ca064bb6e9d3f548dadfe89b5d0b83723e",
+        "issue_comment": 7455497248,
+        "claim": 7455108080,
+        "disposition": "Producer native 144/144 matrix; independent runtime acceptance pending. Bounded camera corrections only; no non-camera implementation expansion."
+      }
     }
   ],
   "previous_manifest": "9bc7f06c4747adbc5ac71fc3f130084a8f27503d",
@@ -671,6 +677,85 @@
     "dd03_temporary_transfer": "Owner explicitly authorizes regular ChatGPT temporary sole integration executor, suspends Codex authority, reconciles transition #7454043184 and staging ada129d1dae8b3f469456e6d291bf096c735a6c3. Preserve local candidate b55e9f21d8d3e812944b20c856669b0cf29328b9; remote lookup failed, no local deletion/reset. No new claim, no production promotion.",
     "dd10_temporary_transfer": "DD-10 ChatGPT temporary sole isolated architecture executor authorized after transition #7454183740; retain #7416129036; Codex suspended, local unpublished state unknown; no new claim or staging authority.",
     "showcase_batch1": "DD-03 d659923e independently verified; CI 47626020390 all 14 jobs success ordinary route; opt-in acceptance pending. DD-06 and DD-08 reports routed; no duplicate reviews.",
-    "adaptive_camera": "Owner requested continued dispatch; isolated branch registered from a3b0e89e; Antigravity sole implementation, DD-11 QA only. Preserve old sources and unpublished local commit. No staging edits. New unique claim/receipt required."
+    "adaptive_camera": "Owner requested continued dispatch; isolated branch registered from a3b0e89e; Antigravity sole implementation, DD-11 QA only. Preserve old sources and unpublished local commit. No staging edits. New unique claim/receipt required.",
+    "progress_reporting": "Owner requests master and category completion percentages before every Director dispatch and after every progress report. Baseline 2026-12-06 ET, scoped to current main game, independent street explorer, shared assets and QA. Weighted estimate, not effort/time forecast or runtime acceptance. Track stable weights, prior/current/delta, evidence, remaining tasks, uncertainty, exact SHA/version and ET. Worker reports are proposals; Director reconciles without double-counting. Rebaseline only with explicit scope changes; no invented historical deltas."
+  },
+  "progress_baseline": {
+    "date_et": "2026-12-06",
+    "overall_exact": 63.15,
+    "overall_rounded": 63,
+    "remaining_rounded": 37,
+    "preview_readiness_estimate": 85,
+    "method": "Weighted provisional Director estimates; feature maturity anchors 10 requirements,20 design,50 implementation,70 subsystem tested,85 integrated regression,95 target hardware,100 accepted. Independent review required; no completion based solely on reports. No historical baseline.",
+    "categories": [
+      {
+        "category": "Core gameplay and campaign",
+        "percent": 65,
+        "weight": 15
+      },
+      {
+        "category": "Dragon movement, combat and animation",
+        "percent": 75,
+        "weight": 8
+      },
+      {
+        "category": "Architecture and geographic accuracy",
+        "percent": 60,
+        "weight": 15
+      },
+      {
+        "category": "Destruction and physics",
+        "percent": 70,
+        "weight": 10
+      },
+      {
+        "category": "Camera and combat visibility",
+        "percent": 85,
+        "weight": 7
+      },
+      {
+        "category": "Vehicles, pedestrians and street life",
+        "percent": 65,
+        "weight": 7
+      },
+      {
+        "category": "Lighting, atmosphere and visual effects",
+        "percent": 80,
+        "weight": 7
+      },
+      {
+        "category": "Performance and mobile optimization",
+        "percent": 60,
+        "weight": 8
+      },
+      {
+        "category": "Audio and interface",
+        "percent": 60,
+        "weight": 5
+      },
+      {
+        "category": "Live Street Explorer and racing",
+        "percent": 40,
+        "weight": 8
+      },
+      {
+        "category": "Shared asset library and QA tools",
+        "percent": 55,
+        "weight": 4
+      },
+      {
+        "category": "Integration, testing and final delivery",
+        "percent": 35,
+        "weight": 6
+      }
+    ],
+    "evidence": [
+      7455411074,
+      7455497248,
+      7455599501,
+      7455180940,
+      7455325189
+    ],
+    "caveat": "Initial estimate without exhaustive feature denominator; uncertainty material. Preview readiness separate heuristic. Native producer evidence not independently reproduced."
   }
 }
