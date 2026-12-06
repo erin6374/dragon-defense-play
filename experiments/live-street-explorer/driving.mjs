@@ -23,7 +23,9 @@ export function stepCar(s,input,dt,world){
  if(surface!=='road')nextSpeed=clamp(nextSpeed,-5,13);
  const targetSteer=turn*.66/(1+Math.abs(nextSpeed)*.065);
  const steer=s.steer+(targetSteer-s.steer)*(1-Math.exp(-dt*(Math.abs(turn)>.01?9:13)));
- const deltaYaw=-Math.tan(steer)*nextSpeed/CAR.wheelbase*grip*dt;
+ // Bound lateral acceleration at speed; low-speed turning radius remains responsive.
+ const rawYaw=-Math.tan(steer)*nextSpeed/CAR.wheelbase*grip, maxYaw=8.5*grip/Math.max(.5,Math.abs(nextSpeed));
+ const deltaYaw=clamp(rawYaw,-maxYaw,maxYaw)*dt;
  let x=s.x,z=s.z,yaw=s.yaw,hit=false,impact=0;
  const steps=Math.max(1,Math.ceil(Math.max(Math.abs(nextSpeed*dt)/.17,Math.abs(deltaYaw)/.035)));
  for(let i=0;i<steps;i++){
