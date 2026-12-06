@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';
+import {CIRCUITS,DIFFICULTY,contestKey,countdownAt,loadBests,saveBest,weatherGrip,agent,updateAgent} from './street-simulation.mjs';
+const best=loadBests('{"valid":12,"bad":-1,"str":"10"}'),track=CIRCUITS[0].track;
+const a=agent('corner',track,99,12);a.speed=12;
+const braking=updateAgent(a,track,.1,()=>false);
+const checks=[['3 distinct circuits',new Set(CIRCUITS.map(c=>c.track.id)).size===3],['course lengths differ',new Set(CIRCUITS.map(c=>c.track.length)).size===3],['course closure',CIRCUITS.every(c=>{let p=c.track.at(0),q=c.track.at(c.track.length);return Math.hypot(p.x-q.x,p.z-q.z)<1e-8})],['difficulty ordered',DIFFICULTY.easy[0]<DIFFICULTY.normal[0]&&DIFFICULTY.normal[0]<DIFFICULTY.hard[0]],['corner braking',braking.speed<12],['countdown',countdownAt(0,3)===3&&countdownAt(2.1,3)===1&&countdownAt(3,3)===0],['invalid bests rejected',best.size===1],['better result only',!saveBest(best,'valid',13)&&saveBest(best,'valid',10)&&best.get('valid')===10],['bad storage rejected',loadBests('bad').size===0],['difficulty separates bests',contestKey('a','sedan',2,'ai','easy','dry')!==contestKey('a','sedan',2,'ai','hard','dry')],['solo difficulty ignored',contestKey('a','sedan',2,'solo','easy','dry')===contestKey('a','sedan',2,'solo','hard','dry')],['wet grip lower',weatherGrip('wet')<weatherGrip('dry')]];
+for(const [name,pass] of checks){assert(pass,name);console.log('PASS '+name);}console.log(checks.length+'/'+checks.length+' passed');
