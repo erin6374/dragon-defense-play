@@ -30,6 +30,9 @@ export function createExpansion3VisualUniforms(T) {
     uCorridorUp: { value: new T.Vector3(0, 0.996, -0.09) },
     // xyzw = (tanHalfH, tanHalfV, nearFadeStart, maxCutAlongRay)
     uCorridorProj: { value: new T.Vector4(0.86, 0.48, 2.0, 108.0) },
+    uMinAlpha: { value: 0.15 },
+    uApertureWeight: { value: 1.0 },
+    uOutlineEnabled: { value: 1.0 },
     _patched: new Set()
   };
 }
@@ -82,6 +85,8 @@ export function patchExpansion3Material(mat, role, uniforms, { corridorFade = fa
     shader.uniforms.uExp3CorridorRight = uniforms.uCorridorRight;
     shader.uniforms.uExp3CorridorUp = uniforms.uCorridorUp;
     shader.uniforms.uExp3CorridorProj = uniforms.uCorridorProj;
+    shader.uniforms.uExp3MinAlpha = uniforms.uMinAlpha;
+    shader.uniforms.uExp3ApertureWeight = uniforms.uApertureWeight;
 
     // 1. World position + normal varyings (safe with instancing & merged BufferGeometry)
     shader.vertexShader = shader.vertexShader.replace(
@@ -122,6 +127,8 @@ export function patchExpansion3Material(mat, role, uniforms, { corridorFade = fa
       uniform vec3 uExp3CorridorRight;
       uniform vec3 uExp3CorridorUp;
       uniform vec4 uExp3CorridorProj;
+      uniform float uExp3MinAlpha;
+      uniform float uExp3ApertureWeight;
 
       float exp3Hash2(vec2 p) {
         return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -193,7 +200,7 @@ export function patchExpansion3Material(mat, role, uniforms, { corridorFade = fa
 
     const corridorDitherBlock = corridorFade
       ? `
-      if (uExp3CorridorEye.w > 0.5) {
+      if (uExp3CorridorEye.w > 0.5 && uExp3ApertureWeight > 0.005 && uExp3MinAlpha < 0.995) {
         // Quaternion-, FOV-, and aspect-aware sightline aperture in camera view space
         vec3 rel = vExp3WorldPos - uExp3CamPos;
         float along = dot(rel, uExp3CorridorForward);
@@ -214,7 +221,8 @@ export function patchExpansion3Material(mat, role, uniforms, { corridorFade = fa
         // Yaw reveal: fade aperture out smoothly when camera turns along-Broad (+/-X) instead of facing across (-Z)
         float crossAxis = smoothstep(0.22, 0.72, -uExp3CorridorForward.z);
         float reveal = clamp(max(max(climbReveal, eastReveal), 1.0 - crossAxis), 0.0, 1.0);
-        float alphaKeep = mix(1.0, reveal, eyeWedge);
+        float revealClamped = max(reveal, clamp(uExp3MinAlpha, 0.0, 1.0));
+        float alphaKeep = mix(1.0, mix(1.0, revealClamped, eyeWedge), clamp(uExp3ApertureWeight, 0.0, 1.0));
         float dither = mix(exp3Bayer4(gl_FragCoord.xy), exp3Hash2(floor(gl_FragCoord.xy * 0.5) + floor(vExp3WorldPos.xz * 0.5)), 0.18);
         if (alphaKeep < 0.992 && alphaKeep <= clamp(dither, 0.02, 0.98)) {
           discard;
@@ -258,5 +266,86 @@ export function patchExpansion3Material(mat, role, uniforms, { corridorFade = fa
     return prevKey ? `${prevKey}|${cacheTag}` : cacheTag;
   };
   mat.needsUpdate = true;
+  return mat;
+}
+
+/**
+ * Render-only bounded silhouette outline material for aperture-faded west foreground parcels.
+ * Reuses the exact camera aperture uniforms and existing depth buffer (no full-screen pass, no X-ray).
+ */
+export function createCorridorOutlineMaterial(T, uniforms) {
+  const mat = new T.LineBasicMaterial({
+    color: 0xd8ecff,
+    transparent: true,
+    opacity: 0.72,
+    depthTest: true,
+    depthWrite: false
+  });
+  mat.customProgramCacheKey = () => 'exp3-corridor-outline-v1';
+  mat.onBeforeCompile = function (shader) {
+    shader.uniforms.uExp3CamPos = uniforms.uCamPos;
+    shader.uniforms.uExp3Darkness = uniforms.uDarkness;
+    shader.uniforms.uExp3CorridorEye = uniforms.uCorridorEye;
+    shader.uniforms.uExp3CorridorForward = uniforms.uCorridorForward;
+    shader.uniforms.uExp3CorridorRight = uniforms.uCorridorRight;
+    shader.uniforms.uExp3CorridorUp = uniforms.uCorridorUp;
+    shader.uniforms.uExp3CorridorProj = uniforms.uCorridorProj;
+    shader.uniforms.uExp3MinAlpha = uniforms.uMinAlpha;
+    shader.uniforms.uExp3ApertureWeight = uniforms.uApertureWeight;
+    shader.uniforms.uExp3OutlineEnabled = uniforms.uOutlineEnabled;
+
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <common>',
+      `#include <common>
+      varying vec3 vExp3WorldPos;`
+    );
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <project_vertex>',
+      `vec4 exp3LineWp = modelMatrix * vec4( transformed, 1.0 );
+      vExp3WorldPos = exp3LineWp.xyz;
+      #include <project_vertex>`
+    );
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <common>',
+      `#include <common>
+      varying vec3 vExp3WorldPos;
+      uniform vec3 uExp3CamPos;
+      uniform float uExp3Darkness;
+      uniform vec4 uExp3CorridorEye;
+      uniform vec3 uExp3CorridorForward;
+      uniform vec3 uExp3CorridorRight;
+      uniform vec3 uExp3CorridorUp;
+      uniform vec4 uExp3CorridorProj;
+      uniform float uExp3MinAlpha;
+      uniform float uExp3ApertureWeight;
+      uniform float uExp3OutlineEnabled;`
+    );
+    shader.fragmentShader = shader.fragmentShader.replace(
+      'gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
+      `if (uExp3CorridorEye.w <= 0.5 || uExp3OutlineEnabled < 0.5 || uExp3ApertureWeight <= 0.005 || uExp3MinAlpha >= 0.98) {
+        discard;
+      }
+      vec3 rel = vExp3WorldPos - uExp3CamPos;
+      float along = dot(rel, uExp3CorridorForward);
+      float maxCut = max(uExp3CorridorProj.z + 6.0, uExp3CorridorProj.w);
+      float inFront = smoothstep(uExp3CorridorProj.z, uExp3CorridorProj.z + 10.0, along)
+                    * (1.0 - smoothstep(maxCut - 10.0, maxCut + 2.0, along));
+      float safeAlong = max(2.0, along);
+      float halfSpanH = max(4.0, safeAlong * max(0.32, uExp3CorridorProj.x));
+      float halfSpanV = max(3.5, safeAlong * max(0.28, uExp3CorridorProj.y));
+      float horizNorm = abs(dot(rel, uExp3CorridorRight)) / halfSpanH;
+      float vertNorm = abs(dot(rel, uExp3CorridorUp)) / halfSpanV;
+      float radialNorm = length(vec2(horizNorm * 0.92, vertNorm * 1.08));
+      float eyeWedge = (1.0 - smoothstep(0.60, 0.98, radialNorm)) * inFront;
+      float climbReveal = smoothstep(54.0, 92.0, uExp3CorridorEye.y);
+      float eastReveal = 1.0 - smoothstep(18.0, 34.0, uExp3CorridorEye.z);
+      float crossAxis = smoothstep(0.22, 0.72, -uExp3CorridorForward.z);
+      float reveal = clamp(max(max(climbReveal, eastReveal), 1.0 - crossAxis), 0.0, 1.0);
+      float fadeAmount = eyeWedge * (1.0 - reveal) * (1.0 - clamp(uExp3MinAlpha, 0.0, 1.0)) * clamp(uExp3ApertureWeight, 0.0, 1.0);
+      if (fadeAmount < 0.04) discard;
+      vec3 edgeCol = mix(vec3(0.76, 0.89, 0.99), vec3(0.42, 0.68, 0.96), uExp3Darkness);
+      gl_FragColor = vec4(edgeCol, clamp(fadeAmount * 0.78, 0.0, 0.72));`
+    );
+  };
   return mat;
 }

@@ -103,7 +103,7 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
   root.updateMatrix();
   root.matrixAutoUpdate=false;
   const frustum=new T.Frustum(),projection=new T.Matrix4(),eye=new T.Vector3();
-  const shellBatches=[],detailBatches=[],objects=[],ids=[],materials=[];
+  const shellBatches=[],detailBatches=[],outlineBatches=[],westRoofs=[],objects=[],ids=[],materials=[];
   const atmosphere=enabled&&showcaseAtmos?createShowcaseAtmosphere(T):null;
   const authored=new Map(),authoredBatches=[],nightMaterials=[],realmIds=[],held=[],partCounts={facade:0,realm:0,projectingHeld:0};
   let state=enabled?'loading':'disabled',error=null,excluded=[],counts=null,triangles=0,loadMs=0;
@@ -113,7 +113,7 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
     atmosphere?.dispose();
     for(const mesh of objects)mesh.geometry.dispose();
     for(const mat of materials)mat.dispose();
-    objects.length=materials.length=shellBatches.length=detailBatches.length=ids.length=0;
+    objects.length=materials.length=shellBatches.length=detailBatches.length=outlineBatches.length=westRoofs.length=ids.length=0;
     root.clear();authored.clear();authoredBatches.length=nightMaterials.length=realmIds.length=held.length=0;
   }
 
@@ -183,11 +183,18 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
       root.add(mesh);
       batches.push({mesh,bounds,nearWest:sector.nearWest});
     }
+    const outlineMaterial=atmosphere?atmosphere.createOutlineMaterial():null;
+    if(outlineMaterial)materials.push(outlineMaterial);
     for(const [key,sector] of selected.shells){
       await yieldToFrame();
       if(state==='disposed')return;
       const groups=new Map();
+      const [ox,,oz]=EXPANDED_OFFSET;
       const shapes=sector.buildings.map(b=>{
+        if(sector.nearWest){
+          const [minX,minZ,maxX,maxZ]=footprintBox([[closedRing(b.p)]]);
+          westRoofs.push({id:b.id,minX:minX+ox,maxX:maxX+ox,minZ:minZ+oz,maxZ:maxZ+oz,topY:EXPANDED_GRADE+b.h});
+        }
         const shell=buildColoredExtrusion(T,b.p,b.h-EXPANDED_FOUNDATION,b.c,b.roofColor??0x454849,EXPANDED_FOUNDATION,b.tc??null,b.seed??0);
         if(!authoredDetails)return shell;
         const f=matchFacade(b);if(!f)return shell;
@@ -203,10 +210,23 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
         shell.dispose();authored.set(b.id,f);return cut;
       });
       if(shapes.some(s=>!s?.attributes.position.count))throw Error('Empty expanded shell in sector '+key);
-      stageBatch(shellBatches,'expanded-shell:'+key,sector,mergeColoredGeometries(T,shapes),sector.nearWest?westShell:material);
+      const mergedShellGeo=mergeColoredGeometries(T,shapes);
+      stageBatch(shellBatches,'expanded-shell:'+key,sector,mergedShellGeo,sector.nearWest?westShell:material);
+      if(outlineMaterial&&sector.nearWest){
+        const edgesGeo=new T.EdgesGeometry(mergedShellGeo,26);
+        const outlineMesh=new T.LineSegments(edgesGeo,outlineMaterial);
+        outlineMesh.name='expanded-outline:'+key;
+        outlineMesh.visible=false;
+        outlineMesh.renderOrder=2;
+        const bounds=shellBatches.at(-1).bounds;
+        objects.push(outlineMesh);
+        root.add(outlineMesh);
+        outlineBatches.push({mesh:outlineMesh,bounds,nearWest:true});
+      }
       for(const b of sector.buildings)ids.push(b.id);
       stageRoles(groups,'authored-frontage:'+key,sector);
     }
+    westRoofs.sort((a,b)=>a.minX-b.minX);
     for(const [key,sector] of selected.details){
       const cards=makeFacadeCards(sector.buildings,authored);
       if(!cards)continue;
@@ -239,6 +259,22 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
     state='ready';
   }
 
+  function queryWestRoofTop(minX,maxX,minZ=32,maxZ=120,eyeZ=114,clearance=4){
+    let maxTopY=0,buildingId=null,count=0,maxRequiredEyeY=0;
+    const zStreet=28;
+    for(let i=0;i<westRoofs.length;i++){
+      const r=westRoofs[i];
+      if(r.minX>maxX)break;
+      if(r.maxX<minX||r.maxZ<minZ||r.minZ>maxZ)continue;
+      count++;
+      if(r.topY>maxTopY){maxTopY=r.topY;buildingId=r.id;}
+      const bz=Math.max(zStreet+6,Math.min(eyeZ-6,(r.minZ+r.maxZ)*0.5));
+      const req=(r.topY+clearance)*(eyeZ-zStreet)/(bz-zStreet);
+      if(req>maxRequiredEyeY)maxRequiredEyeY=req;
+    }
+    return {maxTopY,buildingId,count,maxRequiredEyeY};
+  }
+
   function update(camera,visible,visualState){
     if(state!=='ready')return;
     root.visible=visible;
@@ -248,21 +284,27 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
     frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     atmosphere?.update(camera,visualState);
     for(const {mat,glow} of nightMaterials)mat.emissiveIntensity=glow*(visualState?.darkness??0);
-    const protectSideView=!atmosphere&&eye.y<58&&eye.z>=75;
+    const allowProtectSideView=visualState?.allowProtectSideView??!atmosphere;
+    const protectSideView=allowProtectSideView&&eye.y<58&&eye.z>=75;
     for(const [batches,limit] of [[shellBatches,MAX_METRES],[authoredBatches,MAX_METRES],[detailBatches,DETAIL_METRES]]){
       for(const {mesh,bounds,nearWest} of batches){
         mesh.visible=!(protectSideView&&nearWest)&&bounds.distanceToPoint(eye)<limit&&frustum.intersectsBox(bounds);
       }
     }
+    const showOutlines=Boolean(atmosphere&&visualState?.apertureEnabled!==false&&visualState?.outlinesVisible!==false&&(visualState?.apertureWeight??1)>0.005&&(visualState?.minAlpha??0.15)<0.98&&!visualState?.forceWestCorridor&&eye.y<92&&eye.z>=18);
+    for(const {mesh,bounds} of outlineBatches){
+      mesh.visible=showOutlines&&bounds.distanceToPoint(eye)<MAX_METRES&&frustum.intersectsBox(bounds);
+    }
   }
   return {
-    ready,activate,update,warmupObjects:()=>objects.slice(),
-    atmosphereStats:()=>atmosphere?.snapshot()??null,
+    ready,activate,update,queryWestRoofTop,warmupObjects:()=>objects.slice(),
+    atmosphereStats:()=>atmosphere?{...atmosphere.snapshot(),outlineBatches:outlineBatches.length,visibleOutlines:outlineBatches.filter(o=>o.mesh.visible).length,westRoofs:westRoofs.length}:null,
     authoredStats:()=>({enabled:authoredDetails,source:A01_SOURCE,facadeIds:[...authored.keys()],realmIds:realmIds.slice(),held:held.slice(),partCounts:{...partCounts},batches:authoredBatches.length}),
     dispose(){state='disposed';release();},
     snapshot:()=>({state,error,loadMs,counts,offset:EXPANDED_OFFSET,terrain:EXPANDED_GRADE,renderedIds:ids.slice(),
       runtimeExclusions:excluded,triangles,sectors:shellBatches.length,detailBatches:detailBatches.length,
       visibleSectors:shellBatches.filter(s=>s.mesh.visible).length,
-      detailedSectors:detailBatches.filter(s=>s.mesh.visible).length,autoAssignDamageOwner:false}),
+      detailedSectors:detailBatches.filter(s=>s.mesh.visible).length,
+      visibleOutlines:outlineBatches.filter(o=>o.mesh.visible).length,autoAssignDamageOwner:false}),
   };
 }

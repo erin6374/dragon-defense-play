@@ -404,7 +404,7 @@ body.cinematic-hud #bottom #sandbox-btn {
   <a data-chapter-cinematic href="./campaign/chapter1.html" target="_blank" rel="noopener" style="display:inline-block;padding:12px 18px;color:#1b1420;background:#ffd07c;border-radius:8px;font-weight:800;text-decoration:none;margin:5px">▶ WATCH CUTSCENE</a>
   <button id="campaign-continue" type="button" style="padding:12px 18px;margin:5px;background:#375b72;color:white;border:1px solid #8fc4dd;border-radius:8px;font-weight:800">CONTINUE GAME</button>
  </div>
-</div><div id="hunter-warning" style="position:fixed;top:145px;left:50%;transform:translateX(-50%);color:#ff8755;font-size:20px;font-weight:900;text-shadow:0 2px 8px #000;pointer-events:none;opacity:0;transition:opacity .3s;z-index:5"></div><div id="power-status" style="position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#101b36dd;padding:6px 12px;border:1px solid #6cb6d9;border-radius:6px;font-weight:bold;pointer-events:none;z-index:3">INTERCEPT 0/5 | RAPID 0s | SHIELD 0s</div><div id="bottom"><div style="background:#102044dd;padding:10px;border:1px solid #45648d;border-radius:8px">F3: performance stats · A/D or ←/→ move · W/S or ↑/↓ fly · Left click/Space: fire · Hold E or click: gale · Shift: burst · Right click/F: gas (fast low pass: wake)<br><small>Protect the block and helicopters. Helicopters arrive wave 5, hostile after 8; hostile emergency vehicles wave 7. Avoid traffic.</small></div><div><button id="gas-btn" title="Short range gas attack (F)">💨 GAS</button> <button id="call-block" type="button" disabled title="Chapter-specific neighborhood intervention">📣 CALL THE BLOCK 0%</button> <button id="cinema-hud-toggle" type="button" aria-pressed="false" title="Switch between film view and full controls (H)">🎬 Cinematic HUD (H)</button> <button id="sandbox-btn" type="button" title="Free-flight map inspection & director sandbox (F1)">🛠️ Sandbox</button> <button id="music-toggle-bottom" type="button" title="Toggle background music on/off">🎵 Music: ON</button> <button id="sfx-toggle-bottom" type="button" title="Toggle sound effects on/off">🔊 SFX: ON</button> <button id="settings-btn" title="Unified game & system settings (Esc)">⚙ Settings</button> <button id="pause">Pause</button> <button id="restart">Restart</button><button id="sound-toggle" style="display:none">🔊 Sound On</button><button id="model-mode" style="display:none" disabled>Loading FBX…</button><button id="tactical-trial-btn" style="display:none" type="button" title="Start compact 2.5-minute tactical defense test trial">🎯 Tactical Trial</button><button id="export-stats" style="display:none" title="Download session metrics JSON">📊 Export Stats</button><button id="fullscreen-btn" style="display:none" title="Toggle fullscreen">⛶ Fullscreen</button><button id="paulo-toggle" type="button" style="display:none;" aria-pressed="false" title="Paulo upgraded procedural dragon model active">🐉 Model: Paulo Upgraded</button><button id="performance-lab-btn" style="display:none" title="Toggle scene systems and benchmark frame rates" aria-expanded="false" aria-controls="performance-lab-panel">🔬 Performance Lab</button></div></div>
+</div><div id="hunter-warning" style="position:fixed;top:145px;left:50%;transform:translateX(-50%);color:#ff8755;font-size:20px;font-weight:900;text-shadow:0 2px 8px #000;pointer-events:none;opacity:0;transition:opacity .3s;z-index:5"></div><div id="power-status" style="position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#101b36dd;padding:6px 12px;border:1px solid #6cb6d9;border-radius:6px;font-weight:bold;pointer-events:none;z-index:3">INTERCEPT 0/5 | RAPID 0s | SHIELD 0s</div><div id="bottom"><div style="background:#102044dd;padding:10px;border:1px solid #45648d;border-radius:8px">F3: performance stats · A/D or ←/→ move · W/S or ↑/↓ fly · Left click/Space: fire · Hold E or click: gale · Shift: burst · Right click/F: gas (fast low pass: wake)<br><small>Protect the block and helicopters. Helicopters arrive wave 5, hostile after 8; hostile emergency vehicles wave 7. Avoid traffic.</small></div><div><button id="gas-btn" title="Short range gas attack (F)">💨 GAS</button> <button id="call-block" type="button" disabled title="Chapter-specific neighborhood intervention">📣 CALL THE BLOCK 0%</button> <button id="cinema-hud-toggle" type="button" aria-pressed="false" title="Switch between film view and full controls (H)">🎬 Cinematic HUD (H)</button> <button id="cam-mode-btn" type="button" hidden title="Cycle adaptive camera view mode (V)">📷 Cam: Adaptive</button> <button id="sandbox-btn" type="button" title="Free-flight map inspection & director sandbox (F1)">🛠️ Sandbox</button> <button id="music-toggle-bottom" type="button" title="Toggle background music on/off">🎵 Music: ON</button> <button id="sfx-toggle-bottom" type="button" title="Toggle sound effects on/off">🔊 SFX: ON</button> <button id="settings-btn" title="Unified game & system settings (Esc)">⚙ Settings</button> <button id="pause">Pause</button> <button id="restart">Restart</button><button id="sound-toggle" style="display:none">🔊 Sound On</button><button id="model-mode" style="display:none" disabled>Loading FBX…</button><button id="tactical-trial-btn" style="display:none" type="button" title="Start compact 2.5-minute tactical defense test trial">🎯 Tactical Trial</button><button id="export-stats" style="display:none" title="Download session metrics JSON">📊 Export Stats</button><button id="fullscreen-btn" style="display:none" title="Toggle fullscreen">⛶ Fullscreen</button><button id="paulo-toggle" type="button" style="display:none;" aria-pressed="false" title="Paulo upgraded procedural dragon model active">🐉 Model: Paulo Upgraded</button><button id="performance-lab-btn" style="display:none" title="Toggle scene systems and benchmark frame rates" aria-expanded="false" aria-controls="performance-lab-panel">🔬 Performance Lab</button></div></div>
 <!-- UNIFIED SETTINGS MODAL -->
 <div id="dd-unified-settings" hidden role="dialog" aria-modal="true" aria-label="Game & System Settings">
   <div id="dd-settings-dialog">
@@ -543,6 +543,60 @@ body.cinematic-hud #bottom #sandbox-btn {
             <div style="display:flex;gap:8px">
               <button id="dd-modal-perf-lab-btn" type="button" style="padding:8px 14px;background:#243950;border:1px solid #638cb0;color:#d8ecff;border-radius:6px">🔬 Performance Lab</button>
               <button id="dd-modal-export-stats-btn" type="button" style="padding:8px 14px;background:#243950;border:1px solid #638cb0;color:#d8ecff;border-radius:6px">📊 Export Stats JSON</button>
+            </div>
+          </div>
+          <div class="dd-settings-row" style="background:rgba(16,34,58,0.65);border-color:#4b7fae">
+            <div>
+              <label for="dd-cam-mode">Adaptive Camera Mode (V)</label>
+              <div class="desc">Compare Adaptive Combat, Rooftop Perspective, Close Combat, and Full Architectural views</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button id="dd-cam-enabled-btn" type="button" class="dd-toggle-btn">📷 Adaptive: OFF</button>
+              <select id="dd-cam-mode" style="padding:8px 10px;background:#1e3552;color:#fff;border:1px solid #5a8ab8;border-radius:6px">
+                <option value="adaptive">Adaptive Combat (A)</option>
+                <option value="rooftop">Rooftop Perspective (B)</option>
+                <option value="close">Close Combat (C)</option>
+                <option value="architectural">Full Architectural (D)</option>
+              </select>
+            </div>
+          </div>
+          <div class="dd-settings-row">
+            <div>
+              <label for="dd-cam-fov">Field of View (<span id="dd-cam-fov-val">52°</span>)</label>
+              <div class="desc">Vertical lens angle (46°–64° capped)</div>
+            </div>
+            <input id="dd-cam-fov" type="range" min="46" max="64" step="1" value="52" style="width:150px;cursor:pointer">
+          </div>
+          <div class="dd-settings-row">
+            <div>
+              <label for="dd-cam-height">Camera Height (<span id="dd-cam-height-val">0m</span>)</label>
+              <div class="desc">Vertical elevation offset (-8m..+35m)</div>
+            </div>
+            <input id="dd-cam-height" type="range" min="-8" max="35" step="0.5" value="0" style="width:150px;cursor:pointer">
+          </div>
+          <div class="dd-settings-row">
+            <div>
+              <label for="dd-cam-distance">Camera Distance (<span id="dd-cam-distance-val">-4m</span>)</label>
+              <div class="desc">Depth offset along Broad Street sightline (-32m..+20m)</div>
+            </div>
+            <input id="dd-cam-distance" type="range" min="-32" max="20" step="1" value="-4" style="width:150px;cursor:pointer">
+          </div>
+          <div class="dd-settings-row">
+            <div>
+              <label for="dd-cam-opacity">Foreground Opacity (<span id="dd-cam-opacity-val">15%</span>)</label>
+              <div class="desc">Minimum building opacity inside Adaptive aperture (5%–100%)</div>
+            </div>
+            <input id="dd-cam-opacity" type="range" min="5" max="100" step="5" value="15" style="width:150px;cursor:pointer">
+          </div>
+          <div class="dd-settings-row">
+            <div>
+              <label for="dd-cam-speed">Transition Speed (<span id="dd-cam-speed-val">0.75s</span>)</label>
+              <div class="desc">Mode blend settle time (0.40s–1.20s) and silhouette outlines</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input id="dd-cam-speed" type="range" min="0.4" max="1.2" step="0.05" value="0.75" style="width:110px;cursor:pointer">
+              <button id="dd-cam-outlines-btn" type="button" class="dd-toggle-btn active">Outlines: ON</button>
+              <button id="dd-cam-reset-btn" type="button" style="padding:6px 10px;background:#243950;border:1px solid #638cb0;color:#d8ecff;border-radius:6px;cursor:pointer">Reset</button>
             </div>
           </div>
         </div>
