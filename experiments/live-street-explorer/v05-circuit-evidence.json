@@ -1,0 +1,121 @@
+{
+  "scope": "V8 source geometry and path follower simulation, not browser driving",
+  "polygons": 429,
+  "parked": 4,
+  "results": [
+    {
+      "name": "Broad Classic",
+      "id": "broad-stadium-v2",
+      "length": 432.98672286269283,
+      "samples": 866,
+      "valid": true,
+      "failCount": 0,
+      "first": [],
+      "profiles": [
+        {
+          "difficulty": "easy",
+          "completed": true,
+          "times": [
+            71.03333333333333,
+            72.63333333333333
+          ],
+          "collisions": 0
+        },
+        {
+          "difficulty": "normal",
+          "completed": true,
+          "times": [
+            60.06666666666666,
+            61.766666666666666
+          ],
+          "collisions": 0
+        },
+        {
+          "difficulty": "hard",
+          "completed": true,
+          "times": [
+            47.46666666666666,
+            49.36666666666667
+          ],
+          "collisions": 0
+        }
+      ]
+    },
+    {
+      "name": "Tech Freire Sprint",
+      "id": "broad-sprint",
+      "length": 252.98672286269283,
+      "samples": 506,
+      "valid": true,
+      "failCount": 0,
+      "first": [],
+      "profiles": [
+        {
+          "difficulty": "easy",
+          "completed": true,
+          "times": [
+            43.333333333333336,
+            44.93333333333334
+          ],
+          "collisions": 0
+        },
+        {
+          "difficulty": "normal",
+          "completed": true,
+          "times": [
+            37.6,
+            39.3
+          ],
+          "collisions": 0
+        },
+        {
+          "difficulty": "hard",
+          "completed": true,
+          "times": [
+            31.133333333333333,
+            33.3
+          ],
+          "collisions": 0
+        }
+      ]
+    },
+    {
+      "name": "North Broad Endurance",
+      "id": "broad-endurance",
+      "length": 612.9867228626929,
+      "samples": 1226,
+      "valid": true,
+      "failCount": 0,
+      "first": [],
+      "profiles": [
+        {
+          "difficulty": "easy",
+          "completed": true,
+          "times": [
+            98.73333333333333,
+            100.3
+          ],
+          "collisions": 0
+        },
+        {
+          "difficulty": "normal",
+          "completed": true,
+          "times": [
+            82.56666666666668,
+            84.26666666666667
+          ],
+          "collisions": 0
+        },
+        {
+          "difficulty": "hard",
+          "completed": true,
+          "times": [
+            63.833333333333336,
+            65.7
+          ],
+          "collisions": 0
+        }
+      ]
+    }
+  ]
+}
