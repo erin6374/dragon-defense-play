@@ -138,6 +138,7 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
   city,school,updateWindPlanting,vegetationPreviewStats:()=>preview?{...preview.stats,hiddenOriginalMeshes:preview.hiddenOriginalMeshes,wind:previewWind,approximate:true}:null,windPlantingCount:planting.count,windPlantingSites:planting.sites,publicLandscapeTreeCount:landscape.userData.treeCount,schoolGroup:city.groups.school,targetBuildings:buildings,buildings,windowSurfaces:[],
   foreground,longRange,park13,activeAt,inspectionBounds,
   architectureTerrain:()=>[foregroundGround,longRange.architectureTerrain()],
+  architectureClearance:()=>{const meshes=[];nearStatic.updateWorldMatrix(true,true);nearStatic.traverse(o=>{if(o.isMesh&&o.visible)meshes.push(o);});return meshes;},
   park13InteriorState:id=>interiors?{...interiors.describe(id),presentation:interiors.presentation(id),enabled:interiors.root.visible,error:interiorError}:null,
   park13InteriorLOD:(id,lod)=>interiors?.setLOD(id,lod)??false,
   t01PresentationStats:()=>t01DestructionPreview?interiors?.stats()??null:null,
