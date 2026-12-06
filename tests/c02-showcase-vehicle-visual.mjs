@@ -21,3 +21,13 @@ test('civilian palette and backpack preserve existing pose hierarchy and root tr
  assert.deepEqual(a.scale.toArray(),b.scale.toArray());
  assert.equal(b.children.length,a.children.length+1);
 });
+
+test('transit, municipal, ambulance and police refinements retain pivots, beacon and bounded dimensions',()=>{
+ const variants=[{bus:true,length:8},{truck:true,length:6.5},{truck:true,garbage:true,length:7.6},{ambulance:true,emergency:true,length:7.2},{police:true,emergency:true,length:3.7},{van:true,length:4.9},{truck:true,military:true,length:6.5}];
+ for(const opts of variants){const old=new T.Group(),next=new T.Group(),cfg={...opts,bodyHex:0x647487};const a=buildRoadVehicle(T,old,cfg),b=buildRoadVehicle(T,next,{...cfg,showcaseVisual:{metalness:.42,roughness:.30}});
+ assert.equal(!!a.beacon,!!b.beacon);assert.equal(a.brakes.length,b.brakes.length);assert.equal(old.userData.frontSteer.length,next.userData.frontSteer.length);assert.deepEqual(old.userData.frontSteer.map(x=>x.position.toArray()),next.userData.frontSteer.map(x=>x.position.toArray()));
+ const oldSize=new T.Box3().setFromObject(old).getSize(new T.Vector3()),newSize=new T.Box3().setFromObject(next).getSize(new T.Vector3());
+ for(const axis of ['x','y','z'])assert.ok(newSize[axis]<=oldSize[axis]+.15,`unexpected envelope increase ${JSON.stringify(opts)} ${axis}`);
+ captureVehicleResources(T,next);releaseVehicleResources(next);captureVehicleResources(T,old);releaseVehicleResources(old);
+ }
+});

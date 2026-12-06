@@ -74,6 +74,28 @@ export function buildRoadVehicle(T,root,o){
   for(const z of [-.6,.6])rod(root,chrome,[-L/2+.4,2.16,z],[.2,2.16,z],.09);
   if(o.ladder){const ladder=new T.Group();ladder.position.set(-1.2,2.35,0);root.add(ladder);for(let stage=0;stage<3;stage++){const half=.5-stage*.1;for(const z of [-half,half]){rod(ladder,chrome,[-2,stage*.14,z],[4.5-stage*.5,stage*.14,z],.055);rod(ladder,chrome,[-2,.34+stage*.14,z],[4.5-stage*.5,.34+stage*.14,z],.045)}for(let rung=-2;rung<4.5-stage*.5;rung+=.38){rod(ladder,chrome,[rung,stage*.14,-half],[rung,stage*.14,half],.035);for(const z of [-half,half])rod(ladder,chrome,[rung,stage*.14,z],[rung+.35,.34+stage*.14,z],.03)}}root.userData.ladder=ladder;
   }else{for(let hose=0;hose<5;hose++)rod(root,mat(0xc3ae88),[-L/2+.5,2.12,-.6+hose*.27],[.1,2.12,-.6+hose*.27],.105);rod(root,chrome,[1,2.1,0],[1,2.65,0],.13);rod(root,chrome,[1,2.65,0],[1.7,2.8,0],.12)}
+ }else if(o.showcaseVisual&&o.bus){
+  // AG transit livery on the existing bus envelope; no new route sign or light owner.
+  const navy=mat(0x24446c,.24,.48),red=mat(0xa02e35,.15,.55);
+  profile(root,navy,[[-L/2,.48],[L/2,.48],[L/2,top-.5],[L/2-.45,top],[-L/2+.18,top],[-L/2,top-.2]],1.75);
+  block(root,white,-.08,1.98,0,L-1.0,1.11,1.76);
+  block(root,new T.MeshBasicMaterial({color:0xffe070}),L/2+.08,top-.24,0,.02,.18,1.05);
+  for(const z of [-.96,.96]){
+   block(root,red,0,1.36,z,L-.3,.11,.025);block(root,navy,0,1.24,z,L-.3,.12,.025);
+   for(let x=-L/2+.7;x<L/2-.4;x+=.86){block(root,busGlass,x,1.93,z,.73,.77,.025);block(root,black,x+.39,1.93,z,.055,.78,.025);}
+  }
+ }else if(o.showcaseVisual&&!o.military&&(o.truck||o.garbage||o.ambulance)){
+  // Modular cab and rear body, within existing vehicle width/length and top envelope.
+  const cabFront=L/2,cabBack=cabFront-2.05,rearLen=L-2.16;
+  const cargo=o.ambulance?white:o.garbage?mat(0x467c5a,.15,.65):mat(0x858b8c,.20,.61);
+  profile(root,o.ambulance?white:o.garbage?body:white,[[cabBack,.48],[cabFront,.48],[cabFront,top-.5],[cabFront-.45,top],[cabBack,top]],1.75);
+  block(root,cargo,-L/2+rearLen/2+.06,(top+.50)/2,0,rearLen,top-.50,1.75);
+  for(const z of [-.91,.91]){
+   block(root,glass,cabFront-.86,top-.43,z,1.25,.58,.03);
+   if(o.ambulance){block(root,mat(0xb82824),-L/2+rearLen/2,1.00,z,rearLen-.12,.16,.025);block(root,mat(0xb82824),-L/2+rearLen/2,1.48,z,.15,.58,.025);block(root,mat(0xb82824),-L/2+rearLen/2,1.48,z,.58,.15,.025);}
+   else if(!o.garbage)block(root,body,-L/2+rearLen/2,1.45,z,rearLen-.18,.30,.025);
+   else block(root,black,-L/2+.38,1.23,z,.40,.42,.025);
+  }
  }else if(heavy||o.van){
   profile(root,body,[[-L/2,.48],[L/2,.48],[L/2,top-.5],[L/2-.45,top],[-L/2+.18,top],[-L/2,top-.2]],1.75);
   if(o.bus)block(root,new T.MeshBasicMaterial({color:0xffe070}),L/2+.08,top-.24,0,.02,.18,1.05);
@@ -106,6 +128,10 @@ export function buildRoadVehicle(T,root,o){
    block(root,chrome,.10,.96,z,.18,.032,.025);
    block(root,trim,.24,.74,z,.018,.33,.018);
   }}
+  if(o.police){const navy=mat(0x24446c,.22,.48),gold=mat(0xc8a04b,.23,.48);for(const z of [-.885,.885]){
+   block(root,navy,0,.72,z,L*.62,.30,.025);block(root,gold,-.02,.90,z,L*.68,.055,.025);
+  }}
+  if(o.van&&!o.military){for(const z of [-.935,.935])block(root,trim,-.45,.98,z,L*.48,.06,.025);}
  }
  if(o.taxi)block(root,mat(0xfff2b4),-.4,top+.12,0,.55,.18,.4);
  let beacon=null;if(o.emergency){if(o.police){const bar=new T.Group();bar.position.set(L/2-1.1,top+.13,0);root.add(bar);block(bar,chrome,0,-.04,0,.55,.05,.85);block(bar,mat(0xee2211,.1,.2),0,.02,-.28,.28,.14,.32);block(bar,mat(0x1177ee,.1,.2),0,.02,.28,.28,.14,.32);beacon=block(bar,mat(0xffffff,.1,.1),0,.02,0,.26,.14,.22);}else beacon=block(root,mat(0x287eff),L/2-1.1,top+.13,0,.7,.17,.8);}

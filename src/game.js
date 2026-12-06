@@ -1668,7 +1668,7 @@ function spawnCar(forcedX=null,forcedLaneZ=null,forcedDir=null,forcedType=null){
  const length=bike?2.55:ladder?8.8:bus?8:emergency&&!police?7.2:garbage?7.6:truck?6.5:van?4.9:3.7;
  let beacon=null;
  if(!reused){
- const built=buildRoadVehicle(THREE,root,{style:bodyStyle,length,bodyHex,bike,scooter,bus,truck,garbage,van,police,ambulance,emergency,fireTruck,ladder,taxi,showcaseVisual:showcaseVehicleVisual});
+ const built=buildRoadVehicle(THREE,root,{style:bodyStyle,length,bodyHex,bike,scooter,bus,truck,garbage,van,police,ambulance,emergency,fireTruck,ladder,taxi,military,showcaseVisual:showcaseVehicleVisual});
  beacon=built.beacon;
   captureVehicleResources(THREE,root);
   const geometryCache=bike?null:perf01VehicleGeometry;

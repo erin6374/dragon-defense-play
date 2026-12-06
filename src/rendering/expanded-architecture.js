@@ -169,8 +169,8 @@ export function createExpandedArchitecture(parent,{enabled,legacyReservations,ac
       const [kind,value]=role.split(':');const glow=Number(value)||0;
       const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:kind==='glass'||kind==='opaqueGlass'?.18:kind==='metal'?.35:.76,metalness:kind==='metal'?.45:0,
         ...(kind==='glass'?{transparent:true,opacity:glow,depthWrite:false,side:T.DoubleSide}:{}),
-        ...(kind==='lit'?{emissive:0xffbf78,emissiveIntensity:0}:{} )});
-      if(kind==='lit')nightMaterials.push({mat,glow});
+        ...(kind==='lit'||kind==='signLettering'?{emissive:kind==='signLettering'?0xffe2b4:0xffbf78,emissiveIntensity:0}:{} )});
+      if(kind==='lit'||kind==='signLettering')nightMaterials.push({mat,glow:kind==='signLettering'?.12:glow});
       atmosphere?.patch(mat,kind==='glass'||kind==='opaqueGlass'?'glass':kind==='lit'?'litGlass':kind==='masonry'?'masonry':kind==='ground'?'ground':kind==='foliage'?'foliage':kind==='asphalt'?'asphalt':'concrete',west);
       materials.push(mat);roleMats.set(key,mat);return mat;
     }
