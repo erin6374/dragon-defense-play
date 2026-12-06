@@ -57,9 +57,9 @@ export const SHARED_DEMO=Object.freeze({schema:SHARED_SCHEMA,map:MAP_ID,period:4
  {id:'dragon-pass',type:'dragon',at:0,duration:22,from:{x:-150,y:27,z:17},to:{x:170,y:34,z:17}},
  {id:'impact-a',type:'impact',at:4,duration:12,x:42,z:11.5,radius:1.8},
  {id:'fire-a',type:'damage',at:5,duration:24,buildingId:'1007134',severity:.55},
- {id:'police',type:'emergency',at:8,duration:24,kind:'police',fromX:-125,toX:115,z:16.75},
+ {id:'police',type:'emergency',at:8,duration:24,kind:'police',fromX:-125,toX:115,z:14.6},
  {id:'impact-b',type:'impact',at:12,duration:15,x:-35,z:22,radius:2.2},
- {id:'ambulance',type:'emergency',at:15,duration:25,kind:'ambulance',fromX:125,toX:-125,z:16.75},
+ {id:'ambulance',type:'emergency',at:15,duration:25,kind:'ambulance',fromX:125,toX:-125,z:18.9},
  {id:'impact-c',type:'impact',at:23,duration:10,x:75,z:22,radius:1.5},
  {id:'dragon-return',type:'dragon',at:24,duration:23,from:{x:170,y:34,z:17},to:{x:-150,y:27,z:17}}
 ]});
