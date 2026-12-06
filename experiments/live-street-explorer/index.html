@@ -86,7 +86,7 @@ function setDriveUi(){
  $('hint').textContent=driving?'W / ↑ throttle · S / ↓ brake & reverse · A/D steer · Space brake · C camera · R recover. Touch: arrows + Brake.':'WASD / arrows · mouse or drag to look · Shift to walk faster. E to drive.';
  if(carMesh)carMesh.visible=!driving||view==='chase';
 }
-function syncCar(){if(!carMesh||!car)return;carMesh.position.set(car.x,car.heave,car.z);carMesh.rotation.set(car.roll,car.yaw,car.pitch,'YXZ');for(const pivot of carMesh.userData.frontSteer||[])pivot.rotation.y=-car.steer;for(const lamp of carMesh.userData.brakes||[])lamp.material=car.speed!==0&&keys.has('Space')?carMesh.userData.tailBright:carMesh.userData.tailDim;}
+function syncCar(){if(!carMesh||!car)return;carMesh.position.set(car.x,car.heave,car.z);carMesh.rotation.set(car.roll,car.yaw,car.pitch,'YXZ');for(const pivot of carMesh.userData.frontSteer||[])pivot.rotation.y=-car.steer;for(const lamp of carMesh.userData.brakes||[])lamp.material=(keys.has('Space')||Array.from(touchKeys.values()).includes('Space')||keys.has('KeyS')||keys.has('ArrowDown')||Array.from(touchKeys.values()).some(k=>k==='KeyS'||k==='ArrowDown'))?carMesh.userData.tailBright:carMesh.userData.tailDim;}
 function updateGate(){if(!gateMesh)return;const g=race?.active?race.gates[race.index]:null;gateMesh.visible=!!g;if(g)gateMesh.position.set(g.x,floorAt(g.x,g.z)+.08,g.z);}
 function stopRace(){if(race?.active)race=cancelRace(race);updateGate();setDriveUi();}
 function recoverVehicle(){if(!carWorld||mode!=='drive')return;const next=recoverCar(carSpawnChoices,carWorld.blocked,floorAt);if(!next)return;stopRace();car=next;driveAccumulator=0;clear();syncCar();}
