@@ -629,6 +629,28 @@
         "scope": "restart receipt and latest remote head verified; producer F02 and warmup input corrections documented",
         "disposition": "formal final handoff/runtime pin pending; source contract and performance review required"
       }
+    },
+    {
+      "assignment_id": "P13-D06-AG-ADAPTIVE-CAMERA",
+      "worker_id": "Antigravity",
+      "branch": "work/preview13-adaptive-camera",
+      "observed_head": "a3b0e89efa0763fb3ae3e9c069f564934e41c569",
+      "base_commit": "a3b0e89efa0763fb3ae3e9c069f564934e41c569",
+      "status": "ready",
+      "mode": "isolated-implementation",
+      "objective": "Sole Google Antigravity local Windows implementation of isolated adaptive camera experiment based on exact integrated staging a3b0e89efa0763fb3ae3e9c069f564934e41c569. Four selectable camera modes A adaptive combat with selective dither fade and bounded retained outlines, B elevated rooftop clearance, C close moderate wide-angle, D full architecture with no artificial foreground hide. Adjustable FOV, elevation, distance, opacity, outlines, transition timing. Reuse existing showcase-atmosphere and authoritative camera projection; preserve one camera pose for aim/defense collision, ordinary route, protected owners, water, H01 and PERF01. DD-11 QA #7454651022; DD-10 owns geometry; DD-03 sole staging writer. Preserve original visual/corridor workspaces including unpublished 19191001f08c50e56aff9c4e6187669b6d3be710; no reset/clean/force push. Use fresh checkout of registered branch; no competing camera controller. Read-only baseline parity and native testing permitted. Any non-camera visual implementation outside this branch requires separate bounded authorization.",
+      "acceptance": "Actual camera implementation, matched four-mode captures and DD-11 144-case fixture evidence (report actual subset and failures), real input/aim consistency, no collision/damage changes, day/night, portrait/landscape, native frame metrics, restart and ordinary-route regression. Exact source commits and narrow independently applicable handoff to DD-03; no merge or promotion.",
+      "prompt": "SESSION VERIFICATION — BEFORE BEGINNING\nIs this the right session for this prompt?\nVerify your actual session identity, environment, assigned workstream, exclusive execution authority, target branch and current remote HEAD or detached source pin against the live Director manifest and coordination issue #8. Do not infer identity merely from this prompt or its intended title.\nIf this is the correct authorized session and all existing dispatch gates pass, confirm your identity and proceed immediately with the assignment below without asking for another user approval. If identity, authority, scope, environment or branch cannot be verified, stop before edits or execution and explain the mismatch or blocker; identify the correct execution session and its verified direct link if available. Do not create competing claims, duplicate work, or change files before verification.\n\nSole Google Antigravity local Windows implementation of isolated adaptive camera experiment based on exact integrated staging a3b0e89efa0763fb3ae3e9c069f564934e41c569. Four selectable camera modes A adaptive combat with selective dither fade and bounded retained outlines, B elevated rooftop clearance, C close moderate wide-angle, D full architecture with no artificial foreground hide. Adjustable FOV, elevation, distance, opacity, outlines, transition timing. Reuse existing showcase-atmosphere and authoritative camera projection; preserve one camera pose for aim/defense collision, ordinary route, protected owners, water, H01 and PERF01. DD-11 QA #7454651022; DD-10 owns geometry; DD-03 sole staging writer. Preserve original visual/corridor workspaces including unpublished 19191001f08c50e56aff9c4e6187669b6d3be710; no reset/clean/force push. Use fresh checkout of registered branch; no competing camera controller. Read-only baseline parity and native testing permitted. Any non-camera visual implementation outside this branch requires separate bounded authorization.\nRead #7455020567 and #7454651022; post one new unique claim/receipt before edits.",
+      "execution_registry": {
+        "displayed_title": "Google Antigravity local session",
+        "environment": "Google Antigravity Windows local isolated checkout",
+        "identity_evidence": "Owner dispatch and session authorization request #7455020567",
+        "direct_link_status": "unavailable",
+        "status": "authorized_pending_claim",
+        "verified_date_et": "2026-12-06",
+        "workspace": "H:\\Downloads\\1.Dragons Defence\\adaptive-camera"
+      },
+      "authorization_request": 7455020567
     }
   ],
   "previous_manifest": "9bc7f06c4747adbc5ac71fc3f130084a8f27503d",
@@ -647,6 +669,7 @@
     "showcase_consolidation": "Owner explicitly directed consolidation of previously developed showcase and completed features into a playable reference, December 6 ET. Supersedes review-only visual hold for DD-03 private staging only; no production promotion, no new claim or automatic launch.",
     "dd03_temporary_transfer": "Owner explicitly authorizes regular ChatGPT temporary sole integration executor, suspends Codex authority, reconciles transition #7454043184 and staging ada129d1dae8b3f469456e6d291bf096c735a6c3. Preserve local candidate b55e9f21d8d3e812944b20c856669b0cf29328b9; remote lookup failed, no local deletion/reset. No new claim, no production promotion.",
     "dd10_temporary_transfer": "DD-10 ChatGPT temporary sole isolated architecture executor authorized after transition #7454183740; retain #7416129036; Codex suspended, local unpublished state unknown; no new claim or staging authority.",
-    "showcase_batch1": "DD-03 d659923e independently verified; CI 47626020390 all 14 jobs success ordinary route; opt-in acceptance pending. DD-06 and DD-08 reports routed; no duplicate reviews."
+    "showcase_batch1": "DD-03 d659923e independently verified; CI 47626020390 all 14 jobs success ordinary route; opt-in acceptance pending. DD-06 and DD-08 reports routed; no duplicate reviews.",
+    "adaptive_camera": "Owner requested continued dispatch; isolated branch registered from a3b0e89e; Antigravity sole implementation, DD-11 QA only. Preserve old sources and unpublished local commit. No staging edits. New unique claim/receipt required."
   }
 }
