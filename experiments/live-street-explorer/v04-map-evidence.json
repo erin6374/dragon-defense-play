@@ -1,0 +1,71 @@
+{
+  "route": {
+    "samples": 866,
+    "passed": true,
+    "length": 432.98672286269283
+  },
+  "spawnClear": true,
+  "spawnSurface": "road",
+  "parked": 4,
+  "civilians": [
+    {
+      "id": "civil-0",
+      "distance": 409.90800000000314,
+      "stalled": 0
+    },
+    {
+      "id": "civil-1",
+      "distance": 449.7759999999911,
+      "stalled": 0
+    },
+    {
+      "id": "civil-2",
+      "distance": 489.4399999999782,
+      "stalled": 0
+    },
+    {
+      "id": "civil-3",
+      "distance": 522.0020000000095,
+      "stalled": 0
+    }
+  ],
+  "collisionViolations": 0,
+  "racers": [
+    {
+      "finished": true,
+      "elapsed": 110.63333333333333,
+      "lapTimes": [
+        56.5,
+        54.133333333333326
+      ]
+    },
+    {
+      "finished": true,
+      "elapsed": 112.33333333333333,
+      "lapTimes": [
+        58.03333333333334,
+        54.29999999999999
+      ]
+    }
+  ],
+  "raceCollisionViolations": 0,
+  "impacts": [
+    {
+      "id": "demo-impact-1",
+      "road": "road",
+      "clear": true
+    },
+    {
+      "id": "demo-impact-2",
+      "road": "road",
+      "clear": true
+    },
+    {
+      "id": "demo-impact-3",
+      "road": "road",
+      "clear": true
+    }
+  ],
+  "polygons": 429,
+  "scope": "Pure V8 source geometry and simulation. No browser or real-device test."
+}
