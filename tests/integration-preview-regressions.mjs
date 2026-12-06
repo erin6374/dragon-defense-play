@@ -380,8 +380,8 @@ test('Swept contact includes exact parcel edges without widening parcel ownershi
 });
 test('Viewer damage never hides an entire floor band on a partial strike',()=>{
  const {createViewerCityModels}=load('src/rendering/viewer-city-models.js',{
- THREE:{Group:class{constructor(){this.children=[];this.visible=true;}add(o){this.children.push(o);}},Vector3:class{constructor(x,y,z){Object.assign(this,{x,y,z});}},Frustum:class{},Matrix4:class{}},
- makeViewerBuilding:()=>({model:{visible:true,traverse(fn){fn(this);}},bounds:{min:{x:0,y:0,z:0},max:{x:1,y:1,z:1},clone(){return {expandByScalar(){return this;}};}}}),
+ THREE:{Object3D:Three.Object3D,Group:class{constructor(){this.children=[];this.visible=true;}add(o){this.children.push(o);}},Vector3:class{constructor(x,y,z){Object.assign(this,{x,y,z});}},Frustum:class{},Matrix4:class{}},
+ makeViewerBuilding:()=>({model:new Three.Object3D(),bounds:{min:{x:0,y:0,z:0},max:{x:1,y:1,z:1},clone(){return {expandByScalar(){return this;}};}}}),
  containsParcel:(b,x,z)=>Math.abs(x-b.x)<=b.w/2&&Math.abs(z)<=3,
  createParcelDamageMask:()=>{let n=0;return {stamp(){n++;},strikes(){return n;},dispose(){}};}
  },['createViewerCityModels']);
@@ -1451,8 +1451,8 @@ test('Replacement model envelope fit preserves proportions and contains all axes
 });
 test('Localized parcel strikes survive model replacement and are cleared on repair',()=>{
  const {createViewerCityModels}=load('src/rendering/viewer-city-models.js',{
- THREE:{Group:class{constructor(){this.children=[];this.visible=true;}add(o){this.children.push(o);}},Vector3:class{constructor(x,y,z){Object.assign(this,{x,y,z});}},Frustum:class{},Matrix4:class{}},
- makeViewerBuilding:()=>({model:{visible:true,traverse(fn){fn(this);}},bounds:{min:{x:0,y:0,z:0},max:{x:1,y:1,z:1},clone(){return {expandByScalar(){return this;}};}}}),
+ THREE:{Object3D:Three.Object3D,Group:class{constructor(){this.children=[];this.visible=true;}add(o){this.children.push(o);}},Vector3:class{constructor(x,y,z){Object.assign(this,{x,y,z});}},Frustum:class{},Matrix4:class{}},
+ makeViewerBuilding:()=>({model:new Three.Object3D(),bounds:{min:{x:0,y:0,z:0},max:{x:1,y:1,z:1},clone(){return {expandByScalar(){return this;}};}}}),
  containsParcel:()=>true,
  createParcelDamageMask:(T,model)=>{let values=[];return {model,stamp(p,r,s){values.push([p.x,p.y,p.z,r,s]);return true;},strikes(){return values.length;},values:()=>values,dispose(){}};}
  },['createViewerCityModels']);
