@@ -1,5 +1,5 @@
 // Standalone synthetic shared-world timeline. Never reads/writes authoritative gameplay.
-import {MAP_ID,stadium} from './street-simulation.mjs';
+import {MAP_ID} from './street-simulation.mjs';
 import {CAR,capsuleSamples,clamp} from './driving.mjs';
 export const SHARED_SCHEMA='lse.shared/1', SESSION_SCHEMA='lse.observer/1';
 const TYPES=new Set(['dragon','impact','damage','emergency']);
@@ -41,6 +41,10 @@ export function sampleShared(doc,elapsed){
 export function sharedHazardBlocked(p,from,hazards){
  const gap=(q,h)=>Math.min(...capsuleSamples(q).map(s=>Math.hypot(s.x-h.x,s.z-h.z)))-h.radius-CAR.radius;
  return hazards.some(h=>{const g=gap(p,h);if(g>=0)return false;if(!from)return true;const old=gap(from,h);return old>=0||g<old-1e-6;});
+}
+export function sharedEmergencyBlocked(p,from,responders){
+ const gap=(q,e)=>Math.min(...capsuleSamples(q).flatMap(a=>capsuleSamples(e).map(b=>Math.hypot(a.x-b.x,a.z-b.z))))-2*CAR.radius;
+ return responders.some(e=>{const g=gap(p,e);if(g>=0)return false;if(!from)return true;const old=gap(from,e);return old>=0||g<old-1e-6;});
 }
 export function acceptSession(previous,payload,received){
  if(payload?.schema!==SESSION_SCHEMA||payload.map!==MAP_ID||typeof payload.generation!=='string'||!payload.generation||!num(payload.elapsed,0,1e9)||!Number.isFinite(received))throw Error('observer protocol mismatch');
