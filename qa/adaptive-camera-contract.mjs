@@ -119,6 +119,8 @@ assert.equal(fixtureIds.size, 144, '144 unique DD-11 fixture IDs verified');
 // 10. Source integration contract checks
 const gameSource = await readFile(new URL('../src/game.js', import.meta.url), 'utf8');
 assert.match(gameSource, /createAdaptiveCameraController/, 'game.js uses adaptive-camera module');
-assert.match(gameSource, /camera\.updateMatrixWorld\(true\);\s*\n\s*\/\/ Advance simulation using the frozen pose/, 'camera pose freezes before fixedStep');
+assert.match(gameSource, /if\(!adaptiveFrame\)\{lastCameraSimPose=.*?advanceFrameSimulation\(\);\}/, 'ordinary/bypass route advances fixedStep before pose');
+assert.match(gameSource, /if\(adaptiveFrame\)\{camera\.updateMatrixWorld\(true\);lastCameraSimPose=adaptivePose\.poseId;advanceFrameSimulation\(\);\}/, 'active adaptive route freezes pose before fixedStep');
+assert.match(gameSource, /cameraFrameOrder:\(\)=>/, 'exposes cameraFrameOrder telemetry');
 
 console.log('Adaptive camera unit & contract checks PASS (144 fixture IDs + modes A/B/C/D verified)');

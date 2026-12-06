@@ -6,7 +6,7 @@ export function createShowcaseAtmosphere(T) {
  return {
   patch(material,role,corridorFade=false){return patchExpansion3Material(material,role,uniforms,{corridorFade});},
   createOutlineMaterial(){return createCorridorOutlineMaterial(T,uniforms);},
-  update(camera,{darkness=0,t04Weight=0,hazeColor,forceWestCorridor=false,apertureEnabled=true,minAlpha=0.15,apertureWeight=1.0,outlinesVisible=true}={}){
+  update(camera,{darkness=0,t04Weight=0,hazeColor,forceWestCorridor=false,apertureEnabled=true,minAlpha=0,apertureWeight=1.0,outlinesVisible=false}={}){
    camera.getWorldPosition(eye);camera.getWorldQuaternion(q);
    const f=uniforms.uCorridorForward.value.set(0,0,-1).applyQuaternion(q).normalize();
    uniforms.uCorridorRight.value.set(1,0,0).applyQuaternion(q).normalize();

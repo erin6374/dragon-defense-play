@@ -178,9 +178,9 @@ const visualBank=createVisualMaterials(THREE);
 const scene=new THREE.Scene();
 const chapterStaging=createChapterStaging(scene);scene.background=new THREE.Color(0xa9c8e0);scene.fog=new THREE.FogExp2(0xacc9dc,.00175);
 const streetView={x:19,y:34,z:114,targetY:24,targetZ:-8,fov:52};
-const adaptiveCamOptIn=previewOptions.get('adaptiveCam')==='1'||(previewOptions.get('showcase')==='1'&&previewOptions.get('adaptiveCam')!=='0');
-const adaptiveCamera=createAdaptiveCameraController({enabled:adaptiveCamOptIn,initialMode:normalizeCameraMode(previewOptions.get('camMode'),'adaptive'),baseFov:streetView.fov});
-let lastAdaptivePose=null;
+const adaptiveCamAvailable=showcaseOptIn('adaptiveCam');
+const adaptiveCamera=createAdaptiveCameraController({enabled:adaptiveCamAvailable,initialMode:normalizeCameraMode(previewOptions.get('camMode'),'adaptive'),baseFov:streetView.fov});
+let lastAdaptivePose=null,lastCameraFrameOrder='not-rendered',lastCameraSimPose=null;
 const skyScreenHeight=2*streetView.z*Math.tan(THREE.MathUtils.degToRad(streetView.fov*.5));
 const flightCeiling=44+skyScreenHeight*3;
 function skyCameraLift(altitude){
@@ -475,7 +475,7 @@ const t044Architecture=createT044Architecture(staticGroup,
 const expandedArchitecture=createExpandedArchitecture(staticGroup,{
  enabled:expandedArchitectureEnabled,
  awaitPrewarm:perf01Enabled,
- showcaseAtmos:showcaseOptIn('exp3Atmos'),
+ showcaseAtmos:showcaseOptIn('exp3Atmos')||adaptiveCamAvailable,
  authoredDetails:showcaseOptIn('authoredA01'),clearanceMeshes:neighborhood.architectureClearance,
  legacyReservations:()=>neighborhood.longRange.architectureReservations(),
  activeParcels:()=>({viewers:neighborhood.targetBuildings,school:neighborhood.school,
@@ -6245,6 +6245,7 @@ function syncSettingsUI(){
 
 function syncAdaptiveCameraUI(){
  const st=adaptiveCamera.snapshot();
+ if(!adaptiveCamAvailable){for(const el of document.querySelectorAll('[id^="dd-cam-"]')){const row=el.closest('.dd-settings-row');if(row)row.style.display='none';}}
  const hudBtn=document.getElementById('cam-mode-btn');
  if(hudBtn){
   hudBtn.hidden=!st.enabled;
@@ -7602,6 +7603,16 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  }
  hostMetricTime+=dt;hostMetricFrames++;
  sessionStats.frames++;sessionStats.frameTimeTotal+=dt;
+ // Ordinary/disabled and inspection routes retain original simulation-before-camera order.
+ const adaptiveFrame=adaptiveCamera.enabled&&!captureCamera&&!t01InspectId&&!subwayCamActive&&!basementCamActive&&!trainingMissions?.isActive()&&!cinematicActive;
+ let simStart=0,simMs=0,step;
+ const advanceFrameSimulation=()=>{
+  simStart=performance.now();const effectiveDt=dt*(freeFlightMode?sandboxTimeScale:1.0);
+  step=neighborhood.park13?neighborhood.park13.batchDamage(()=>fixedStep.advance(effectiveDt,update)):fixedStep.advance(effectiveDt,update);
+  refreshRubble();simMs=performance.now()-simStart;
+ };
+ lastCameraFrameOrder=adaptiveFrame?'pose-before-simulation':'simulation-before-pose';
+ if(!adaptiveFrame){lastCameraSimPose=lastAdaptivePose?.poseId??null;advanceFrameSimulation();}
  const w=innerWidth,h=innerHeight;
  const resized=w!==lastW||h!==lastH;
  if(resized){
@@ -7642,7 +7653,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  // T01 inspection is sandbox-only and exits through existing camera reset.
  const t01Record=freeFlightMode&&t01InspectId?park13Data?.records.find(r=>r.id===t01InspectId):null;
  const t01Pose=t01Record?t01InspectionPose(t01Record):null;
- const bypassAdaptive=Boolean(captureCamera||t01Pose||subwayView||basementCamActive||trainingMissions?.isActive());
+ const bypassAdaptive=!adaptiveFrame;
  const baseEyeZ=streetView.z+Math.pow(altRatio,1.1)*24.0;
  const baseEyeX=streetView.x+cameraScrollX+jitter;
  const baseEyeY=streetView.y+follow+pavementFollow*0.4+worldLook.cameraY;
@@ -7672,15 +7683,13 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  // Softened, non-disorienting Dutch tilt (clamped to [-0.012, 0.012])
  const targetDutchTilt=THREE.MathUtils.clamp(-flightRoll*0.008-(dragonVelX*0.0003),-0.012,0.012);
  if(!subwayView&&!basementCamActive&&!t01Pose)camera.rotation.z+=targetDutchTilt;
- const targetFov=bypassAdaptive?streetView.fov:adaptivePose.fov;
+ const targetFov=adaptiveFrame?adaptivePose.fov:streetView.fov;
  const fovChanged=Math.abs(camera.fov-targetFov)>.001;
  if(fovChanged)camera.fov=targetFov;
  const nextZoom=THREE.MathUtils.lerp(camera.zoom,targetZoom,1-Math.exp(-cameraDt*(introZoomProgress<1||waveClearZoomBlend>0.08?3.5:2.5)));
  if(resized||fovChanged||Math.abs(nextZoom-camera.zoom)>.0001){camera.zoom=nextZoom;camera.updateProjectionMatrix();}
- camera.updateMatrixWorld(true);
-
- // Advance simulation using the frozen pose for this frame so aim/projection match rendered pixels.
- const simStart=performance.now();const effectiveDt=dt*(freeFlightMode?sandboxTimeScale:1.0);const step=neighborhood.park13?neighborhood.park13.batchDamage(()=>fixedStep.advance(effectiveDt,update)):fixedStep.advance(effectiveDt,update);refreshRubble();const simMs=performance.now()-simStart;
+ // Update uses the same camera matrices as the render on adaptive combat frames.
+ if(adaptiveFrame){camera.updateMatrixWorld(true);lastCameraSimPose=adaptivePose.poseId;advanceFrameSimulation();}
 
  skylineBackdrop.update(elapsed,displayedDarkness,dt);
  skyline.position.x=skylineParallaxX(skylineAnchor,cameraScrollX,.62);
@@ -7732,12 +7741,12 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
   t04Weight:worldLook.weight,
   hazeColor:scene.fog.color,
   forceWestCorridor:previewOptions.get('westCorridor')==='1',
-  ...(adaptiveCamera.enabled&&lastAdaptivePose?{
-   apertureEnabled:lastAdaptivePose.apertureEnabled,
-   minAlpha:lastAdaptivePose.minAlpha,
-   apertureWeight:lastAdaptivePose.apertureWeight,
-   outlinesVisible:lastAdaptivePose.outlinesVisible,
-   allowProtectSideView:lastAdaptivePose.allowProtectSideView
+  ...(adaptiveFrame?{
+   apertureEnabled:adaptivePose.apertureEnabled,
+   minAlpha:adaptivePose.minAlpha,
+   apertureWeight:adaptivePose.apertureWeight,
+   outlinesVisible:adaptivePose.outlinesVisible,
+   allowProtectSideView:adaptivePose.allowProtectSideView
   }:{
    apertureEnabled:true,
    minAlpha:0.0,
@@ -7906,10 +7915,11 @@ window.__DD_QA={snap,
   showcaseAuthoredStats:()=>expandedArchitecture.authoredStats(),
   showcaseObjective:()=>currentObjectiveProjection(),
   adaptiveCameraState:()=>adaptiveCamera.snapshot(),
-  setAdaptiveCamera:(opts)=>{const s=adaptiveCamera.configure(opts);syncAdaptiveCameraUI();return s;},
-  setAdaptiveCameraMode:(mode,opts)=>{const s=adaptiveCamera.setMode(mode,opts);syncAdaptiveCameraUI();return s;},
+  setAdaptiveCamera:(opts)=>{const s=adaptiveCamera.configure(adaptiveCamAvailable?opts:{...opts,enabled:false});syncAdaptiveCameraUI();return s;},
+  setAdaptiveCameraMode:(mode,opts)=>{const s=adaptiveCamAvailable?adaptiveCamera.setMode(mode,opts):adaptiveCamera.snapshot();syncAdaptiveCameraUI();return s;},
   resetAdaptiveCamera:()=>{const s=adaptiveCamera.reset({immediate:true});syncAdaptiveCameraUI();return s;},
   cameraProjectionState:()=>({fov:camera.fov,zoom:camera.zoom,aspect:camera.aspect,pos:camera.position.toArray(),poseId:lastAdaptivePose?.poseId??null,reticle:{x:pointer.x,y:pointer.y,z:pointer.z}}),
+  cameraFrameOrder:()=>({order:lastCameraFrameOrder,simPose:lastCameraSimPose,renderPose:lastAdaptivePose?.poseId??null}),
   t044Ready:()=>t044Architecture.ready,
   t044Stats:()=>t044Architecture.snapshot(),
   t044Dispose:()=>t044Architecture.dispose(),
