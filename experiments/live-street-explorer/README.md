@@ -1,3 +1,26 @@
+# Live Street Explorer 0.3.0 — LSE-03 driving checkpoint
+
+Owner/DD-00 driving continuation receipt #7454630191. Previous 0.2.0 exact rollback 4ef0e47420749b85230a07209cd5b9995d2f21f4 retained. Architecture unchanged: C01 BSV21.1.69 + 165 Park13 records + 139 DD-10 source shells. All changes isolated to this experiment.
+
+## Driving and time trial
+Start the existing Windows launcher from the full checkout and open http://127.0.0.1:8778/experiments/live-street-explorer/. Select Drive (E); this explicitly seats the player in the parked player vehicle. Walk (E) exits at a checked clear position. W/up accelerates, S/down brakes and reverses, A/D or left/right steer, Space brakes, C switches camera, R recovers. Android: simultaneous direction buttons and separate Brake button, camera/mode/recovery buttons. Speedometer in mph, gear, surface and contact count; chase camera or approximate driver-eye view with a simple dashboard overlay. Existing procedural sedan renderer reused, no detailed cockpit or tire rigid-body model. Four fixed parked cars selected against actual source collision and road surfaces; no live traffic simulation. 120Hz bounded fixed-step bicycle model, speed-dependent steering, simplified traction, curb step rejection/slowing, spring-damped grade heave and body pitch/roll, sampled capsule collision, stop on collision, recovery clears race. Max forward 25 m/s and reverse 7 m/s; arcade defaults, not calibrated vehicle dynamics.
+
+Start time trial in Drive mode: reset to safe start, five sequential checkpoint gates, current gate visible, elapsed and session best time. Approximate 433m Broad Street out-and-back loop with lane changes at both ends; free driving remains available. Race is disabled if actual loaded map/parked-car centerline checks fail. No opponents, timing server or persistent record. Straight segment sampling is not proof of steering feasibility at turns; no completed user-driven lap yet.
+
+## Tests actually executed
+- Initial integrated V8 source tests: 21/21 including actual full-map spawn, four parked-car clearance placements, and 873 oriented vehicle samples at <=0.5m spacing along the five course legs; all road/collision samples passed against 429 source collision polygons. HTML module body parsed with imports stripped. Pure source geometry checks, not a browser test.
+- Final exact driving.mjs plus driving.test.mjs: 21/21 in connector V8 with Node assert replaced by equivalent throw-on-failure and imports stripped. Covers acceleration/braking/reverse, forward/reverse steering, capped speed, swept wall stop, sustained-contact latch, high curb stop, offroad cap, spring settling, parked car/boundary, recovery failure, race gate order/finish/cancel, deterministic step and timestep clamp. Initial contact-latch test failed, corrected and passed. To reproduce locally: node experiments/live-street-explorer/driving.test.mjs. Original walking harness retained: node experiments/live-street-explorer/collision.test.cjs.
+- No actual WebGL/browser, physical Windows/Android, launcher, GPU or LAN run. No verified playable hosted preview or performance numbers.
+
+## Browser verification checklist
+1. Use full exact checkout, start server; check version 0.3.0, ready status, 165 Park13 / 139 shells, school loaded, no console errors. Inspect window.__LSE_INSPECT() for warnings, raceAvailable, parked count.
+2. Walk and look, enter Drive, drive 100m on Broad, stop, reverse, steer in both directions, switch driver/chase, exit and resume walking. Check vehicle follows road grade and chase camera does not cross walls. Confirm collision with one parked car and a building; sustained contact increments once. Test curb transitions, recovery, race cancellation. Try Watts, Park, 13th where physical road/clearance permits; report blocked routes explicitly.
+3. Start time trial, complete all five gates without recovery or teleport, verify best time and retry; check race rejects out-of-order gates. Record video or screenshots and exact commit.
+4. Android: same-LAN opt-in server, Chrome landscape/portrait, simultaneous steer/throttle/brake and touch cancellation on backgrounding. Windows: keyboard focus and mouse lock recovery. Capture FPS, p50/p95, draws and triangles for both modes; target 30/60 FPS remains unverified.
+5. Only after browser evidence improve actual route turns, collision details and camera handling. Live networking and dynamic traffic remain future work, no changes to main game.
+
+## Previous documentation (preserved)
+
 # Live Street Explorer 0.2.0 — LSE-02
 
 Independent experiment; continuation receipt #7454436699; original checkpoint and rollback 3031142ea1c1ab8ff652cf3115c74aabf451c510 retained. Current scope walking only; no release promotion.
