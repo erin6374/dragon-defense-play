@@ -1,4 +1,4 @@
-"""Native/emulated browser acceptance for exact LSE 0.8 checkout.
+"""Native/emulated browser acceptance for exact LSE 0.9 checkout.
 Requires playwright and its Chromium browser (or LSE_CHROMIUM).
 Run from this directory: python test_release_browser.py
 This harness has not been executed by the authoring session.
@@ -19,7 +19,7 @@ def check_layout(page):
     result = page.evaluate("""() => {
       const box = id => {
         const e=document.getElementById(id);
-        if (!e || !e.getClientRects().length) return null;
+        if (!e || !e.getClientRects().length || getComputedStyle(e).visibility==='hidden') return null;
         const r=e.getBoundingClientRect();
         return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};
       };
@@ -52,11 +52,8 @@ def main():
                 page.on("pageerror",lambda exc:errors.append(str(exc)))
                 page.goto(url,wait_until="domcontentloaded")
                 page.wait_for_function("window.__LSE_INSPECT && window.__LSE_INSPECT().ready",timeout=90000)
-                assert page.locator("h1").inner_text().endswith("v0.8.0")
-                if touch:
-                    assert page.locator("#settings").is_hidden()
-                else:
-                    page.locator("#compact").click()
+                assert page.locator("h1").inner_text().endswith("v0.9.0")
+                assert page.locator("#settings").is_hidden()
                 page.locator("#mode").click()
                 assert inspect(page)["mode"]=="drive"
                 chase=check_layout(page)
@@ -66,12 +63,15 @@ def main():
                 assert ("Gas" in driver["hint"]) if touch else ("W/S" in driver["hint"] and "Touch:" not in driver["hint"])
                 page.locator("#compact").click()
                 assert page.locator("#settings").is_visible()
+                assert inspect(page)["settingsOpen"]
+                assert page.locator("#drivehud").is_hidden()
                 page.locator("#network").scroll_into_view_if_needed()
                 assert page.locator("#network").is_visible()
                 page.locator("#network").click()
                 page.wait_for_function("window.__LSE_INSPECT().observerGeneration!==null",timeout=15000)
                 assert page.locator("#eventstatus").is_hidden()
                 page.locator("#compact").click()
+                assert not inspect(page)["settingsOpen"]
                 check_layout(page)
                 records.append({"viewport":[w,h],"touch":touch,"chase":chase,"driver":driver})
                 clients.append((context,page))
