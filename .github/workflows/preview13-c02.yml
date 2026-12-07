@@ -116,7 +116,7 @@ jobs:
               node qa/c02-camera-intake.mjs 'http://127.0.0.1:8765/'
               ;;
             showcase-disaster)
-              node --import ./tests/three-vendor-hook.mjs --test tests/disaster-realism.mjs tests/dd06-integrated-disaster.mjs tests/c02-showcase-presentation.mjs tests/c02-authored-intake.mjs tests/c02-objective-projection.mjs tests/c02-showcase-vehicle-visual.mjs tests/c02-a02-intake.mjs
+              node --import ./tests/three-vendor-hook.mjs --test tests/disaster-realism.mjs tests/dd06-integrated-disaster.mjs tests/c02-showcase-presentation.mjs tests/c02-authored-intake.mjs tests/c02-objective-projection.mjs tests/c02-showcase-vehicle-visual.mjs tests/c02-a02-intake.mjs tests/c02-a03-intake.mjs
               node qa/c02-showcase-disaster.mjs 'http://127.0.0.1:8765/'
               node qa/c02-showcase-authored.mjs 'http://127.0.0.1:8765/'
               ;;

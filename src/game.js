@@ -477,7 +477,7 @@ const expandedArchitecture=createExpandedArchitecture(staticGroup,{
  enabled:expandedArchitectureEnabled,
  awaitPrewarm:perf01Enabled,
  showcaseAtmos:showcaseOptIn('exp3Atmos')||adaptiveCamAvailable,adaptiveCamera:adaptiveCamAvailable,
- authoredDetails:showcaseOptIn('authoredA01'),authoredA02:showcaseOptIn('authoredA02'),clearanceMeshes:neighborhood.architectureClearance,
+ authoredDetails:showcaseOptIn('authoredA01'),authoredA02:showcaseOptIn('authoredA02'),authoredA03:showcaseOptIn('authoredA03'),clearanceMeshes:neighborhood.architectureClearance,
  legacyReservations:()=>neighborhood.longRange.architectureReservations(),
  activeParcels:()=>({viewers:neighborhood.targetBuildings,school:neighborhood.school,
   schoolRow:viewerGrid.rows.find(row=>row.school),park13:park13Data}),
