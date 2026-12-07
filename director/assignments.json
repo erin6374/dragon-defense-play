@@ -298,8 +298,10 @@
         "direct_link_status": "unavailable",
         "local_access": "not available; Windows/GPU evidence unavailable directly",
         "unpublished_work": "Reported local-only; GitHub compare returned 404, not independently recovered. Preserve original worktree, refs, stash, candidate and package; no reset/clean/delete/force push. Inspect recoverable remote references and request local export if necessary; continue independent nonconflicting source composition without waiting.",
-        "status": "checkpoint_verified",
-        "verified_date_et": "2026-12-06"
+        "status": "blocked_identity_reconciliation",
+        "verified_date_et": "2026-12-06",
+        "blocked_receipt": 7487882560,
+        "identity_resolution": "Preserve prior exclusive claim. No source writes until actual continuity independently established or owner explicitly confirms the existing designated conversation and Director reconciles its unique authority. No automatic replacement or competing executor."
       },
       "combined_intake": {
         "revision": "P13-D06-C02-SHOWCASE-CONSOLIDATION-02",
@@ -465,8 +467,10 @@
         "environment": "Regular ChatGPT GitHub connector, no Codex or Work",
         "identity_evidence": "Transition receipt #7454183740 and owner continuation instruction",
         "direct_link_status": "unavailable",
-        "status": "authorized_pending_continuation_receipt",
-        "verified_date_et": "2026-12-06"
+        "status": "blocked_identity_reconciliation",
+        "verified_date_et": "2026-12-06",
+        "blocked_receipt": 7487921724,
+        "identity_resolution": "Preserve prior exclusive claim. No source writes until actual continuity independently established or owner explicitly confirms the existing designated conversation and Director reconciles its unique authority. No automatic replacement or competing executor."
       },
       "ownership_transfer": {
         "predecessor_claim": 7389320017,
@@ -687,19 +691,19 @@
       "assignment_id": "P13-D07-GP01-GP03",
       "worker_id": "gameplay",
       "branch": "work/preview13-gp01-gp03",
-      "observed_head": "9ee889d241beec5af1e23bf0e5856622721c8c0b",
+      "observed_head": "8369e7128912690bc6a2c1b31f3bde34d5c1fdd9",
       "base_commit": "9ee889d241beec5af1e23bf0e5856622721c8c0b",
       "status": "ready",
       "mode": "isolated-implementation",
-      "objective": "New isolated GP01 defeat aftermath and GP03 panoramic radar implementation only; existing Preview 12 Gameplay Worker regular ChatGPT sole executor after actual identity verification and one unique claim. Exact base 9ee889d241beec5af1e23bf0e5856622721c8c0b. GP01 330 unpaused fixed ticks, idempotent defeat latch, dragon death fall/contact presentation only, school-only defeat appropriate distinct presentation, no new combat/damage/score/spawns, pause/retry/victory race. GP03 read-only panoramic radar using canonical meteor motion/collision/owner data, 10Hz bounded forecast, school and building threats, uncertainty for homing/deflection, responsive UI, no state mutation. GP01 first then GP03; standalone and narrow host adapter tests. Preserve G07 M01 H01 and T03 scheduler ownership; no campaign pacing, jet, meteor ancestry changes or staging writes. Integration held until consolidated delivery and separate Director acceptance. Read #7455123073 and #7455325189.",
+      "objective": "New isolated GP01 defeat aftermath and GP03 panoramic radar implementation only; existing Preview 12 Gameplay Worker regular ChatGPT sole executor after actual identity verification and one unique claim. Exact base 9ee889d241beec5af1e23bf0e5856622721c8c0b. GP01 330 unpaused fixed ticks, idempotent defeat latch, dragon death fall/contact presentation only, school-only defeat appropriate distinct presentation, no new combat/damage/score/spawns, pause/retry/victory race. GP03 read-only panoramic radar using canonical meteor motion/collision/owner data, 10Hz bounded forecast, school and building threats, uncertainty for homing/deflection, responsive UI, no state mutation. GP01 first then GP03; standalone and narrow host adapter tests. Preserve G07 M01 H01 and T03 scheduler ownership; no campaign pacing, jet, meteor ancestry changes or staging writes. Integration held until consolidated delivery and separate Director acceptance. Read #7455123073 and #7455325189.\n2026-12-07 13:57 EST: resume existing claim #7470560751 at 8369e7128912690bc6a2c1b31f3bde34d5c1fdd9. Complete actual host integration, animation and gameplay freeze, tests, then GP03; publish checkpoint receipt. No new claim or staging edits.",
       "acceptance": "Executable isolated source, exact commits, regression tests, no scheduler or authoritative owner regression; runtime evidence explicitly classified; no merge or promotion.",
-      "prompt": "SESSION VERIFICATION — BEFORE BEGINNING\nIs this the right session for this prompt?\nVerify your actual session identity, environment, assigned workstream, exclusive execution authority, target branch and current remote HEAD or detached source pin against the live Director manifest and coordination issue #8. Do not infer identity merely from this prompt or its intended title.\nIf this is the correct authorized session and all existing dispatch gates pass, confirm your identity and proceed immediately with the assignment below without asking for another user approval. If identity, authority, scope, environment or branch cannot be verified, stop before edits or execution and explain the mismatch or blocker; identify the correct execution session and its verified direct link if available. Do not create competing claims, duplicate work, or change files before verification.\n\nDD-00 DIRECTOR — DDPCC APPROVED ROUTING TEST\nDDPCC request: 94e54f79-001c-4e22-86dd-abc4a580486c\nProject completion: 68.91%; remaining 31.09%; functional readiness 95%.\nAssignment: P13-D07-GP01-GP03\nRepository: erin6374/dragon-defense-play\nTarget branch: work/preview13-gp01-gp03\nVerified HEAD / detached pin: 9ee889d241beec5af1e23bf0e5856622721c8c0b\nExisting claim or review receipt: 7470560751\nPrior Director authorization: #7475098730; read the current manifest and tagged DDPCC coordination report in issue #8.\nContinue already claimed isolated GP01 then GP03. GP01 330 unpaused fixed ticks (5.5 s), defeat latch, no further combat/score/damage, pause/retry/victory race. GP03 full-width canonical read-only threat forecast, bounded updates, mobile/desktop. Publish executable source/tests and exact checkpoints. Preserve G07/M01/H01/T03 scheduler; no staging or merge.\nPost one continuation receipt using the required fields, including the DDPCC request line on its own. Reuse existing exclusive claim; no automatic launch or merge. Report exact SHA, actual tests, blockers and Eastern Time timestamp. No source edits beyond existing scope.",
+      "prompt": "SESSION VERIFICATION — BEFORE BEGINNING\nIs this the right session for this prompt?\nVerify your actual session identity, environment, assigned workstream, exclusive execution authority, target branch and current remote HEAD or detached source pin against the live Director manifest and coordination issue #8. Do not infer identity merely from this prompt or its intended title.\nIf this is the correct authorized session and all existing dispatch gates pass, confirm your identity and proceed immediately with the assignment below without asking for another user approval. If identity, authority, scope, environment or branch cannot be verified, stop before edits or execution and explain the mismatch or blocker; identify the correct execution session and its verified direct link if available. Do not create competing claims, duplicate work, or change files before verification.\n\nDD-00 DIRECTOR — 2026-12-07 13:57 EST CONTINUATION\nProject-wide 69.15%, remaining 30.85%. Assignment P13-D07-GP01-GP03\nBranch work/preview13-gp01-gp03\nExact verified HEAD/pin 8369e7128912690bc6a2c1b31f3bde34d5c1fdd9\nNew isolated GP01 defeat aftermath and GP03 panoramic radar implementation only; existing Preview 12 Gameplay Worker regular ChatGPT sole executor after actual identity verification and one unique claim. Exact base 9ee889d241beec5af1e23bf0e5856622721c8c0b. GP01 330 unpaused fixed ticks, idempotent defeat latch, dragon death fall/contact presentation only, school-only defeat appropriate distinct presentation, no new combat/damage/score/spawns, pause/retry/victory race. GP03 read-only panoramic radar using canonical meteor motion/collision/owner data, 10Hz bounded forecast, school and building threats, uncertainty for homing/deflection, responsive UI, no state mutation. GP01 first then GP03; standalone and narrow host adapter tests. Preserve G07 M01 H01 and T03 scheduler ownership; no campaign pacing, jet, meteor ancestry changes or staging writes. Integration held until consolidated delivery and separate Director acceptance. Read #7455123073 and #7455325189.\n2026-12-07 13:57 EST: resume existing claim #7470560751 at 8369e7128912690bc6a2c1b31f3bde34d5c1fdd9. Complete actual host integration, animation and gameplay freeze, tests, then GP03; publish checkpoint receipt. No new claim or staging edits.\nExecutable isolated source, exact commits, regression tests, no scheduler or authoritative owner regression; runtime evidence explicitly classified; no merge or promotion.\nPost continuation receipt to issue #8; reuse existing claim, no automatic launch or merge.",
       "execution_registry": {
         "displayed_title": "Preview 12 Gameplay Worker",
         "environment": "Regular ChatGPT GitHub connector",
         "identity_evidence": "Existing coordinator preparation receipts #7455123073 and #7455325189; owner continued dispatch; verify actual session before claim.",
         "direct_link_status": "unavailable",
-        "status": "claimed_checkpoint_verified",
+        "status": "checkpoint_verified_receipt_pending",
         "verified_date_et": "2026-12-06",
         "claim_ref": 7470560751
       },
@@ -709,23 +713,28 @@
         "disposition": "approved_routed_receipt_pending",
         "existing_claim": "7470560751",
         "verified_head": "9ee889d241beec5af1e23bf0e5856622721c8c0b"
+      },
+      "latest_evidence": {
+        "checkpoint": "8369e7128912690bc6a2c1b31f3bde34d5c1fdd9",
+        "claim": 7470560751,
+        "disposition": "Verified one added defeat-aftermath.js module, exact function logic 10/10 independent V8 assertions (idle, begin, duplicate, frozen snapshot, pause, 329 tick, 330 boundary, repeat, reset, school); not host/gameplay integration, no GP03 yet."
       }
     },
     {
       "assignment_id": "P13-D08-AG-SHOWCASE-RESTORE",
       "worker_id": "Antigravity",
       "branch": "work/preview13-showcase-restoration",
-      "observed_head": "059ec699a4251e254a1d510e4e713e26b0d4bba7",
+      "observed_head": "b697ef7ee81d7e5300121fb9e69e0cc3b1ee22a4",
       "base_commit": "8923d291ff5efcd8bef6eceb08fbc21832c295b8",
       "status": "ready",
       "mode": "isolated-implementation",
-      "objective": "Sole Antigravity local Windows implementation of bounded isolated showcase restoration on work/preview13-showcase-restoration from exact 8923d291ff5efcd8bef6eceb08fbc21832c295b8. Owner confirmed original d08724b7b3908bef7e3df8e29405ad8fc812ed19 visual baseline. Recover source geographic coverage (8,681 building records, 2,460 roads, 460 rail records, 2,922 open spaces; producer reports 8,517 mounted reference buildings) through existing or compatible render-only sector architecture. Reconcile canonical IDs/footprints/ground transforms and protected existing owners with DD-10; do not double-mount existing 974 shells, T04.4, 165 Park13 owners, A01-A03 or legacy terrain/roads. Preserve authoritative gameplay/damage/repair/collision/water, camera modes and single PERF01. Recover continuous terrain, mapped roads/rail/open spaces/vegetation, appropriate rowhouse/landmark LOD and streetscape. Verify reported PMA fence conflict against exact source/owner and actual geometry; narrow corrective proposal coordinated with DD-10, no unsupported placement. Implement default-on candidate only with explicit diagnostic off fallback; preserve all quality presets' geographic coverage. No merge of historical whole branch, no staging edits, no production/public promotion. Existing camera and legacy claims not reused for this distinct branch; one unique claim after verification. DD-03 sole staging integration, DD-09 geographic QA, DD-13 startup/performance owner. Continue approved read-only testing separately.",
+      "objective": "Sole Antigravity local Windows implementation of bounded isolated showcase restoration on work/preview13-showcase-restoration from exact 8923d291ff5efcd8bef6eceb08fbc21832c295b8. Owner confirmed original d08724b7b3908bef7e3df8e29405ad8fc812ed19 visual baseline. Recover source geographic coverage (8,681 building records, 2,460 roads, 460 rail records, 2,922 open spaces; producer reports 8,517 mounted reference buildings) through existing or compatible render-only sector architecture. Reconcile canonical IDs/footprints/ground transforms and protected existing owners with DD-10; do not double-mount existing 974 shells, T04.4, 165 Park13 owners, A01-A03 or legacy terrain/roads. Preserve authoritative gameplay/damage/repair/collision/water, camera modes and single PERF01. Recover continuous terrain, mapped roads/rail/open spaces/vegetation, appropriate rowhouse/landmark LOD and streetscape. Verify reported PMA fence conflict against exact source/owner and actual geometry; narrow corrective proposal coordinated with DD-10, no unsupported placement. Implement default-on candidate only with explicit diagnostic off fallback; preserve all quality presets' geographic coverage. No merge of historical whole branch, no staging edits, no production/public promotion. Existing camera and legacy claims not reused for this distinct branch; one unique claim after verification. DD-03 sole staging integration, DD-09 geographic QA, DD-13 startup/performance owner. Continue approved read-only testing separately.\n2026-12-07 13:57 EST: continue existing claim #7474333083 at new exact registered checkpoint b697ef7ee81d7e5300121fb9e69e0cc3b1ee22a4. Prioritize private delivery independent of DD-03 identity blocker. Sole existing AG executor may make one narrowly scoped CI trigger-only change on its own restoration branch to add this branch to existing preview13-c02 push filters; no job/permission/test weakening, staging edits or promotion. Verify exact resulting SHA, full CI jobs, native extracted standard-launch/no-query and diagnostic rollback; publish exact package evidence and private owner-local launch route. Preserve 059ec699 as separately reviewed rollback. DD-09 verifies delta against prior private acceptance. No new implementation claim. Reconcile changed HEAD with receipts before further edits.",
       "acceptance": "Per-ID geographic coverage and approved exclusion crosswalk, zero duplicate owners/critical route intersections, eight matched 1280x720 day/night screenshots against exact showcase, default normal launcher/no query coverage, diagnostic-off fallback, Mobile/Balanced/Cinematic matched native timings and resource counts, ordinary gameplay/aim/retry/water/H01/M01/G07/one PERF01 regression, exact source and package manifest, no production promotion. Distinguish real evidence from source estimates and native PC from physical Android.",
-      "prompt": "SESSION VERIFICATION — BEFORE BEGINNING\nIs this the right session for this prompt?\nVerify your actual session identity, environment, assigned workstream, exclusive execution authority, target branch and current remote HEAD or detached source pin against the live Director manifest and coordination issue #8. Do not infer identity merely from this prompt or its intended title.\nIf this is the correct authorized session and all existing dispatch gates pass, confirm your identity and proceed immediately with the assignment below without asking for another user approval. If identity, authority, scope, environment or branch cannot be verified, stop before edits or execution and explain the mismatch or blocker; identify the correct execution session and its verified direct link if available. Do not create competing claims, duplicate work, or change files before verification.\n\nDD-00 DIRECTOR — DDPCC APPROVED ROUTING TEST\nDDPCC request: 94e54f79-001c-4e22-86dd-abc4a580486c\nProject completion: 68.91%; remaining 31.09%; functional readiness 95%.\nAssignment: P13-D08-AG-SHOWCASE-RESTORE\nRepository: erin6374/dragon-defense-play\nTarget branch: work/preview13-showcase-restoration\nVerified HEAD / detached pin: 059ec699a4251e254a1d510e4e713e26b0d4bba7\nExisting claim or review receipt: 7474333083\nPrior Director authorization: #7475098730; read the current manifest and tagged DDPCC coordination report in issue #8.\nImplementation candidate delivered; do not repeat restoration. Supply exact eight matched screenshot pairs, raw telemetry, package checksum and extracted standard launcher evidence for 059ec699a4251e254a1d510e4e713e26b0d4bba7. Resolve only specific bounded acceptance findings within existing scope and coordinate DD-09/DD-10/DD-03; preserve checkpoint. No staging or public deployment.\nPost one continuation receipt using the required fields, including the DDPCC request line on its own. Reuse existing exclusive claim; no automatic launch or merge. Report exact SHA, actual tests, blockers and Eastern Time timestamp. No source edits beyond existing scope.",
+      "prompt": "SESSION VERIFICATION — BEFORE BEGINNING\nIs this the right session for this prompt?\nVerify your actual session identity, environment, assigned workstream, exclusive execution authority, target branch and current remote HEAD or detached source pin against the live Director manifest and coordination issue #8. Do not infer identity merely from this prompt or its intended title.\nIf this is the correct authorized session and all existing dispatch gates pass, confirm your identity and proceed immediately with the assignment below without asking for another user approval. If identity, authority, scope, environment or branch cannot be verified, stop before edits or execution and explain the mismatch or blocker; identify the correct execution session and its verified direct link if available. Do not create competing claims, duplicate work, or change files before verification.\n\nDD-00 DIRECTOR — 2026-12-07 13:57 EST CONTINUATION\nProject-wide 69.15%, remaining 30.85%. Assignment P13-D08-AG-SHOWCASE-RESTORE\nBranch work/preview13-showcase-restoration\nExact verified HEAD/pin b697ef7ee81d7e5300121fb9e69e0cc3b1ee22a4\nSole Antigravity local Windows implementation of bounded isolated showcase restoration on work/preview13-showcase-restoration from exact 8923d291ff5efcd8bef6eceb08fbc21832c295b8. Owner confirmed original d08724b7b3908bef7e3df8e29405ad8fc812ed19 visual baseline. Recover source geographic coverage (8,681 building records, 2,460 roads, 460 rail records, 2,922 open spaces; producer reports 8,517 mounted reference buildings) through existing or compatible render-only sector architecture. Reconcile canonical IDs/footprints/ground transforms and protected existing owners with DD-10; do not double-mount existing 974 shells, T04.4, 165 Park13 owners, A01-A03 or legacy terrain/roads. Preserve authoritative gameplay/damage/repair/collision/water, camera modes and single PERF01. Recover continuous terrain, mapped roads/rail/open spaces/vegetation, appropriate rowhouse/landmark LOD and streetscape. Verify reported PMA fence conflict against exact source/owner and actual geometry; narrow corrective proposal coordinated with DD-10, no unsupported placement. Implement default-on candidate only with explicit diagnostic off fallback; preserve all quality presets' geographic coverage. No merge of historical whole branch, no staging edits, no production/public promotion. Existing camera and legacy claims not reused for this distinct branch; one unique claim after verification. DD-03 sole staging integration, DD-09 geographic QA, DD-13 startup/performance owner. Continue approved read-only testing separately.\n2026-12-07 13:57 EST: continue existing claim #7474333083 at new exact registered checkpoint b697ef7ee81d7e5300121fb9e69e0cc3b1ee22a4. Prioritize private delivery independent of DD-03 identity blocker. Sole existing AG executor may make one narrowly scoped CI trigger-only change on its own restoration branch to add this branch to existing preview13-c02 push filters; no job/permission/test weakening, staging edits or promotion. Verify exact resulting SHA, full CI jobs, native extracted standard-launch/no-query and diagnostic rollback; publish exact package evidence and private owner-local launch route. Preserve 059ec699 as separately reviewed rollback. DD-09 verifies delta against prior private acceptance. No new implementation claim. Reconcile changed HEAD with receipts before further edits.\nPer-ID geographic coverage and approved exclusion crosswalk, zero duplicate owners/critical route intersections, eight matched 1280x720 day/night screenshots against exact showcase, default normal launcher/no query coverage, diagnostic-off fallback, Mobile/Balanced/Cinematic matched native timings and resource counts, ordinary gameplay/aim/retry/water/H01/M01/G07/one PERF01 regression, exact source and package manifest, no production promotion. Distinguish real evidence from source estimates and native PC from physical Android.\nPost continuation receipt to issue #8; reuse existing claim, no automatic launch or merge.",
       "execution_registry": {
         "displayed_title": "Google Antigravity local session",
         "environment": "Isolated Windows checkout, native Edge WebGL",
-        "status": "delivered_candidate_review_pending",
+        "status": "checkpoint_verified_receipt_pending",
         "identity_evidence": "Owner-confirmed showcase baseline and submitted read-only comparison dated 2026-12-07 01:38:24 EST; verify identity before edits.",
         "direct_link_status": "unavailable",
         "verified_date_et": "2026-12-07",
@@ -734,11 +743,12 @@
         "delivery_ref": 7474675466
       },
       "latest_evidence": {
-        "checkpoint": "059ec699a4251e254a1d510e4e713e26b0d4bba7",
+        "checkpoint": "b697ef7ee81d7e5300121fb9e69e0cc3b1ee22a4",
         "claim": 7474333083,
         "delivery": 7474675466,
         "previous_checkpoint": "ce1c7ed4ce64d1b7d676aa5175006c589a7b2a54",
-        "disposition": "Source candidate registered, independent acceptance pending. Exact remote verified two commits beyond staging, crosswalk 8681 unique IDs/8511 admitted/170 excluded, producer native/ZIP evidence only, no exact push CI runs returned. DD09 verify six route exclusions particularly Uptown Theater li-1000272 and equivalents, road/open-space crosswalk, overlap/terrain and matched views. DD03 verify package assets incl broad-street dependencies, ordinary default and explicit legacy rollback, unchanged owner/water/PERF01, exact CI before staging intake. Preserve candidate, only narrow authorized corrections after findings."
+        "disposition": "Verified remote fast-forward, 6 route-only reconciliations, 8517 admitted/164 aliases, 8681 unique IDs. Native/CI acceptance pending; no producer delivery receipt for new SHA observed.",
+        "prior_checkpoint": "059ec699a4251e254a1d510e4e713e26b0d4bba7"
       },
       "ddpcc_routing": {
         "request_id": "94e54f79-001c-4e22-86dd-abc4a580486c",
@@ -752,27 +762,32 @@
       "assignment_id": "P13-D08-REVIEW-GEOGRAPHY",
       "worker_id": "DD-09",
       "branch": "work/preview13-showcase-restoration",
-      "observed_head": "059ec699a4251e254a1d510e4e713e26b0d4bba7",
+      "observed_head": "b697ef7ee81d7e5300121fb9e69e0cc3b1ee22a4",
       "base_commit": "059ec699a4251e254a1d510e4e713e26b0d4bba7",
       "status": "ready",
       "mode": "read-only-review",
-      "objective": "Distinct read-only geographic acceptance of delivered restoration candidate, continuing DD-09 existing GVA v1.0 review #7473966449; no implementation claim, branch edits or merge. Original reference d08724b7b3908bef7e3df8e29405ad8fc812ed19. Verify six route exclusions, notably Uptown Theater, owner aliases, road/open-space coverage, terrain, duplicate geometry, actual paired screenshots, explicit ACCEPT/HOLD for private intake; distinguish critical blockers and nonblocking refinements.",
+      "objective": "Distinct read-only geographic acceptance of delivered restoration candidate, continuing DD-09 existing GVA v1.0 review #7473966449; no implementation claim, branch edits or merge. Original reference d08724b7b3908bef7e3df8e29405ad8fc812ed19. Verify six route exclusions, notably Uptown Theater, owner aliases, road/open-space coverage, terrain, duplicate geometry, actual paired screenshots, explicit ACCEPT/HOLD for private intake; distinguish critical blockers and nonblocking refinements.\n2026-12-07: prior #7487955554 scoped private acceptance remains tied to 059ec699 only. Read-only delta review b697ef7ee81d7e5300121fb9e69e0cc3b1ee22a4; verify six route reconciliations, critical landmark coverage, omitted feature evidence, no duplicate owners; no repeat full audit unless needed. Report exact disposition.",
       "acceptance": "Exact source evidence, eight matched captures or explicitly missing evidence, geographic exclusion disposition, explicit ACCEPT/HOLD. No production promotion.",
       "execution_registry": {
         "displayed_title": "DD-09 (existing geographic/showcase QA identity; exact chat title unverified)",
         "environment": "Read-only GitHub/source evidence review",
         "identity_evidence": "Prior GVA report #7473966449; registered existing DD-09 review identity; worker must verify actual session.",
         "direct_link_status": "unavailable",
-        "status": "authorized_pending_continuation_receipt",
+        "status": "delta_review_pending",
         "verified_date_et": "2026-12-07"
       },
-      "prompt": "SESSION VERIFICATION — BEFORE BEGINNING\nIs this the right session for this prompt?\nVerify your actual session identity, environment, assigned workstream, exclusive execution authority, target branch and current remote HEAD or detached source pin against the live Director manifest and coordination issue #8. Do not infer identity merely from this prompt or its intended title.\nIf this is the correct authorized session and all existing dispatch gates pass, confirm your identity and proceed immediately with the assignment below without asking for another user approval. If identity, authority, scope, environment or branch cannot be verified, stop before edits or execution and explain the mismatch or blocker; identify the correct execution session and its verified direct link if available. Do not create competing claims, duplicate work, or change files before verification.\n\nDD-00 DIRECTOR — DDPCC APPROVED ROUTING TEST\nDDPCC request: 94e54f79-001c-4e22-86dd-abc4a580486c\nProject completion: 68.91%; remaining 31.09%; functional readiness 95%.\nAssignment: P13-D08-REVIEW-GEOGRAPHY\nRepository: erin6374/dragon-defense-play\nTarget branch: work/preview13-showcase-restoration\nVerified HEAD / detached pin: 059ec699a4251e254a1d510e4e713e26b0d4bba7\nExisting claim or review receipt: read-only continuation #7473966449; no implementation claim\nPrior Director authorization: #7475098730; read the current manifest and tagged DDPCC coordination report in issue #8.\nDistinct read-only geographic acceptance of delivered restoration candidate, continuing DD-09 existing GVA v1.0 review #7473966449; no implementation claim, branch edits or merge. Original reference d08724b7b3908bef7e3df8e29405ad8fc812ed19. Verify six route exclusions, notably Uptown Theater, owner aliases, road/open-space coverage, terrain, duplicate geometry, actual paired screenshots, explicit ACCEPT/HOLD for private intake; distinguish critical blockers and nonblocking refinements.\nPost one continuation receipt using the required fields, including the DDPCC request line on its own. Reuse existing exclusive claim; no automatic launch or merge. Report exact SHA, actual tests, blockers and Eastern Time timestamp. No source edits beyond existing scope.",
+      "prompt": "SESSION VERIFICATION — BEFORE BEGINNING\nIs this the right session for this prompt?\nVerify your actual session identity, environment, assigned workstream, exclusive execution authority, target branch and current remote HEAD or detached source pin against the live Director manifest and coordination issue #8. Do not infer identity merely from this prompt or its intended title.\nIf this is the correct authorized session and all existing dispatch gates pass, confirm your identity and proceed immediately with the assignment below without asking for another user approval. If identity, authority, scope, environment or branch cannot be verified, stop before edits or execution and explain the mismatch or blocker; identify the correct execution session and its verified direct link if available. Do not create competing claims, duplicate work, or change files before verification.\n\nDD-00 DIRECTOR — 2026-12-07 13:57 EST CONTINUATION\nProject-wide 69.15%, remaining 30.85%. Assignment P13-D08-REVIEW-GEOGRAPHY\nBranch work/preview13-showcase-restoration\nExact verified HEAD/pin b697ef7ee81d7e5300121fb9e69e0cc3b1ee22a4\nDistinct read-only geographic acceptance of delivered restoration candidate, continuing DD-09 existing GVA v1.0 review #7473966449; no implementation claim, branch edits or merge. Original reference d08724b7b3908bef7e3df8e29405ad8fc812ed19. Verify six route exclusions, notably Uptown Theater, owner aliases, road/open-space coverage, terrain, duplicate geometry, actual paired screenshots, explicit ACCEPT/HOLD for private intake; distinguish critical blockers and nonblocking refinements.\n2026-12-07: prior #7487955554 scoped private acceptance remains tied to 059ec699 only. Read-only delta review b697ef7ee81d7e5300121fb9e69e0cc3b1ee22a4; verify six route reconciliations, critical landmark coverage, omitted feature evidence, no duplicate owners; no repeat full audit unless needed. Report exact disposition.\nExact source evidence, eight matched captures or explicitly missing evidence, geographic exclusion disposition, explicit ACCEPT/HOLD. No production promotion.\nPost continuation receipt to issue #8; reuse existing claim, no automatic launch or merge.",
       "ddpcc_routing": {
         "request_id": "94e54f79-001c-4e22-86dd-abc4a580486c",
         "section": "Architecture & Neighborhood / QA",
         "disposition": "approved_routed_receipt_pending",
         "existing_claim": "read-only continuation #7473966449; no implementation claim",
         "verified_head": "059ec699a4251e254a1d510e4e713e26b0d4bba7"
+      },
+      "latest_evidence": {
+        "prior_pin": "059ec699a4251e254a1d510e4e713e26b0d4bba7",
+        "prior_disposition_ref": 7487955554,
+        "disposition": "Private geographic intake acceptance for prior pin only, full visual parity held. Delta review new exact pin, six route clips, transformed geometry, omitted features, no route overlap or new owner. Explicit ACCEPT/HOLD for new candidate. No implementation claim."
       }
     }
   ],
@@ -832,7 +847,8 @@
         }
       ],
       "held": "Historical waiting assignments, DD-06/DD-08/DD-12 redundant review, unregistered external utilities/Explorer/assets/Viewer/Gemini not automatically dispatched. No duplicate claims or merge."
-    }
+    },
+    "latest_continuation": "2026-12-07 13:57 EST: verified restoration b697ef7, GP01 8369e712, Explorer d7dd0e31. Existing Antigravity claim may perform narrowly scoped isolated CI trigger-only change and package verification; DD03 remains sole staging writer, blocked identity, no transfer. DD09 scoped prior-pin acceptance and delta review registered. DD10 blocked identity, no transfer. No auto launch. DDPCC not prerequisite."
   },
   "progress_baseline": {
     "date_et": "2026-12-06",
@@ -914,11 +930,11 @@
   },
   "progress_current": {
     "date_et": "2026-12-07",
-    "overall_exact": 68.91,
+    "overall_exact": 69.15,
     "overall_rounded": 69,
-    "remaining_exact": 31.09,
+    "remaining_exact": 30.85,
     "preview_readiness_estimate": 95,
-    "previous_exact": 66.93,
+    "previous_exact": 68.91,
     "categories": [
       {
         "category": "Core gameplay and campaign",
@@ -967,7 +983,7 @@
       },
       {
         "category": "Live Street Explorer and racing",
-        "percent": 59,
+        "percent": 62,
         "weight": 8
       },
       {
@@ -993,8 +1009,10 @@
       7473966449,
       7474019931,
       7474333083,
-      7474675466
+      7474675466,
+      7487955554,
+      7488198279
     ],
-    "caveat": "Provisional weighted estimates: architecture64→76 and integration45→48 for independently verified source delivery/crosswalk only. Visual parity, native performance, actual package and physical Android unaccepted. Functional readiness 95% unchanged. No default staging promotion."
+    "caveat": "Provisional weighted estimate +0.24pp for verified Explorer v0.9 source delivery (62 rounded); no extra credit for restoration delta or standalone GP01 before host/native acceptance. 95% functional readiness estimate unchanged. DD03/DD10 identity blocked; no staging promotion."
   }
 }
