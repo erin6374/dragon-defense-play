@@ -1,3 +1,25 @@
+# Live Street Explorer 0.9.0 — LSE-09 stability milestone
+
+December 7, 2026, Eastern Time. Registered v0.8.0 127c4d5f001d3441ef62b51fc1ff69dcfa4a8813 remains preserved. Continuation #7488043057; last actual independent native Explorer report remains AG #7462854777 for v0.6.0. No v0.8 or v0.9 native acceptance received as of this implementation batch.
+
+## Changes
+- Touch ownership per pointer, simultaneous throttle/steering, release/cancel synchronization, settings release controls and apply brake while open; settings close on launch/race/destination/reset and start collapsed. Hidden controls no longer receive input. Narrow portrait wheel suppressed through 380px, reduced short-width pedals, bounded settings and dashboard sizing. These changes need native verification.
+- Additional cockpit speed/gear gauges, explicit nearby debris/emergency warnings, safe exit and stopped vehicle lateral slip reset. Competitive ranking now breaks ties using within-leg progress without granting unearned gates or laps; existing swept path-following AI preserved.
+- Pedestrian and player walking use oriented vehicle envelope clearance, allowing an already overlapping walker to escape but preventing deeper penetration. Player walking also avoids temporary debris. Vehicle-specific suspension and collision response from v0.8 preserved.
+- Shared observer freshness explicitly exposed; existing request cancellation/retry and synthetic clock retained. No new authoritative connection, no multiplayer vehicle synchronization. Updated launcher/server and browser acceptance script for v0.9.0.
+- Restored showcase read-only compatibility: see restoration-compatibility-v09.json. Exact restoration candidate 059ec699a4251e254a1d510e4e713e26b0d4bba7 crosswalk admits all 139 existing Explorer shells; 0 excluded or unmatched, identical offset [255.88,-.34,22.06]. Mapped data, viewer parcels and Broad street surface exact blobs match; Park13 renderer differs. Restoration has 8511 admitted of 8681 buildings and 2460 source roads. This is ID/coordinate compatibility, not proof of matching final geometry or collision. Future selective reuse only after DD-09 geographic acceptance, Park13 diff, protected route/owner and exact footprint/height checks, collision/grade/route tests, performance budget and new map identity. No main-game or renderer modification; no new architecture imported.
+
+## Verification
+153/153 actual V8 logic checks: prior 134 (including 11 walking) plus 19 new milestone09 checks. Exact module/test bodies, equivalent assertions and Node FS/VM shims. HTML and visual module syntax parsed, 61 unique IDs and no missing JS lookup IDs. New checks cover per-pointer input, within-leg rank, hazard warning, observer freshness, oriented pedestrian clearance and escape. Updated test_release_browser.py is prepared, not executed; full checkout DNS unavailable in authoring container and previous browser restriction remains unresolved. No new native, physical Android, Windows launcher, LAN or full player race acceptance claimed. Request independent exact candidate test.
+
+## Launch
+Extract full exact checkout; run experiments/live-street-explorer/Start-Street-Explorer.cmd (Python 3.8+). Open http://127.0.0.1:8778/experiments/live-street-explorer/. For same trusted LAN, run Start-Street-Explorer.cmd lan; on Android open http://PC-LAN-IP:8778/experiments/live-street-explorer/. In Settings choose Join LAN events on each client, close Settings to drive. Server health http://127.0.0.1:8778/__lse/health. No public port forwarding.
+
+## Progress proposal
+Director project baseline 68.91% retained. Explorer 59% (prior detailed estimate 59.14%) → 62.29% engineering estimate, equal weights: walking 75→78, driving 70→73, racing 65→69, street environment 63→65, shared events 59→61, multiplayer 45→47, device compatibility 37→43. Runtime acceptance remains separate. No Codex/Work or main interface edits.
+
+## Previous checkpoint documentation (preserved)
+
 # Live Street Explorer 0.8.0 — playable polish candidate LSE-08
 
 December 6, 2026, Eastern Time. Owner/DD-00 continuation #7470592150; preserved v0.7.0 530dbcd6eaa2d8cb04fbfbcca1f0e0d62e09185c and native-audited v0.6.0 b80c06c9acbdd7f8a0360a25252aebe21227f430. Read Antigravity #7462854777: actual Windows Edge WebGL v0.6 boot 1040.2ms, 122 parcels +165 Park13 +139 shells + school mesh, walking 35–60 FPS / p95 16.8ms, all three vehicles and courses, driving/cameras/hazard race and two-client LAN observer verified; mobile 390x844 and 844x390 touch emulated, physical Android unavailable. These are the producer-reported v0.6 results, not v0.8 acceptance.
