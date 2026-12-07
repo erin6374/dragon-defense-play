@@ -1,3 +1,35 @@
+# Live Street Explorer 0.10.0 — LSE-11 shared environment preparation
+
+December 7, 2026, Eastern Time. Director #7495049350 / LSE-11 continuation #7495975464. Source v0.9.0 d7dd0e31bf9951f3ee533a7ed335c49d639fed51 and compact v0.9 package 03a00ba23abd576883cc090c7afa9c49dce786be preserved.
+
+## Implementation
+- Vehicle exit now evaluates oriented vehicle envelopes, both side doors and front/rear alternatives, terrain bounds, buildings, active responders and debris; it gives a clear warning if no exit is safe. This fixes both lateral doors being rejected by the former center-distance threshold.
+- Competitive rank projects position onto the currently earned stadium leg, including bends; off-course positions cannot earn within-leg credit. Ordered gates remain the authority.
+- Observer compares raw host elapsed time instead of latency-adjusted estimates; a valid next reply with reduced RTT is no longer falsely discarded. It rejects older receipts/raw timestamps, caps extrapolation, preserves generation resets and the existing synthetic protocol. No authoritative connection.
+- Android uses the same fixed exit and race/observer paths. Existing per-pointer controls and HUD retained; no new physical Android test.
+- New environment-compatibility.mjs consumes the producer's canonical crosswalk, checks exact coordinate frame/inventory, resolves aliases only against explicitly loaded owners, holds clipped geometry, and admits visual-only local owner overlays. No geographic dataset copied or created. No map geometry or main runtime changed. New audit-canonical-environment.mjs reads a separate canonical checkout and validates exact crosswalk/dataset Git blob hashes and dataset SHA-256 before reporting. This CLI is prepared, not executed on a full checkout in authoring environment; the same pure adapter was actually executed on the exact fetched crosswalk.
+
+## Shared environment intake plan
+Canonical candidate b697ef7ee81d7e5300121fb9e69e0cc3b1ee22a4; DD09 #7495943258 conditional private geographic intake, native/CI/package acceptance pending. Do not promote or copy this candidate indiscriminately. Canonical crosswalk handoff/showcase-restoration-crosswalk.json blob 0b4f73f05baf56eb161dc2cf1e9b53875c8683ea; expanded data broad-street/expanded-neighborhood-data.json blob 44485d26bc7510e0f26075312eee837de328aaab. Reuse approved renderer modules src/rendering/expanded-neighborhood-layers.js, expanded-architecture-shell.js and the canonical intake logic src/simulation/expanded-architecture-intake.js as permitted, without the main game loop. Existing base mapped-data.json and viewer-parcels.js match; Park13 renderer differs. Read-only exact crosswalk analysis: 8517 admitted, 164 protected aliases, six route reconciliations; 139/139 existing shell IDs admitted, none clipped/held. All 164 aliases resolved when their explicit owner was supplied in a test set (not proof loaded); six clipped owner IDs held even when local IDs supplied. Coordinate offset [255.88,-.34,22.06] (expanded local frame); viewer-ground frame only applies X/Z; terrain datum -.58m. Axis X along Broad, Y up, Z across. Do not apply offsets twice.
+
+Future shared map integration must use a versioned canonical package identity with immutable source hash, renderer/geometry/collision/terrain revision, route and owner inventory; no automatic unreviewed map upgrades. Geographic admission requires exact transformed footprints/heights, protected-route and ownership reconciliation, identical visible/collision geometry, clearance and floor tests, spawn/exit/race validation, mobile LOD/performance and explicit new map ID. Preserve unresolved Park13, clipped footprints, PMA and omitted route/open-space issues for producer correction; no duplication of the renderer.
+
+## Shared events requirements (design only; no external schema change)
+- Main game authoritative; Explorer read-only for world events. Local walking, driving and races remain local until separately approved interaction authority exists. Synthetic timeline explicitly labeled and isolated.
+- Common map identity and owner registry, explicit coordinate frame/units, session generation, monotonically ordered sequence/time, bounded snapshot size, complete snapshot on late join/reconnect, deduplication, expiration/tombstones and stale-state indication. No silent fallback to unrelated map or synthetic events.
+- Traffic: stable vehicle ID, kind, pose/yaw/speed and occupancy envelope; a single producer per vehicle, interpolate between valid snapshots. Avoid duplicate local traffic when shared authoritative entities are admitted. Preserve player collisions locally without writing authority.
+- Meteors: stable ID, position/velocity/impact prediction or sampled trajectory, impact ID/location/time; render from shared state rather than independently spawning. Debris: stable IDs, geometry/envelope, activation/removal and collision clearance; do not invent debris on receipt of unknown event.
+- Destruction: canonical building/damage owner ID, versioned state/revision, persistent damage stage and repair/removal, distinct visual-only overlays vs collision/structural changes. Reject missing/ambiguous owner, hold clipped geometry. A future agreed contract needs producer/consumer tests, packet loss/restart, replay/late join and two actual games on same map/time. No authority interface changed here.
+
+Run metadata audit from experiments/live-street-explorer with Node: node audit-canonical-environment.mjs "PATH_TO_APPROVED_RESTORED_CHECKOUT". It will refuse mismatched source hashes. This is not an import.
+
+## Verification
+184/184 source logic assertions (153 prior plus 31 new). Exact module/test bodies executed with V8 and equivalent assertion/FS/VM shims; HTML and visual syntax checks; 61 unique IDs/no missing lookups. Actual canonical crosswalk adapter executed as described above. Native browser harness updated, not run; independent Antigravity acceptance of compact v0.9 remains outstanding and v0.10 will require its own native acceptance. No claims of Windows/Android native execution, actual shared-map geometry, authoritative synchronization or network performance.
+
+## Launch
+Full checkout: experiments/live-street-explorer/Start-Street-Explorer.cmd, Python 3.8+. Add lan argument for trusted LAN Android. v0.9 compact package remains the smaller previously published fallback, with root launchers. New development checkpoint is not a native-certified release.
+
+## Previous checkpoint documentation
 # Live Street Explorer 0.9.0 — LSE-09 stability milestone
 
 December 7, 2026, Eastern Time. Registered v0.8.0 127c4d5f001d3441ef62b51fc1ff69dcfa4a8813 remains preserved. Continuation #7488043057; last actual independent native Explorer report remains AG #7462854777 for v0.6.0. No v0.8 or v0.9 native acceptance received as of this implementation batch.
