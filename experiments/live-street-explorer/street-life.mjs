@@ -114,3 +114,29 @@ export function vehicleClearance(p,v){const f=forward(v.yaw||0),along=clamp((p.x
 // A responder may move into a waiting walker's envelope between snapshots.
 // Never move farther inside, but permit a clear escape instead of trapping them.
 export function pedestrianVehicleBlocked(from,to,vehicles,margin=.65){return vehicles.some(v=>{const before=vehicleClearance(from,v),after=vehicleClearance(to,v);return after<margin&&(before>=margin||after<before-1e-6);});}
+
+// Exit candidates are tested against the oriented vehicle envelope rather
+// than a center-distance sphere, which rejected both lateral door positions.
+export function exitPositions(car){
+ const f=forward(car.yaw),right={x:-f.z,z:f.x};
+ return [{x:car.x+right.x*2.3,z:car.z+right.z*2.3},{x:car.x-right.x*2.3,z:car.z-right.z*2.3},{x:car.x-f.x*3.2,z:car.z-f.z*3.2},{x:car.x+f.x*3.2,z:car.z+f.z*3.2}];
+}
+export function canExitVehicle(p,vehicles,blocked,bounds){
+ return p.x>=bounds[0]+.32&&p.x<=bounds[1]-.32&&p.z>=bounds[2]+.32&&p.z<=bounds[3]-.32&&!blocked(p.x,p.z)&&vehicles.every(v=>vehicleClearance(p,v)>=.42);
+}
+// Racing rank projection must not give a pre-start racer the next-lap score.
+// Use distance along the actual stadium course when available, bounded to
+// the currently earned gate leg. Preserve the existing gate-order authority.
+export function gateLegProgress(r,pose,track){
+ if(!track||!Number.isFinite(track.length)||!r?.gates?.length||!pose||r.finished)return legProgress(r,pose);
+ const gate=r.gates[r.index],prev=r.index?r.gates[r.index-1].s:0;
+ if(!Number.isFinite(gate?.s)||!Number.isFinite(prev)||gate.s<=prev)return legProgress(r,pose);
+ const span=gate.s-prev,steps=Math.max(2,Math.ceil(span/2));let best=Infinity,t=0;
+ for(let i=0;i<=steps;i++){const u=i/steps,q=track.at(prev+span*u),dist=(q.x-pose.x)**2+(q.z-pose.z)**2;if(dist<best){best=dist;t=u;}}
+ // Off-course positions must not leap forward to an unrelated leg endpoint.
+ return best>36?legProgress(r,pose):Math.min(.999,t);
+}
+export function trackRank(player,pose,opponents,poses,track){
+ const progress=(r,p)=>(r.lap-1)*r.gates.length+r.index+gateLegProgress(r,p,track);
+ return 1+opponents.filter((r,i)=>r.finished?(player.finished?r.elapsed<player.elapsed:true):!player.finished&&progress(r,poses[i])>progress(player,pose)+1e-7).length;
+}
