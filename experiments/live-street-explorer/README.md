@@ -1,3 +1,26 @@
+# Live Street Explorer 0.8.0 — playable polish candidate LSE-08
+
+December 6, 2026, Eastern Time. Owner/DD-00 continuation #7470592150; preserved v0.7.0 530dbcd6eaa2d8cb04fbfbcca1f0e0d62e09185c and native-audited v0.6.0 b80c06c9acbdd7f8a0360a25252aebe21227f430. Read Antigravity #7462854777: actual Windows Edge WebGL v0.6 boot 1040.2ms, 122 parcels +165 Park13 +139 shells + school mesh, walking 35–60 FPS / p95 16.8ms, all three vehicles and courses, driving/cameras/hazard race and two-client LAN observer verified; mobile 390x844 and 844x390 touch emulated, physical Android unavailable. These are the producer-reported v0.6 results, not v0.8 acceptance.
+
+## Changes responding to AG audit
+
+- Portrait HUD is positioned above both pedal rows using a shared CSS geometry; landscape centered HUD uses side space between controls. Coarse-pointer settings start collapsed, persistent heading/quick-status/drive actions, separate scrollable settings body, always reachable Settings toggle. Device-specific hint copy (touch vs keyboard), touch driving help inside Settings. Steering wheel fully contained and separated from speed HUD; narrower phones suppress wheel only, not controls. Accessible expanded state and inline icon. Exit faces away from vehicle, recovery message cleared when changing vehicles, inactive local playback no longer displays conflicting offline status during LAN observation.
+- Gas release now sets throttle exactly to zero so coasting works; brake cancels gas, direction reversal cannot inherit old throttle sign, steering converges to zero. Explicit contact/scrape notice, traffic brake/steer visual feedback, nearest hazard pedestrian response and reversal after waiting at obstacle. Spatial collision index is conservative and retains prior exact polygon and radius predicate. Camera clip checks exact segment endpoint.
+- Small, pooled meteor trails, impact pulse and dragon flight bob; existing timeline and collision events unchanged. Observer aborts outstanding requests on leave and retries immediately on online/visibility return, otherwise bounded backoff. New host version and health URL, Windows Python 3.8 preflight. Both clients still independently drive; synchronized synthetic event observation only. No real Dragon Defense authoritative connection.
+- All source/asset pins unchanged; no new architectural production or main interface edits.
+
+## Launch
+
+Download/extract full exact checkout (including assets). On Windows run experiments/live-street-explorer/Start-Street-Explorer.cmd; Python 3.8+. Default URL http://127.0.0.1:8778/experiments/live-street-explorer/. Trusted same-network PC and Android: run Start-Street-Explorer.cmd lan; open http://PC-LAN-IP:8778/experiments/live-street-explorer/ on Android, use Settings > Join LAN events in both browsers. Server defaults to extended 72s/13 event synthetic scenario. Health http://127.0.0.1:8778/__lse/health. No public port forwarding. Use the full checkout, not just the experiment folder.
+
+## Executed verification and acceptance gates
+
+- 107 prior module regression checks +16 new release-polish checks +11 exact walking collision/source checks = 134/134 passed in V8 using exact test/module bodies and equivalent Node assertions/FS/VM shims. HTML module body and visual module syntax parsed; all HTML IDs unique and JS lookup IDs present. Spatial collision index matched old exact predicate at 42,262 synthetic test points (429 fixture polygons including holes, both radius values, deterministic random and bin boundaries); zero discrepancies. This is not a measured performance gain or actual-map full parity result.
+- New test_release_browser.py prepared (NOT executed here), four viewport layouts including 1280x720 desktop and touch 390x844 / 844x390 / 320x640; check wheel/pedal/HUD bounds, settings reachability, hints, LAN generation and clock difference. Existing test_host_scenarios.py and test_observer_browser.py also available. Request Antigravity native Edge test of exact new SHA; check actual steering/acceleration release, mobile panels/controls and full playthrough, disconnect/rejoin and server restart, compare two browsers and capture screenshots, metrics, errors. Need physical Android/Windows package acceptance. No claim of v0.8 native or physical test.
+- Progress: Director project 66.22% / LSE 55%. Reconstructed equal-weight starting categories (not historical per-category measurements): walking 72, driving 65, racing 62, environment 60, shared events 55, multiplayer 40, devices 31 (average 55). Current engineering estimates walking 75, driving 70, racing 65, environment 63, shared events 59, multiplayer 45, devices 37 (average 59.14%). Modest increase, native validation still outstanding. Keep project 66.22% pending Director reconciliation.
+
+## Previous checkpoint documentation (preserved)
+
 # Live Street Explorer 0.7.0 — LSE-07
 
 Owner/DD-00 continuation #7462737493. Prior 0.6.0 audit pin b80c06c9acbdd7f8a0360a25252aebe21227f430 (#7455599501) remains immutable. Antigravity read-only audit receipt #7462729293; no actual LSE findings posted to issue #8 at the final pre-publication review of 296 comments. Do not conflate the v0.6 audit with v0.7 acceptance.
