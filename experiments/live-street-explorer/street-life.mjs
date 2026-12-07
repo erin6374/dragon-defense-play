@@ -134,7 +134,7 @@ export function gateLegProgress(r,pose,track){
  const span=gate.s-prev,steps=Math.max(2,Math.ceil(span/2));let best=Infinity,t=0;
  for(let i=0;i<=steps;i++){const u=i/steps,q=track.at(prev+span*u),dist=(q.x-pose.x)**2+(q.z-pose.z)**2;if(dist<best){best=dist;t=u;}}
  // Off-course positions must not leap forward to an unrelated leg endpoint.
- return best>36?legProgress(r,pose):Math.min(.999,t);
+ return best>36?0:Math.min(.999,t);
 }
 export function trackRank(player,pose,opponents,poses,track){
  const progress=(r,p)=>(r.lap-1)*r.gates.length+r.index+gateLegProgress(r,p,track);
