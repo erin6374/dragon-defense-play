@@ -53,7 +53,7 @@ import {createOrbitalTheater} from './rendering/orbital-theater.js';
 import {createCinematicSky,disasterSkyIntensity} from './rendering/cinematic-environment.js';
 import {createPhiladelphiaSkyline} from './rendering/philadelphia-geometry-skyline.js';
 import {skylineCameraRayX,skylineParallaxX} from './core/skyline-position.js';
-import {batchVehicleVisuals,batchVehicleArticulations} from './rendering/vehicle-batch.js';
+import {batchVehicleVisuals,batchVehicleArticulations,batchStaticParkedCar} from './rendering/vehicle-batch.js';
 import {createFrameHealth} from './core/frame-health.js';
 import {installWebGLResourceAudit} from './core/webgl-resource-audit.js';
 import {createDistantMeteorVisual} from './rendering/distant-meteors.js';
@@ -67,6 +67,7 @@ import {createDisasterRealism} from './rendering/disaster-realism-exp.js';
 import {createAdaptiveCameraController,normalizeCameraMode} from './rendering/adaptive-camera.js';
 import {objectiveProjection} from './simulation/c02-objective-projection.js';
 import {createUrbanLifeRealism} from './rendering/showcase-urban-halos.js';
+import {getExtraParkedVehicleSpecs} from './rendering/urban-life-realism-exp.js';
 import {createVehicleGeometryCache} from './rendering/perf01/vehicle-geometry.js';
 import {collectStartupInputs} from './rendering/c02-startup.js';
 import {createCaptureLab} from './core/capture-lab.js';
@@ -91,17 +92,18 @@ import {craterProfile,craterFootprintsOverlap,isDesignatedTrainReveal,FICTIONAL_
 
 import {createVisualMaterials,enhanceDragon,enhanceCar,enhanceHelicopter,createCinematicWeather} from './rendering/cinematic-assets.js';
 const previewOptions=new URLSearchParams(location.search);
-const perf01Enabled=previewOptions.get('perf01')==='1';
-// Private showcase opt-in; explicit zero overrides showcase mode.
-const showcaseDisasterEnabled=previewOptions.get('disasterRealism')==='1'||(previewOptions.get('showcase')==='1'&&previewOptions.get('disasterRealism')!=='0');
-const showcaseOptIn=key=>previewOptions.get(key)==='1'||(previewOptions.get('showcase')==='1'&&previewOptions.get(key)!=='0');
+const showcaseRollback=previewOptions.get('showcase')==='0'||previewOptions.get('archExp')==='0';
+const perf01Enabled=previewOptions.get('perf01')!=='0';
+// Restored showcase active by default; explicit ?showcase=0 / ?archExp=0 / ?<key>=0 provides diagnostic rollback.
+const showcaseDisasterEnabled=previewOptions.get('disasterRealism')!=='0'&&(!showcaseRollback||previewOptions.get('disasterRealism')==='1');
+const showcaseOptIn=key=>previewOptions.get(key)==='1'||(!showcaseRollback&&previewOptions.get(key)!=='0');
 const showcaseVehicleVisual=showcaseOptIn('vehicleVisual')?Object.freeze({metalness:.42,roughness:.30}):null;
 let showcaseUrban=null;
 let showcaseDisaster=null;
 let showcaseContactSequence=0,showcaseLastContact=null;
 function resetShowcaseDisaster(){showcaseUrban?.reset();showcaseDisaster?.reset();showcaseContactSequence=0;showcaseLastContact=null;}
-const combinedPreview=previewOptions.get('c02')==='1'||previewOptions.get('c01')==='1';
-const t01DestructionPreview=(previewOptions.get('t01')??(combinedPreview?'1':'0'))==='1';
+const combinedPreview=previewOptions.get('c02')!=='0'&&previewOptions.get('c01')!=='0';
+const t01DestructionPreview=(previewOptions.get('t01')??(combinedPreview?'1':'0'))!=='0';
 let visualWorldEnabled=previewOptions.get('visualWorld')==='1';
 const mobileVisual=window.matchMedia('(pointer:coarse)').matches;
 let visualPreset=mobileVisual?'mobile':'balanced';
@@ -194,7 +196,7 @@ function meteorEntryHeight(z,size,minimum=330){
  const base=Math.max(minimum,325+Math.random()*35);
  return base+(size||1)*2.0;
 }
-const camera=new THREE.PerspectiveCamera(streetView.fov,1,1,1600),renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:new URLSearchParams(location.search).get('qa')==='1'});
+const camera=new THREE.PerspectiveCamera(streetView.fov,1,1,showcaseRollback?1600:2100),renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:new URLSearchParams(location.search).get('qa')==='1'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));window.pixelArtMode=false;renderer.shadowMap.enabled=!window.matchMedia('(pointer:coarse)').matches;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;document.body.prepend(renderer.domElement);applyVisualPreset();const graphicsDropdown=document.getElementById('graphics');if(graphicsDropdown)graphicsDropdown.value=visualPreset;
 scene.add(new THREE.HemisphereLight(0xe9f2ff,0x6d6871,1.06));const sun=new THREE.DirectionalLight(0xfff3da,2.20);sun.position.set(-22,36,24);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.025;sun.shadow.bias=-.0002;Object.assign(sun.shadow.camera,{left:-140,right:140,top:75,bottom:-55,near:1,far:160});scene.add(sun);
 const moonLight=new THREE.DirectionalLight(0xa5c6f5,0);moonLight.position.set(45,62,28);scene.add(moonLight);
@@ -467,17 +469,23 @@ import {buildNeighborhood} from './neighborhood.js';
 import {legacyMeteorBudget} from './simulation/legacy-building-damage.js';
 import {loadPark13Expansion} from './rendering/park13-expansion.js';
 const viewerGrid=await loadViewerGrid();
-const park13Data=combinedPreview||t01DestructionPreview||previewOptions.get('park13')==='1'?await loadPark13Expansion():null;
+const park13Data=previewOptions.get('park13')!=='0'&&(combinedPreview||t01DestructionPreview||previewOptions.get('park13')==='1')?await loadPark13Expansion():null;
 const neighborhood=buildNeighborhood({scene,staticGroup,block,material,visualBank,grid:viewerGrid,park13Data,park13TreesPreview:new URLSearchParams(location.search).get('park13trees')==='preview',park13InteriorPreview:new URLSearchParams(location.search).get('park13Interiors')==='1',t01DestructionPreview,
  sparsePresentationRestore:perf01Enabled&&previewOptions.get('perf01Reset')!=='0'});
-const expandedArchitectureEnabled=previewOptions.get('archExp')==='1';
+const expandedArchitectureEnabled=previewOptions.get('archExp')!=='0'&&previewOptions.get('showcase')!=='0';
+function setLongRangePlaceholdersHidden(hidden){
+ for(const tier of neighborhood.longRange?.tiers||[])if(tier?.group)tier.group.visible=!hidden;
+ for(const child of neighborhood.longRange?.root?.children||[])if(child.isMesh&&!child.isInstancedMesh&&!child.isPoints)child.visible=!hidden;
+}
 const t044Architecture=createT044Architecture(staticGroup,
- previewOptions.get('t044')==='1'||(expandedArchitectureEnabled&&previewOptions.get('t044')!=='0'));
+ previewOptions.get('t044')!=='0'&&(previewOptions.get('t044')==='1'||expandedArchitectureEnabled));
 const expandedArchitecture=createExpandedArchitecture(staticGroup,{
  enabled:expandedArchitectureEnabled,
  awaitPrewarm:perf01Enabled,
  showcaseAtmos:showcaseOptIn('exp3Atmos')||adaptiveCamAvailable,adaptiveCamera:adaptiveCamAvailable,
  authoredDetails:showcaseOptIn('authoredA01'),authoredA02:showcaseOptIn('authoredA02'),authoredA03:showcaseOptIn('authoredA03'),clearanceMeshes:neighborhood.architectureClearance,
+ craterPatchFn:neighborhood.patchCraterDiscardShader,
+ onActivatePlaceholders:setLongRangePlaceholdersHidden,
  legacyReservations:()=>neighborhood.longRange.architectureReservations(),
  activeParcels:()=>({viewers:neighborhood.targetBuildings,school:neighborhood.school,
   schoolRow:viewerGrid.rows.find(row=>row.school),park13:park13Data}),
@@ -1767,6 +1775,15 @@ for(const [i,x,z] of [[0,-43,7.3],[1,-10,7.3],[2,26,7.3],[3,-31,25.8],[4,34,25.8
  buildRoadVehicle(THREE,root,{length:3.9,bodyHex:parkedMaterials[i].color.getHex(),showcaseVisual:showcaseVehicleVisual});
  batchVehicleArticulations(THREE,root);
  batchVehicleVisuals(THREE,root,{exclude:[root.userData.headlightBeam,...(root.userData.brakes||[])]});parkedCars.push({root,destroyed:false,originalPos:new THREE.Vector3(x,-.35,z)});
+}
+if(showcaseOptIn('urbanLifeRealism')){
+ for(const spec of getExtraParkedVehicleSpecs()){
+  const root=new THREE.Group();root.position.set(spec.x,-.35,spec.z);if(spec.z>BROAD_CENTER)root.rotation.y=Math.PI;scene.add(root);
+  buildRoadVehicle(THREE,root,{length:spec.length||3.9,style:spec.style,van:!!spec.van,bodyHex:spec.hex,showcaseVisual:showcaseVehicleVisual});
+  batchVehicleArticulations(THREE,root);
+  batchStaticParkedCar(THREE,root);
+  parkedCars.push({root,destroyed:false,originalPos:new THREE.Vector3(spec.x,-.35,spec.z)});
+ }
 }
 function strikeParkedCars(x,z,radius=6){for(const c of parkedCars){if(c.destroyed||Math.abs(c.root.position.x-x)>radius||Math.abs(c.root.position.z-z)>radius)continue;
  c.destroyed=true;c.root.visible=false;
@@ -5489,7 +5506,7 @@ function togglePause(){if(!active||cinematicActive)return;paused=!paused;if(paus
 // remove game entities; simulation toggles pause the named subsystem for A/B tests.
 function applyDiagnosticSystem(key,on){
  if(key==='skyline'){skylineBackdrop.group.visible=on;skylineAir.visible=on;}
- if(key==='backgroundBuildings')neighborhood.setDecorativeVisible(on);
+ if(key==='backgroundBuildings'){neighborhood.setDecorativeVisible(on);if(on&&expandedArchitecture.snapshot().state==='ready')setLongRangePlaceholdersHidden(true);}
  if(key==='traffic')for(const c of parkedCars)c.root.visible=on&&!c.destroyed;
  if(key==='schoolModel'){
   const useActual=actualSchoolOverlayReady&&actualSchoolOverlay;
@@ -7742,7 +7759,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
   if(visible)showcaseDisaster.update(active&&!paused?cameraDt:0,{camera:renderCamera,darkness:displayedDarkness,meteors,fires:schoolFire,craters,buildings:neighborhood.targetBuildings,northBroadEntries:northBroadModels.entries,schoolDamage,wave});
  }
  t044Architecture.update(renderCamera);
- expandedArchitecture.update(renderCamera,performanceLab.isEnabled('backgroundBuildings'),{darkness:displayedDarkness,t04Weight:worldLook.weight,hazeColor:scene.fog.color,forceWestCorridor:previewOptions.get('westCorridor')==='1',...(adaptiveFrame?{apertureEnabled:adaptivePose.apertureEnabled,minAlpha:adaptivePose.minAlpha,apertureWeight:adaptivePose.apertureWeight,outlinesVisible:adaptivePose.outlinesVisible,allowProtectSideView:adaptivePose.allowProtectSideView}:{apertureEnabled:true,minAlpha:0,apertureWeight:1,outlinesVisible:false})});
+ expandedArchitecture.update(renderCamera,performanceLab.isEnabled('backgroundBuildings'),{darkness:displayedDarkness,brownout:powerGrid?powerGrid.getBrownoutFactor():1,visualPreset,t04Weight:worldLook.weight,hazeColor:scene.fog.color,forceWestCorridor:previewOptions.get('westCorridor')==='1',...(adaptiveFrame?{apertureEnabled:adaptivePose.apertureEnabled,minAlpha:adaptivePose.minAlpha,apertureWeight:adaptivePose.apertureWeight,outlinesVisible:adaptivePose.outlinesVisible,allowProtectSideView:adaptivePose.allowProtectSideView}:{apertureEnabled:true,minAlpha:0,apertureWeight:1,outlinesVisible:false})});
  if(showcaseUrban){
   const visible=!trainingMissions?.isActive()&&!subwayCamActive&&!basementCamActive&&performanceLab.isEnabled('traffic');
   showcaseUrban.setEnabled(visible);
@@ -7796,7 +7813,7 @@ async function prepareCombinedStartup(){
   ];
   const {objects,textures,fallbacks}=await collectStartupInputs(layers);
   Object.assign(combinedStartup,{architectureObjects:objects.length,extraTextures:textures.length,fallbacks});
-  const warmView=new THREE.PerspectiveCamera(streetView.fov,16/9,1,1600);
+  const warmView=new THREE.PerspectiveCamera(streetView.fov,16/9,1,expandedArchitectureEnabled?2100:1600);
   warmView.position.set(streetView.x,streetView.y,streetView.z);
   warmView.lookAt(0,streetView.targetY,streetView.targetZ);
   combinedStartup.preparations++;

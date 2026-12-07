@@ -9,7 +9,7 @@ try{
   const url=new URL(process.argv[2]);for(const [k,v] of Object.entries({c02:1,qa:1,archExp:1,perf01:1,showcase:1,adaptiveCam:enabled?1:0}))url.searchParams.set(k,v);
   await page.goto(url.href,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__DD_BOOT_OK&&window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,null,{timeout:120000});
   const initial=await page.evaluate(async()=>{const q=window.__DD_QA;await q.combinedReadiness();return {arch:q.expandedArchitectureStats(),auth:q.showcaseAuthoredStats(),startup:q.combinedStartup(),water:q.waterVisualAudit().enabled};});
-  assert.equal(initial.arch.renderedIds.length,974);assert.equal(initial.arch.autoAssignDamageOwner,false);assert.equal(initial.auth.facadeIds.length,23);assert.equal(initial.auth.a02.detailIds.length,71);assert.equal(initial.auth.a02.signIds.length,23);assert.equal(initial.startup.gameStarts,1);assert.equal(initial.startup.preparations,1);assert.equal(initial.water,false);
+  assert.equal(initial.arch.renderedIds.length,8511);assert.equal(initial.arch.autoAssignDamageOwner,false);assert.equal(initial.auth.facadeIds.length,23);assert.equal(initial.auth.a02.detailIds.length,71);assert.equal(initial.auth.a02.signIds.length,23);assert.equal(initial.startup.gameStarts,1);assert.equal(initial.startup.preparations,1);assert.equal(initial.water,false);
   await page.locator('#start').click();await page.waitForFunction(()=>window.__DD_QA.snap().active,null,{timeout:30000});
   if(!enabled){
    const x=await page.evaluate(()=>({state:window.__DD_QA.adaptiveCameraState(),frame:window.__DD_QA.cameraFrameOrder(),projection:window.__DD_QA.cameraProjectionState()}));
