@@ -40,5 +40,7 @@ const checks=[
  ['visual overlay admits explicit loaded owner',admitOwnerOverlay({buildingId:'li-d',severity:.4},reg,owners)?.buildingId==='park13-d'],
  ['unloaded overlay rejected',admitOwnerOverlay({buildingId:'li-b',severity:.4},reg,owners)===null],
  ['unverified alias overlay rejected',admitOwnerOverlay({buildingId:'li-d',severity:.4},reg,new Set())===null],
+ ['alias never resolves to a duplicate local source ID',reg.resolve('li-d',new Set(['li-d'])).state==='alias-held'],
+ ['clipped source remains held even if a local ID matches',reg.resolve('li-c',new Set(['li-c'])).state==='route-reconciled-held'],
  ['out of range severity rejected',admitOwnerOverlay({buildingId:'li-a',severity:2},reg,owners)===null]
 ];for(const [name,pass] of checks){assert(pass,name);console.log('PASS '+name);}console.log(checks.length+'/'+checks.length+' passed');
