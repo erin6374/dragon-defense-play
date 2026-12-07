@@ -21,7 +21,7 @@ if errorlevel 1 (
 )
 set "BIND=127.0.0.1"
 if /i "%~1"=="lan" set "BIND=0.0.0.0"
-echo Street Explorer 0.9.0
+echo Street Explorer 0.10.0
 echo Keep this window open. Ctrl+C stops the server.
 if "%BIND%"=="0.0.0.0" (
   echo Trusted private LAN only. Use ipconfig for PC IPv4 address.
