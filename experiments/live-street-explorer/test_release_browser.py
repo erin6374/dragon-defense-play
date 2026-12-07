@@ -1,4 +1,4 @@
-"""Native/emulated browser acceptance for exact LSE 0.9 checkout.
+"""Native/emulated browser acceptance for exact LSE 0.10 checkout.
 Requires playwright and its Chromium browser (or LSE_CHROMIUM).
 Run from this directory: python test_release_browser.py
 This harness has not been executed by the authoring session.
@@ -52,7 +52,7 @@ def main():
                 page.on("pageerror",lambda exc:errors.append(str(exc)))
                 page.goto(url,wait_until="domcontentloaded")
                 page.wait_for_function("window.__LSE_INSPECT && window.__LSE_INSPECT().ready",timeout=90000)
-                assert page.locator("h1").inner_text().endswith("v0.9.0")
+                assert page.locator("h1").inner_text().endswith("v0.10.0")
                 assert page.locator("#settings").is_hidden()
                 page.locator("#mode").click()
                 assert inspect(page)["mode"]=="drive"
