@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "1.0.0",
-  "generatedAtET": "2026-12-07 02:08:00 EST",
+  "schemaVersion": "1.1.0",
+  "generatedAtET": "2026-12-07 11:40:10 EST",
   "referenceBaseline": "d08724b7b3908bef7e3df8e29405ad8fc812ed19",
   "datasetSha256": "a99d404fb21085a5ca3ec7e52c3d96e2eacdbced3c02c5742b86f0f010d54a48",
   "coordinateOffset": [
@@ -11,70 +11,153 @@
   "terrainDatum": -0.58,
   "counts": {
     "sourceBuildings": 8681,
-    "admittedBuildings": 8511,
-    "excludedBuildings": 170,
+    "admittedBuildings": 8517,
+    "reconciledRouteBuildings": 6,
+    "excludedBuildings": 164,
     "exclusionBreakdown": {
-      "protected-owner-alias": 164,
-      "protected-route": 6
+      "protected-owner-alias": 164
     },
     "sourceRoads": 2460,
+    "mountedRoadsEstimate": 2234,
+    "omittedRoadsCount": 226,
     "sourceRailways": 460,
-    "sourceOpenSpaces": 2922
+    "sourceOpenSpaces": 2922,
+    "mountedOpenSpacesEstimate": 2861,
+    "omittedOpenSpacesCount": 61
   },
+  "reconciledRoutes": [
+    {
+      "id": "li-1531020",
+      "name": "",
+      "address": "2201-65 N 13TH ST",
+      "zone": "A",
+      "originalArea": 431.009,
+      "reconciledArea": 421.374,
+      "reconciledAgainst": [
+        {
+          "id": "park13-walk:park13-rear-tie-DAUPHIN-right",
+          "kind": "protected-route",
+          "overlapArea": 3.725848
+        }
+      ]
+    },
+    {
+      "id": "li-1000272",
+      "name": "Uptown Theater",
+      "address": "2240-48 N BROAD ST",
+      "zone": "A",
+      "originalArea": 1462.587,
+      "reconciledArea": 1461.302,
+      "reconciledAgainst": [
+        {
+          "id": "review35:329",
+          "kind": "protected-route",
+          "overlapArea": 1.19501
+        }
+      ]
+    },
+    {
+      "id": "li-1079505",
+      "name": "",
+      "address": "2301-63 N 13TH ST",
+      "zone": "A",
+      "originalArea": 67.213,
+      "reconciledArea": 61.087,
+      "reconciledAgainst": [
+        {
+          "id": "park13-walk:park13-rear-tie-DAUPHIN-left",
+          "kind": "protected-route",
+          "overlapArea": 5.164297
+        },
+        {
+          "id": "park13-road:park13-rear-tie-DAUPHIN",
+          "kind": "protected-route",
+          "overlapArea": 0.174811
+        }
+      ]
+    },
+    {
+      "id": "li-1502951",
+      "name": "Eli Chinese and American",
+      "address": "2262 N BROAD ST",
+      "zone": "A",
+      "originalArea": 130.021,
+      "reconciledArea": 130.013,
+      "reconciledAgainst": [
+        {
+          "id": "review35:333",
+          "kind": "protected-route",
+          "overlapArea": 0.006288
+        }
+      ]
+    },
+    {
+      "id": "li-1000797",
+      "name": "Sullivan Hall",
+      "address": "1801-35 N BROAD ST",
+      "zone": "A",
+      "originalArea": 1230.046,
+      "reconciledArea": 1229.728,
+      "reconciledAgainst": [
+        {
+          "id": "district-road:27",
+          "kind": "protected-route",
+          "overlapArea": 0.187572
+        }
+      ]
+    },
+    {
+      "id": "li-1081823",
+      "name": "",
+      "address": "2301-63 N 13TH ST",
+      "zone": "A",
+      "originalArea": 66.703,
+      "reconciledArea": 62.755,
+      "reconciledAgainst": [
+        {
+          "id": "park13-walk:park13-rear-tie-YORK-right",
+          "kind": "protected-route",
+          "overlapArea": 3.781179
+        }
+      ]
+    }
+  ],
   "pmaFenceAudit": {
-    "owner": "park13-1002344",
+    "schemaVersion": "1.0.0",
+    "generatedAtET": "2026-12-07 11:40:10 EST",
+    "ownerParcel": "park13-1002344",
     "apronId": "pma-rear-court-parking-apron",
     "apronY": 0.134,
-    "apronNorthEdge": [
-      [
+    "park13WalkYAtZMinus122_6": -0.097,
+    "northApronEdge": {
+      "startXZ": [
         -138.4,
         -123.14
       ],
-      [
+      "endXZ": [
         -99.7,
         -122.4
+      ],
+      "bearingDegreesFromPlusX": 1.095
+    },
+    "observedDefects": {
+      "unbridgedGapMeters": 1.696,
+      "pierSouthXMax": -127.69,
+      "chainlink01XMin": -125.994,
+      "chainlinkY": 0.1,
+      "gradeOffsetVsWalkMeters": 0.197,
+      "currentYawDegrees": 0,
+      "stall03Position": [
+        -115.45,
+        0.134,
+        -125.75
       ]
-    ],
-    "pierSouthXMax": -127.69,
-    "chainlink01XMin": -125.994,
-    "unbridgedGapMeters": 1.696,
-    "chainlinkY": 0.1,
-    "park13WalkYAtZMinus122_6": -0.097,
-    "chainlinkPanels": [
-      {
-        "id": "p13-c02-pma-rear-chainlink-01",
-        "position": [
-          -124.4,
-          0.1,
-          -122.63
-        ],
-        "yawDegrees": 0
-      },
-      {
-        "id": "p13-c02-pma-rear-chainlink-02",
-        "position": [
-          -121.17,
-          0.1,
-          -122.63
-        ],
-        "yawDegrees": 0
-      },
-      {
-        "id": "p13-c02-pma-rear-chainlink-03",
-        "position": [
-          -117.94,
-          0.1,
-          -122.58
-        ],
-        "yawDegrees": 0
-      }
-    ],
-    "stall03Position": [
-      -115.45,
-      0.134,
-      -125.75
-    ],
-    "finding": "Verified from placements.json and native Edge PMA captures: p13-c02-pma-rear-chainlink-01..03 sit at y=+0.10m (19.7cm above Park13 walk -0.097m), leave a 1.70m unbridged driveway gap from p13-c02-pma-rear-pier-south (-127.69m to -125.99m), run at yaw=0 despite the sloped apron edge (-123.14..-122.40m), and span directly in front of court stall-03 (-115.45m). Preserved unmodified pending DD-10 corrective geometry."
+    },
+    "recommendedDd10Actions": [
+      "Seat p13-c02-pma-rear-chainlink-01..03 down to park13WalkY (-0.097m to 0.00m plinth top) so fence posts do not hover +19.7cm above Park13 walk.",
+      "Rotate chainlink panels by -1.095 deg (matching apron edge bearing 1.095 deg) and translate along the rear boundary behind stall-03 (z >= -122.4m / apron north curb) so stall-03 parking maneuver clearance is preserved.",
+      "Bridge or extend the 1.696m gap between p13-c02-pma-rear-pier-south (-127.69m) and chainlink-01 (-125.99m) with either a rear pier extension / sliding driveway gate leaf in T04.4 placements owned by DD-10."
+    ]
   },
   "admittedIds": [
     "li-1048517",
@@ -4315,6 +4398,7 @@
     "li-1006051",
     "li-1062682",
     "li-1043321",
+    "li-1531020",
     "li-1038526",
     "li-1054665",
     "li-1003337",
@@ -4578,6 +4662,7 @@
     "li-1000282",
     "li-1070089",
     "li-1032851",
+    "li-1000272",
     "li-1045276",
     "li-1045261",
     "li-1009439",
@@ -6515,6 +6600,7 @@
     "li-1001384",
     "li-1001524",
     "li-1004260",
+    "li-1079505",
     "li-1005463",
     "li-1001795",
     "li-1003591",
@@ -8291,6 +8377,7 @@
     "li-1537115",
     "li-1001999",
     "li-1005566",
+    "li-1502951",
     "li-1007419",
     "li-1004656",
     "li-1000926",
@@ -8327,6 +8414,7 @@
     "li-1001180",
     "li-1003759",
     "li-1004356",
+    "li-1000797",
     "li-1003187",
     "li-1005554",
     "li-1006568",
@@ -8533,6 +8621,7 @@
     "li-1074921",
     "li-1037732",
     "li-1054691",
+    "li-1081823",
     "li-1073721",
     "li-1013973",
     "li-1069043",
@@ -10473,20 +10562,6 @@
       ]
     },
     {
-      "id": "li-1531020",
-      "bin": "1531020",
-      "zone": "A",
-      "primaryReason": "protected-route",
-      "matchedOwners": [],
-      "overlaps": [
-        {
-          "id": "park13-walk:park13-rear-tie-DAUPHIN-right",
-          "kind": "protected-route",
-          "area": 3.725848
-        }
-      ]
-    },
-    {
       "id": "li-1057358",
       "bin": "1057358",
       "zone": "A",
@@ -10751,20 +10826,6 @@
           "id": "park13-1049212",
           "kind": "park13-owner",
           "area": 0.114413
-        }
-      ]
-    },
-    {
-      "id": "li-1000272",
-      "bin": "1000272",
-      "zone": "A",
-      "primaryReason": "protected-route",
-      "matchedOwners": [],
-      "overlaps": [
-        {
-          "id": "review35:329",
-          "kind": "protected-route",
-          "area": 1.19501
         }
       ]
     },
@@ -11657,25 +11718,6 @@
       ]
     },
     {
-      "id": "li-1079505",
-      "bin": "1079505",
-      "zone": "A",
-      "primaryReason": "protected-route",
-      "matchedOwners": [],
-      "overlaps": [
-        {
-          "id": "park13-walk:park13-rear-tie-DAUPHIN-left",
-          "kind": "protected-route",
-          "area": 5.164297
-        },
-        {
-          "id": "park13-road:park13-rear-tie-DAUPHIN",
-          "kind": "protected-route",
-          "area": 0.174811
-        }
-      ]
-    },
-    {
       "id": "li-1000731",
       "bin": "1000731",
       "zone": "A",
@@ -11955,20 +11997,6 @@
       ]
     },
     {
-      "id": "li-1502951",
-      "bin": "1502951",
-      "zone": "A",
-      "primaryReason": "protected-route",
-      "matchedOwners": [],
-      "overlaps": [
-        {
-          "id": "review35:333",
-          "kind": "protected-route",
-          "area": 0.006288
-        }
-      ]
-    },
-    {
       "id": "li-1058552",
       "bin": "1058552",
       "zone": "A",
@@ -11997,34 +12025,6 @@
           "id": "park13-1007541",
           "kind": "park13-owner",
           "area": 3426.635234
-        }
-      ]
-    },
-    {
-      "id": "li-1000797",
-      "bin": "1000797",
-      "zone": "A",
-      "primaryReason": "protected-route",
-      "matchedOwners": [],
-      "overlaps": [
-        {
-          "id": "district-road:27",
-          "kind": "protected-route",
-          "area": 0.187572
-        }
-      ]
-    },
-    {
-      "id": "li-1081823",
-      "bin": "1081823",
-      "zone": "A",
-      "primaryReason": "protected-route",
-      "matchedOwners": [],
-      "overlaps": [
-        {
-          "id": "park13-walk:park13-rear-tie-YORK-right",
-          "kind": "protected-route",
-          "area": 3.781179
         }
       ]
     }

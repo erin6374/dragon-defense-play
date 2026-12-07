@@ -101,6 +101,63 @@ export function createFootprintIndex() {
   };
 }
 
+function clipOpenRingHalfPlane(ring, ax, az, nx, nz) {
+  const out = [];
+  for (let i = 0; i < ring.length; i++) {
+    const p0 = ring[i], p1 = ring[(i + 1) % ring.length];
+    const d0 = (p0[0] - ax) * nx + (p0[1] - az) * nz;
+    const d1 = (p1[0] - ax) * nx + (p1[1] - az) * nz;
+    if (d0 >= 0) out.push(p0);
+    if ((d0 >= 0) !== (d1 >= 0)) {
+      const t = d0 / (d0 - d1);
+      out.push([p0[0] + t * (p1[0] - p0[0]), p0[1] + t * (p1[1] - p0[1])]);
+    }
+  }
+  return out;
+}
+
+/**
+ * Reconciles a non-owner building footprint that grazes only protected-route polygons
+ * by clipping its perimeter cleanly outside the conflicting convex route boundary.
+ */
+export function reconcileRouteConflictPolygons(building, conflicts, routePolysById, reserve, clearance = 0.02) {
+  if (!conflicts?.length || !conflicts.every(c => c.kind === 'protected-route')) return null;
+  let ring = building.p.slice();
+  const origArea = intersectionArea([[closedRing(ring)]], [[closedRing(ring)]]);
+  for (const c of conflicts) {
+    const targetPolys = routePolysById.get(c.id);
+    if (!targetPolys?.length) return null;
+    const tRing = targetPolys[0][0].slice(0, -1);
+    let best = null, bestScore = -Infinity;
+    for (let i = 0; i < tRing.length; i++) {
+      const [ax, az] = tRing[i], [bx, bz] = tRing[(i + 1) % tRing.length];
+      const ex = bx - ax, ez = bz - az, el = Math.hypot(ex, ez);
+      if (el < 1e-6) continue;
+      for (const [nx, nz] of [[-ez / el, ex / el], [ez / el, -ex / el]]) {
+        const cDist = (building.cx - ax) * nx + (building.cz - az) * nz;
+        if (cDist <= 0) continue;
+        const maxTarget = Math.max(...tRing.map(([px, pz]) => (px - ax) * nx + (pz - az) * nz));
+        if (maxTarget > 1e-5) continue;
+        if (cDist > bestScore) { bestScore = cDist; best = [ax + nx * clearance, az + nz * clearance, nx, nz]; }
+      }
+    }
+    if (!best) return null;
+    ring = clipOpenRingHalfPlane(ring, ...best);
+    if (ring.length < 3) return null;
+  }
+  const clippedPolys = [[closedRing(ring)]];
+  const clippedArea = intersectionArea(clippedPolys, clippedPolys);
+  if (clippedArea < origArea * 0.8 || reserve.conflicts(clippedPolys).length > 0) return null;
+  const [minX, minZ, maxX, maxZ] = footprintBox(clippedPolys);
+  if (building.cx < minX - 0.01 || building.cx > maxX + 0.01 || building.cz < minZ - 0.01 || building.cz > maxZ + 0.01) return null;
+  return {
+    building: { ...building, p: ring },
+    originalArea: +origArea.toFixed(3),
+    reconciledArea: +clippedArea.toFixed(3),
+    reconciledAgainst: conflicts.map(c => ({ id: c.id, kind: c.kind, overlapArea: c.area }))
+  };
+}
+
 export function reconcileExpandedBuildings(buildings, protectedFootprints, legacyAliases) {
   const spatial=createFootprintIndex(),owners=new Map(),ids=new Set();
   for(const item of protectedFootprints){

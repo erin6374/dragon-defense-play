@@ -1,7 +1,8 @@
 import * as T from 'three';
 import {
   EXPANDED_SOURCE, EXPANDED_OFFSET, EXPANDED_GRADE, EXPANDED_FOUNDATION,
-  binAliases, closedRing, rectangle, footprintBox, createTerrainSupport, createFootprintIndex, protectedParcels
+  binAliases, closedRing, rectangle, footprintBox, createTerrainSupport, createFootprintIndex,
+  protectedParcels, reconcileRouteConflictPolygons
 } from '../simulation/expanded-architecture-intake.js';
 import { buildColoredExtrusion, mergeColoredGeometries } from './expanded-architecture-shell.js';
 import { createShowcaseAtmosphere } from './showcase-atmosphere.js';
@@ -64,9 +65,13 @@ function classifyGeography(buildings, parcels, protectedRoutes) {
   const owners = new Map();
   const reserve = createFootprintIndex();
   const routeIndex = createFootprintIndex();
+  const routePolysById = new Map();
 
   for (const item of protectedList) {
-    if (item.polys?.length) reserve.add(item);
+    if (item.polys?.length) {
+      reserve.add(item);
+      if (item.kind === 'protected-route') routePolysById.set(item.id, item.polys);
+    }
     for (const alias of item.aliases ?? []) {
       if (!owners.has(alias)) owners.set(alias, []);
       owners.get(alias).push(item.id);
@@ -75,6 +80,7 @@ function classifyGeography(buildings, parcels, protectedRoutes) {
   for (const r of protectedRoutes) {
     reserve.add(r);
     routeIndex.add(r);
+    if (r.kind === 'protected-route' && r.polys?.length) routePolysById.set(r.id, r.polys);
   }
   for (const s of park13?.surfaces ?? []) {
     for (const [i, r] of s.items.entries()) {
@@ -86,6 +92,7 @@ function classifyGeography(buildings, parcels, protectedRoutes) {
   const shells = new Map();
   const excluded = [];
   const admitted = [];
+  const reconciled = [];
   const [, , oz] = EXPANDED_OFFSET;
 
   for (const b of buildings) {
@@ -98,12 +105,18 @@ function classifyGeography(buildings, parcels, protectedRoutes) {
     const aliases = binAliases(b);
     const matchedOwners = [...new Set(aliases.flatMap(a => owners.get(a) ?? []))].sort();
     const conflicts = reserve.conflicts(polys);
+    let candidate = b;
     if (matchedOwners.length || conflicts.length) {
-      excluded.push({ id, matchedOwners, conflicts });
-      continue;
+      const rec = matchedOwners.length ? null : reconcileRouteConflictPolygons(b, conflicts, routePolysById, reserve);
+      if (!rec) {
+        excluded.push({ id, matchedOwners, conflicts });
+        continue;
+      }
+      candidate = rec.building;
+      reconciled.push({ id, originalArea: rec.originalArea, reconciledArea: rec.reconciledArea, reconciledAgainst: rec.reconciledAgainst });
     }
-    admitted.push(b);
-    const nearWest = p.some(([, pz]) => pz + oz > 34 && pz + oz < 115);
+    admitted.push(candidate);
+    const nearWest = candidate.p.some(([, pz]) => pz + oz > 34 && pz + oz < 115);
     const key = sectorFor(cx, cz, nearWest);
     if (!shells.has(key)) {
       const [colPart, rowWithFlag] = key.split('__');
@@ -111,9 +124,9 @@ function classifyGeography(buildings, parcels, protectedRoutes) {
       const sx = Number(colPart.slice(1, 2)), sz = Number(rowPart.slice(1, 2));
       shells.set(key, createSectorTemplateBucket(key, sx, sx, sz, sz, nearWest));
     }
-    shells.get(key).buildings.push(b);
+    shells.get(key).buildings.push(candidate);
   }
-  return { shells, excluded, admitted, reserve, routeIndex };
+  return { shells, excluded, admitted, reconciled, reserve, routeIndex };
 }
 
 export function createExpandedArchitecture(parent, {
@@ -134,7 +147,7 @@ export function createExpandedArchitecture(parent, {
   const a02 = { enabled: authoredDetails && authoredA02, source: A02_SOURCE, detailIds: [], signIds: [], realmPatches: [], held: [], parts: 0, signTriangles: 0, realmParts: 0, area: 0 };
   const a03 = { enabled: authoredDetails && authoredA02 && authoredA03, source: A03_SOURCE, newIds: [], enhancedIds: [], held: [], parts: 0, batches: 0 };
 
-  let state = enabled ? 'loading' : 'disabled', error = null, excluded = [], counts = null, triangles = 0, loadMs = 0;
+  let state = enabled ? 'loading' : 'disabled', error = null, excluded = [], reconciled = [], counts = null, triangles = 0, loadMs = 0;
   let envLayers = null, landmarksMain = null, landmarksCorridor = null;
   let rowhousesTemplatedCount = 0, landmarksCount = 0;
 
@@ -170,10 +183,12 @@ export function createExpandedArchitecture(parent, {
     const protectedRoutes = buildProtectedRoutes(t044);
     const selected = classifyGeography(dataset.buildings, parcels, protectedRoutes);
     excluded = selected.excluded;
+    reconciled = selected.reconciled;
     const admittedSet = new Set(selected.admitted.map(b => b.id));
     counts = {
       source: dataset.buildings.length,
       excluded: excluded.length,
+      reconciledRoutes: reconciled.length,
       admitted: selected.admitted.length,
       zones: dataset.counts?.zones ?? {},
       roads: dataset.roads.length,
@@ -384,11 +399,12 @@ export function createExpandedArchitecture(parent, {
         ['roof-mansards', mBank.trimMat, sector.roofPitchTransforms, true, detailBatches],
         ['roof-equipment', mBank.roofUnitMat, sector.roofUnitMatrices, false, detailBatches]
       ];
-    if (!ids.length) throw Error('No admissible expanded geometry');
-    state = 'staged';
-    if (!awaitPrewarm) activate();
+      for (const [batchName, mat, list, useColor, target] of instSpecs) {
+        const im = makeInstancedBatch(T, `expanded-${batchName}:${key}`, unitBox, mat, list, useColor);
+        if (im) stageBatch(target, `expanded-${batchName}:${key}`, sector, im);
+      }
+    }
     for (const g of disposableGeos) g.dispose();
-  }
 
     westRoofs.sort((a, b) => a.minX - b.minX);
     if (authoredDetails) {
@@ -581,7 +597,8 @@ export function createExpandedArchitecture(parent, {
       terrain: EXPANDED_GRADE,
       renderedIds: ids.slice(),
       runtimeExclusions: excluded.length,
-      crosswalk: { source: counts?.source ?? 0, admitted: ids.length, excluded: excluded.length },
+      routeReconciled: reconciled.slice(),
+      crosswalk: { source: counts?.source ?? 0, admitted: ids.length, excluded: excluded.length, reconciledRoutes: reconciled.length },
       environment: envLayers?.counts ?? null,
       rowhousesTemplatedCount,
       landmarksCount,

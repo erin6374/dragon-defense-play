@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAtET": "2026-12-07 11:40:10 EST",
+  "ownerParcel": "park13-1002344",
+  "apronId": "pma-rear-court-parking-apron",
+  "apronY": 0.134,
+  "park13WalkYAtZMinus122_6": -0.097,
+  "northApronEdge": {
+    "startXZ": [
+      -138.4,
+      -123.14
+    ],
+    "endXZ": [
+      -99.7,
+      -122.4
+    ],
+    "bearingDegreesFromPlusX": 1.095
+  },
+  "observedDefects": {
+    "unbridgedGapMeters": 1.696,
+    "pierSouthXMax": -127.69,
+    "chainlink01XMin": -125.994,
+    "chainlinkY": 0.1,
+    "gradeOffsetVsWalkMeters": 0.197,
+    "currentYawDegrees": 0,
+    "stall03Position": [
+      -115.45,
+      0.134,
+      -125.75
+    ]
+  },
+  "recommendedDd10Actions": [
+    "Seat p13-c02-pma-rear-chainlink-01..03 down to park13WalkY (-0.097m to 0.00m plinth top) so fence posts do not hover +19.7cm above Park13 walk.",
+    "Rotate chainlink panels by -1.095 deg (matching apron edge bearing 1.095 deg) and translate along the rear boundary behind stall-03 (z >= -122.4m / apron north curb) so stall-03 parking maneuver clearance is preserved.",
+    "Bridge or extend the 1.696m gap between p13-c02-pma-rear-pier-south (-127.69m) and chainlink-01 (-125.99m) with either a rear pier extension / sliding driveway gate leaf in T04.4 placements owned by DD-10."
+  ]
+}
