@@ -1,0 +1,11 @@
+LIVE STREET EXPLORER 0.9.0 — COMPACT DISTRIBUTION
+
+1. Extract the entire ZIP.
+2. Double-click PLAY-STREET-EXPLORER.cmd (Python 3.8+ installed).
+3. For Android, use PLAY-STREET-EXPLORER-LAN.cmd on Windows, then open the LAN URL printed by the server on your phone. Both devices must be on the same trusted network.
+4. Keep the launcher window open while playing. Ctrl+C stops it.
+
+Source checkpoint d7dd0e31bf9951f3ee533a7ed335c49d639fed51
+Synthetic shared events only; no live Dragon Defense connection.
+This compact package preserves the exact original runtime files. The original high-resolution FBX is not required for the Explorer; its actual compact school mesh is retained. Native acceptance of the compact distribution is still pending. Previous full checkout remains available.
+See experiments/live-street-explorer/README.md and PACKAGE-MANIFEST.json.
