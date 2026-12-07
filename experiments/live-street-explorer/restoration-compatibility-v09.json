@@ -1,0 +1,48 @@
+{
+  "scope": "Read-only compatibility investigation, no renderer imported or geometry authored.",
+  "explorerBaseline": "127c4d5f001d3441ef62b51fc1ff69dcfa4a8813",
+  "restorationCandidate": "059ec699a4251e254a1d510e4e713e26b0d4bba7",
+  "restorationReference": "d08724b7b3908bef7e3df8e29405ad8fc812ed19",
+  "crosswalkBlob": "b27b8f067d286377e955cf19f18f948ebf3bf0b6",
+  "shellPackBlob": "870415aa33da47a106e5594d014d685d3ccded23",
+  "offset": [
+    255.88,
+    -0.34,
+    22.06
+  ],
+  "explorerShells": 139,
+  "admittedInRestoration": 139,
+  "excluded": 0,
+  "unmatched": 0,
+  "restorationCounts": {
+    "sourceBuildings": 8681,
+    "admittedBuildings": 8511,
+    "excludedBuildings": 170,
+    "sourceRoads": 2460,
+    "sourceRailways": 460,
+    "sourceOpenSpaces": 2922
+  },
+  "dependencies": [
+    {
+      "path": "broad-street/mapped-data.json",
+      "explorer": "bf8cfeb1cba91afc042862c87fc48e6148a67856",
+      "restored": "bf8cfeb1cba91afc042862c87fc48e6148a67856"
+    },
+    {
+      "path": "src/simulation/viewer-parcels.js",
+      "explorer": "0003d22a1ff38ecd7de881dd12f6f984d8a9b612",
+      "restored": "0003d22a1ff38ecd7de881dd12f6f984d8a9b612"
+    },
+    {
+      "path": "src/rendering/park13-expansion.js",
+      "explorer": "7b3882817e4522f55a666ee9c59cdcbac4771984",
+      "restored": "d9370008ea2a09d1f0495d8bd863cd356dd6ac79"
+    },
+    {
+      "path": "broad-street/broad-street-surface-review35.mjs",
+      "explorer": "162620add1f5b0cd64d7c3088dbff895e3b2bd7d",
+      "restored": "162620add1f5b0cd64d7c3088dbff895e3b2bd7d"
+    }
+  ],
+  "disposition": "ID and offset compatibility only. Hold until Director-approved restoration/architecture, DD-09 geographic acceptance, Park13 diff review, exact ring/height/grade matching, protected-owner and route overlap checks, selective reuse of approved static geometry and existing renderer modules, revalidation of all routes/collisions/anchors and new map identity for observer. Never duplicate renderer or import main game runtime."
+}
