@@ -108,3 +108,9 @@ export function nearbyHazard(p,hazards,responders){
  return best;
 }
 export function observerFreshness(session,now){if(!session)return 'connecting';return now-session.received>2500?'stale':'connected';}
+
+// Collision envelope-aware pedestrian yielding: account for vehicle nose/tail.
+export function vehicleClearance(p,v){const f=forward(v.yaw||0),along=clamp((p.x-v.x)*f.x+(p.z-v.z)*f.z,-CAR.axle,CAR.axle);return Math.hypot(p.x-v.x-f.x*along,p.z-v.z-f.z*along)-CAR.radius;}
+// A responder may move into a waiting walker's envelope between snapshots.
+// Never move farther inside, but permit a clear escape instead of trapping them.
+export function pedestrianVehicleBlocked(from,to,vehicles,margin=.65){return vehicles.some(v=>{const before=vehicleClearance(from,v),after=vehicleClearance(to,v);return after<margin&&(before>=margin||after<before-1e-6);});}
