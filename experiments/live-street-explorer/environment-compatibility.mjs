@@ -23,8 +23,9 @@ export function auditEnvironment(crosswalk,pack){
  const loaded=new Set(pack.buildings.map(x=>x.id));const overlap=[...loaded].filter(id=>A.has(id)),clipped=overlap.filter(id=>C.has(id)),held=[...loaded].filter(id=>!A.has(id));
  function resolve(id,localOwners=new Set()){
   if(typeof id!=='string'||!id)return {state:'unknown',owner:null};
-  if(localOwners.has(id))return {state:'loaded',owner:id};
   if(aliases.has(id)){const owners=aliases.get(id);return owners.length===1&&localOwners.has(owners[0])?{state:'alias-loaded',owner:owners[0]}:{state:'alias-held',owner:null,candidates:[...owners]};}
+  if(C.has(id))return {state:'route-reconciled-held',owner:null};
+  if(localOwners.has(id))return {state:'loaded',owner:id};
   if(loaded.has(id)&&A.has(id)&&!C.has(id))return {state:'shell-id-compatible',owner:id};
   if(A.has(id))return {state:C.has(id)?'route-reconciled-held':'not-loaded',owner:null};
   return {state:'unknown',owner:null};
