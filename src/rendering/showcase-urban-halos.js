@@ -1,7 +1,90 @@
 import * as THREE from 'three';
 
-// Selected AG pooled halo presentation; geometry and traffic ownership remain with DD-10/H01.
-export function createUrbanLifeRealism(scene, { enabled = false, quality = 'balanced' } = {}) {
+const SHELTER_XS = [-218, -68, 29, 192];
+const HYDRANT_XS = [-256, -116, -88, -22, 22, 64, 92, 242];
+const MAILBOX_XS = [-198, -53, 60, 168];
+
+function buildCurbFurniture(parent) {
+  const group = new THREE.Group();
+  group.name = 'philadelphia-urban-furniture';
+  parent.add(group);
+  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+  const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 12);
+  const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x222a32, roughness: 0.45, metalness: 0.68 });
+  const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x6ba0b8, roughness: 0.08, metalness: 0.12, transparent: true, opacity: 0.56, clearcoat: 1.0, depthWrite: false });
+  const redMat = new THREE.MeshStandardMaterial({ color: 0xb8221e, roughness: 0.36, metalness: 0.35 });
+  const silverMat = new THREE.MeshStandardMaterial({ color: 0xcbd2d8, roughness: 0.28, metalness: 0.78 });
+  const blueMat = new THREE.MeshStandardMaterial({ color: 0x1e4b8a, roughness: 0.42, metalness: 0.25 });
+  const septaMat = new THREE.MeshStandardMaterial({ color: 0x163d72, emissive: 0x0b2244, emissiveIntensity: 0.35, roughness: 0.32 });
+  const buckets = { steel: [], glass: [], red: [], silver: [], blue: [], totem: [] };
+  const push = (arr, x, y, z, sx, sy, sz, ry = 0) => arr.push({ x, y, z, sx, sy, sz, ry });
+
+  for (const sx of SHELTER_XS) {
+    const zB = 5.65;
+    push(buckets.steel, sx - 1.85, 1.15, zB, 0.11, 2.3, 0.11);
+    push(buckets.steel, sx + 1.85, 1.15, zB, 0.11, 2.3, 0.11);
+    push(buckets.steel, sx, 2.34, zB + 0.58, 4.15, 0.12, 1.68);
+    push(buckets.steel, sx, 0.50, zB + 0.32, 2.8, 0.09, 0.46);
+    push(buckets.steel, sx - 1.1, 0.26, zB + 0.32, 0.10, 0.46, 0.40);
+    push(buckets.steel, sx + 1.1, 0.26, zB + 0.32, 0.10, 0.46, 0.40);
+    push(buckets.glass, sx, 1.24, zB - 0.04, 3.6, 1.85, 0.05);
+    push(buckets.glass, sx - 1.85, 1.24, zB + 0.55, 0.05, 1.85, 1.15);
+    push(buckets.steel, sx + 2.55, 1.35, 6.25, 0.10, 2.7, 0.10);
+    push(buckets.totem, sx + 2.55, 2.35, 6.25, 0.48, 0.72, 0.08);
+    push(buckets.red, sx + 2.55, 2.60, 6.25, 0.50, 0.11, 0.10);
+  }
+  for (const hx of HYDRANT_XS) {
+    push(buckets.red, hx, 0.34, 6.75, 0.16, 0.68, 0.16);
+    push(buckets.silver, hx, 0.72, 6.75, 0.19, 0.12, 0.19);
+    push(buckets.silver, hx, 0.48, 6.75, 0.34, 0.10, 0.10);
+  }
+  for (const mx of MAILBOX_XS) {
+    push(buckets.blue, mx, 0.54, 5.95, 0.62, 1.08, 0.58);
+    push(buckets.red, mx, 0.88, 5.95, 0.64, 0.12, 0.60);
+    push(buckets.steel, mx + 1.4, 0.44, 6.15, 0.06, 0.88, 0.06);
+    push(buckets.steel, mx + 2.1, 0.44, 6.15, 0.06, 0.88, 0.06);
+    push(buckets.steel, mx + 1.75, 0.88, 6.15, 0.76, 0.06, 0.06);
+  }
+  const dummy = new THREE.Object3D();
+  const specs = [
+    ['furniture-steel', boxGeo, darkSteelMat, buckets.steel],
+    ['furniture-glass', boxGeo, glassMat, buckets.glass],
+    ['furniture-hydrants', cylGeo, redMat, buckets.red],
+    ['furniture-silver', cylGeo, silverMat, buckets.silver],
+    ['furniture-usps', boxGeo, blueMat, buckets.blue],
+    ['furniture-septa', boxGeo, septaMat, buckets.totem]
+  ];
+  const meshes = [];
+  for (const [name, geo, mat, list] of specs) {
+    if (!list.length) continue;
+    const im = new THREE.InstancedMesh(geo, mat, list.length);
+    im.name = name;
+    list.forEach((it, idx) => {
+      dummy.position.set(it.x, it.y, it.z);
+      dummy.rotation.set(0, it.ry || 0, 0);
+      dummy.scale.set(it.sx, it.sy, it.sz);
+      dummy.updateMatrix();
+      im.setMatrixAt(idx, dummy.matrix);
+    });
+    im.instanceMatrix.needsUpdate = true;
+    im.computeBoundingSphere();
+    group.add(im);
+    meshes.push(im);
+  }
+  return {
+    group,
+    meshes,
+    dispose() {
+      group.removeFromParent();
+      boxGeo.dispose();
+      cylGeo.dispose();
+      for (const m of [darkSteelMat, glassMat, redMat, silverMat, blueMat, septaMat]) m.dispose();
+    }
+  };
+}
+
+// Selected AG pooled halo presentation plus restored Broad Street sidewalk furniture.
+export function createUrbanLifeRealism(scene, { enabled = false, quality = 'balanced', furniture = true } = {}) {
   let isEnabled = Boolean(enabled);
   let qualityTier = quality || 'balanced';
   let clock = 0;
@@ -10,6 +93,7 @@ export function createUrbanLifeRealism(scene, { enabled = false, quality = 'bala
   root.name = 'urban-life-realism-exp';
   root.visible = isEnabled;
   scene.add(root);
+  const curbFurniture = furniture ? buildCurbFurniture(root) : null;
 
 
   // Bounded pooled additive flare sprites (1 draw call handles emergency lightbars, headlights, brake glows, helicopter navs)
@@ -232,7 +316,7 @@ export function createUrbanLifeRealism(scene, { enabled = false, quality = 'bala
     return {
       enabled: isEnabled,
       quality: qualityTier,
-      furnitureDrawCalls:0,
+      furnitureDrawCalls: isEnabled ? (curbFurniture?.meshes?.length ?? 0) : 0,
       ...lastLodStats
     };
   }
@@ -243,8 +327,13 @@ export function createUrbanLifeRealism(scene, { enabled = false, quality = 'bala
     setEnabled,
     setQuality,
     reset,
-    warmupObjects:()=>isEnabled?[haloMesh]:[],
-    dispose(){root.removeFromParent();haloGeo.dispose();haloMat.dispose();},
+    warmupObjects: () => isEnabled ? [haloMesh, ...(curbFurniture?.meshes ?? [])] : [],
+    dispose() {
+      curbFurniture?.dispose();
+      root.removeFromParent();
+      haloGeo.dispose();
+      haloMat.dispose();
+    },
     stats
   };
 }

@@ -1,379 +1,596 @@
 import * as T from 'three';
-import {EXPANDED_SOURCE,EXPANDED_OFFSET,EXPANDED_GRADE,EXPANDED_FOUNDATION,closedRing,rectangle,
-  footprintBox,createTerrainSupport,createFootprintIndex,protectedParcels,reconcileExpandedBuildings}
-  from '../simulation/expanded-architecture-intake.js';
-import {buildColoredExtrusion,mergeColoredGeometries} from './expanded-architecture-shell.js';
-import {createShowcaseAtmosphere} from './showcase-atmosphere.js';
-import {matchFacade,partGeometry,cutFacadeWall,partFootprint,partBox,PUBLIC_REALM,realmGeometry,canPlaceRealm,A01_SOURCE} from './c02-authored-intake.js';
+import {
+  EXPANDED_SOURCE, EXPANDED_OFFSET, EXPANDED_GRADE, EXPANDED_FOUNDATION,
+  binAliases, closedRing, rectangle, footprintBox, createTerrainSupport, createFootprintIndex, protectedParcels
+} from '../simulation/expanded-architecture-intake.js';
+import { buildColoredExtrusion, mergeColoredGeometries } from './expanded-architecture-shell.js';
+import { createShowcaseAtmosphere } from './showcase-atmosphere.js';
+import { matchFacade, partGeometry, cutFacadeWall, partFootprint, partBox, PUBLIC_REALM, realmGeometry, canPlaceRealm, A01_SOURCE } from './c02-authored-intake.js';
+import { A02_SOURCE, matchA02, matchingSign, signGeometry, a02Role, selectRealmPatches, recordRanges } from './c02-a02-intake.js';
+import { A03_SOURCE, matchA03Profile, selectA03Parts, overlapsBox } from './c02-a03-intake.js';
+import {
+  sectorFor, buildNeighborGrid, ringSignedArea, pointInRing, createTransformPusher,
+  makeInstancedBatch, createSectorTemplateBucket, populateBuildingTemplates,
+  buildNeighborhoodLandmarksV2, isLandmarkCandidateV2, buildExpandedEnvironmentLayers
+} from './expanded-neighborhood-layers.js';
+import { roads as districtRoads } from '../../broad-street/district.js';
+import { streetPlan } from '../../broad-street/broad-street-surface-review35.mjs';
+import { GROUND_ZONES } from '../../broad-street/block-ground-review37.mjs';
 
-import {A02_SOURCE,matchA02,matchingSign,signGeometry,a02Role,selectRealmPatches,recordRanges} from './c02-a02-intake.js';
+const DATASET_PACK = new URL('../../broad-street/expanded-neighborhood-data.json', import.meta.url);
+const T044_PACK = new URL('../../assets/models/t044/placements.json', import.meta.url);
+const yieldToFrame = () => new Promise(resolve => setTimeout(resolve, 0));
 
-import {A03_SOURCE,matchA03Profile,selectA03Parts,overlapsBox} from './c02-a03-intake.js';
+const PRESET_LOD = Object.freeze({
+  mobile: Object.freeze({ maxDist: 1750, detailDist: 180, litDist: 750 }),
+  balanced: Object.freeze({ maxDist: 1850, detailDist: 360, litDist: 1050 }),
+  cinematic: Object.freeze({ maxDist: 2050, detailDist: 480, litDist: 1200 })
+});
 
-const PACK=new URL('../../assets/models/expanded-architecture/buildings.json',import.meta.url);
-const SHELL_SECTOR_SIZE=256, DETAIL_SECTOR_SIZE=128, MAX_METRES=900, DETAIL_METRES=230;
-const yieldToFrame=()=>new Promise(resolve=>setTimeout(resolve,0));
-
-function addToSector(cells,building,size,nearWest){
-  const key=[Math.floor(building.cx/size),Math.floor(building.cz/size),Number(nearWest)].join(':');
-  if(!cells.has(key))cells.set(key,{nearWest,buildings:[]});
-  cells.get(key).buildings.push(building);
+function buildProtectedRoutes(t044) {
+  const routes = [];
+  if (t044?.records) {
+    for (const r of t044.records) {
+      const model = t044.models?.[r.asset]?.[0];
+      if (!model) continue;
+      const { min, max } = model.sourceBounds;
+      const angle = (r.yawDegrees || 0) * Math.PI / 180, c = Math.cos(angle), s = Math.sin(angle), [x, , z] = r.position;
+      const coords = [[min[0], min[2]], [max[0], min[2]], [max[0], max[2]], [min[0], max[2]]].map(([a, b]) => [x + a * c + b * s, z - a * s + b * c]);
+      routes.push({ id: r.id, kind: 't044-prop', polys: [[closedRing(coords)]] });
+    }
+    if (t044.pavement?.ring) {
+      routes.push({ id: t044.pavement.id, kind: 't044-apron', polys: [[closedRing(t044.pavement.ring)]] });
+    }
+  }
+  for (const [i, [name, [[x, z], [X, Z]]]] of districtRoads.entries()) {
+    const dx = X - x, dz = Z - z, d = Math.hypot(dx, dz);
+    if (!d) continue;
+    const width = name === 'WATTS' ? 3 : 4.5, a = -dz / d * width, b = dx / d * width;
+    routes.push({ id: 'district-road:' + i, kind: 'protected-route', polys: [[closedRing([[x + a, z + b], [X + a, Z + b], [X - a, Z - b], [x - a, z - b]])]] });
+  }
+  const mainStreetKinds = new Set(['asphalt', 'sidewalk-west', 'sidewalk-east', 'corner-ramp', 'driveway-apron', 'driveway-crossing', 'driveway-ramp', 'junction-approach']);
+  for (const [i, s] of streetPlan().entries()) {
+    if (mainStreetKinds.has(s.kind)) routes.push({ id: 'review35:' + i, kind: 'protected-route', polys: rectangle(s.x0, s.z0, s.x1, s.z1) });
+  }
+  for (const [id, , x, z, X, Z] of GROUND_ZONES) {
+    routes.push({ id: 'review37:' + id, kind: 'review37-lot', polys: rectangle(x, z, X, Z) });
+  }
+  return routes;
 }
 
-function classify(buildings,legacy,parcels,terrain){
-  const {viewers,schoolRow,school,park13}=parcels;
-  const {excluded:overlaps}=reconcileExpandedBuildings(buildings,
-    protectedParcels(viewers,schoolRow,school,park13),new Set());
-  if(overlaps.length){
-    const {id,matchedOwners,overlaps:footprints}=overlaps[0];
-    throw Error('Expanded parcel conflict: '+id+' / '+(matchedOwners[0]??footprints[0].id));
-  }
-  const reserve=createFootprintIndex(),shells=new Map(),details=new Map(),excluded=[];
-  const hasSupport=createTerrainSupport(terrain);
-  const [ox,,oz]=EXPANDED_OFFSET;
-  for(const r of legacy) reserve.add({id:r.id,kind:r.kind,
-    polys:rectangle(r.minX-ox,r.minZ-oz,r.maxX-ox,r.maxZ-oz)});
-  for(const building of buildings){
-    const {id,cx,cz,h,p}=building;
-    const polys=[[closedRing(p)]];
-    const [x,z,X,Z]=footprintBox(polys);
-    if(![cx,cz,h].every(Number.isFinite)||h<=0||cx<x-.01||cx>X+.01||cz<z-.01||cz>Z+.01){
-      throw Error('Invalid expanded building placement: '+id);
+function classifyGeography(buildings, parcels, protectedRoutes) {
+  const { viewers, schoolRow, school, park13 } = parcels;
+  const protectedList = protectedParcels(viewers, schoolRow, school, park13);
+  const owners = new Map();
+  const reserve = createFootprintIndex();
+  const routeIndex = createFootprintIndex();
+
+  for (const item of protectedList) {
+    if (item.polys?.length) reserve.add(item);
+    for (const alias of item.aliases ?? []) {
+      if (!owners.has(alias)) owners.set(alias, []);
+      owners.get(alias).push(item.id);
     }
-    if(!hasSupport(polys)){
-      excluded.push({id,conflicts:[{id:'baseline-terrain',kind:'terrain-support'}]});
+  }
+  for (const r of protectedRoutes) {
+    reserve.add(r);
+    routeIndex.add(r);
+  }
+  for (const s of park13?.surfaces ?? []) {
+    for (const [i, r] of s.items.entries()) {
+      const entry = { id: `park13-${s.kind}:${r.id ?? i}`, kind: s.kind === 'road' ? 'park13-road' : 'protected-route', polys: r.polys };
+      routeIndex.add(entry);
+    }
+  }
+
+  const shells = new Map();
+  const excluded = [];
+  const admitted = [];
+  const [, , oz] = EXPANDED_OFFSET;
+
+  for (const b of buildings) {
+    const { id, cx, cz, h, p } = b;
+    const polys = [[closedRing(p)]];
+    const [x, z, X, Z] = footprintBox(polys);
+    if (![cx, cz, h].every(Number.isFinite) || h <= 0 || cx < x - 0.01 || cx > X + 0.01 || cz < z - 0.01 || cz > Z + 0.01) {
+      throw Error('Invalid expanded building placement: ' + id);
+    }
+    const aliases = binAliases(b);
+    const matchedOwners = [...new Set(aliases.flatMap(a => owners.get(a) ?? []))].sort();
+    const conflicts = reserve.conflicts(polys);
+    if (matchedOwners.length || conflicts.length) {
+      excluded.push({ id, matchedOwners, conflicts });
       continue;
     }
-    const conflicts=reserve.conflicts(polys);
-    if(conflicts.length){excluded.push({id,conflicts});continue;}
-    // Retain the existing low camera's Broad Street sightline. The
-    // withholding applies to these new render groups only.
-    const nearWest=p.some(([,z])=>z+oz>34&&z+oz<115);
-    addToSector(shells,building,SHELL_SECTOR_SIZE,nearWest);
-    addToSector(details,building,DETAIL_SECTOR_SIZE,nearWest);
-  }
-  return {shells,details,excluded};
-}
-
-// Coplanar façade cards add close-range depth cues without enlarging the
-// reconciled footprint. Source coarse stories bound the illustrative bays.
-function makeFacadeCards(buildings,authored=new Map()){
-
-  const position=[],normal=[],colors=[];
-  const glass=new T.Color(0x78838a),sash=new T.Color();
-  for(const b of buildings){
-    if(!['A','B'].includes(b.zone)||['accessory','utility'].includes(b.kind))continue;
-    const ring=closedRing(b.p);
-    let signedArea=0;
-    for(let i=1;i<ring.length;i++)signedArea+=ring[i-1][0]*ring[i][1]-ring[i][0]*ring[i-1][1];
-    const direction=Math.sign(signedArea);
-    if(!direction)continue;
-    const stories=Math.max(1,Math.min(6,Math.floor(b.stories||b.h/3)));
-    const interval=b.h/stories;
-    sash.setHex(b.sash??b.tc??0xa4927c).lerp(glass,.84);
-    const breaks=Math.min(ring.length-1,14);
-    for(let i=0;i<breaks;i++){
-      if(authored.get(b.id)?.edgeIndex===i)continue;
-      const [ax,az]=ring[i], [BX,BZ]=ring[i+1],dx=BX-ax,dz=BZ-az,width=Math.hypot(dx,dz);
-      if(width<3.2)continue;
-      const bays=Math.min(6,Math.max(1,Math.floor(width/3)));
-      const stride=width/bays,half=Math.min(.65,stride*.18)/width;
-      const nx=direction*dz/width,nz=-direction*dx/width;
-      for(let floor=0;floor<stories;floor++)for(let bay=0;bay<bays;bay++){
-        const t=(bay+.5)/bays;
-        const lo=interval*floor+interval*.34,hi=lo+Math.min(1.4,interval*.42);
-        const a=[ax+dx*(t-half),lo,az+dz*(t-half)],c=[ax+dx*(t+half),hi,az+dz*(t+half)];
-        const d=[a[0],hi,a[2]],e=[c[0],lo,c[2]];
-        const corners=direction>0?[a,c,e,a,d,c]:[a,e,c,a,c,d];
-        for(const point of corners){
-          position.push(...point);normal.push(nx,0,nz);colors.push(sash.r,sash.g,sash.b);
-        }
-      }
+    admitted.push(b);
+    const nearWest = p.some(([, pz]) => pz + oz > 34 && pz + oz < 115);
+    const key = sectorFor(cx, cz, nearWest);
+    if (!shells.has(key)) {
+      const [colPart, rowWithFlag] = key.split('__');
+      const [rowPart] = rowWithFlag.split(':');
+      const sx = Number(colPart.slice(1, 2)), sz = Number(rowPart.slice(1, 2));
+      shells.set(key, createSectorTemplateBucket(key, sx, sx, sz, sz, nearWest));
     }
+    shells.get(key).buildings.push(b);
   }
-  if(!position.length)return null;
-  const geo=new T.BufferGeometry();
-  geo.setAttribute('position',new T.Float32BufferAttribute(position,3));
-  geo.setAttribute('normal',new T.Float32BufferAttribute(normal,3));
-  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  geo.computeBoundingSphere();
-  return geo;
+  return { shells, excluded, admitted, reserve, routeIndex };
 }
 
-export function createExpandedArchitecture(parent,{enabled,legacyReservations,activeParcels,groundMeshes,clearanceMeshes=()=>[],awaitPrewarm=false,showcaseAtmos=false,authoredDetails=false,authoredA02=false,adaptiveCamera=false,authoredA03=false}){
-  const root=new T.Group();
-  root.name='DD-10 expanded architecture';
+export function createExpandedArchitecture(parent, {
+  enabled, legacyReservations, activeParcels, groundMeshes, clearanceMeshes = () => [],
+  awaitPrewarm = false, showcaseAtmos = false, authoredDetails = false, authoredA02 = false,
+  adaptiveCamera = false, authoredA03 = false, craterPatchFn = null, onActivatePlaceholders = null
+}) {
+  const root = new T.Group();
+  root.name = 'DD-10 expanded architecture';
   root.position.fromArray(EXPANDED_OFFSET);
   root.updateMatrix();
-  root.matrixAutoUpdate=false;
-  const frustum=new T.Frustum(),projection=new T.Matrix4(),eye=new T.Vector3();
-  const shellBatches=[],detailBatches=[],outlineBatches=[],westRoofs=[],objects=[],ids=[],materials=[];
-  const atmosphere=enabled&&showcaseAtmos?createShowcaseAtmosphere(T):null;
-  const authored=new Map(),authoredBatches=[],nightMaterials=[],realmIds=[],held=[],partCounts={facade:0,realm:0,projectingHeld:0};
-  const a02={enabled:authoredDetails&&authoredA02,source:A02_SOURCE,detailIds:[],signIds:[],realmPatches:[],held:[],parts:0,signTriangles:0,realmParts:0,area:0};
-  const a03={enabled:authoredDetails&&authoredA02&&authoredA03,source:A03_SOURCE,newIds:[],enhancedIds:[],held:[],parts:0,batches:0};
-  let state=enabled?'loading':'disabled',error=null,excluded=[],counts=null,triangles=0,loadMs=0;
+  root.matrixAutoUpdate = false;
 
-  function release(){
+  const frustum = new T.Frustum(), projection = new T.Matrix4(), eye = new T.Vector3();
+  const shellBatches = [], detailBatches = [], litBatches = [], outlineBatches = [], westRoofs = [], objects = [], ids = [], materials = [];
+  const atmosphere = enabled && showcaseAtmos ? createShowcaseAtmosphere(T) : null;
+  const authored = new Map(), authoredBatches = [], nightMaterials = [], realmIds = [], held = [], partCounts = { facade: 0, realm: 0, projectingHeld: 0 };
+  const a02 = { enabled: authoredDetails && authoredA02, source: A02_SOURCE, detailIds: [], signIds: [], realmPatches: [], held: [], parts: 0, signTriangles: 0, realmParts: 0, area: 0 };
+  const a03 = { enabled: authoredDetails && authoredA02 && authoredA03, source: A03_SOURCE, newIds: [], enhancedIds: [], held: [], parts: 0, batches: 0 };
+
+  let state = enabled ? 'loading' : 'disabled', error = null, excluded = [], counts = null, triangles = 0, loadMs = 0;
+  let envLayers = null, landmarksMain = null, landmarksCorridor = null;
+  let rowhousesTemplatedCount = 0, landmarksCount = 0;
+
+  function release() {
     root.removeFromParent();
+    onActivatePlaceholders?.(false);
     atmosphere?.dispose();
-    for(const mesh of objects)mesh.geometry.dispose();
-    for(const mat of materials)mat.dispose();
-    objects.length=materials.length=shellBatches.length=detailBatches.length=outlineBatches.length=westRoofs.length=ids.length=0;
-    a02.detailIds.length=a02.signIds.length=a02.realmPatches.length=a02.held.length=0;a02.parts=a02.signTriangles=a02.realmParts=a02.area=0;
-    a03.newIds.length=a03.enhancedIds.length=a03.held.length=0;a03.parts=a03.batches=0;
-    root.clear();authored.clear();authoredBatches.length=nightMaterials.length=realmIds.length=held.length=0;
+    envLayers?.disposeGeos();
+    landmarksMain?.dispose();
+    landmarksCorridor?.dispose();
+    for (const obj of objects) obj.geometry?.dispose?.();
+    for (const mat of materials) mat.dispose();
+    objects.length = materials.length = shellBatches.length = detailBatches.length = litBatches.length = outlineBatches.length = westRoofs.length = ids.length = 0;
+    a02.detailIds.length = a02.signIds.length = a02.realmPatches.length = a02.held.length = 0; a02.parts = a02.signTriangles = a02.realmParts = a02.area = 0;
+    a03.newIds.length = a03.enhancedIds.length = a03.held.length = 0; a03.parts = a03.batches = 0;
+    root.clear(); authored.clear(); authoredBatches.length = nightMaterials.length = realmIds.length = held.length = 0;
+    envLayers = landmarksMain = landmarksCorridor = null;
   }
 
-  async function load(){
-    const start=performance.now();
-    const response=await fetch(PACK);
-    if(!response.ok)throw Error('Expanded architecture HTTP '+response.status);
-    const manifest=await response.json();
-    if(state==='disposed')return;
-    if(manifest.schema!==2||manifest.source!==EXPANDED_SOURCE||manifest.coordinateSpace!=='viewer'||
-       !EXPANDED_OFFSET.every((v,i)=>manifest.offset?.[i]===v)||manifest.grade!==EXPANDED_GRADE||
-       !Array.isArray(manifest.buildings)||manifest.buildings.length!==manifest.counts?.eligible){
-      throw Error('Expanded architecture manifest contract mismatch');
+  async function load() {
+    const start = performance.now();
+    const [dsRes, t044Res] = await Promise.all([fetch(DATASET_PACK), fetch(T044_PACK)]);
+    if (!dsRes.ok) throw Error('Expanded dataset HTTP ' + dsRes.status);
+    if (!t044Res.ok) throw Error('T04.4 placements HTTP ' + t044Res.status);
+    const [dataset, t044] = await Promise.all([dsRes.json(), t044Res.json()]);
+    if (state === 'disposed') return;
+
+    if (!Array.isArray(dataset.buildings) || dataset.buildings.length !== 8681 || !Array.isArray(dataset.roads) || !Array.isArray(dataset.openSpaces)) {
+      throw Error('Expanded showcase dataset contract mismatch');
     }
-    counts=manifest.counts;
-    const terrain=groundMeshes().map(mesh=>{
-      const {min,max}=new T.Box3().setFromObject(mesh);
-      return {minX:min.x,maxX:max.x,minZ:min.z,maxZ:max.z,top:max.y};
+
+    const parcels = activeParcels();
+    const protectedRoutes = buildProtectedRoutes(t044);
+    const selected = classifyGeography(dataset.buildings, parcels, protectedRoutes);
+    excluded = selected.excluded;
+    const admittedSet = new Set(selected.admitted.map(b => b.id));
+    counts = {
+      source: dataset.buildings.length,
+      excluded: excluded.length,
+      admitted: selected.admitted.length,
+      zones: dataset.counts?.zones ?? {},
+      roads: dataset.roads.length,
+      railways: dataset.railways?.length ?? 0,
+      openSpaces: dataset.openSpaces.length
+    };
+
+    const { isEdgeAbuttingNeighbor, propClearOfBuildings } = buildNeighborGrid(dataset.buildings);
+    const terrain = groundMeshes().map(mesh => {
+      const { min, max } = new T.Box3().setFromObject(mesh);
+      return { minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z, top: max.y };
     });
-    const legacy=legacyReservations(),parcels=activeParcels();
-    const selected=classify(manifest.buildings,legacy,parcels,terrain);
-    excluded=selected.excluded;
-    const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.87});
-    const detailMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.65,
-      polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
-    materials.push(material,detailMaterial);
-    const westShell=atmosphere?material.clone():material,westDetail=atmosphere?detailMaterial.clone():detailMaterial;
-    if(atmosphere){
-      materials.push(westShell,westDetail);
-      atmosphere.patch(material,'masonry');atmosphere.patch(detailMaterial,'glass');
-      atmosphere.patch(westShell,'masonry',true);atmosphere.patch(westDetail,'glass',true);
+    // Terrain support for A01/A02/A03 ground realm checks encompasses both legacy slabs and restored terrain strips
+    const supportSurfaces = [
+      ...terrain,
+      { minX: -1320 + EXPANDED_OFFSET[0], maxX: 1040 + EXPANDED_OFFSET[0], minZ: -850 + EXPANDED_OFFSET[2], maxZ: 850 + EXPANDED_OFFSET[2], top: EXPANDED_GRADE }
+    ];
+    const support = createTerrainSupport(supportSurfaces);
+
+    // Core shared PBR material bank (minimal draw-call & shader count)
+    const vertexWallMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.87 });
+    const dayGlassMat = new T.MeshStandardMaterial({ color: 0x3b4d58, roughness: 0.17, metalness: 0.10 });
+    const litGlassMat = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe4a8, emissiveIntensity: 0.0, roughness: 0.22, metalness: 0.12 });
+    const trimMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.84, metalness: 0.04 });
+    const roofUnitMat = new T.MeshStandardMaterial({ color: 0x7d8280, roughness: 0.72, metalness: 0.22 });
+    const ironRailingMat = new T.MeshStandardMaterial({ color: 0x22262b, roughness: 0.52, metalness: 0.55 });
+    const awningMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0.02 });
+    const marqueeGlowMat = new T.MeshStandardMaterial({ color: 0xd9433e, emissive: 0xffaa44, emissiveIntensity: 0.25, roughness: 0.4 });
+
+    const baseBank = [vertexWallMat, dayGlassMat, litGlassMat, trimMat, roofUnitMat, ironRailingMat, awningMat, marqueeGlowMat];
+    materials.push(...baseBank);
+
+    let corridorBank = null;
+    if (atmosphere) {
+      corridorBank = {
+        vertexWallMat: atmosphere.patch(vertexWallMat.clone(), 'masonry', true),
+        dayGlassMat: atmosphere.patch(dayGlassMat.clone(), 'glass', true),
+        litGlassMat: atmosphere.patch(litGlassMat.clone(), 'litGlass', true),
+        trimMat: atmosphere.patch(trimMat.clone(), 'masonry', true),
+        roofUnitMat: atmosphere.patch(roofUnitMat.clone(), 'masonry', true),
+        ironRailingMat: atmosphere.patch(ironRailingMat.clone(), 'masonry', true),
+        awningMat: atmosphere.patch(awningMat.clone(), 'masonry', true),
+        marqueeGlowMat: atmosphere.patch(marqueeGlowMat.clone(), 'litGlass', true)
+      };
+      materials.push(...Object.values(corridorBank));
+      atmosphere.patch(vertexWallMat, 'masonry', false);
+      atmosphere.patch(dayGlassMat, 'glass', false);
+      atmosphere.patch(litGlassMat, 'litGlass', false);
+      atmosphere.patch(trimMat, 'masonry', false);
+      atmosphere.patch(roofUnitMat, 'masonry', false);
+      atmosphere.patch(ironRailingMat, 'masonry', false);
+      atmosphere.patch(awningMat, 'masonry', false);
     }
-    const placement=createFootprintIndex(),support=createTerrainSupport(terrain),solidBoxes=[];
-    if(authoredDetails){
-      for(const r of protectedParcels(parcels.viewers,parcels.schoolRow,parcels.school,parcels.park13))placement.add(r);
-      for(const r of legacy)placement.add({id:r.id,kind:r.kind,polys:rectangle(r.minX-EXPANDED_OFFSET[0],r.minZ-EXPANDED_OFFSET[2],r.maxX-EXPANDED_OFFSET[0],r.maxZ-EXPANDED_OFFSET[2])});
-      for(const sector of selected.shells.values())for(const b of sector.buildings)placement.add({id:b.id,kind:'mounted-shell',polys:[[closedRing(b.p)]]});
-      for(const mesh of clearanceMeshes()){
-        const box=new T.Box3().setFromObject(mesh);if(box.isEmpty())continue;
-        const [ox,oy,oz]=EXPANDED_OFFSET;const min=box.min,max=box.max;
-        if(max.x-min.x<.001||max.z-min.z<.001)continue;
-        solidBoxes.push({minX:min.x-ox,maxX:max.x-ox,minY:min.y-oy,maxY:max.y-oy,minZ:min.z-oz,maxZ:max.z-oz});
-        placement.add({id:'existing-public-realm:'+solidBoxes.length,kind:'public-realm',polys:rectangle(min.x-ox,min.z-oz,max.x-ox,max.z-oz)});
+
+    const placement = selected.reserve;
+    const solidBoxes = [];
+    for (const sector of selected.shells.values()) {
+      for (const b of sector.buildings) placement.add({ id: b.id, kind: 'mounted-shell', polys: [[closedRing(b.p)]] });
+    }
+    if (authoredDetails) {
+      for (const mesh of clearanceMeshes()) {
+        const box = new T.Box3().setFromObject(mesh);
+        if (box.isEmpty()) continue;
+        const [ox, oy, oz] = EXPANDED_OFFSET, min = box.min, max = box.max;
+        if (max.x - min.x < 0.001 || max.z - min.z < 0.001) continue;
+        solidBoxes.push({ minX: min.x - ox, maxX: max.x - ox, minY: min.y - oy, maxY: max.y - oy, minZ: min.z - oz, maxZ: max.z - oz });
+        placement.add({ id: 'existing-public-realm:' + solidBoxes.length, kind: 'public-realm', polys: rectangle(min.x - ox, min.z - oz, max.x - ox, max.z - oz) });
       }
     }
-    const roleMats=new Map();
-    function roleMaterial(role,west){
-      const key=role+':'+Number(west);if(roleMats.has(key))return roleMats.get(key);
-      const [kind,value]=role.split(':');const glow=Number(value)||0;
-      const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:kind==='glass'||kind==='opaqueGlass'?.18:kind==='metal'?.35:.76,metalness:kind==='metal'?.45:0,
-        ...(kind==='glass'?{transparent:true,opacity:glow,depthWrite:false,side:T.DoubleSide}:{}),
-        ...(kind==='lit'||kind==='signLettering'?{emissive:kind==='signLettering'?0xffe2b4:0xffbf78,emissiveIntensity:0}:{} )});
-      if(kind==='lit'||kind==='signLettering')nightMaterials.push({mat,glow:kind==='signLettering'?.12:glow});
-      atmosphere?.patch(mat,kind==='glass'||kind==='opaqueGlass'?'glass':kind==='lit'?'litGlass':kind==='masonry'?'masonry':kind==='ground'?'ground':kind==='foliage'?'foliage':kind==='asphalt'?'asphalt':'concrete',west);
-      materials.push(mat);roleMats.set(key,mat);return mat;
-    }
-    function roleOf(part){return part.material==='glass'?'glass:'+(part.opacity??.35):part.nightEmissive>0?'lit:'+part.nightEmissive:part.role.includes('glazing')?'glass:0.9':'masonry';}
-    function addRole(groups,role,geo,group=null){geo.userData.occlusionGroup=group;if(!groups.has(role))groups.set(role,[]);groups.get(role).push(geo);}
-    function stageRoles(groups,key,sector){for(const [role,geos] of groups){const ranges=recordRanges(geos);const merged=mergeColoredGeometries(T,geos);merged.userData.visualGroupRanges=ranges;stageBatch(authoredBatches,key+':'+role,sector,merged,roleMaterial(role,sector.nearWest));}}
-    function clearPart(part,f,b){
-      const box=partBox(part,f),hits=placement.conflicts(partFootprint(part,f)).filter(x=>x.id!==b.id&&x.kind!=='public-realm');
-      return !hits.length&&!solidBoxes.some(q=>q.minX<box.maxX&&q.maxX>box.minX&&q.minY<box.maxY&&q.maxY>box.minY&&q.minZ<box.maxZ&&q.maxZ>box.minZ);
-    }
-    function stageBatch(batches,key,sector,geometry,material){
-      const mesh=new T.Mesh(geometry,material);
-      mesh.name=key;
-      mesh.visible=false;
-      const bounds=new T.Box3().setFromObject(mesh).translate(root.position).expandByScalar(.05);
-      objects.push(mesh);
-      triangles+=geometry.attributes.position.count/3;
-      root.add(mesh);
-      batches.push({mesh,bounds,nearWest:sector.nearWest});
-    }
-    const outlineMaterial=adaptiveCamera&&atmosphere?atmosphere.createOutlineMaterial():null;
-    if(outlineMaterial)materials.push(outlineMaterial);
-    for(const [key,sector] of selected.shells){
-      await yieldToFrame();
-      if(state==='disposed')return;
-      const groups=new Map();
-      const shapes=sector.buildings.map(b=>{
-        if(adaptiveCamera&&sector.nearWest){const [ox,,oz]=EXPANDED_OFFSET;const [minX,minZ,maxX,maxZ]=footprintBox([[closedRing(b.p)]]);westRoofs.push({id:b.id,minX:minX+ox,maxX:maxX+ox,minZ:minZ+oz,maxZ:maxZ+oz,topY:EXPANDED_GRADE+b.h});}
-        const shell=buildColoredExtrusion(T,b.p,b.h-EXPANDED_FOUNDATION,b.c,b.roofColor??0x454849,EXPANDED_FOUNDATION,b.tc??null,b.seed??0);
-        if(!authoredDetails)return shell;
-        const f=matchFacade(b);
-        if(!f){
-          if(a02.enabled){const profile=matchA02(b);if(profile){
-            const parts=profile.parts.filter(p=>!p.requiresClearance||clearPart(p,profile,b));
-            // All-or-nothing relief per edge avoids removing useful original cards when glazing is blocked.
-            if(parts.length!==profile.parts.length)a02.held.push({id:b.id,reason:'facade clearance',heldParts:profile.parts.length-parts.length});
-            else if(parts.length){for(const part of parts)addRole(groups,a02Role(part),partGeometry(T,part,profile),b.id);a02.parts+=parts.length;a02.detailIds.push(b.id);authored.set(b.id,profile);}
-          }}
-          return shell;
-        }
-        const cut=cutFacadeWall(T,shell,f);if(!cut){held.push({id:b.id,reason:'exact wall cut failed'});return shell;}
-        let fasciaMounted=false;
-        for(const part of f.parts){
-          if(part.requiresClearance){
-            const box=partBox(part,f),hits=placement.conflicts(partFootprint(part,f)).filter(x=>x.id!==b.id&&x.kind!=='public-realm');
-            const blocked=solidBoxes.some(q=>q.minX<box.maxX&&q.maxX>box.minX&&q.minY<box.maxY&&q.maxY>box.minY&&q.minZ<box.maxZ&&q.maxZ>box.minZ);
-            if(hits.length||blocked){partCounts.projectingHeld++;continue;}
-          }
-          addRole(groups,roleOf(part),partGeometry(T,part,f),b.id);partCounts.facade++;
-          if(part.role==='sign-fascia')fasciaMounted=true;
-        }
-        if(a02.enabled){const sign=matchingSign(f,fasciaMounted);if(sign){addRole(groups,'signLettering',signGeometry(T,sign),b.id);a02.signIds.push(sign.id);a02.signTriangles+=sign.indices.length/3;}}
-        shell.dispose();authored.set(b.id,f);return cut;
+
+    const roleMats = new Map();
+    function roleMaterial(role, west) {
+      const key = role + ':' + Number(west);
+      if (roleMats.has(key)) return roleMats.get(key);
+      const [kind, value] = role.split(':'), glow = Number(value) || 0;
+      const mat = new T.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: kind === 'glass' || kind === 'opaqueGlass' ? 0.18 : kind === 'metal' ? 0.35 : 0.76,
+        metalness: kind === 'metal' ? 0.45 : 0,
+        ...(kind === 'glass' ? { transparent: true, opacity: glow, depthWrite: false, side: T.DoubleSide } : {}),
+        ...(kind === 'lit' || kind === 'signLettering' ? { emissive: kind === 'signLettering' ? 0xffe2b4 : 0xffbf78, emissiveIntensity: 0 } : {})
       });
-      if(shapes.some(s=>!s?.attributes.position.count))throw Error('Empty expanded shell in sector '+key);
-      const mergedShellGeo=mergeColoredGeometries(T,shapes);
-      stageBatch(shellBatches,'expanded-shell:'+key,sector,mergedShellGeo,sector.nearWest?westShell:material);
-      if(outlineMaterial&&sector.nearWest){
-        const edgesGeo=new T.EdgesGeometry(mergedShellGeo,26);
-        const outlineMesh=new T.LineSegments(edgesGeo,outlineMaterial);
-        outlineMesh.name='expanded-outline:'+key;
-        outlineMesh.visible=false;
-        outlineMesh.renderOrder=2;
-        const bounds=shellBatches.at(-1).bounds;
-        objects.push(outlineMesh);
-        root.add(outlineMesh);
-        outlineBatches.push({mesh:outlineMesh,bounds,nearWest:true});
+      if (kind === 'lit' || kind === 'signLettering') nightMaterials.push({ mat, glow: kind === 'signLettering' ? 0.12 : glow });
+      atmosphere?.patch(mat, kind === 'glass' || kind === 'opaqueGlass' ? 'glass' : kind === 'lit' ? 'litGlass' : kind === 'masonry' ? 'masonry' : kind === 'ground' ? 'ground' : kind === 'foliage' ? 'foliage' : kind === 'asphalt' ? 'asphalt' : 'concrete', west);
+      materials.push(mat); roleMats.set(key, mat); return mat;
+    }
+    const roleOf = p => p.material === 'glass' ? 'glass:' + (p.opacity ?? 0.35) : p.nightEmissive > 0 ? 'lit:' + p.nightEmissive : p.role.includes('glazing') ? 'glass:0.9' : 'masonry';
+    const addRole = (groups, role, geo, group = null) => { geo.userData.occlusionGroup = group; if (!groups.has(role)) groups.set(role, []); groups.get(role).push(geo); };
+    const stageBatch = (batches, key, sector, mesh) => {
+      mesh.name = key;
+      mesh.visible = false;
+      const bounds = new T.Box3().setFromObject(mesh).translate(root.position).expandByScalar(0.05);
+      objects.push(mesh);
+      const triCount = mesh.isInstancedMesh
+        ? (mesh.geometry.index ? mesh.geometry.index.count / 3 : mesh.geometry.attributes.position.count / 3) * mesh.count
+        : (mesh.geometry.index ? mesh.geometry.index.count / 3 : mesh.geometry.attributes.position.count / 3);
+      triangles += triCount;
+      root.add(mesh);
+      batches.push({ mesh, bounds, nearWest: sector.nearWest });
+    };
+    const stageRoles = (groups, key, sector) => {
+      for (const [role, geos] of groups) {
+        const ranges = recordRanges(geos);
+        const merged = mergeColoredGeometries(T, geos);
+        merged.userData.visualGroupRanges = ranges;
+        stageBatch(authoredBatches, `${key}:${role}`, sector, new T.Mesh(merged, roleMaterial(role, sector.nearWest)));
       }
-      for(const b of sector.buildings)ids.push(b.id);
-      stageRoles(groups,'authored-frontage:'+key,sector);
-    }
-    westRoofs.sort((a,b)=>a.minX-b.minX);
-    if(authoredDetails)for(const site of PUBLIC_REALM){
-      const reason=canPlaceRealm(site,placement,support);if(reason){held.push({id:site.id,reason});continue;}
-      const polys=[[closedRing(site.ground.ring)]];
-      const groups=new Map(),sector={nearWest:site.ground.ring.some(([,z])=>z+EXPANDED_OFFSET[2]>34&&z+EXPANDED_OFFSET[2]<115)};
-      addRole(groups,site.kind==='parking-lot'?'asphalt':'ground',realmGeometry(T,site));
-      for(const part of site.parts){addRole(groups,part.role==='low-shrub'?'foliage':'concrete',partGeometry(T,part));partCounts.realm++;}
-      stageRoles(groups,'authored-realm:'+site.id,sector);realmIds.push(site.id);placement.add({id:site.id,kind:'authored-realm',polys});
-    }
-    if(a02.enabled){
-      const recovery=selectRealmPatches(placement,support),sectors=new Map();a02.held.push(...recovery.held);
-      for(const site of recovery.accepted){
-        const reason=Math.abs(site.ground.top+EXPANDED_OFFSET[1]-EXPANDED_GRADE-.015)>.002?'grade':null;
-        if(reason){a02.held.push({id:site.id,reason});continue;}
-        const ring=site.ground.ring,[minX,minZ,maxX,maxZ]=footprintBox([[closedRing(ring)]]);
-        const nearWest=ring.some(([,z])=>z+EXPANDED_OFFSET[2]>34&&z+EXPANDED_OFFSET[2]<115);
-        const key=[Math.floor(minX/DETAIL_SECTOR_SIZE),Math.floor(minZ/DETAIL_SECTOR_SIZE),Number(nearWest)].join(':');
-        if(!sectors.has(key))sectors.set(key,{nearWest,groups:new Map()});const {groups}=sectors.get(key);
-        addRole(groups,'asphalt',realmGeometry(T,site),site.id);
-        for(const part of site.parts){addRole(groups,a02Role(part),partGeometry(T,part),site.id);a02.realmParts++;}
-        a02.realmPatches.push({id:site.id,sourceId:site.sourceId});a02.area+=(maxX-minX)*(maxZ-minZ);
+    };
+    const clearPart = (part, f, b) => {
+      const box = partBox(part, f), hits = placement.conflicts(partFootprint(part, f)).filter(x => x.id !== b.id && x.kind !== 'public-realm' && !(x.kind === 'mounted-shell' && x.area < 0.05));
+      return !hits.length && !solidBoxes.some(q => q.minX < box.maxX && q.maxX > box.minX && q.minY < box.maxY && q.maxY > box.minY && q.minZ < box.maxZ && q.maxZ > box.minZ);
+    };
+
+    const unitBox = new T.BoxGeometry(1, 1, 1);
+    const disposableGeos = [unitBox];
+    const pushTr = createTransformPusher(T);
+    const roofShades = [0x32353b, 0x3d4047, 0x46423d, 0x2b2e34, 0x51413a, 0x42474a];
+    const outlineMaterial = adaptiveCamera && atmosphere ? atmosphere.createOutlineMaterial() : null;
+    if (outlineMaterial) materials.push(outlineMaterial);
+
+    const mainLandmarkBuildings = [], corridorLandmarkBuildings = [];
+    for (const [key, sector] of selected.shells) {
+      await yieldToFrame();
+      if (state === 'disposed') { unitBox.dispose(); return; }
+      const groups = new Map();
+      const wallGeos = [];
+      const mBank = sector.nearWest && corridorBank
+        ? corridorBank
+        : { vertexWallMat, dayGlassMat, litGlassMat, trimMat, roofUnitMat, ironRailingMat, awningMat };
+
+      for (const b of sector.buildings) {
+        if (adaptiveCamera && sector.nearWest) {
+          const [ox, , oz] = EXPANDED_OFFSET, [minX, minZ, maxX, maxZ] = footprintBox([[closedRing(b.p)]]);
+          westRoofs.push({ id: b.id, minX: minX + ox, maxX: maxX + ox, minZ: minZ + oz, maxZ: maxZ + oz, topY: EXPANDED_GRADE + b.h });
+        }
+        const roofHex = b.roofColor ?? (b.kind === 'church' ? 0x3e424a : roofShades[(b.seed ?? 0) % roofShades.length]);
+        const shell = buildColoredExtrusion(T, b.p, b.h - EXPANDED_FOUNDATION, b.c, roofHex, EXPANDED_FOUNDATION, b.tc ?? null, b.seed ?? 0);
+        let finalShell = shell;
+        let isAuthored = false;
+
+        if (authoredDetails) {
+          const f = matchFacade(b);
+          if (f) {
+            const cut = cutFacadeWall(T, shell, f);
+            if (!cut) { held.push({ id: b.id, reason: 'exact wall cut failed' }); }
+            else {
+              let fasciaMounted = false;
+              for (const part of f.parts) {
+                if (part.requiresClearance && !clearPart(part, f, b)) { partCounts.projectingHeld++; continue; }
+                addRole(groups, roleOf(part), partGeometry(T, part, f), b.id);
+                partCounts.facade++;
+                if (part.role === 'sign-fascia') fasciaMounted = true;
+              }
+              if (a02.enabled) {
+                const sign = matchingSign(f, fasciaMounted);
+                if (sign) { addRole(groups, 'signLettering', signGeometry(T, sign), b.id); a02.signIds.push(sign.id); a02.signTriangles += sign.indices.length / 3; }
+              }
+              shell.dispose(); finalShell = cut; authored.set(b.id, f); isAuthored = true;
+            }
+          } else if (a02.enabled) {
+            const profile = matchA02(b);
+            if (profile) {
+              const parts = profile.parts.filter(p => !p.requiresClearance || clearPart(p, profile, b));
+              if (parts.length !== profile.parts.length) a02.held.push({ id: b.id, reason: 'facade clearance', heldParts: profile.parts.length - parts.length });
+              else if (parts.length) {
+                for (const part of parts) addRole(groups, a02Role(part), partGeometry(T, part, profile), b.id);
+                a02.parts += parts.length; a02.detailIds.push(b.id); authored.set(b.id, profile); isAuthored = true;
+              }
+            }
+          }
+        }
+        if (finalShell) wallGeos.push(finalShell);
+        ids.push(b.id);
+        if (!isAuthored) {
+          const res = populateBuildingTemplates(b, sector, { pushTr, ringSignedArea, pointInRing, isEdgeAbuttingNeighbor });
+          if (res.templatedRowhouse) rowhousesTemplatedCount++;
+          if (sector.nearWest) corridorLandmarkBuildings.push(b);
+          else mainLandmarkBuildings.push(b);
+        }
       }
-      for(const [key,sector] of sectors)stageRoles(sector.groups,'authored-realm-a02:'+key,sector);
+
+      const mergedShellGeo = mergeColoredGeometries(T, wallGeos);
+      if (mergedShellGeo) {
+        stageBatch(shellBatches, `expanded-shell:${key}`, sector, new T.Mesh(mergedShellGeo, mBank.vertexWallMat));
+        if (outlineMaterial && sector.nearWest) {
+          const outlineMesh = new T.LineSegments(new T.EdgesGeometry(mergedShellGeo, 26), outlineMaterial);
+          outlineMesh.name = `expanded-outline:${key}`;
+          outlineMesh.visible = false;
+          outlineMesh.renderOrder = 2;
+          objects.push(outlineMesh);
+          root.add(outlineMesh);
+          outlineBatches.push({ mesh: outlineMesh, bounds: shellBatches.at(-1).bounds, nearWest: true });
+        }
+      }
+      stageRoles(groups, `authored-frontage:${key}`, sector);
+
+      // Emit batched Philadelphia rowhouse/Zone C architectural templates & lit night windows
+      const instSpecs = [
+        ['windows', mBank.dayGlassMat, sector.winMatrices, false, detailBatches],
+        ['windows-lit', mBank.litGlassMat, sector.litWinMatrices, true, litBatches],
+        ['trim-lintels', mBank.trimMat, sector.trimTransforms, true, detailBatches],
+        ['window-sashes', mBank.trimMat, sector.sashTransforms, true, detailBatches],
+        ['doors', mBank.trimMat, sector.doorTransforms, true, detailBatches],
+        ['stoops', mBank.trimMat, sector.stoopTransforms, true, detailBatches],
+        ['oriel-bays', mBank.trimMat, sector.bayTransforms, true, detailBatches],
+        ['awnings', mBank.awningMat, sector.awningTransforms, true, detailBatches],
+        ['iron-railings', mBank.ironRailingMat, sector.ironTransforms, false, detailBatches],
+        ['roof-mansards', mBank.trimMat, sector.roofPitchTransforms, true, detailBatches],
+        ['roof-equipment', mBank.roofUnitMat, sector.roofUnitMatrices, false, detailBatches]
+      ];
+    if (!ids.length) throw Error('No admissible expanded geometry');
+    state = 'staged';
+    if (!awaitPrewarm) activate();
+    for (const g of disposableGeos) g.dispose();
+  }
+
+    westRoofs.sort((a, b) => a.minX - b.minX);
+    if (authoredDetails) {
+      for (const site of PUBLIC_REALM) {
+        const reason = canPlaceRealm(site, placement, support);
+        if (reason) { held.push({ id: site.id, reason }); continue; }
+        const polys = [[closedRing(site.ground.ring)]];
+        const groups = new Map(), sector = { nearWest: site.ground.ring.some(([, z]) => z + EXPANDED_OFFSET[2] > 34 && z + EXPANDED_OFFSET[2] < 115) };
+        addRole(groups, site.kind === 'parking-lot' ? 'asphalt' : 'ground', realmGeometry(T, site));
+        for (const part of site.parts) { addRole(groups, part.role === 'low-shrub' ? 'foliage' : 'concrete', partGeometry(T, part)); partCounts.realm++; }
+        stageRoles(groups, 'authored-realm:' + site.id, sector); realmIds.push(site.id);
+        placement.add({ id: site.id, kind: 'authored-realm', polys });
+      }
     }
-    if(a03.enabled){
-      // A01/A02 geometry and realm selection remain authoritative and unchanged.
-      // Only then consider A03 against those reservations and existing details.
-      const addedBoxes=[],roofById=new Map(westRoofs.map(r=>[r.id,r]));
-      for(const [key,sector] of selected.shells){
-        const groups=new Map();
-        for(const b of sector.buildings){
-          const prior=authored.get(b.id),match=matchA03Profile(b,prior,a02.detailIds.includes(b.id));if(!match)continue;
-          const {profile:f,enhancement}=match;
-          const priorBoxes=prior?prior.parts.map(p=>partBox(p,prior)):[];
-          const chosen=selectA03Parts(match,{priorBoxes,support,clear:(part,frame)=>{
-            if(!clearPart(part,frame,b))return false;
-            const hits=placement.conflicts(partFootprint(part,frame)).filter(x=>x.id!==b.id);
-            // Public realm footprint checks apply to near-ground additions; elevated
-            // parts still use actual clearance mesh volumes through clearPart.
-            const box=partBox(part,frame);
-            if(hits.some(x=>x.kind!=='public-realm'&&(x.kind!=='authored-realm'||box.minY<.8)))return false;
-            return !addedBoxes.some(q=>q.id!==b.id&&overlapsBox(box,q.box));
-          }});
+    if (a02.enabled) {
+      const recovery = selectRealmPatches(placement, support), sectors = new Map();
+      a02.held.push(...recovery.held);
+      for (const site of recovery.accepted) {
+        const reason = Math.abs(site.ground.top + EXPANDED_OFFSET[1] - EXPANDED_GRADE - 0.015) > 0.002 ? 'grade' : null;
+        if (reason) { a02.held.push({ id: site.id, reason }); continue; }
+        const ring = site.ground.ring, [minX, minZ, maxX, maxZ] = footprintBox([[closedRing(ring)]]);
+        const nearWest = ring.some(([, z]) => z + EXPANDED_OFFSET[2] > 34 && z + EXPANDED_OFFSET[2] < 115);
+        const key = sectorFor((minX + maxX) * 0.5, (minZ + maxZ) * 0.5, nearWest);
+        if (!sectors.has(key)) sectors.set(key, { nearWest, groups: new Map() });
+        const { groups } = sectors.get(key);
+        addRole(groups, 'asphalt', realmGeometry(T, site), site.id);
+        for (const part of site.parts) { addRole(groups, a02Role(part), partGeometry(T, part), site.id); a02.realmParts++; }
+        a02.realmPatches.push({ id: site.id, sourceId: site.sourceId }); a02.area += (maxX - minX) * (maxZ - minZ);
+        placement.add({ id: site.id, kind: 'authored-realm', polys: [[closedRing(ring)]] });
+      }
+      for (const [key, sector] of sectors) stageRoles(sector.groups, 'authored-realm-a02:' + key, sector);
+    }
+    if (a03.enabled) {
+      const addedBoxes = [], roofById = new Map(westRoofs.map(r => [r.id, r]));
+      for (const [key, sector] of selected.shells) {
+        const groups = new Map();
+        for (const b of sector.buildings) {
+          const prior = authored.get(b.id), match = matchA03Profile(b, prior, a02.detailIds.includes(b.id));
+          if (!match) continue;
+          const { profile: f, enhancement } = match;
+          const priorBoxes = prior ? prior.parts.map(p => partBox(p, prior)) : [];
+          const chosen = selectA03Parts(match, {
+            priorBoxes, support, clear: (part, frame) => {
+              if (!clearPart(part, frame, b)) return false;
+              const hits = placement.conflicts(partFootprint(part, frame)).filter(x => x.id !== b.id);
+              const box = partBox(part, frame);
+              if (hits.some(x => x.kind !== 'public-realm' && (x.kind !== 'authored-realm' || box.minY < 0.8))) return false;
+              return !addedBoxes.some(q => q.id !== b.id && overlapsBox(box, q.box));
+            }
+          });
           a03.held.push(...chosen.held);
-          if(!chosen.accepted.length)continue;
-          for(const part of chosen.accepted){
-            addRole(groups,a02Role(part),partGeometry(T,part,f),b.id);
-            const box=partBox(part,f);addedBoxes.push({id:b.id,box});
-            const roof=roofById.get(b.id);if(roof)roof.topY=Math.max(roof.topY,box.maxY+EXPANDED_OFFSET[1]);
+          if (!chosen.accepted.length) continue;
+          for (const part of chosen.accepted) {
+            addRole(groups, a02Role(part), partGeometry(T, part, f), b.id);
+            const box = partBox(part, f); addedBoxes.push({ id: b.id, box });
+            const roof = roofById.get(b.id); if (roof) roof.topY = Math.max(roof.topY, box.maxY + EXPANDED_OFFSET[1]);
             a03.parts++;
           }
-          if(enhancement)a03.enhancedIds.push(b.id);
-          else{a03.newIds.push(b.id);authored.set(b.id,f);}
+          if (enhancement) a03.enhancedIds.push(b.id);
+          else { a03.newIds.push(b.id); authored.set(b.id, f); }
         }
-        const before=authoredBatches.length;
-        stageRoles(groups,'authored-a03:'+key,sector);a03.batches+=authoredBatches.length-before;
-        if(groups.size){await yieldToFrame();if(state==='disposed')return;}
+        const before = authoredBatches.length;
+        stageRoles(groups, 'authored-a03:' + key, sector); a03.batches += authoredBatches.length - before;
+        if (groups.size) { await yieldToFrame(); if (state === 'disposed') return; }
       }
     }
-    for(const [key,sector] of selected.details){
-      const cards=makeFacadeCards(sector.buildings,authored);
-      if(!cards)continue;
-      await yieldToFrame();
-      if(state==='disposed'){cards.dispose();return;}
-      stageBatch(detailBatches,'expanded-facades:'+key,sector,cards,sector.nearWest?westDetail:detailMaterial);
+
+    // Reconstructed Signature Neighborhood Landmarks (Uptown Theater, North Broad Station, Churches, Temple Campus)
+    const landmarkGroupMain = new T.Group(); landmarkGroupMain.name = 'expanded-landmarks-main';
+    const landmarkGroupCorridor = new T.Group(); landmarkGroupCorridor.name = 'expanded-landmarks-corridor';
+    root.add(landmarkGroupMain, landmarkGroupCorridor);
+    landmarksMain = buildNeighborhoodLandmarksV2(T, landmarkGroupMain, mainLandmarkBuildings, {
+      pointInRing, ringSignedArea, pushTr, makeBatch: makeInstancedBatch, mergeColoredGeometries, isEdgeAbuttingNeighbor,
+      mats: { marqueeGlowMat }, onPatchMaterial: atmosphere ? (m, role, cf) => atmosphere.patch(m, role, cf) : null, corridorFade: false
+    });
+    landmarksCorridor = corridorLandmarkBuildings.length
+      ? buildNeighborhoodLandmarksV2(T, landmarkGroupCorridor, corridorLandmarkBuildings, {
+          pointInRing, ringSignedArea, pushTr, makeBatch: makeInstancedBatch, mergeColoredGeometries, isEdgeAbuttingNeighbor,
+          mats: { marqueeGlowMat: corridorBank?.marqueeGlowMat || marqueeGlowMat },
+          onPatchMaterial: atmosphere ? (m, role, cf) => atmosphere.patch(m, role, cf) : null, corridorFade: true
+        })
+      : null;
+    landmarksCount = (landmarksMain?.reconstructedCount ?? 0) + (landmarksCorridor?.reconstructedCount ?? 0);
+    for (const lg of [landmarkGroupMain, landmarkGroupCorridor]) {
+      lg.traverse(m => { if (m.isMesh) objects.push(m); });
     }
-    loadMs=performance.now()-start;
-    if(!ids.length)throw Error('No admissible expanded geometry');
-    state='staged';
-    if(!awaitPrewarm)activate();
+
+    // Continuous Urban Terrain, Roads, SEPTA/Reading Railways, Open Spaces & Clustered Vegetation
+    envLayers = buildExpandedEnvironmentLayers(T, root, dataset, {
+      placement, atmosphere, craterPatchFn, propClearOfBuildings,
+      materials, objects, pushTr, protectedRouteIndex: selected.routeIndex
+    });
+
+    loadMs = performance.now() - start;
+    if (!ids.length) throw Error('No admissible expanded geometry');
+    state = 'staged';
+    if (!awaitPrewarm) activate();
   }
 
-  const ready=enabled?load().catch(reason=>{
-    if(state==='disposed')return;
-    error=String(reason);state='fallback';release();
-  }):Promise.resolve();
+  const ready = enabled ? load().catch(reason => {
+    if (state === 'disposed') return;
+    error = String(reason); state = 'fallback'; release();
+  }) : Promise.resolve();
 
-  function activate(){
-    if(state!=='staged')return;
+  function activate() {
+    if (state !== 'staged') return;
     parent.add(root);
-    state='ready';
+    onActivatePlaceholders?.(true);
+    state = 'ready';
   }
 
-  function queryWestRoofTop(minX,maxX,minZ=32,maxZ=120,eyeZ=114,clearance=4){
-    let maxTopY=0,buildingId=null,count=0,maxRequiredEyeY=0;
-    const zStreet=28;
-    for(let i=0;i<westRoofs.length;i++){
-      const r=westRoofs[i];
-      if(r.minX>maxX)break;
-      if(r.maxX<minX||r.maxZ<minZ||r.minZ>maxZ)continue;
+  function queryWestRoofTop(minX, maxX, minZ = 32, maxZ = 120, eyeZ = 114, clearance = 4) {
+    let maxTopY = 0, buildingId = null, count = 0, maxRequiredEyeY = 0;
+    const zStreet = 28;
+    for (let i = 0; i < westRoofs.length; i++) {
+      const r = westRoofs[i];
+      if (r.minX > maxX) break;
+      if (r.maxX < minX || r.maxZ < minZ || r.minZ > maxZ) continue;
       count++;
-      if(r.topY>maxTopY){maxTopY=r.topY;buildingId=r.id;}
-      const bz=Math.max(zStreet+6,Math.min(eyeZ-6,(r.minZ+r.maxZ)*0.5));
-      const req=(r.topY+clearance)*(eyeZ-zStreet)/(bz-zStreet);
-      if(req>maxRequiredEyeY)maxRequiredEyeY=req;
+      if (r.topY > maxTopY) { maxTopY = r.topY; buildingId = r.id; }
+      const bz = Math.max(zStreet + 6, Math.min(eyeZ - 6, (r.minZ + r.maxZ) * 0.5));
+      const req = (r.topY + clearance) * (eyeZ - zStreet) / (bz - zStreet);
+      if (req > maxRequiredEyeY) maxRequiredEyeY = req;
     }
-    return {maxTopY,buildingId,count,maxRequiredEyeY};
+    return { maxTopY, buildingId, count, maxRequiredEyeY };
   }
 
-  function update(camera,visible,visualState){
-    if(state!=='ready')return;
-    root.visible=visible;
-    if(!visible)return;
-    camera.updateWorldMatrix(true,false);
+  function update(camera, visible, visualState) {
+    if (state !== 'ready') return;
+    root.visible = visible;
+    if (!visible) return;
+    camera.updateWorldMatrix(true, false);
     eye.setFromMatrixPosition(camera.matrixWorld);
-    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-    atmosphere?.update(camera,visualState);
-    for(const {mat,glow} of nightMaterials)mat.emissiveIntensity=glow*(visualState?.darkness??0);
-    const allowProtectSideView=visualState?.allowProtectSideView??!atmosphere;
-    const protectSideView=allowProtectSideView&&eye.y<58&&eye.z>=75;
-    for(const [batches,limit] of [[shellBatches,MAX_METRES],[authoredBatches,MAX_METRES],[detailBatches,DETAIL_METRES]]){
-      for(const {mesh,bounds,nearWest} of batches){
-        mesh.visible=!(protectSideView&&nearWest)&&bounds.distanceToPoint(eye)<limit&&frustum.intersectsBox(bounds);
+    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    atmosphere?.update(camera, visualState);
+
+    const darkness = visualState?.darkness ?? 0;
+    const brownout = visualState?.brownout ?? 1;
+    const nightLevel = darkness * brownout;
+    for (const { mat, glow } of nightMaterials) mat.emissiveIntensity = glow * darkness;
+    const litMat = materials.find(m => m.emissive && m.emissive.getHex() === 0xffe4a8 && !m.userData?.exp3CorridorFade);
+    const activeGlow = nightLevel > 0.18 ? Math.max(0, (nightLevel - 0.18) / 0.82) : 0;
+    for (const mat of materials) {
+      if (mat.emissive?.getHex?.() === 0xffe4a8) mat.emissiveIntensity = activeGlow * 1.60;
+      else if (mat.emissive?.getHex?.() === 0xffaa44) mat.emissiveIntensity = 0.25 + nightLevel * 1.45;
+    }
+    landmarksMain?.setNight(nightLevel);
+    landmarksCorridor?.setNight(nightLevel);
+    envLayers?.setNight(darkness);
+
+    const tier = PRESET_LOD[visualState?.visualPreset] || PRESET_LOD.balanced;
+    const allowProtectSideView = visualState?.allowProtectSideView ?? !atmosphere;
+    const protectSideView = allowProtectSideView && eye.y < 58 && eye.z >= 75;
+    for (const [batches, limit] of [[shellBatches, tier.maxDist], [authoredBatches, tier.maxDist], [detailBatches, tier.detailDist], [litBatches, tier.litDist]]) {
+      for (const { mesh, bounds, nearWest } of batches) {
+        mesh.visible = !(protectSideView && nearWest) && bounds.distanceToPoint(eye) < limit && frustum.intersectsBox(bounds);
       }
     }
-    const showOutlines=Boolean(atmosphere&&visualState?.apertureEnabled!==false&&visualState?.outlinesVisible!==false&&(visualState?.apertureWeight??1)>0.005&&(visualState?.minAlpha??0.15)<0.98&&!visualState?.forceWestCorridor&&eye.y<92&&eye.z>=18);
-    for(const {mesh,bounds} of outlineBatches){
-      mesh.visible=showOutlines&&bounds.distanceToPoint(eye)<MAX_METRES&&frustum.intersectsBox(bounds);
+    const showOutlines = Boolean(atmosphere && visualState?.apertureEnabled !== false && visualState?.outlinesVisible !== false && (visualState?.apertureWeight ?? 1) > 0.005 && (visualState?.minAlpha ?? 0.15) < 0.98 && !visualState?.forceWestCorridor && eye.y < 92 && eye.z >= 18);
+    for (const { mesh, bounds } of outlineBatches) {
+      mesh.visible = showOutlines && bounds.distanceToPoint(eye) < tier.maxDist && frustum.intersectsBox(bounds);
     }
   }
+
   return {
-    ready,activate,update,queryWestRoofTop,warmupObjects:()=>objects.slice(),
-    atmosphereStats:()=>atmosphere?{...atmosphere.snapshot(),outlineBatches:outlineBatches.length,visibleOutlines:outlineBatches.filter(o=>o.mesh.visible).length,westRoofs:westRoofs.length}:null,
-    authoredStats:()=>({enabled:authoredDetails,source:A01_SOURCE,facadeIds:[...authored.keys()].filter(id=>!a02.detailIds.includes(id)&&!a03.newIds.includes(id)),a03:{...a03,newIds:a03.newIds.slice(),enhancedIds:a03.enhancedIds.slice(),held:a03.held.slice()},realmIds:realmIds.slice(),a02:{...a02,detailIds:a02.detailIds.slice(),signIds:a02.signIds.slice(),realmPatches:a02.realmPatches.slice(),held:a02.held.slice()},held:held.slice(),partCounts:{...partCounts},batches:authoredBatches.length}),
-    dispose(){state='disposed';release();},
-    snapshot:()=>({state,error,loadMs,counts,offset:EXPANDED_OFFSET,terrain:EXPANDED_GRADE,renderedIds:ids.slice(),
-      runtimeExclusions:excluded,triangles,sectors:shellBatches.length,detailBatches:detailBatches.length,
-      visibleSectors:shellBatches.filter(s=>s.mesh.visible).length,
-      detailedSectors:detailBatches.filter(s=>s.mesh.visible).length,autoAssignDamageOwner:false}),
+    ready,
+    activate,
+    update,
+    queryWestRoofTop,
+    warmupObjects: () => objects.filter(Boolean).filter(o => o.isObject3D),
+    atmosphereStats: () => atmosphere ? { ...atmosphere.snapshot(), outlineBatches: outlineBatches.length, visibleOutlines: outlineBatches.filter(o => o.mesh.visible).length, westRoofs: westRoofs.length } : null,
+    authoredStats: () => ({
+      enabled: authoredDetails,
+      source: A01_SOURCE,
+      facadeIds: [...authored.keys()].filter(id => !a02.detailIds.includes(id) && !a03.newIds.includes(id)),
+      a03: { ...a03, newIds: a03.newIds.slice(), enhancedIds: a03.enhancedIds.slice(), held: a03.held.slice() },
+      realmIds: realmIds.slice(),
+      a02: { ...a02, detailIds: a02.detailIds.slice(), signIds: a02.signIds.slice(), realmPatches: a02.realmPatches.slice(), held: a02.held.slice() },
+      held: held.slice(),
+      partCounts: { ...partCounts },
+      batches: authoredBatches.length
+    }),
+    dispose() { state = 'disposed'; release(); },
+    snapshot: () => ({
+      state,
+      error,
+      loadMs,
+      counts,
+      offset: EXPANDED_OFFSET,
+      terrain: EXPANDED_GRADE,
+      renderedIds: ids.slice(),
+      runtimeExclusions: excluded.length,
+      crosswalk: { source: counts?.source ?? 0, admitted: ids.length, excluded: excluded.length },
+      environment: envLayers?.counts ?? null,
+      rowhousesTemplatedCount,
+      landmarksCount,
+      triangles: Math.round(triangles),
+      sectors: shellBatches.length,
+      detailBatches: detailBatches.length,
+      visibleSectors: shellBatches.filter(s => s.mesh.visible).length,
+      detailedSectors: detailBatches.filter(s => s.mesh.visible).length,
+      autoAssignDamageOwner: false
+    })
   };
 }
