@@ -270,7 +270,7 @@
         "issue_comment": 7455411074,
         "ci_run": 47635102656,
         "scope": "exact final package uninterrupted scripted ordinary-input Easy victory; 113 regression groups and 13 CI jobs producer-reported; delivery verified by producer",
-        "disposition": "15/15 CI jobs independently retrieved; exact head association producer-reported. Frozen a3b0e89 package retained. Camera intake held until DD-11 review and ordinary-route ordering fix.",
+        "disposition": "16/16 jobs independently retrieved; native producer report #7462854777; hold staging intake until DD-11 functional acceptance, preserve noncamera delivery. A03 selective intake authorized after compatibility checks.",
         "checkpoint": "9ee889d241beec5af1e23bf0e5856622721c8c0b",
         "receipt": 7441953237,
         "checkpoint_report": 7454711578,
@@ -279,7 +279,9 @@
         "transition_notice": 7454043184,
         "prior_checkpoint": "ada129d1dae8b3f469456e6d291bf096c735a6c3",
         "local_visual_candidate": "b55e9f21d8d3e812944b20c856669b0cf29328b9",
-        "continuation_receipt": 7454090522
+        "continuation_receipt": 7454090522,
+        "camera_candidate": "21f58a83359dd6c5d0ea74c96e3cc94a6cfc10c5",
+        "camera_ci_run": 47686633995
       },
       "execution_recovery": {
         "state": "temporary_regular_chat_executor_authorized",
@@ -432,11 +434,11 @@
       "assignment_id": "P13-D06-ARCH-EXP",
       "worker_id": "DD-10",
       "branch": "work/preview13-expanded-architecture",
-      "observed_head": "4424e12a78db2bdddd1ca983449b5db05e798d52",
+      "observed_head": "8667f2884139a760cc20944077d88ac991953aae",
       "base_commit": "d6d66b34442829b069b1eb2ccece09917033b04d",
       "status": "ready",
       "source_commit": "73de5046265a4992b567024ad7e9d44327969193",
-      "objective": "Exclusive DD-10 expanded architecture derivative, exclusive replacement of revoked claim #7389320017 under owner-authorized transfer, exact base d6d66b34442829b069b1eb2ccece09917033b04d. Selectively consume architecture code/data/manifests from 73de5046265a4992b567024ad7e9d44327969193 only; preserve earlier source and in-flight work. Exclude cinematic, urban life, camera/effects and unrelated game changes. Explicitly reconcile 40 vs 122 mapped foreground counts, 164 excluded IDs, polygon overlaps, Park13 PMA owner replacement and fence gap, T04.4 horizontal [255.88,0,22.06] versus expanded [255.88,-0.34,22.06] datum/terrain -0.58, no double offsets. Retain five-site geometry, protected owners, water-off, transactional fallback, route clearance, shared PERF01. No C02 merge. Before edits inspect accessible predecessor workspaces and preserve recoverable work without resets. One replacement claim required; no competing executor. Temporary sole executor DD-10 | CHATGPT | Architecture under existing claim lineage #7416129036; original Codex authority suspended. Publish actual reusable authored architectural data/geometry on assigned isolated branch only, focused on storefront depth, recessed entries, awnings/signage, mullions, lit glazing/interiors, parking lots, pedestrian paths, landscaping and public realm from pinned corridor and corrected AG source 1f2e0b66d29528d8712498121c98d8384e008b92 (architecture-only). Coordinate exact source ownership with DD-03 and GEM-03: DD-10 owns architectural geometry/data; DD-03 owns staging/runtime integration; Gemini prepares independent compatibility tools and tests, no competing geometry. Preserve 974 shells, 165 Park13 owners, T04.4, surveyed footprints, exclusion ledger, transform and one PERF01 coordinator; no new damage ownership. Generic interiors unless verified. Report exact reusable commits and actual tests; unavailable browser/GPU verification not a bar to isolated source checkpoint. No staging edits.",
+      "objective": "Exclusive DD-10 expanded architecture derivative, exclusive replacement of revoked claim #7389320017 under owner-authorized transfer, exact base d6d66b34442829b069b1eb2ccece09917033b04d. Selectively consume architecture code/data/manifests from 73de5046265a4992b567024ad7e9d44327969193 only; preserve earlier source and in-flight work. Exclude cinematic, urban life, camera/effects and unrelated game changes. Explicitly reconcile 40 vs 122 mapped foreground counts, 164 excluded IDs, polygon overlaps, Park13 PMA owner replacement and fence gap, T04.4 horizontal [255.88,0,22.06] versus expanded [255.88,-0.34,22.06] datum/terrain -0.58, no double offsets. Retain five-site geometry, protected owners, water-off, transactional fallback, route clearance, shared PERF01. No C02 merge. Before edits inspect accessible predecessor workspaces and preserve recoverable work without resets. One replacement claim required; no competing executor. Temporary sole executor DD-10 | CHATGPT | Architecture under existing claim lineage #7416129036; original Codex authority suspended. Publish actual reusable authored architectural data/geometry on assigned isolated branch only, focused on storefront depth, recessed entries, awnings/signage, mullions, lit glazing/interiors, parking lots, pedestrian paths, landscaping and public realm from pinned corridor and corrected AG source 1f2e0b66d29528d8712498121c98d8384e008b92 (architecture-only). Coordinate exact source ownership with DD-03 and GEM-03: DD-10 owns architectural geometry/data; DD-03 owns staging/runtime integration; Gemini prepares independent compatibility tools and tests, no competing geometry. Preserve 974 shells, 165 Park13 owners, T04.4, surveyed footprints, exclusion ledger, transform and one PERF01 coordinator; no new damage ownership. Generic interiors unless verified. Report exact reusable commits and actual tests; unavailable browser/GPU verification not a bar to isolated source checkpoint. No staging edits.\nDirector 2026-12-06 ET: A03 registered from #7462770370; authorize bounded A04 source-only materials, generic interiors and clearance-verified public realm on existing branch, under existing claim. No staging/camera/owner edits or unsupported PMA fence. Stop after A04 checkpoint for reconciliation.",
       "acceptance": "Fresh-process matched cold/warm tests, first-use stalls, day/night/corridor captures, owner/contact/water regression, failure injection and resource lifetime; exact candidate and evidence. Source approval independent.",
       "prompt": "SESSION VERIFICATION — BEFORE BEGINNING\nIs this the right session for this prompt?\nVerify your actual session identity, environment, assigned workstream, exclusive execution authority, target branch and current remote HEAD or detached source pin against the live Director manifest and coordination issue #8. Do not infer identity merely from this prompt or its intended title.\nIf this is the correct authorized session and all existing dispatch gates pass, confirm your identity and proceed immediately with the assignment below without asking for another user approval. If identity, authority, scope, environment or branch cannot be verified, stop before edits or execution and explain the mismatch or blocker; identify the correct execution session and its verified direct link if available. Do not create competing claims, duplicate work, or change files before verification.\n\nTemporary DD-10 ChatGPT continuation; retain claim #7416129036, verify branch work/preview13-expanded-architecture at 4424e12a78db2bdddd1ca983449b5db05e798d52, publish one continuation receipt, then implement within scope.\nExclusive DD-10 expanded architecture derivative, exclusive replacement of revoked claim #7389320017 under owner-authorized transfer, exact base d6d66b34442829b069b1eb2ccece09917033b04d. Selectively consume architecture code/data/manifests from 73de5046265a4992b567024ad7e9d44327969193 only; preserve earlier source and in-flight work. Exclude cinematic, urban life, camera/effects and unrelated game changes. Explicitly reconcile 40 vs 122 mapped foreground counts, 164 excluded IDs, polygon overlaps, Park13 PMA owner replacement and fence gap, T04.4 horizontal [255.88,0,22.06] versus expanded [255.88,-0.34,22.06] datum/terrain -0.58, no double offsets. Retain five-site geometry, protected owners, water-off, transactional fallback, route clearance, shared PERF01. No C02 merge. Before edits inspect accessible predecessor workspaces and preserve recoverable work without resets. One replacement claim required; no competing executor. Temporary sole executor DD-10 | CHATGPT | Architecture under existing claim lineage #7416129036; original Codex authority suspended. Publish actual reusable authored architectural data/geometry on assigned isolated branch only, focused on storefront depth, recessed entries, awnings/signage, mullions, lit glazing/interiors, parking lots, pedestrian paths, landscaping and public realm from pinned corridor and corrected AG source 1f2e0b66d29528d8712498121c98d8384e008b92 (architecture-only). Coordinate exact source ownership with DD-03 and GEM-03: DD-10 owns architectural geometry/data; DD-03 owns staging/runtime integration; Gemini prepares independent compatibility tools and tests, no competing geometry. Preserve 974 shells, 165 Park13 owners, T04.4, surveyed footprints, exclusion ledger, transform and one PERF01 coordinator; no new damage ownership. Generic interiors unless verified. Report exact reusable commits and actual tests; unavailable browser/GPU verification not a bar to isolated source checkpoint. No staging edits.\nBounded A03 continuation only: reuse pinned rowhouse detail and roofline systems; preserve owner IDs, clearance, source and staging. Additional PMA fence held absent authoritative alignment. Report exact SHA and focused evidence; hold on next changed HEAD.",
       "additional_source_review_only": null,
@@ -465,11 +467,11 @@
         "issue_comment": 7430357143,
         "runtime": "fb2760d6da8827e1d3a0f4e6fa47e09fbd824796",
         "scope": "974 static shells, schema2 pack, 35 shell and 30 detail batches, producer native owner/repair/water/fallback tests and matched RTX3060 evidence",
-        "disposition": "A02 isolated source checkpoint registered, not runtime acceptance. A03 bounded continuation authorized under existing claim; no rolling exception to changed-HEAD gate.",
-        "checkpoint": "4424e12a78db2bdddd1ca983449b5db05e798d52",
-        "checkpoint_report": 7455180940,
+        "disposition": "A03 source checkpoint registered; runtime acceptance pending; bounded A04 authorized, no rolling exception.",
+        "checkpoint": "8667f2884139a760cc20944077d88ac991953aae",
+        "checkpoint_report": 7462770370,
         "continuation_receipt": 7454620903,
-        "previous_checkpoint": "4b9e6a36d3efb7ab2e1d2ac28a2d63165ec00963"
+        "previous_checkpoint": "4424e12a78db2bdddd1ca983449b5db05e798d52"
       },
       "execution_registry_history": [
         {
@@ -635,7 +637,7 @@
       "assignment_id": "P13-D06-AG-ADAPTIVE-CAMERA",
       "worker_id": "Antigravity",
       "branch": "work/preview13-adaptive-camera",
-      "observed_head": "a7a110ca064bb6e9d3f548dadfe89b5d0b83723e",
+      "observed_head": "2452626203c70bced409e4e63fab766a04cc5ed8",
       "base_commit": "a3b0e89efa0763fb3ae3e9c069f564934e41c569",
       "status": "ready",
       "mode": "isolated-implementation",
@@ -653,10 +655,30 @@
       },
       "authorization_request": 7455020567,
       "latest_evidence": {
-        "checkpoint": "a7a110ca064bb6e9d3f548dadfe89b5d0b83723e",
-        "issue_comment": 7455497248,
+        "checkpoint": "2452626203c70bced409e4e63fab766a04cc5ed8",
+        "issue_comment": 7462854777,
         "claim": 7455108080,
-        "disposition": "Producer native 144/144 matrix; independent runtime acceptance pending. Bounded camera corrections only; no non-camera implementation expansion."
+        "disposition": "Ordering correction and native candidate evidence producer-reported. DD-11 final disposition pending."
+      }
+    },
+    {
+      "assignment_id": "P13-D07-GP01-GP03",
+      "worker_id": "gameplay",
+      "branch": "work/preview13-gp01-gp03",
+      "observed_head": "9ee889d241beec5af1e23bf0e5856622721c8c0b",
+      "base_commit": "9ee889d241beec5af1e23bf0e5856622721c8c0b",
+      "status": "ready",
+      "mode": "isolated-implementation",
+      "objective": "New isolated GP01 defeat aftermath and GP03 panoramic radar implementation only; existing Preview 12 Gameplay Worker regular ChatGPT sole executor after actual identity verification and one unique claim. Exact base 9ee889d241beec5af1e23bf0e5856622721c8c0b. GP01 330 unpaused fixed ticks, idempotent defeat latch, dragon death fall/contact presentation only, school-only defeat appropriate distinct presentation, no new combat/damage/score/spawns, pause/retry/victory race. GP03 read-only panoramic radar using canonical meteor motion/collision/owner data, 10Hz bounded forecast, school and building threats, uncertainty for homing/deflection, responsive UI, no state mutation. GP01 first then GP03; standalone and narrow host adapter tests. Preserve G07 M01 H01 and T03 scheduler ownership; no campaign pacing, jet, meteor ancestry changes or staging writes. Integration held until consolidated delivery and separate Director acceptance. Read #7455123073 and #7455325189.",
+      "acceptance": "Executable isolated source, exact commits, regression tests, no scheduler or authoritative owner regression; runtime evidence explicitly classified; no merge or promotion.",
+      "prompt": "SESSION VERIFICATION — BEFORE BEGINNING\nIs this the right session for this prompt?\nVerify your actual session identity, environment, assigned workstream, exclusive execution authority, target branch and current remote HEAD or detached source pin against the live Director manifest and coordination issue #8. Do not infer identity merely from this prompt or its intended title.\nIf this is the correct authorized session and all existing dispatch gates pass, confirm your identity and proceed immediately with the assignment below without asking for another user approval. If identity, authority, scope, environment or branch cannot be verified, stop before edits or execution and explain the mismatch or blocker; identify the correct execution session and its verified direct link if available. Do not create competing claims, duplicate work, or change files before verification.\n\nNew isolated GP01 defeat aftermath and GP03 panoramic radar implementation only; existing Preview 12 Gameplay Worker regular ChatGPT sole executor after actual identity verification and one unique claim. Exact base 9ee889d241beec5af1e23bf0e5856622721c8c0b. GP01 330 unpaused fixed ticks, idempotent defeat latch, dragon death fall/contact presentation only, school-only defeat appropriate distinct presentation, no new combat/damage/score/spawns, pause/retry/victory race. GP03 read-only panoramic radar using canonical meteor motion/collision/owner data, 10Hz bounded forecast, school and building threats, uncertainty for homing/deflection, responsive UI, no state mutation. GP01 first then GP03; standalone and narrow host adapter tests. Preserve G07 M01 H01 and T03 scheduler ownership; no campaign pacing, jet, meteor ancestry changes or staging writes. Integration held until consolidated delivery and separate Director acceptance. Read #7455123073 and #7455325189.",
+      "execution_registry": {
+        "displayed_title": "Preview 12 Gameplay Worker",
+        "environment": "Regular ChatGPT GitHub connector",
+        "identity_evidence": "Existing coordinator preparation receipts #7455123073 and #7455325189; owner continued dispatch; verify actual session before claim.",
+        "direct_link_status": "unavailable",
+        "status": "authorized_pending_claim",
+        "verified_date_et": "2026-12-06"
       }
     }
   ],
@@ -757,5 +779,83 @@
       7455325189
     ],
     "caveat": "Initial estimate without exhaustive feature denominator; uncertainty material. Preview readiness separate heuristic. Native producer evidence not independently reproduced."
+  },
+  "progress_current": {
+    "date_et": "2026-12-06",
+    "overall_exact": 66.22,
+    "overall_rounded": 66,
+    "remaining_exact": 33.78,
+    "preview_readiness_estimate": 92,
+    "previous_exact": 63.27,
+    "categories": [
+      {
+        "category": "Core gameplay and campaign",
+        "percent": 65,
+        "weight": 15
+      },
+      {
+        "category": "Dragon movement, combat and animation",
+        "percent": 75,
+        "weight": 8
+      },
+      {
+        "category": "Architecture and geographic accuracy",
+        "percent": 64,
+        "weight": 15
+      },
+      {
+        "category": "Destruction and physics",
+        "percent": 70,
+        "weight": 10
+      },
+      {
+        "category": "Camera and combat visibility",
+        "percent": 92,
+        "weight": 7
+      },
+      {
+        "category": "Vehicles, pedestrians and street life",
+        "percent": 65,
+        "weight": 7
+      },
+      {
+        "category": "Lighting, atmosphere and visual effects",
+        "percent": 80,
+        "weight": 7
+      },
+      {
+        "category": "Performance and mobile optimization",
+        "percent": 63,
+        "weight": 8
+      },
+      {
+        "category": "Audio and interface",
+        "percent": 60,
+        "weight": 5
+      },
+      {
+        "category": "Live Street Explorer and racing",
+        "percent": 55,
+        "weight": 8
+      },
+      {
+        "category": "Shared asset library and QA tools",
+        "percent": 58,
+        "weight": 4
+      },
+      {
+        "category": "Integration, testing and final delivery",
+        "percent": 42,
+        "weight": 6
+      }
+    ],
+    "evidence": [
+      7462700059,
+      7462741499,
+      7462770370,
+      7462834295,
+      7462854777
+    ],
+    "caveat": "Provisional Director estimate, not exhaustive measured denominator. Native producer evidence not independently reproduced; camera functional acceptance and private delivery pending."
   }
 }
