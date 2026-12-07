@@ -81,3 +81,30 @@ export function observerEstimate(payload,sent,received){const rtt=Math.max(0,rec
 
 // Preserve same generation/document while permitting immediate re-poll after reconnect.
 export function observerRetryDue(now,last,failures,pending){return !pending&&now-last>=retryDelay(failures);}
+
+// Input ownership is per pointer, not per button. Losing one finger must not
+// cancel a second held finger or leave a visually stuck button.
+export function setPointerKey(map,id,key){if(key===null)map.delete(id);else map.set(id,key);return map;}
+export function heldKeys(map){return new Set(map.values());}
+export function inputAxes(keyboard,pointers){const active=new Set([...keyboard,...pointers.values()]);const any=(...keys)=>keys.some(k=>active.has(k));return {throttle:Number(any('KeyW','ArrowUp'))-Number(any('KeyS','ArrowDown')),steer:Number(any('KeyD','ArrowRight'))-Number(any('KeyA','ArrowLeft')),brake:any('Space'),fast:any('ShiftLeft','ShiftRight')};}
+// Progress is gated by ordered checkpoints: position only breaks ties within
+// the same leg. A shortcut cannot advance an unearned gate or lap.
+export function legProgress(r,pose){
+ if(!pose||!r?.gates?.length||r.finished)return 0;
+ const b=r.gates[r.index],a=r.gates[(r.index+r.gates.length-1)%r.gates.length];
+ if(!a||!b)return 0;const dx=b.x-a.x,dz=b.z-a.z;
+ return clamp(((pose.x-a.x)*dx+(pose.z-a.z)*dz)/(dx*dx+dz*dz||1),0,.999);
+}
+export function competitiveRank(player,pose,opponents,poses){
+ const progress=(r,p)=>(r.lap-1)*r.gates.length+r.index+legProgress(r,p);
+ return 1+opponents.filter((r,i)=>r.finished?(player.finished?r.elapsed<player.elapsed:true):!player.finished&&progress(r,poses[i])>progress(player,pose)+1e-7).length;
+}
+// Soft local warning, never authoritative damage or teleport. Moving away
+// from an occupied emergency/hazard envelope is allowed by the shared layer.
+export function nearbyHazard(p,hazards,responders){
+ let best=null;
+ for(const h of hazards){const distance=Math.max(0,Math.hypot(p.x-h.x,p.z-h.z)-h.radius);if(distance<18&&(!best||distance<best.distance))best={label:'Debris ahead',distance};}
+ for(const v of responders){const distance=Math.max(0,Math.hypot(p.x-v.x,p.z-v.z)-2.3);if(distance<16&&(!best||distance<best.distance))best={label:'Emergency vehicle nearby',distance};}
+ return best;
+}
+export function observerFreshness(session,now){if(!session)return 'connecting';return now-session.received>2500?'stale':'connected';}
