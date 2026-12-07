@@ -686,7 +686,7 @@
       "assignment_id": "P13-D08-AG-SHOWCASE-RESTORE",
       "worker_id": "Antigravity",
       "branch": "work/preview13-showcase-restoration",
-      "observed_head": "8923d291ff5efcd8bef6eceb08fbc21832c295b8",
+      "observed_head": "059ec699a4251e254a1d510e4e713e26b0d4bba7",
       "base_commit": "8923d291ff5efcd8bef6eceb08fbc21832c295b8",
       "status": "ready",
       "mode": "isolated-implementation",
@@ -696,10 +696,20 @@
       "execution_registry": {
         "displayed_title": "Google Antigravity local session",
         "environment": "Isolated Windows checkout, native Edge WebGL",
-        "status": "authorized_pending_claim",
+        "status": "delivered_candidate_review_pending",
         "identity_evidence": "Owner-confirmed showcase baseline and submitted read-only comparison dated 2026-12-07 01:38:24 EST; verify identity before edits.",
         "direct_link_status": "unavailable",
-        "verified_date_et": "2026-12-07"
+        "verified_date_et": "2026-12-07",
+        "session_id": "f066953f-3531-4035-904e-8d5b87db900f",
+        "claim_ref": 7474333083,
+        "delivery_ref": 7474675466
+      },
+      "latest_evidence": {
+        "checkpoint": "059ec699a4251e254a1d510e4e713e26b0d4bba7",
+        "claim": 7474333083,
+        "delivery": 7474675466,
+        "previous_checkpoint": "ce1c7ed4ce64d1b7d676aa5175006c589a7b2a54",
+        "disposition": "Source candidate registered, independent acceptance pending. Exact remote verified two commits beyond staging, crosswalk 8681 unique IDs/8511 admitted/170 excluded, producer native/ZIP evidence only, no exact push CI runs returned. DD09 verify six route exclusions particularly Uptown Theater li-1000272 and equivalents, road/open-space crosswalk, overlap/terrain and matched views. DD03 verify package assets incl broad-street dependencies, ordinary default and explicit legacy rollback, unchanged owner/water/PERF01, exact CI before staging intake. Preserve candidate, only narrow authorized corrections after findings."
       }
     }
   ],
@@ -804,11 +814,11 @@
   },
   "progress_current": {
     "date_et": "2026-12-07",
-    "overall_exact": 66.93,
-    "overall_rounded": 67,
-    "remaining_exact": 33.07,
+    "overall_exact": 68.91,
+    "overall_rounded": 69,
+    "remaining_exact": 31.09,
     "preview_readiness_estimate": 95,
-    "previous_exact": 66.22,
+    "previous_exact": 66.93,
     "categories": [
       {
         "category": "Core gameplay and campaign",
@@ -822,7 +832,7 @@
       },
       {
         "category": "Architecture and geographic accuracy",
-        "percent": 64,
+        "percent": 76,
         "weight": 15
       },
       {
@@ -867,7 +877,7 @@
       },
       {
         "category": "Integration, testing and final delivery",
-        "percent": 45,
+        "percent": 48,
         "weight": 6
       }
     ],
@@ -881,8 +891,10 @@
       7470618784,
       7470704791,
       7473966449,
-      7474019931
+      7474019931,
+      7474333083,
+      7474675466
     ],
-    "caveat": "Provisional weighted estimates; visual geography parity unaccepted, no restoration credit yet. Functional preview readiness is not visual completion. Native producer evidence not independently reproduced."
+    "caveat": "Provisional weighted estimates: architecture64→76 and integration45→48 for independently verified source delivery/crosswalk only. Visual parity, native performance, actual package and physical Android unaccepted. Functional readiness 95% unchanged. No default staging promotion."
   }
 }
