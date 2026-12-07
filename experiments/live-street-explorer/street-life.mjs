@@ -57,19 +57,27 @@ export function makePedRoutes(parts,ox,oz,blocked,limit=14){
 }
 export function makePed(route,i=0){return {id:'ped-'+i,route,x:route.x0+(route.x1-route.x0)*(.25+(i%3)*.2),z:route.z,dir:i%2?-1:1,phase:0,moving:false,panicked:false};}
 export function stepPed(p,dt,blocked,hazards=[]){
- dt=clamp(dt,0,.1);const close=hazards.find(h=>Math.hypot(p.x-h.x,p.z-h.z)<h.radius+14),panicked=!!close;
+ dt=clamp(dt,0,.1);const close=hazards.filter(h=>Math.hypot(p.x-h.x,p.z-h.z)<h.radius+14).sort((a,b)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(p.x-b.x,p.z-b.z))[0],panicked=!!close;
  let dir=close?(p.x>=close.x?1:-1):p.dir, speed=panicked?2.35:1.15;
  if(p.x+dir*speed*dt>p.route.x1||p.x+dir*speed*dt<p.route.x0){if(panicked)return {...p,moving:false,panicked};dir=-dir;}
  const x=clamp(p.x+dir*speed*dt,p.route.x0,p.route.x1);
- if(blocked(x,p.z))return {...p,dir,moving:false,panicked};
- return {...p,x,dir,phase:p.phase+speed*dt*6,moving:Math.abs(x-p.x)>.0001,panicked};
+ if(blocked(x,p.z)){const wait=(p.wait||0)+dt,back=p.x-dir*speed*dt;if(!panicked&&wait>1.2&&back>=p.route.x0&&back<=p.route.x1&&!blocked(back,p.z))return {...p,x:back,dir:-dir,phase:p.phase+speed*dt*6,moving:true,panicked,wait:0};return {...p,dir,moving:false,panicked,wait};}
+ return {...p,x,dir,phase:p.phase+speed*dt*6,moving:Math.abs(x-p.x)>.0001,panicked,wait:0};
 }
-export function smoothControl(previous,target,dt,rate=8){return previous+(clamp(target,-1,1)-previous)*(1-Math.exp(-Math.max(0,dt)*rate));}
+export function smoothControl(previous,target,dt,rate=8){const desired=clamp(target,-1,1),value=previous+(desired-previous)*(1-Math.exp(-Math.max(0,dt)*rate));return Math.abs(value-desired)<.012?desired:value;}
+// Releasing the gas must invoke coasting, not a decaying positive throttle forever.
+export function throttleControl(previous,target,dt,brake=false){return brake||target===0?0:smoothControl(Math.sign(previous)!==Math.sign(target)?0:previous,target,dt,12);}
+export function exitHeading(car,walker){return Math.atan2(car.x-walker.x,car.z-walker.z);}
+export function contactFeedback(car,previous){if(car.hits<=previous.hits)return null;return {kind:car.scrapes>previous.scrapes?'Scrape':'Collision',strength:Math.min(1,Math.max(.1,(car.impact||0)/18))};}
+export function agentVisual(previous,next,dt){const angle=Math.atan2(Math.sin(next.yaw-previous.yaw),Math.cos(next.yaw-previous.yaw));return {braking:next.speed<previous.speed-.05,steer:clamp(-angle/Math.max(dt,.001)*CAR.wheelbase/Math.max(Math.abs(next.speed),1),-.55,.55)};}
 export function cameraClip(origin,target,blocked,padding=.55){
  const dx=target.x-origin.x,dz=target.z-origin.z,len=Math.hypot(dx,dz);
  if(len<.001)return {...target};
- for(let d=.25;d<=len+.001;d+=.25){if(blocked(origin.x+dx*d/len,origin.z+dz*d/len)){const t=Math.max(0,d-padding)/len;return {x:origin.x+dx*t,z:origin.z+dz*t};}}
+ for(let i=1,n=Math.ceil(len/.25);i<=n;i++){const d=len*i/n;if(blocked(origin.x+dx*d/len,origin.z+dz*d/len)){const t=Math.max(0,d-padding)/len;return {x:origin.x+dx*t,z:origin.z+dz*t};}}
  return {...target};
 }
 export function retryDelay(failures){return Math.min(8000,1000*2**Math.min(3,Math.max(0,failures)));}
 export function observerEstimate(payload,sent,received){const rtt=Math.max(0,received-sent);return {...payload,elapsed:payload.elapsed+Math.min(.5,rtt/2000)};}
+
+// Preserve same generation/document while permitting immediate re-poll after reconnect.
+export function observerRetryDue(now,last,failures,pending){return !pending&&now-last>=retryDelay(failures);}
