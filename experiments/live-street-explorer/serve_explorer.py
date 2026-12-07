@@ -97,8 +97,9 @@ def main():
     root = Path(__file__).resolve().parents[2]
     with make_server(root, args.bind, args.port, args.scenario) as server:
         url = "http://127.0.0.1:%d%s" % (server.server_port, ENTRY)
-        print("Explorer 0.7.0: " + url, flush=True)
+        print("Explorer 0.8.0: " + url, flush=True)
         print("Synthetic event host scenario: " + args.scenario, flush=True)
+        print("Observer health: http://127.0.0.1:%d/__lse/health" % server.server_port, flush=True)
         if args.bind == "0.0.0.0":
             print("Trusted LAN only. On Android use http://PC-LAN-IP:%d%s" % (server.server_port, ENTRY), flush=True)
             print("Use ipconfig on Windows to find the PC LAN IPv4 address. Do not forward the port.", flush=True)
