@@ -46,11 +46,13 @@ export function sharedEmergencyBlocked(p,from,responders){
  const gap=(q,e)=>Math.min(...capsuleSamples(q).flatMap(a=>capsuleSamples(e).map(b=>Math.hypot(a.x-b.x,a.z-b.z))))-2*CAR.radius;
  return responders.some(e=>{const g=gap(p,e);if(g>=0)return false;if(!from)return true;const old=gap(from,e);return old>=0||g<old-1e-6;});
 }
-export function acceptSession(previous,payload,received){
- if(payload?.schema!==SESSION_SCHEMA||payload.map!==MAP_ID||typeof payload.generation!=='string'||!payload.generation||!num(payload.elapsed,0,1e9)||!Number.isFinite(received))throw Error('observer protocol mismatch');
+export function acceptSession(previous,payload,received,estimate=payload?.elapsed){
+ if(payload?.schema!==SESSION_SCHEMA||payload.map!==MAP_ID||typeof payload.generation!=='string'||!payload.generation||!num(payload.elapsed,0,1e9)||!Number.isFinite(received)||!Number.isFinite(estimate)||estimate<payload.elapsed||estimate>payload.elapsed+.500001)throw Error('observer protocol mismatch');
  validateShared(payload.document);
- if(previous&&previous.generation===payload.generation&&payload.elapsed<previous.elapsed)return previous;
- return {generation:payload.generation,elapsed:payload.elapsed,received,document:payload.document};
+ // Compare raw host time, not the latency-adjusted estimate. A lower RTT on
+ // the next reply must not make an otherwise valid sample look out of order.
+ if(previous&&previous.generation===payload.generation&&(payload.elapsed<(previous.rawElapsed??previous.elapsed)||received<previous.received))return previous;
+ return {generation:payload.generation,rawElapsed:payload.elapsed,elapsed:estimate,received,document:payload.document};
 }
 export function observerClock(session,now){return session.elapsed+clamp((now-session.received)/1000,0,2.5);}
 export const SHARED_DEMO=Object.freeze({schema:SHARED_SCHEMA,map:MAP_ID,period:48,events:[
