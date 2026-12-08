@@ -61,6 +61,26 @@
       "required_prompt_prefix": "SESSION VERIFICATION — BEFORE BEGINNING\nIs this the right session for this prompt?\nVerify your actual session identity, environment, assigned workstream, exclusive execution authority, target branch and current remote HEAD or detached source pin against the live Director manifest and coordination issue #8. Do not infer identity merely from this prompt or its intended title.\nIf this is the correct authorized session and all existing dispatch gates pass, confirm your identity and proceed immediately with the assignment below without asking for another user approval. If identity, authority, scope, environment or branch cannot be verified, stop before edits or execution and explain the mismatch or blocker; identify the correct execution session and its verified direct link if available. Do not create competing claims, duplicate work, or change files before verification.",
       "rules": "This gate supplements, never bypasses, the existing manual dispatch approval, ready status, exact HEAD verification, receipt protocol and exclusive claims. No automatic worker launch or merge. Changed HEAD follows existing Director refresh rule. Reporting sessions are not implementation destinations. Do not publish private conversation URLs in public GitHub records; use verified links only in authorized user-facing dispatches. If direct execution link is unavailable, clearly state that and provide the exact verified session title; tracker may reconcile actual identity and links without guessing.",
       "tracker": "DD-01 maintains verified execution identity and link availability separately from reporting sessions. Receiving worker verifies own identity before work and posts required receipt or blocker; Director reconciles against manifest and remote evidence."
+    },
+    "unity_portability": {
+      "version": "0.1.0",
+      "required": true,
+      "applies_to": "All substantive future deliveries across workstreams, including independent Viewer, Explorer and asset acquisition handoffs; retain existing claims and scope.",
+      "instructions": "director/unity-preparation/v0.1.0/README.md",
+      "required_fields": [
+        "exact_source_sha",
+        "candidate_accepted_held_status",
+        "changed_paths",
+        "stable_asset_owner_component_ids",
+        "source_and_derivative_hashes",
+        "license_attribution",
+        "units_axes_pivots",
+        "dependencies_and_event_contracts",
+        "engine_specific_adapters",
+        "test_seeds_traces",
+        "unverified_gaps"
+      ],
+      "rules": "Reuse existing handoffs and exporters. Preserve one authoritative asset/data source; track portability gaps without blocking unrelated browser releases. Do not implement the final port before owner-approved game completion. Native Unity evidence must be distinguished from browser or Blender evidence. No new claims or automatic worker launch."
     }
   },
   "assignments": [
@@ -129,10 +149,10 @@
       "worker_id": "unity-preparation",
       "branch": "work/preview12-unity-preparation",
       "observed_head": "a892112322c3fb6821a1dac227114fd9bc056f69",
-      "status": "waiting",
-      "objective": "Paused as independent Preview 12 scope. Its high-impact requirements move into Preview 13 goals on separate I06-derived branches. No duplicate development; preserve this exact branch and all existing evidence.",
-      "acceptance": "Held; no new execution or promotion. Historical assignment and evidence retained in immutable Preview 12 D10 manifest and issue #8.",
-      "prompt": "P12-D07-unity-preparation — HOLD. Paused as independent Preview 12 scope. Its high-impact requirements move into Preview 13 goals on separate I06-derived branches. No duplicate development; preserve this exact branch and all existing evidence. Do not claim/repeat or edit this branch."
+      "status": "ready",
+      "objective": "Owner-authorized U01 parallel preparation only. Preserve original branch and prior evidence; extend existing exporters/validator from exact Viewer source 576416a69108cd4d2a2b3c1ca2bd677fd4ef9a90 and preparation pack director/unity-preparation/v0.1.0. Retrieve and hash original Park/school/one approved prop files, license metadata, explicit transform fixtures and deterministic interchange inventory. No new geometry, competing exporter, full Unity project, game runtime, Viewer or staging edits. Final port deferred until owner-approved browser completion.",
+      "acceptance": "Exact source and input hashes, licenses, reproducible focused validator evidence and explicit import/material/collision/LOD gaps; no native Unity acceptance without actual test. Verify exclusive claim/identity before source writes.",
+      "prompt": "SESSION VERIFICATION — BEFORE BEGINNING\nIs this the right session for this prompt?\nVerify your actual session identity, environment, assigned workstream, exclusive execution authority, target branch and current remote HEAD or detached source pin against the live Director manifest and coordination issue #8. Do not infer identity merely from this prompt or its intended title.\nIf this is the correct authorized session and all existing dispatch gates pass, confirm your identity and proceed immediately with the assignment below without asking for another user approval. If identity, authority, scope, environment or branch cannot be verified, stop before edits or execution and explain the mismatch or blocker; identify the correct execution session and its verified direct link if available. Do not create competing claims, duplicate work, or change files before verification.\n\nOwner-authorized U01 parallel preparation: existing assignment P12-D07-unity-preparation, branch work/preview12-unity-preparation at a892112322c3fb6821a1dac227114fd9bc056f69. Read live manifest, issue #8 and director/unity-preparation/v0.1.0/README.md and source-inventory.json. Verify no existing competing claim, register one exclusive receipt and perform first bounded batch: recover existing export tooling, retrieve/check original Park/school/approved prop binaries and licenses, implement or extend deterministic validator with transform tests, publish exact checkpoint and actual tests. No full Unity port, no new geometry, no staging or runtime edits. Native pilot later after separate scope. Browser game remains priority."
     },
     {
       "assignment_id": "P12-D07-camera-depth",
@@ -1259,6 +1279,15 @@
       "r02": "Native explicit activation passes; ordinary launch inactive; dedicated correction priority",
       "perf": "Exact local overlay metadata registered, raw patch/telemetry unverified and full live-drop failed; separate fire accounting",
       "explorer": "v0.12 scoped desktop/mobile emulation accepted; physical Android/manual play outstanding"
+    },
+    "unity_preparation": {
+      "owner_authorized": true,
+      "version": "0.1.0",
+      "pack_path": "director/unity-preparation/v0.1.0",
+      "pack_commit": "9e38f1f3fd492a8be5419fb4c2b5b98c982f6630",
+      "inventory_blob": "22276d535678b9c8ba9fdea8213291434de1782e",
+      "checks": "13/13 structural JSON, 6/6 file readbacks; four source snapshots byte-identical",
+      "disposition": "U01 ready, not claimed/launched; no final port or native certification; current performance branch moved during inventory audit, older pin preserved as historical; progress unchanged."
     }
   },
   "progress_baseline": {
