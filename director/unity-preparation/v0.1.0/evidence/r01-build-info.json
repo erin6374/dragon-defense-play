@@ -1,0 +1,109 @@
+{
+  "project": "Dragon Defense — Integration Preview",
+  "version": "5.5.0-integration.11",
+  "build": "preview13-c02-combined01-rc174",
+  "timestamp": "2026-12-05T02:58:54Z",
+  "sources": {
+    "gameplay": {
+      "version": "5.5.0-rc.174",
+      "build": "5.5-colossal-shockwave-and-pancake-physics-rc174",
+      "timestamp": "2026-11-26T18:10:00Z",
+      "archive": "Dragon-Defense-Antigravity-RC174-Preview.zip",
+      "sha256": "c2cc8fef189ab2a7e5e6632d4b8e7c166ce90a548d36696f890f016604b97517"
+    },
+    "architecture": {
+      "repository": "erin6374/tech-freire-dragon-defense",
+      "branch": "qa-exchange/broad-street",
+      "commit": "605c767ad7a9f1f5406484349866626f96979fbf",
+      "version": "21.1.33",
+      "build": "BSV-21.1.33-20261126-2428-PARK-PORCH-CANDIDATE",
+      "sourceTreeSHA256": "ffbb37cd3109516cac248602c6a5c345e63727ebc91034b2478b5edfbcec8633",
+      "upstreamQA": "incomplete: district-contact audit timed out; geometry is a candidate"
+    },
+    "schoolFBX": {
+      "path": "assets/tech-freire-original.fbx",
+      "sha256": "8fe8c980ea7b73795db4c5b947853615d861c2b0c50db37e8a5541560b1d77e4"
+    },
+    "repositoryParent": "f0cae96d1043a3083e31819e73c437d98d72843d",
+    "schoolPlayMesh": {
+      "path": "assets/tech-freire-play-mesh-v1.bin",
+      "sha256": "2e575c16f4361f3f57cbcdd6de7d089dd25c0546b4a994e4b17a27fd83147643",
+      "triangles": 173317
+    },
+    "architectureExpansion": {
+      "repository": "erin6374/tech-freire-dragon-defense",
+      "branch": "qa-exchange/broad-street",
+      "commit": "8c101b70d6771ac50a0a9f7dc70af6696ff94f9e",
+      "version": "21.1.69",
+      "evidenceCommit": "4945b4225c01f3c7d655f4c3416bbaf511131b1b",
+      "records": 165,
+      "scope": "opt-in Park-to-13th integration; 165 new parcel-owned progressive destruction targets; original 122 campaign parcels retained; campus links integrated; held 2438 N Clarion unmodeled"
+    }
+  },
+  "releaseStatus": "Preview 13 C02 private architecture and PERF01 staging",
+  "checkpoint": {
+    "assignment": "P13-D03-c02-integration",
+    "directorManifest": "35b29881434242f34d1a5a91868faeacba8c6f83",
+    "foundation": "7c742f75d38bd4e02a4f4f5c021d7d877302f637",
+    "T01.2": "a037bce894f0da7d10b8d4309b6e6f100fd80830",
+    "T02.2": "6c43a6093f809a52b8771cc2a36d04fd57157cb3",
+    "T04.2": "6815c87464255b4aa7c02454caa90830bb19d7c2",
+    "secondIntake": {
+      "directorManifest": "8794fd550f6fc419f0ba66bc338c256fe074fdd2",
+      "foundation": "c0ff1f06df203c646fdb2d0aa82ec1d6cbb9c96f",
+      "T01.3": "e7fd53eb3ea05629e6a223280e4bd24259810898",
+      "T02.3": "2796a61cbb7cc617118cfe9205cdbb4ea359c088",
+      "T04.3": "02ee016a5689dcb86931603996f62aa6b9d2402c"
+    },
+    "thirdIntake": {
+      "directorManifest": "3cbad3e5fcd8656508f2dbec95f0fef77ccbebf0",
+      "foundation": "59e63f4560820f3b7c0a1f3cf3309727bb885b2c",
+      "M01": "87b2edefa7f441ceea471282034d8b76dae19d25",
+      "M01QA": "2b4ea759f228c90d37ec7eef0ad09e2680fe62d9",
+      "H01": "d97dd119e231bdf50375bb4d1315700442d8a463"
+    },
+    "combinedIntake": {
+      "assignment": "P13-D06-C02-COMBINED-01",
+      "directorManifest": "2b14abe717c079a5b7932840712b7b24b5346154",
+      "rollback": "e441b9ee24a5c501c1f6993481b0825b1b7f00a6",
+      "architecture": "fb2760d6da8827e1d3a0f4e6fa47e09fbd824796",
+      "architectureEvidence": "cb6bfe4e38582858a7bed8ec07c04b614f93270a",
+      "perf01": "d9ae86d5c613b233f2889809d67ef9e7ba5b2a33",
+      "perf01Evidence": "dbc0b295bf17abe40d766b24703ab3c3cb331543"
+    }
+  },
+  "developmentSnapshot": "4319c92d7679a6451e935decc23db9d222b30c73",
+  "verification": {
+    "priorPreview10": {
+      "native": {
+        "commit": "24259ef62a1e6970d09eb6fe068191daccce9513",
+        "hardware": "NVIDIA GeForce RTX 3060 / Edge ANGLE D3D11",
+        "preset": "Balanced",
+        "fpsCap": 45,
+        "averageFPS": 44.97,
+        "p95FrameMs": 33.5,
+        "checks": "11/11",
+        "scope": "native full-map sandbox traversal and assisted bombardment; not full human campaign or all hardware"
+      },
+      "campaign": {
+        "commit": "e4858ea0d74d602b4d8afa5980e1d4afdcc13a16",
+        "workflowRun": 46121060446,
+        "scope": "assisted 15-wave progression, all four chapter boundaries, both endings, defeat and replay"
+      },
+      "tutorial": {
+        "commit": "fbe21c87fb31ad555cf6cd9c0d5c3640deedcc00",
+        "workflowRun": 46118978101,
+        "scope": "actual player inputs with accelerated simulation and assisted positioning"
+      },
+      "releaseCertified": false
+    },
+    "releaseCertified": false,
+    "park13": {
+      "source": "4319c92d7679a6451e935decc23db9d222b30c73",
+      "workflowRun": 46183632231,
+      "backend": "SwiftShader",
+      "scope": "source and browser expansion/baseline comparison including live impact and repair; not native GPU or manual visual approval",
+      "passed": true
+    }
+  }
+}
