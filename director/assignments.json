@@ -428,44 +428,38 @@
       "observed_head": "ebd3bb83c74d52399c4028882dcd02a8d861587f",
       "base_commit": "59e63f4560820f3b7c0a1f3cf3309727bb885b2c",
       "status": "ready",
-      "objective": "Exclusive isolated performance assignment approved from exact intake2 base, after verify base and branch existence/no competing claim. Render-only instrumentation, shader/texture prewarm, bounded resource pools, render-only batching/culling/LOD and transition prewarm. Agree file-level ownership with DD-03 and DD-10 before shared-file edits. No gameplay, damage, collision, placement, HUD or staging changes. See #7362975935 and #7365383838. Publish remote checkpoints.\n2026-12-07 18:26 EST: PERF06-A paired native evidence #7498883664: cold-impact <=100ms failed all 15 pairs despite allocation reduction; late-night/retry pass, OS suspension outlier disclosed, gpuBytes unknown. Next bounded PERF06-B within existing render-only ownership: isolate sixth texture allocation vs structural fracture render instantiation with targeted instrumentation, implement bounded prewarm/pooling or deferred render-only mesh preparation as justified; do not alter destruction/physics timing or authoritative state. Preserve one PERF01 and geometry. Publish isolated executable patch, tests and measured budgets; coordinate AG detached exact native paired regression after private playable delivery. Original executor only, if unavailable continue authorized preparation without invoking a new Codex executor or changing shared files.\n2026-12-07 23:39 EST: PERF06-B #7500457657 fixture diagnosis registered. Original executor only: implement bounded cap-only candidate and isolate actual instance-buffer first-use with detached diagnostics; no shared-file mutation without DD03 agreement. Coordinate AG native tests after release, 100ms gate remains. If original Codex unavailable, reporting chat can prepare exact patches/test evidence only, no new executor/claim.",
+      "objective": "Exclusive isolated performance assignment approved from exact intake2 base, after verify base and branch existence/no competing claim. Render-only instrumentation, shader/texture prewarm, bounded resource pools, render-only batching/culling/LOD and transition prewarm. Agree file-level ownership with DD-03 and DD-10 before shared-file edits. No gameplay, damage, collision, placement, HUD or staging changes. See #7362975935 and #7365383838. Publish remote checkpoints.\n2026-12-07 18:26 EST: PERF06-A paired native evidence #7498883664: cold-impact <=100ms failed all 15 pairs despite allocation reduction; late-night/retry pass, OS suspension outlier disclosed, gpuBytes unknown. Next bounded PERF06-B within existing render-only ownership: isolate sixth texture allocation vs structural fracture render instantiation with targeted instrumentation, implement bounded prewarm/pooling or deferred render-only mesh preparation as justified; do not alter destruction/physics timing or authoritative state. Preserve one PERF01 and geometry. Publish isolated executable patch, tests and measured budgets; coordinate AG detached exact native paired regression after private playable delivery. Original executor only, if unavailable continue authorized preparation without invoking a new Codex executor or changing shared files.\n2026-12-07 23:39 EST: PERF06-B #7500457657 fixture diagnosis registered. Original executor only: implement bounded cap-only candidate and isolate actual instance-buffer first-use with detached diagnostics; no shared-file mutation without DD03 agreement. Coordinate AG native tests after release, 100ms gate remains. If original Codex unavailable, reporting chat can prepare exact patches/test evidence only, no new executor/claim.\n2026-12-08 01:14 EST: Exclusive temporary regular ChatGPT transfer authorized, prior Codex suspended. Continue PERF06-B within existing render-only isolated performance scope. Read published qa/perf01/batch6-evidence/README.md and results.json, source patches and raw telemetry, receipts #7506671913 and #7507918204. Review existing source and develop bounded executable regression fixtures and render-only corrections addressing remaining first-color allocations, 128×320 texture and render-mesh preparation; first distinguish actual ordinary multi-frame impact from synchronous QA helper timing. Maintain opt-in sixth-texture flag and diagnostic-only matrix preparation, one renderer prewarm, owner/damage/water and visual parity. Coordinate exact reproducible native benchmark handoff to Antigravity: five fresh-process matched four-arm blocks per preset, ordinary live input plus separate penetration/trace/profile runs, 20 repair/restart cycles; no invented native results. Obtain DD03/DD10 agreement before shared-file edits. Do not duplicate already published patches or redo completed diagnostics. Publish exact source/test checkpoints and blockers; no staging, promotion, Codex invocation or overlapping executor.",
       "acceptance": "Matched cold/warm benchmark evidence, raw frame/submit timing and shader/upload counts, visual and owner/water regression tests. Physical GPU results only when actually measured. Proposed no >100ms post-load first-use stalls; disclose failures. No promotion.",
-      "prompt": "SESSION VERIFICATION — BEFORE BEGINNING\nIs this the right session for this prompt?\nVerify your actual session identity, environment, assigned workstream, exclusive execution authority, target branch and current remote HEAD or detached source pin against the live Director manifest and coordination issue #8. Do not infer identity merely from this prompt or its intended title.\nIf this is the correct authorized session and all existing dispatch gates pass, confirm your identity and proceed immediately with the assignment below without asking for another user approval. If identity, authority, scope, environment or branch cannot be verified, stop before edits or execution and explain the mismatch or blocker; identify the correct execution session and its verified direct link if available. Do not create competing claims, duplicate work, or change files before verification.\n\nDD-00 DIRECTOR — 2026-12-07 23:39 EST\nProject-wide 70.31%, remaining 29.69%, playable readiness estimate 95%.\nAssignment P13-D06-PERF01\nRepository erin6374/dragon-defense-play\nBranch work/preview13-performance\nExact verified HEAD/pin 5ecb3fa9d071154d3c80ca26fe8a54f909e17c14\nExisting claim/receipt 7367254357\nPERF06-B #7500457657 fixture diagnosis registered. Original executor only: implement bounded cap-only candidate and isolate actual instance-buffer first-use with detached diagnostics; no shared-file mutation without DD03 agreement. Coordinate AG native tests after release, 100ms gate remains. If original Codex unavailable, reporting chat can prepare exact patches/test evidence only, no new executor/claim.\nPost one continuation receipt to issue #8; preserve exclusive authority; no new claim or automatic launch/merge. Report exact SHA, actual tests, blockers and ET timestamp.",
+      "prompt": "SESSION VERIFICATION — BEFORE BEGINNING\nIs this the right session for this prompt?\nVerify your actual session identity, environment, assigned workstream, exclusive execution authority, target branch and current remote HEAD or detached source pin against the live Director manifest and coordination issue #8. Do not infer identity merely from this prompt or its intended title.\nIf this is the correct authorized session and all existing dispatch gates pass, confirm your identity and proceed immediately with the assignment below without asking for another user approval. If identity, authority, scope, environment or branch cannot be verified, stop before edits or execution and explain the mismatch or blocker; identify the correct execution session and its verified direct link if available. Do not create competing claims, duplicate work, or change files before verification.\n\nDD-00 DIRECTOR — DD-13 SAFE TRANSFER 2026-12-08 01:14 EST\nProject completion 70.74%; performance 63%.\nSession DD-13 | CHATGPT | Performance (owner-designated new session only).\nAssignment P13-D06-PERF01; repository erin6374/dragon-defense-play; branch work/preview13-performance; verified HEAD ebd3bb83c74d52399c4028882dcd02a8d861587f; existing claim #7367254357.\nOriginal Codex stopped per #7507918204; Director authorizes exclusive temporary continuation under existing claim; original authority suspended. Internal chat ID unavailable not alone a blocker after owner designation. Verify live manifest, branch and intended session and publish one continuation receipt before writes.\nContinue PERF06-B within existing render-only isolated performance scope. Read published qa/perf01/batch6-evidence/README.md and results.json, source patches and raw telemetry, receipts #7506671913 and #7507918204. Review existing source and develop bounded executable regression fixtures and render-only corrections addressing remaining first-color allocations, 128×320 texture and render-mesh preparation; first distinguish actual ordinary multi-frame impact from synchronous QA helper timing. Maintain opt-in sixth-texture flag and diagnostic-only matrix preparation, one renderer prewarm, owner/damage/water and visual parity. Coordinate exact reproducible native benchmark handoff to Antigravity: five fresh-process matched four-arm blocks per preset, ordinary live input plus separate penetration/trace/profile runs, 20 repair/restart cycles; no invented native results. Obtain DD03/DD10 agreement before shared-file edits. Do not duplicate already published patches or redo completed diagnostics. Publish exact source/test checkpoints and blockers; no staging, promotion, Codex invocation or overlapping executor.\nNo new claim, auto launch, merge, or public promotion.",
       "execution_claim": 7367254357,
       "execution_recovery": {
-        "state": "original_executor_recovered_by_owner; local access worker-reported; idle_ready_to_resume",
+        "state": "owner_confirmed_exclusive_regular_chat_continuation",
         "receipt": 7385248253,
         "thread": "01a23a12-807f-7f62-a397-272ef6dd7c7a",
         "claim": 7367254357,
-        "required_action": "Resume verified existing Codex execution session by displayed title; no replacement or duplicate claim. Local clean checkout worker-reported.",
-        "registry_date_et": "2026-12-04"
+        "required_action": "Resume only designated DD-13 | CHATGPT | Performance after verifying manifest and exact HEAD, publish continuation receipt under #7367254357.",
+        "registry_date_et": "2026-12-08"
       },
       "execution_registry": {
-        "displayed_title": "DD-13 | CODEX | Performance",
-        "environment": "Codex local Windows",
-        "identity_evidence": "Owner supplied original executor registry response; existing thread and claim match prior records; remote HEAD independently verified by Director.",
+        "displayed_title": "DD-13 | CHATGPT | Performance",
+        "environment": "Regular ChatGPT via GitHub connector",
+        "status": "owner_confirmed_exclusive",
+        "identity_evidence": "Owner reports new DD13 ChatGPT performance session created and ready to proceed; original Codex safe-stop receipt #7507918204, implementation receipt #7506671913, exact remote HEAD independently verified. Only the owner-designated new session may claim continuation; record its receipt before edits.",
         "direct_link_status": "unavailable",
-        "local_access": "worker-reported verified PowerShell/Git",
-        "unpublished_work": "none reported in inspected checkout",
-        "status": "checkpoint_verified",
-        "verified_date_et": "2026-12-04",
-        "continuation_pending": {
-          "date_et": "2026-12-08 00:08 EST",
-          "status": "bookmarked_pending_safe_transfer",
-          "original_executor": "DD-13 | CODEX | Performance",
-          "claim": 7367254357,
-          "proposed_regular_chat": "DD-13 | CHATGPT | Performance",
-          "requirements": "Original executor finish or stop and publish final HEAD, clean/dirty status, outstanding local changes and evidence; Director reconcile exact checkpoint and explicitly authorize one designated regular-chat executor under existing claim, suspend Codex writes; no resets, clean, deletion or force push."
-        }
+        "local_access": "unavailable unless separately verified; native Windows/GPU testing requires authorized native executor",
+        "verified_date_et": "2026-12-08",
+        "claim_ref": 7367254357,
+        "continuity_receipt": 7507918204,
+        "identity_resolution": "Temporary sole regular-chat continuation explicitly authorized by Director following owner designation and Codex safe stop. Prior Codex writes suspended; no new claim or parallel execution. Verify live HEAD and assignment, post one continuation receipt. Internal chat ID unavailable is not itself a blocker."
       },
       "latest_evidence": {
         "issue_comment": 7453112634,
         "runtime": "f2ba57ca09a88835f32d75479ec43f079daba9dd",
         "scope": "Producer physical RTX3060 matched tests: W6 worst 99.8 ms, W14 draw calls 2085 to 1760, 14 focused checks and 113 deterministic groups; raw telemetry not independently rerun.",
-        "disposition": "Latest PERF06-B evidence observed at ebd3bb83; 12/12 direct contact trials under 100ms including reference; retry penetration 123.7–146.7ms, one block per preset, broader gate remains open. Sixth texture option opt-in; instance preparation diagnostic-only. No staging or shared source intake.",
-        "checkpoint": "5ecb3fa9d071154d3c80ca26fe8a54f909e17c14",
+        "disposition": "PERF06-B source/evidence checkpoint and original Codex safe-stop registered; 12/12 direct-contact trials under100ms including reference, penetration retry 123.7–146.7ms; broad gate open, no performance credit.",
+        "checkpoint": "ebd3bb83c74d52399c4028882dcd02a8d861587f",
         "receipt": 7452866314,
-        "prior_checkpoint": "afdbb2107696d9cc49cf3d71ce61b893cae7cc64",
+        "prior_checkpoint": "5ecb3fa9d071154d3c80ca26fe8a54f909e17c14",
         "combined_runtime": "1d13593471b8aef0667cc0819eaf150cff957411",
         "native_benchmark_ref": 7498883664,
         "perf06b_preparation": 7500457657,
@@ -479,7 +473,9 @@
           "claim": 7367254357,
           "owner_report": "Original Codex executor running; resources nearly exhausted; owner requests bookmark for later regular ChatGPT continuation.",
           "disposition": "Preserve original executor authority while active. Pending explicit stop/checkpoint receipt and designated regular-chat transfer; no simultaneous writers. Reverify final remote HEAD and any unpublished changes before transfer. Native GPU/browser access unavailable in regular chat unless separately established."
-        }
+        },
+        "checkpoint_report": 7506671913,
+        "handoff_receipt": 7507918204
       },
       "ddpcc_routing": {
         "request_id": "94e54f79-001c-4e22-86dd-abc4a580486c",
@@ -487,6 +483,41 @@
         "disposition": "approved_routed_receipt_pending",
         "existing_claim": "7367254357",
         "verified_head": "5ecb3fa9d071154d3c80ca26fe8a54f909e17c14"
+      },
+      "execution_registry_history": [
+        {
+          "displayed_title": "DD-13 | CODEX | Performance",
+          "environment": "Codex local Windows",
+          "identity_evidence": "Owner supplied original executor registry response; existing thread and claim match prior records; remote HEAD independently verified by Director.",
+          "direct_link_status": "unavailable",
+          "local_access": "worker-reported verified PowerShell/Git",
+          "unpublished_work": "none reported in inspected checkout",
+          "status": "checkpoint_verified",
+          "verified_date_et": "2026-12-04",
+          "continuation_pending": {
+            "date_et": "2026-12-08 00:08 EST",
+            "status": "bookmarked_pending_safe_transfer",
+            "original_executor": "DD-13 | CODEX | Performance",
+            "claim": 7367254357,
+            "proposed_regular_chat": "DD-13 | CHATGPT | Performance",
+            "requirements": "Original executor finish or stop and publish final HEAD, clean/dirty status, outstanding local changes and evidence; Director reconcile exact checkpoint and explicitly authorize one designated regular-chat executor under existing claim, suspend Codex writes; no resets, clean, deletion or force push."
+          }
+        }
+      ],
+      "temporary_execution_transfer": {
+        "authorized_date_et": "2026-12-08",
+        "owner_authorization": "Owner confirmed new DD13 ChatGPT performance session created and ready to proceed.",
+        "existing_claim": 7367254357,
+        "prior_executor_title": "DD-13 | CODEX | Performance",
+        "prior_executor_authority": "suspended until explicit Director reauthorization",
+        "prior_executor_process_state": "safe stop reported by original executor #7507918204; clean checkout, zero uncommitted or unpublished commits reported; local pilot outputs preserved, not independently inspected",
+        "sole_temporary_executor": "DD-13 | CHATGPT | Performance",
+        "verified_transfer_head": "ebd3bb83c74d52399c4028882dcd02a8d861587f",
+        "safe_stop_receipt": 7507918204,
+        "implementation_receipt": 7506671913,
+        "bookmark": 7506686549,
+        "return_gate": "Explicit Director transfer back after reconciling regular-chat source and evidence",
+        "direct_link_status": "unavailable"
       }
     },
     {
@@ -918,7 +949,7 @@
       ],
       "held": "Historical waiting assignments, DD-06/DD-08/DD-12 redundant review, unregistered external utilities/Explorer/assets/Viewer/Gemini not automatically dispatched. No duplicate claims or merge."
     },
-    "latest_continuation": "2026-12-07 13:57 EST: verified restoration b697ef7, GP01 8369e712, Explorer d7dd0e31. Existing Antigravity claim may perform narrowly scoped isolated CI trigger-only change and package verification; DD03 remains sole staging writer, blocked identity, no transfer. DD09 scoped prior-pin acceptance and delta review registered. DD10 blocked identity, no transfer. No auto launch. DDPCC not prerequisite.\n2026-12-07 17:22 EST: named owner confirmation reconciled DD03/DD10 identity holds; claims and exact HEADs unchanged. DD09 #7495943258 conditional private geographic acceptance at b697ef7; restoration functional/CI/package acceptance still required.\n2026-12-07 18:26 EST: A04 source 4224e0bdbe8e47c482a83270f50ab5b858c76b6a accepted isolated, A04B bounded; AG native package delivery #7498883664 registered but CI missing; DD09 conditional private acceptance #7495943258; DD03 sole staging authority and full gates unchanged; PERF06-B targeted correction, Explorer v0.10 4183daa2c3a8854d0d35bea2799be7d09742d3f7 registered. Master 69.15→69.85%.\n2026-12-07 23:39 EST: A04B and Explorer v0.11 source registered; GP01 host HEAD reconciled as observed, tests/receipt pending. Native restoration still missing CI and accessible package route. Gemini 3.4 archive verified integrity only. Master 69.85→70.31%.\n2026-12-07 23:57 EST: f09b8ba5 private package delivered, CI run47989141905 9/16 passes independently verified; A04C 8aa45dddfab0c58630cc309afe4276baa0a828e6 isolated source registered; Explorer v0.11 native report registered; GP01 receipt, original PERF06-B executor resumed. Master 70.31→70.74%. No staging advancement. DD30 independent audit proposed only; no receipt or registered execution observed.\n2026-12-08 00:08 EST: Owner requests DD13 Codex resource-exhaustion continuation bookmark. Verified remote ebd3bb83, source report/patches/telemetry published. Codex remains sole active authority until safe transfer; regular-chat continuation pending. No progress credit or staging edits.",
+    "latest_continuation": "2026-12-07 13:57 EST: verified restoration b697ef7, GP01 8369e712, Explorer d7dd0e31. Existing Antigravity claim may perform narrowly scoped isolated CI trigger-only change and package verification; DD03 remains sole staging writer, blocked identity, no transfer. DD09 scoped prior-pin acceptance and delta review registered. DD10 blocked identity, no transfer. No auto launch. DDPCC not prerequisite.\n2026-12-07 17:22 EST: named owner confirmation reconciled DD03/DD10 identity holds; claims and exact HEADs unchanged. DD09 #7495943258 conditional private geographic acceptance at b697ef7; restoration functional/CI/package acceptance still required.\n2026-12-07 18:26 EST: A04 source 4224e0bdbe8e47c482a83270f50ab5b858c76b6a accepted isolated, A04B bounded; AG native package delivery #7498883664 registered but CI missing; DD09 conditional private acceptance #7495943258; DD03 sole staging authority and full gates unchanged; PERF06-B targeted correction, Explorer v0.10 4183daa2c3a8854d0d35bea2799be7d09742d3f7 registered. Master 69.15→69.85%.\n2026-12-07 23:39 EST: A04B and Explorer v0.11 source registered; GP01 host HEAD reconciled as observed, tests/receipt pending. Native restoration still missing CI and accessible package route. Gemini 3.4 archive verified integrity only. Master 69.85→70.31%.\n2026-12-07 23:57 EST: f09b8ba5 private package delivered, CI run47989141905 9/16 passes independently verified; A04C 8aa45dddfab0c58630cc309afe4276baa0a828e6 isolated source registered; Explorer v0.11 native report registered; GP01 receipt, original PERF06-B executor resumed. Master 70.31→70.74%. No staging advancement. DD30 independent audit proposed only; no receipt or registered execution observed.\n2026-12-08 00:08 EST: Owner requests DD13 Codex resource-exhaustion continuation bookmark. Verified remote ebd3bb83, source report/patches/telemetry published. Codex remains sole active authority until safe transfer; regular-chat continuation pending. No progress credit or staging edits.\n2026-12-08 01:14 EST: DD13 safe transfer from stopped Codex to owner-designated DD-13 | CHATGPT | Performance under preserved #7367254357; exact ebd3bb83c74d52399c4028882dcd02a8d861587f, handoff #7507918204, no competing executor. All other checked worker branches unchanged; master unchanged 70.74%.",
     "identity_reconciliation": {
       "timestamp_et": "2026-12-07 17:22 EST",
       "owner_confirmation": "Explicitly confirmed current DD-03 | CHATGPT | Integration and DD-10 | CHATGPT | Architecture conversations as intended exclusive continuation sessions.",
