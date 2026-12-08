@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {selectImpactTextures,IMPACT_BYTES_WITH_ALLOWANCE} from '../../src/rendering/perf01/impact-textures.js';
+const texture=(width,height,extra={})=>({isTexture:true,image:{width,height},version:1,generateMipmaps:true,...extra});
+const primary=Array.from({length:6},()=>texture(512,512));
+const small=texture(128,320), second=texture(128,320), oversize=texture(128,320,{image:{width:128,height:320,data:new Uint8Array(300000)}});
+const root={name:'structural-school',visible:true,children:[]};
+root.children=[...primary,oversize,small,small,second,texture(128,320,{isRenderTargetTexture:true}),texture(128,320,{version:0})].map(map=>({isInstancedMesh:true,count:0,visible:false,parent:root,material:{map}}));
+root.traverse=fn=>root.children.forEach(fn);
+const scene={children:[root]};
+const before=root.children.map(o=>[o.visible,o.count,o.material]);
+const base=selectImpactTextures(scene,{byteLimit:IMPACT_BYTES_WITH_ALLOWANCE});
+const next=selectImpactTextures(scene,{byteLimit:IMPACT_BYTES_WITH_ALLOWANCE,includeSmallImpactMap:true});
+assert.deepEqual([...base.selected],primary);
+assert.deepEqual([...next.selected],[...primary,small]);
+assert.equal(next.bytes-base.bytes,Math.ceil(128*320*4*4/3));
+assert.ok(next.bytes-base.bytes<=256*1024);
+assert.deepEqual(root.children.map(o=>[o.visible,o.count,o.material]),before);
+console.log('PASS small texture opt-in, bound, deduplication, exclusions, original identity');
