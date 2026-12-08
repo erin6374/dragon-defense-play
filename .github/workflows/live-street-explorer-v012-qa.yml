@@ -1,0 +1,80 @@
+name: Live Street Explorer isolated v0.12 QA
+on:
+  push:
+    branches: [experiment/live-street-explorer]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package-unit:
+    if: github.ref == 'refs/heads/experiment/live-street-explorer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3ebe4ac5972a42d9922569fbb04e82ab417296f6
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact compact package
+        run: |
+          python - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          m=json.loads(pathlib.Path("PACKAGE-MANIFEST.json").read_text())
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="3ebe4ac5972a42d9922569fbb04e82ab417296f6"
+          assert m["sourceCommit"]=="7bf006e2f216d12600144278b9923808639f707f" and m["version"]=="0.12.0"
+          assert len(m["files"])==m["retainedFiles"]==404
+          assert len({f["path"] for f in m["files"]})==404
+          for f in m["files"]:
+              b=pathlib.Path(f["path"]).read_bytes()
+              assert len(b)==f["bytes"],f["path"]
+              assert hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()==f["gitBlob"],f["path"]
+          assert sum(f["bytes"] for f in m["files"])==m["runtimeTreeBytes"]
+          print("404/404 compact manifest entries verified")
+          PY
+      - name: Node unit and collision suites
+        working-directory: experiments/live-street-explorer
+        run: |
+          set -e
+          for f in *.test.mjs collision.test.cjs; do node "$f"; done
+      - name: Python server and host suites
+        working-directory: experiments/live-street-explorer
+        run: |
+          python test_server.py
+          python test_host_scenarios.py
+      - name: Package verified checkout
+        run: |
+          git archive --format=zip --prefix=Live-Street-Explorer-v0.12/ HEAD -o Live-Street-Explorer-v0.12.zip
+          sha256sum Live-Street-Explorer-v0.12.zip > Live-Street-Explorer-v0.12.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Live-Street-Explorer-v0.12-verified
+          path: |
+            Live-Street-Explorer-v0.12.zip
+            Live-Street-Explorer-v0.12.zip.sha256
+          if-no-files-found: error
+  browser-emulated:
+    if: github.ref == 'refs/heads/experiment/live-street-explorer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3ebe4ac5972a42d9922569fbb04e82ab417296f6
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Observer and rendered browser layout tests
+        working-directory: experiments/live-street-explorer
+        run: |
+          python test_observer_browser.py
+          python test_release_browser.py
