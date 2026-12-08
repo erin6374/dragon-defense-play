@@ -1,3 +1,5 @@
+import {collectTextures,selectImpactTextures,textureBytes} from './impact-textures.js';
+
 // The game owns this stage once per renderer. Adapters contribute objects and
 // textures and can join the same readiness promise.
 const stages = new WeakMap();
@@ -5,24 +7,6 @@ const yieldTask = () => new Promise(resolve=>setTimeout(resolve,0));
 const MAX_TEXTURES = 160;
 const MAX_UPLOAD_BYTES = 96 * 1024 * 1024;
 const PREPARE_TIMEOUT_MS = 8000;
-
-function textureBytes(texture) {
-  const images = Array.isArray(texture.image) ? texture.image : [texture.image];
-  if (!images.length || images.some(image=>!image || image.complete === false)) return 0;
-  let bytes = 0;
-  for (const image of images) {
-    const width = image.naturalWidth ?? image.width;
-    const height = image.naturalHeight ?? image.height;
-    if (!width || !height) return 0;
-    bytes += image.data?.byteLength ?? width*height*(image.depth||1)*4;
-  }
-  return Math.ceil(bytes*(texture.generateMipmaps ? 4/3 : 1));
-}
-
-function collectTextures(material,textures) {
-  for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
-  for (const uniform of Object.values(material.uniforms ?? {})) if (uniform?.value?.isTexture) textures.add(uniform.value);
-}
 
 function addProbes(T, objects, group, textures) {
   const seen = new Set();
@@ -116,13 +100,16 @@ async function readyForAssets(readiness) {
 }
 
 export function startRenderWarmup(T, renderer, scene, camera, {
-  objects=[],textures:extraTextures=[],readiness=[],views=[],residencyObjects=[],residency=true
+  objects=[],textures:extraTextures=[],readiness=[],views=[],residencyObjects=[],residency=true,
+  impactTextures=false
 } = {}) {
   const existing = stages.get(renderer);
   if (existing) return existing;
   const telemetry = {state:'preparing',textureUploads:0,estimatedUploadBytes:0,maxUploadMs:0,
     shaderVariants:0,worldPrograms:[],shadowConfigurations:[],linkMs:0,reflectionMs:0,
-    reflectedPrograms:0,residencyDraws:[],assetsReady:true,elapsedMs:0,errors:[]};
+    reflectedPrograms:0,residencyDraws:[],assetsReady:true,elapsedMs:0,errors:[],
+    textureAttempts:0,estimatedAttemptBytes:0,impactCandidates:0,impactSelected:0,
+    impactSelectedBytes:0,impactRecords:[]};
   const gl = renderer.getContext();
   const start = performance.now();
   const textures = new Set(extraTextures);
@@ -187,18 +174,39 @@ export function startRenderWarmup(T, renderer, scene, camera, {
 
       // Submit texture uploads while the active preset links. Resolve that queue
       // before submitting alternate shadow variants to avoid driver backpressure.
+      const priority=impactTextures?selectImpactTextures(scene):null;
+      if (priority) {
+        telemetry.impactCandidates=priority.eligible;
+        telemetry.impactSelected=priority.selected.size;
+        telemetry.impactSelectedBytes=priority.bytes;
+      }
       let sliceStart = performance.now();
-      for (const texture of textures) {
+      for (const texture of priority?new Set([...priority.selected,...textures]):textures) {
         if (disposed || gl.isContextLost()) return;
         if (texture.isVideoTexture || texture.isRenderTargetTexture || texture.version <= 0) continue;
         const bytes = textureBytes(texture);
-        if (!bytes || telemetry.textureUploads >= MAX_TEXTURES ||
-            telemetry.estimatedUploadBytes+bytes > MAX_UPLOAD_BYTES) continue;
+        if (!bytes) continue;
+        const record=priority?.selected.has(texture)
+          ? {uuid:texture.uuid,source:texture.source?.uuid,version:texture.version,bytes,status:'deferred'} : null;
+        if (record) telemetry.impactRecords.push(record);
+        if (telemetry.textureAttempts>=MAX_TEXTURES || telemetry.estimatedAttemptBytes+bytes>MAX_UPLOAD_BYTES) continue;
         const uploadStart = performance.now();
-        renderer.initTexture(texture);
-        telemetry.textureUploads++;
-        telemetry.estimatedUploadBytes += bytes;
-        telemetry.maxUploadMs = Math.max(telemetry.maxUploadMs,performance.now()-uploadStart);
+        telemetry.textureAttempts++;
+        telemetry.estimatedAttemptBytes+=bytes;
+        try {
+          renderer.initTexture(texture);
+          telemetry.textureUploads++;
+          telemetry.estimatedUploadBytes+=bytes;
+          if(record)record.status='api-returned';
+        } catch(error) {
+          if(!impactTextures)throw error;
+          if(record)record.status='exception';
+          telemetry.errors.push('texture '+(texture.uuid??'unknown')+': '+String(error));
+        } finally {
+          const elapsed=performance.now()-uploadStart;
+          telemetry.maxUploadMs=Math.max(telemetry.maxUploadMs,elapsed);
+          if(record)record.ms=elapsed;
+        }
         if (performance.now()-sliceStart >= 5) {await yieldTask();sliceStart = performance.now();}
       }
       await waitForLinks(firstPrograms);

@@ -72,8 +72,10 @@ export function createPerf01(T,renderer,scene,camera,{
     }
   });
   const notice = prepareEvacuationNotice();
+  const options=new URLSearchParams(globalThis.location?.search??'');
   const warmup = startRenderWarmup(T,renderer,scene,camera,{
-    objects,textures,readiness:notice?[...readiness,notice.ready]:readiness,views,residencyObjects
+    objects,textures,readiness:notice?[...readiness,notice.ready]:readiness,views,residencyObjects,
+    impactTextures:options.get('perf01ImpactTextures')==='1'
   });
   return {
     ready:warmup.ready,
