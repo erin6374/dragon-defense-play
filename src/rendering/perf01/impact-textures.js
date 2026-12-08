@@ -33,8 +33,8 @@ function hiddenUnder(object,root) {
   return false;
 }
 
-export function selectImpactTextures(scene,{byteLimit=IMPACT_BYTES}={}) {
-  const eligible = new Set();
+export function selectImpactTextures(scene,{byteLimit=IMPACT_BYTES,includeSmallImpactMap=false}={}) {
+  const eligible = new Set(), small = new Set();
   for (const root of scene.children) {
     if (!STRUCTURAL_ROOTS.has(root.name)) continue;
     root.traverse(object=>{
@@ -46,9 +46,10 @@ export function selectImpactTextures(scene,{byteLimit=IMPACT_BYTES}={}) {
             texture.isDataArrayTexture || texture.isCompressedTexture || texture.isCubeTexture ||
             Array.isArray(texture.image) || texture.version<=0) continue;
         const image=texture.image;
-        if (!image || (image.naturalWidth??image.width)!==512 ||
-            (image.naturalHeight??image.height)!==512 || !textureBytes(texture)) continue;
-        eligible.add(texture);
+        if (!image || !textureBytes(texture)) continue;
+        const w=image.naturalWidth??image.width,h=image.naturalHeight??image.height;
+        if(w===512&&h===512) eligible.add(texture);
+        else if(includeSmallImpactMap&&w===128&&h===320) small.add(texture);
       }
     });
   }
@@ -60,5 +61,13 @@ export function selectImpactTextures(scene,{byteLimit=IMPACT_BYTES}={}) {
     selected.add(texture);
     bytes+=cost;
   }
-  return {selected,eligible:eligible.size,bytes};
+  // Separate bounded allowance; never displace the original structural maps.
+  // This is an existing-object candidate, not proof of the traced texture's identity.
+  const baseBytes=bytes;
+  for(const texture of small){
+    const cost=textureBytes(texture);
+    if(selected.size>=IMPACT_COUNT||bytes+cost>baseBytes+256*1024) continue;
+    selected.add(texture);bytes+=cost;break;
+  }
+  return {selected,eligible:eligible.size+small.size,bytes};
 }
