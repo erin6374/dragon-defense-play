@@ -132,7 +132,7 @@ function classifyGeography(buildings, parcels, protectedRoutes) {
 export function createExpandedArchitecture(parent, {
   enabled, legacyReservations, activeParcels, groundMeshes, clearanceMeshes = () => [],
   awaitPrewarm = false, showcaseAtmos = false, authoredDetails = false, authoredA02 = false,
-  adaptiveCamera = false, authoredA03 = false, craterPatchFn = null, onActivatePlaceholders = null
+  adaptiveCamera = false, authoredA03 = false, authoredR02 = false, craterPatchFn = null, onActivatePlaceholders = null
 }) {
   const root = new T.Group();
   root.name = 'DD-10 expanded architecture';
@@ -149,10 +149,12 @@ export function createExpandedArchitecture(parent, {
 
   let state = enabled ? 'loading' : 'disabled', error = null, excluded = [], reconciled = [], counts = null, triangles = 0, loadMs = 0;
   let envLayers = null, landmarksMain = null, landmarksCorridor = null;
+  let r02 = null, r02Error = null;
   let rowhousesTemplatedCount = 0, landmarksCount = 0;
 
   function release() {
     root.removeFromParent();
+    r02?.dispose();
     onActivatePlaceholders?.(false);
     atmosphere?.dispose();
     envLayers?.disposeGeos();
@@ -259,6 +261,11 @@ export function createExpandedArchitecture(parent, {
       }
     }
 
+    if (authoredR02 && authoredDetails && authoredA02 && authoredA03) {
+      try { const {createR02Host} = await import('./r02-a04-host.mjs'); r02 = createR02Host({T}); }
+      catch (e) { r02Error = String(e); }
+      if (state === 'disposed') { r02?.dispose(); return; }
+    }
     const roleMats = new Map();
     function roleMaterial(role, west) {
       const key = role + ':' + Number(west);
@@ -293,8 +300,10 @@ export function createExpandedArchitecture(parent, {
       for (const [role, geos] of groups) {
         const ranges = recordRanges(geos);
         const merged = mergeColoredGeometries(T, geos);
+        r02?.merged(geos);
         merged.userData.visualGroupRanges = ranges;
-        stageBatch(authoredBatches, `${key}:${role}`, sector, new T.Mesh(merged, roleMaterial(role, sector.nearWest)));
+        const materialRole = r02 ? role.split('|r02|')[0] : role;
+        stageBatch(authoredBatches, `${key}:${role}`, sector, new T.Mesh(merged, roleMaterial(materialRole, sector.nearWest)));
       }
     };
     const clearPart = (part, f, b) => {
@@ -302,6 +311,30 @@ export function createExpandedArchitecture(parent, {
       return !hits.length && !solidBoxes.some(q => q.minX < box.maxX && q.maxX > box.minX && q.minY < box.maxY && q.maxY > box.minY && q.minZ < box.maxZ && q.maxZ > box.minZ);
     };
 
+    // R02 only processes parts that already passed the authoritative host admission gates.
+    // A rejected replacement retains the exact original geometry and material.
+    const stagePrior = (groups, role, part, frame, phase, sector, clear, realmAdmitted=false, terrainTopWorld=null) => {
+      const geo = partGeometry(T, part, realmAdmitted ? null : frame);
+      const ticket = r02?.prepare({phase,frame,part,priorGeo:geo,nearWest:!!sector.nearWest,clear,realmAdmitted,terrainTopWorld,
+        protectedOwner:frame.existingOwnerId != null});
+      if (!ticket || !r02.commit(ticket,groups,geo)) addRole(groups,role,geo,realmAdmitted ? null : frame.id);
+    };
+    // Only an actual existing ground mesh can witness the stricter DD10 datum.
+    // Do not substitute the synthetic restored-support envelope for measured geometry.
+    const measuredRealmTerrain = site => {
+      const expected = site.ground.top + EXPANDED_OFFSET[1] - .015;
+      const polys = [[closedRing(site.ground.ring)]];
+      const candidates = terrain.filter(s => Number.isFinite(s.top) && Math.abs(s.top-expected)<=.002);
+      for (const top of new Set(candidates.map(s=>s.top))) {
+        if (createTerrainSupport(candidates.filter(s=>Math.abs(s.top-top)<=.0001))(polys)) return top;
+      }
+      return null;
+    };
+    const realmClear = part => {
+      const polys=partFootprint(part),box=partBox(part);
+      return support(polys) && !placement.conflicts(polys).length &&
+        !solidBoxes.some(q=>q.minX<box.maxX&&q.maxX>box.minX&&q.minY<box.maxY&&q.maxY>box.minY&&q.minZ<box.maxZ&&q.maxZ>box.minZ);
+    };
     const unitBox = new T.BoxGeometry(1, 1, 1);
     const disposableGeos = [unitBox];
     const pushTr = createTransformPusher(T);
@@ -342,7 +375,7 @@ export function createExpandedArchitecture(parent, {
               let fasciaMounted = false;
               for (const part of f.parts) {
                 if (part.requiresClearance && !clearPart(part, f, b)) { partCounts.projectingHeld++; continue; }
-                addRole(groups, roleOf(part), partGeometry(T, part, f), b.id);
+                stagePrior(groups, roleOf(part), part, f, 'A01', sector, p=>clearPart(p,f,b));
                 partCounts.facade++;
                 if (part.role === 'sign-fascia') fasciaMounted = true;
               }
@@ -358,7 +391,7 @@ export function createExpandedArchitecture(parent, {
               const parts = profile.parts.filter(p => !p.requiresClearance || clearPart(p, profile, b));
               if (parts.length !== profile.parts.length) a02.held.push({ id: b.id, reason: 'facade clearance', heldParts: profile.parts.length - parts.length });
               else if (parts.length) {
-                for (const part of parts) addRole(groups, a02Role(part), partGeometry(T, part, profile), b.id);
+                for (const part of parts) stagePrior(groups, a02Role(part), part, profile, 'A02', sector, p=>clearPart(p,profile,b));
                 a02.parts += parts.length; a02.detailIds.push(b.id); authored.set(b.id, profile); isAuthored = true;
               }
             }
@@ -418,7 +451,8 @@ export function createExpandedArchitecture(parent, {
         const polys = [[closedRing(site.ground.ring)]];
         const groups = new Map(), sector = { nearWest: site.ground.ring.some(([, z]) => z + EXPANDED_OFFSET[2] > 34 && z + EXPANDED_OFFSET[2] < 115) };
         addRole(groups, site.kind === 'parking-lot' ? 'asphalt' : 'ground', realmGeometry(T, site));
-        for (const part of site.parts) { addRole(groups, part.role === 'low-shrub' ? 'foliage' : 'concrete', partGeometry(T, part)); partCounts.realm++; }
+        const terrainTopWorld = r02 ? measuredRealmTerrain(site) : null;
+        for (const part of site.parts) { stagePrior(groups, part.role === 'low-shrub' ? 'foliage' : 'concrete', part, site, 'A01-realm', sector, realmClear, true, terrainTopWorld); partCounts.realm++; }
         stageRoles(groups, 'authored-realm:' + site.id, sector); realmIds.push(site.id);
         placement.add({ id: site.id, kind: 'authored-realm', polys });
       }
@@ -462,7 +496,7 @@ export function createExpandedArchitecture(parent, {
           a03.held.push(...chosen.held);
           if (!chosen.accepted.length) continue;
           for (const part of chosen.accepted) {
-            addRole(groups, a02Role(part), partGeometry(T, part, f), b.id);
+            stagePrior(groups, a02Role(part), part, f, 'A03', sector, p=>clearPart(p,f,b));
             const box = partBox(part, f); addedBoxes.push({ id: b.id, box });
             const roof = roofById.get(b.id); if (roof) roof.topY = Math.max(roof.topY, box.maxY + EXPANDED_OFFSET[1]);
             a03.parts++;
@@ -589,7 +623,8 @@ export function createExpandedArchitecture(parent, {
       a02: { ...a02, detailIds: a02.detailIds.slice(), signIds: a02.signIds.slice(), realmPatches: a02.realmPatches.slice(), held: a02.held.slice() },
       held: held.slice(),
       partCounts: { ...partCounts },
-      batches: authoredBatches.length
+      batches: authoredBatches.length,
+      r02: r02 ? r02.stats() : { enabled: false, requested: authoredR02, error: r02Error }
     }),
     dispose() { state = 'disposed'; release(); },
     snapshot: () => ({
