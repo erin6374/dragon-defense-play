@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+assert.ok(process.argv[2],'Usage: node qa/perf01/impact-instances.test.mjs DETACHED_CHECKOUT');
+const root=resolve(process.argv[2]);
+const fromCheckout=(path)=>import(pathToFileURL(resolve(root,path)));
+const T=await fromCheckout('vendor/three/build/three.module.js');
+const {selectImpactInstances,withImpactInstances}=await fromCheckout('src/rendering/perf01/impact-instance-diagnostic.js');
+
+const scene=new T.Scene();
+const view=new T.PerspectiveCamera();
+const primary=new T.Group();
+primary.name='structural-front';
+const outside=new T.Group();
+outside.name='street';
+scene.add(primary,outside);
+const originalMaterial=new T.MeshBasicMaterial();
+const geometry=new T.BoxGeometry();
+const make=(group,options={})=>{
+  const object=new T.InstancedMesh(geometry,originalMaterial,2);
+  Object.assign(object,{count:0,visible:false,frustumCulled:false},options);
+  group.add(object);
+  return object;
+};
+const matrixOnly=make(primary);
+const colored=make(primary);
+colored.setColorAt(0,new T.Color('red'));
+make(primary,{visible:true,count:1});
+make(primary,{castShadow:true});
+make(primary,{frustumCulled:true});
+make(primary).layers.set(1);
+make(outside);
+const originalMatrix=matrixOnly.instanceMatrix;
+const originalArray=originalMatrix.array;
+const originalColor=colored.instanceColor;
+const originalBounds=new T.Sphere();
+matrixOnly.boundingSphere=originalBounds;
+const all=selectImpactInstances(scene,view);
+assert.deepEqual(all.objects,[matrixOnly,colored]);
+assert.equal(all.missingColor,1);
+assert.equal(all.bytes,2*originalArray.byteLength+originalColor.array.byteLength);
+assert.equal(all.records[0].colorBytes,0);
+const capped=selectImpactInstances(scene,view,{maxBytes:originalArray.byteLength});
+assert.deepEqual(capped.objects,[matrixOnly]);
+assert.equal(capped.deferred,1);
+
+let disposed=false;
+assert.throws(()=>withImpactInstances(T,all.objects,()=>{
+  assert.ok(matrixOnly.visible);
+  assert.equal(matrixOnly.count,0);
+  assert.equal(matrixOnly.material.visible,false);
+  assert.equal(matrixOnly.material,colored.material);
+  assert.equal(matrixOnly.instanceMatrix.array,originalArray);
+  assert.equal(matrixOnly.instanceColor,null);
+  assert.equal(colored.instanceColor,originalColor);
+  matrixOnly.material.addEventListener('dispose',()=>{disposed=true;});
+  throw Error('draw interrupted');
+}),/draw interrupted/);
+assert.equal(matrixOnly.visible,false);
+assert.equal(matrixOnly.count,0);
+assert.equal(matrixOnly.material,originalMaterial);
+assert.equal(matrixOnly.boundingSphere,originalBounds);
+assert.equal(matrixOnly.instanceMatrix,originalMatrix);
+assert.equal(colored.material,originalMaterial);
+assert.ok(disposed);
+console.log('PASS existing instance matrix and color identities, filter, byte budget and recovery after interrupted draw');
