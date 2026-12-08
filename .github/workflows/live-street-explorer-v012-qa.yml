@@ -60,7 +60,7 @@ jobs:
           if-no-files-found: error
   browser-emulated:
     if: github.ref == 'refs/heads/experiment/live-street-explorer'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
