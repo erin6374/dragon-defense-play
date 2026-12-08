@@ -1,10 +1,10 @@
 {
   "schema": "lse.distribution/1",
-  "version": "0.11.0",
-  "sourceCommit": "91d69ef56e1530514d148b96a040c32b24319d6e",
-  "sourceTreeBytes": 68881377,
-  "runtimeTreeBytes": 17477909,
-  "retainedFiles": 403,
+  "version": "0.12.0",
+  "sourceCommit": "7bf006e2f216d12600144278b9923808639f707f",
+  "sourceTreeBytes": 68884008,
+  "runtimeTreeBytes": 17480540,
+  "retainedFiles": 404,
   "files": [
     {
       "path": "assets/audio/alarm_warning.ogg",
@@ -1223,12 +1223,12 @@
     },
     {
       "path": "experiments/live-street-explorer/README.md",
-      "gitBlob": "44013b814c3506da5a48ceb9ec7cb089b0171c25",
-      "bytes": 51347
+      "gitBlob": "57866ad709268ce0e4885b495f01530a2b7e36b6",
+      "bytes": 52238
     },
     {
       "path": "experiments/live-street-explorer/Start-Street-Explorer.cmd",
-      "gitBlob": "cc7ab44779cd8be1848e529b4e23f9dffc095ce3",
+      "gitBlob": "e39766d5e3a4e924f7de86e8cfc7c5d34014b61f",
       "bytes": 1013
     },
     {
@@ -1268,8 +1268,8 @@
     },
     {
       "path": "experiments/live-street-explorer/index.html",
-      "gitBlob": "828d772bf7b9f8d1f1e51668f328af576300b6df",
-      "bytes": 60940
+      "gitBlob": "c05e6b2236ef07211a411d3a657ecc4f8790febd",
+      "bytes": 61221
     },
     {
       "path": "experiments/live-street-explorer/local-world-fixture.mjs",
@@ -1292,6 +1292,11 @@
       "bytes": 5147
     },
     {
+      "path": "experiments/live-street-explorer/milestone13.test.mjs",
+      "gitBlob": "0cdb9bbf125f62b48d3c95e2ada51cea3e95493b",
+      "bytes": 1410
+    },
+    {
       "path": "experiments/live-street-explorer/racing.test.mjs",
       "gitBlob": "e8cccd66444b8cedad0c21d5750ac5d9abfa4280",
       "bytes": 1492
@@ -1308,7 +1313,7 @@
     },
     {
       "path": "experiments/live-street-explorer/serve_explorer.py",
-      "gitBlob": "e84fcd01709619535f6fab79ad692d57d236f7de",
+      "gitBlob": "802ac9266daed9364099a8ef653330dc62221217",
       "bytes": 5236
     },
     {
@@ -1348,8 +1353,8 @@
     },
     {
       "path": "experiments/live-street-explorer/street-simulation.mjs",
-      "gitBlob": "6fee3e9e3a790577f41e6c1e403681d903d064f0",
-      "bytes": 7292
+      "gitBlob": "25698419ac4c526adb3d7b363fab7efcd6b51942",
+      "bytes": 7341
     },
     {
       "path": "experiments/live-street-explorer/street-simulation.test.mjs",
@@ -1368,7 +1373,7 @@
     },
     {
       "path": "experiments/live-street-explorer/test_release_browser.py",
-      "gitBlob": "3982e3257e5e0c1e2450490aa1f0454529704704",
+      "gitBlob": "512ed3a806c489be5f0b6cd05433cd7fae36506c",
       "bytes": 5212
     },
     {

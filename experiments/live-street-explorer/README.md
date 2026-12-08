@@ -1,3 +1,7 @@
+# Live Street Explorer 0.12.0 — bounded release polish
+
+Director #7510207591, 2026-12-08 EST. Existing v0.11 source/package preserved. Gate progression requires a forward swept plane crossing within gate width; stop before exiting a moving vehicle; completed race can return to free-drive state; blocked race start gives actionable feedback; global pointer release clears look ownership. Exact existing geography and local synthetic observer interfaces unchanged. V8 adapted module assertion results: 214 across 10 suites; actual native Node/Python/browser and physical Android acceptance pending. This is not authoritative Dragon Defense synchronization. Future producer must supply versioned map/coordinate and owner contract, authoritative traffic, meteor/debris and damage snapshots, generation/sequence/reconnect handling and integrated native tests. No main-game interface changes.
+
 # Live Street Explorer 0.11.0 — LSE-12 shared environment and compact delivery
 
 December 7, 2026 EST. Director #7499485245, continuation #7500452822; v0.10 4183daa2c3a8854d0d35bea2799be7d09742d3f7 and compact v0.9 03a00ba23abd576883cc090c7afa9c49dce786be preserved. Antigravity #7498883664 independently verified native v0.8 (127c4d5f): PC 1280x720 and emulated 390x844, 844x390, 320x640 zero page/console errors and overlaps, 122 base /165 Park13/139 shells/14 pedestrians, three circuits, throttle/recovery/solo race start/walk, two-client synthetic clock delta .001s. Not v0.9, v0.10 or v0.11 acceptance.

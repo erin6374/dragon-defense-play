@@ -44,10 +44,11 @@ export function advanceContest(r,pose,now){
  if(!r.active)return r;
  const elapsed=Math.max(0,(now-r.started)/1000),gate=r.gates[r.index],previous=r.previous||pose;
  const dx=pose.x-previous.x,dz=pose.z-previous.z,travel=Math.hypot(dx,dz),f=forward(gate.yaw);
- const t=clamp(((gate.x-previous.x)*dx+(gate.z-previous.z)*dz)/(travel*travel||1),0,1);
- const near=Math.hypot(previous.x+dx*t-gate.x,previous.z+dz*t-gate.z)<=gate.radius;
- // Forward crossing or approach only; reject stationary, backwards and teleport-sized jumps.
- const reached=travel>.00001&&travel<8&&near&&dx*f.x+dz*f.z>0;
+ const from=(previous.x-gate.x)*f.x+(previous.z-gate.z)*f.z,to=(pose.x-gate.x)*f.x+(pose.z-gate.z)*f.z;
+ const t=from<0&&to>=0? -from/(to-from):0;
+ const lateral=Math.hypot(previous.x+dx*t-gate.x,previous.z+dz*t-gate.z);
+ // Require the forward swept segment to cross the gate plane inside its width.
+ const reached=travel>.00001&&travel<8&&from<0&&to>=0&&lateral<=gate.radius;
  if(!reached)return {...r,elapsed,previous:{x:pose.x,z:pose.z}};
  const next={...r,elapsed,previous:{x:pose.x,z:pose.z},index:r.index+1};
  if(next.index<r.gates.length)return next;
