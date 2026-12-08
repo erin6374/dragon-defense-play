@@ -1,0 +1,122 @@
+diff --git a/src/rendering/perf01/impact-instance-diagnostic.js b/src/rendering/perf01/impact-instance-diagnostic.js
+new file mode 100644
+index 0000000..15f2c72
+--- /dev/null
++++ b/src/rendering/perf01/impact-instance-diagnostic.js
+@@ -0,0 +1,58 @@
++import {STRUCTURAL_ROOTS} from './impact-textures.js';
++
++const MAX_BUFFER_BYTES = 8 * 1024 * 1024;
++const MAX_OBJECTS = 64;
++
++// Only borrow original hidden structural batches whose renderer-owned
++// attributes already exist. Missing colors stay on the normal damage path.
++export function selectImpactInstances(scene,view,{maxBytes=MAX_BUFFER_BYTES}={}) {
++  const objects=[],records=[],buffers=new Set();
++  let bytes=0,missingColor=0,deferred=0;
++  for (const root of scene.children) {
++    if (!STRUCTURAL_ROOTS.has(root.name)||!root.visible) continue;
++    for (const object of root.children) {
++      if (!object.isInstancedMesh||(object.visible&&object.count!==0)||object.frustumCulled||
++          object.children.length||object.castShadow||!object.layers.test(view.layers)) continue;
++      const matrix=object.instanceMatrix?.array,color=object.instanceColor?.array;
++      if (!matrix?.buffer) continue;
++      if (!color?.buffer) missingColor++;
++      const existingBuffers=color?.buffer?[matrix.buffer,color.buffer]:[matrix.buffer];
++      const additional=[...new Set(existingBuffers)].filter(buffer=>!buffers.has(buffer));
++      const cost=additional.reduce((sum,buffer)=>sum+buffer.byteLength,0);
++      if (objects.length>=MAX_OBJECTS||bytes+cost>maxBytes) {deferred++;continue;}
++      for (const buffer of additional) buffers.add(buffer);
++      bytes+=cost;
++      objects.push(object);
++      records.push({id:object.id,uuid:object.uuid,root:root.name,name:object.name,
++        initialCount:object.count,matrixBytes:matrix.byteLength,colorBytes:color?.byteLength??0});
++    }
++  }
++  return {objects,records,bytes,missingColor,deferred};
++}
++
++export function withImpactInstances(T,objects,draw) {
++  if (!objects.length) return draw();
++  // Three r160 updates actual mesh buffers before it tests material.visible.
++  // The temporary material keeps these objects out of the render and shadow
++  // lists. It is never submitted to the GPU.
++  const hiddenMaterial=new T.MeshBasicMaterial({visible:false});
++  const state=objects.map(object=>({
++    object,visible:object.visible,count:object.count,material:object.material,bounds:object.boundingSphere
++  }));
++  try {
++    for (const {object} of state) {
++      object.visible=true;
++      object.count=0;
++      object.material=hiddenMaterial;
++    }
++    return draw();
++  } finally {
++    for (const {object,visible,count,material,bounds} of state) {
++      object.visible=visible;
++      object.count=count;
++      object.material=material;
++      object.boundingSphere=bounds;
++    }
++    hiddenMaterial.dispose();
++  }
++}
+diff --git a/src/rendering/perf01/render-warmup.js b/src/rendering/perf01/render-warmup.js
+index 649e4b9..8264526 100644
+--- a/src/rendering/perf01/render-warmup.js
++++ b/src/rendering/perf01/render-warmup.js
+@@ -1,4 +1,5 @@
+ import {collectTextures,selectImpactTextures,textureBytes} from './impact-textures.js';
++import {selectImpactInstances,withImpactInstances} from './impact-instance-diagnostic.js';
+ 
+ // The game owns this stage once per renderer. Adapters contribute objects and
+ // textures and can join the same readiness promise.
+@@ -101,7 +102,7 @@ async function readyForAssets(readiness) {
+ 
+ export function startRenderWarmup(T, renderer, scene, camera, {
+   objects=[],textures:extraTextures=[],readiness=[],views=[],residencyObjects=[],residency=true,
+-  impactTextures=false,impactTextureByteLimit
++  impactTextures=false,impactTextureByteLimit,impactInstanceDiagnostic=false
+ } = {}) {
+   const existing = stages.get(renderer);
+   if (existing) return existing;
+@@ -109,7 +110,7 @@ export function startRenderWarmup(T, renderer, scene, camera, {
+     shaderVariants:0,worldPrograms:[],shadowConfigurations:[],linkMs:0,reflectionMs:0,
+     reflectedPrograms:0,residencyDraws:[],assetsReady:true,elapsedMs:0,errors:[],
+     textureAttempts:0,estimatedAttemptBytes:0,impactCandidates:0,impactSelected:0,
+-    impactSelectedBytes:0,impactRecords:[]};
++    impactSelectedBytes:0,impactRecords:[],impactInstances:null};
+   const gl = renderer.getContext();
+   const start = performance.now();
+   const textures = new Set(extraTextures);
+@@ -217,7 +218,14 @@ export function startRenderWarmup(T, renderer, scene, camera, {
+       if (residency) for (const view of views) for (const shadows of [originalShadows,!originalShadows]) {
+         if (disposed || gl.isContextLost()) return;
+         const drawStart = performance.now();
+-        warmDraw(T,renderer,scene,view,drawProbes,shadows);
++        const draw=()=>warmDraw(T,renderer,scene,view,drawProbes,shadows);
++        if (impactInstanceDiagnostic&&!telemetry.impactInstances) {
++          const {objects,...summary}=selectImpactInstances(scene,view);
++          telemetry.impactInstances={...summary,status:'attempting'};
++          withImpactInstances(T,objects,draw);
++          telemetry.impactInstances.status='renderer-returned';
++          telemetry.impactInstances.ms=performance.now()-drawStart;
++        } else draw();
+         telemetry.residencyDraws.push({shadows,ms:performance.now()-drawStart});
+         await yieldTask();
+       }
+diff --git a/src/rendering/perf01/startup.js b/src/rendering/perf01/startup.js
+index d60c1b2..a174d13 100644
+--- a/src/rendering/perf01/startup.js
++++ b/src/rendering/perf01/startup.js
+@@ -77,7 +77,8 @@ export function createPerf01(T,renderer,scene,camera,{
+   const warmup = startRenderWarmup(T,renderer,scene,camera,{
+     objects,textures,readiness:notice?[...readiness,notice.ready]:readiness,views,residencyObjects,
+     impactTextures:options.get('perf01ImpactTextures')==='1',
+-    impactTextureByteLimit:options.get('perf01ImpactSixth')==='1'?IMPACT_BYTES_WITH_ALLOWANCE:undefined
++    impactTextureByteLimit:options.get('perf01ImpactSixth')==='1'?IMPACT_BYTES_WITH_ALLOWANCE:undefined,
++    impactInstanceDiagnostic:options.get('perf01ImpactInstances')==='1'
+   });
+   return {
+     ready:warmup.ready,

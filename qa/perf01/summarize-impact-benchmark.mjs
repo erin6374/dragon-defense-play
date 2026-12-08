@@ -11,14 +11,25 @@ const sum=(items,by)=>items.reduce((total,item)=>total+by(item),0);
 function profileSummary(profile){
   if(!profile)return null;
   const nodes=new Map(profile.nodes.map(node=>[node.id,node]));
-  const times=new Map();
+  const parents=new Map(profile.nodes.flatMap(node=>(node.children??[]).map(child=>[child,node.id])));
+  const wholePhase=new Map();
+  const penetrationCallback=new Map();
   for(const [index,id] of profile.samples.entries()){
     const {url,lineNumber,functionName}=nodes.get(id).callFrame;
     if(!url)continue;
     const key=`${url.replace(/^http:\/\/127\.0\.0\.1:\d+\//,'')}:${lineNumber+1} ${functionName||'(anonymous)'}`;
-    times.set(key,(times.get(key)??0)+(profile.timeDeltas[index]??0)/1000);
+    const ms=(profile.timeDeltas[index]??0)/1000;
+    wholePhase.set(key,(wholePhase.get(key)??0)+ms);
+    for(let ancestor=id;ancestor;ancestor=parents.get(ancestor)){
+      if(nodes.get(ancestor).callFrame.functionName!=='stageSchoolMeteor')continue;
+      penetrationCallback.set(key,(penetrationCallback.get(key)??0)+ms);
+      break;
+    }
   }
-  return [...times].sort((a,b)=>b[1]-a[1]).slice(0,25).map(([source,ms])=>({source,selfSampledMs:round(ms)}));
+  const top=times=>[...times].sort((a,b)=>b[1]-a[1]).slice(0,25)
+    .map(([source,ms])=>({source,selfSampledMs:round(ms)}));
+  return {wholePhase:top(wholePhase),penetrationCallback:top(penetrationCallback),
+    penetrationCallbackSampledMs:round(sum([...penetrationCallback.values()],ms=>ms))};
 }
 
 const phaseSummary=({phase,trigger,metrics,before,after,newRenderMeshes,profile})=>{
