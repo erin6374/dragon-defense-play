@@ -1,0 +1,60 @@
+name: DD03 R02 isolated host acceptance
+on:
+  push:
+    branches: ['candidate/dd03-r02-a04c-host']
+permissions:
+  contents: read
+concurrency:
+  group: dd03-r02-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  QA_SOURCE_SHA: ${{ github.sha }}
+jobs:
+  host-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact source and real Three geometry contract
+        run: |
+          test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
+          node --check src/game.js
+          node --check src/rendering/expanded-architecture.js
+          node tests/r02-a04-host.mjs
+          node tests/expanded-architecture-intake.mjs
+          node tests/preview13-c02-startup.mjs
+  isolated-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: R02 opt-in, off parity, failed import and reload rollback
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
+          npm install --prefix "$RUNNER_TEMP/r02" --no-save playwright-core@1.56.1
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/r02/node_modules/playwright-core/index.mjs"
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/r02-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8765/build-info.json >/dev/null
+          node qa/r02-a04-host-browser.mjs http://127.0.0.1:8765/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r02-host-evidence
+          path: qa-output/r02-host
