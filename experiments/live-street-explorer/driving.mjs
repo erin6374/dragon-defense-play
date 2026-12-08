@@ -27,7 +27,7 @@ export function stepCar(s,input,dt,world){
  const rawYaw=-Math.tan(steer)*nextSpeed/CAR.wheelbase*grip, maxYaw=8.5*grip/Math.max(.5,Math.abs(nextSpeed));
  const deltaYaw=clamp(rawYaw,-maxYaw,maxYaw)*dt;
  // Mild speed-sensitive sideslip; bounded and swept with chassis movement.
- const slipTarget=clamp((rawYaw-clamp(rawYaw,-maxYaw,maxYaw))*nextSpeed*.17,-1.6,1.6),slip=(s.slip||0)+(slipTarget-(s.slip||0))*(1-Math.exp(-dt*6));
+ const slipTarget=clamp((rawYaw-clamp(rawYaw,-maxYaw,maxYaw))*nextSpeed*.17,-1.6,1.6),slip=brake&&Math.abs(nextSpeed)<.05?0:(s.slip||0)+(slipTarget-(s.slip||0))*(1-Math.exp(-dt*6));
  let x=s.x,z=s.z,yaw=s.yaw,hit=false,impact=0,scrape=false;
  const steps=Math.max(1,Math.ceil(Math.max(Math.abs(nextSpeed*dt)/.17,Math.abs(deltaYaw)/.035)));
  for(let i=0;i<steps;i++){
