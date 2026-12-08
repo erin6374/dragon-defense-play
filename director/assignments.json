@@ -950,7 +950,7 @@
       ],
       "held": "Historical waiting assignments, DD-06/DD-08/DD-12 redundant review, unregistered external utilities/Explorer/assets/Viewer/Gemini not automatically dispatched. No duplicate claims or merge."
     },
-    "latest_continuation": "2026-12-07 13:57 EST: verified restoration b697ef7, GP01 8369e712, Explorer d7dd0e31. Existing Antigravity claim may perform narrowly scoped isolated CI trigger-only change and package verification; DD03 remains sole staging writer, blocked identity, no transfer. DD09 scoped prior-pin acceptance and delta review registered. DD10 blocked identity, no transfer. No auto launch. DDPCC not prerequisite.\n2026-12-07 17:22 EST: named owner confirmation reconciled DD03/DD10 identity holds; claims and exact HEADs unchanged. DD09 #7495943258 conditional private geographic acceptance at b697ef7; restoration functional/CI/package acceptance still required.\n2026-12-07 18:26 EST: A04 source 4224e0bdbe8e47c482a83270f50ab5b858c76b6a accepted isolated, A04B bounded; AG native package delivery #7498883664 registered but CI missing; DD09 conditional private acceptance #7495943258; DD03 sole staging authority and full gates unchanged; PERF06-B targeted correction, Explorer v0.10 4183daa2c3a8854d0d35bea2799be7d09742d3f7 registered. Master 69.15→69.85%.\n2026-12-07 23:39 EST: A04B and Explorer v0.11 source registered; GP01 host HEAD reconciled as observed, tests/receipt pending. Native restoration still missing CI and accessible package route. Gemini 3.4 archive verified integrity only. Master 69.85→70.31%.\n2026-12-07 23:57 EST: f09b8ba5 private package delivered, CI run47989141905 9/16 passes independently verified; A04C 8aa45dddfab0c58630cc309afe4276baa0a828e6 isolated source registered; Explorer v0.11 native report registered; GP01 receipt, original PERF06-B executor resumed. Master 70.31→70.74%. No staging advancement. DD30 independent audit proposed only; no receipt or registered execution observed.\n2026-12-08 00:08 EST: Owner requests DD13 Codex resource-exhaustion continuation bookmark. Verified remote ebd3bb83, source report/patches/telemetry published. Codex remains sole active authority until safe transfer; regular-chat continuation pending. No progress credit or staging edits.\n2026-12-08 01:14 EST: DD13 safe transfer from stopped Codex to owner-designated DD-13 | CHATGPT | Performance under preserved #7367254357; exact ebd3bb83c74d52399c4028882dcd02a8d861587f, handoff #7507918204, no competing executor. All other checked worker branches unchanged; master unchanged 70.74%.\n2026-12-08 01:34 EST: release acceleration R01; AG bounded seven-failure correction authority; DD03 staged release gated and separate detached A04 host intake authorized; DD10 freeze new detail expansion; GP01/GP03 and PERF06-B complete executable candidates; DD13 continuation #7508286272 registered. No other newer remote checkpoints/receipts observed. Master 70.74% unchanged.",
+    "latest_continuation": "2026-12-07 13:57 EST: verified restoration b697ef7, GP01 8369e712, Explorer d7dd0e31. Existing Antigravity claim may perform narrowly scoped isolated CI trigger-only change and package verification; DD03 remains sole staging writer, blocked identity, no transfer. DD09 scoped prior-pin acceptance and delta review registered. DD10 blocked identity, no transfer. No auto launch. DDPCC not prerequisite.\n2026-12-07 17:22 EST: named owner confirmation reconciled DD03/DD10 identity holds; claims and exact HEADs unchanged. DD09 #7495943258 conditional private geographic acceptance at b697ef7; restoration functional/CI/package acceptance still required.\n2026-12-07 18:26 EST: A04 source 4224e0bdbe8e47c482a83270f50ab5b858c76b6a accepted isolated, A04B bounded; AG native package delivery #7498883664 registered but CI missing; DD09 conditional private acceptance #7495943258; DD03 sole staging authority and full gates unchanged; PERF06-B targeted correction, Explorer v0.10 4183daa2c3a8854d0d35bea2799be7d09742d3f7 registered. Master 69.15→69.85%.\n2026-12-07 23:39 EST: A04B and Explorer v0.11 source registered; GP01 host HEAD reconciled as observed, tests/receipt pending. Native restoration still missing CI and accessible package route. Gemini 3.4 archive verified integrity only. Master 69.85→70.31%.\n2026-12-07 23:57 EST: f09b8ba5 private package delivered, CI run47989141905 9/16 passes independently verified; A04C 8aa45dddfab0c58630cc309afe4276baa0a828e6 isolated source registered; Explorer v0.11 native report registered; GP01 receipt, original PERF06-B executor resumed. Master 70.31→70.74%. No staging advancement. DD30 independent audit proposed only; no receipt or registered execution observed.\n2026-12-08 00:08 EST: Owner requests DD13 Codex resource-exhaustion continuation bookmark. Verified remote ebd3bb83, source report/patches/telemetry published. Codex remains sole active authority until safe transfer; regular-chat continuation pending. No progress credit or staging edits.\n2026-12-08 01:14 EST: DD13 safe transfer from stopped Codex to owner-designated DD-13 | CHATGPT | Performance under preserved #7367254357; exact ebd3bb83c74d52399c4028882dcd02a8d861587f, handoff #7507918204, no competing executor. All other checked worker branches unchanged; master unchanged 70.74%.\n2026-12-08 01:34 EST: release acceleration R01; AG bounded seven-failure correction authority; DD03 staged release gated and separate detached A04 host intake authorized; DD10 freeze new detail expansion; GP01/GP03 and PERF06-B complete executable candidates; DD13 continuation #7508286272 registered. No other newer remote checkpoints/receipts observed. Master 70.74% unchanged.\n2026-12-08 01:48 EST: GEM-03 3.5 external ZIP received, 28/28 listed checksums independently verified, validator source reviewed. 7 fixture + 1 source-contract passes producer-reported; native unverified. Hold authoritative gate use pending exact pins, R01/R02 split, fail-closed evidence and actual GP01/GP03/A04C contracts. No additional project completion credit.",
     "identity_reconciliation": {
       "timestamp_et": "2026-12-07 17:22 EST",
       "owner_confirmation": "Explicitly confirmed current DD-03 | CHATGPT | Integration and DD-10 | CHATGPT | Architecture conversations as intended exclusive continuation sessions.",
@@ -979,14 +979,17 @@
       "native_v011": 7506458966
     },
     "gem03_external_delivery": {
-      "timestamp_et": "2026-12-07 23:39 EST",
-      "version": "3.4.0",
-      "archive_sha256": "f9aa8fc31743af39ece8ac2f5c2bd90d52e81da248c5a45a75ba7f244ab58c58",
-      "files": 25,
-      "checksums_verified": 24,
-      "producer_fixture_tests": 14,
-      "old_restoration_pin": "059ec699a4251e254a1d510e4e713e26b0d4bba7",
-      "disposition": "Archive inspected and integrity verified; no archive uploaded to GitHub, scripts not executed, no live runtime acceptance. External GEM-03 support only; rebase read-only audits to exact b697ef7 and A04B, run independent fixtures/native via authorized executor, propose visual/gameplay modules only with owner compatibility, no competing implementation or authoritative changes."
+      "timestamp_et": "2026-12-08 01:48 EST",
+      "version": "3.5.0",
+      "archive_name": "GEM-03-Increment-3.5-Practical-Delivery.zip",
+      "archive_sha256": "af8dcf98686574e7bf04e850951cda5692d554fb11b605e865936844c862b9a0",
+      "archive_bytes": 75390,
+      "files": 29,
+      "checksums_verified": 28,
+      "producer_fixture_tests": 7,
+      "producer_source_contract_checks": 1,
+      "producer_native_unverified": 1,
+      "disposition": "Archive integrity independently verified and actual validator source inspected; scripts not executed by Director, no upload/integration or completion credit. Preserve as external candidate QA toolkit. R01 gate not accepted: conflates R02 A04/GP01/GP03 requirements with R01, accepts browser JSON with missing errors/positive evidence, returns success exit on UNVERIFIED, source default-launch regex insufficient. A04C incorrectly pinned to A04B 1de76be6; restoration b697ef7 runtime predecessor needs exact current candidate f09b8ba5 or reconciled successor. GP03 validator mirrors legacy 160x130 local radar, not new panoramic implementation; GP01 fixture assumes school destroyed for all defeat paths, lacks pause/reset/fixed-tick/victory race coverage. Require exact SHA-bound actual source/positive runtime evidence, complete required suite list, separate fixture and native evidence, negative tests and nonzero acceptance exit on missing evidence. Split R01 release verification from R02 candidate intake; no new independent production modules or authoritative modifications. Coordinate DD03, Gameplay, DD10 and Antigravity; deliver minimal corrected toolkit and test evidence, preserve 3.5 archive."
     },
     "independent_workstream_observations": {
       "timestamp_et": "2026-12-07 23:39 EST",
@@ -1006,7 +1009,19 @@
       "staging": "8923d291ff5efcd8bef6eceb08fbc21832c295b8",
       "a04c": "8aa45dddfab0c58630cc309afe4276baa0a828e6",
       "policy": "AG bounded isolated corrections authorized; DD03 sole staging writer after mandatory gates; separate registered detached A04 intake; DD10 new expansion frozen; other workers publish actual existing work before more assignments. DD30 audit requested read-only ledger/deliveries via issue #8; not registered as source writer. Gemini external support targeted actual integration fixtures only. Independent Viewer/Explorer/assets finish deliverable and do not duplicate main release."
-    }
+    },
+    "gem03_external_delivery_history": [
+      {
+        "timestamp_et": "2026-12-07 23:39 EST",
+        "version": "3.4.0",
+        "archive_sha256": "f9aa8fc31743af39ece8ac2f5c2bd90d52e81da248c5a45a75ba7f244ab58c58",
+        "files": 25,
+        "checksums_verified": 24,
+        "producer_fixture_tests": 14,
+        "old_restoration_pin": "059ec699a4251e254a1d510e4e713e26b0d4bba7",
+        "disposition": "Archive inspected and integrity verified; no archive uploaded to GitHub, scripts not executed, no live runtime acceptance. External GEM-03 support only; rebase read-only audits to exact b697ef7 and A04B, run independent fixtures/native via authorized executor, propose visual/gameplay modules only with owner compatibility, no competing implementation or authoritative changes."
+      }
+    ]
   },
   "progress_baseline": {
     "date_et": "2026-12-06",
