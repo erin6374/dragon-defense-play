@@ -16,13 +16,13 @@ const driver=execFileSync('nvidia-smi',['--query-gpu=name,driver_version','--for
 const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)));
 const presets=(process.env.PERF06_PRESETS??'mobile,balanced,cinematic').split(',');
 const repeats=Number(process.env.PERF06_REPEATS??5);
-const duration=Number(process.env.PERF06_PHASE_MS??1650);
+const duration=Number(process.env.PERF06_PHASE_MS??(process.env.PERF06_IMPACT_FIXTURE==='live-drop'?4500:1650));
 const traced=process.env.PERF06_TRACE==='1';
 const cpuProfile=process.env.PERF06_CPU_PROFILE==='1';
 const impactFixture=process.env.PERF06_IMPACT_FIXTURE??'contact';
 const seed=130602;
 assert.ok(Number.isInteger(repeats)&&repeats>0&&duration>=500);
-assert.ok(['contact','penetration'].includes(impactFixture));
+assert.ok(['contact','penetration','live-drop'].includes(impactFixture));
 assert.ok(presets.every(p=>['mobile','balanced','cinematic'].includes(p)));
 const arms=['reference','cap','instances','both'];
 const chosen=(process.env.PERF06_ARMS??arms.join(',')).split(',');
@@ -102,7 +102,7 @@ function installTrace() {
   };
 }
 
-const manifest={head,tree,driver,seed,browserArgs,presets,repeats,duration,traced,cpuProfile,impactFixture,runs:[]};
+const manifest={head,tree,driver,seed,browserArgs,presets,repeats,duration,traced,cpuProfile,impactFixture,smallTexture:process.env.PERF06_SMALL_TEXTURE==='1',runs:[]};
 const save=()=>writeFile(resolve(out,'index.json'),JSON.stringify(manifest,null,2));
 
 function schedule() {
@@ -126,6 +126,7 @@ async function run(test) {
   const url=new URL('http://127.0.0.1:'+server.address().port+'/');
   url.search='qa=1&benchmark=1&perf01=1';
   if(test.arm!=='default')url.searchParams.set('perf01ImpactTextures','1');
+  if(test.arm!=='default'&&process.env.PERF06_SMALL_TEXTURE==='1')url.searchParams.set('perf01ImpactSmall','1');
   if (test.arm==='cap'||test.arm==='both')url.searchParams.set('perf01ImpactSixth','1');
   if (test.arm==='instances'||test.arm==='both')url.searchParams.set('perf01ImpactInstances','1');
   let browser;
@@ -168,8 +169,10 @@ async function run(test) {
     assert.equal(report.ready.startup.perf01.warmup.state,'ready');
     const warmup=report.ready.startup.perf01.warmup;
     const textureCount={reference:5,cap:6,instances:5,both:6,default:0}[test.arm];
-    assert.equal(warmup.impactSelected,textureCount);
-    assert.equal(warmup.impactRecords.filter(record=>record.status==='api-returned').length,textureCount);
+    if(test.arm!=='default'&&process.env.PERF06_SMALL_TEXTURE==='1'){
+      assert.ok(warmup.impactSelected===textureCount||warmup.impactSelected===textureCount+1);
+    }else assert.equal(warmup.impactSelected,textureCount);
+    assert.equal(warmup.impactRecords.filter(record=>record.status==='api-returned').length,warmup.impactSelected);
     const expectsInstances=test.arm==='instances'||test.arm==='both';
     assert.equal(warmup.impactInstances?.status,expectsInstances?'renderer-returned':undefined);
     assert.equal(report.ready.architecture.state,'ready');
@@ -225,6 +228,16 @@ async function run(test) {
           const hit=q.damageNorthBroad('1050174',.82);
           if(!hit.ok)throw Error(hit.error);
           outcome=hit.result;
+        }else if(impactFixture==='live-drop'&&phase!=='retry'){
+          // Controlled QA spawn only; normal RAF/update owns all subsequent collision and penetration.
+          // No direct damage call, manual simulation ticks, or per-frame scene traversal.
+          const {x,y,z}=schoolContact;
+          const meteor=q.dropMeteorWithMaterial('iron',4,x,z);
+          if(!meteor?.mesh||!meteor.target)throw Error('Live drop unavailable');
+          meteor.target.set(x,Math.max(3,Math.min(11,y-8)),z);
+          meteor.mesh.position.set(x,y+28,z);
+          meteor.vel.set(0,-22,0);
+          outcome={fixture:'controlled-live-drop',expectedOwner:'school',contact:schoolContact};
         }else if(impactFixture==='penetration'||phase==='retry'){
           const staged=q.stageSchoolMeteor();
           if(!staged.ok)throw Error(staged.error);
@@ -241,6 +254,7 @@ async function run(test) {
       },{phase,impactFixture,schoolContact});
       await page.waitForTimeout(duration);
       const {samples,scene,...metrics}=await page.evaluate(()=>window.__DD_BENCHMARK.stop());
+      metrics.timingClass=phase==='retry'||(impactFixture==='penetration'&&['cold-impact','warm-repeat'].includes(phase))?'synchronous-fixture':impactFixture==='live-drop'&&['cold-impact','warm-repeat'].includes(phase)?'controlled-live-raf':'other-fixture';
       const profile=profileImpact?(await profiler.send('Profiler.stop')).profile:undefined;
       const after=await point();
       const prior=new Set(before.meshes.map(m=>m.id));
@@ -253,8 +267,14 @@ async function run(test) {
       assert.ok(samples.every(f=>!f.contextLost));
       if(phase==='cold-fracture')assert.ok(trigger.outcome?.damage>=.82);
       if(phase==='cold-impact'||phase==='retry'){
-        assert.equal(trigger.outcome?.owner,'school');
-        assert.ok(after.school>before.school);
+        if(impactFixture==='live-drop'&&phase!=='retry'){
+          assert.equal(trigger.outcome?.fixture,'controlled-live-drop');
+          assert.ok(after.school>before.school,'Live drop must damage school through normal updates');
+          assert.ok(after.school-before.school<=.150001,'School damage cap exceeded');
+        }else {
+          assert.equal(trigger.outcome?.owner,'school');
+          assert.ok(after.school>before.school);
+        }
       }
     }
     if(traced){
@@ -270,7 +290,7 @@ async function run(test) {
     textures:report.ready?.startup?.perf01?.warmup?.impactSelected,
     instances:report.ready?.startup?.perf01?.warmup?.impactInstances?.records?.length,
     phases:report.phases.map(({phase,metrics,trigger,newRenderMeshes})=>({
-      phase,p95:metrics.p95FrameMs,p99:metrics.p99FrameMs,max:metrics.maxFrameMs,over100:metrics.stalls100,
+      phase,timingClass:metrics.timingClass,p95:metrics.p95FrameMs,p99:metrics.p99FrameMs,max:metrics.maxFrameMs,over100:metrics.stalls100,
       submit:metrics.maxRendererSubmitMs,triggerMs:trigger.elapsed,newRenderMeshes:newRenderMeshes.length
     }))});
   console.log(label,JSON.stringify(manifest.runs.at(-1)));
