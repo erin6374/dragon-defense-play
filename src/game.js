@@ -483,7 +483,7 @@ const expandedArchitecture=createExpandedArchitecture(staticGroup,{
  enabled:expandedArchitectureEnabled,
  awaitPrewarm:perf01Enabled,
  showcaseAtmos:showcaseOptIn('exp3Atmos')||adaptiveCamAvailable,adaptiveCamera:adaptiveCamAvailable,
- authoredDetails:showcaseOptIn('authoredA01'),authoredA02:showcaseOptIn('authoredA02'),authoredA03:showcaseOptIn('authoredA03'),clearanceMeshes:neighborhood.architectureClearance,
+ authoredDetails:showcaseOptIn('authoredA01'),authoredA02:showcaseOptIn('authoredA02'),authoredA03:showcaseOptIn('authoredA03'),authoredR02:previewOptions.get('a04Family')==='1',clearanceMeshes:neighborhood.architectureClearance,
  craterPatchFn:neighborhood.patchCraterDiscardShader,
  onActivatePlaceholders:setLongRangePlaceholdersHidden,
  legacyReservations:()=>neighborhood.longRange.architectureReservations(),
