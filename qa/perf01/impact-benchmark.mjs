@@ -21,6 +21,8 @@ const traced=process.env.PERF06_TRACE==='1';
 const cpuProfile=process.env.PERF06_CPU_PROFILE==='1';
 const impactFixture=process.env.PERF06_IMPACT_FIXTURE??'contact';
 const seed=130602;
+const repairCycles=Number(process.env.PERF06_REPAIR_CYCLES??0);
+assert.ok(Number.isInteger(repairCycles)&&repairCycles>=0&&repairCycles<=20,'Repair cycles must be 0..20');
 assert.ok(Number.isInteger(repeats)&&repeats>0&&duration>=500);
 assert.ok(['contact','penetration','live-drop'].includes(impactFixture));
 assert.ok(presets.every(p=>['mobile','balanced','cinematic'].includes(p)));
@@ -73,6 +75,8 @@ function installTrace() {
       return result;
     };
   }
+  wrap('createTexture',(_ctx,_args,result,start)=>record('createTexture',{texture:objectId(result)},start));
+  wrap('deleteTexture',(_ctx,[texture],_result,start)=>record('deleteTexture',{texture:objectId(texture)},start));
   wrap('createBuffer',(_ctx,_args,result,start)=>record('createBuffer',{buffer:objectId(result)},start));
   wrap('deleteBuffer',(_ctx,[buffer],_result,start)=>record('deleteBuffer',{buffer:objectId(buffer)},start));
   wrap('bindBuffer',(ctx,[target,buffer])=>{if(target===ctx.ARRAY_BUFFER)state(ctx).array=objectId(buffer);});
@@ -102,7 +106,7 @@ function installTrace() {
   };
 }
 
-const manifest={head,tree,driver,seed,browserArgs,presets,repeats,duration,traced,cpuProfile,impactFixture,smallTexture:process.env.PERF06_SMALL_TEXTURE==='1',runs:[]};
+const manifest={head,tree,driver,seed,browserArgs,presets,repeats,duration,traced,cpuProfile,impactFixture,repairCycles,smallTexture:process.env.PERF06_SMALL_TEXTURE==='1',runs:[]};
 const save=()=>writeFile(resolve(out,'index.json'),JSON.stringify(manifest,null,2));
 
 function schedule() {
@@ -180,16 +184,24 @@ async function run(test) {
     const point=()=>page.evaluate(()=>{
       const q=window.__DD_QA,r=window.__DD_RENDERER,trace=window.__perf06Trace;
       const roots=new Set(['structural-front','structural-backNear','structural-backMid','structural-backFar','structural-school']);
-      const structural=[],meshes=[];
+      const structural=[],meshes=[],smallTextures=[],seenSmall=new Set();
       window.__DD_SCENE.traverse(o=>{if(o.isMesh)meshes.push({id:o.id,name:o.name,
-        geometry:o.geometry?.id,geometryType:o.geometry?.type,visible:o.visible});});
+        geometry:o.geometry?.id,geometryType:o.geometry?.type,visible:o.visible});
+        for(const mat of [o.material].flat())if(mat){
+          const maps=[...Object.values(mat),...Object.values(mat.uniforms??{}).map(u=>u?.value)];
+          for(const t of maps){const im=t?.image;
+            if(!t?.isTexture||seenSmall.has(t)||!im||(im.naturalWidth??im.width)!==128||(im.naturalHeight??im.height)!==320)continue;
+            seenSmall.add(t);smallTextures.push({uuid:t.uuid,source:t.source?.uuid,image:trace?.objectId(im),data:trace?.objectId(im.data),material:mat.name,object:o.name,version:t.version});
+          }
+        }
+      });
       for(const root of window.__DD_SCENE.children)if(roots.has(root.name))for(const o of root.children) {
         if(!o.isInstancedMesh)continue;
         const info=a=>a?{bytes:a.array.byteLength,version:a.version,array:trace?.objectId(a.array)}:null;
         structural.push({id:o.id,uuid:o.uuid,name:o.name,root:root.name,visible:o.visible,count:o.count,
           matrix:info(o.instanceMatrix),color:info(o.instanceColor)});
       }
-      return {structural,meshes,memory:{...r.info.memory,programs:r.info.programs.length},
+      return {structural,meshes,smallTextures,memory:{...r.info.memory,programs:r.info.programs.length},
         school:q.getSchoolDamage(),water:q.waterVisualAudit().enabled};
     });
     report.beforeStart=await point();
@@ -237,6 +249,7 @@ async function run(test) {
           meteor.target.set(x,Math.max(3,Math.min(11,y-8)),z);
           meteor.mesh.position.set(x,y+28,z);
           meteor.vel.set(0,-22,0);
+          window.__perf06LiveMeteor=meteor;
           outcome={fixture:'controlled-live-drop',expectedOwner:'school',contact:schoolContact};
         }else if(impactFixture==='penetration'||phase==='retry'){
           const staged=q.stageSchoolMeteor();
@@ -257,6 +270,13 @@ async function run(test) {
       metrics.timingClass=phase==='retry'||(impactFixture==='penetration'&&['cold-impact','warm-repeat'].includes(phase))?'synchronous-fixture':impactFixture==='live-drop'&&['cold-impact','warm-repeat'].includes(phase)?'controlled-live-raf':'other-fixture';
       const profile=profileImpact?(await profiler.send('Profiler.stop')).profile:undefined;
       const after=await point();
+      if(trigger.outcome?.fixture==='controlled-live-drop'){
+        trigger.liveOutcome=await page.evaluate(()=>{
+          const m=window.__perf06LiveMeteor;
+          delete window.__perf06LiveMeteor;
+          return {owner:m?.impactOwner?.kind??null,crunched:!!m?.crunched,grounded:!!m?.grounded,damage:m?.crunchDamageDealt??0};
+        });
+      }
       const prior=new Set(before.meshes.map(m=>m.id));
       report.phases.push({phase,trigger,metrics,samples,before,after,profile,
         newRenderMeshes:after.meshes.filter(m=>!prior.has(m.id))});
@@ -269,12 +289,47 @@ async function run(test) {
       if(phase==='cold-impact'||phase==='retry'){
         if(impactFixture==='live-drop'&&phase!=='retry'){
           assert.equal(trigger.outcome?.fixture,'controlled-live-drop');
+          assert.equal(trigger.liveOutcome?.owner,'school','Live meteor must reach authoritative school owner');
+          assert.ok(trigger.liveOutcome?.crunched,'Live drop must exercise penetration');
           assert.ok(after.school>before.school,'Live drop must damage school through normal updates');
           assert.ok(after.school-before.school<=.150001,'School damage cap exceeded');
         }else {
           assert.equal(trigger.outcome?.owner,'school');
           assert.ok(after.school>before.school);
         }
+      }
+    }
+    if(repairCycles){
+      report.lifecycle=[];
+      const snapshot=()=>page.evaluate(()=>{
+        const q=window.__DD_QA,r=window.__DD_RENDERER;
+        return {school:q.getSchoolDamage(),water:q.waterVisualAudit().enabled,
+          startup:q.combinedStartup(),admitted:q.expandedArchitectureStats().counts.admitted,
+          memory:{...r.info.memory,programs:r.info.programs.length}};
+      });
+      // Direct damage is an explicit lifecycle fixture, not gameplay frame timing.
+      for(let cycle=1;cycle<=repairCycles;cycle++){
+        await page.evaluate(cycle=>window.__perf06Trace?.mark('lifecycle-'+cycle),cycle);
+        await page.evaluate(()=>window.__DD_QA.repairAllBuildings());
+        await page.locator('#restart').click();
+        await page.waitForTimeout(300);
+        const before=await snapshot();
+        assert.equal(before.school,0);assert.equal(before.water,false);
+        await page.evaluate(({x,y,z})=>{
+          const q=window.__DD_QA;
+          if(!q.impactProfileAt(x,y-.03,z,4,'iron').ok)throw Error('Lifecycle school hit failed');
+          if(!q.damageNorthBroad('1050174',.82).ok)throw Error('Lifecycle parcel hit failed');
+        },schoolContact);
+        await page.waitForTimeout(350);
+        const damaged=await snapshot();
+        assert.ok(damaged.school>0&&damaged.school<=.150001);
+        await page.evaluate(()=>window.__DD_QA.repairAllBuildings());
+        await page.waitForTimeout(350);
+        const repaired=await snapshot();
+        assert.equal(repaired.school,0);assert.equal(repaired.water,false);
+        assert.equal(repaired.admitted,8517);
+        assert.equal(repaired.startup.preparations,1);assert.equal(repaired.startup.gameStarts,1);
+        report.lifecycle.push({cycle,before,damaged,repaired});
       }
     }
     if(traced){
