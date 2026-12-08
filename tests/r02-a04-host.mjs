@@ -30,7 +30,7 @@ export function runR02HostTests(T){
    check(host.commit(ticket,groups,f.priorGeo),'commit '+r.id);
    check(disposed===before+1,'prior disposed once '+r.id);
    const replacement=[...groups.values()].flat();
-   check(replacement.every(g=>g.userData.occlusionGroup===r.sourceId&&g.attributes.position.count%3===0),'owner/vertices '+r.id);
+   check(replacement.every(g=>g.userData.occlusionGroup===(r.sourceGround?null:r.sourceId)&&g.attributes.position.count%3===0),'owner/vertices '+r.id);
    check(replacement.every(g=>g.attributes.position.count===g.attributes.color.count&&g.attributes.position.count===g.attributes.normal.count),'attribute parity '+r.id);
    triangles+=replacement.reduce((n,g)=>n+g.attributes.position.count/3,0);
    phaseCounts[r.priorPhase]=(phaseCounts[r.priorPhase]||0)+1;
