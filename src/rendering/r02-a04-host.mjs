@@ -50,7 +50,7 @@ export function createR02Host({T,records=[...A04.replacements,...getA04B().group
      }
      if(!made.length)throw Error('empty replacement');
      // No scene mutation or prior disposal occurs during prepare. All resources are new/owned.
-     return {key,groupId:g.id,sourceId:g.sourceId,made,parts:compiled.stats.parts,triangles:compiled.stats.triangles};
+     return {key,groupId:g.id,sourceId:g.sourceId,visualOwner:realmAdmitted?null:g.sourceId,made,parts:compiled.stats.parts,triangles:compiled.stats.triangles};
    }catch(e){
      for(const x of made)x.geo.dispose();
      stats.held.push({key,reason:String(e)});
@@ -65,7 +65,7 @@ export function createR02Host({T,records=[...A04.replacements,...getA04B().group
    try{
      for(const x of ticket.made){
        const k=x.sortKey?x.role+'|r02|'+x.sortKey:x.role;
-       x.geo.userData.occlusionGroup=ticket.sourceId;
+       x.geo.userData.occlusionGroup=ticket.visualOwner;
        next.set(k,[...(next.get(k)||[]),x.geo]);
      }
    }catch(e){for(const x of ticket.made)x.geo.dispose();stats.held.push({key:ticket.key,reason:String(e)});return false;}
