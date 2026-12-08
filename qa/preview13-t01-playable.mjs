@@ -14,7 +14,7 @@ try{
  page.on('pageerror',e=>report.errors.push(String(e)));
  await page.addInitScript(()=>{let s=20261201;Math.random=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);});
  await page.goto('http://127.0.0.1:8765/?t01=1&motion=1'+(process.env.C01_COMBINED==='1'?'&c01=1&visualWorld=1':''),{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>window.__DD_BOOT_OK===true,undefined,{timeout:180000});
+ await page.waitForFunction(()=>window.__DD_BOOT_OK===true&&window.__DD_COMBINED_READY!==false,undefined,{timeout:180000});
  assert.equal(new URL(page.url()).searchParams.has('qa'),false);
  await page.locator('#start-sandbox-direct').click({timeout:30000});
  await page.locator('#dd-t01-owner').waitFor({state:'visible',timeout:30000});

@@ -20,7 +20,7 @@ try{
  url.searchParams.set('qa','1');
  url.searchParams.set('motion','1');
  await page.goto(url.href,{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:180000});
+ await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady&&window.__DD_COMBINED_READY!==false,undefined,{timeout:180000});
  await page.locator('#start-training').click();
  await record('Actual movement input advances Flight Academy step 1',async()=>{
   await advance(120);const before=await evidence();assert.equal(before.training.step,1);
