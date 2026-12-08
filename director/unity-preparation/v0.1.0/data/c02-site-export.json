@@ -1,0 +1,1640 @@
+{
+  "schema": 1,
+  "sourceAnchor": "576416a69108cd4d2a2b3c1ca2bd677fd4ef9a90",
+  "assetCommit": "a88645becbc07b101c762775f0916c7483fd53c4",
+  "assetRevision": "v1.0.0",
+  "packageSha256": "7761935446eff76c44d71bf146512666dbd18290632e52e8a5af73e1dce1170a",
+  "frame": {
+    "units": "metre",
+    "up": "+Y",
+    "handedness": "right",
+    "origin": {
+      "lat": 39.984708102796,
+      "lon": -75.1566156804781,
+      "bearingDegrees": 9.3
+    },
+    "rotation": "degrees about +Y",
+    "vehicleForward": "+X",
+    "sourceToViewerScale": 1
+  },
+  "sites": {
+    "pma": {
+      "owner": "park13-1002344",
+      "address": "2118–60 N 13th St",
+      "camera": [
+        -121,
+        -129,
+        46,
+        12,
+        23,
+        39
+      ],
+      "evidence": [
+        "https://maps.pasda.psu.edu/ArcGIS/rest/services/pasda/PhiladelphiaImagery2024/MapServer",
+        "https://www.philasd.org/capitalprograms/wp-content/uploads/sites/18/2017/06/PMA-Elverson.pdf"
+      ],
+      "placementBasis": "2024 orthophoto rear court fence line and visible parking stalls. Gate and pier designs are illustrative."
+    },
+    "mcdonalds": {
+      "owner": "1005655",
+      "address": "2109 N Broad St",
+      "camera": [
+        -51,
+        -43,
+        40,
+        22,
+        29,
+        23
+      ],
+      "evidence": [
+        "https://maps.pasda.psu.edu/ArcGIS/rest/services/pasda/PhiladelphiaImagery2024/MapServer",
+        "block-ground-review37.mjs"
+      ],
+      "placementBasis": "2024 lot and approach confirmed. Vehicles follow the existing schematic Review37 stall markings."
+    },
+    "archwell": {
+      "owner": "1003022",
+      "address": "2131 N Broad St",
+      "camera": [
+        -161,
+        -58,
+        59,
+        -31,
+        38,
+        27
+      ],
+      "evidence": [
+        "https://maps.pasda.psu.edu/ArcGIS/rest/services/pasda/PhiladelphiaImagery2024/MapServer",
+        "block-ground-review37.mjs"
+      ],
+      "placementBasis": "2024 north stall row, lot lighting and southeast service enclosure. Vehicles follow the existing Review37 stall markings."
+    },
+    "tech": {
+      "owner": "1003073",
+      "address": "2221–25 N Broad St",
+      "camera": [
+        -262,
+        -19,
+        18,
+        8,
+        7,
+        21
+      ],
+      "evidence": [
+        "https://maps.pasda.psu.edu/ArcGIS/rest/services/pasda/PhiladelphiaImagery2024/MapServer",
+        "broad-street-surface-review35.mjs",
+        "public-realm-review38.mjs"
+      ],
+      "placementBasis": "Modelled frontage sidewalk edge on a photo-confirmed paved block. Rack type and exact placement are illustrative."
+    },
+    "york": {
+      "owner": "broad-york-public-realm",
+      "address": "N Broad St near York St",
+      "camera": [
+        -507,
+        -18,
+        19,
+        5,
+        7,
+        20
+      ],
+      "evidence": [
+        "https://maps.pasda.psu.edu/ArcGIS/rest/services/pasda/PhiladelphiaImagery2024/MapServer",
+        "broad-street-surface-review35.mjs",
+        "public-realm-review38.mjs"
+      ],
+      "placementBasis": "Modelled curbside edge on the paved York frontage. Waste station is an illustrative public-realm prop."
+    }
+  },
+  "pavement": {
+    "id": "pma-rear-court-parking-apron",
+    "y": 0.134,
+    "ring": [
+      [
+        -138.4,
+        -123.14
+      ],
+      [
+        -99.7,
+        -122.4
+      ],
+      [
+        -99.7,
+        -131.8
+      ],
+      [
+        -138.4,
+        -131.8
+      ],
+      [
+        -138.4,
+        -123.14
+      ]
+    ]
+  },
+  "records": [
+    {
+      "id": "p13-c02-pma-rear-pier-north",
+      "site": "pma",
+      "asset": "dd-arch-pma-pier-masonry",
+      "position": [
+        -137.9,
+        0.1,
+        -122.82
+      ],
+      "yawDegrees": 0,
+      "surface": "ground",
+      "owner": "park13-1002344",
+      "dimensions": [
+        0.74,
+        2.58,
+        0.74
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-pma-pier-masonry_lod0.glb",
+          "sha256": "38f9192bbe5111cff655e0b0121b9ec8a56a8490fbebb26357f8cc2dd5bec946",
+          "distance": 0,
+          "materials": [
+            "aged_brass",
+            "pma_brick",
+            "pma_limestone",
+            "pma_plaque_face"
+          ],
+          "triangles": 182
+        },
+        {
+          "file": "models/glb/dd-arch-pma-pier-masonry_lod1.glb",
+          "sha256": "0b8099e8448738e4933e59424715dfdef8792fc05a47efabbe7a665351674908",
+          "distance": 35,
+          "materials": [
+            "aged_brass",
+            "pma_brick",
+            "pma_limestone",
+            "pma_plaque_face"
+          ],
+          "triangles": 86
+        },
+        {
+          "file": "models/glb/dd-arch-pma-pier-masonry_lod2.glb",
+          "sha256": "1c7f9c737059f6fc15c0c419924c2b32671a807f652e88f4b70a38199a29f9ca",
+          "distance": 95,
+          "materials": [
+            "aged_brass",
+            "pma_brick",
+            "pma_limestone",
+            "pma_plaque_face"
+          ],
+          "triangles": 86
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-pma-rear-picket-01",
+      "site": "pma",
+      "asset": "dd-arch-pma-fence-picket-3m",
+      "position": [
+        -135.99,
+        0.1,
+        -122.8
+      ],
+      "yawDegrees": 0,
+      "surface": "ground",
+      "owner": "park13-1002344",
+      "dimensions": [
+        3.015,
+        2.2325,
+        0.38
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-pma-fence-picket-3m_lod0.glb",
+          "sha256": "3a553a25d3f17df4bd1d7219068a64253bc2c85d7a904ce381507f53426202e5",
+          "distance": 0,
+          "materials": [
+            "pma_brick",
+            "pma_limestone",
+            "wrought_iron_black"
+          ],
+          "triangles": 928
+        },
+        {
+          "file": "models/glb/dd-arch-pma-fence-picket-3m_lod1.glb",
+          "sha256": "eba0be9cc01981aa8479570ebae7b342a4e6f74b0316c861cf4e31e0e2e8debe",
+          "distance": 35,
+          "materials": [
+            "pma_brick",
+            "pma_limestone",
+            "wrought_iron_black"
+          ],
+          "triangles": 432
+        },
+        {
+          "file": "models/glb/dd-arch-pma-fence-picket-3m_lod2.glb",
+          "sha256": "c831ae93788be0ca2f13d17cc623f3ff8379a796da4fe8a3441f47c3275e5e2c",
+          "distance": 95,
+          "materials": [
+            "pma_brick",
+            "pma_limestone",
+            "wrought_iron_black"
+          ],
+          "triangles": 228
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-pma-rear-ped-gate",
+      "site": "pma",
+      "asset": "dd-arch-pma-gate-pedestrian",
+      "position": [
+        -132.99,
+        0.1,
+        -122.76
+      ],
+      "yawDegrees": 0,
+      "surface": "ground",
+      "owner": "park13-1002344",
+      "dimensions": [
+        2.86,
+        3.172,
+        0.58
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-pma-gate-pedestrian_lod0.glb",
+          "sha256": "bc004a60534761377d2f5e786bd61a05754617440454b26d3e52f60106899552",
+          "distance": 0,
+          "materials": [
+            "galvanized_steel",
+            "pma_brick",
+            "pma_limestone",
+            "pma_plaque_face",
+            "wrought_iron_black"
+          ],
+          "triangles": 906
+        },
+        {
+          "file": "models/glb/dd-arch-pma-gate-pedestrian_lod1.glb",
+          "sha256": "22165c1f34a1db363a4f70d8ae4495a1ecd11b98128ae114eca69044ed48cf2d",
+          "distance": 35,
+          "materials": [
+            "galvanized_steel",
+            "pma_brick",
+            "pma_limestone",
+            "pma_plaque_face",
+            "wrought_iron_black"
+          ],
+          "triangles": 550
+        },
+        {
+          "file": "models/glb/dd-arch-pma-gate-pedestrian_lod2.glb",
+          "sha256": "474073d08a1a90f3a34b552b96ea63c2c794d47a433a3c8f6a5d213a59843a57",
+          "distance": 95,
+          "materials": [
+            "galvanized_steel",
+            "pma_brick",
+            "pma_limestone",
+            "pma_plaque_face",
+            "wrought_iron_black"
+          ],
+          "triangles": 374
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-pma-rear-picket-02",
+      "site": "pma",
+      "asset": "dd-arch-pma-fence-picket-3m",
+      "position": [
+        -129.97,
+        0.1,
+        -122.72
+      ],
+      "yawDegrees": 0,
+      "surface": "ground",
+      "owner": "park13-1002344",
+      "dimensions": [
+        3.015,
+        2.2325,
+        0.38
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-pma-fence-picket-3m_lod0.glb",
+          "sha256": "3a553a25d3f17df4bd1d7219068a64253bc2c85d7a904ce381507f53426202e5",
+          "distance": 0,
+          "materials": [
+            "pma_brick",
+            "pma_limestone",
+            "wrought_iron_black"
+          ],
+          "triangles": 928
+        },
+        {
+          "file": "models/glb/dd-arch-pma-fence-picket-3m_lod1.glb",
+          "sha256": "eba0be9cc01981aa8479570ebae7b342a4e6f74b0316c861cf4e31e0e2e8debe",
+          "distance": 35,
+          "materials": [
+            "pma_brick",
+            "pma_limestone",
+            "wrought_iron_black"
+          ],
+          "triangles": 432
+        },
+        {
+          "file": "models/glb/dd-arch-pma-fence-picket-3m_lod2.glb",
+          "sha256": "c831ae93788be0ca2f13d17cc623f3ff8379a796da4fe8a3441f47c3275e5e2c",
+          "distance": 95,
+          "materials": [
+            "pma_brick",
+            "pma_limestone",
+            "wrought_iron_black"
+          ],
+          "triangles": 228
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-pma-rear-pier-south",
+      "site": "pma",
+      "asset": "dd-arch-pma-pier-masonry",
+      "position": [
+        -128.06,
+        0.1,
+        -122.7
+      ],
+      "yawDegrees": 0,
+      "surface": "ground",
+      "owner": "park13-1002344",
+      "dimensions": [
+        0.74,
+        2.58,
+        0.74
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-pma-pier-masonry_lod0.glb",
+          "sha256": "38f9192bbe5111cff655e0b0121b9ec8a56a8490fbebb26357f8cc2dd5bec946",
+          "distance": 0,
+          "materials": [
+            "aged_brass",
+            "pma_brick",
+            "pma_limestone",
+            "pma_plaque_face"
+          ],
+          "triangles": 182
+        },
+        {
+          "file": "models/glb/dd-arch-pma-pier-masonry_lod1.glb",
+          "sha256": "0b8099e8448738e4933e59424715dfdef8792fc05a47efabbe7a665351674908",
+          "distance": 35,
+          "materials": [
+            "aged_brass",
+            "pma_brick",
+            "pma_limestone",
+            "pma_plaque_face"
+          ],
+          "triangles": 86
+        },
+        {
+          "file": "models/glb/dd-arch-pma-pier-masonry_lod2.glb",
+          "sha256": "1c7f9c737059f6fc15c0c419924c2b32671a807f652e88f4b70a38199a29f9ca",
+          "distance": 95,
+          "materials": [
+            "aged_brass",
+            "pma_brick",
+            "pma_limestone",
+            "pma_plaque_face"
+          ],
+          "triangles": 86
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-pma-rear-chainlink-01",
+      "site": "pma",
+      "asset": "dd-arch-pma-fence-chainlink-3m",
+      "position": [
+        -124.4,
+        0.1,
+        -122.63
+      ],
+      "yawDegrees": 0,
+      "surface": "ground",
+      "owner": "park13-1002344",
+      "dimensions": [
+        3.1883,
+        2.4524,
+        0.3557
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-pma-fence-chainlink-3m_lod0.glb",
+          "sha256": "869cac1432301db47aa504eacf3436e904be057e7cddd343ac67c79a7fe24074",
+          "distance": 0,
+          "materials": [
+            "galvanized_steel",
+            "pma_limestone"
+          ],
+          "triangles": 636
+        },
+        {
+          "file": "models/glb/dd-arch-pma-fence-chainlink-3m_lod1.glb",
+          "sha256": "0ff9b23c24b59bb1908f140910ad827e06c33f4bd0a8b3d68fd9862e5470193a",
+          "distance": 35,
+          "materials": [
+            "galvanized_steel",
+            "pma_limestone"
+          ],
+          "triangles": 468
+        },
+        {
+          "file": "models/glb/dd-arch-pma-fence-chainlink-3m_lod2.glb",
+          "sha256": "1c9d1c392a3f459eb49aa96d3fae185c54711be63b1a33a79ded9778dbf236dc",
+          "distance": 95,
+          "materials": [
+            "chainlink_web_lod2",
+            "galvanized_steel",
+            "pma_limestone"
+          ],
+          "triangles": 288
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-pma-rear-chainlink-02",
+      "site": "pma",
+      "asset": "dd-arch-pma-fence-chainlink-3m",
+      "position": [
+        -121.17,
+        0.1,
+        -122.63
+      ],
+      "yawDegrees": 0,
+      "surface": "ground",
+      "owner": "park13-1002344",
+      "dimensions": [
+        3.1883,
+        2.4524,
+        0.3557
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-pma-fence-chainlink-3m_lod0.glb",
+          "sha256": "869cac1432301db47aa504eacf3436e904be057e7cddd343ac67c79a7fe24074",
+          "distance": 0,
+          "materials": [
+            "galvanized_steel",
+            "pma_limestone"
+          ],
+          "triangles": 636
+        },
+        {
+          "file": "models/glb/dd-arch-pma-fence-chainlink-3m_lod1.glb",
+          "sha256": "0ff9b23c24b59bb1908f140910ad827e06c33f4bd0a8b3d68fd9862e5470193a",
+          "distance": 35,
+          "materials": [
+            "galvanized_steel",
+            "pma_limestone"
+          ],
+          "triangles": 468
+        },
+        {
+          "file": "models/glb/dd-arch-pma-fence-chainlink-3m_lod2.glb",
+          "sha256": "1c9d1c392a3f459eb49aa96d3fae185c54711be63b1a33a79ded9778dbf236dc",
+          "distance": 95,
+          "materials": [
+            "chainlink_web_lod2",
+            "galvanized_steel",
+            "pma_limestone"
+          ],
+          "triangles": 288
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-pma-rear-chainlink-03",
+      "site": "pma",
+      "asset": "dd-arch-pma-fence-chainlink-3m",
+      "position": [
+        -117.94,
+        0.1,
+        -122.58
+      ],
+      "yawDegrees": 0,
+      "surface": "ground",
+      "owner": "park13-1002344",
+      "dimensions": [
+        3.1883,
+        2.4524,
+        0.3557
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-pma-fence-chainlink-3m_lod0.glb",
+          "sha256": "869cac1432301db47aa504eacf3436e904be057e7cddd343ac67c79a7fe24074",
+          "distance": 0,
+          "materials": [
+            "galvanized_steel",
+            "pma_limestone"
+          ],
+          "triangles": 636
+        },
+        {
+          "file": "models/glb/dd-arch-pma-fence-chainlink-3m_lod1.glb",
+          "sha256": "0ff9b23c24b59bb1908f140910ad827e06c33f4bd0a8b3d68fd9862e5470193a",
+          "distance": 35,
+          "materials": [
+            "galvanized_steel",
+            "pma_limestone"
+          ],
+          "triangles": 468
+        },
+        {
+          "file": "models/glb/dd-arch-pma-fence-chainlink-3m_lod2.glb",
+          "sha256": "1c9d1c392a3f459eb49aa96d3fae185c54711be63b1a33a79ded9778dbf236dc",
+          "distance": 95,
+          "materials": [
+            "chainlink_web_lod2",
+            "galvanized_steel",
+            "pma_limestone"
+          ],
+          "triangles": 288
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-pma-court-stall-01",
+      "site": "pma",
+      "asset": "dd-arch-veh-parked-school-utility",
+      "position": [
+        -110,
+        0.134,
+        -125.98
+      ],
+      "yawDegrees": -90,
+      "surface": "pma-rear-court-parking-apron",
+      "owner": "park13-1002344",
+      "dimensions": [
+        5.13,
+        2.104,
+        2.28
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-veh-parked-school-utility_lod0.glb",
+          "sha256": "f3c08e1a9cbbfd3f8c60a413e50744600cb524d6f74a74c85ce6aafe5f262d3f",
+          "distance": 0,
+          "materials": [
+            "auto_glass_tinted",
+            "beacon_amber",
+            "bumper_plastic_dark",
+            "fleet_navy_stripe",
+            "headlight_lens",
+            "municipal_cream",
+            "pa_license_plate",
+            "taillight_lens",
+            "tire_rubber",
+            "trim_chrome",
+            "wheel_alloy"
+          ],
+          "triangles": 1650
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-school-utility_lod1.glb",
+          "sha256": "0190796cb9d9d31b6ad835ed569b54a4fea648cb88e99f5d856ef42146f9cca8",
+          "distance": 35,
+          "materials": [
+            "auto_glass_tinted",
+            "beacon_amber",
+            "bumper_plastic_dark",
+            "fleet_navy_stripe",
+            "headlight_lens",
+            "municipal_cream",
+            "pa_license_plate",
+            "taillight_lens",
+            "tire_rubber",
+            "wheel_alloy"
+          ],
+          "triangles": 894
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-school-utility_lod2.glb",
+          "sha256": "c7d6056e2c11f67c035f7e8183e9e7aaf4fc5dbca294bbea79130753cc70c342",
+          "distance": 95,
+          "materials": [
+            "auto_glass_tinted",
+            "beacon_amber",
+            "bumper_plastic_dark",
+            "fleet_navy_stripe",
+            "headlight_lens",
+            "municipal_cream",
+            "taillight_lens",
+            "tire_rubber",
+            "wheel_alloy"
+          ],
+          "triangles": 592
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-pma-court-stall-02",
+      "site": "pma",
+      "asset": "dd-arch-veh-parked-sedan",
+      "position": [
+        -128.33,
+        0.134,
+        -125.6
+      ],
+      "yawDegrees": -90,
+      "surface": "pma-rear-court-parking-apron",
+      "owner": "park13-1002344",
+      "dimensions": [
+        4.47,
+        1.4375,
+        2.12
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-veh-parked-sedan_lod0.glb",
+          "sha256": "5130f70c64466cc1cd20394ef58f872ba2f769a550ebc150dfe313058c0370cd",
+          "distance": 0,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "pa_license_plate",
+            "sedan_paint_slate_blue",
+            "taillight_lens",
+            "tire_rubber",
+            "trim_chrome",
+            "wheel_alloy"
+          ],
+          "triangles": 1446
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-sedan_lod1.glb",
+          "sha256": "24bc283cddfdb31fbb22fc443af7547e75936b7cfdb55d3b974becab115b00bf",
+          "distance": 35,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "pa_license_plate",
+            "sedan_paint_slate_blue",
+            "taillight_lens",
+            "tire_rubber",
+            "wheel_alloy"
+          ],
+          "triangles": 642
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-sedan_lod2.glb",
+          "sha256": "69a6efcd11ef5559938656fe0e86ab3387555d39fa74bc02aa8acc221fbbbf2e",
+          "distance": 95,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "sedan_paint_slate_blue",
+            "taillight_lens",
+            "tire_rubber"
+          ],
+          "triangles": 340
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-pma-court-stall-03",
+      "site": "pma",
+      "asset": "dd-arch-veh-parked-suv",
+      "position": [
+        -115.45,
+        0.134,
+        -125.75
+      ],
+      "yawDegrees": -90,
+      "surface": "pma-rear-court-parking-apron",
+      "owner": "park13-1002344",
+      "dimensions": [
+        4.75,
+        1.735,
+        2.22
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-veh-parked-suv_lod0.glb",
+          "sha256": "877f0ab0d9d7762f1315e7322f6ed4a22975a8ca652126550e0ed0a19132f67a",
+          "distance": 0,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "pa_license_plate",
+            "suv_paint_burgundy",
+            "taillight_lens",
+            "tire_rubber",
+            "trim_chrome",
+            "wheel_alloy"
+          ],
+          "triangles": 1486
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-suv_lod1.glb",
+          "sha256": "e73d663e0e048fc9955ed3fd8d48d1006682da770298c6d28f42784e3ba1761d",
+          "distance": 35,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "pa_license_plate",
+            "suv_paint_burgundy",
+            "taillight_lens",
+            "tire_rubber",
+            "trim_chrome",
+            "wheel_alloy"
+          ],
+          "triangles": 714
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-suv_lod2.glb",
+          "sha256": "bd869ad03ad27a3c9aabd9457cefeeffdfc59fa94ae718ff6b0ee85ead111ea1",
+          "distance": 95,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "suv_paint_burgundy",
+            "taillight_lens",
+            "tire_rubber",
+            "trim_chrome"
+          ],
+          "triangles": 396
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-mcd-side-stall-01",
+      "site": "mcdonalds",
+      "asset": "dd-arch-veh-parked-sedan",
+      "position": [
+        -48.75,
+        0.134,
+        -55.65
+      ],
+      "yawDegrees": 180,
+      "surface": "mcdonalds-side-parking",
+      "owner": "1005655",
+      "dimensions": [
+        4.47,
+        1.4375,
+        2.12
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-veh-parked-sedan_lod0.glb",
+          "sha256": "5130f70c64466cc1cd20394ef58f872ba2f769a550ebc150dfe313058c0370cd",
+          "distance": 0,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "pa_license_plate",
+            "sedan_paint_slate_blue",
+            "taillight_lens",
+            "tire_rubber",
+            "trim_chrome",
+            "wheel_alloy"
+          ],
+          "triangles": 1446
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-sedan_lod1.glb",
+          "sha256": "24bc283cddfdb31fbb22fc443af7547e75936b7cfdb55d3b974becab115b00bf",
+          "distance": 35,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "pa_license_plate",
+            "sedan_paint_slate_blue",
+            "taillight_lens",
+            "tire_rubber",
+            "wheel_alloy"
+          ],
+          "triangles": 642
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-sedan_lod2.glb",
+          "sha256": "69a6efcd11ef5559938656fe0e86ab3387555d39fa74bc02aa8acc221fbbbf2e",
+          "distance": 95,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "sedan_paint_slate_blue",
+            "taillight_lens",
+            "tire_rubber"
+          ],
+          "triangles": 340
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-mcd-side-stall-02",
+      "site": "mcdonalds",
+      "asset": "dd-arch-veh-parked-suv",
+      "position": [
+        -48.75,
+        0.134,
+        -47.55
+      ],
+      "yawDegrees": 180,
+      "surface": "mcdonalds-side-parking",
+      "owner": "1005655",
+      "dimensions": [
+        4.75,
+        1.735,
+        2.22
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-veh-parked-suv_lod0.glb",
+          "sha256": "877f0ab0d9d7762f1315e7322f6ed4a22975a8ca652126550e0ed0a19132f67a",
+          "distance": 0,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "pa_license_plate",
+            "suv_paint_burgundy",
+            "taillight_lens",
+            "tire_rubber",
+            "trim_chrome",
+            "wheel_alloy"
+          ],
+          "triangles": 1486
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-suv_lod1.glb",
+          "sha256": "e73d663e0e048fc9955ed3fd8d48d1006682da770298c6d28f42784e3ba1761d",
+          "distance": 35,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "pa_license_plate",
+            "suv_paint_burgundy",
+            "taillight_lens",
+            "tire_rubber",
+            "trim_chrome",
+            "wheel_alloy"
+          ],
+          "triangles": 714
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-suv_lod2.glb",
+          "sha256": "bd869ad03ad27a3c9aabd9457cefeeffdfc59fa94ae718ff6b0ee85ead111ea1",
+          "distance": 95,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "suv_paint_burgundy",
+            "taillight_lens",
+            "tire_rubber",
+            "trim_chrome"
+          ],
+          "triangles": 396
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-mcd-side-stall-03",
+      "site": "mcdonalds",
+      "asset": "dd-arch-veh-parked-pickup",
+      "position": [
+        -49.25,
+        0.134,
+        -36.75
+      ],
+      "yawDegrees": 180,
+      "surface": "mcdonalds-side-parking",
+      "owner": "1005655",
+      "dimensions": [
+        5.49,
+        1.8775,
+        2.32
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-veh-parked-pickup_lod0.glb",
+          "sha256": "9b3f38311d08264ae624ae9c9575210725b31558c9b60aeea51769ed6f242c0d",
+          "distance": 0,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "pa_license_plate",
+            "pickup_paint_charcoal",
+            "taillight_lens",
+            "tire_rubber",
+            "trim_chrome",
+            "wheel_alloy"
+          ],
+          "triangles": 1426
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-pickup_lod1.glb",
+          "sha256": "01706884cbf86effc76040c3a1c923fef7307454027408f90057e95c48644cc3",
+          "distance": 35,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "pa_license_plate",
+            "pickup_paint_charcoal",
+            "taillight_lens",
+            "tire_rubber",
+            "wheel_alloy"
+          ],
+          "triangles": 686
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-pickup_lod2.glb",
+          "sha256": "f08769be63dcfbb1e5cea9bb3f10184f26a7e29a04647b567bd7b433c5b68272",
+          "distance": 95,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "pickup_paint_charcoal",
+            "taillight_lens",
+            "tire_rubber"
+          ],
+          "triangles": 400
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-mcd-side-stop-01",
+      "site": "mcdonalds",
+      "asset": "dd-arch-lot-wheel-stop",
+      "position": [
+        -51.83,
+        0.134,
+        -55.65
+      ],
+      "yawDegrees": 90,
+      "surface": "mcdonalds-side-parking",
+      "owner": "1005655",
+      "dimensions": [
+        1.83,
+        0.14,
+        0.17
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-lot-wheel-stop_lod0.glb",
+          "sha256": "cef8b7e8ce161d6081feed24e8d616479038df9095b1d3f385b96a16b2cecb8b",
+          "distance": 0,
+          "materials": [
+            "galv_post",
+            "lot_concrete",
+            "safety_yellow"
+          ],
+          "triangles": 92
+        },
+        {
+          "file": "models/glb/dd-arch-lot-wheel-stop_lod1.glb",
+          "sha256": "20c67706104f381a4122b5ecc2a8bb21fc7f3c718c2df813359adf839c976dbe",
+          "distance": 35,
+          "materials": [
+            "galv_post",
+            "lot_concrete",
+            "safety_yellow"
+          ],
+          "triangles": 76
+        },
+        {
+          "file": "models/glb/dd-arch-lot-wheel-stop_lod2.glb",
+          "sha256": "828a915f5a645f0a3173f86a5264c0515502a9b83752d76c0879767964b04287",
+          "distance": 95,
+          "materials": [
+            "lot_concrete",
+            "safety_yellow"
+          ],
+          "triangles": 36
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-mcd-side-stop-02",
+      "site": "mcdonalds",
+      "asset": "dd-arch-lot-wheel-stop",
+      "position": [
+        -51.83,
+        0.134,
+        -47.55
+      ],
+      "yawDegrees": 90,
+      "surface": "mcdonalds-side-parking",
+      "owner": "1005655",
+      "dimensions": [
+        1.83,
+        0.14,
+        0.17
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-lot-wheel-stop_lod0.glb",
+          "sha256": "cef8b7e8ce161d6081feed24e8d616479038df9095b1d3f385b96a16b2cecb8b",
+          "distance": 0,
+          "materials": [
+            "galv_post",
+            "lot_concrete",
+            "safety_yellow"
+          ],
+          "triangles": 92
+        },
+        {
+          "file": "models/glb/dd-arch-lot-wheel-stop_lod1.glb",
+          "sha256": "20c67706104f381a4122b5ecc2a8bb21fc7f3c718c2df813359adf839c976dbe",
+          "distance": 35,
+          "materials": [
+            "galv_post",
+            "lot_concrete",
+            "safety_yellow"
+          ],
+          "triangles": 76
+        },
+        {
+          "file": "models/glb/dd-arch-lot-wheel-stop_lod2.glb",
+          "sha256": "828a915f5a645f0a3173f86a5264c0515502a9b83752d76c0879767964b04287",
+          "distance": 95,
+          "materials": [
+            "lot_concrete",
+            "safety_yellow"
+          ],
+          "triangles": 36
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-archwell-north-stall-01",
+      "site": "archwell",
+      "asset": "dd-arch-veh-parked-pickup",
+      "position": [
+        -166.05,
+        0.134,
+        -33.075
+      ],
+      "yawDegrees": 180,
+      "surface": "archwell-north-parking",
+      "owner": "1003022",
+      "dimensions": [
+        5.49,
+        1.8775,
+        2.32
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-veh-parked-pickup_lod0.glb",
+          "sha256": "9b3f38311d08264ae624ae9c9575210725b31558c9b60aeea51769ed6f242c0d",
+          "distance": 0,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "pa_license_plate",
+            "pickup_paint_charcoal",
+            "taillight_lens",
+            "tire_rubber",
+            "trim_chrome",
+            "wheel_alloy"
+          ],
+          "triangles": 1426
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-pickup_lod1.glb",
+          "sha256": "01706884cbf86effc76040c3a1c923fef7307454027408f90057e95c48644cc3",
+          "distance": 35,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "pa_license_plate",
+            "pickup_paint_charcoal",
+            "taillight_lens",
+            "tire_rubber",
+            "wheel_alloy"
+          ],
+          "triangles": 686
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-pickup_lod2.glb",
+          "sha256": "f08769be63dcfbb1e5cea9bb3f10184f26a7e29a04647b567bd7b433c5b68272",
+          "distance": 95,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "pickup_paint_charcoal",
+            "taillight_lens",
+            "tire_rubber"
+          ],
+          "triangles": 400
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-archwell-north-stall-02",
+      "site": "archwell",
+      "asset": "dd-arch-veh-parked-delivery-van",
+      "position": [
+        -165.95,
+        0.134,
+        -43.675
+      ],
+      "yawDegrees": 180,
+      "surface": "archwell-north-parking",
+      "owner": "1003022",
+      "dimensions": [
+        5.78,
+        2.52,
+        2.36
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-veh-parked-delivery-van_lod0.glb",
+          "sha256": "206e34beebf83e4d8630ee69e56711432a35598ac17c8c6bf707ed60fff9a42a",
+          "distance": 0,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "fleet_navy_stripe",
+            "headlight_lens",
+            "pa_license_plate",
+            "taillight_lens",
+            "tire_rubber",
+            "trim_chrome",
+            "van_fleet_white",
+            "wheel_alloy"
+          ],
+          "triangles": 1382
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-delivery-van_lod1.glb",
+          "sha256": "0445c562e683cd2dbf06d0f059b72db6ae08daa8a4b239cbcac6c55f33f414f1",
+          "distance": 35,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "fleet_navy_stripe",
+            "headlight_lens",
+            "pa_license_plate",
+            "taillight_lens",
+            "tire_rubber",
+            "trim_chrome",
+            "van_fleet_white",
+            "wheel_alloy"
+          ],
+          "triangles": 642
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-delivery-van_lod2.glb",
+          "sha256": "f74fe9cf2c5d0c4336faf2a543744c73ff2470aa60280b3bade6c35ee17b7d91",
+          "distance": 95,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "fleet_navy_stripe",
+            "headlight_lens",
+            "taillight_lens",
+            "tire_rubber",
+            "trim_chrome",
+            "van_fleet_white"
+          ],
+          "triangles": 356
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-archwell-north-stall-03",
+      "site": "archwell",
+      "asset": "dd-arch-veh-parked-sedan",
+      "position": [
+        -165.95,
+        0.134,
+        -56.925
+      ],
+      "yawDegrees": 180,
+      "surface": "archwell-north-parking",
+      "owner": "1003022",
+      "dimensions": [
+        4.47,
+        1.4375,
+        2.12
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-veh-parked-sedan_lod0.glb",
+          "sha256": "5130f70c64466cc1cd20394ef58f872ba2f769a550ebc150dfe313058c0370cd",
+          "distance": 0,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "pa_license_plate",
+            "sedan_paint_slate_blue",
+            "taillight_lens",
+            "tire_rubber",
+            "trim_chrome",
+            "wheel_alloy"
+          ],
+          "triangles": 1446
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-sedan_lod1.glb",
+          "sha256": "24bc283cddfdb31fbb22fc443af7547e75936b7cfdb55d3b974becab115b00bf",
+          "distance": 35,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "pa_license_plate",
+            "sedan_paint_slate_blue",
+            "taillight_lens",
+            "tire_rubber",
+            "wheel_alloy"
+          ],
+          "triangles": 642
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-sedan_lod2.glb",
+          "sha256": "69a6efcd11ef5559938656fe0e86ab3387555d39fa74bc02aa8acc221fbbbf2e",
+          "distance": 95,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "sedan_paint_slate_blue",
+            "taillight_lens",
+            "tire_rubber"
+          ],
+          "triangles": 340
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-archwell-north-stall-04",
+      "site": "archwell",
+      "asset": "dd-arch-veh-parked-suv",
+      "position": [
+        -165.95,
+        0.134,
+        -75.475
+      ],
+      "yawDegrees": 180,
+      "surface": "archwell-north-parking",
+      "owner": "1003022",
+      "dimensions": [
+        4.75,
+        1.735,
+        2.22
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-veh-parked-suv_lod0.glb",
+          "sha256": "877f0ab0d9d7762f1315e7322f6ed4a22975a8ca652126550e0ed0a19132f67a",
+          "distance": 0,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "pa_license_plate",
+            "suv_paint_burgundy",
+            "taillight_lens",
+            "tire_rubber",
+            "trim_chrome",
+            "wheel_alloy"
+          ],
+          "triangles": 1486
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-suv_lod1.glb",
+          "sha256": "e73d663e0e048fc9955ed3fd8d48d1006682da770298c6d28f42784e3ba1761d",
+          "distance": 35,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "pa_license_plate",
+            "suv_paint_burgundy",
+            "taillight_lens",
+            "tire_rubber",
+            "trim_chrome",
+            "wheel_alloy"
+          ],
+          "triangles": 714
+        },
+        {
+          "file": "models/glb/dd-arch-veh-parked-suv_lod2.glb",
+          "sha256": "bd869ad03ad27a3c9aabd9457cefeeffdfc59fa94ae718ff6b0ee85ead111ea1",
+          "distance": 95,
+          "materials": [
+            "auto_glass_tinted",
+            "bumper_plastic_dark",
+            "headlight_lens",
+            "suv_paint_burgundy",
+            "taillight_lens",
+            "tire_rubber",
+            "trim_chrome"
+          ],
+          "triangles": 396
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-archwell-north-light",
+      "site": "archwell",
+      "asset": "dd-arch-lot-light-pole-twin",
+      "position": [
+        -169.15,
+        0.134,
+        -86.8
+      ],
+      "yawDegrees": 90,
+      "surface": "archwell-north-parking",
+      "owner": "1003022",
+      "dimensions": [
+        2.72,
+        7.46,
+        0.6
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-lot-light-pole-twin_lod0.glb",
+          "sha256": "df876ecd9a8478fda5bd3fd9c10a69004d46eabde3ae0fbf535fca367f6348a0",
+          "distance": 0,
+          "materials": [
+            "dark_bronze_pole",
+            "led_shoebox_lens",
+            "lot_concrete"
+          ],
+          "triangles": 252
+        },
+        {
+          "file": "models/glb/dd-arch-lot-light-pole-twin_lod1.glb",
+          "sha256": "ef04a354c04349e25f35893fe48177c45bdfe107029d3c0bbbd5d3b135df7eb6",
+          "distance": 35,
+          "materials": [
+            "dark_bronze_pole",
+            "led_shoebox_lens",
+            "lot_concrete"
+          ],
+          "triangles": 140
+        },
+        {
+          "file": "models/glb/dd-arch-lot-light-pole-twin_lod2.glb",
+          "sha256": "ca5e9a9ebba1e9b9f3a84500280b97b553951e8e948a34966f2d284241f7977f",
+          "distance": 95,
+          "materials": [
+            "dark_bronze_pole",
+            "led_shoebox_lens",
+            "lot_concrete"
+          ],
+          "triangles": 132
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-archwell-service-enclosure",
+      "site": "archwell",
+      "asset": "dd-arch-lot-dumpster-enclosure",
+      "position": [
+        -115.02,
+        0.134,
+        -94.48
+      ],
+      "yawDegrees": 180,
+      "surface": "archwell-south-parking",
+      "owner": "1003022",
+      "dimensions": [
+        2.8,
+        1.98,
+        2.5
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-lot-dumpster-enclosure_lod0.glb",
+          "sha256": "9ac1935833c05682e570d3ed44358de2a5c2a209e5af4d6577bed06553d4ef49",
+          "distance": 0,
+          "materials": [
+            "dark_steel",
+            "dumpster_green",
+            "enclosure_slat",
+            "hdpe_lid_black",
+            "lot_concrete"
+          ],
+          "triangles": 204
+        },
+        {
+          "file": "models/glb/dd-arch-lot-dumpster-enclosure_lod1.glb",
+          "sha256": "2dd160b91d5405cc32a2d7da58edc4e74f91974a9be2286c26a4f6e837ea6b77",
+          "distance": 35,
+          "materials": [
+            "dark_steel",
+            "dumpster_green",
+            "enclosure_slat",
+            "hdpe_lid_black",
+            "lot_concrete"
+          ],
+          "triangles": 204
+        },
+        {
+          "file": "models/glb/dd-arch-lot-dumpster-enclosure_lod2.glb",
+          "sha256": "7d7a8486184d75c611208fcfae6976998b93c4db312b6d82103a80b901808164",
+          "distance": 95,
+          "materials": [
+            "dark_steel",
+            "dumpster_green",
+            "enclosure_slat",
+            "hdpe_lid_black",
+            "lot_concrete"
+          ],
+          "triangles": 204
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-archwell-north-stop-01",
+      "site": "archwell",
+      "asset": "dd-arch-lot-wheel-stop",
+      "position": [
+        -168.75,
+        0.134,
+        -56.925
+      ],
+      "yawDegrees": 90,
+      "surface": "archwell-north-parking",
+      "owner": "1003022",
+      "dimensions": [
+        1.83,
+        0.14,
+        0.17
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-lot-wheel-stop_lod0.glb",
+          "sha256": "cef8b7e8ce161d6081feed24e8d616479038df9095b1d3f385b96a16b2cecb8b",
+          "distance": 0,
+          "materials": [
+            "galv_post",
+            "lot_concrete",
+            "safety_yellow"
+          ],
+          "triangles": 92
+        },
+        {
+          "file": "models/glb/dd-arch-lot-wheel-stop_lod1.glb",
+          "sha256": "20c67706104f381a4122b5ecc2a8bb21fc7f3c718c2df813359adf839c976dbe",
+          "distance": 35,
+          "materials": [
+            "galv_post",
+            "lot_concrete",
+            "safety_yellow"
+          ],
+          "triangles": 76
+        },
+        {
+          "file": "models/glb/dd-arch-lot-wheel-stop_lod2.glb",
+          "sha256": "828a915f5a645f0a3173f86a5264c0515502a9b83752d76c0879767964b04287",
+          "distance": 95,
+          "materials": [
+            "lot_concrete",
+            "safety_yellow"
+          ],
+          "triangles": 36
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-tech-curbside-bike-rack",
+      "site": "tech",
+      "asset": "dd-arch-furn-bike-rack-u",
+      "position": [
+        -265.9,
+        0.29,
+        -18.9
+      ],
+      "yawDegrees": 0,
+      "surface": "sidewalk-edge",
+      "owner": "1003073",
+      "dimensions": [
+        0.87,
+        0.888,
+        0.15
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-furn-bike-rack-u_lod0.glb",
+          "sha256": "a09edce46254ff4c92f533931f351a347bfda48c8a75e6a8ca11668254701720",
+          "distance": 0,
+          "materials": [
+            "architectural_charcoal",
+            "brushed_aluminum"
+          ],
+          "triangles": 704
+        },
+        {
+          "file": "models/glb/dd-arch-furn-bike-rack-u_lod1.glb",
+          "sha256": "7152dc080d9d5ea32308fe8be3a38496261f658e2ad9687c60ce6f724d3c84f5",
+          "distance": 35,
+          "materials": [
+            "architectural_charcoal"
+          ],
+          "triangles": 264
+        },
+        {
+          "file": "models/glb/dd-arch-furn-bike-rack-u_lod2.glb",
+          "sha256": "2f991dd6707c9688797e5845944c8dca72eae75a4cede7058f282ff07f1487ca",
+          "distance": 95,
+          "materials": [
+            "architectural_charcoal"
+          ],
+          "triangles": 176
+        }
+      ]
+    },
+    {
+      "id": "p13-c02-york-curbside-waste-station",
+      "site": "york",
+      "asset": "dd-arch-furn-bigbelly-dual",
+      "position": [
+        -505.6,
+        0.29,
+        -18.92
+      ],
+      "yawDegrees": 0,
+      "surface": "sidewalk-edge",
+      "owner": "broad-york-public-realm",
+      "dimensions": [
+        1.28,
+        1.2454,
+        0.7265
+      ],
+      "lods": [
+        {
+          "file": "models/glb/dd-arch-furn-bigbelly-dual_lod0.glb",
+          "sha256": "f15821c73bb53f5b1d8e3ab045c63feb463e8f4826104bb501d846b9c3ff8c9b",
+          "distance": 0,
+          "materials": [
+            "architectural_charcoal",
+            "bigbelly_decal_face",
+            "brushed_aluminum",
+            "phl_bigbelly_green",
+            "phl_recycle_blue",
+            "solar_pv_glass"
+          ],
+          "triangles": 254
+        },
+        {
+          "file": "models/glb/dd-arch-furn-bigbelly-dual_lod1.glb",
+          "sha256": "0aff728ef8dfe4c689042123f29987f91bb8e7446fb05aabb74439bb91095721",
+          "distance": 35,
+          "materials": [
+            "architectural_charcoal",
+            "bigbelly_decal_face",
+            "brushed_aluminum",
+            "phl_bigbelly_green",
+            "phl_recycle_blue",
+            "solar_pv_glass"
+          ],
+          "triangles": 158
+        },
+        {
+          "file": "models/glb/dd-arch-furn-bigbelly-dual_lod2.glb",
+          "sha256": "0cee501e9b0f05a34ce4ad66a8859255685a9f62d607e5d69befe6117bc8dc4b",
+          "distance": 95,
+          "materials": [
+            "architectural_charcoal",
+            "bigbelly_decal_face",
+            "brushed_aluminum",
+            "phl_bigbelly_green",
+            "phl_recycle_blue",
+            "solar_pv_glass"
+          ],
+          "triangles": 134
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "assetTypes": 14,
+    "files": 42,
+    "placements": 25,
+    "footprintComparisons": 182639,
+    "minimumClearWalkMeters": 2.2780267857142853
+  }
+}
