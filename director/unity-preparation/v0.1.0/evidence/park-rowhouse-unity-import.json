@@ -1,0 +1,62 @@
+{
+  "editorVersion": "6000.6.10f1",
+  "sourceToUnityAxes": "x=-1*sourceX, y=sourceY, z=1*sourceZ",
+  "fixtures": [
+    {
+      "asset": "park-2428-frontage",
+      "meshes": 165,
+      "triangles": 3168,
+      "uvMeshes": 165,
+      "min": {
+        "x": -2.230210065841675,
+        "y": -2.384185791015625e-7,
+        "z": -1.4760003089904785
+      },
+      "max": {
+        "x": 2.2347400188446045,
+        "y": 7.919999122619629,
+        "z": 0.1499999761581421
+      },
+      "maxSourceBoundsErrorMeters": 0.000002079819978462183,
+      "fbxSha256": "2d8737c366aba36d5252efb51c3ed3838cefbc4b0f39aab97ecbeb88b48f2017"
+    },
+    {
+      "asset": "park-2430-frontage",
+      "meshes": 98,
+      "triangles": 1176,
+      "uvMeshes": 98,
+      "min": {
+        "x": -2.5687999725341797,
+        "y": -2.384185791015625e-7,
+        "z": -1.969254493713379
+      },
+      "max": {
+        "x": 2.5687999725341797,
+        "y": 7.809998512268066,
+        "z": 0.1301124095916748
+      },
+      "maxSourceBoundsErrorMeters": 0.0000021324806311895372,
+      "fbxSha256": "3dd862e7017947480f7ffa2f4b910c6530905c53328a7bab05ad1826644c8e62"
+    },
+    {
+      "asset": "park-2432-frontage",
+      "meshes": 158,
+      "triangles": 2040,
+      "uvMeshes": 158,
+      "min": {
+        "x": -2.9102396965026855,
+        "y": -2.384185791015625e-7,
+        "z": -1.9685776233673096
+      },
+      "max": {
+        "x": 1.9902396202087402,
+        "y": 7.944999694824219,
+        "z": 0.13078904151916504
+      },
+      "maxSourceBoundsErrorMeters": 0.000002001476104851463,
+      "fbxSha256": "bbb9818840593d0010dd6a21c55c84159654e8505038260de80c5f8454d2bdd2"
+    }
+  ],
+  "sourceVersion": "21.1.69",
+  "scope": "Native Unity asset import in an isolated, non-HDRP project. Shader appearance, LOD, collision and gameplay performance were not evaluated."
+}
