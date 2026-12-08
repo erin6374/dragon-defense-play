@@ -41,6 +41,11 @@ try{
  const on=await open('1');parity(off.data,on.data);
  const r=on.data.auth.r02;assert.equal(r.enabled,true);assert.ok(r.replaced>0&&r.replaced<=1177);assert.equal(r.pending,0);
  assert.equal(r.interiorHeld,23);assert.equal(r.accepted.length,r.replaced);assert.equal(new Set(r.accepted).size,r.replaced);
+ assert.equal(r.activePrior,r.replaced+r.held.length);assert.ok(r.verifiedPriorSpans>=r.replaced);
+ assert.equal(r.priorDisposed,r.replaced);assert.equal(r.geometryAllocated,r.geometryMerged+r.geometryReleased);
+ assert.equal(Object.values(r.materialRoles).reduce((a,b)=>a+b,0),r.geometryMerged);
+ assert.ok(Object.keys(r.materialRoles).length>0);
+ console.log('R02_ACTUAL_ADMISSION',JSON.stringify({activePrior:r.activePrior,replaced:r.replaced,verifiedPriorSpans:r.verifiedPriorSpans,interiorHeld:r.interiorHeld,held:r.held,materialRoles:r.materialRoles,geometryAllocated:r.geometryAllocated,geometryMerged:r.geometryMerged,geometryReleased:r.geometryReleased,priorDisposed:r.priorDisposed}));
  await on.page.locator('#start').click();await on.page.waitForFunction(()=>window.__DD_QA.snap().active,null,{timeout:30000});
  await on.page.screenshot({path:output+'/on.png'});assert.deepEqual(on.errors,[]);
  report.checks.on=on.data;
