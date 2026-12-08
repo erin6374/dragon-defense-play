@@ -140,3 +140,9 @@ export function trackRank(player,pose,opponents,poses,track){
  const progress=(r,p)=>(r.lap-1)*r.gates.length+r.index+gateLegProgress(r,p,track);
  return 1+opponents.filter((r,i)=>r.finished?(player.finished?r.elapsed<player.elapsed:true):!player.finished&&progress(r,poses[i])>progress(player,pose)+1e-7).length;
 }
+
+// Dynamic circle contacts permit escape from an already overlapping actor,
+// but forbid further penetration. Evaluated per actual swept substep.
+export function circleEntryBlocked(from,to,actors,margin=.65){
+ return actors.some(a=>{const old=Math.hypot(from.x-a.x,from.z-a.z),next=Math.hypot(to.x-a.x,to.z-a.z),gap=margin+(a.radius||0);return next<gap&&(old>=gap||next<old-1e-6);});
+}
