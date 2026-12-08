@@ -1,9 +1,0 @@
-import assert from 'node:assert/strict';
-import {mkdir,writeFile} from 'node:fs/promises';
-import {pathToFileURL} from 'node:url';
-const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
-const out='a09-interior-output';await mkdir(out,{recursive:true});const report={source:process.env.QA_SOURCE_SHA,scope:'QA-only Three.js cutaway; no damage or collision',runs:[],errors:[]};
-let browser;try{browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-for(const id of ['park13-1012856','park13-1003184'])for(const lod of ['near','far']){const page=await browser.newPage({viewport:{width:1120,height:750}});page.on('pageerror',e=>report.errors.push(String(e)));await page.goto('http://127.0.0.1:8765/qa/a09-interiors.html?owner='+id+'&lod='+lod);await page.waitForFunction(()=>window.__A09,undefined,{timeout:30000});const r=await page.evaluate(()=>window.__A09);report.runs.push(r);assert.equal(r.error,null);assert.ok(r.omitted>0&&r.wallMeshes>0);assert.ok(r.interiorInstances>0&&r.sampledColors>5&&r.drawCalls>0);assert.equal(r.interiorInstances,r.layout.components.length);await page.screenshot({path:out+'/'+id+'-'+lod+'.png'});await page.close();}
-for(const id of ['park13-1012856','park13-1003184']){const [near,far]=report.runs.filter(x=>x.id===id);assert.ok(far.interiorInstances<near.interiorInstances);assert.ok(far.triangles<near.triangles);}
-assert.deepEqual(report.errors,[]);report.passed=true;}catch(e){report.errors.push(String(e));report.passed=false;process.exitCode=1;}finally{await browser?.close();await writeFile(out+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,runs:report.runs.map(r=>({id:r.id,lod:r.lod,instances:r.interiorInstances,colors:r.sampledColors,draws:r.drawCalls,triangles:r.triangles,error:r.error})),errors:report.errors}));}

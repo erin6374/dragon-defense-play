@@ -1,0 +1,2026 @@
+{
+  "schema": "lse.distribution/1",
+  "version": "0.11.0",
+  "sourceCommit": "91d69ef56e1530514d148b96a040c32b24319d6e",
+  "sourceTreeBytes": 68881377,
+  "runtimeTreeBytes": 17477909,
+  "retainedFiles": 403,
+  "files": [
+    {
+      "path": "assets/audio/alarm_warning.ogg",
+      "gitBlob": "10ceea37dad1574354b97ff39f33c8bd52eb6b28",
+      "bytes": 115981
+    },
+    {
+      "path": "assets/audio/building_crush_0.ogg",
+      "gitBlob": "ac09f229be6ed3bacc23becd7d1394b360b04654",
+      "bytes": 10032
+    },
+    {
+      "path": "assets/audio/building_crush_1.ogg",
+      "gitBlob": "a0ff71c6cb19916316d86ec5094917d00aeeadd0",
+      "bytes": 8713
+    },
+    {
+      "path": "assets/audio/car_crunch_0.ogg",
+      "gitBlob": "d4432f48b6ff5b4a501045ef0b8068963ef5530d",
+      "bytes": 6110
+    },
+    {
+      "path": "assets/audio/car_crunch_1.ogg",
+      "gitBlob": "e510d3eb929c89f58946f9773ae9f0197cd1334f",
+      "bytes": 7279
+    },
+    {
+      "path": "assets/audio/car_crunch_2.ogg",
+      "gitBlob": "2b1bbe397a4159d1474a6438cb5b3e9ad0378f2b",
+      "bytes": 7117
+    },
+    {
+      "path": "assets/audio/dragon_roar_challenge.wav",
+      "gitBlob": "bcd256bc87acd5192522d36170bed531f8016692",
+      "bytes": 282284
+    },
+    {
+      "path": "assets/audio/dragon_roar_furious.wav",
+      "gitBlob": "04d3677fbec0e7913a27ce8bc9c53d22b76bcea0",
+      "bytes": 211724
+    },
+    {
+      "path": "assets/audio/dragon_roar_mournful.wav",
+      "gitBlob": "db0996b822d96fde65634081d65c746a181570b9",
+      "bytes": 335204
+    },
+    {
+      "path": "assets/audio/explosion_crunch_0.ogg",
+      "gitBlob": "019e53664abf859fc5529f95d0db23fa3ac1e42d",
+      "bytes": 28274
+    },
+    {
+      "path": "assets/audio/explosion_crunch_1.ogg",
+      "gitBlob": "64a2fcc1795bedd44edec334e4c58318aa9b090e",
+      "bytes": 47916
+    },
+    {
+      "path": "assets/audio/explosion_crunch_2.ogg",
+      "gitBlob": "9d40201688aa0dbce9252b993400a195ce663c7b",
+      "bytes": 47907
+    },
+    {
+      "path": "assets/audio/fire_thruster_0.ogg",
+      "gitBlob": "2f7a3fd6f2b68f6ce51c4ef5f2e7f5a81f606056",
+      "bytes": 201216
+    },
+    {
+      "path": "assets/audio/fire_thruster_1.ogg",
+      "gitBlob": "12f12c4bc6507fc09ff8351c205a3dfa08e30873",
+      "bytes": 204218
+    },
+    {
+      "path": "assets/audio/fireball_blast.ogg",
+      "gitBlob": "e96c3dec3510fff7896003e5058379adf3e92e17",
+      "bytes": 17211
+    },
+    {
+      "path": "assets/audio/footstep_concrete_0.ogg",
+      "gitBlob": "163cc56468f1734fe694351e7ff984699afa8b86",
+      "bytes": 5808
+    },
+    {
+      "path": "assets/audio/footstep_concrete_1.ogg",
+      "gitBlob": "4c62bac1fbdd2a18594139a34939eab2e1c82ba7",
+      "bytes": 6308
+    },
+    {
+      "path": "assets/audio/footstep_concrete_2.ogg",
+      "gitBlob": "99aec9818d9da261ba1350a9b50144f7189a20e5",
+      "bytes": 6255
+    },
+    {
+      "path": "assets/audio/footstep_concrete_3.ogg",
+      "gitBlob": "bfb613ab88407279aabcab0a963c7aaa755c508b",
+      "bytes": 5805
+    },
+    {
+      "path": "assets/audio/force_field_0.ogg",
+      "gitBlob": "6b5cd23d1e156719a5db45620d59a7e1924c06eb",
+      "bytes": 25672
+    },
+    {
+      "path": "assets/audio/force_field_1.ogg",
+      "gitBlob": "010a0529056a581a175b634e3f7ede82db6f045e",
+      "bytes": 28947
+    },
+    {
+      "path": "assets/audio/force_field_2.ogg",
+      "gitBlob": "86995e1a313f367e6ffc6a313fa823aa0cf2485b",
+      "bytes": 27647
+    },
+    {
+      "path": "assets/audio/glass_shatter_0.ogg",
+      "gitBlob": "b9cbaad034d2da26dffcfbc0bead1abcf595f560",
+      "bytes": 7403
+    },
+    {
+      "path": "assets/audio/glass_shatter_1.ogg",
+      "gitBlob": "e056cdb741e0cc7ae2760dd06ea9556feebe9c19",
+      "bytes": 8400
+    },
+    {
+      "path": "assets/audio/helicopter_loop.ogg",
+      "gitBlob": "10eb1ea9afe9c99fcdc2e1f832c75859507d956b",
+      "bytes": 13831
+    },
+    {
+      "path": "assets/audio/impact_sub_deep.ogg",
+      "gitBlob": "510ac8421211682e4e3edb3df1769e8f71ee9b1d",
+      "bytes": 14317
+    },
+    {
+      "path": "assets/audio/impact_sub_deep_2.ogg",
+      "gitBlob": "a59f17869064eaf4eae14c722c60f55cef3f2e4e",
+      "bytes": 9408
+    },
+    {
+      "path": "assets/audio/laser_heavy_0.ogg",
+      "gitBlob": "1fe6edff924d9b87ad90a3a15c80de9bbd69da37",
+      "bytes": 25566
+    },
+    {
+      "path": "assets/audio/laser_heavy_1.ogg",
+      "gitBlob": "5dfab449e241e67ab6774416bac8b90ea12e0c43",
+      "bytes": 26220
+    },
+    {
+      "path": "assets/audio/laser_heavy_2.ogg",
+      "gitBlob": "2e4f088ebfc9018a05c2a0faab3557dfe7635d14",
+      "bytes": 27440
+    },
+    {
+      "path": "assets/audio/rock_fracture_0.ogg",
+      "gitBlob": "3346d1a9c624d31cdb6d4a67f2b0b405110880eb",
+      "bytes": 12035
+    },
+    {
+      "path": "assets/audio/rock_fracture_1.ogg",
+      "gitBlob": "b5475fad4aedab16084e08e11c6d5a6f6f336b78",
+      "bytes": 11481
+    },
+    {
+      "path": "assets/audio/rock_fracture_2.ogg",
+      "gitBlob": "5bd4f3582815fe023c5ab347f03f66cedab3c46b",
+      "bytes": 11235
+    },
+    {
+      "path": "assets/audio/siren_loop.ogg",
+      "gitBlob": "93f1bc99d745965bacf84a1b77f78023ceab9e11",
+      "bytes": 5632
+    },
+    {
+      "path": "assets/audio/taiko_chudaiko_punch.wav",
+      "gitBlob": "abf080c95377e3259408fc6e84695e2bd9453146",
+      "bytes": 83834
+    },
+    {
+      "path": "assets/audio/taiko_odaiko_deep.wav",
+      "gitBlob": "5abbc9e75c349a54bab8b3f2295b4ca5e10559db",
+      "bytes": 149984
+    },
+    {
+      "path": "assets/audio/titan_drone_deep.ogg",
+      "gitBlob": "25863a808d95624ee3a74e2b4f99a98050807393",
+      "bytes": 189900
+    },
+    {
+      "path": "assets/audio/titan_drone_sub.ogg",
+      "gitBlob": "7171fd880a65753f42f4f7802297215dee335a71",
+      "bytes": 99760
+    },
+    {
+      "path": "assets/audio/victory_fanfare_0.ogg",
+      "gitBlob": "dd420d042a968204d807ccbd7aad92855f96e46b",
+      "bytes": 8650
+    },
+    {
+      "path": "assets/audio/victory_fanfare_1.ogg",
+      "gitBlob": "58c093e3a68354bbbc08d8a574867d1f6ac70110",
+      "bytes": 8707
+    },
+    {
+      "path": "assets/audio/victory_fanfare_steel.ogg",
+      "gitBlob": "90e67d0f36be94f2e46c49e6767072548fb758af",
+      "bytes": 15691
+    },
+    {
+      "path": "assets/audio/warfork_electro_hum.ogg",
+      "gitBlob": "171ec107f30c6baa44345e43b941514ad6029b3f",
+      "bytes": 29433
+    },
+    {
+      "path": "assets/audio/warfork_electro_shock.ogg",
+      "gitBlob": "3ea2e20cdd008f9ffaeb05246b339836e7baa959",
+      "bytes": 5117
+    },
+    {
+      "path": "assets/audio/warfork_grenade_boom.ogg",
+      "gitBlob": "fbda8be8db92606e5cad009fa886ed674e200c2c",
+      "bytes": 22268
+    },
+    {
+      "path": "assets/audio/warfork_plasma_boom.ogg",
+      "gitBlob": "ae1ed8faf746e5fbcae46cab94684a06f42306f2",
+      "bytes": 6177
+    },
+    {
+      "path": "assets/audio/warfork_rocket_boom.ogg",
+      "gitBlob": "e6b8106d6598bb5ca83e8dee269284f3989a4afb",
+      "bytes": 37548
+    },
+    {
+      "path": "assets/audio/whoosh_launch.ogg",
+      "gitBlob": "9372211eca9d233aa9c497b4a6c434f3fbd7f07a",
+      "bytes": 21336
+    },
+    {
+      "path": "assets/audio/wing_whoosh.wav",
+      "gitBlob": "aa444c1b7f5f665d4a7d2bcfcd5d72575b8fe24b",
+      "bytes": 77248
+    },
+    {
+      "path": "assets/models/north-broad/ANTIGRAVITY.md",
+      "gitBlob": "5122344fb09dc66a78e18fd78db89879f0d3d8e3",
+      "bytes": 3392
+    },
+    {
+      "path": "assets/models/north-broad/broad-street-manifest.json",
+      "gitBlob": "a6db0522f0bd11c40e43b37db3d75c82b76ea7c3",
+      "bytes": 4270
+    },
+    {
+      "path": "assets/models/north-broad/manifest.json",
+      "gitBlob": "4845f9eb0d9ef7a18e06c5814ab60727021016f3",
+      "bytes": 3460
+    },
+    {
+      "path": "assets/models/north-broad/models/1003388.glb",
+      "gitBlob": "751b7d88403272896bd94454f947c0671d0ebd76",
+      "bytes": 95516
+    },
+    {
+      "path": "assets/models/north-broad/models/1005656.glb",
+      "gitBlob": "023f4542662746869c5ea73a1f7550cc524ef72e",
+      "bytes": 161764
+    },
+    {
+      "path": "assets/models/north-broad/models/1007132.glb",
+      "gitBlob": "42f22858e5f3b555dba7d0deb1dcde3e5b97e0b5",
+      "bytes": 115036
+    },
+    {
+      "path": "assets/models/north-broad/models/1007133.glb",
+      "gitBlob": "be73440dc4c9c6729c12728a88e0fb42ff3df50f",
+      "bytes": 109572
+    },
+    {
+      "path": "assets/models/north-broad/models/1007134.glb",
+      "gitBlob": "1dc46bd71b748db6d3c02430138b6b7909ac1b68",
+      "bytes": 108940
+    },
+    {
+      "path": "assets/models/north-broad/models/1051326.glb",
+      "gitBlob": "85c41093bc619f8f305cfb413cc2404a3acf6f17",
+      "bytes": 67164
+    },
+    {
+      "path": "assets/models/north-broad/models/1508518.glb",
+      "gitBlob": "3d77ee4e1885ddf81e074b41c302d2e784f6448f",
+      "bytes": 140740
+    },
+    {
+      "path": "assets/models/north-broad/models/1525758.glb",
+      "gitBlob": "2cac927c0edd0e0b8bef27c8af1fabcca259d55a",
+      "bytes": 141888
+    },
+    {
+      "path": "assets/models/north-broad/models/1536711.glb",
+      "gitBlob": "c9a73c9a652f7fc51c0f2b2e473984fb6aaf04e8",
+      "bytes": 136412
+    },
+    {
+      "path": "assets/models/north-broad/models/1536713.glb",
+      "gitBlob": "d0b2162e21109ba2a4fc3903790de6daef0bbc29",
+      "bytes": 113160
+    },
+    {
+      "path": "assets/models/north-broad/models/1542243.glb",
+      "gitBlob": "7e4eae3325300e6f4a1c40334b865afea271f9a6",
+      "bytes": 125092
+    },
+    {
+      "path": "assets/models/north-broad/models/watts-example.glb",
+      "gitBlob": "6d773ecdf3058433fe6a207615e89d8bbed5b1e7",
+      "bytes": 32980
+    },
+    {
+      "path": "assets/tech-freire-play-mesh-v1.bin",
+      "gitBlob": "85c6421af14f1195831d3569c4952235bdf8acd7",
+      "bytes": 1316092
+    },
+    {
+      "path": "assets/vfx/flame03.webp",
+      "gitBlob": "7313992ec0ac964b72a5884ad5ef22561906db3e",
+      "bytes": 333694
+    },
+    {
+      "path": "assets/vfx/manifest.json",
+      "gitBlob": "88b03dd06e3c3a548e461c32e4b5adb920aff732",
+      "bytes": 1789
+    },
+    {
+      "path": "assets/vfx/wispy-smoke03.webp",
+      "gitBlob": "a9aeb947c23e9d773c4428f95f5765c2e5c86314",
+      "bytes": 354794
+    },
+    {
+      "path": "assets/visuals/asphalt-albedo.jpg",
+      "gitBlob": "079b600088f3473cc44d9585dc9022ee790abdd8",
+      "bytes": 55854
+    },
+    {
+      "path": "assets/visuals/asphalt-normal.png",
+      "gitBlob": "64cb47f0a88bbf2cdb9c02e3e8a680a0b424d56b",
+      "bytes": 616835
+    },
+    {
+      "path": "assets/visuals/asphalt-rough.png",
+      "gitBlob": "73bb11d53888edd36e7b78d813bc6cbc09eee238",
+      "bytes": 112407
+    },
+    {
+      "path": "assets/visuals/brick-albedo.jpg",
+      "gitBlob": "036cf2fc2fe1c60c73486335051dc7b467be6ae1",
+      "bytes": 51505
+    },
+    {
+      "path": "assets/visuals/brick-normal.png",
+      "gitBlob": "300a1be8784f1fee40d93a56c9d7fee3c0625767",
+      "bytes": 222663
+    },
+    {
+      "path": "assets/visuals/brick-rough.png",
+      "gitBlob": "cdca97e3124f76f3acbb99e49357fc5dc2080961",
+      "bytes": 99833
+    },
+    {
+      "path": "assets/visuals/concrete-albedo.jpg",
+      "gitBlob": "6428353394996b8158351681f09d1e5d14633e1c",
+      "bytes": 51305
+    },
+    {
+      "path": "assets/visuals/concrete-normal.png",
+      "gitBlob": "e7e8047b76e1d91e5889621ec47e621eab7c9b87",
+      "bytes": 215651
+    },
+    {
+      "path": "assets/visuals/concrete-rough.png",
+      "gitBlob": "6c2942f2bd2c38499380f815def2385c45f049e1",
+      "bytes": 99802
+    },
+    {
+      "path": "assets/visuals/cracks.png",
+      "gitBlob": "24a978ca3f83adfd93fcf027a32ba1838666a34a",
+      "bytes": 3073
+    },
+    {
+      "path": "assets/visuals/dust.png",
+      "gitBlob": "5e6393491d1917dbe6dcecd9c49cd070c9e015e8",
+      "bytes": 65123
+    },
+    {
+      "path": "assets/visuals/flame.png",
+      "gitBlob": "b210f2fcd07f56f2591701765fe0564f8350de3c",
+      "bytes": 25046
+    },
+    {
+      "path": "assets/visuals/flash.png",
+      "gitBlob": "99ddfa6ab9d15130e355ab719fd6933f2eb55b6f",
+      "bytes": 18071
+    },
+    {
+      "path": "assets/visuals/limestone-albedo.jpg",
+      "gitBlob": "19615c4f5226369975da19d6f36c584720ed8e38",
+      "bytes": 51363
+    },
+    {
+      "path": "assets/visuals/limestone-normal.png",
+      "gitBlob": "d6cd365b27aad4c0d3b35fd2b65a06fbc67a6bfa",
+      "bytes": 85104
+    },
+    {
+      "path": "assets/visuals/limestone-rough.png",
+      "gitBlob": "777ad9e8c0fc6c5231ec716bab362c1bd231b04b",
+      "bytes": 99849
+    },
+    {
+      "path": "assets/visuals/metal-albedo.jpg",
+      "gitBlob": "90eb8a05e4e200e2398c5bc7aaf5d418a5a363b4",
+      "bytes": 32463
+    },
+    {
+      "path": "assets/visuals/metal-normal.png",
+      "gitBlob": "77b8a8554670677bfb9b97a8ca6b2a6662bacfb0",
+      "bytes": 138247
+    },
+    {
+      "path": "assets/visuals/metal-rough.png",
+      "gitBlob": "f0198f6b75759a7e593dfe1bd6de18bc21e6d94e",
+      "bytes": 99563
+    },
+    {
+      "path": "assets/visuals/meteor-albedo.jpg",
+      "gitBlob": "77ff074ebbd4970b1633ba9870af3915ff320b1e",
+      "bytes": 36660
+    },
+    {
+      "path": "assets/visuals/meteor-normal.png",
+      "gitBlob": "58794c1f3cf155c7e49e183d5eba1c72af9c2952",
+      "bytes": 428855
+    },
+    {
+      "path": "assets/visuals/meteor-rough.png",
+      "gitBlob": "935405d54465760db4db9ad77ce29ca2bef3d4e9",
+      "bytes": 52872
+    },
+    {
+      "path": "assets/visuals/roof-albedo.jpg",
+      "gitBlob": "3c2bdabe7654a744526d4ad1fc98a703913b878c",
+      "bytes": 52203
+    },
+    {
+      "path": "assets/visuals/roof-normal.png",
+      "gitBlob": "55619cabb2f2f5404a31cc9b89f40aec58191060",
+      "bytes": 409944
+    },
+    {
+      "path": "assets/visuals/roof-rough.png",
+      "gitBlob": "22fa197855085149a26a8a1869b2161236c42f89",
+      "bytes": 100295
+    },
+    {
+      "path": "assets/visuals/smoke.png",
+      "gitBlob": "07698e7e9b0d24476cbe5cf345d9f8556590da5e",
+      "bytes": 46507
+    },
+    {
+      "path": "broad-street/2231-facade.mjs",
+      "gitBlob": "f2758b8a5ed8e6b7834f6afa9fd6b7b6a6bd2e8c",
+      "bytes": 3853
+    },
+    {
+      "path": "broad-street/2233-facade.mjs",
+      "gitBlob": "7210def4555d0698e026bc9b9eb40dce04612d34",
+      "bytes": 10282
+    },
+    {
+      "path": "broad-street/2233-neighborhood-qa.html",
+      "gitBlob": "06124d932dd2004c1742649afe0804bddc20a99a",
+      "bytes": 2763
+    },
+    {
+      "path": "broad-street/2233-neighborhood-qa.mjs",
+      "gitBlob": "d9a50f8874248dc160f578ffadb3883e8d54b264",
+      "bytes": 8697
+    },
+    {
+      "path": "broad-street/2233-qa.html",
+      "gitBlob": "4bc9a71fc85974031c43fbf383245c6d34de0a35",
+      "bytes": 4105
+    },
+    {
+      "path": "broad-street/2233-qa.mjs",
+      "gitBlob": "a1859bb06403aad6a76b9a418d0a752ca4b832ae",
+      "bytes": 9173
+    },
+    {
+      "path": "broad-street/2235-37-facade.mjs",
+      "gitBlob": "d1e2ec338fdd3ac50e242be31d37ed2c4e13d431",
+      "bytes": 2440
+    },
+    {
+      "path": "broad-street/2239-facade.mjs",
+      "gitBlob": "a50bd61cd24b65f89e3a15c54f25670a029dc4ad",
+      "bytes": 9938
+    },
+    {
+      "path": "broad-street/2239-qa.html",
+      "gitBlob": "c6ffb5ddf4a627731a06077b86076516b3a8eaaa",
+      "bytes": 4044
+    },
+    {
+      "path": "broad-street/2239-qa.mjs",
+      "gitBlob": "687456f71bf828c3610f6227342b9b6e2c13c885",
+      "bytes": 8747
+    },
+    {
+      "path": "broad-street/2241-facade.mjs",
+      "gitBlob": "c95ab26cd3bb64720d0076140c498df0074f1da7",
+      "bytes": 7864
+    },
+    {
+      "path": "broad-street/2241-qa.html",
+      "gitBlob": "7dba6194d2148de416f473bca5aa323a3e42c64b",
+      "bytes": 4043
+    },
+    {
+      "path": "broad-street/2241-qa.mjs",
+      "gitBlob": "d917c966e838d234ae805b5364d517d0e474bbe1",
+      "bytes": 8764
+    },
+    {
+      "path": "broad-street/2243-facade.mjs",
+      "gitBlob": "31d8fdf3b32b4b354b5530784b7fbe33260951b5",
+      "bytes": 7007
+    },
+    {
+      "path": "broad-street/2253-facade.mjs",
+      "gitBlob": "a243744ef35ee9debf86e61a9d172c4a8689359b",
+      "bytes": 3396
+    },
+    {
+      "path": "broad-street/2255-facade.mjs",
+      "gitBlob": "e2e28a77f6b55f0faa37b59201afb26117a6d2cb",
+      "bytes": 1560
+    },
+    {
+      "path": "broad-street/FRONTAGE_REVIEW_14.json",
+      "gitBlob": "6297f099a59fed4e9d05e8019574d14e085442a0",
+      "bytes": 6277
+    },
+    {
+      "path": "broad-street/OPENING_SURVEY_REVIEW_15.json",
+      "gitBlob": "26b545b2476920ddafbe92cbf194c42f1284097f",
+      "bytes": 34307
+    },
+    {
+      "path": "broad-street/OPENING_SURVEY_REVIEW_18.json",
+      "gitBlob": "342a9cae32088a115f9c4faaf5babc328fc87c26",
+      "bytes": 47212
+    },
+    {
+      "path": "broad-street/REVIEW20_60_STRUCTURE_AUDIT.json",
+      "gitBlob": "beee9efcdae2dfad5632bf111052a833aeb11de1",
+      "bytes": 63380
+    },
+    {
+      "path": "broad-street/aerial.js",
+      "gitBlob": "45645a5eac401feab3669de82faaf15cc80f9f62",
+      "bytes": 1425
+    },
+    {
+      "path": "broad-street/assessment.js",
+      "gitBlob": "d8d466c1a668d4a80b0b2b0fbd6b485c855e617a",
+      "bytes": 8556
+    },
+    {
+      "path": "broad-street/audit-school-palette.mjs",
+      "gitBlob": "82fdb5f60587b64479424b005f69725907969e83",
+      "bytes": 3021
+    },
+    {
+      "path": "broad-street/block-ground-review37.mjs",
+      "gitBlob": "6c3a40b2195f00f90ce72ed7a79d3ef8b7c55815",
+      "bytes": 4475
+    },
+    {
+      "path": "broad-street/boston-frontage-audit.mjs",
+      "gitBlob": "0872ff0c5c30e309e7c2c35e321191cae8f5cbd6",
+      "bytes": 1974
+    },
+    {
+      "path": "broad-street/boston-frontage.mjs",
+      "gitBlob": "7ec306cd34b4419f7ca102afc7f3c364371c5f49",
+      "bytes": 1170
+    },
+    {
+      "path": "broad-street/boston-masonry-audit.mjs",
+      "gitBlob": "2d64c04c88ccb01ce0b4ecf801323890d080073c",
+      "bytes": 3000
+    },
+    {
+      "path": "broad-street/boston-masonry.mjs",
+      "gitBlob": "fd21057f527d9521c8e6ef948bc5bc21e006ec7f",
+      "bytes": 2085
+    },
+    {
+      "path": "broad-street/broad-2241-39-sash-audit.mjs",
+      "gitBlob": "76a202be9460094ce6c62414accb2c239a3bae84",
+      "bytes": 2241
+    },
+    {
+      "path": "broad-street/broad-2243-material-audit.mjs",
+      "gitBlob": "b6fd329fb6a7e99bb0a4fa3fcf01b9b45d1578d3",
+      "bytes": 2364
+    },
+    {
+      "path": "broad-street/broad-2245-47-facade-audit.mjs",
+      "gitBlob": "11cf037f50b5ca7b909768bb4121fee0e7b2a1a8",
+      "bytes": 1889
+    },
+    {
+      "path": "broad-street/broad-2251-entry-detail-audit.mjs",
+      "gitBlob": "7906af204ef0cc32666a66d24b52b1a9d3692c06",
+      "bytes": 2165
+    },
+    {
+      "path": "broad-street/broad-2251-storefront-audit.mjs",
+      "gitBlob": "7fb03a4549002804339fef0a5ae1d45be2c1bbd4",
+      "bytes": 2062
+    },
+    {
+      "path": "broad-street/broad-2253-55-material-audit.mjs",
+      "gitBlob": "dee6f1af3f8496940ff3fd9521e6e5f2cdffb723",
+      "bytes": 2024
+    },
+    {
+      "path": "broad-street/broad-contact-screen.mjs",
+      "gitBlob": "95e6766f118f7840c2597366be6b57215d957d47",
+      "bytes": 3576
+    },
+    {
+      "path": "broad-street/broad-frontage-pass16.mjs",
+      "gitBlob": "0ab67dbbb50298146cd3ec4ecc01d3f562a4b157",
+      "bytes": 8271
+    },
+    {
+      "path": "broad-street/broad-frontage-pass17.mjs",
+      "gitBlob": "0b0e6d8e68fad2e056c6be2d42f1391946b17b63",
+      "bytes": 3829
+    },
+    {
+      "path": "broad-street/broad-frontage-pass18.mjs",
+      "gitBlob": "900639116230ce3118ee7b9b8f5cd988e785fd8e",
+      "bytes": 7236
+    },
+    {
+      "path": "broad-street/broad-frontage-pass19.mjs",
+      "gitBlob": "8db8c7a742245749b71f5c5abccbebf97cbf05cf",
+      "bytes": 3293
+    },
+    {
+      "path": "broad-street/broad-frontage-pass20.mjs",
+      "gitBlob": "f66537099945c167666d3e62ada3d2e6c00d5527",
+      "bytes": 3355
+    },
+    {
+      "path": "broad-street/broad-frontage-pass21.mjs",
+      "gitBlob": "82a71a75dddaff1164e1260effcb01e1e7c23a4e",
+      "bytes": 3680
+    },
+    {
+      "path": "broad-street/broad-street-grid-data.mjs",
+      "gitBlob": "e784528a753819f1607446209d36e3e8ac57c83d",
+      "bytes": 946
+    },
+    {
+      "path": "broad-street/broad-street-surface-review35.mjs",
+      "gitBlob": "162620add1f5b0cd64d7c3088dbff895e3b2bd7d",
+      "bytes": 7225
+    },
+    {
+      "path": "broad-street/build-info.json",
+      "gitBlob": "dcbdd5c5e4edb3a1363b973f1589df954b7de502",
+      "bytes": 33318
+    },
+    {
+      "path": "broad-street/building-id-registry.json",
+      "gitBlob": "6b0ad37292002eb2ae39c61e54a678863b7adc64",
+      "bytes": 1394
+    },
+    {
+      "path": "broad-street/buildings.json",
+      "gitBlob": "b44aac5077af841ca122cd213687a40863d4bc9d",
+      "bytes": 18496
+    },
+    {
+      "path": "broad-street/chronology-policy-20.mjs",
+      "gitBlob": "a057615f538a48f5d0d5e3ccbda7342aee1bc86b",
+      "bytes": 1265
+    },
+    {
+      "path": "broad-street/city-aerial-0.jpg",
+      "gitBlob": "9c782d15c79e6c6c239866f7a1779b90f5b75c9d",
+      "bytes": 527022
+    },
+    {
+      "path": "broad-street/city-aerial-1.jpg",
+      "gitBlob": "bde6d55d7985b93985e2427eae158f786f311438",
+      "bytes": 523161
+    },
+    {
+      "path": "broad-street/city-aerial-2.jpg",
+      "gitBlob": "c2f9fd410b35ab992e70490c0a36046f455fe354",
+      "bytes": 519109
+    },
+    {
+      "path": "broad-street/collect-park-fixture.mjs",
+      "gitBlob": "d0c3207d988a42fc3d758af86ab4705d1699d01b",
+      "bytes": 5531
+    },
+    {
+      "path": "broad-street/commercial-facades-20.mjs",
+      "gitBlob": "1d17a406694167e331beb854307c38ef28a74821",
+      "bytes": 19689
+    },
+    {
+      "path": "broad-street/dated-sign-art-11.mjs",
+      "gitBlob": "cc0b010741deb7b877eab51ef3a07d64ed96ac60",
+      "bytes": 1747
+    },
+    {
+      "path": "broad-street/district-contact-audit.mjs",
+      "gitBlob": "8c5850ca1382b56d3042e2d35eb31c913a57cada",
+      "bytes": 4849
+    },
+    {
+      "path": "broad-street/district-contact-summary.html",
+      "gitBlob": "5f7c3a87942c926f7c7b6a6e177ec114223ebe11",
+      "bytes": 18415
+    },
+    {
+      "path": "broad-street/district-geometry.js",
+      "gitBlob": "73707703e41f1349ffc7bdbbd4f25b1ebde00ec8",
+      "bytes": 5854
+    },
+    {
+      "path": "broad-street/district.js",
+      "gitBlob": "77d87f28405673e0405d1418ce55e822c7844df5",
+      "bytes": 27569
+    },
+    {
+      "path": "broad-street/elevation-fallback.js",
+      "gitBlob": "ab9d778308599d1028cbafd7fb6cab930707b4da",
+      "bytes": 11739
+    },
+    {
+      "path": "broad-street/facade-supports-11.mjs",
+      "gitBlob": "7a933273a9b44520b62b7a8fc5bad25d6e47b5c5",
+      "bytes": 5212
+    },
+    {
+      "path": "broad-street/footprints.html",
+      "gitBlob": "5bb1caaacd6620f18cc5ae0b2eabd925b973c204",
+      "bytes": 18104
+    },
+    {
+      "path": "broad-street/frontage-before.js",
+      "gitBlob": "7ea05ac351a022c4691588d2a80435d1bf313842",
+      "bytes": 13210
+    },
+    {
+      "path": "broad-street/frontage-details.js",
+      "gitBlob": "3cc0deb5196c6784509dcbd8fd21c29bf5bce655",
+      "bytes": 3113
+    },
+    {
+      "path": "broad-street/frontage-review-14.mjs",
+      "gitBlob": "54eab20d8838b98cb4884694cb8f76094f0244db",
+      "bytes": 8503
+    },
+    {
+      "path": "broad-street/full-scene-startup-audit.mjs",
+      "gitBlob": "be6c1bfae856e1c9c1dd286d0565660729e81737",
+      "bytes": 2960
+    },
+    {
+      "path": "broad-street/historic-window-cornice-11.mjs",
+      "gitBlob": "9acaa26024485e7c3d9933468a7a3c7a7cc22d35",
+      "bytes": 1263
+    },
+    {
+      "path": "broad-street/index.html",
+      "gitBlob": "9a2d879b4016b84e0d65fd401bc460f59eda7cae",
+      "bytes": 11154
+    },
+    {
+      "path": "broad-street/interiors.js",
+      "gitBlob": "11ddb959d3dcf3e3c4cd516dcde54c1f5d3b4dd7",
+      "bytes": 6201
+    },
+    {
+      "path": "broad-street/junction-approaches-review36.mjs",
+      "gitBlob": "58b0c09169d40c742b1657dce6a7527c79d69a0d",
+      "bytes": 2866
+    },
+    {
+      "path": "broad-street/landmark-fidelity-21.mjs",
+      "gitBlob": "dc55816b3f0c098a6736db44269c75508c7e3ecd",
+      "bytes": 9162
+    },
+    {
+      "path": "broad-street/landmarks.js",
+      "gitBlob": "6b25d2fd5815a5f2dbf5e0b3a30a8a567251916b",
+      "bytes": 2980
+    },
+    {
+      "path": "broad-street/liacouras-access-audit.mjs",
+      "gitBlob": "0d17547f395e14c816dc79c36315626904e842e8",
+      "bytes": 4233
+    },
+    {
+      "path": "broad-street/map-accuracy.mjs",
+      "gitBlob": "2942e16944d5cd82416cc12f0ddc68919986cdda",
+      "bytes": 11368
+    },
+    {
+      "path": "broad-street/mapped-data.json",
+      "gitBlob": "bf8cfeb1cba91afc042862c87fc48e6148a67856",
+      "bytes": 80464
+    },
+    {
+      "path": "broad-street/mapped-geometry-review13.js",
+      "gitBlob": "50352b861cffd7082471d3d21fd7c531d64c3a98",
+      "bytes": 15483
+    },
+    {
+      "path": "broad-street/mapped-geometry.js",
+      "gitBlob": "5a4cc3fa0eae6db0e10fcf35abe1dc39cf9d24d0",
+      "bytes": 22712
+    },
+    {
+      "path": "broad-street/mapped-rows.mjs",
+      "gitBlob": "acbd2cf38bdc2f8564c76e5b24413e913e805808",
+      "bytes": 992
+    },
+    {
+      "path": "broad-street/mapped.html",
+      "gitBlob": "f7f67f4793adf35e27bd536ef070b24253693a39",
+      "bytes": 14012
+    },
+    {
+      "path": "broad-street/mapped.js",
+      "gitBlob": "c00f96884e2ef3b1a093616f65f32fa7af7d52d9",
+      "bytes": 29284
+    },
+    {
+      "path": "broad-street/mcdonalds-finishes.mjs",
+      "gitBlob": "db9be250bf37b0f5259e2dbc5d91a2e8593bf139",
+      "bytes": 6259
+    },
+    {
+      "path": "broad-street/mcdonalds-gis-snapshot.mjs",
+      "gitBlob": "b92b7a303a2d6ba42a9969c788a88984e83d1157",
+      "bytes": 1307
+    },
+    {
+      "path": "broad-street/mcdonalds-qa.html",
+      "gitBlob": "d3aa35226e40cab0ec1a8d1148196ae209998f0d",
+      "bytes": 3881
+    },
+    {
+      "path": "broad-street/mcdonalds-qa.mjs",
+      "gitBlob": "2cccab591a41971d0628db98488cfc8df5db7532",
+      "bytes": 13641
+    },
+    {
+      "path": "broad-street/mcdonalds-roof-16.mjs",
+      "gitBlob": "f5b10fca52af7e7445fc880f627e3d3d14ac93e6",
+      "bytes": 1824
+    },
+    {
+      "path": "broad-street/mcdonalds-shared-preview.mjs",
+      "gitBlob": "97ca081e99f7168d79e2b2336385c1f5ec4a1bfe",
+      "bytes": 2350
+    },
+    {
+      "path": "broad-street/mcdonalds-support-audit.mjs",
+      "gitBlob": "f40b9011a8ec123d1b53c2ae9f70927b310a9bd4",
+      "bytes": 4086
+    },
+    {
+      "path": "broad-street/model-viewer.js",
+      "gitBlob": "7d477598e989854306f85585918b15ef564bb0f2",
+      "bytes": 4418
+    },
+    {
+      "path": "broad-street/model-visibility-qa.mjs",
+      "gitBlob": "64fb19276243e4170c1502e9dea2ca173b4fca30",
+      "bytes": 1128
+    },
+    {
+      "path": "broad-street/opening-review-40.html",
+      "gitBlob": "c225e40bdf9432bb5a37033db05250d0e1c2b8ff",
+      "bytes": 7251
+    },
+    {
+      "path": "broad-street/opening-survey-15.mjs",
+      "gitBlob": "d966053128dcd81bfc68911c3ba60fd7560fc53d",
+      "bytes": 28534
+    },
+    {
+      "path": "broad-street/park-2250-52-porch-audit.mjs",
+      "gitBlob": "fb74ce68ea23b01f9f53eb5694977be78759e6db",
+      "bytes": 3248
+    },
+    {
+      "path": "broad-street/park-2316-frontage.mjs",
+      "gitBlob": "0585c6ec77e49dab431b8cad172b69bcaa3a727b",
+      "bytes": 3112
+    },
+    {
+      "path": "broad-street/park-2318-frontage.mjs",
+      "gitBlob": "9eb538b72fd455ff4908aa7ee0a1e9724d643ba7",
+      "bytes": 3023
+    },
+    {
+      "path": "broad-street/park-2328-32-frontages.mjs",
+      "gitBlob": "b56a14868948b9a8b89e846a2fb027669e291a9b",
+      "bytes": 5291
+    },
+    {
+      "path": "broad-street/park-2336-38-frontages.mjs",
+      "gitBlob": "1e31d22603e457f98432d0307ad36933e9f073c5",
+      "bytes": 6844
+    },
+    {
+      "path": "broad-street/park-2350-56-frontages.mjs",
+      "gitBlob": "644a48857724b948ffb1752176f872bb89af3236",
+      "bytes": 5558
+    },
+    {
+      "path": "broad-street/park-2428-frontage.mjs",
+      "gitBlob": "95791f2e61367df12a7d4655cb9f02ff5faba58d",
+      "bytes": 4776
+    },
+    {
+      "path": "broad-street/park-2430-32-frontages.mjs",
+      "gitBlob": "60d16bbee561f267c405e21e20dce8ca2a146661",
+      "bytes": 6146
+    },
+    {
+      "path": "broad-street/park-contact-audit.mjs",
+      "gitBlob": "85907069f624e7a98581b60a48e535bb17c0bea1",
+      "bytes": 8762
+    },
+    {
+      "path": "broad-street/park-facades-20.mjs",
+      "gitBlob": "44682aa35f332ab6c0d4563b60ce820997bcb9f3",
+      "bytes": 16183
+    },
+    {
+      "path": "broad-street/park-masonry-audit.mjs",
+      "gitBlob": "904cc73ed8cbd94f050be98fd78f7a7e32b89706",
+      "bytes": 4310
+    },
+    {
+      "path": "broad-street/park-masonry.mjs",
+      "gitBlob": "ca0eeec0fb9243c80fc14d7413e1e279ccb7f17e",
+      "bytes": 709
+    },
+    {
+      "path": "broad-street/park13-integration/park13-GIS-precise-20261127.json",
+      "gitBlob": "d32514e60d57ed2818efb74deea2e026f54be9a9",
+      "bytes": 247935
+    },
+    {
+      "path": "broad-street/park13-integration/park13-background.mjs",
+      "gitBlob": "c4d91a50cdd74ae39830737052b7595ed6ea7378",
+      "bytes": 25383
+    },
+    {
+      "path": "broad-street/park13-integration/park13-campus-links-20261127.json",
+      "gitBlob": "1dd6a650c770048b648530f6a1e6b6417dc6b04e",
+      "bytes": 57885
+    },
+    {
+      "path": "broad-street/park13-integration/park13-diamond-seam-20261127.json",
+      "gitBlob": "64019b1d0581d9ddbef9f9f7801be5e7c3442e01",
+      "bytes": 4617
+    },
+    {
+      "path": "broad-street/park13-integration/park13-polygon-overlap.mjs",
+      "gitBlob": "3c99db147855d001bf367f8774b50ce389ad9ae8",
+      "bytes": 3470
+    },
+    {
+      "path": "broad-street/park13-integration/park13-public-realm-20261127.json",
+      "gitBlob": "b6c75aebd10a2d85c75ae1e3f6efafbd4c7e03cb",
+      "bytes": 286998
+    },
+    {
+      "path": "broad-street/park13-integration/park13-southern-20261127.json",
+      "gitBlob": "3bd7d3da733dd7db16939578473c75d1486fd9d4",
+      "bytes": 35628
+    },
+    {
+      "path": "broad-street/park13-integration/park13-southern-realm-full-20261127.json",
+      "gitBlob": "f0029743d84436928868f10c19828d2b32d30589",
+      "bytes": 141576
+    },
+    {
+      "path": "broad-street/park13-integration/park13-tree-import.mjs",
+      "gitBlob": "0f09837de0dc36f7c385ab0999fb608734f26f9b",
+      "bytes": 4858
+    },
+    {
+      "path": "broad-street/park13-integration/watts-antigravity.mjs",
+      "gitBlob": "cb4cf290a98f46c8e1eb73d2e891f387a544c9ff",
+      "bytes": 15921
+    },
+    {
+      "path": "broad-street/public-landscape-review39.mjs",
+      "gitBlob": "0f3b368db15512a038c9d49cc5f28aded28b8acc",
+      "bytes": 3349
+    },
+    {
+      "path": "broad-street/public-realm-review38.mjs",
+      "gitBlob": "a66b112f7db663c58d085cbd38d315811b65e59d",
+      "bytes": 5483
+    },
+    {
+      "path": "broad-street/public-surface-review40.mjs",
+      "gitBlob": "5b04b40f8c856667278b0458070b59e6e2598d47",
+      "bytes": 3258
+    },
+    {
+      "path": "broad-street/reference-lookup.js",
+      "gitBlob": "345252af0789d575614e84515237388e4ac3ab2c",
+      "bytes": 9467
+    },
+    {
+      "path": "broad-street/reference-manifest.json",
+      "gitBlob": "47b6fadb107952541e1edc774ec9bdd5eb84afd1",
+      "bytes": 35
+    },
+    {
+      "path": "broad-street/residence-facade-audit.mjs",
+      "gitBlob": "13b07deb1548d717f206ab13f5c24d9354bbbd3b",
+      "bytes": 3595
+    },
+    {
+      "path": "broad-street/residence-roof-audit.mjs",
+      "gitBlob": "02a6229bdd0c42e14ee5b3af15ce0389a357593a",
+      "bytes": 2400
+    },
+    {
+      "path": "broad-street/residence-roof.mjs",
+      "gitBlob": "ef2cd4250034ceaf026005e1c73b866ecf97dba5",
+      "bytes": 1336
+    },
+    {
+      "path": "broad-street/review-20.html",
+      "gitBlob": "70123f67863be45645d675ebf1c2698b23da72cc",
+      "bytes": 6410
+    },
+    {
+      "path": "broad-street/review-60.html",
+      "gitBlob": "6778cedfe7cb429c759d92c6e6ecf0507dc6af27",
+      "bytes": 4431
+    },
+    {
+      "path": "broad-street/review.html",
+      "gitBlob": "8ed38ebf9c7b5a1cb9ebea1195426ce2abce99a2",
+      "bytes": 16399
+    },
+    {
+      "path": "broad-street/school-fbx-qa.html",
+      "gitBlob": "075f886f920a2b7c694936963de655f24be4068f",
+      "bytes": 1991
+    },
+    {
+      "path": "broad-street/school-fbx-qa.mjs",
+      "gitBlob": "47a790d7692cd666c3e82b32b0b8a5329e332fb4",
+      "bytes": 5254
+    },
+    {
+      "path": "broad-street/school-front.js",
+      "gitBlob": "860a3094c599f25bd7f8a213ffd4bd2c68ab7063",
+      "bytes": 730
+    },
+    {
+      "path": "broad-street/school-glazing-audit.mjs",
+      "gitBlob": "fa8c0780ac3a14ef2fd09cb5aa554bea5c9f3900",
+      "bytes": 2948
+    },
+    {
+      "path": "broad-street/school-material-coverage-audit.mjs",
+      "gitBlob": "239fdcae2791e495449f1a1767bd04eea8fc810d",
+      "bytes": 2346
+    },
+    {
+      "path": "broad-street/school-original-fbx.mjs",
+      "gitBlob": "78612be7d806aa97517fa73cc5450d6ab3838ad9",
+      "bytes": 6589
+    },
+    {
+      "path": "broad-street/school-source-contact-audit.mjs",
+      "gitBlob": "67f0ed5f6ee3eb0cef194e6b8db29ef206083da0",
+      "bytes": 4426
+    },
+    {
+      "path": "broad-street/secondary-contact.mjs",
+      "gitBlob": "f57127e7fd062012e26af8754e4ccce0bd6a7455",
+      "bytes": 3282
+    },
+    {
+      "path": "broad-street/secondary-roofs-review43.mjs",
+      "gitBlob": "1d2f694f4f5c1a86f7ad5c158c6fd889e9e131e2",
+      "bytes": 2131
+    },
+    {
+      "path": "broad-street/six-building-pass13.mjs",
+      "gitBlob": "7aeb7c1ace30a65c55758dab290ed9346d3ef251",
+      "bytes": 13355
+    },
+    {
+      "path": "broad-street/six-building-pass14.mjs",
+      "gitBlob": "0c6c4798a62e91d204465c5c45d154e5b9233ec0",
+      "bytes": 9178
+    },
+    {
+      "path": "broad-street/six-building-pass15.mjs",
+      "gitBlob": "9e9f234759ea00118ca36dc5866dd0480641a81a",
+      "bytes": 11453
+    },
+    {
+      "path": "broad-street/south-broad-roofs.mjs",
+      "gitBlob": "6a23e2c5c8b2401d88bf5201f2d639ef3f267454",
+      "bytes": 2133
+    },
+    {
+      "path": "broad-street/south-district-review25.mjs",
+      "gitBlob": "8b7b64659c507c5cfa28ae80bacc2a568b87d02e",
+      "bytes": 38937
+    },
+    {
+      "path": "broad-street/south-roof-audit.mjs",
+      "gitBlob": "6d70d6f6439c0dd585e401c10292a2dc660abef3",
+      "bytes": 2142
+    },
+    {
+      "path": "broad-street/street.html",
+      "gitBlob": "35993be4ff1d786a6dcffb16d0e2c57ed6348022",
+      "bytes": 3302
+    },
+    {
+      "path": "broad-street/street.js",
+      "gitBlob": "6574d62162655fc9bb1b2ed221d2e8909846895a",
+      "bytes": 24527
+    },
+    {
+      "path": "broad-street/studio.js",
+      "gitBlob": "0eb608bc4d1bca188679f773b8d186a6546297d1",
+      "bytes": 20595
+    },
+    {
+      "path": "broad-street/vendor/FBXLoader.bundle.mjs",
+      "gitBlob": "43d0c19592ac1af64a78cd131d45f3d4cf8a32d9",
+      "bytes": 108582
+    },
+    {
+      "path": "broad-street/vendor/three.module.js",
+      "gitBlob": "0bcc7a286da2c115853ceec9deea19923e10ddc1",
+      "bytes": 1272972
+    },
+    {
+      "path": "broad-street/version-badge.css",
+      "gitBlob": "af29b337c675090c4f920629b7a62f41faadc3f7",
+      "bytes": 990
+    },
+    {
+      "path": "broad-street/version-badge.js",
+      "gitBlob": "4047988687f7289547727e4590595bd1204eeb85",
+      "bytes": 1756
+    },
+    {
+      "path": "broad-street/watts-antigravity.mjs",
+      "gitBlob": "0349dc0e50e27c26587a5da147856155d6cbc61a",
+      "bytes": 16074
+    },
+    {
+      "path": "broad-street/watts-rear-contact-sample.mjs",
+      "gitBlob": "581d7d97ef22f9642f448f83774bd0136245f5b0",
+      "bytes": 2185
+    },
+    {
+      "path": "broad-street/york-contact-audit.mjs",
+      "gitBlob": "a7727b50462b3465c85abe785e50df2bd6f532c2",
+      "bytes": 4143
+    },
+    {
+      "path": "broad-street/york-facades.mjs",
+      "gitBlob": "60ca4b4cbba730069216853dfe9a20e8d2d887ac",
+      "bytes": 4578
+    },
+    {
+      "path": "broad-street/york-review.html",
+      "gitBlob": "42a33221cbd09c5a99188ee239779ca3eacb991d",
+      "bytes": 1498
+    },
+    {
+      "path": "broad-street/york-review.mjs",
+      "gitBlob": "3157497ce0eb1acd1fb27086807e337e5634a4d5",
+      "bytes": 3095
+    },
+    {
+      "path": "experiments/live-street-explorer/README.md",
+      "gitBlob": "44013b814c3506da5a48ceb9ec7cb089b0171c25",
+      "bytes": 51347
+    },
+    {
+      "path": "experiments/live-street-explorer/Start-Street-Explorer.cmd",
+      "gitBlob": "cc7ab44779cd8be1848e529b4e23f9dffc095ce3",
+      "bytes": 1013
+    },
+    {
+      "path": "experiments/live-street-explorer/audit-canonical-environment.mjs",
+      "gitBlob": "80e9804e9f2f8c3ceced30e58800d17801f9e8b0",
+      "bytes": 1406
+    },
+    {
+      "path": "experiments/live-street-explorer/collision.test.cjs",
+      "gitBlob": "315064142be19db2d69cabb76093ec4baa64cffb",
+      "bytes": 1709
+    },
+    {
+      "path": "experiments/live-street-explorer/driving.mjs",
+      "gitBlob": "8f3cfabcf6dcade498e737eca45b668b29d02ed1",
+      "bytes": 5715
+    },
+    {
+      "path": "experiments/live-street-explorer/driving.test.mjs",
+      "gitBlob": "a0ebdff3905ef719d050e10b55942322b4ca1f91",
+      "bytes": 2281
+    },
+    {
+      "path": "experiments/live-street-explorer/environment-compatibility.mjs",
+      "gitBlob": "3ed948e1913870348e2be8dbe3c1e09c42a584ea",
+      "bytes": 6018
+    },
+    {
+      "path": "experiments/live-street-explorer/expanded-architecture-shell.js",
+      "gitBlob": "2941eac0b98ed825b25772c0c7c4de6afd48e1e8",
+      "bytes": 3629
+    },
+    {
+      "path": "experiments/live-street-explorer/expanded-shells.json",
+      "gitBlob": "870415aa33da47a106e5594d014d685d3ccded23",
+      "bytes": 47467
+    },
+    {
+      "path": "experiments/live-street-explorer/index.html",
+      "gitBlob": "828d772bf7b9f8d1f1e51668f328af576300b6df",
+      "bytes": 60940
+    },
+    {
+      "path": "experiments/live-street-explorer/local-world-fixture.mjs",
+      "gitBlob": "3e618bd8a97c78ecb55bdfb555779187c437467b",
+      "bytes": 3254
+    },
+    {
+      "path": "experiments/live-street-explorer/milestone09.test.mjs",
+      "gitBlob": "bac01c8c80e2ff819b55c4e1051819a4bb19e12e",
+      "bytes": 2486
+    },
+    {
+      "path": "experiments/live-street-explorer/milestone11.test.mjs",
+      "gitBlob": "5fdae1e72ff1e976254c03be3e9964608aa92982",
+      "bytes": 4837
+    },
+    {
+      "path": "experiments/live-street-explorer/milestone12.test.mjs",
+      "gitBlob": "4677672b6df5f7e431a036ed8b2a72e9537e0b93",
+      "bytes": 5147
+    },
+    {
+      "path": "experiments/live-street-explorer/racing.test.mjs",
+      "gitBlob": "e8cccd66444b8cedad0c21d5750ac5d9abfa4280",
+      "bytes": 1492
+    },
+    {
+      "path": "experiments/live-street-explorer/release-polish.test.mjs",
+      "gitBlob": "1eb2285f385e64fdce467b1aaae817ffc91a9376",
+      "bytes": 2129
+    },
+    {
+      "path": "experiments/live-street-explorer/restoration-compatibility-v09.json",
+      "gitBlob": "0d8850d6b008236c45fad50e029412bb95c739c9",
+      "bytes": 2000
+    },
+    {
+      "path": "experiments/live-street-explorer/serve_explorer.py",
+      "gitBlob": "e84fcd01709619535f6fab79ad692d57d236f7de",
+      "bytes": 5236
+    },
+    {
+      "path": "experiments/live-street-explorer/shared-demo.json",
+      "gitBlob": "391f53c86d3486964c3a64978163fad887bdb216",
+      "bytes": 1603
+    },
+    {
+      "path": "experiments/live-street-explorer/shared-events.mjs",
+      "gitBlob": "9c1783d46d454aca36d9b86823a0cd5dc2ae8849",
+      "bytes": 5777
+    },
+    {
+      "path": "experiments/live-street-explorer/shared-events.test.mjs",
+      "gitBlob": "4eeec5da07bedad97fe26d88c82952d5c48bbadd",
+      "bytes": 3432
+    },
+    {
+      "path": "experiments/live-street-explorer/shared-extended.json",
+      "gitBlob": "6a16d5c0e6a69a04c8d980a93a209ad47ec9c3d1",
+      "bytes": 2501
+    },
+    {
+      "path": "experiments/live-street-explorer/shared-visuals.mjs",
+      "gitBlob": "68348e305a333ab624e9fe4e2077e6da1aee7526",
+      "bytes": 6252
+    },
+    {
+      "path": "experiments/live-street-explorer/street-life.mjs",
+      "gitBlob": "2343b5128d99a72b52d61731754e9a615e94577d",
+      "bytes": 11273
+    },
+    {
+      "path": "experiments/live-street-explorer/street-life.test.mjs",
+      "gitBlob": "ecba45e428b040eafb4a14c23f376a9e060b7fe5",
+      "bytes": 3108
+    },
+    {
+      "path": "experiments/live-street-explorer/street-simulation.mjs",
+      "gitBlob": "6fee3e9e3a790577f41e6c1e403681d903d064f0",
+      "bytes": 7292
+    },
+    {
+      "path": "experiments/live-street-explorer/street-simulation.test.mjs",
+      "gitBlob": "beb4277353eb34c8755f2e7f400ccf21cf887c6e",
+      "bytes": 3798
+    },
+    {
+      "path": "experiments/live-street-explorer/test_host_scenarios.py",
+      "gitBlob": "b35bc3ce6248c8e830c1789e63257d1ddeafe4b0",
+      "bytes": 2029
+    },
+    {
+      "path": "experiments/live-street-explorer/test_observer_browser.py",
+      "gitBlob": "a68f77a59c6ad1755d5e70b6a647b8beeb68ead6",
+      "bytes": 3247
+    },
+    {
+      "path": "experiments/live-street-explorer/test_release_browser.py",
+      "gitBlob": "3982e3257e5e0c1e2450490aa1f0454529704704",
+      "bytes": 5212
+    },
+    {
+      "path": "experiments/live-street-explorer/test_server.py",
+      "gitBlob": "fee8d8607c710d591487f407f4304b68ae4b130f",
+      "bytes": 2602
+    },
+    {
+      "path": "experiments/live-street-explorer/v04-map-evidence.json",
+      "gitBlob": "2cf711d5e4dd77424363a1d010f77225ef5307bd",
+      "bytes": 1299
+    },
+    {
+      "path": "experiments/live-street-explorer/v05-circuit-evidence.json",
+      "gitBlob": "dacde1fa356acf8e4dcfbaf653d9ec434673d435",
+      "bytes": 2589
+    },
+    {
+      "path": "experiments/live-street-explorer/v06-shared-evidence.json",
+      "gitBlob": "9144c4dd0dc5f1424889c8dec89591b36974ee9e",
+      "bytes": 1064
+    },
+    {
+      "path": "experiments/live-street-explorer/v07-life-evidence.json",
+      "gitBlob": "557b078236a73f6f3125bd6ba5ec91549adb2ca2",
+      "bytes": 2980
+    },
+    {
+      "path": "src/architectural-voxels.js",
+      "gitBlob": "1874c5729f41ca40afb24f56cbed60ac1b3ad7da",
+      "bytes": 5747
+    },
+    {
+      "path": "src/audio/dragon-roar.js",
+      "gitBlob": "f0de8b77c92c3fd62f84a871b48e3f1121856acb",
+      "bytes": 10387
+    },
+    {
+      "path": "src/audio/sound-engine.js",
+      "gitBlob": "b53969c177ef6e418c06e4f4b1c8c5cfecb85d25",
+      "bytes": 26268
+    },
+    {
+      "path": "src/audio/taiko-engine.js",
+      "gitBlob": "e985e5e941084220817f1ddfa84b009acf8da4df",
+      "bytes": 17765
+    },
+    {
+      "path": "src/core/balance.js",
+      "gitBlob": "f3f2b1aa531066614d27a5eb16e5b2f188676963",
+      "bytes": 821
+    },
+    {
+      "path": "src/core/build-info.js",
+      "gitBlob": "e42a4dea9ce5f088e9ed0a775d5df709e5466f9f",
+      "bytes": 241
+    },
+    {
+      "path": "src/core/capture-lab.js",
+      "gitBlob": "c04f09bcafe92d0b4d3cd21c1d16fbe3108b760d",
+      "bytes": 5704
+    },
+    {
+      "path": "src/core/fixed-step.js",
+      "gitBlob": "6af47f8d76d7b8c8f1358af4401a96898ff6470f",
+      "bytes": 549
+    },
+    {
+      "path": "src/core/frame-health.js",
+      "gitBlob": "93159bb70e8921bd844ff16e857a812a48e7f41b",
+      "bytes": 4687
+    },
+    {
+      "path": "src/core/performance-lab.js",
+      "gitBlob": "b66467084b5c989d489b6104fbebfe70966cab9d",
+      "bytes": 4779
+    },
+    {
+      "path": "src/core/skyline-position.js",
+      "gitBlob": "18e5cccee378cc716f852f0978aff62ddf3ffb81",
+      "bytes": 854
+    },
+    {
+      "path": "src/core/webgl-resource-audit.js",
+      "gitBlob": "7f41213899507bd2f2c53e0556b0d7d5f7aa6bd1",
+      "bytes": 2621
+    },
+    {
+      "path": "src/dragon/paulo-animation-intent.js",
+      "gitBlob": "c5ce8fdfe94c48d4beff3e35084494760f57571a",
+      "bytes": 1780
+    },
+    {
+      "path": "src/dragon/paulo-flight.js",
+      "gitBlob": "9b8503b596a9d797947051701e357b544fad8819",
+      "bytes": 1647
+    },
+    {
+      "path": "src/dragon/paulo-pose-driver.js",
+      "gitBlob": "e33be20b3436e23a4d4ac859df542c821d0f4d31",
+      "bytes": 1847
+    },
+    {
+      "path": "src/dragon/paulo-rig.js",
+      "gitBlob": "73e5bc6f96894c77ad1bd0429ebdc31c10d04cfb",
+      "bytes": 34028
+    },
+    {
+      "path": "src/game.js",
+      "gitBlob": "d8bd163983093be60817cd170305baecc5449066",
+      "bytes": 542122
+    },
+    {
+      "path": "src/input/actions.js",
+      "gitBlob": "bcd79efda092ddcf584d54315dbb4a2774fb052a",
+      "bytes": 1456
+    },
+    {
+      "path": "src/neighborhood.js",
+      "gitBlob": "419a6ffa903417c86c6694d3cd2489866685ed3b",
+      "bytes": 10888
+    },
+    {
+      "path": "src/rendering/adaptive-quality.js",
+      "gitBlob": "aaa849b14739f70ffcbdcaf4608748553a3f0079",
+      "bytes": 840
+    },
+    {
+      "path": "src/rendering/architectural-materials.js",
+      "gitBlob": "b8dcca0f165587a5ff5c3b2b15f937537140e48f",
+      "bytes": 3102
+    },
+    {
+      "path": "src/rendering/broad-street-reference.js",
+      "gitBlob": "14226065d4e1d81160f403c834087ce709973b83",
+      "bytes": 26750
+    },
+    {
+      "path": "src/rendering/building-combustion.js",
+      "gitBlob": "3b976c6505d342b6700d5ac9a63cef5eaf23aa80",
+      "bytes": 10137
+    },
+    {
+      "path": "src/rendering/building-electrical-shorts.js",
+      "gitBlob": "fcd0b92f63dff74a3b2a9686959bb228061d9ebe",
+      "bytes": 7898
+    },
+    {
+      "path": "src/rendering/building-registry.js",
+      "gitBlob": "bb682672bda0ebe9e66ab4c36eb1341c4ef5c62f",
+      "bytes": 15688
+    },
+    {
+      "path": "src/rendering/cinematic-assets.js",
+      "gitBlob": "954d2b63ff0b12e9a8c6816e86af7fd93e407dbc",
+      "bytes": 24385
+    },
+    {
+      "path": "src/rendering/cinematic-effects.js",
+      "gitBlob": "f312bfc165a9839a4df7f32b260a6413d8456d58",
+      "bytes": 27997
+    },
+    {
+      "path": "src/rendering/cinematic-environment.js",
+      "gitBlob": "d5e1b4ea7600bfe34ff2debb1a519d47b44099da",
+      "bytes": 7295
+    },
+    {
+      "path": "src/rendering/cinematic-lighting.js",
+      "gitBlob": "095c22574c29627ae879eaa632ef1dfccc49241c",
+      "bytes": 8531
+    },
+    {
+      "path": "src/rendering/city-extensions.js",
+      "gitBlob": "2a32c05af2991f8794f7cfe3325daee77a61fa37",
+      "bytes": 7219
+    },
+    {
+      "path": "src/rendering/crater-holes.js",
+      "gitBlob": "fb5b5c3644f13e7442fdb0d29e3e42c181399f4f",
+      "bytes": 1657
+    },
+    {
+      "path": "src/rendering/crowd-renderer.js",
+      "gitBlob": "0ceed5137c216aa02aa36aa98ad5365f41b8b7e3",
+      "bytes": 3415
+    },
+    {
+      "path": "src/rendering/debris-render-batch.js",
+      "gitBlob": "90c689f5fac885a9a6f39bb76ce82fc79d19f490",
+      "bytes": 2456
+    },
+    {
+      "path": "src/rendering/destructible-school.js",
+      "gitBlob": "d7d147be01cf80b9fe70d0f7dec2b57cb00af11f",
+      "bytes": 38709
+    },
+    {
+      "path": "src/rendering/dev-lab-dragon.js",
+      "gitBlob": "e808b8380d9174ec23e763dc5a81c214066b1672",
+      "bytes": 3812
+    },
+    {
+      "path": "src/rendering/distant-meteors.js",
+      "gitBlob": "07e3ca8aeefb9ce2bf817a9573921785e3a26c39",
+      "bytes": 2211
+    },
+    {
+      "path": "src/rendering/distant-neighborhood.js",
+      "gitBlob": "7e4c19ca0fa4c2415b265128a0a1d456c25d8e3c",
+      "bytes": 55552
+    },
+    {
+      "path": "src/rendering/exposed-interior-mesh.js",
+      "gitBlob": "98f283f6b0717446cad24dcbcbfa6c51131e79a3",
+      "bytes": 919
+    },
+    {
+      "path": "src/rendering/exposed-interior-modules.js",
+      "gitBlob": "06d95ef80e7bcf38815620bacd2657e25ed97dcd",
+      "bytes": 3509
+    },
+    {
+      "path": "src/rendering/facade-atlas.js",
+      "gitBlob": "bc2feb5d0eca32b478daa41baadb1c52d8116fac",
+      "bytes": 7346
+    },
+    {
+      "path": "src/rendering/facade-fire-damage.js",
+      "gitBlob": "b1a961285bb2c5ff3527b45247504f9bf7966143",
+      "bytes": 2354
+    },
+    {
+      "path": "src/rendering/flipbook-bridge.js",
+      "gitBlob": "2831cbffabb782b6e4a7778caa1d7b4ca4d46ffa",
+      "bytes": 8853
+    },
+    {
+      "path": "src/rendering/flipbook-config.js",
+      "gitBlob": "f5a2ce9751cffd6af250c120f41252bfc6f6ea33",
+      "bytes": 232
+    },
+    {
+      "path": "src/rendering/foliage-cluster.js",
+      "gitBlob": "dcd6b05595c0ccc7d6dac7b34927534212f212dc",
+      "bytes": 1345
+    },
+    {
+      "path": "src/rendering/foreground-meteors.js",
+      "gitBlob": "a51645b30d56c380c47a5b9694bd862c5892a7f8",
+      "bytes": 7498
+    },
+    {
+      "path": "src/rendering/frame-governor.js",
+      "gitBlob": "744b2c3eae289ff21c34e5cb071eab25e307c45d",
+      "bytes": 1515
+    },
+    {
+      "path": "src/rendering/instanced-particles.js",
+      "gitBlob": "5da093d880234fa9e966d10cec1fa00ef1045553",
+      "bytes": 1099
+    },
+    {
+      "path": "src/rendering/interior-visibility-adapter.js",
+      "gitBlob": "f5070e5baeeb221b6b22eda4d09b2134032e9cd3",
+      "bytes": 4480
+    },
+    {
+      "path": "src/rendering/orbital-theater.js",
+      "gitBlob": "546bda842e418ba046fe2589cc129f1115c78df3",
+      "bytes": 25531
+    },
+    {
+      "path": "src/rendering/parcel-damage-mask.js",
+      "gitBlob": "cea0efc176b9251c1617935da010affa9505682f",
+      "bytes": 4732
+    },
+    {
+      "path": "src/rendering/park13-breach.js",
+      "gitBlob": "4a99b1b69c6574882e9ffbf6e6035c6304899532",
+      "bytes": 6634
+    },
+    {
+      "path": "src/rendering/park13-expansion.js",
+      "gitBlob": "7b3882817e4522f55a666ee9c59cdcbac4771984",
+      "bytes": 37039
+    },
+    {
+      "path": "src/rendering/park13-fragments.js",
+      "gitBlob": "fd08ec89fa68f1732f77558748f3021cb2805fb0",
+      "bytes": 3250
+    },
+    {
+      "path": "src/rendering/park13-rubble.js",
+      "gitBlob": "edd585b8b784624c0188e2474e4a8eac2935ee9b",
+      "bytes": 3665
+    },
+    {
+      "path": "src/rendering/park13-tree-prototype.js",
+      "gitBlob": "3a9448533110aa28057d406633d1bab2adba1d82",
+      "bytes": 5492
+    },
+    {
+      "path": "src/rendering/philadelphia-geometry-skyline.js",
+      "gitBlob": "74e2811cc11d71fe1068ebd8cfa3407e3cc85d20",
+      "bytes": 39413
+    },
+    {
+      "path": "src/rendering/power-grid.js",
+      "gitBlob": "9c015d76d0efe5b5d514a9f95d5e57e55c926d75",
+      "bytes": 13185
+    },
+    {
+      "path": "src/rendering/procedural-crater.js",
+      "gitBlob": "0099be3885760edd5fc297747fc1af14896659f3",
+      "bytes": 17481
+    },
+    {
+      "path": "src/rendering/profiler.js",
+      "gitBlob": "35946e470ab18eaecd57d791c44c1b19c160ea62",
+      "bytes": 1744
+    },
+    {
+      "path": "src/rendering/realistic-vehicles.js",
+      "gitBlob": "92a182135a9d1fef1e013ec2577bd86f5138b59f",
+      "bytes": 18564
+    },
+    {
+      "path": "src/rendering/render-budget.js",
+      "gitBlob": "955552ee0bb5c619d1bd8c2afcf76b909f9593ba",
+      "bytes": 443
+    },
+    {
+      "path": "src/rendering/rowhouse-source-validation.js",
+      "gitBlob": "4b0364931066bfe61b916eeaf51b2cf860cab75c",
+      "bytes": 804
+    },
+    {
+      "path": "src/rendering/school-collapse-fx.js",
+      "gitBlob": "5e44406e71e877d16ce9f18f4ac319550dc5c798",
+      "bytes": 3862
+    },
+    {
+      "path": "src/rendering/school-comparison.js",
+      "gitBlob": "59325d76827a3af82639d3d012ca7431faa2cd0c",
+      "bytes": 2379
+    },
+    {
+      "path": "src/rendering/school-fit.js",
+      "gitBlob": "86bf6c078f1a47705699bb6e75fd445fb48d100b",
+      "bytes": 1931
+    },
+    {
+      "path": "src/rendering/school-flanking-houses.js",
+      "gitBlob": "7ce634b812a9b2591bf1c085322d9b74c68d599a",
+      "bytes": 2465
+    },
+    {
+      "path": "src/rendering/school-play-mesh.js",
+      "gitBlob": "06539a7da5ee0013f204047bebb32959ddc65cc6",
+      "bytes": 4494
+    },
+    {
+      "path": "src/rendering/school-source-batch.js",
+      "gitBlob": "02ea1613432ebe2b4b787df7f3666c9211e7cc16",
+      "bytes": 6510
+    },
+    {
+      "path": "src/rendering/school-source-damage.js",
+      "gitBlob": "56ded95c27b20ef37e2a1aa50f6662b06e535038",
+      "bytes": 7373
+    },
+    {
+      "path": "src/rendering/stable-light-pool.js",
+      "gitBlob": "5e6b5510d632fde41ee0f3d1292923ebb2932368",
+      "bytes": 1346
+    },
+    {
+      "path": "src/rendering/static-bim-batch.js",
+      "gitBlob": "41bf97863163962d2b10ae48eba4ac62e1e2e6ac",
+      "bytes": 7024
+    },
+    {
+      "path": "src/rendering/static-prop-batch.js",
+      "gitBlob": "542e9a07b9eec35d53af1e6a1069ae68849c2f34",
+      "bytes": 3201
+    },
+    {
+      "path": "src/rendering/street-surface-materials.js",
+      "gitBlob": "e5fa286baf93016a0213c54179afd7952f2ed225",
+      "bytes": 2520
+    },
+    {
+      "path": "src/rendering/street-water-runoff.js",
+      "gitBlob": "b54c95be8391e07309c0addf6a7ae56f4a756a81",
+      "bytes": 9414
+    },
+    {
+      "path": "src/rendering/structural-city.js",
+      "gitBlob": "16ae554a0b5c57604b43d8821fab14d699a5011f",
+      "bytes": 46603
+    },
+    {
+      "path": "src/rendering/system-monitor-ui.js",
+      "gitBlob": "09bf2bf7c7c9af3d1f33165337b7487e4cf78daf",
+      "bytes": 4825
+    },
+    {
+      "path": "src/rendering/t01-destruction-kit.js",
+      "gitBlob": "2fdd636f8e13ff13efb89e6f80d7bb0530065ff4",
+      "bytes": 11767
+    },
+    {
+      "path": "src/rendering/t01-sandbox.js",
+      "gitBlob": "f47f72a11d14c2b5e00e5c0c735edc216439c9a8",
+      "bytes": 4630
+    },
+    {
+      "path": "src/rendering/tech-freire-source-fit.js",
+      "gitBlob": "d6d3cce1b570cbeccc8b85ef35c8260b4d6196af",
+      "bytes": 5694
+    },
+    {
+      "path": "src/rendering/urban-detail.js",
+      "gitBlob": "727616a557d74118a30795bfb8d7e5c93e132055",
+      "bytes": 8563
+    },
+    {
+      "path": "src/rendering/vehicle-batch.js",
+      "gitBlob": "0f554fe584acc60b18f8f4d8e406baf8a3e32bfd",
+      "bytes": 2913
+    },
+    {
+      "path": "src/rendering/viewer-building-fit.js",
+      "gitBlob": "8498037519f01dea11287a0d019fcc73d9a9251d",
+      "bytes": 3617
+    },
+    {
+      "path": "src/rendering/viewer-city-models.js",
+      "gitBlob": "7dbc6805c05a8ea4e49d5a8322e0b193a44c426d",
+      "bytes": 6230
+    },
+    {
+      "path": "src/rendering/visual-world.js",
+      "gitBlob": "9971f7287d54aa5e7457da4044cfe38f0906a950",
+      "bytes": 742
+    },
+    {
+      "path": "src/rendering/wind-planting.js",
+      "gitBlob": "ea78f63615a9ee0b9ab1d39614bdc6278995d568",
+      "bytes": 1731
+    },
+    {
+      "path": "src/simulation/building-components.js",
+      "gitBlob": "4ff859780c946972367e7a3d5c62327a80908bc4",
+      "bytes": 2890
+    },
+    {
+      "path": "src/simulation/chapter-staging.js",
+      "gitBlob": "a5a290c73ee8b754fde5c35f40684ef652080279",
+      "bytes": 26858
+    },
+    {
+      "path": "src/simulation/city-layout.js",
+      "gitBlob": "4845e7733fe4733b84a20b536fcb4d4a4c9b2117",
+      "bytes": 14624
+    },
+    {
+      "path": "src/simulation/crater-profile.js",
+      "gitBlob": "be0ea1493c37024f659013b99dedd5d9166be9d7",
+      "bytes": 1167
+    },
+    {
+      "path": "src/simulation/defense-zone.js",
+      "gitBlob": "3ebca1e6fdcd6b6ec8c9543a319248ce91ccf8d8",
+      "bytes": 2161
+    },
+    {
+      "path": "src/simulation/evacuation-chapter.js",
+      "gitBlob": "a9071cc1f66ac0088c2da39a6719c2f5d0f02025",
+      "bytes": 16346
+    },
+    {
+      "path": "src/simulation/final-squadron.js",
+      "gitBlob": "bd9055b2be4309429f264a59f9b22857d9dd3433",
+      "bytes": 10993
+    },
+    {
+      "path": "src/simulation/fireball-balance.js",
+      "gitBlob": "9cf814b8c70ff3b6f88590429a8d445b5ba3061f",
+      "bytes": 4089
+    },
+    {
+      "path": "src/simulation/ground-wind.js",
+      "gitBlob": "facedb976b66e1e7b8251a7e29b0261d75b3c513",
+      "bytes": 4694
+    },
+    {
+      "path": "src/simulation/impact-profiles.js",
+      "gitBlob": "a9433195c33862b209691f9fb2e887d578823169",
+      "bytes": 1330
+    },
+    {
+      "path": "src/simulation/interior-profiles.js",
+      "gitBlob": "d75111948f6cd775242890018ed44294d205dc05",
+      "bytes": 3623
+    },
+    {
+      "path": "src/simulation/lane-safety.js",
+      "gitBlob": "1c92e9675014703e147da2385274b52802bcd97b",
+      "bytes": 2985
+    },
+    {
+      "path": "src/simulation/meteor-collision.js",
+      "gitBlob": "babac1f3d78c0a30ecfba8929ac4617833c33789",
+      "bytes": 2541
+    },
+    {
+      "path": "src/simulation/meteor-target.js",
+      "gitBlob": "d5f2fb8f26b6100717a625bd0e83c341c92dbf96",
+      "bytes": 1436
+    },
+    {
+      "path": "src/simulation/meteor-warning.js",
+      "gitBlob": "b415b9261886e9c8cae1f0a67ef45416c7a0e983",
+      "bytes": 1474
+    },
+    {
+      "path": "src/simulation/military-collateral.js",
+      "gitBlob": "bd506105a5fe7def57359d70e60733907b3138d6",
+      "bytes": 3310
+    },
+    {
+      "path": "src/simulation/military-occupation.js",
+      "gitBlob": "f80efb7d2d6bf5dc87d883b35b03900225906983",
+      "bytes": 13567
+    },
+    {
+      "path": "src/simulation/military-searchlight.js",
+      "gitBlob": "365b7d29251acc1a71dc2cd703b3d15346331852",
+      "bytes": 706
+    },
+    {
+      "path": "src/simulation/military-wind.js",
+      "gitBlob": "1dd482a7fefeffcc0d62d8312555b61901d70891",
+      "bytes": 1157
+    },
+    {
+      "path": "src/simulation/model-footprint-audit.js",
+      "gitBlob": "7fa8c29c2949273fc934b98d0ffaeef91cadf05d",
+      "bytes": 1963
+    },
+    {
+      "path": "src/simulation/pedestrian-motion.js",
+      "gitBlob": "e25cfe994fa6d582a073afe8cb8ae3b5e94fefbd",
+      "bytes": 342
+    },
+    {
+      "path": "src/simulation/responder-freeze.js",
+      "gitBlob": "a28d03587ca156640470d9915ff178096ff16546",
+      "bytes": 1564
+    },
+    {
+      "path": "src/simulation/responder-routing.js",
+      "gitBlob": "736509bc9e0528ade5c6b79518e17d7127558e65",
+      "bytes": 3293
+    },
+    {
+      "path": "src/simulation/road-corridors.js",
+      "gitBlob": "baec68277de53231e1402a048ac10dfb178efe18",
+      "bytes": 951
+    },
+    {
+      "path": "src/simulation/school-impact-response.js",
+      "gitBlob": "f2dafbab89d8f37a4c8b99634ad9655b4fc8c785",
+      "bytes": 1739
+    },
+    {
+      "path": "src/simulation/school-source-impact.js",
+      "gitBlob": "b49da0b62f8efea33dfe407957183e2ffb6cecf8",
+      "bytes": 2362
+    },
+    {
+      "path": "src/simulation/structural-dynamics.js",
+      "gitBlob": "e0e9fad77b537b99e19285bfaa60fa998b36b68c",
+      "bytes": 4533
+    },
+    {
+      "path": "src/simulation/traffic-dynamics.js",
+      "gitBlob": "1c3d2abe1e041fe161d54b6d392264f6a15b04bb",
+      "bytes": 2719
+    },
+    {
+      "path": "src/simulation/training-missions.js",
+      "gitBlob": "f925436a1b80fe3341b56273dba4aca6ccf4db17",
+      "bytes": 24068
+    },
+    {
+      "path": "src/simulation/viewer-parcels.js",
+      "gitBlob": "0003d22a1ff38ecd7de881dd12f6f984d8a9b612",
+      "bytes": 5474
+    },
+    {
+      "path": "src/ui/cinematic-hud.js",
+      "gitBlob": "5f9aca772ea69d3b9f4e066ee455491e2a38bd88",
+      "bytes": 2518
+    },
+    {
+      "path": "vendor/three/LICENSE",
+      "gitBlob": "d07e209686512b9ac93d7df5481a4a6f622093e7",
+      "bytes": 1081
+    },
+    {
+      "path": "vendor/three/build/three.module.js",
+      "gitBlob": "0bcc7a286da2c115853ceec9deea19923e10ddc1",
+      "bytes": 1272972
+    },
+    {
+      "path": "vendor/three/examples/jsm/controls/OrbitControls.js",
+      "gitBlob": "2998d080027f9df8628a5a12010b73eddf16575b",
+      "bytes": 30973
+    },
+    {
+      "path": "vendor/three/examples/jsm/curves/NURBSCurve.js",
+      "gitBlob": "8be8dde2d61b4b07eb3da5267195806e83e1f1b8",
+      "bytes": 1878
+    },
+    {
+      "path": "vendor/three/examples/jsm/curves/NURBSUtils.js",
+      "gitBlob": "fc77fdb58f06b19cd4699786265dcd2cd471ffac",
+      "bytes": 7861
+    },
+    {
+      "path": "vendor/three/examples/jsm/libs/fflate.module.js",
+      "gitBlob": "808000a503cf63aea42659415d32bb6fbec041e1",
+      "bytes": 83291
+    },
+    {
+      "path": "vendor/three/examples/jsm/loaders/FBXLoader.js",
+      "gitBlob": "bc2d83758a07b6490b3fa9875afbd15eb580ea12",
+      "bytes": 101466
+    },
+    {
+      "path": "vendor/three/examples/jsm/loaders/GLTFLoader.js",
+      "gitBlob": "440ecb714846d41bcce840bec05eb9dcb5513793",
+      "bytes": 108522
+    },
+    {
+      "path": "vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
+      "gitBlob": "087878da3e5f593f586ea421da522fc0a8244c85",
+      "bytes": 31906
+    }
+  ],
+  "scope": "Derived Explorer distribution, exact source runtime files. No original source changed, no new geography, no authoritative connection. Native v0.11 acceptance pending."
+}
