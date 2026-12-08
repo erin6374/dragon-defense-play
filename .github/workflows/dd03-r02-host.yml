@@ -58,3 +58,37 @@ jobs:
         with:
           name: r02-host-evidence
           path: qa-output/r02-host
+
+  windows-evaluation-package:
+    needs: [host-contract, isolated-browser]
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact Windows evaluation archive and extracted launchers
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ((git rev-parse HEAD) -ne $env:QA_SOURCE_SHA) { throw 'R02 source mismatch' }
+          npm install --prefix "$env:RUNNER_TEMP/r02" --no-save playwright-core@1.56.1
+          $env:PLAYWRIGHT_MODULE = "$env:RUNNER_TEMP/r02/node_modules/playwright-core/index.mjs"
+          $env:C01_BROWSER = 'msedge'
+          python tools/package-integration-preview.py --output "$env:RUNNER_TEMP/r02-package" --extract "$env:RUNNER_TEMP/R02 extracted"
+          python qa/c01-package-launchers.py "$env:RUNNER_TEMP/r02-package/package-report.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r02-evaluation-package-${{ github.sha }}
+          path: ${{ runner.temp }}/r02-package/
+          if-no-files-found: error
