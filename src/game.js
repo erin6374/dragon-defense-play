@@ -7799,6 +7799,7 @@ function startGameRendering(){
  combinedStartup.gameStarts++;
  animate();
 }
+window.__DD_COMBINED_READY=false;
 async function prepareCombinedStartup(){
  const menuButtons=['start','start-training','start-sandbox-direct','start-trial','restart']
   .map(id=>document.getElementById(id)).filter(button=>button&&!button.disabled);
@@ -7839,10 +7840,11 @@ async function prepareCombinedStartup(){
  }finally{
   expandedArchitecture.activate();
   for(const button of menuButtons)button.disabled=false;
+  window.__DD_COMBINED_READY=true;
   startGameRendering();
  }
 }
-const combinedReadiness=perf01Enabled?prepareCombinedStartup():(startGameRendering(),Promise.resolve());
+const combinedReadiness=perf01Enabled?prepareCombinedStartup():(window.__DD_COMBINED_READY=true,startGameRendering(),Promise.resolve());
 
 // Fullscreen is a user-gesture operation; the browser must grant it.
 document.getElementById('fullscreen-btn').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(e){message('FULLSCREEN UNAVAILABLE');}});

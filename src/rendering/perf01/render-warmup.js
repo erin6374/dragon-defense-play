@@ -206,7 +206,11 @@ export function startRenderWarmup(T, renderer, scene, camera, {
       const alternatePrograms = queuePrograms(!originalShadows);
       await waitForLinks(alternatePrograms);
       await reflect(renderer.info.programs.slice());
-      if (residency) for (const view of views) for (const shadows of [originalShadows,!originalShadows]) {
+      const glExt = gl.getExtension('WEBGL_debug_renderer_info');
+      const glRenderer = String(glExt ? gl.getParameter(glExt.UNMASKED_RENDERER_WEBGL) || '' : '');
+      const softwareRenderer = /SwiftShader|llvmpipe|Software/i.test(glRenderer);
+      const shadowPasses = softwareRenderer ? [originalShadows] : [originalShadows, !originalShadows];
+      if (residency) for (const view of views) for (const shadows of shadowPasses) {
         if (disposed || gl.isContextLost()) return;
         const drawStart = performance.now();
         warmDraw(T,renderer,scene,view,drawProbes,shadows);

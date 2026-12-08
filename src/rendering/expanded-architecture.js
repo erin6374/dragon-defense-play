@@ -310,8 +310,12 @@ export function createExpandedArchitecture(parent, {
     if (outlineMaterial) materials.push(outlineMaterial);
 
     const mainLandmarkBuildings = [], corridorLandmarkBuildings = [];
+    let sliceStart = performance.now();
     for (const [key, sector] of selected.shells) {
-      await yieldToFrame();
+      if (performance.now() - sliceStart >= 12) {
+        await yieldToFrame();
+        sliceStart = performance.now();
+      }
       if (state === 'disposed') { unitBox.dispose(); return; }
       const groups = new Map();
       const wallGeos = [];
