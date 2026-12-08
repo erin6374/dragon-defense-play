@@ -2,6 +2,7 @@ import {batchStaticCells} from './static-cells.js';
 import {startRenderWarmup} from './render-warmup.js';
 import {createTransientRenderAssets} from './transient-assets.js';
 import {prepareEvacuationNotice} from './evacuation-notice.js';
+import {IMPACT_BYTES_WITH_ALLOWANCE} from './impact-textures.js';
 
 // The game scene and its original parcel container stay at their authored
 // transforms. A parcel replacement is a different object with normal updates.
@@ -75,7 +76,8 @@ export function createPerf01(T,renderer,scene,camera,{
   const options=new URLSearchParams(globalThis.location?.search??'');
   const warmup = startRenderWarmup(T,renderer,scene,camera,{
     objects,textures,readiness:notice?[...readiness,notice.ready]:readiness,views,residencyObjects,
-    impactTextures:options.get('perf01ImpactTextures')==='1'
+    impactTextures:options.get('perf01ImpactTextures')==='1',
+    impactTextureByteLimit:options.get('perf01ImpactSixth')==='1'?IMPACT_BYTES_WITH_ALLOWANCE:undefined
   });
   return {
     ready:warmup.ready,

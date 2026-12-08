@@ -3,6 +3,9 @@ export const STRUCTURAL_ROOTS = new Set([
 ]);
 export const IMPACT_COUNT = 8;
 export const IMPACT_BYTES = 8 * 1024 * 1024;
+// The conservative mip estimate puts six RGBA8 512² maps four bytes
+// over 8 MiB. Keep the estimator and allow only one bounded increment.
+export const IMPACT_BYTES_WITH_ALLOWANCE = IMPACT_BYTES + 4096;
 
 export function textureBytes(texture) {
   const images = Array.isArray(texture.image) ? texture.image : [texture.image];

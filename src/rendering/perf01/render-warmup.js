@@ -101,7 +101,7 @@ async function readyForAssets(readiness) {
 
 export function startRenderWarmup(T, renderer, scene, camera, {
   objects=[],textures:extraTextures=[],readiness=[],views=[],residencyObjects=[],residency=true,
-  impactTextures=false
+  impactTextures=false,impactTextureByteLimit
 } = {}) {
   const existing = stages.get(renderer);
   if (existing) return existing;
@@ -174,7 +174,7 @@ export function startRenderWarmup(T, renderer, scene, camera, {
 
       // Submit texture uploads while the active preset links. Resolve that queue
       // before submitting alternate shadow variants to avoid driver backpressure.
-      const priority=impactTextures?selectImpactTextures(scene):null;
+      const priority=impactTextures?selectImpactTextures(scene,{byteLimit:impactTextureByteLimit}):null;
       if (priority) {
         telemetry.impactCandidates=priority.eligible;
         telemetry.impactSelected=priority.selected.size;
