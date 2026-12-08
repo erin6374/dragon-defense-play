@@ -425,7 +425,7 @@
       "assignment_id": "P13-D06-PERF01",
       "worker_id": "DD-13",
       "branch": "work/preview13-performance",
-      "observed_head": "5ecb3fa9d071154d3c80ca26fe8a54f909e17c14",
+      "observed_head": "ebd3bb83c74d52399c4028882dcd02a8d861587f",
       "base_commit": "59e63f4560820f3b7c0a1f3cf3309727bb885b2c",
       "status": "ready",
       "objective": "Exclusive isolated performance assignment approved from exact intake2 base, after verify base and branch existence/no competing claim. Render-only instrumentation, shader/texture prewarm, bounded resource pools, render-only batching/culling/LOD and transition prewarm. Agree file-level ownership with DD-03 and DD-10 before shared-file edits. No gameplay, damage, collision, placement, HUD or staging changes. See #7362975935 and #7365383838. Publish remote checkpoints.\n2026-12-07 18:26 EST: PERF06-A paired native evidence #7498883664: cold-impact <=100ms failed all 15 pairs despite allocation reduction; late-night/retry pass, OS suspension outlier disclosed, gpuBytes unknown. Next bounded PERF06-B within existing render-only ownership: isolate sixth texture allocation vs structural fracture render instantiation with targeted instrumentation, implement bounded prewarm/pooling or deferred render-only mesh preparation as justified; do not alter destruction/physics timing or authoritative state. Preserve one PERF01 and geometry. Publish isolated executable patch, tests and measured budgets; coordinate AG detached exact native paired regression after private playable delivery. Original executor only, if unavailable continue authorized preparation without invoking a new Codex executor or changing shared files.\n2026-12-07 23:39 EST: PERF06-B #7500457657 fixture diagnosis registered. Original executor only: implement bounded cap-only candidate and isolate actual instance-buffer first-use with detached diagnostics; no shared-file mutation without DD03 agreement. Coordinate AG native tests after release, 100ms gate remains. If original Codex unavailable, reporting chat can prepare exact patches/test evidence only, no new executor/claim.",
@@ -448,13 +448,21 @@
         "local_access": "worker-reported verified PowerShell/Git",
         "unpublished_work": "none reported in inspected checkout",
         "status": "checkpoint_verified",
-        "verified_date_et": "2026-12-04"
+        "verified_date_et": "2026-12-04",
+        "continuation_pending": {
+          "date_et": "2026-12-08 00:08 EST",
+          "status": "bookmarked_pending_safe_transfer",
+          "original_executor": "DD-13 | CODEX | Performance",
+          "claim": 7367254357,
+          "proposed_regular_chat": "DD-13 | CHATGPT | Performance",
+          "requirements": "Original executor finish or stop and publish final HEAD, clean/dirty status, outstanding local changes and evidence; Director reconcile exact checkpoint and explicitly authorize one designated regular-chat executor under existing claim, suspend Codex writes; no resets, clean, deletion or force push."
+        }
       },
       "latest_evidence": {
         "issue_comment": 7453112634,
         "runtime": "f2ba57ca09a88835f32d75479ec43f079daba9dd",
         "scope": "Producer physical RTX3060 matched tests: W6 worst 99.8 ms, W14 draw calls 2085 to 1760, 14 focused checks and 113 deterministic groups; raw telemetry not independently rerun.",
-        "disposition": "Original Codex executor resumed per receipt, cap-only removed texture allocations in detached native probe; first impact 171.7 ms, buffer preparation unresolved.",
+        "disposition": "Latest PERF06-B evidence observed at ebd3bb83; 12/12 direct contact trials under 100ms including reference; retry penetration 123.7–146.7ms, one block per preset, broader gate remains open. Sixth texture option opt-in; instance preparation diagnostic-only. No staging or shared source intake.",
         "checkpoint": "5ecb3fa9d071154d3c80ca26fe8a54f909e17c14",
         "receipt": 7452866314,
         "prior_checkpoint": "afdbb2107696d9cc49cf3d71ce61b893cae7cc64",
@@ -462,7 +470,16 @@
         "native_benchmark_ref": 7498883664,
         "perf06b_preparation": 7500457657,
         "continuation_receipt": 7506315194,
-        "native_probe": 7506458966
+        "native_probe": 7506458966,
+        "continuation_bookmark": {
+          "date_et": "2026-12-08 00:08 EST",
+          "observed_remote_checkpoint": "ebd3bb83c74d52399c4028882dcd02a8d861587f",
+          "evidence_directory": "qa/perf01/batch6-evidence",
+          "source_report": "qa/perf01/batch6-evidence/README.md",
+          "claim": 7367254357,
+          "owner_report": "Original Codex executor running; resources nearly exhausted; owner requests bookmark for later regular ChatGPT continuation.",
+          "disposition": "Preserve original executor authority while active. Pending explicit stop/checkpoint receipt and designated regular-chat transfer; no simultaneous writers. Reverify final remote HEAD and any unpublished changes before transfer. Native GPU/browser access unavailable in regular chat unless separately established."
+        }
       },
       "ddpcc_routing": {
         "request_id": "94e54f79-001c-4e22-86dd-abc4a580486c",
@@ -901,7 +918,7 @@
       ],
       "held": "Historical waiting assignments, DD-06/DD-08/DD-12 redundant review, unregistered external utilities/Explorer/assets/Viewer/Gemini not automatically dispatched. No duplicate claims or merge."
     },
-    "latest_continuation": "2026-12-07 13:57 EST: verified restoration b697ef7, GP01 8369e712, Explorer d7dd0e31. Existing Antigravity claim may perform narrowly scoped isolated CI trigger-only change and package verification; DD03 remains sole staging writer, blocked identity, no transfer. DD09 scoped prior-pin acceptance and delta review registered. DD10 blocked identity, no transfer. No auto launch. DDPCC not prerequisite.\n2026-12-07 17:22 EST: named owner confirmation reconciled DD03/DD10 identity holds; claims and exact HEADs unchanged. DD09 #7495943258 conditional private geographic acceptance at b697ef7; restoration functional/CI/package acceptance still required.\n2026-12-07 18:26 EST: A04 source 4224e0bdbe8e47c482a83270f50ab5b858c76b6a accepted isolated, A04B bounded; AG native package delivery #7498883664 registered but CI missing; DD09 conditional private acceptance #7495943258; DD03 sole staging authority and full gates unchanged; PERF06-B targeted correction, Explorer v0.10 4183daa2c3a8854d0d35bea2799be7d09742d3f7 registered. Master 69.15→69.85%.\n2026-12-07 23:39 EST: A04B and Explorer v0.11 source registered; GP01 host HEAD reconciled as observed, tests/receipt pending. Native restoration still missing CI and accessible package route. Gemini 3.4 archive verified integrity only. Master 69.85→70.31%.\n2026-12-07 23:57 EST: f09b8ba5 private package delivered, CI run47989141905 9/16 passes independently verified; A04C 8aa45dddfab0c58630cc309afe4276baa0a828e6 isolated source registered; Explorer v0.11 native report registered; GP01 receipt, original PERF06-B executor resumed. Master 70.31→70.74%. No staging advancement. DD30 independent audit proposed only; no receipt or registered execution observed.",
+    "latest_continuation": "2026-12-07 13:57 EST: verified restoration b697ef7, GP01 8369e712, Explorer d7dd0e31. Existing Antigravity claim may perform narrowly scoped isolated CI trigger-only change and package verification; DD03 remains sole staging writer, blocked identity, no transfer. DD09 scoped prior-pin acceptance and delta review registered. DD10 blocked identity, no transfer. No auto launch. DDPCC not prerequisite.\n2026-12-07 17:22 EST: named owner confirmation reconciled DD03/DD10 identity holds; claims and exact HEADs unchanged. DD09 #7495943258 conditional private geographic acceptance at b697ef7; restoration functional/CI/package acceptance still required.\n2026-12-07 18:26 EST: A04 source 4224e0bdbe8e47c482a83270f50ab5b858c76b6a accepted isolated, A04B bounded; AG native package delivery #7498883664 registered but CI missing; DD09 conditional private acceptance #7495943258; DD03 sole staging authority and full gates unchanged; PERF06-B targeted correction, Explorer v0.10 4183daa2c3a8854d0d35bea2799be7d09742d3f7 registered. Master 69.15→69.85%.\n2026-12-07 23:39 EST: A04B and Explorer v0.11 source registered; GP01 host HEAD reconciled as observed, tests/receipt pending. Native restoration still missing CI and accessible package route. Gemini 3.4 archive verified integrity only. Master 69.85→70.31%.\n2026-12-07 23:57 EST: f09b8ba5 private package delivered, CI run47989141905 9/16 passes independently verified; A04C 8aa45dddfab0c58630cc309afe4276baa0a828e6 isolated source registered; Explorer v0.11 native report registered; GP01 receipt, original PERF06-B executor resumed. Master 70.31→70.74%. No staging advancement. DD30 independent audit proposed only; no receipt or registered execution observed.\n2026-12-08 00:08 EST: Owner requests DD13 Codex resource-exhaustion continuation bookmark. Verified remote ebd3bb83, source report/patches/telemetry published. Codex remains sole active authority until safe transfer; regular-chat continuation pending. No progress credit or staging edits.",
     "identity_reconciliation": {
       "timestamp_et": "2026-12-07 17:22 EST",
       "owner_confirmation": "Explicitly confirmed current DD-03 | CHATGPT | Integration and DD-10 | CHATGPT | Architecture conversations as intended exclusive continuation sessions.",
