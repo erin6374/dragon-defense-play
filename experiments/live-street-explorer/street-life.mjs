@@ -20,7 +20,7 @@ export function stepRacer(a,track,dt,blocked,surface){
  if(straight&&(centerBlocked||pass)&&clearLane(PASS_OFFSET))targetLane=PASS_OFFSET;
  if(pass&&!centerBlocked&&clearLane(0))targetLane=0;
  // Lateral movement is rate-limited and continuously sampled, not a teleport.
- const nextLane=lane+clamp(targetLane-lane,-1.25*dt,1.25*dt);
+ const lateralRate=Math.min(1.25,Math.abs(a.speed)*.5);const nextLane=lane+clamp(targetLane-lane,-lateralRate*dt,lateralRate*dt);
  const ahead=track.at(a.s+Math.max(3,a.speed*.8)),now=track.at(a.s),curve=Math.abs(Math.atan2(Math.sin(ahead.yaw-now.yaw),Math.cos(ahead.yaw-now.yaw)));
  const target=Math.min(a.target,curve>.08?Math.sqrt(track.radius*4.5):a.target);
  let speed=a.speed>target?Math.max(target,a.speed-4.8*dt):Math.min(target,a.speed+2.6*dt);
