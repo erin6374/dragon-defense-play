@@ -1,0 +1,201 @@
+{
+  "schemaVersion": "0.1.0",
+  "status": "preparation_only",
+  "referenceReport": 7356015070,
+  "sourcePins": [
+    {
+      "role": "R01 accepted staging snapshot",
+      "commit": "960cdc174240706ecc1fdfd111d788839c5f500b"
+    },
+    {
+      "role": "R02 held evaluation snapshot",
+      "commit": "9176906d870c3d364ce17af15fbd8b85a002e63e"
+    },
+    {
+      "role": "PERF06-B historical registered QA pin; live branch moved, not accepted",
+      "commit": "adfebe419993c5d318e945d7c8a144c6ac5c27c6"
+    },
+    {
+      "role": "GP01/03 incomplete snapshot",
+      "commit": "e091b8c390ee70f2a82942dfd2d3e8c2e83a5fa6"
+    },
+    {
+      "role": "Explorer v0.12 snapshot",
+      "commit": "41f7b09fbf4e71cb09c3d2831164fbf0d02d1ad5"
+    },
+    {
+      "role": "U01 preserved",
+      "commit": "a892112322c3fb6821a1dac227114fd9bc056f69"
+    }
+  ],
+  "snapshots": [
+    {
+      "repository": "erin6374/tech-freire-dragon-defense",
+      "commit": "37ad06340521899a3d7adcd2ec79cf53a6fa5b52",
+      "path": "evidence/p13-c02-architectural-placement/site-export.json",
+      "destination": "data/c02-site-export.json",
+      "blob": "8952a3528410de27472a1d6b5881c7b009dd0b6c"
+    },
+    {
+      "repository": "erin6374/tech-freire-dragon-defense",
+      "commit": "576416a69108cd4d2a2b3c1ca2bd677fd4ef9a90",
+      "path": "viewer/diagnostics/park-rowhouse-unity-import-20261128.json",
+      "destination": "evidence/park-rowhouse-unity-import.json",
+      "blob": "5c8d59e9d1b391f54407e6422cd22780e99c6635"
+    },
+    {
+      "repository": "erin6374/dragon-defense-play",
+      "commit": "960cdc174240706ecc1fdfd111d788839c5f500b",
+      "path": "handoff/showcase-restoration-crosswalk.json",
+      "destination": "data/r01-geographic-crosswalk.json",
+      "blob": "0b4f73f05baf56eb161dc2cf1e9b53875c8683ea"
+    },
+    {
+      "repository": "erin6374/dragon-defense-play",
+      "commit": "960cdc174240706ecc1fdfd111d788839c5f500b",
+      "path": "build-info.json",
+      "destination": "evidence/r01-build-info.json",
+      "blob": "6c72030a431613528934d820686308d40943eecf"
+    }
+  ],
+  "coordinateContracts": {
+    "horizontalViewerBridge": [
+      255.88,
+      0,
+      22.06
+    ],
+    "r01ExpandedRoot": [
+      255.88,
+      -0.34,
+      22.06
+    ],
+    "terrainDatum": -0.58,
+    "siteFrame": {
+      "units": "metre",
+      "up": "+Y",
+      "handedness": "right",
+      "origin": {
+        "lat": 39.984708102796,
+        "lon": -75.1566156804781,
+        "bearingDegrees": 9.3
+      },
+      "rotation": "degrees about +Y",
+      "vehicleForward": "+X",
+      "sourceToViewerScale": 1
+    },
+    "warning": "Separate contexts; do not compose or repeat offsets. Validate per-format import."
+  },
+  "assets": [
+    {
+      "id": "C02 architectural kit",
+      "repository": "erin6374/tech-freire-dragon-defense",
+      "commit": "a88645becbc07b101c762775f0916c7483fd53c4",
+      "path": "asset-intake/p13-c02/v1.0.0/p13-c02-architectural-assets-v1.0.0.zip",
+      "reportedBytes": 46871560,
+      "reportedSha256": "7761935446eff76c44d71bf146512666dbd18290632e52e8a5af73e1dce1170a",
+      "reportedInventory": {
+        "assets": 23,
+        "glb": 69,
+        "fbx": 23,
+        "lods": 3
+      },
+      "evidence": 7350908545,
+      "status": "prior producer verification; binary not retrieved this turn; HDRP unverified"
+    },
+    {
+      "id": "school original",
+      "repository": "erin6374/dragon-defense-play",
+      "commit": "960cdc174240706ecc1fdfd111d788839c5f500b",
+      "path": "assets/tech-freire-original.fbx",
+      "reportedSha256": "8fe8c980ea7b73795db4c5b947853615d861c2b0c50db37e8a5541560b1d77e4",
+      "status": "metadata hash; native import pending"
+    },
+    {
+      "id": "school browser derivative",
+      "repository": "erin6374/dragon-defense-play",
+      "commit": "960cdc174240706ecc1fdfd111d788839c5f500b",
+      "path": "assets/tech-freire-play-mesh-v1.bin",
+      "reportedSha256": "2e575c16f4361f3f57cbcdd6de7d089dd25c0546b4a994e4b17a27fd83147643",
+      "status": "not original Unity source"
+    }
+  ],
+  "sourceModules": [
+    {
+      "path": "src/game.js",
+      "blob": "2e3e93c4478e711010217833a08379670675379c",
+      "role": "runtime decomposition"
+    },
+    {
+      "path": "src/dragon/paulo-rig.js",
+      "blob": "bc0cd3525b397eaca4dcf7dd4978cfb937142ca1",
+      "role": "procedural rig"
+    },
+    {
+      "path": "src/rendering/architectural-materials.js",
+      "blob": "b8dcca0f165587a5ff5c3b2b15f937537140e48f",
+      "role": "shader reference"
+    }
+  ],
+  "structuralChecks": [
+    {
+      "name": "25 placements",
+      "pass": true
+    },
+    {
+      "name": "unique placement IDs",
+      "pass": true
+    },
+    {
+      "name": "14 asset IDs",
+      "pass": true
+    },
+    {
+      "name": "42 GLB paths",
+      "pass": true
+    },
+    {
+      "name": "LOD hash metadata",
+      "pass": true
+    },
+    {
+      "name": "finite transforms",
+      "pass": true
+    },
+    {
+      "name": "8517 unique admitted",
+      "pass": true
+    },
+    {
+      "name": "164 unique excluded",
+      "pass": true
+    },
+    {
+      "name": "disjoint IDs",
+      "pass": true
+    },
+    {
+      "name": "8681 source total",
+      "pass": true
+    },
+    {
+      "name": "six route reconciliations",
+      "pass": true
+    },
+    {
+      "name": "actual R01 XYZ offset",
+      "pass": true
+    },
+    {
+      "name": "historical Park fixture counts",
+      "pass": true
+    }
+  ],
+  "outstanding": [
+    "complete binary inventory and license/hash validation",
+    "final browser pin",
+    "native HDRP materials/LOD/collider/animation",
+    "C# behavior parity and native benchmarks",
+    "mobile renderer validation",
+    "semantic attachment mapping"
+  ]
+}
