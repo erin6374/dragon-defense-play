@@ -1,0 +1,130 @@
+name: DD03 R02 isolated host acceptance
+on:
+  push:
+    branches: ['candidate/dd03-r02-on-r01']
+permissions:
+  contents: read
+concurrency:
+  group: dd03-r02-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  QA_SOURCE_SHA: ${{ github.sha }}
+jobs:
+  host-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact source and real Three geometry contract
+        run: |
+          test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
+          node --check src/game.js
+          node --check src/rendering/expanded-architecture.js
+          node tests/r02-a04-host.mjs
+          node tests/expanded-architecture-intake.mjs
+          node tests/preview13-c02-startup.mjs
+  isolated-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: R02 opt-in, off parity, failed import and reload rollback
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
+          npm install --prefix "$RUNNER_TEMP/r02" --no-save playwright-core@1.56.1
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/r02/node_modules/playwright-core/index.mjs"
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/r02-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8765/build-info.json >/dev/null
+          node qa/r02-a04-host-browser.mjs http://127.0.0.1:8765/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r02-host-evidence
+          path: qa-output/r02-host
+
+  windows-evaluation-package:
+    needs: [host-contract, isolated-browser]
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact Windows evaluation archive and extracted launchers
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ((git rev-parse HEAD) -ne $env:QA_SOURCE_SHA) { throw 'R02 source mismatch' }
+          npm install --prefix "$env:RUNNER_TEMP/r02" --no-save playwright-core@1.56.1
+          $env:PLAYWRIGHT_MODULE = "$env:RUNNER_TEMP/r02/node_modules/playwright-core/index.mjs"
+          $env:C01_BROWSER = 'msedge'
+          python tools/package-integration-preview.py --output "$env:RUNNER_TEMP/r02-package" --extract "$env:RUNNER_TEMP/R02 extracted"
+          python qa/c01-package-launchers.py "$env:RUNNER_TEMP/r02-package/package-report.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r02-evaluation-package-${{ github.sha }}
+          path: ${{ runner.temp }}/r02-package/
+          if-no-files-found: error
+
+  windows-r01-baseline-package:
+    # Exact accepted-CI R01 source, not the optional R02 port.
+    runs-on: windows-2025
+    timeout-minutes: 18
+    env:
+      QA_SOURCE_SHA: 960cdc174240706ecc1fdfd111d788839c5f500b
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: 960cdc174240706ecc1fdfd111d788839c5f500b
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact R01 private evaluation archive and extracted launchers
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ((git rev-parse HEAD) -ne $env:QA_SOURCE_SHA) { throw 'R01 source mismatch' }
+          npm install --prefix "$env:RUNNER_TEMP/r01" --no-save playwright-core@1.56.1
+          $env:PLAYWRIGHT_MODULE = "$env:RUNNER_TEMP/r01/node_modules/playwright-core/index.mjs"
+          $env:C01_BROWSER = 'msedge'
+          python tools/package-integration-preview.py --output "$env:RUNNER_TEMP/r01-package" --extract "$env:RUNNER_TEMP/R01 extracted"
+          python qa/c01-package-launchers.py "$env:RUNNER_TEMP/r01-package/package-report.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r01-evaluation-package-960cdc174240706ecc1fdfd111d788839c5f500b
+          path: ${{ runner.temp }}/r01-package/
+          if-no-files-found: error
