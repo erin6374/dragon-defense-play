@@ -26,8 +26,8 @@ assert.ok(Number.isInteger(repairCycles)&&repairCycles>=0&&repairCycles<=20,'Rep
 assert.ok(Number.isInteger(repeats)&&repeats>0&&duration>=500);
 assert.ok(['contact','penetration','live-drop'].includes(impactFixture));
 assert.ok(presets.every(p=>['mobile','balanced','cinematic'].includes(p)));
-const arms=['reference','cap','instances','both'];
-const chosen=(process.env.PERF06_ARMS??arms.join(',')).split(',');
+const arms=['reference','cap','small','cap-small','instances','both'];
+const chosen=(process.env.PERF06_ARMS??'reference,cap,small,cap-small').split(',');
 assert.ok(chosen.length&&chosen.every(a=>arms.includes(a)||a==='default'));
 const browserArgs=process.env.PERF06_DISABLE_SHADER_DISK==='1'?['--disable-gpu-shader-disk-cache']:[];
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css',
@@ -106,7 +106,7 @@ function installTrace() {
   };
 }
 
-const manifest={head,tree,driver,seed,browserArgs,presets,repeats,duration,traced,cpuProfile,impactFixture,repairCycles,smallTexture:process.env.PERF06_SMALL_TEXTURE==='1',runs:[]};
+const manifest={head,tree,driver,seed,browserArgs,presets,repeats,duration,traced,cpuProfile,impactFixture,repairCycles,arms:chosen,runs:[]};
 const save=()=>writeFile(resolve(out,'index.json'),JSON.stringify(manifest,null,2));
 
 function schedule() {
@@ -130,8 +130,8 @@ async function run(test) {
   const url=new URL('http://127.0.0.1:'+server.address().port+'/');
   url.search='qa=1&benchmark=1&perf01=1';
   if(test.arm!=='default')url.searchParams.set('perf01ImpactTextures','1');
-  if(test.arm!=='default'&&process.env.PERF06_SMALL_TEXTURE==='1')url.searchParams.set('perf01ImpactSmall','1');
-  if (test.arm==='cap'||test.arm==='both')url.searchParams.set('perf01ImpactSixth','1');
+  if(test.arm==='small'||test.arm==='cap-small')url.searchParams.set('perf01ImpactSmall','1');
+  if (test.arm==='cap'||test.arm==='both'||test.arm==='cap-small')url.searchParams.set('perf01ImpactSixth','1');
   if (test.arm==='instances'||test.arm==='both')url.searchParams.set('perf01ImpactInstances','1');
   let browser;
   try {
@@ -172,8 +172,8 @@ async function run(test) {
     assert.equal(report.ready.startup.gameStarts,1);
     assert.equal(report.ready.startup.perf01.warmup.state,'ready');
     const warmup=report.ready.startup.perf01.warmup;
-    const textureCount={reference:5,cap:6,instances:5,both:6,default:0}[test.arm];
-    if(test.arm!=='default'&&process.env.PERF06_SMALL_TEXTURE==='1'){
+    const textureCount={reference:5,cap:6,small:5,'cap-small':6,instances:5,both:6,default:0}[test.arm];
+    if(test.arm==='small'||test.arm==='cap-small'){
       assert.ok(warmup.impactSelected===textureCount||warmup.impactSelected===textureCount+1);
     }else assert.equal(warmup.impactSelected,textureCount);
     assert.equal(warmup.impactRecords.filter(record=>record.status==='api-returned').length,warmup.impactSelected);
@@ -286,7 +286,7 @@ async function run(test) {
       assert.ok(samples.filter(f=>f.focused&&f.visibility==='visible').length>=samples.length*.95);
       assert.ok(samples.every(f=>!f.contextLost));
       if(phase==='cold-fracture')assert.ok(trigger.outcome?.damage>=.82);
-      if(phase==='cold-impact'||phase==='retry'){
+      if(phase==='cold-impact'||phase==='retry'||phase==='warm-repeat'){
         if(impactFixture==='live-drop'&&phase!=='retry'){
           assert.equal(trigger.outcome?.fixture,'controlled-live-drop');
           assert.equal(trigger.liveOutcome?.owner,'school','Live meteor must reach authoritative school owner');
