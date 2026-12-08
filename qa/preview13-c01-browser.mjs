@@ -23,12 +23,12 @@ page.on('response',r=>{if(r.status()>=400&&/\.(?:m?js|bin)(?:\?|$)/.test(r.url()
 await page.addInitScript(()=>{let seed=20261201;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);});
 async function boot(address){
  await page.goto(address.href,{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>window.__DD_BOOT_OK===true,undefined,{timeout:150000});
+ await page.waitForFunction(()=>window.__DD_BOOT_OK===true&&window.__DD_COMBINED_READY!==false,undefined,{timeout:150000});
  assert.deepEqual(await page.evaluate(()=>window.__DD_BUILD_INFO),{version,build});
  assert.match(build,c02?/^preview13-c02-/:/^preview13-c01-/);
  assert.ok((await page.locator('#start-build').innerText()).includes(build));
 }
-const action=id=>page.locator('#'+id).click({force:true,timeout:60000});
+const action=id=>page.locator('#'+id).click({timeout:60000});
 const render=()=>page.evaluate(()=>window.__DD_QA.stepFrame(1,0));
 const state=()=>page.evaluate(()=>window.__DD_QA.inputEvidence());
 const step=n=>page.evaluate(n=>window.__DD_QA.advanceSimulation(n),n);

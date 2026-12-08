@@ -7,9 +7,9 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error'&&/shader|THREE.WebGLProgram/i.test(m.text()))errors.push(m.text());});
  const url=new URL(process.argv[2]);for(const [k,v] of Object.entries({c02:1,qa:1,archExp:1,perf01:1,showcase:1}))url.searchParams.set(k,v);
  await page.goto(url.href,{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>window.__DD_BOOT_OK&&window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,null,{timeout:120000});
+ await page.waitForFunction(()=>window.__DD_BOOT_OK&&window.__DD_COMBINED_READY!==false&&window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,null,{timeout:120000});
  const result=await page.evaluate(async()=>{const q=window.__DD_QA;await q.combinedReadiness();return {arch:q.expandedArchitectureStats(),authored:q.showcaseAuthoredStats(),atmos:q.showcaseAtmosStats(),urban:q.showcaseUrbanStats(),disaster:q.showcaseDisasterStats(),startup:q.combinedStartup(),water:q.waterVisualAudit().enabled};});
- assert.equal(result.arch.state,'ready');assert.equal(result.arch.renderedIds.length,8511);assert.equal(result.arch.autoAssignDamageOwner,false);
+ assert.equal(result.arch.state,'ready');assert.equal(result.arch.renderedIds.length,8517);assert.ok(result.arch.renderedIds.includes('li-1000272')&&result.arch.renderedIds.includes('li-1000797'));assert.equal(result.arch.autoAssignDamageOwner,false);
  assert.equal(result.startup.gameStarts,1);assert.equal(result.startup.preparations,1);assert.equal(result.water,false);
  assert.ok(result.authored.facadeIds.every(id=>result.arch.renderedIds.includes(id)));assert.ok(result.authored.facadeIds.length>0,'no A01 storefronts mounted');
  assert.equal(result.authored.facadeIds.length,23);assert.ok(result.authored.realmIds.length>=6);

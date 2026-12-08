@@ -55,29 +55,32 @@ try {
   const base = await open(rollback);
   const baseline = await snapshot(base);
   await base.close();
-  const off = await open(candidate);
-  const disabled = await snapshot(off);
-  await off.close();
-  assert.deepEqual(disabled.owners, baseline.owners);
-  assert.deepEqual(disabled.live, baseline.live);
-  assert.equal(disabled.park13, 165);
-  assert.equal(disabled.architecture.state, 'disabled');
-  assert.equal(disabled.t044.state, 'disabled');
-  if (withPerf01) {
-    assert.equal(disabled.startup.gameStarts, 1);
-    assert.equal(disabled.startup.preparations, 0);
+  // Diagnostic rollback routes (?showcase=0 and ?archExp=0) preserve exact staging parity.
+  for (const offFlags of [{ showcase: 0, perf01: 0 }, { archExp: 0, perf01: 0 }]) {
+    const off = await open(candidate, offFlags);
+    const disabled = await snapshot(off);
+    await off.close();
+    assert.deepEqual(disabled.owners, baseline.owners);
+    assert.deepEqual(disabled.live, baseline.live);
+    assert.equal(disabled.park13, 165);
+    assert.equal(disabled.architecture.state, 'disabled');
+    assert.equal(disabled.t044.state, 'disabled');
+    if (withPerf01) {
+      assert.equal(disabled.startup.gameStarts, 1);
+      assert.equal(disabled.startup.preparations, 0);
+    }
+    report.checks.defaultOff = { baseline, disabled };
   }
-  report.checks.defaultOff = { baseline, disabled };
 
-  const flags = { archExp: 1, ...(withPerf01 ? { perf01: 1 } : {}) };
+  const flags = { ...(withPerf01 ? { perf01: 1 } : {}) };
   const active = await open(candidate, flags);
   const expanded = await snapshot(active);
   assert.deepEqual(expanded.owners, baseline.owners);
   assert.equal(expanded.owners.school.kind, 'school');
   assert.equal(expanded.owners.pma.id, 'park13-1002344');
   assert.equal(expanded.architecture.state, 'ready');
-  assert.equal(expanded.architecture.renderedIds.length, 974);
-  assert.equal(new Set(expanded.architecture.renderedIds).size, 974);
+  assert.equal(expanded.architecture.renderedIds.length, 8517);
+  assert.equal(new Set(expanded.architecture.renderedIds).size, 8517);
   assert.equal(expanded.architecture.autoAssignDamageOwner, false);
   assert.deepEqual(expanded.architecture.offset, [255.88, -.34, 22.06]);
   assert.equal(expanded.t044.records.length, 25);
@@ -128,7 +131,7 @@ try {
   assert.equal(await active.evaluate(() => !!window.__DD_SCENE.getObjectByName('DD-10 expanded architecture')), false);
   await active.close();
 
-  const missing = await open(candidate, flags, page => page.route('**/expanded-architecture/buildings.json', route =>
+  const missing = await open(candidate, flags, page => page.route('**/broad-street/expanded-neighborhood-data.json', route =>
     route.fulfill({ status: 404, body: 'Missing fixture' })));
   const fallback = await snapshot(missing);
   assert.equal(fallback.architecture.state, 'fallback');
@@ -139,15 +142,15 @@ try {
   report.checks.missingPack = fallback;
   await missing.close();
 
-  const duplicate = await open(candidate, flags, page => page.route('**/expanded-architecture/buildings.json', async route => {
+  const duplicate = await open(candidate, flags, page => page.route('**/broad-street/expanded-neighborhood-data.json', async route => {
     const original = await route.fetch();
     const body = await original.json();
-    body.buildings[0].id = '1003073';
+    body.buildings = [{ id: '1003073' }];
     await route.fulfill({ response: original, json: body });
   }));
   const rejected = await snapshot(duplicate);
   assert.equal(rejected.architecture.state, 'fallback');
-  assert.match(rejected.architecture.error, /parcel conflict: 1003073/i);
+  assert.match(rejected.architecture.error, /Expanded showcase dataset contract mismatch/i);
   assert.equal(rejected.expandedLayers, 0);
   assert.deepEqual(rejected.owners, baseline.owners);
   report.checks.rejectedPack = rejected;

@@ -36,7 +36,7 @@ async function start(base,wave=1,difficulty='normal',realtime=false){
  for(const [key,value] of Object.entries({qa:'1',benchmark:'1',wave:String(wave)}))url.searchParams.set(key,value);
  url.searchParams.set(realtime?'fps':'motion',realtime?'30':'1');
  await page.goto(url.href,{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:90000});
+ await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady&&window.__DD_COMBINED_READY!==false,undefined,{timeout:90000});
  await page.selectOption('#difficulty',difficulty);
  if(realtime)await page.selectOption('#graphics','mobile');
  else await page.evaluate(()=>{

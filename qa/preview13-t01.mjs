@@ -99,7 +99,7 @@ try{
  await page.close();const legacy=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
  legacy.on('pageerror',e=>report.errors.push(String(e)));
  await legacy.addInitScript(()=>{let s=20261201;Math.random=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);});
- await legacy.goto('http://127.0.0.1:8765/?qa=1&motion=1&park13=1&park13Interiors=1',{waitUntil:'domcontentloaded'});
+ await legacy.goto('http://127.0.0.1:8765/?qa=1&motion=1&park13=1&park13Interiors=1&t01=0',{waitUntil:'domcontentloaded'});
  await legacy.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady&&window.__DD_QA.park13ExpansionStats()?.buildings===165,undefined,{timeout:180000});
  report.rollback=await legacy.evaluate(()=>{const q=window.__DD_QA;return {newKit:q.t01PresentationStats(),rubble:q.park13ExpansionStats().rubble,legacy:q.park13InteriorState('park13-1012856')};});
  assert.equal(report.rollback.newKit,null);assert.equal(report.rollback.rubble.capacity,72);assert.ok(report.rollback.legacy.enabled);

@@ -27,7 +27,7 @@ async function open(viewport, params = {}) {
   const address = new URL(url);
   for (const [key, value] of Object.entries(params)) address.searchParams.set(key, value);
   await page.goto(address.href, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.__DD_BOOT_OK, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.__DD_BOOT_OK && window.__DD_COMBINED_READY !== false, null, { timeout: 90000 });
   return page;
 }
 const layout = page => page.evaluate(() => {
