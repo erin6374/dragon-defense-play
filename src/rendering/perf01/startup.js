@@ -77,7 +77,8 @@ export function createPerf01(T,renderer,scene,camera,{
   const warmup = startRenderWarmup(T,renderer,scene,camera,{
     objects,textures,readiness:notice?[...readiness,notice.ready]:readiness,views,residencyObjects,
     impactTextures:options.get('perf01ImpactTextures')==='1',
-    impactTextureByteLimit:options.get('perf01ImpactSixth')==='1'?IMPACT_BYTES_WITH_ALLOWANCE:undefined
+    impactTextureByteLimit:options.get('perf01ImpactSixth')==='1'?IMPACT_BYTES_WITH_ALLOWANCE:undefined,
+    includeSmallImpactMap:options.get('perf01ImpactSmall')==='1'
   });
   return {
     ready:warmup.ready,
