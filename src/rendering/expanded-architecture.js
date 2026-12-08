@@ -313,11 +313,22 @@ export function createExpandedArchitecture(parent, {
 
     // R02 only processes parts that already passed the authoritative host admission gates.
     // A rejected replacement retains the exact original geometry and material.
-    const stagePrior = (groups, role, part, frame, phase, sector, clear, realmAdmitted=false) => {
+    const stagePrior = (groups, role, part, frame, phase, sector, clear, realmAdmitted=false, terrainTopWorld=null) => {
       const geo = partGeometry(T, part, realmAdmitted ? null : frame);
-      const ticket = r02?.prepare({phase,frame,part,priorGeo:geo,nearWest:!!sector.nearWest,clear,realmAdmitted,
+      const ticket = r02?.prepare({phase,frame,part,priorGeo:geo,nearWest:!!sector.nearWest,clear,realmAdmitted,terrainTopWorld,
         protectedOwner:frame.existingOwnerId != null});
       if (!ticket || !r02.commit(ticket,groups,geo)) addRole(groups,role,geo,realmAdmitted ? null : frame.id);
+    };
+    // Only an actual existing ground mesh can witness the stricter DD10 datum.
+    // Do not substitute the synthetic restored-support envelope for measured geometry.
+    const measuredRealmTerrain = site => {
+      const expected = site.ground.top + EXPANDED_OFFSET[1] - .015;
+      const polys = [[closedRing(site.ground.ring)]];
+      const candidates = terrain.filter(s => Number.isFinite(s.top) && Math.abs(s.top-expected)<=.002);
+      for (const top of new Set(candidates.map(s=>s.top))) {
+        if (createTerrainSupport(candidates.filter(s=>Math.abs(s.top-top)<=.0001))(polys)) return top;
+      }
+      return null;
     };
     const realmClear = part => {
       const polys=partFootprint(part),box=partBox(part);
@@ -436,7 +447,8 @@ export function createExpandedArchitecture(parent, {
         const polys = [[closedRing(site.ground.ring)]];
         const groups = new Map(), sector = { nearWest: site.ground.ring.some(([, z]) => z + EXPANDED_OFFSET[2] > 34 && z + EXPANDED_OFFSET[2] < 115) };
         addRole(groups, site.kind === 'parking-lot' ? 'asphalt' : 'ground', realmGeometry(T, site));
-        for (const part of site.parts) { stagePrior(groups, part.role === 'low-shrub' ? 'foliage' : 'concrete', part, site, 'A01-realm', sector, realmClear, true); partCounts.realm++; }
+        const terrainTopWorld = r02 ? measuredRealmTerrain(site) : null;
+        for (const part of site.parts) { stagePrior(groups, part.role === 'low-shrub' ? 'foliage' : 'concrete', part, site, 'A01-realm', sector, realmClear, true, terrainTopWorld); partCounts.realm++; }
         stageRoles(groups, 'authored-realm:' + site.id, sector); realmIds.push(site.id);
         placement.add({ id: site.id, kind: 'authored-realm', polys });
       }
