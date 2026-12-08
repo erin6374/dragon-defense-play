@@ -28,9 +28,12 @@ async function open(flag,fail=false){
  assert.equal(data.auth.facadeIds.length,23);assert.equal(data.auth.a02.detailIds.length,71);assert.equal(data.auth.a02.signIds.length,23);
  assert.deepEqual(errors,[]);return {page,data,errors};
 }
-function parity(a,b){
+function parity(a,b,exactBatches=false){
  assert.deepEqual(a.arch,b.arch);assert.deepEqual(a.owners,b.owners);assert.deepEqual(a.school,b.school);
- for(const k of ['facadeIds','realmIds','partCounts','a02','a03'])assert.deepEqual(a.auth[k],b.auth[k],k);
+ for(const k of ['facadeIds','realmIds','partCounts','a02'])assert.deepEqual(a.auth[k],b.auth[k],k);
+ const {batches:ab,...a03a}=a.auth.a03,{batches:bb,...a03b}=b.auth.a03;
+ assert.deepEqual(a03a,a03b,'A03 admitted parts');
+ if(exactBatches){assert.equal(ab,bb);assert.equal(a.auth.batches,b.auth.batches);}
  assert.deepEqual(a.startup,b.startup);
 }
 try{
@@ -44,9 +47,9 @@ try{
  await on.page.evaluate(()=>window.__DD_QA.expandedArchitectureDispose());
  assert.equal(await on.page.evaluate(()=>!!window.__DD_SCENE.getObjectByName('DD-10 expanded architecture')),false);
  await on.page.close();
- const failed=await open('1',true);parity(off.data,failed.data);assert.equal(failed.data.auth.r02.enabled,false);assert.ok(failed.data.auth.r02.error);assert.deepEqual(failed.errors,[]);
+ const failed=await open('1',true);parity(off.data,failed.data,true);assert.equal(failed.data.auth.r02.enabled,false);assert.ok(failed.data.auth.r02.error);assert.deepEqual(failed.errors,[]);
  report.checks.failedImport=failed.data;await failed.page.close();
- const rollback=await open('0');parity(off.data,rollback.data);assert.equal(rollback.data.auth.r02.enabled,false);
+ const rollback=await open('0');parity(off.data,rollback.data,true);assert.equal(rollback.data.auth.r02.enabled,false);
  report.checks.rollback=rollback.data;await rollback.page.close();
 }catch(e){report.errors.push(e.stack||String(e));}
 finally{await browser.close();await writeFile(output+'/report.json',JSON.stringify(report,null,2));}
