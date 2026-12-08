@@ -6,6 +6,24 @@ import {createServer} from 'node:http';
 import {extname,relative,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
+function validateLive(before,after,outcome){
+ const tol=1e-6;
+ if(outcome?.owner!=='school'||outcome.crunched!==true||outcome.settled!==true)throw Error('Live meteor did not settle through school owner');
+ const direct=outcome.damage,fire=after.fire-before.fire,delta=after.school-before.school;
+ if(![before.school,after.school,before.fire,after.fire,direct,fire,delta].every(Number.isFinite))throw Error('Missing authoritative damage telemetry');
+ if(direct<=0||direct>.15+tol)throw Error('Direct meteor damage cap exceeded or missing');
+ if(before.school<0||after.school>1||delta<=0||fire<0||before.fire<0||before.session!==after.session||!Number.isFinite(before.session))throw Error('Invalid damage accounting interval');
+ if(Math.abs(delta-direct-fire)>tol)throw Error('Unattributed school damage or missing direct damage');
+ return {direct,fire,delta,residual:delta-direct-fire};
+}
+
+if(process.argv[2]==='--self-test'){
+ const before={"school":0.2,"fire":0.01,"session":1},after={"school":0.35004,"fire":0.01004,"session":1},meteor={"owner":"school","crunched":true,"settled":true,"damage":0.15};
+ validateLive(before,after,meteor);
+ validateLive(before,{...after,school:.35,fire:.01},meteor);
+ for(const [b,e,o] of [[before,{...after,school:.36},{...meteor,damage:.16}],[before,{...after,school:.35008},meteor],[before,{...after,fire:undefined},meteor],[before,after,{...meteor,settled:false}],[before,after,{...meteor,owner:'parcel'}],[before,{...after,session:2},meteor],[before,{...after,fire:.009},meteor],[before,after,{...meteor,damage:0}]])assert.throws(()=>validateLive(b,e,o));
+ console.log('10 live damage accounting checks passed');process.exit(0);
+}
 const [destination,checkout]=process.argv.slice(2);
 assert.ok(destination&&checkout,'Usage: node qa/perf01/impact-benchmark.mjs OUTPUT DETACHED_CHECKOUT');
 const root=resolve(checkout),out=resolve(destination);
@@ -17,6 +35,8 @@ const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODUL
 const presets=(process.env.PERF06_PRESETS??'mobile,balanced,cinematic').split(',');
 const repeats=Number(process.env.PERF06_REPEATS??5);
 const duration=Number(process.env.PERF06_PHASE_MS??(process.env.PERF06_IMPACT_FIXTURE==='live-drop'?4500:1650));
+const completionLimit=Number(process.env.PERF06_COMPLETION_MS??8000);
+assert.ok(Number.isFinite(completionLimit)&&completionLimit>=duration&&completionLimit<=15000);
 const traced=process.env.PERF06_TRACE==='1';
 const cpuProfile=process.env.PERF06_CPU_PROFILE==='1';
 const impactFixture=process.env.PERF06_IMPACT_FIXTURE??'contact';
@@ -167,7 +187,8 @@ async function run(test) {
         architecture:q.expandedArchitectureStats()};
     },test.preset);
     report.readyMs=performance.now()-start;
-    assert.match(report.ready.renderer,/NVIDIA GeForce RTX 3060.*D3D11/i);
+    assert.match(report.ready.renderer,new RegExp(process.env.PERF06_RENDERER_PATTERN??'NVIDIA GeForce RTX 3060.*D3D11','i'));
+    report.expectedRenderer=process.env.PERF06_RENDERER_PATTERN??'NVIDIA GeForce RTX 3060.*D3D11';
     assert.equal(report.ready.startup.preparations,1);
     assert.equal(report.ready.startup.gameStarts,1);
     assert.equal(report.ready.startup.perf01.warmup.state,'ready');
@@ -218,6 +239,21 @@ async function run(test) {
       return null;
     });
     assert.ok(schoolContact,'Need a production-collision-validated school contact');
+    // Capture existing authoritative session export outside timed sampling.
+    const damageSnapshot=()=>page.evaluate(async()=>{
+      const q=window.__DD_QA,ui=window.__DD_PERF_UI;
+      if(!ui?.exportReport)throw Error('Authoritative telemetry export unavailable');
+      let blob;const original=URL.createObjectURL;
+      URL.createObjectURL=function(value){blob=value;return original.call(this,value);};
+      const click=HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click=function(){};
+      let school;
+      try{ui.exportReport();school=q.getSchoolDamage();}
+      finally{URL.createObjectURL=original;HTMLAnchorElement.prototype.click=click;}
+      if(!blob)throw Error('Missing session export');
+      const {session}=JSON.parse(await blob.text());
+      return {school,fire:session.schoolFireDamage,session:session.start};
+    });
     for(const phase of ['cold-impact','cold-fracture','warm-repeat','late-night','retry']) {
       if(phase==='retry'){
         await page.evaluate(()=>window.__perf06Trace?.mark('repair'));
@@ -226,6 +262,8 @@ async function run(test) {
         await page.waitForTimeout(200);
       }
       const before=await point();
+      const live=impactFixture==='live-drop'&&['cold-impact','warm-repeat'].includes(phase);
+      const damageBefore=live?await damageSnapshot():null;
       const profileImpact=profiler&&(phase==='cold-impact'||phase==='cold-fracture');
       if(profileImpact)await profiler.send('Profiler.start');
       const trigger=await page.evaluate(({phase,impactFixture,schoolContact})=>{
@@ -265,20 +303,28 @@ async function run(test) {
         return {utc:performance.timeOrigin+start,elapsed:performance.now()-start,
           school:q.getSchoolDamage(),outcome};
       },{phase,impactFixture,schoolContact});
-      await page.waitForTimeout(duration);
+      let completionError=null;
+      if(live){
+        const waitStart=performance.now();
+        try{
+          await page.waitForFunction(()=>{const m=window.__perf06LiveMeteor;return !!m?.crunched&&!m.crunching;},null,{timeout:completionLimit,polling:100});
+        }catch(e){completionError=String(e);}
+        await page.waitForTimeout(Math.max(0,duration-(performance.now()-waitStart)));
+      }else await page.waitForTimeout(duration);
       const {samples,scene,...metrics}=await page.evaluate(()=>window.__DD_BENCHMARK.stop());
       metrics.timingClass=phase==='retry'||(impactFixture==='penetration'&&['cold-impact','warm-repeat'].includes(phase))?'synchronous-fixture':impactFixture==='live-drop'&&['cold-impact','warm-repeat'].includes(phase)?'controlled-live-raf':'other-fixture';
       const profile=profileImpact?(await profiler.send('Profiler.stop')).profile:undefined;
+      const damageAfter=live?await damageSnapshot():null;
       const after=await point();
       if(trigger.outcome?.fixture==='controlled-live-drop'){
         trigger.liveOutcome=await page.evaluate(()=>{
           const m=window.__perf06LiveMeteor;
           delete window.__perf06LiveMeteor;
-          return {owner:m?.impactOwner?.kind??null,crunched:!!m?.crunched,grounded:!!m?.grounded,damage:m?.crunchDamageDealt??0};
+          return {owner:m?.impactOwner?.kind??null,crunched:!!m?.crunched,grounded:!!m?.grounded,settled:!!m?.crunched&&!m.crunching,damage:m?.crunchDamageDealt??0};
         });
       }
       const prior=new Set(before.meshes.map(m=>m.id));
-      report.phases.push({phase,trigger,metrics,samples,before,after,profile,
+      report.phases.push({phase,trigger,metrics,samples,before,after,profile,damageBefore,damageAfter,completionError,
         newRenderMeshes:after.meshes.filter(m=>!prior.has(m.id))});
       assert.ok(samples.length>=10);
       assert.equal(metrics.droppedSamples,0);
@@ -291,8 +337,8 @@ async function run(test) {
           assert.equal(trigger.outcome?.fixture,'controlled-live-drop');
           assert.equal(trigger.liveOutcome?.owner,'school','Live meteor must reach authoritative school owner');
           assert.ok(trigger.liveOutcome?.crunched,'Live drop must exercise penetration');
-          assert.ok(after.school>before.school,'Live drop must damage school through normal updates');
-          assert.ok(after.school-before.school<=.150001,'School damage cap exceeded');
+          assert.equal(completionError,null,'Bounded live-drop completion failed');
+          report.phases.at(-1).damageAccounting=validateLive(damageBefore,damageAfter,trigger.liveOutcome);
         }else {
           assert.equal(trigger.outcome?.owner,'school');
           assert.ok(after.school>before.school);
@@ -336,7 +382,9 @@ async function run(test) {
       report.trace=await page.evaluate(()=>window.__perf06Trace.output());
       assert.equal(report.trace.dropped,0,'Trace exceeded retention cap');
     }
-  } catch(e){report.errors.push(String(e.stack??e));}
+  } catch(e){report.errors.push(String(e.stack??e));
+    if(traced&&browser){try{const page=browser.contexts()[0]?.pages()[0];if(page)report.trace=await page.evaluate(()=>window.__perf06Trace?.output());}catch(traceError){report.errors.push(String(traceError));}}
+  }
   finally {
     await browser?.close();
     await writeFile(resolve(out,label+'.json'),JSON.stringify(report));
