@@ -40,3 +40,25 @@ export function admitOwnerOverlay(event,registry,localOwners){
  if(!['loaded','alias-loaded'].includes(r.state))return null;
  return {...event,buildingId:r.owner,sourceBuildingId:event.buildingId,visualOnly:true};
 }
+
+// Exact source record comparison; no new geographic dataset is produced.
+export function compareCanonicalShells(dataset,pack,registry){
+ if(!Array.isArray(dataset?.buildings))throw Error('missing canonical records');
+ const source=new Map(dataset.buildings.map(x=>[x.id,x]));
+ if(source.size!==dataset.buildings.length)throw Error('duplicate canonical ID');
+ const differences=[],matched=[];
+ for(const b of pack.buildings){const c=source.get(b.id),r=registry.resolve(b.id);
+  if(!c||r.state!=='shell-id-compatible'||JSON.stringify(b.p)!==JSON.stringify(c.p)||b.h!==c.h||b.cx!==c.cx||b.cz!==c.cz)differences.push(b.id);else matched.push(b.id);
+ }
+ return {source:source.size,compared:pack.buildings.length,matched:matched.length,differences,exactSourceParity:differences.length===0,geometryVerified:false};
+}
+export function shellPlacement(b,offset=RESTORATION_PIN.offset){
+ if(!b||typeof b.id!=='string'||!b.id||!Number.isFinite(b.h)||b.h<=0||!Number.isFinite(b.cx)||!Number.isFinite(b.cz)||!Array.isArray(b.p)||b.p.length<3||b.p.some(v=>!Array.isArray(v)||v.length!==2||!v.every(Number.isFinite))||!same(offset,RESTORATION_PIN.offset))throw Error('invalid shell placement');
+ const area=b.p.reduce((a,[x,z],i)=>{const [nx,nz]=b.p[(i+1)%b.p.length];return a+x*nz-nx*z;},0)/2;
+ if(Math.abs(area)<.01)throw Error('degenerate shell footprint');
+ const ring=b.p.map(([x,z])=>[x+offset[0],z+offset[2]]);
+ return {id:b.id,localRing:b.p,collisionPolygon:[ring],foundation:-.26,extrusionHeight:b.h+.26,roofY:offset[1]+b.h,groundY:offset[1]-.26,anchor:{x:b.cx+offset[0],y:offset[1]+b.h+.06,z:b.cz+offset[2]}};
+}
+export function environmentReady({base,park,shell,school,polygons}){
+ return base===122&&park===165&&shell===139&&school===true&&polygons===429;
+}
