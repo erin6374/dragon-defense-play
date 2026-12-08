@@ -51,7 +51,7 @@ export function acceptSession(previous,payload,received,estimate=payload?.elapse
  validateShared(payload.document);
  // Compare raw host time, not the latency-adjusted estimate. A lower RTT on
  // the next reply must not make an otherwise valid sample look out of order.
- if(previous&&previous.generation===payload.generation&&(payload.elapsed<(previous.rawElapsed??previous.elapsed)||received<previous.received))return previous;
+ if(previous&&previous.generation===payload.generation&&(payload.elapsed<=(previous.rawElapsed??previous.elapsed)||received<previous.received))return previous;
  return {generation:payload.generation,rawElapsed:payload.elapsed,elapsed:estimate,received,document:payload.document};
 }
 export function observerClock(session,now){return session.elapsed+clamp((now-session.received)/1000,0,2.5);}
