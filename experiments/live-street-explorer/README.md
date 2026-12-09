@@ -1,3 +1,7 @@
+# Live Street Explorer v0.13 — street interaction increment
+
+Owner #7535278916. Candidate: chassis-following cockpit and clipped chase ray, anticipatory civilian braking and restart, release of moving collision contact, swept lateral movement, pedestrian panic endpoint and debris avoidance, local debris escape and immediate observer request cancellation/reconnect. Existing map, vehicle profiles and synthetic events retained. No authoritative sync. Native CI and Unity import pending.
+
 # Live Street Explorer 0.12.0 — bounded release polish
 
 Director #7510207591, 2026-12-08 EST. Existing v0.11 source/package preserved. Gate progression requires a forward swept plane crossing within gate width; stop before exiting a moving vehicle; completed race can return to free-drive state; blocked race start gives actionable feedback; global pointer release clears look ownership. Exact existing geography and local synthetic observer interfaces unchanged. V8 adapted module assertion results: 214 across 10 suites; actual native Node/Python/browser and physical Android acceptance pending. This is not authoritative Dragon Defense synchronization. Future producer must supply versioned map/coordinate and owner contract, authoritative traffic, meteor/debris and damage snapshots, generation/sequence/reconnect handling and integrated native tests. No main-game interface changes.

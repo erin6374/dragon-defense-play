@@ -29,7 +29,7 @@ export function stepCar(s,input,dt,world){
  // Mild speed-sensitive sideslip; bounded and swept with chassis movement.
  const slipTarget=clamp((rawYaw-clamp(rawYaw,-maxYaw,maxYaw))*nextSpeed*.17,-1.6,1.6),slip=brake&&Math.abs(nextSpeed)<.05?0:(s.slip||0)+(slipTarget-(s.slip||0))*(1-Math.exp(-dt*6));
  let x=s.x,z=s.z,yaw=s.yaw,hit=false,impact=0,scrape=false;
- const steps=Math.max(1,Math.ceil(Math.max(Math.abs(nextSpeed*dt)/.17,Math.abs(deltaYaw)/.035)));
+ const steps=Math.max(1,Math.ceil(Math.max(Math.hypot(nextSpeed,slip)*dt/.17,Math.abs(deltaYaw)/.035)));
  for(let i=0;i<steps;i++){
   const a=yaw+deltaYaw/steps,v=forward((a+yaw)/2);
   const q={x:x+(v.x*nextSpeed-v.z*slip)*dt/steps,z:z+(v.z*nextSpeed+v.x*slip)*dt/steps,yaw:a};
@@ -51,7 +51,7 @@ export function stepCar(s,input,dt,world){
  const front=world.floor(x+ahead.x*1.2,z+ahead.z*1.2),rear=world.floor(x-ahead.x*1.2,z-ahead.z*1.2);
  const left=world.floor(x-right.x*.8,z-right.z*.8),r=world.floor(x+right.x*.8,z+right.z*.8);
  const target=(front+rear+left+r)/4,vy=(s.heaveV+(target-s.heave)*45*dt)*Math.exp(-9*dt);
- const held=s.contact&&Math.hypot(x-s.contactX,z-s.contactZ)<.5,damage=clamp((s.damage||0)+(hit&&!held?Math.max(0,impact-1.5)*.018:0),0,1),blend=1-Math.exp(-dt*10);
+ const held=s.contact&&Math.hypot(x-s.contactX,z-s.contactZ)<.5&&(hit||Math.abs(nextSpeed)<.15),damage=clamp((s.damage||0)+(hit&&!held?Math.max(0,impact-1.5)*.018:0),0,1),blend=1-Math.exp(-dt*10);
  return {...s,x,z,yaw,speed:nextSpeed,steer,heave:s.heave+vy*dt,heaveV:vy,pitch:s.pitch+(clamp(Math.atan2(front-rear,2.4)+acc*.005,-.15,.15)-s.pitch)*blend,roll:s.roll+(clamp(Math.atan2(r-left,1.6)-steer*nextSpeed*.004,-.16,.16)-s.roll)*blend,damage,slip:hit?slip*.25:slip,scrapes:(s.scrapes||0)+Number(scrape&&!held),impact:Math.max(impact,(s.impact||0)*Math.exp(-dt*5)),hits:s.hits+Number(hit&&!held),contact:hit||held,contactX:hit&&!held?x:s.contactX,contactZ:hit&&!held?z:s.contactZ};
 }
 export function recoverCar(points,blocked,floor){for(const p of points){if(!blocked(p)){const c=makeCar(p.x,p.z,p.yaw);c.heave=floor(c.x,c.z);return c;}}return null;}

@@ -59,7 +59,7 @@ export function makePed(route,i=0){return {id:'ped-'+i,route,x:route.x0+(route.x
 export function stepPed(p,dt,blocked,hazards=[]){
  dt=clamp(dt,0,.1);const close=hazards.filter(h=>Math.hypot(p.x-h.x,p.z-h.z)<h.radius+14).sort((a,b)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(p.x-b.x,p.z-b.z))[0],panicked=!!close;
  let dir=close?(p.x>=close.x?1:-1):p.dir, speed=panicked?2.35:1.15;
- if(p.x+dir*speed*dt>p.route.x1||p.x+dir*speed*dt<p.route.x0){if(panicked)return {...p,moving:false,panicked};dir=-dir;}
+ if(p.x+dir*speed*dt>p.route.x1||p.x+dir*speed*dt<p.route.x0){if(panicked){const edge=dir>0?p.route.x1:p.route.x0;if(Math.abs(edge-p.x)<.001||blocked(edge,p.z))return {...p,moving:false,panicked};return {...p,x:edge,dir,phase:p.phase+Math.abs(edge-p.x)*6,moving:true,panicked,wait:0};}dir=-dir;}
  const x=clamp(p.x+dir*speed*dt,p.route.x0,p.route.x1);
  if(blocked(x,p.z)){const wait=(p.wait||0)+dt,back=p.x-dir*speed*dt;if(!panicked&&wait>1.2&&back>=p.route.x0&&back<=p.route.x1&&!blocked(back,p.z))return {...p,x:back,dir:-dir,phase:p.phase+speed*dt*6,moving:true,panicked,wait:0};return {...p,dir,moving:false,panicked,wait};}
  return {...p,x,dir,phase:p.phase+speed*dt*6,moving:Math.abs(x-p.x)>.0001,panicked,wait:0};
@@ -146,3 +146,8 @@ export function trackRank(player,pose,opponents,poses,track){
 export function circleEntryBlocked(from,to,actors,margin=.65){
  return actors.some(a=>{const old=Math.hypot(from.x-a.x,from.z-a.z),next=Math.hypot(to.x-a.x,to.z-a.z),gap=margin+(a.radius||0);return next<gap&&(old>=gap||next<old-1e-6);});
 }
+
+// Engine-neutral local camera and hazard clearance helpers. No authoritative state.
+export function cockpitPose(car,eye,look=0,tilt=0){const f=forward(car.yaw),g=forward(car.yaw+look);return {x:car.x+f.x*.55-f.z*.32,y:car.heave+eye+Math.sin(car.pitch||0)*.55-Math.sin(car.roll||0)*.32,z:car.z+f.z*.55+f.x*.32,gazeX:g.x,gazeZ:g.z,slope:Math.tan(tilt)+Math.sin(car.pitch||0)*.45};}
+export function chasePosition(car,look,blocked){const f=forward(car.yaw+look),distance=6.8+Math.min(3,Math.abs(car.speed)*.12);return cameraClip(car,{x:car.x-f.x*distance,z:car.z-f.z*distance},blocked);}
+export function hazardEscapeBlocked(from,to,hazards,margin=.32){return circleEntryBlocked(from,to,hazards,margin);}

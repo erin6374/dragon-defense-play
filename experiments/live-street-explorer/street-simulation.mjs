@@ -30,9 +30,9 @@ export function updateAgent(a,track,dt,blocked){
  dt=clamp(dt,0,.1);const ahead=track.at(a.s+Math.max(2,a.speed*.75)),now=track.at(a.s),angle=Math.abs(Math.atan2(Math.sin(ahead.yaw-now.yaw),Math.cos(ahead.yaw-now.yaw))),target=Math.min(a.target,angle>.09?Math.sqrt(track.radius*4.5):a.target);
  let speed=a.speed>target?Math.max(target,a.speed-4.8*dt):Math.min(target,a.speed+2.4*dt),distance=speed*dt;
  // Look ahead by stopping distance to yield; never teleport or traverse a blocked envelope.
- const look=Math.max(.5,speed*speed/9+1.0);let hazard=false;
- for(let d=.5;d<=look;d+=.5){if(blocked(track.at(a.s+d))){hazard=true;break;}}
- if(hazard)speed=Math.max(0,a.speed-6*dt);
+ const look=Math.max(2,speed*speed/9+2);let clearance=Infinity;
+ for(let d=.5;d<=look;d+=.5){if(blocked(track.at(a.s+d))){clearance=d;break;}}
+ if(Number.isFinite(clearance))speed=Math.min(speed,Math.sqrt(9*Math.max(0,clearance-1.5)),Math.max(0,a.speed-3*dt));
  distance=speed*dt;const n=Math.max(1,Math.ceil(distance/.20));let moved=0,pose=track.at(a.s);
  for(let i=1;i<=n;i++){const q=track.at(a.s+distance*i/n);if(blocked(q)){speed=0;break;}pose=q;moved=distance*i/n;}
  return {...a,...pose,s:a.s+moved,distance:a.distance+moved,speed,stalled:moved<.001?a.stalled+dt:0};
