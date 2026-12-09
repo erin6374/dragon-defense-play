@@ -1,3 +1,7 @@
+# Live Street Explorer v0.14 — street right-of-way and racing AI
+
+Director #7540428085. Local synthetic responders trigger directional civilian yielding and pedestrian waits; hazard proximity reduces civilian target speed; racing AI checks both passing sides and preserves swept road admission. No new dataset or authoritative event producer. Physical Android and native Unity pending.
+
 # Live Street Explorer v0.13 — street interaction increment
 
 Owner #7535278916. Candidate: chassis-following cockpit and clipped chase ray, anticipatory civilian braking and restart, release of moving collision contact, swept lateral movement, pedestrian panic endpoint and debris avoidance, local debris escape and immediate observer request cancellation/reconnect. Existing map, vehicle profiles and synthetic events retained. No authoritative sync. Native CI and Unity import pending.
