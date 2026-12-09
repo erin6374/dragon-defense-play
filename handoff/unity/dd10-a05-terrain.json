@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "1.0",
+  "assignment": "P13-D06-ARCH-EXP",
+  "claim": 7416129036,
+  "authorization": 7535278916,
+  "exactCommit": "2f23c88afd11d407a79af4a93c046a002d0df593",
+  "status": "candidate-source-only; runtime admission held",
+  "changedPaths": [
+    {
+      "path": "src/rendering/authored-corridor-a05-terrain.mjs",
+      "gitBlob": "ec73ed397a5098ffee67246bca378c36a9591a12"
+    }
+  ],
+  "sourcePins": {
+    "broad-street/park13-integration/park13-polygon-overlap.mjs": "3c99db147855d001bf367f8774b50ce389ad9ae8",
+    "src/rendering/authored-corridor-geometry.mjs": "049a66e539521426410a6e2ba52bf2f69a5a79c9",
+    "src/rendering/expanded-neighborhood-layers.js": "3a89e5511606696329311de8469505e1401453cb",
+    "src/simulation/neighborhood-terrain.js": "8cd63de6323f36e481884eb47c3dc06d0f507cc7"
+  },
+  "hostCandidate": "9176906d870c3d364ce17af15fbd8b85a002e63e",
+  "stableIds": [
+    {
+      "siteId": "osm-909202913",
+      "groups": 3,
+      "fixtureStatus": "held"
+    },
+    {
+      "siteId": "osm-909202919",
+      "groups": 5,
+      "fixtureStatus": "held"
+    },
+    {
+      "siteId": "osm-909447805",
+      "groups": 11,
+      "fixtureStatus": "held"
+    },
+    {
+      "siteId": "osm-964435643",
+      "groups": 18,
+      "fixtureStatus": "verified"
+    },
+    {
+      "siteId": "osm-973544668",
+      "groups": 3,
+      "fixtureStatus": "verified"
+    },
+    {
+      "siteId": "osm-973625204",
+      "groups": 6,
+      "fixtureStatus": "verified"
+    },
+    {
+      "siteId": "osm-973971932",
+      "groups": 22,
+      "fixtureStatus": "held"
+    },
+    {
+      "siteId": "corridor-vac-2400-broad",
+      "groups": 21,
+      "fixtureStatus": "held"
+    },
+    {
+      "siteId": "corridor-vac-2420-broad",
+      "groups": 21,
+      "fixtureStatus": "held"
+    },
+    {
+      "siteId": "corridor-vac-2440-broad",
+      "groups": 22,
+      "fixtureStatus": "held"
+    }
+  ],
+  "licenseAttribution": "Project source and existing Viewer-derived terrain only; no new third-party asset import or license assertion.",
+  "coordinates": {
+    "units": "metres",
+    "source": "viewer-local x,y,z, Y up; browser Three.js right-handed",
+    "worldOffset": [
+      255.88,
+      -0.34,
+      22.06
+    ],
+    "horizontalViewerBridgeNotComposed": [
+      255.88,
+      0,
+      22.06
+    ],
+    "pivot": "existing terrain mesh local origin; transform actual triangles via matrixWorld once",
+    "unity": "use consistent handedness conversion on all positions/normals/winding; validate asymmetric landmarks; no second offset"
+  },
+  "dependencies": [
+    "canonical host terrain mesh construction",
+    "existing polygon intersectionArea",
+    "A01 prior geometry and owner/route clearance",
+    "DD03 host admission and resource ownership"
+  ],
+  "canonicalOwners": {
+    "geometry": "DD10",
+    "renderer": "DD03",
+    "viewer": "Viewer master",
+    "events": "no new simulation/damage/route owner"
+  },
+  "engineAdapters": {
+    "browser": "captureTerrainMeshes, createA05TerrainWitness",
+    "unity": "extract actual Mesh vertices/triangles and Transform.localToWorldMatrix, normalize winding/up direction after handedness conversion, apply same projected area/height/overlap predicate; host owns mesh lifetime"
+  },
+  "tests": {
+    "connectorV8": 25,
+    "repeatReadback": 25,
+    "fixtureSeeds": "four exact source strip dimensions and legacy slab source; explicit triangle buffers, no random",
+    "nativeThree": false,
+    "nativeUnity": false,
+    "actualAdmission": 0
+  },
+  "gaps": [
+    "DD03 ordering hookup and actual world mesh witness",
+    "effective support visibility/overlap, live owner/route clearance and resource disposal tests",
+    "all 132 holds remain in released candidate; preserve 38 original and 23 interiors",
+    "no new render geometry or imported assets"
+  ]
+}
