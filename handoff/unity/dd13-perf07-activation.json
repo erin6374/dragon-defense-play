@@ -1,0 +1,49 @@
+{
+  "schema": "unity-handoff/v0.1.0",
+  "assignment": "P13-D06-PERF01",
+  "claim": 7367254357,
+  "status": "candidate",
+  "authorization": 7556796203,
+  "baseCombined": "65ce46790db4ed2fac7b6a352a010d99e0d992a4",
+  "sourceCheckpoint": "d570138850a67ad27af6a8c3ad7ead313b24ef88",
+  "sources": [
+    {
+      "path": "src/rendering/perf01/corridor-draw-adapter.js",
+      "gitBlob": "2f1c11a6ed093ff4bec2e0e5377fa44e245ddb85"
+    },
+    {
+      "path": "src/rendering/perf01/corridor-dynamic-instances.js",
+      "gitBlob": "b1518841263c887e1b32644b7d2652df0ffe4fa5"
+    }
+  ],
+  "hostPatch": "qa/perf01/perf07-combined-activation.patch",
+  "hostPatchInstructions": "DD03 only: on detached exact combined base, selectively take adapter and dynamic suspend change; verify exact base and four unique deleted lines, git apply --check --unidiff-zero then git apply --unidiff-zero; never use zero-context patch on a different base without re-review. Opt in with perf07Corridor=1 and perf01 enabled; compare off. Existing debrisRenderBatch and rubblePool remain sole producers; do not duplicate. No shared host file changed on DD13 branch.",
+  "owners": {
+    "DD03": "single PERF01 and host draw lifecycle",
+    "DD08": "traffic/parked roots, stable producer IDs and shared geometry",
+    "DD10": "expanded architecture root and canonical placement",
+    "DD06": "existing debris and rubble producers",
+    "RTX3060": "matched native comparison"
+  },
+  "assets": {
+    "newAssets": [],
+    "license": "no new external assets",
+    "units": "metres, browser Y-up, column-major root-local matrices; Unity adapter converts handedness once",
+    "pivots": "borrow unchanged original geometry and material"
+  },
+  "unity": "Use opaque shared asset instancing with world-to-batch transform, per-camera visibility, stable IDs and render-only transactional fallback; reuse persistent GraphicsBuffer, preserve original renderer outside camera draw and on rollback. Do not apply to transparent, custom shader, shadow, negative scale or ordered geometry. Separate authoritative collision and damage. Existing physical debris batch is not replaced.",
+  "tests": {
+    "executed": "13 checks using exact fetched modules in V8 with synthetic Three interfaces; standalone Node fixture authored but not executed here",
+    "fixture": "qa/perf01/corridor-draw-adapter.test.mjs",
+    "command": "node qa/perf01/corridor-draw-adapter.test.mjs",
+    "native": "pending; report matched draw calls, CPU prep/render, frame p95/p99, visible and owner parity, cache and resets; no measured FPS claim"
+  },
+  "limitations": [
+    "per-car unique baked meshes stay on original path; geometry/material identity required",
+    "architecture root scan overhead may outweigh gains; measure and disable if negative",
+    "weak object identity is stable for mesh lifetime, not persistent gameplay ID",
+    "physical debris already batched; no new debris migration",
+    "no host activation or native result yet",
+    "adapter batches created lazily; startup prewarm compatibility not yet measured"
+  ]
+}
