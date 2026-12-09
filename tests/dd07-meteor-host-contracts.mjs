@@ -1,0 +1,34 @@
+import {streamForecast,admitRegionalLaunch} from '../src/simulation/meteor-stream-forecast.js';
+import {prepareBreakupTransaction,validateBreakupCommit,campaignPattern} from '../src/simulation/meteor-admission-contracts.js';
+import {createMeteorEncounter} from '../src/simulation/meteor-encounters.js';
+const checks=[];const check=(n,v)=>{if(!v)throw Error(n);checks.push(n);};
+const region={id:'north',target:{x:20,y:0,z:4}},trace=(a,b)=>b.y<=0?{fraction:a.y/(a.y-b.y),regionId:b.x>=0?'north':'south',ownerId:'ground'}:null;
+const args={region,launch:{worldTop:400,speed:10,offsetX:80,offsetZ:-40,stage:'parent'},trace,dragon:{x:20,y:400,z:4},travel:{horizontalSpeed:50,verticalSpeed:50},now:100,entryDelay:3};
+const w=admitRegionalLaunch(args);
+check('off-axis target',w.status==='ready'&&Math.hypot(w.impact.position.x-20,w.impact.position.z-4)<1e-8);
+check('pre-entry reach',w.intercept.seconds===0&&w.interceptAt===103);
+check('actual time',Math.abs(w.impactAt-103-w.impact.seconds)<1e-9);
+check('wind mismatch',admitRegionalLaunch({...args,wind:(v,i)=>i===1?{...v,x:-20}:v}).status==='region-mismatch');
+let calls=0;const f=streamForecast({...w.shot,stage:'parent',maxTicks:10,trace:()=>{calls++;return null;}});
+check('bounded trace',f.status==='horizon'&&calls===10&&f.ticks===10);
+check('no retained samples',!('samples' in f));
+const parent={wave:15,boss:true,layer:'foreground',id:'boss',runId:'r',position:{x:0,y:300,z:0},velocity:{x:0,y:-22,z:0},maxHp:120,hp:120,fracturePhase:0};
+const contact={id:'e',runId:'r',parentId:'boss',kind:'laser',authoritative:true,satelliteId:'sat',position:parent.position,hpAfter:0};
+const input={parent,contact,availableSlots:7};
+check('capacity refusal',prepareBreakupTransaction(input).commit===null);
+const p=prepareBreakupTransaction({...input,availableSlots:8});
+check('retry all phases',p.commit.children.length===8&&p.commit.next.phase===3&&p.commit.terminal);
+const v={transaction:p.commit,current:parent,admittedKeys:[],availableSlots:8};
+check('commit ready',validateBreakupCommit(v)==='ready');
+check('capacity changed',validateBreakupCommit({...v,availableSlots:7})==='capacity');
+check('stale hp',validateBreakupCommit({...v,current:{...parent,hp:119}})==='stale');
+check('stale run',validateBreakupCommit({...v,current:{...parent,runId:'old'}})==='stale');
+check('duplicate commit',validateBreakupCommit({...v,admittedKeys:[p.eventKey]})==='duplicate');
+const regions=[{id:'school'},{id:'north'},{id:'south'}];
+for(const difficulty of ['easy','normal','hard'])for(let wave=1;wave<=14;wave++){
+ const c=campaignPattern({wave,difficulty,regions,schoolId:'school'}),m=createMeteorEncounter(wave,difficulty);
+ check('M01 parity '+wave+' '+difficulty,JSON.stringify(c.entries.map(({regionId,...e})=>e))===JSON.stringify(m.entries));
+}
+check('late variety',new Set(campaignPattern({wave:14,difficulty:'hard',regions,schoolId:'school'}).entries.map(e=>e.regionId)).size===3);
+check('orbital ownership',campaignPattern({wave:15,difficulty:'hard',regions,schoolId:'school'}).entries.length===0);
+console.log(JSON.stringify({passed:checks.length,checks}));
