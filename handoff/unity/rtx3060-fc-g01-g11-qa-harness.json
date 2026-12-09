@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.0",
+  "assignment": "P13-FC-RTX3060-NATIVE-QA",
+  "claim": 7542163635,
+  "authorization": 7542143544,
+  "hostBaseCommit": "310685d406d47b9b99082f282e82d6cfd7a86993",
+  "status": "qa-only-harness-checkpoint; zero runtime/src edits",
+  "changedPaths": [
+    "tests/fc-g01-g11-contract.mjs",
+    "qa/fc-g01-g11-rtx3060-harness.mjs",
+    "handoff/unity/rtx3060-fc-g01-g11-qa-harness.json"
+  ],
+  "stableIds": [
+    {
+      "id": "FC-G01",
+      "lead": "DD04",
+      "contractSymbols": ["selectMeteorWarning", "chooseMeteorTarget", "meteorBarrageWarning", "#incoming-radar"]
+    },
+    {
+      "id": "FC-G02",
+      "lead": "DD04",
+      "contractSymbols": ["meteorEntryHeight", "createMeteorEncounter", "encounterFragmentPlan"]
+    },
+    {
+      "id": "FC-G03",
+      "lead": "DD08",
+      "contractSymbols": ["createEvacuationChapter", "getStats", "helicopter-escort-chinook"]
+    },
+    {
+      "id": "FC-G04",
+      "lead": "DD04",
+      "contractSymbols": ["#lives", "dragonLives", "hurtDragon"]
+    },
+    {
+      "id": "FC-G05",
+      "lead": "DD04",
+      "contractSymbols": ["schoolShieldUntil", "activateShield", "isShieldActive"]
+    },
+    {
+      "id": "FC-G06",
+      "lead": "DD06",
+      "contractSymbols": ["traceMeteorCollision", "contact.surface", "roof|facade|ground|breach"],
+      "verifiedDetachedCandidate": "be556db00a12b20f21b231784f5cc2019894b00a"
+    },
+    {
+      "id": "FC-G07",
+      "lead": "DD12",
+      "contractSymbols": ["trailEmberPool", "disasterRealismStats", "showcaseDisasterStats"]
+    },
+    {
+      "id": "FC-G08",
+      "lead": "DD08",
+      "contractSymbols": ["createMilitaryOccupation", "nearestSegmentSphereHit", "segmentSphereEntry"]
+    },
+    {
+      "id": "FC-G09",
+      "lead": "DD08",
+      "contractSymbols": ["wide-cityscape-jet-passes"]
+    },
+    {
+      "id": "FC-G10",
+      "lead": "DD08",
+      "contractSymbols": ["seedChapterTrafficAndCrowd", "BROAD_LANES", "CROSS_STREET_X"]
+    },
+    {
+      "id": "FC-G11",
+      "lead": "DD10",
+      "contractSymbols": ["getExtraParkedVehicleSpecs", "parkedCars", "distant-traffic-day-night"]
+    }
+  ],
+  "licenseAttribution": "QA harness, contract tests, and portability metadata only; zero third-party asset imports or game source modifications.",
+  "coordinates": {
+    "units": "metres",
+    "source": "Three.js Broad Street right-handed world space (Y up, school centered ~x=0, Broad corridor +/-220m+, entry Y>=330m)",
+    "unity": "Map contract assertions onto Unity Test Framework PlayMode / EditMode fixtures (geographic radar sector labels, world-top Y=330m+ spawn bounds, continuous dragon HP / school shield sliders, swept RaycastHit surface tags 'roof'|'facade'|'ground'|'breach', helicopter safe-exit bounds, and +/-260m traffic/parking colliders) with Z axis negated."
+  },
+  "dependencies": [
+    "src/simulation/meteor-collision.js",
+    "src/simulation/meteor-encounters.js",
+    "src/simulation/meteor-target.js",
+    "src/simulation/meteor-warning.js",
+    "src/simulation/evacuation-chapter.js",
+    "src/simulation/military-occupation.js",
+    "src/rendering/urban-life-realism-exp.js",
+    "src/game.js",
+    "index.html"
+  ],
+  "canonicalOwners": {
+    "qaHarness": "Antigravity RTX 3060 (P13-FC-RTX3060-NATIVE-QA, claim #7542163635)",
+    "fcOwners": "DD04, DD06, DD08, DD10, DD12, DD41, DD13, DD03"
+  },
+  "engineAdapters": {
+    "browser": "tests/fc-g01-g11-contract.mjs + qa/fc-g01-g11-rtx3060-harness.mjs (default baseline-audit mode + --strict-fc acceptance mode)",
+    "unity": "Convert JSON schema (FC-G01..G11 checks, coordinate corridor bounds, surface enums, HUD gauge bindings) into Unity PlayMode test assertions; never fake-pass unimplemented criteria."
+  },
+  "tests": {
+    "nodeContracts": "node --import ./tests/three-vendor-hook.mjs --test tests/fc-g01-g11-contract.mjs",
+    "nativeEdgeD3D11": "node qa/fc-g01-g11-rtx3060-harness.mjs (NVIDIA GeForce RTX 3060 D3D11)"
+  },
+  "gaps": [
+    "FC-G01/G02/G03/G04/G05/G07/G08/G09/G10/G11 remain in partial_baseline or absent_pending_fc_owner on 310685d4 pending owner PRs/branches; --strict-fc turns green only when owners land implementations.",
+    "FC-G06 surface metadata verified implemented on detached DD-06 commit be556db00a12b20f21b231784f5cc2019894b00a (3/3 dd06-fc-contact specs + FC-G06 contract pass)."
+  ]
+}
