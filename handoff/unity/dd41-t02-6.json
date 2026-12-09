@@ -1,0 +1,29 @@
+{
+  "assignment": "P13-D03-dragon",
+  "batch": "T02.6",
+  "baseCommit": "a6bca08e127e4c48ccc8166a3f1cc82d1e8fecb9",
+  "status": "candidate",
+  "rigBlob": "820eccf011f8a2db933a84dc32c1e212147c7cd4",
+  "source": "src/dragon/paulo-rig-export.js",
+  "exporter": "tools/export-paulo-unity.mjs",
+  "command": "node --experimental-default-type=module tools/export-paulo-unity.mjs paulo-unity-curves.json",
+  "coordinates": {
+    "sourceForward": "+X",
+    "up": "+Y",
+    "rotation": "quaternion xyzw",
+    "conversion": "mirror Z: translation z negated, quaternion x/y negated; preserve scale; validate winding and host scale separately"
+  },
+  "clips": "10 deterministic sampled procedural local transform clips, 30 fps, 1 second; not skinned FBX",
+  "license": "existing original procedural source",
+  "owners": {
+    "rig": "DD41",
+    "migration": "DD40",
+    "host": "DD03"
+  },
+  "gaps": [
+    "No native Unity import",
+    "No visual validation",
+    "Ground contact world IK is not baked into these rig-local pose clips",
+    "Host canonical adapter pending intake"
+  ]
+}
