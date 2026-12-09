@@ -425,7 +425,9 @@
         "fc_cam01_detached": {
           "head": "19b3f6ee52858e51787f08174d779fc14705be47",
           "receipt": 7542129374,
-          "scope": "Producer-reported 12/12 stub V8 assertions; no native/WebGL acceptance; keep detached until selective composition and tests."
+          "scope": "Producer-reported 12/12 stub V8 assertions; no native/WebGL acceptance; keep detached until selective composition and tests.",
+          "native_qa_receipt": 7542336263,
+          "native_qa_scope": "RTX worker reports 4/4 Node checks and zero errors W1/W12 on detached exact pin; eligible for narrow isolated intake subject to host compatibility, not staging acceptance."
         }
       },
       "execution_recovery": {
@@ -1189,7 +1191,7 @@
       "worker_id": "AG-RTX3060-QA",
       "branch": "qa/preview13-rtx3060-feature-sprint",
       "base_commit": "310685d406d47b9b99082f282e82d6cfd7a86993",
-      "observed_head": "cb9b6a89b28548479f1fc72001e078829a3aea66",
+      "observed_head": "a5690e2c40d2a92ca271ab1d68c170a8e7de120d",
       "status": "ready",
       "objective": "Independent RTX3060 native QA and executable regression-harness development for FC-G01–G11. Assigned exclusively to actual Antigravity session f066953f-3531-4035-904e-8d5b87db900f on the RTX3060 host, new dedicated QA branch only. Prior P13-D08-AG-SHOWCASE-RESTORE authority remains suspended; RoboLab1 retains #7474333083 and sole restoration assignment. Use fresh separate checkout of qa/preview13-rtx3060-feature-sprint; preserve original clean restoration workspace and unpublished work. Verify exact pin, session ID, environment, and no competing claim; register one new claim for this new assignment only. FIRST independently run actual Windows extracted-package normal start on exact R02 successor 310685d4, including 1007 replacements, off/failure/rollback, true click/readiness and active-state assertions; do not repeat already accepted e0613d86 baselines. Coordinate with DD03 and RoboLab1: RTX focuses high-spec native stress and future feature regression harness; RoboLab1 focuses GTX1070 package/low-spec parity. Develop reusable native QA harness/fixtures for world-coordinate meteor origins, geographically separated warning reachability, parent fragmentation, actual health/shield gauges and decay, safe helicopter departure, roof vs ground impacts, military dual-targeting and full-corridor traffic/parking; only test existing features as available, record absent features rather than fake pass. Test owner-approved exact candidate refs in detached separate worktrees; QA-only files under qa/ or tests/ and handoff evidence/Unity portability metadata may be committed on dedicated QA branch. No game runtime/source/asset edits, no staging/owner branch edits, no merging or publishing public builds, no competing integration. Deliver actual native tests, screenshots, raw telemetry, exact tested commits, hardware, reproduction commands, hashes, bounded blockers and ET timestamps. Prioritize useful new coverage and concrete findings over repeated historic tests; share evidence with feature owners via issue #8. Preserve current resource limits.\n2026-12-09 01:11 EST ACCELERATED IMPLEMENTATION BATCH: Registered new exclusive claim #7542163635. Proceed immediate substantial reusable executable QA batch on dedicated QA branch: test exact R02 successor real start, then native FC fixtures for world-top spawn, geographic warnings, health/shield, safe escort, surface contacts, fiery events, military target/traffic coverage and long-wave reset. Verify real runtime availability, mark missing instead of fake pass; build harness to accept successive pinned candidates. Native stress/hardware evidence only, no runtime edits, no competing restoration. Preserve FC-G01–G11 and earlier backlog; publish actual source/test checkpoints without waiting for another dispatch, within existing exclusive scope and live pin verification. Stop only on genuine authority/environment/technical blocker.\n2026-12-09 01:18 EST DIRECTOR CHECKPOINT RECONCILIATION: Registered cb9b6a89 and #7542302175. R02 baseline native verification complete as reported; continue reusable strict-FC harness against new exact feature checkpoints. Add deterministic user-input scenarios for regional radar warning/vertical interception, health/shield, actual escort exits, impact ownership and traffic/military; do not mark partial baseline as completed. Coordinate low-spec RoboLab1. Preserve QA-only branch.",
       "acceptance": "Exact isolated QA checkpoints and genuine native evidence; no production source edits, no authority transfer, no duplicate testing unless hardware comparison explicitly useful.",
@@ -1206,11 +1208,14 @@
       "prompt": "SESSION VERIFICATION — BEFORE BEGINNING\nIs this the right session for this prompt?\nVerify your actual session identity, environment, assigned workstream, exclusive execution authority, target branch and current remote HEAD or detached source pin against the live Director manifest and coordination issue #8. Do not infer identity merely from this prompt or its intended title.\nIf this is the correct authorized session and all existing dispatch gates pass, confirm your identity and proceed immediately with the assignment below without asking for another user approval. If identity, authority, scope, environment or branch cannot be verified, stop before edits or execution and explain the mismatch or blocker; identify the correct execution session and its verified direct link if available. Do not create competing claims, duplicate work, or change files before verification.\n\nDD-00 ACCELERATED IMPLEMENTATION BATCH 2026-12-09 01:11 EST. Read full live P13-FC-RTX3060-NATIVE-QA objective, issue #8 and owner_gameplay_expansion_sprint. Registered new exclusive claim #7542163635. Proceed immediate substantial reusable executable QA batch on dedicated QA branch: test exact R02 successor real start, then native FC fixtures for world-top spawn, geographic warnings, health/shield, safe escort, surface contacts, fiery events, military target/traffic coverage and long-wave reset. Verify real runtime availability, mark missing instead of fake pass; build harness to accept successive pinned candidates. Native stress/hardware evidence only, no runtime edits, no competing restoration. Mandatory Unity sidecar, exact branch/HEAD/claim, actual executed tests and Eastern report. No duplicate executor, unauthorized shared edits, public promotion or redundant approval cycle.\n2026-12-09 01:18 EST DIRECTOR CHECKPOINT RECONCILIATION: Registered cb9b6a89 and #7542302175. R02 baseline native verification complete as reported; continue reusable strict-FC harness against new exact feature checkpoints. Add deterministic user-input scenarios for regional radar warning/vertical interception, health/shield, actual escort exits, impact ownership and traffic/military; do not mark partial baseline as completed. Coordinate low-spec RoboLab1. Preserve QA-only branch.",
       "execution_claim": 7542163635,
       "latest_evidence": {
-        "checkpoint": "cb9b6a89b28548479f1fc72001e078829a3aea66",
-        "receipt": 7542302175,
+        "checkpoint": "a5690e2c40d2a92ca271ab1d68c170a8e7de120d",
+        "receipt": 7542336263,
         "base": "310685d406d47b9b99082f282e82d6cfd7a86993",
         "scope": "Remote QA branch HEAD independently resolved; producer reports native RTX package tests, 9/9 baseline audit, DD06 detached 3/3 Node tests and wave1/12 harness; strict FC full implementation remains pending.",
-        "disposition": "Register tested QA harness checkpoint; continue on same branch/claim. No runtime edits."
+        "disposition": "Verified remote head; register QA checkpoint, no game feature acceptance. Existing claim and QA-only scope unchanged.",
+        "previous_checkpoint": "cb9b6a89b28548479f1fc72001e078829a3aea66",
+        "strict_gate": "Producer reports FC_STRICT=1 correctly exits 1 on baseline (9/9 expected failures); audit mode 9/9 pass; 7084 host checks and 113 regression groups pass.",
+        "cam01": "Detached 19b3f6ee producer reports 4/4 Node tests, RTX W1/W12 zero errors and actual outline reduction."
       }
     }
   ],
@@ -1893,6 +1898,13 @@
       "prior_accelerated_batch": "All existing scopes and claims remain valid; do not restart or narrow large assignments. Continue without requesting fresh approval after every milestone once verified and dispatched. No automatic worker launch.",
       "next_intake": "Parallel isolated FC candidate composition and low-spec R02 gate; no final acceptance or promotion until required existing checks pass.",
       "verification_limit": "Director did not execute native tests; native results are attributed to exact worker receipt. No direct worker-chat control or new feature credit."
+    },
+    "latest_worker_checkin": {
+      "timestamp_et": "2026-12-09 EST (after 01:19 coordination receipt; exact check minute not independently clocked)",
+      "source_receipt": 7542336263,
+      "rtx_head": "a5690e2c40d2a92ca271ab1d68c170a8e7de120d",
+      "registered_progress": 72.34,
+      "summary": "14 branches checked. RTX new checkpoint only since prior Director reconciliation; other active source pins unchanged. No evidence that unchanged workers have stopped locally. Existing large batches remain authorized. Priority dispatch DD04, DD08 pending claim, DD07 isolated helper authority, correct DD13 session, DD41, DD10, DD12, DD40. No new scope or duplicate executor."
     }
   },
   "progress_baseline": {
