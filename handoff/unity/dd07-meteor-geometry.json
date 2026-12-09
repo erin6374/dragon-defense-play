@@ -1,0 +1,42 @@
+{
+  "assignment": "P13-D03-meteor-encounters",
+  "claim": 7337158509,
+  "status": "isolated helper candidate; not wired",
+  "base": "0a543ab99b6fb4b7e1063f48486e159ed50469ab",
+  "sourceCommit": "dbfd53f66e89e7a01fa0f2ea28b504ef951cbae6",
+  "fixtureCommit": "430e91e139df251a938dd080f119062d4fae0d23",
+  "blobs": {
+    "src/simulation/meteor-geometry-helpers.js": "5a842ad455910bd7ab7259ef41f2abcc8f5c9578",
+    "tests/dd07-meteor-geometry.mjs": "d4cbe9e829f54a4bd591a5fdebd3a7201cc9c634",
+    "src/simulation/meteor-encounters.js": "30d5b91246ebc42dfb88ba99cd097848d9b07dc3"
+  },
+  "units": "metres, seconds, Y up; host supplies world top and coordinate conversion",
+  "ids": "runId,parentId,rootId,eventId, deterministic JSON tuple child ID",
+  "owners": {
+    "DD04": "scheduler, launch admission, HUD, health/shield, dedup",
+    "DD06": "canonical swept contact, impact event",
+    "DD12": "presentation",
+    "DD03": "host integration"
+  },
+  "contracts": [
+    "upperLaunch uses initial linear aim; gravity-aware forecast must be used to verify actual target; no guarantee of exact target",
+    "fragmentTransforms pure deterministic replay; host must deduplicate events and validate actual contact, laser causality and foreground admission",
+    "forecastImpact mirrors M01 gravity/terminal step only, no future wind or dynamic geometry; trace callback must be read-only and canonical; caller passes actual dt",
+    "travelLead conservative sequential axes; host validates actual reachability"
+  ],
+  "tests": {
+    "executed": "14/14 assertions in V8 with imports adapted and console replaced by return; no Node/browser/native Unity execution",
+    "command": "node tests/dd07-meteor-geometry.mjs",
+    "seed": "deterministic explicit vectors; no RNG"
+  },
+  "license": "existing repository source; no new third-party assets",
+  "gaps": [
+    "actual host wiring",
+    "world-top value from canonical map",
+    "difficulty tuning",
+    "full W15 laser sequence",
+    "collision/forecast parity",
+    "runtime dedup",
+    "Unity C# port"
+  ]
+}
