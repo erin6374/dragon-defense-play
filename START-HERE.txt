@@ -1,7 +1,7 @@
-LIVE STREET EXPLORER 0.12.0 — COMPACT DEVELOPMENT CHECKPOINT
+LIVE STREET EXPLORER 0.13.0 — COMPACT DEVELOPMENT CHECKPOINT
 
 Extract the entire ZIP. Double-click PLAY-STREET-EXPLORER.cmd (Python 3.8+). For Android, use PLAY-STREET-EXPLORER-LAN.cmd on Windows and open the displayed LAN URL on your phone on the same trusted network. Keep the launcher open.
-Source 7bf006e2f216d12600144278b9923808639f707f
-Pinned shared-source subset, synthetic LAN events only. Native v0.12 acceptance pending. See PACKAGE-MANIFEST.json and experiments/live-street-explorer/README.md.
+Source fd49803d1a051192f01ce32e295f56b4f5172f75
+Pinned shared-source subset, synthetic LAN events only. Native v0.13 acceptance pending. See PACKAGE-MANIFEST.json and experiments/live-street-explorer/README.md.
 
 V0.12 candidate: source assertions executed; native package acceptance pending.

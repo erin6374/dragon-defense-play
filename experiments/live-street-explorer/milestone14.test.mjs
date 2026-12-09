@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {makeCar,stepCar} from './driving.mjs';
+import {stadium,agent,updateAgent} from './street-simulation.mjs';
+import {cockpitPose,chasePosition,hazardEscapeBlocked,stepPed} from './street-life.mjs';
+const track=stadium(),world={floor:()=>0,surface:()=>'road',blocked:()=>false};
+const c={...makeCar(0,0),heave:1,pitch:.1,roll:.05,speed:10};
+const view=cockpitPose(c,1.28),clear=chasePosition(c,0,()=>false),clipped=chasePosition(c,0,x=>x< -3);
+let a=agent('civil',track,0,10);for(let i=0;i<600;i++)a=updateAgent(a,track,1/30,q=>q.x>12);
+const stopped=a;for(let i=0;i<120;i++)a=updateAgent(a,track,1/30,()=>false);
+const p={id:'p',route:{x0:0,x1:10,z:0},x:9.95,z:0,dir:1,phase:0};
+const edge=stepPed(p,.1,()=>false,[{x:5,z:0,radius:1}]);
+const contact={...makeCar(0,0),speed:-2,contact:true,contactX:0,contactZ:0,hits:1};
+const released=stepCar(contact,{throttle:-1},1/120,world);
+const checks=[['cockpit follows chassis pitch',view.y>2.28&&view.slope>0],['look rotates gaze',Math.abs(cockpitPose(c,1.28,.5).gazeZ)>.4],['speed expands chase',clear.x< -7],['chase clips actual look ray',clipped.x> -3],['traffic stops before obstacle',stopped.x<=12&&stopped.speed===0],['traffic resumes after clearance',a.x>stopped.x+1],['panic reaches route edge',edge.x===10&&edge.moving],['blocked panic edge held',stepPed(p,.1,()=>true,[{x:5,z:0,radius:1}]).x===p.x],['debris entry refused',hazardEscapeBlocked({x:3,z:0},{x:1,z:0},[{x:0,z:0,radius:1}])],['debris escape permitted',!hazardEscapeBlocked({x:.5,z:0},{x:.7,z:0},[{x:0,z:0,radius:1}])],['contact releases when backing away',!released.contact&&released.hits===1]];
+for(const [name,pass] of checks){assert(pass,name);console.log('PASS '+name);}console.log(checks.length+'/'+checks.length+' passed');
