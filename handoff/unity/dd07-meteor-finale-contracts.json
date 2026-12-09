@@ -1,0 +1,33 @@
+{
+  "assignment": "P13-D03-meteor-encounters",
+  "claim": 7337158509,
+  "status": "isolated candidate; host admission pending",
+  "base": "dbd232e5e56bb11b45136070d2b7e8c8c41d13ef",
+  "sourceCommit": "98bbdad99758d2165dc0d6dbb096f62e7405cd6b",
+  "fixtureCommit": "84fbf0b0a2e52e7294dbb0c4cc02919ca6012df2",
+  "blobs": {
+    "src/simulation/meteor-finale-contracts.js": "fec6a4ce7bf40598def31783c1b5e3a7bcbbbb10",
+    "tests/dd07-meteor-finale-contracts.mjs": "a07c5be4ca774d4c67f23b3ce7e00d09e1936581"
+  },
+  "dependencies": [
+    "meteor-trajectory-v2.js",
+    "meteor-geometry-helpers.js",
+    "meteor-encounters.js"
+  ],
+  "units": "metres, seconds, Y-up; host converts handedness",
+  "contracts": {
+    "proposeColossusBreakup": "host supplies pre-contact boss snapshot and authoritative post-hit hp; atomic capacity proposal, host commits phase, event key, hp and children together; retry capacity without advancing phase; caller validates contact and satellite identity; terminal count provisional; do not run alongside existing fracture emitter",
+    "planRegionalWarning": "host supplies admitted region target and canonical swept trace, explicit launch stage; rejects mismatch; interception conservatively excludes pre-entry travel; absolute times use host clock; no scheduler"
+  },
+  "owners": "DD04 scheduler, health, victory, admission and dedup; DD06 contact; DD12 presentation; DD03 integration",
+  "tests": "17/17 adapted V8 assertions; no new Node/browser/native execution",
+  "license": "repository source only",
+  "gaps": [
+    "host integration and exact W15 orbital gate parity",
+    "capacity retry policy at terminal death",
+    "actual geographic geometry and movement parity",
+    "pre-entry reachability optimization",
+    "terminal tuning",
+    "Unity C# implementation"
+  ]
+}
