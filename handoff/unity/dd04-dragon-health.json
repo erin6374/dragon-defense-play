@@ -1,0 +1,13 @@
+{
+  "assignment": "P13-D07-GP01-GP03",
+  "claim": 7470560751,
+  "status": "candidate",
+  "sourceCommit": "888704c13486a11ee19137190219c785d3b8bc0b",
+  "hostBlob": "698909a8635eb27d2e79a9ac71741ab172ef5257",
+  "units": "health points, seconds, metres",
+  "rules": "100 health per existing life; default contact 40; ram min(65,12+size*4); four-second regeneration delay then 5/s; existing invulnerability and shield gates retained",
+  "owners": "DD04 health/scheduler; DD06 contact; DD41 presentation; DD08 rescue; DD03 intake",
+  "tests": "7 extracted JS assertions, no native/browser; regen checked statically",
+  "gaps": "dedicated gauge bars, shield energy, world-top regional targeting, full reset/defeat parity, campaign",
+  "license": "existing source; no assets"
+}
