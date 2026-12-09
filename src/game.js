@@ -4144,6 +4144,7 @@ shots.push({mesh,vel:dir.multiplyScalar(shotSpeed),target,life,maxLife:life,base
 // Engine-independent gameplay timers; rendered shield is intentionally cosmetic.
 const shieldMesh=new THREE.Mesh(new THREE.SphereGeometry(1,32,18,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:0x65d9ff,transparent:true,opacity:.19,side:THREE.DoubleSide,depthWrite:false}));
 shieldMesh.visible=false;scene.add(shieldMesh);
+function spendSchoolShield(size){const remaining=Math.max(0,schoolShieldUntil-elapsed);const cost=Math.max(1,Math.min(12,Number.isFinite(size)?size*1.5:3));if(remaining<cost){schoolShieldUntil=elapsed;return false;}schoolShieldUntil=elapsed+remaining-cost;return true;}
 function activateShield(){schoolShieldUntil=elapsed+Math.min(25,Math.max(0,schoolShieldUntil-elapsed)+9);message('FLAMING METEOR INTERCEPTED — SCHOOL SHIELD 9s');sound('bonus');}
 // Enemy air defenses can hit meteors, but Paulo alone earns player interception
 // streaks, shields and rapid-fire. Avoid the false player-credit accounting.
@@ -4212,7 +4213,7 @@ function registerIntercept(m,rally=rallyLoop){
  if(interceptionStreak>=5){sessionStats.powerups++;interceptionStreak=0;rapidFireUntil=elapsed+4;message('5 INTERCEPTIONS — MACHINE-GUN FLAME 4s');sound('bonus');}
  updatePowerHud();
 }
-function updateShield(){const on=active&&elapsed<schoolShieldUntil;shieldMesh.visible=on;if(!on||!schoolBounds)return;const center=new THREE.Vector3();schoolBounds.getCenter(center);const size=new THREE.Vector3();schoolBounds.getSize(size);shieldMesh.position.set(center.x,Math.min(1,schoolBounds.min.y),center.z);shieldMesh.scale.set(Math.max(10,size.x*.72),Math.max(15,size.y*1.3),Math.max(11,size.z*.72));shieldMesh.material.opacity=.14+.045*Math.sin(elapsed*6);}
+function updateShield(){const on=active&&elapsed<schoolShieldUntil;shieldMesh.visible=on;if(!on||!schoolBounds)return;const center=new THREE.Vector3();schoolBounds.getCenter(center);const size=new THREE.Vector3();schoolBounds.getSize(size);shieldMesh.position.set(center.x,Math.min(1,schoolBounds.min.y),center.z);shieldMesh.scale.set(Math.max(10,size.x*.72),Math.max(15,size.y*1.3),Math.max(11,size.z*.72));shieldMesh.material.opacity=.06+.12*Math.min(1,(schoolShieldUntil-elapsed)/25)+.025*Math.sin(elapsed*6);}
 function groundFireball(x,y,z,size=1){panicCrowdAt(x,z,Math.max(22,14+size*6));shake=Math.max(shake,Math.min(1.8,.2+size*.5));blast(x,y,z,Math.min(16,Math.max(1.2,size*4.2)));emitImpact(x,y,z,Math.min(160,Math.round(25+size*35)),Math.max(.25,size*.7));}
 const hunterGeometry=new THREE.IcosahedronGeometry(.8,1);
 const hunterMaterial=new THREE.MeshBasicMaterial({color:0xff6d22});
@@ -7308,7 +7309,7 @@ if(m.grounded){
   if(collision)m.impactOwner=collision;
 
   // Roof breach triggers progressive crunching through the building
-  if(sweepHit&&hitSchool&&elapsed<schoolShieldUntil){groundFireball(sweepHit.x,sweepHit.y,sweepHit.z,m.size);remove(meteors,i);continue;}
+  if(sweepHit&&hitSchool&&elapsed<schoolShieldUntil&&spendSchoolShield(m.size)){groundFireball(sweepHit.x,sweepHit.y,sweepHit.z,m.size);remove(meteors,i);continue;}
   if(sweepHit&&(hitBuilding||hitSchool)&&!m.harmless&&(m.size??1)>=1.35&&!m.dragonHunter&&!m.boss&&!m.opening&&sweepHit.y>1.2){
    m.mesh.position.copy(sweepHit);
    m.crunching=true;
@@ -7358,7 +7359,7 @@ if(m.grounded){
    if(sweepHit)m.target.copy(sweepHit);
    if(m.dragonHunter){groundFireball(m.target.x,Math.max(.6,m.target.y),m.target.z,1.5);remove(meteors,i);continue;}
    const heat=openingMoltenHeat(m);
-   if(elapsed<schoolShieldUntil&&(m.impactOwner?m.impactOwner.kind==='school':ownsSchoolFootprint(schoolBounds,neighborhood.targetBuildings,m.target.x,m.target.z))){groundFireball(m.target.x,m.target.y,m.target.z,m.size);remove(meteors,i);continue;}
+   if(elapsed<schoolShieldUntil&&(m.impactOwner?m.impactOwner.kind==='school':ownsSchoolFootprint(schoolBounds,neighborhood.targetBuildings,m.target.x,m.target.z))&&spendSchoolShield(m.size)){groundFireball(m.target.x,m.target.y,m.target.z,m.size);remove(meteors,i);continue;}
    if(m.boss){groundFireball(m.target.x,m.target.y,m.target.z,8);damage(m.target.x,m.target.z,m.target.y,m);remove(meteors,i);continue;}
    groundFireball(m.target.x,m.target.y,m.target.z,m.size*heat);
    const effectOwner=m.impactOwner?.kind==='school'?'school':m.impactOwner?.kind==='building'&&m.impactOwner.building?.id!=null?`building:${m.impactOwner.building.id}`:m.impactOwner?.kind==='expansion'&&m.impactOwner.building?.id!=null?`expansion:${m.impactOwner.building.id}`:null;
