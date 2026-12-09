@@ -2093,6 +2093,44 @@
         "disposition": "Private scoped evaluation, artifact listing verified unexpired, bytes not downloaded or hash independently verified."
       },
       "disposition": "Six changed refs; other checked heads unchanged. No new full feature acceptance credit; native and actual CI gates remain. Preserve claims and R01/R02."
+    },
+    "overnight_sprint_20261209": {
+      "owner_authorization": "Owner requests compare assignments and continue work for next six hours while asleep.",
+      "window_et": "2026-12-09 02:42–08:42 EST",
+      "registered_progress": 72.34,
+      "scope": "Continue existing authorized work in large successive tested milestones, no repeated owner approval inside scope. Compare actual HEAD, latest receipt and executed tests before further implementation. No competing claims, staging changes, public promotion, Codex, paid resources or unverified acceptance. GTX1070 deferred; physical Android unverified.",
+      "priorities": [
+        {
+          "worker": "DD03",
+          "deliverable": "Close combined lifecycle and input gates, package verified private evaluation, selective intake verified GP/physics/effects/PERF and street modules; preserve R01/R02."
+        },
+        {
+          "worker": "DD04",
+          "deliverable": "Complete playable geographic threats, world-top meteor launch, authoritative health/earned shield, same-tick defeat and 15-wave escalation; execute real regression."
+        },
+        {
+          "worker": "DD08",
+          "deliverable": "Actual full corridor traffic, emergency/rescue, military dual-target and audio implementation; highest missing source priority."
+        },
+        {
+          "worker": "DD06/DD12/DD07",
+          "deliverable": "Physical destruction/craters, typed fiery effects, gravity-aware targeting and parent-linked breakup; coordinate event ownership and actual host tests."
+        },
+        {
+          "worker": "DD13/DD10/DD41/DD40",
+          "deliverable": "Integrated performance adapters, actual remaining geometry/parking, animation cues and portable source/assets/contracts."
+        },
+        {
+          "worker": "Explorer/Viewer/Assets",
+          "deliverable": "Independent playable v0.15, reusable canonical geometry and retrievable licensed assets; existing authority only."
+        },
+        {
+          "worker": "RTX3060/Gemini",
+          "deliverable": "Native combined regression/ordinary input and trace corpus, deliver actual evidence and files."
+        }
+      ],
+      "coordination": "Existing hourly Preview 12 Director & QA automation updated with time-bounded overnight priorities and morning recap. Four other existing scheduled tasks remain enabled. No new automation due five-task plan limit. Separate chats and local processes cannot be automatically restarted from Director; report stopped/blocked workers and exact prompts rather than claiming execution.",
+      "baseline": "Director checkpoint d34abed1; combined 94091072; GP ef77abb1; prior private artifact16258920063; latest verified evidence issue #7543736132."
     }
   },
   "progress_baseline": {
