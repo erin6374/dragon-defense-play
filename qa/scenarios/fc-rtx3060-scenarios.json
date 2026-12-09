@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "dd-fc-trace-1.0",
+  "corpusId": "p13-fc-rtx3060-ordinary-campaign-and-stress",
+  "ownerCompatibility": ["GEM-04-FC-TRACE-CORPUS", "DD40", "DD04", "DD06", "DD08", "DD12", "DD13", "DD41"],
+  "hardwareTarget": "NVIDIA GeForce RTX 3060 D3D11",
+  "prng": "mulberry32",
+  "scenarios": [
+    {
+      "id": "ordinary-15-wave-sweep",
+      "kind": "campaign-progression",
+      "deviceMode": "desktop",
+      "viewport": { "width": 1280, "height": 720 },
+      "hasTouch": false,
+      "seed": 20261209,
+      "waves": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+      "stepsPerWave": [
+        { "action": "keyDown", "code": "KeyD", "ticks": 24 },
+        { "action": "keyDown", "code": "KeyW", "ticks": 18 },
+        { "action": "aimAndFireActiveMeteor", "ticks": 18 },
+        { "action": "keyUp", "code": "KeyW", "ticks": 6 },
+        { "action": "keyUp", "code": "KeyD", "ticks": 6 },
+        { "action": "keyDown", "code": "KeyA", "ticks": 24 },
+        { "action": "keyUp", "code": "KeyA", "ticks": 12 }
+      ],
+      "assertions": ["zeroPageErrors", "zeroShaderErrors", "waveActiveReached", "hudMatchesWave"]
+    },
+    {
+      "id": "traversal-intercept-radar-deterministic",
+      "kind": "deterministic-replay",
+      "deviceMode": "desktop",
+      "viewport": { "width": 1280, "height": 720 },
+      "hasTouch": false,
+      "seed": 20261210,
+      "waves": [1, 5],
+      "stepsPerWave": [
+        { "action": "keyDown", "code": "KeyA", "ticks": 45 },
+        { "action": "keyDown", "code": "KeyW", "ticks": 30 },
+        { "action": "keyUp", "code": "KeyA", "ticks": 10 },
+        { "action": "keyDown", "code": "KeyD", "ticks": 60 },
+        { "action": "keyDown", "code": "ShiftLeft", "ticks": 15 },
+        { "action": "aimAndFireActiveMeteor", "ticks": 40 },
+        { "action": "keyUp", "code": "ShiftLeft", "ticks": 5 },
+        { "action": "keyUp", "code": "KeyW", "ticks": 5 },
+        { "action": "keyUp", "code": "KeyD", "ticks": 5 }
+      ],
+      "assertions": ["horizontalSpanObserved", "verticalClimbObserved", "radarNonBlank", "zeroDivergenceOnReplay"]
+    },
+    {
+      "id": "defeat-retry-pause-reset-lifecycle",
+      "kind": "state-lifecycle",
+      "deviceMode": "desktop",
+      "viewport": { "width": 1280, "height": 720 },
+      "hasTouch": false,
+      "seed": 20261211,
+      "cycles": 2,
+      "waves": [3],
+      "assertions": ["pauseClearsHeldInput", "restartResetsCounters", "defeatRetryRestoresFullHealthAndZeroReservesLeak"]
+    },
+    {
+      "id": "stress-wave12-15-military-traffic-meteors",
+      "kind": "high-spec-stress",
+      "deviceMode": "desktop",
+      "viewport": { "width": 1280, "height": 720 },
+      "hasTouch": false,
+      "seed": 20261212,
+      "waves": [12, 15],
+      "sampleFramesCount": 180,
+      "assertions": ["zeroPageErrors", "zeroStallsOver100Ms", "rtx3060D3D11Verified", "resourcePoolBounded"]
+    },
+    {
+      "id": "emulated-mobile-touch-gameplay",
+      "kind": "emulated-mobile-input",
+      "deviceMode": "emulated-mobile",
+      "viewport": { "width": 390, "height": 844 },
+      "hasTouch": true,
+      "seed": 20261213,
+      "waves": [1, 6],
+      "assertions": ["emulatedTouchFireIncrementsShots", "emulatedTouchCancelClearsHoldOwner", "zeroPageErrors"]
+    }
+  ]
+}
