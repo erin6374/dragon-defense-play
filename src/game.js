@@ -18,6 +18,7 @@ import {loadViewerGrid,containsParcel,ownsSchoolFootprint} from './simulation/vi
 import {T01_BAYS} from './rendering/t01-destruction-kit.js';
 import {t01InspectionPose,chooseT01Strike,installT01Controls} from './rendering/t01-sandbox.js';
 import {traceMeteorCollision} from './simulation/meteor-collision.js';
+import {contactOutcome} from './simulation/contact-outcome.js';
 import {buildRoadVehicle,setRoadVehicleNight,buildHelicopter,buildPerson,animatePerson,captureVehicleResources,releaseVehicleResources} from './rendering/realistic-vehicles.js';
 import {advanceSpeed,trafficTarget,trafficNeighborCandidates,maximumTrafficLength} from './simulation/traffic-dynamics.js';
 import {forcedVehicleRole,planResponderRoute,hoseReach} from './simulation/responder-routing.js';
@@ -4945,6 +4946,16 @@ function spawnFurnitureDebris(pos,type='wood',origin=null){
   trail:false
  });
 }
+function emitContactCrumble(m,contact){
+ if(!contact||m.contactCrumbleEmitted||m.harmless||m.isTrainingTarget)return;
+ m.contactCrumbleEmitted=true;
+ const outcome=contactOutcome(contact,{id:String(m.mesh.id),size:m.size,velocity:m.vel,secondary:!!m.fragment},`meteor:${m.mesh.id}:contact`);
+ for(const p of outcome.pieces){
+  if(debris.length>=220)break;
+  const mesh=new THREE.Mesh(cube,mats.stone);mesh.position.set(p.position.x,p.position.y,p.position.z);mesh.scale.setScalar(p.size);scene.add(mesh);
+  debris.push({mesh,v:new THREE.Vector3(p.velocity.x,p.velocity.y,p.velocity.z),angVel:new THREE.Vector3(2,3,1),life:8,bounces:0,rubble:true,type:'stone',contactId:outcome.id,ownerKey:outcome.owner});
+ }
+}
 function debrisPiece(pos,type,origin=null){
  if(debris.length>=220)return;
  const isGlass=type==='glass';
@@ -7438,6 +7449,7 @@ if(m.grounded){
   // Roof breach triggers progressive crunching through the building
   if(sweepHit&&hitSchool&&elapsed<schoolShieldUntil){groundFireball(sweepHit.x,sweepHit.y,sweepHit.z,m.size);remove(meteors,i);continue;}
   if(sweepHit&&(hitBuilding||hitSchool)&&!m.harmless&&(m.size??1)>=1.35&&!m.dragonHunter&&!m.boss&&!m.opening&&sweepHit.y>1.2){
+   emitContactCrumble(m,collision);
    m.mesh.position.copy(sweepHit);
    m.crunching=true;
    m.crunchBuilding=hitBuilding||(hitSchool?neighborhood.school:null);
@@ -7487,6 +7499,7 @@ if(m.grounded){
    if(m.dragonHunter){groundFireball(m.target.x,Math.max(.6,m.target.y),m.target.z,1.5);remove(meteors,i);continue;}
    const heat=openingMoltenHeat(m);
    if(elapsed<schoolShieldUntil&&(m.impactOwner?m.impactOwner.kind==='school':ownsSchoolFootprint(schoolBounds,neighborhood.targetBuildings,m.target.x,m.target.z))){groundFireball(m.target.x,m.target.y,m.target.z,m.size);remove(meteors,i);continue;}
+   emitContactCrumble(m,m.impactOwner);
    if(m.boss){groundFireball(m.target.x,m.target.y,m.target.z,8);damage(m.target.x,m.target.z,m.target.y,m);remove(meteors,i);continue;}
    groundFireball(m.target.x,m.target.y,m.target.z,m.size*heat);
    const effectOwner=m.impactOwner?.kind==='school'?'school':m.impactOwner?.kind==='building'&&m.impactOwner.building?.id!=null?`building:${m.impactOwner.building.id}`:m.impactOwner?.kind==='expansion'&&m.impactOwner.building?.id!=null?`expansion:${m.impactOwner.building.id}`:null;

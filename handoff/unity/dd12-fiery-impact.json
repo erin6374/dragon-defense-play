@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0",
+  "assignment": "P13-FC-EFFECTS",
+  "claim": 7540524775,
+  "status": "candidate",
+  "sourceCommit": "e97304ce7d9b0895fefe8221f2c186257a09f154",
+  "sourceBlob": "87ce8a4aedadbb1c2dd163d3f391c03bb41601db",
+  "testCommit": "8c20a9f7bc825828f5b46a0ffe2d529f1fb3bd84",
+  "rollback": "960cdc174240706ecc1fdfd111d788839c5f500b",
+  "changedPaths": [
+    "src/rendering/disaster-realism-exp.js",
+    "tests/dd12-fiery-impact.mjs"
+  ],
+  "stableIds": [
+    "FC-G07",
+    "FC-G06"
+  ],
+  "license": "Procedural effects; no imported assets",
+  "coordinates": "metres, Y up, Three.js right-handed; convert Z once for Unity; event anchor is world contact",
+  "owners": {
+    "contact": "DD06",
+    "gameplay": "DD04",
+    "presentation": "DD12",
+    "integration": "DD03"
+  },
+  "dependencies": [
+    "three",
+    "existing disaster realism pools"
+  ],
+  "adapter": "onImpact(x,y,z,power,{surfaceType,surfaceY,kind,eventId}); Unity pooled VFX Graph or particle system consumes same immutable event, never creates damage",
+  "tests": {
+    "fixture": "tests/dd12-fiery-impact.mjs",
+    "status": "authored, not executed"
+  },
+  "gaps": [
+    "native visual captures",
+    "host event routing for distant and intercept types",
+    "satellite/shield/military effects",
+    "AG patch intake"
+  ]
+}

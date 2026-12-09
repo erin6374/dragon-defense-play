@@ -1,0 +1,70 @@
+{
+  "schema": "unity-handoff/v0.1.0",
+  "assignment": "P13-D06-PERF01",
+  "claim": 7367254357,
+  "status": "candidate",
+  "sourceCheckpoint": "266139d22f75acee8ee6e96f329df8c3775f1cb4",
+  "base": "03a556d6fd0c92ccfa3e334bfa9a35831bcbe344",
+  "sources": [
+    {
+      "path": "src/rendering/perf01/corridor-budget.js",
+      "gitBlob": "04d51607b48fcea5fd52bd1f42ce2efd07e4e703"
+    },
+    {
+      "path": "src/rendering/perf01/corridor-static-instances.js",
+      "gitBlob": "386818c2722fc67e84a514174de6f3dc239c1208"
+    },
+    {
+      "path": "src/rendering/perf01/corridor-dynamic-instances.js",
+      "gitBlob": "088795b0f2fa764fa85a565f5bcb7ae8a2fc2c50"
+    }
+  ],
+  "dependencies": [
+    "Three r160 host Matrix4/InstancedMesh",
+    "existing PERF01 startup owner",
+    "caller-owned geometry/material and stable render IDs"
+  ],
+  "assets": {
+    "newAssets": [],
+    "license": "No new external assets; retain canonical source licenses",
+    "units": "metres; root-local column-major matrices; browser Y-up; convert handedness once at Unity adapter",
+    "pivots": "original authored pivots; no geometry conversion here"
+  },
+  "owners": {
+    "DD03": "host adapter and one startup coordinator",
+    "DD08": "vehicle and pedestrian render records, emergency actors priority",
+    "DD10": "static architectural records and original placement ownership",
+    "DD12": "effects visual records, transparent material paths",
+    "DD06": "rubble and damage ownership",
+    "DD04": "authoritative game rules"
+  },
+  "integration": {
+    "activation": "opt-in detached candidate; do not hide original renderer until derivative succeeds; fallback on any rejection; all critical overflow remains on original path",
+    "static": "createInstanceCells(T,root).replace(records,resolveAsset); opaque only; call on topology changes, not per frame; records have stable id,asset,x,y,z,matrix",
+    "dynamic": "createDynamicInstances(T,root,{capacity,geometry,material}).update(records); opaque matching asset/LOD group only; caller supplies root-local matrices and critical overflow fallback",
+    "budget": "createCorridorBudget({profile}).select(items,camera); item and camera positions in same world space; critical actors always visible; proposed counts not measured; use per-frame selection only after profiling, preferably throttled",
+    "pool": "createRenderPool({capacity,create,reset,destroy}); return null on overflow; caller owns visual-only resources; dispose at host teardown",
+    "warmup": "contribute representative opaque batches/materials to existing PERF01 extraObjects before readiness; no second coordinator; preserve software guard and AG exact overlay",
+    "rollback": "dispose adapters, restore original visual objects; no authority changes"
+  },
+  "unity": {
+    "static": "Graphics.RenderMeshInstanced or SRP-compatible sector batches, explicit bounds and original asset IDs",
+    "dynamic": "persistent NativeArray/GraphicsBuffer per asset/LOD; map instance index to stable render ID; no simulation ownership",
+    "effects": "separate transparent VFX path; bounded visual pools, never drop gameplay events",
+    "quality": "calibrate distances and budgets independently for HDRP desktop and mobile renderer",
+    "lifecycle": "dispose only owned instance buffers, retain shared assets; clear on reset"
+  },
+  "tests": {
+    "fixture": "qa/perf01/corridor-budget.test.mjs",
+    "command": "node qa/perf01/corridor-budget.test.mjs",
+    "executed": "31 adapted V8 checks across exact source-generating functions, synthetic Three stubs; Node and GPU pending",
+    "seed": "deterministic index-based fixtures",
+    "gaps": [
+      "no host integration",
+      "no actual draw/frame reduction measured",
+      "transparent effects not instanced",
+      "critical overflow fallback host required",
+      "shader registration and mobile native validation pending"
+    ]
+  }
+}

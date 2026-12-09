@@ -35,6 +35,9 @@ jobs:
             node --experimental-default-type=module tests/dd07-meteor-trajectory-v2.mjs
             node --experimental-default-type=module tests/dd41-paulo-presentation.mjs
             node --experimental-default-type=module --test tests/dd06-fc-contact.mjs
+            node --experimental-default-type=module --test tests/dd06-contact-outcome.mjs
+            node --import ./tests/three-vendor-hook.mjs --test tests/dd12-fiery-impact.mjs tests/disaster-realism.mjs
+            node --experimental-default-type=module --test qa/perf01/corridor-budget.test.mjs
             node --import ./tests/three-vendor-hook.mjs --test tests/ag-dd08-vehicles-audio-delta.mjs tests/ag-dd12-camera-effects-delta.mjs
           fi
   isolated-browser:
