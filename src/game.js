@@ -3279,6 +3279,7 @@ function updateWorld(dt){
  for(let i=helicopters.length-1;performanceLab.isEnabled('helicopters')&&i>=0;i--){
   const h=helicopters[i];
   if(h.crashing){
+   if(h.root.userData?.rotorBlurDisc?.material?.uniforms?.uOpacity)h.root.userData.rotorBlurDisc.material.uniforms.uOpacity.value=.15;
    if(helicopterRescue.fly(h.crash,h.root,dt,h.crashRotors)){
     landHelicopter(h);
     helicopters.splice(i,1);
@@ -3286,6 +3287,9 @@ function updateWorld(dt){
    continue;
   }
   h.life-=dt;h.rotor.rotation.y+=dt*28;h.tail.rotation.z+=dt*22;
+  if(h.root.userData?.rotorBlurDisc?.material?.uniforms?.uOpacity){
+   h.root.userData.rotorBlurDisc.material.uniforms.uOpacity.value=h.disorientTime>0?.42:.72;
+  }
   let searchlightSynced=false;
   const travelStartX=h.root.position.x,travelStartZ=h.root.position.z;
   {
@@ -3314,7 +3318,8 @@ function updateWorld(dt){
    if(h.searchlightPool)h.searchlightPool.visible=showSearch;
    if(showSearch){
     const darknessRatio=Math.min(1,Math.max(0,(displayedDarkness-.18)/.42));
-    h.root.userData.searchlightCone.material.opacity=0.08*darknessRatio;
+    if(h.root.userData.searchlightCone.material.uniforms?.uOpacity)h.root.userData.searchlightCone.material.uniforms.uOpacity.value=0.28*darknessRatio;
+    else h.root.userData.searchlightCone.material.opacity=0.08*darknessRatio;
     if(h.root.userData.innerCore)h.root.userData.innerCore.material.opacity=0.14*darknessRatio;
     if(h.role==='police'||h.role==='ice'){
      heliTargetScratch.copy(dragon.position);

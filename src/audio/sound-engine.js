@@ -585,6 +585,57 @@ export function createSoundEngine() {
         break;
       }
 
+      // Missing dispatch aliases recovered for AUD-02 parity (existing licensed samples)
+      case 'collapse': {
+        playSample('building_crush_0', { volume: 0.56, pan });
+        playSample('building_crush_1', { volume: 0.48, delay: 0.05, pan });
+        playSample(Math.random() < 0.5 ? 'glass_shatter_0' : 'glass_shatter_1', { volume: 0.38, delay: 0.08, pan });
+        playSample('impact_sub_deep_2', { volume: 0.50, delay: 0.03, pan });
+        break;
+      }
+
+      case 'car': {
+        const carSfx = ['car_crunch_0', 'car_crunch_1', 'car_crunch_2'][Math.floor(Math.random() * 3)];
+        playSample('explosion_crunch_1', { volume: 0.44, pan });
+        playSample(carSfx, { volume: 0.46, delay: 0.02, pan });
+        playSample('impact_sub_deep', { volume: 0.38, delay: 0.01, pan });
+        break;
+      }
+
+      case 'electricSpark':
+      case 'spark': {
+        const vol = (opt && Number.isFinite(opt.volume)) ? Math.min(1.0, Math.max(0.05, opt.volume)) : 0.38;
+        playSample('warfork_electro_shock', { volume: vol, playbackRate: 1.35, pan });
+        playSample('glass_shatter_1', { volume: vol * 0.35, playbackRate: 1.8, delay: 0.01, pan });
+        break;
+      }
+
+      case 'skid': {
+        const vol = (opt && Number.isFinite(opt.volume)) ? Math.min(1.0, Math.max(0.05, opt.volume)) : 0.28;
+        const pitch = (opt && Number.isFinite(opt.pitch)) ? Math.max(0.5, Math.min(2.0, opt.pitch)) : 1.0;
+        playSample('car_crunch_2', { volume: vol, playbackRate: 2.15 * pitch, pan });
+        playSample('whoosh_launch', { volume: vol * 0.55, playbackRate: 2.35 * pitch, pan });
+        break;
+      }
+
+      case 'thud': {
+        const vol = (opt && Number.isFinite(opt.volume)) ? Math.min(1.0, Math.max(0.05, opt.volume)) : 0.42;
+        playSample('impact_sub_deep', { volume: vol, playbackRate: 0.9, pan });
+        playSample('rock_fracture_0', { volume: vol * 0.55, playbackRate: 0.72, pan });
+        break;
+      }
+
+      case 'water': {
+        playSample('whoosh_launch', { volume: 0.32, playbackRate: 1.65, pan });
+        playSample('glass_shatter_1', { volume: 0.10, playbackRate: 0.45, pan });
+        break;
+      }
+
+      case 'whoosh_launch': {
+        playSample('whoosh_launch', { volume: 0.36, playbackRate: 1.1, pan });
+        break;
+      }
+
       case 'babyCry': {
         // Permanently disabled per user request (unpleasant turbo effect removed)
         break;
