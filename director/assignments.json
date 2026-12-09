@@ -2284,7 +2284,7 @@
       "gemini": {
         "assignment": "GEM-04-FC-TRACE-CORPUS",
         "owner_dispatched": true,
-        "new_delivery": "none retrieved in issue #8; external session unobservable",
+        "new_delivery": "Owner uploaded GEM-04 v4.0.0; see director_notes.gem04_external_delivery_20261209; independently checked supplemental acceptance, hardening and actual pin compatibility required.",
         "scope": "GEM-04 continuation, not restart: deliver current executable corpus ZIP first, using actual latest contracts as accessible: combined65ce4679, health b6935f87, finale55ff3db9, crater fb3d2a1e, street-life2d289735, RTX7236c473 trace schema dd-fc-trace-1.0. Add deterministic scenarios for health damage/regen and earned shield, geographic top-origin trajectories, satellite phase/atomic admission and parent-local fragments, crater geometry/owner attribution, safe rescue departures, rollback and repeated cross-owner lifecycle. Include expected invariant oracle, trace normalization/comparator and adversarial fixtures, Unity event mappings, source hashes, tests actually run. Do not replace RTX native harness, create another scheduler or runtime, duplicate exporter, make repo writes or claim browser/native execution. If no source access use specific verified source exports or ask owner for named files; mark blocked rather than invent schemas. Deliver finished files/ZIP and precise remaining gaps; then extend same corpus with real RTX trace compatibility and reproducible first divergence cases. No new generic validator cycle."
       },
       "rtx": "Evaluate exact combined65ce4679, GP b6935f87, meteor finale55ff3db9, crater fb3d2a1e and DD08 2d289735 as compatible, actual Node tests and native on detached owner candidates; prioritize four new combined CI failures, ordered lifecycle trace, visible shield/health/impact behavior, actual input and camera, compare on/off PERF07 only when authorized complete host patch available. Preserve strict acceptance, QA-only claim and no fake full campaign or physical Android certification.",
@@ -2304,6 +2304,21 @@
       ],
       "combined_ci": "At 10:52 EST full CI8 success,4 failure,4 in progress; flight-input148433277749, progression148433277763, tutorial148433278226, world-threat148433278331 failed. Isolated2 success,1 skipped,1 pending. No package artifact listed yet; evidence only. Lifecycle diagnostic still in progress.",
       "limits": "Existing claims only, no duplicate launch or source authority, no staging/public promotion, no new completion credit. GTX1070 remains deferred."
+    },
+    "gem04_external_delivery_20261209": {
+      "timestamp_et": "2026-12-09 10:55 EST (review window)",
+      "name": "GEM-04-Simulation-Scenario-Trace-Toolkit.zip",
+      "version": "4.0.0",
+      "authorization": 7542973329,
+      "archive_bytes": 64481,
+      "archive_sha256": "eecb8869429624b41a5f782c2b3c46962c478ebc7b972e2eedfa91fe29a3b769",
+      "files": 35,
+      "manifest_hashes_verified": "34/34",
+      "zip_crc": "all entries pass",
+      "producer_report": "11/11 Python tests, producer states no Node/git/Playwright/Unity native execution",
+      "independent": "7/7 supplied traces validated; deterministic same seed hash reproduced; six negative domain mutations rejected; direct Unity coordinate mirror/provenance verified; adapted comparator with actual in-process validator rejects missing event/position drift, but mutated finalState with stale hash passes exact match; invalid schema and unknown event trace passes invariant validator. Full unmodified Python suite attempted, timed out at 30s, no independent full suite claim. Node bridge not executed. 84 sample events total, combined42. Retrieved exact RTX qa/fc-scenario-library.mjs at 7236c473; its schema dd-fc-trace-1.0 and ordered frame diff not demonstrated compatible with GEM04 dd-sim-event-trace/v1 bridge.",
+      "disposition": "Supplemental standalone synthetic scenario toolkit accepted for reference/prototyping; not authoritative QA/native or game feature completion. Archive not uploaded to GitHub; no new percentage credit.",
+      "next_scope": "GEM-04 v4.0.0 received from owner as external ZIP; accept supplemental offline fixture tooling only, not authoritative runtime QA gate. Next deliver a compatibility/hardening increment on the same toolkit: fail closed on unknown/invalid schema, unrecognized events and absent expected domain coverage; validate required payload fields, types, finite time/vectors and event identity/order. Recompute canonical trace hashes from content; compare payload/velocity/finalState and first ordered divergence, not just event counts/positions/ticks or supplied hashes. Use actual RTX dd-fc-trace-1.0 corpus/ordered frame interface pinned 7236c473, explicit lossless mapping or unsupported fields, and real representative fixture capture. Current synthetic health 3s/8 per sec differs from DD04 b6935f87 provisional 4s/5 per sec; pin actual owner values, actual health/shield, DD07 finale55ff3db9, DD06 crater fb3d2a1e, DD08 street-life2d289735 and current combined65ce4679 contracts, mark provisional. Include real source references/SHAs, tests for stale hash+final state/payload, invalid schema and missing domains, explicit non-runtime limitations. Deliver actual upgraded reproducible ZIP, no runtime/repo writes, no standalone generic restart. DD40 may inspect Unity mappings, RTX may use test corpus only with explicit limitations; do not adopt as acceptance gate pending correction."
     }
   },
   "progress_baseline": {
