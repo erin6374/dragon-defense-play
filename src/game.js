@@ -3788,8 +3788,8 @@ function updateMeteorRadar(dt){
   if(!m?.mesh||m.grounded||m.crunching||m.harmless)continue;
   const p=m.mesh.position,x=px(p.x),y=py(p.y);
   c.fillStyle=m.isPowerup?'#b8e9ff':m.dragonHunter?'#ff5252':m.burning?'#ff7a32':'#ffcf56';
-  c.beginPath();c.arc(x,y,m.size>=3?4:2,0,Math.PI*2);c.fill();
-  if(m.isPowerup||m.dragonHunter||!m.vel||m.vel.y>=0)continue;
+  c.beginPath();const radius=m.size>=3?4:2;if(m.isPowerup){c.moveTo(x,y-radius);c.lineTo(x+radius,y);c.lineTo(x,y+radius);c.lineTo(x-radius,y);c.closePath();}else if(m.dragonHunter){c.moveTo(x,y+radius);c.lineTo(x-radius,y-radius);c.lineTo(x+radius,y-radius);c.closePath();}else c.arc(x,y,radius,0,Math.PI*2);c.fill();
+  if(freeFlightMode||trainingMissions?.isActive()||m.isPowerup||m.dragonHunter||!m.vel||m.vel.y>=0)continue;
   // Forecast a bounded subset of canonical swept trajectories, never mutate gameplay.
   if(meteors.indexOf(m)>=8)continue;
   const hit=forecastImpact({position:p,velocity:m.vel,stage:m.encounterStage==='parent'?'parent':'fireball',easy:!!m.encounterEasy,dt:1/15,maxSeconds:12,trace:(a,b)=>{
