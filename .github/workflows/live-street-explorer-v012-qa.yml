@@ -1,4 +1,4 @@
-name: Live Street Explorer isolated v0.13 QA
+name: Live Street Explorer isolated v0.14 QA
 on:
   push:
     branches: [experiment/live-street-explorer]
@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 63880c7edce9b478e4c551f7a5b32775c26f5ae7
+          ref: bfbca76037fd9579776945a968e62c5b0cd79d10
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -26,10 +26,10 @@ jobs:
           python - <<'PY'
           import hashlib,json,pathlib,subprocess
           m=json.loads(pathlib.Path("PACKAGE-MANIFEST.json").read_text())
-          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="63880c7edce9b478e4c551f7a5b32775c26f5ae7"
-          assert m["sourceCommit"]=="6ae489544c94eeefd2e7c11451abfa3b9ab6d2a5" and m["version"]=="0.13.0"
-          assert len(m["files"])==m["retainedFiles"]==405
-          assert len({f["path"] for f in m["files"]})==405
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="bfbca76037fd9579776945a968e62c5b0cd79d10"
+          assert m["sourceCommit"]=="fc853a5d27ab0ed24362b12703320102809ce08a" and m["version"]=="0.14.0"
+          assert len(m["files"])==m["retainedFiles"]==406
+          assert len({f["path"] for f in m["files"]})==406
           for f in m["files"]:
               b=pathlib.Path(f["path"]).read_bytes()
               assert len(b)==f["bytes"],f["path"]
@@ -38,7 +38,7 @@ jobs:
           u=json.loads(pathlib.Path('UNITY-PORTABILITY.json').read_text())
           assert u['exact_source_sha']==m['sourceCommit']
           assert all(any(x['path']==f['path'] and x['gitBlob']==f['gitBlob'] for x in m['files']) for f in u['source_and_derivative_hashes'])
-          print("405/405 compact manifest entries and Unity sidecar verified")
+          print("406/406 compact manifest entries and Unity sidecar verified")
           PY
       - name: Node unit and collision suites
         working-directory: experiments/live-street-explorer
@@ -52,14 +52,14 @@ jobs:
           python test_host_scenarios.py
       - name: Package verified checkout
         run: |
-          git archive --format=zip --prefix=Live-Street-Explorer-v0.13/ HEAD -o Live-Street-Explorer-v0.13.zip
-          sha256sum Live-Street-Explorer-v0.13.zip > Live-Street-Explorer-v0.13.zip.sha256
+          git archive --format=zip --prefix=Live-Street-Explorer-v0.14/ HEAD -o Live-Street-Explorer-v0.14.zip
+          sha256sum Live-Street-Explorer-v0.14.zip > Live-Street-Explorer-v0.14.zip.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: Live-Street-Explorer-v0.13-verified
+          name: Live-Street-Explorer-v0.14-verified
           path: |
-            Live-Street-Explorer-v0.13.zip
-            Live-Street-Explorer-v0.13.zip.sha256
+            Live-Street-Explorer-v0.14.zip
+            Live-Street-Explorer-v0.14.zip.sha256
           if-no-files-found: error
   browser-emulated:
     if: github.ref == 'refs/heads/experiment/live-street-explorer'
@@ -68,7 +68,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 63880c7edce9b478e4c551f7a5b32775c26f5ae7
+          ref: bfbca76037fd9579776945a968e62c5b0cd79d10
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
