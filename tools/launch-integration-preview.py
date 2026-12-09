@@ -23,11 +23,13 @@ def main():
     parser.add_argument("--preview13", action="store_true", help="Launch the Preview 13 C02 combined build")
     parser.add_argument("--combined-c02", action="store_true", help="Enable expanded architecture and PERF01 in C02")
     parser.add_argument("--showcase-c02", action="store_true", help="Enable the private consolidated C02 showcase candidate")
+    parser.add_argument("--r02-off", action="store_true", help="Diagnostic rollback to original architecture groups")
     args = parser.parse_args()
     with create_server(args.port) as server:
         options = {}
         if args.preview13 or args.combined_c02 or args.showcase_c02:
             options["c02"] = 1
+            options["a04Family"] = 0 if args.r02_off else 1
         if args.park13:
             options["park13"] = 1
         if args.combined_c02 or args.showcase_c02:

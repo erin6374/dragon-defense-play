@@ -12,7 +12,11 @@ Antigravity visual corrections await a separate intake decision.
 
 1. Install Python 3 if it is missing.
 2. Double-click **PLAY-C02-COMBINED.cmd** to enable expanded architecture and
-   PERF01. **PLAY-INTEGRATION-PREVIEW.cmd** starts the base C02 route.
+   PERF01. Both ordinary launchers in this dedicated R02 candidate enable
+   the 1,007 verified architectural replacement groups via `a04Family=1`.
+   **PLAY-INTEGRATION-PREVIEW.cmd** starts the base C02 route with R02 active.
+   For diagnostic rollback run the launcher with `--r02-off`, or change
+   `a04Family=1` to `a04Family=0` in the printed browser URL.
    **PLAY-PARK13-PREVIEW.cmd** explicitly selects the Park-to-13th expansion.
 3. Keep the launcher window open. It serves the game on a private loopback
    address and opens your default browser. Copy the printed URL if needed.

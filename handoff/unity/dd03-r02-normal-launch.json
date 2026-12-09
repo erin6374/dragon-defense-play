@@ -1,0 +1,45 @@
+{
+  "assignment": "P13-D03-c02-integration",
+  "claim": 7370358579,
+  "authorization": 7540428085,
+  "base": "9176906d870c3d364ce17af15fbd8b85a002e63e",
+  "stage": "isolated R02 candidate; no new geometry",
+  "commit": "containing commit; exact SHA recorded in coordination receipt",
+  "changedPaths": [
+    "tools/launch-integration-preview.py",
+    "qa/c01-package-launchers.py",
+    "qa/r02-a04-host-browser.mjs",
+    "INTEGRATION-PREVIEW.md",
+    "handoff/unity/dd03-r02-normal-launch.json"
+  ],
+  "sourceBlobs": {
+    "tools/launch-integration-preview.py": "f946994af2582dda8b9ba48e3ef85da3593f7530",
+    "qa/c01-package-launchers.py": "e6b1ca2911b1ab500feae3f1730201ebb32f7cb1",
+    "qa/r02-a04-host-browser.mjs": "896cfc56dd8a325199a8a1be061faeae3f0a7940",
+    "INTEGRATION-PREVIEW.md": "545a3f37b431ec4dd81d7d0a631a7280cbb3e498"
+  },
+  "stableIds": {
+    "expectedActiveGroups": 1007,
+    "heldTerrain": 132,
+    "unadmittedRealm": 38,
+    "heldInteriors": 23
+  },
+  "unitsAxesPivots": "Unchanged; R01 expanded root [255.88,-0.34,22.06], metres; terrain datum -.58. No conversion or new assets.",
+  "licenses": "No new assets or license changes; inherited source licensing remains subject to U01 review.",
+  "canonicalOwners": "DD03 launcher/host, DD10 geometry, existing gameplay and PERF01 owners unchanged.",
+  "dependencies": [
+    "src/rendering/r02-a04-host.mjs",
+    "src/rendering/expanded-architecture.js",
+    "src/game.js",
+    "tools/windows-preview-server.py"
+  ],
+  "unityAdapter": "Translate explicit release-profile activation and diagnostic rollback to a Unity startup configuration; validate actual unique active IDs, not declared inventory. No Unity runtime implementation.",
+  "tests": [
+    "Extracted launcher URL exact query",
+    "Normal launcher actual 1007 unique replacements, 132 terrain holds, 23 held interiors, 1007 prior disposals, start and no page errors",
+    "Existing explicit off, failed import, rollback and R01 compatibility suites"
+  ],
+  "gaps": [
+    "CI and native successor results pending at composition; no source geometry modifications; exact derivative blob hashes and commit in receipt"
+  ]
+}

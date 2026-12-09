@@ -50,7 +50,7 @@ for name, mode, extra_query in (
                 time.sleep(.25)
             if not url:
                 raise RuntimeError(log.read_text(encoding="utf-8", errors="replace"))
-            query = {preview_query: ["1"], **extra_query}
+            query = {preview_query: ["1"], "a04Family": ["1"], **extra_query}
             assert parse_qs(urlsplit(url).query) == query, url
             base = url.split("?")[0]
             with urlopen(base + "__build", timeout=10) as response:
@@ -69,6 +69,9 @@ for name, mode, extra_query in (
                         assert response.headers.get_content_type() in ("text/javascript", "application/javascript")
             subprocess.run(["node", str(ROOT / "qa/preview13-c01-browser.mjs"), url, "--smoke-only"],
                            check=True, timeout=210, cwd=log.parent)
+            if name == "PLAY-C02-COMBINED.cmd":
+                subprocess.run(["node", str(ROOT / "qa/r02-a04-host-browser.mjs"), url, "--normal-launch"],
+                               check=True, timeout=240, cwd=log.parent)
             print(f"PASS {name} via {'cmd.exe' if os.name == 'nt' else 'Python on Linux'}"
                   f" — {urlsplit(url).query}, combined menu, exact runtime bytes and JS MIME.", flush=True)
         finally:

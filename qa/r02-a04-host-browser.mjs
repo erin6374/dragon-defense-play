@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {mkdir,writeFile} from 'node:fs/promises';
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE));
-const browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const browser=await chromium.launch({channel:process.env.C01_BROWSER||'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const report={source:process.env.QA_SOURCE_SHA,checks:{},errors:[]};
 const output='qa-output/r02-host';
 await mkdir(output,{recursive:true});
@@ -11,7 +11,7 @@ async function open(flag,fail=false){
  const page=await browser.newPage({viewport:{width:1280,height:720},serviceWorkers:'block'});
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
  if(fail)await page.route('**/r02-a04-host.mjs',route=>route.abort());
- const url=new URL(process.argv[2]);url.searchParams.set('qa','1');url.searchParams.set('a04Family',flag);
+ const url=new URL(process.argv[2]);url.searchParams.set('qa','1');if(flag!==undefined)url.searchParams.set('a04Family',flag);
  await page.goto(url.href,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_BOOT_OK&&window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,null,{timeout:180000});
  await page.waitForFunction(()=>window.__DD_QA?.expandedArchitectureStats()?.state==='ready'&&!document.querySelector('#start')?.disabled,null,{timeout:180000});
@@ -37,9 +37,22 @@ function parity(a,b,exactBatches=false){
  assert.deepEqual(a.startup,b.startup);
 }
 try{
+ if(process.argv.includes('--normal-launch')){
+  // No activation flag injected by QA: use the extracted launcher's actual URL.
+  const normal=await open(undefined);const r=normal.data.auth.r02;
+  assert.equal(new URL(process.argv[2]).searchParams.get('a04Family'),'1');
+  assert.equal(r.enabled,true);assert.equal(r.replaced,1007);
+  assert.equal(r.accepted.length,1007);assert.equal(new Set(r.accepted).size,1007);
+  assert.equal(r.priorDisposed,1007);assert.equal(r.pending,0);assert.equal(r.interiorHeld,23);
+  assert.equal(r.held.length,132);assert.equal(r.activePrior,1139);
+  await normal.page.locator('#start').click();await normal.page.waitForFunction(()=>window.__DD_QA.snap().active,null,{timeout:30000});
+  assert.deepEqual(normal.errors,[]);report.checks.normalLaunch=normal.data;
+  console.log('R02_NORMAL_LAUNCH_ACTUAL_REPLACEMENTS',r.replaced);
+  await normal.page.close();
+ }else{
  const off=await open('0');assert.equal(off.data.auth.r02.enabled,false);report.checks.off=off.data;await off.page.close();
  const on=await open('1');parity(off.data,on.data);
- const r=on.data.auth.r02;assert.equal(r.enabled,true);assert.ok(r.replaced>0&&r.replaced<=1177);assert.equal(r.pending,0);
+ const r=on.data.auth.r02;assert.equal(r.enabled,true);assert.equal(r.replaced,1007);assert.equal(r.pending,0);
  assert.equal(r.interiorHeld,23);assert.equal(r.accepted.length,r.replaced);assert.equal(new Set(r.accepted).size,r.replaced);
  assert.equal(r.activePrior,r.replaced+r.held.length);assert.ok(r.verifiedPriorSpans>=r.replaced);
  assert.equal(r.priorDisposed,r.replaced);assert.equal(r.geometryAllocated,r.geometryMerged+r.geometryReleased);
@@ -56,6 +69,7 @@ try{
  report.checks.failedImport=failed.data;await failed.page.close();
  const rollback=await open('0');parity(off.data,rollback.data,true);assert.equal(rollback.data.auth.r02.enabled,false);
  report.checks.rollback=rollback.data;await rollback.page.close();
+ }
 }catch(e){report.errors.push(e.stack||String(e));}
 finally{await browser.close();await writeFile(output+'/report.json',JSON.stringify(report,null,2));}
 console.log(JSON.stringify({source:report.source,checks:Object.keys(report.checks),errors:report.errors}));
