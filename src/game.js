@@ -3626,6 +3626,9 @@ function updatePowerHud(){const e=document.getElementById('power-status');if(!e)
  if(green>0)extra+=`  |  💚 GALE ${green.toFixed(1)}s`;
  const satBat=orbitalTheater?Math.round(orbitalTheater.getBattery()*100):100;
  const satStatus=satBat>0?`⚡ SATS ${satBat}%`:'⚡ SATS RECHARGING';
+ let gauges=document.getElementById('dd04-vital-gauges');
+ if(!gauges&&e.parentElement){gauges=document.createElement('div');gauges.id='dd04-vital-gauges';gauges.style.cssText='display:flex;gap:12px;flex-wrap:wrap;font-size:11px;';for(const [id,label,color] of [['dd04-dragon-hp','PAULO HEALTH','#52c987'],['dd04-school-shield','SCHOOL SHIELD','#4ba9f5']]){const wrap=document.createElement('label');wrap.textContent=label+' ';const meter=document.createElement('progress');meter.id=id;meter.max=100;meter.style.cssText='width:88px;accent-color:'+color;wrap.appendChild(meter);gauges.appendChild(wrap);}e.parentElement.appendChild(gauges);}
+ const dragonGauge=document.getElementById('dd04-dragon-hp'),shieldGauge=document.getElementById('dd04-school-shield');if(dragonGauge)dragonGauge.value=dragonHealth;if(shieldGauge)shieldGauge.value=Math.min(100,shield/25*100);
  setHudText(e,`PAULO ${Math.ceil(dragonHealth)}%  |  SCHOOL SHIELD ${Math.min(100,Math.ceil(shield/25*100))}%  |  INTERCEPT ${interceptionStreak}/5  |  ${satStatus}  |  RAPID ${rapid.toFixed(1)}s  |  SHIELD ${shield.toFixed(1)}s${extra}`);
 }
 const hunterWarnings=[];
