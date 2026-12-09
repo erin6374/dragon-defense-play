@@ -17,7 +17,7 @@ import {occupiesCrossStreet,CROSS_STREET_X,CROSS_STREETS,BROAD_LANES,BROAD_CENTE
 import {loadViewerGrid,containsParcel,ownsSchoolFootprint} from './simulation/viewer-parcels.js';
 import {T01_BAYS} from './rendering/t01-destruction-kit.js';
 import {t01InspectionPose,chooseT01Strike,installT01Controls} from './rendering/t01-sandbox.js';
-import {forecastImpact} from './simulation/meteor-geometry-helpers.js';
+import {forecastImpact,upperLaunch} from './simulation/meteor-geometry-helpers.js';
 import {traceMeteorCollision} from './simulation/meteor-collision.js';
 import {buildRoadVehicle,setRoadVehicleNight,buildHelicopter,buildPerson,animatePerson,captureVehicleResources,releaseVehicleResources} from './rendering/realistic-vehicles.js';
 import {advanceSpeed,trafficTarget,trafficNeighborCandidates,maximumTrafficLength} from './simulation/traffic-dynamics.js';
@@ -4644,7 +4644,7 @@ function spawnMeteor(random=Math.random,opening=null,variation=Math.random){
  const orbitalDist=Math.max(80,mesh.position.y-target.y);
  const baseFlightSec=Math.max(7.5,(14.0-wave*0.35)*(fastImpact?0.6:1.0));
  const speed=(orbitalDist/baseFlightSec)*(isMassive?0.88:(1.0+random()*0.22))*difficulty();
- const velocity=new THREE.Vector3(target.x-x,target.y-mesh.position.y,target.z-mesh.position.z).normalize().multiplyScalar(speed*(fastImpact?1.8:1));
+ const launch=upperLaunch({worldTop:mesh.position.y,target,speed:speed*(fastImpact?1.8:1),offsetX:x-target.x,offsetZ:-3});const velocity=new THREE.Vector3(launch.velocity.x,launch.velocity.y,launch.velocity.z);
  const meteorHp=isMassive?(colossus?7:5):(size>=3.2?Math.max(3,Math.ceil(size*(easyMode()?0.75:1.35))):Math.max(1,Math.ceil(size*(easyMode()?0.6:1.0))));
  const meteor={kind,isPowerup,opening:!!opening,fastImpact,isMassive,colossus,largeSplitter:isMassive||!!opening||(size>1.8&&random()<.75),burning:kind==='flaming'||kind==='molten'||kind==='blue_plasma'||kind==='green_plasma'||kind==='purple_crystal',mesh,target:new THREE.Vector3(target.x,target.y,target.z),vel:velocity,trail:0,hp:meteorHp,size,damage:isMassive?3.5:(size>2.8?2.5:size>1.6?1.8:1),baseScale:mesh.scale.clone(),hitFlash:0};meteors.push(meteor);return meteor;
 }
@@ -6806,7 +6806,7 @@ if(wave===15&&!satellitesCleared)finalSquadron.update(dt,dragon,()=>hurtDragon('
  if(!settling)updateWaveProgress(dt);
 const shotPrevious=shotScratchPrevious;const path=shotScratchPath;const closest=shotScratchClosest;
  defenseProjectionCache.begin(camera.position);
-for(let i=shots.length-1;i>=0;i--){const s=shots[i];shotPrevious.copy(s.mesh.position);s.mesh.position.addScaledVector(s.vel,dt);s.life-=dt;if(wave===15&&!s.hostile&&finalSquadron.intercept(s.mesh.position,1.7,pos=>groundFireball(pos.x,pos.y,pos.z,1.4))){s.life=0;score+=75;}
+for(let i=shots.length-1;i>=0;i--){if(!active)return;const s=shots[i];shotPrevious.copy(s.mesh.position);s.mesh.position.addScaledVector(s.vel,dt);s.life-=dt;if(wave===15&&!s.hostile&&finalSquadron.intercept(s.mesh.position,1.7,pos=>groundFireball(pos.x,pos.y,pos.z,1.4))){s.life=0;score+=75;}
  if(s.isStream||s.mega){
   const progress=Math.max(0,1-(s.life/(s.maxLife||1)));
   const expand=1.0+progress*(s.mega?3.8:2.6);
@@ -6898,7 +6898,7 @@ for(let i=shots.length-1;i>=0;i--){const s=shots[i];shotPrevious.copy(s.mesh.pos
  }if(s.mesh.position.distanceTo(s.target)<1.2||s.life<=0){if(s.fireTarget&&schoolFire.includes(s.fireTarget)&&s.mesh.position.distanceTo(s.target)<1.2){s.fireTarget.suppression+=.045;if(s.fireTarget.suppression>=1){fireGroup.remove(s.fireTarget.root);schoolFire.splice(schoolFire.indexOf(s.fireTarget),1);}}
  if(s.hostile){if(s.mesh.position.distanceTo(dragon.position)<3.2){if(s.water){waterDisable=3.0;message('SOAKED BY WATER — BREATH STEAMING / 50% DAMAGE');}else if(s.iceHelicopter)iceHit('ICE ELECTRICAL BEAM',true);else if(s.iceGround)iceHit('ICE GROUND PROJECTILE');else hurtDragon('POLICE FIRE');}}else if(!s.fireTarget){blast(s.mesh.position.x,s.mesh.position.y,s.mesh.position.z,s.blue?6.5:4,true);emitImpact(s.mesh.position.x,s.mesh.position.y,s.mesh.position.z,s.blue?64:42,.45);}remove(shots,i)}}
 const meteorColNormal=new THREE.Vector3(),meteorColRelVel=new THREE.Vector3();
-for(let i=meteors.length-1;i>=0;i--){const m=meteors[i];
+for(let i=meteors.length-1;i>=0;i--){if(!active)return;const m=meteors[i];
  if(m.flightPractice){
   // Practice targets never reach world damage, pickup, or scoring logic.
   if(!freeFlightMode){remove(meteors,i);continue;}
