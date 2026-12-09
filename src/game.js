@@ -494,7 +494,7 @@ const expandedArchitecture=createExpandedArchitecture(staticGroup,{
  groundMeshes:neighborhood.architectureTerrain,
 });
 // The school is drawn by the FBX ONLY when available. No second window/card facade.
-const northBroadModels=createViewerCityModels(scene,neighborhood.city);
+const northBroadModels=createViewerCityModels(scene,neighborhood.city,{onStructuralSection:emitStructuralSection});
 const parcelRenderCullEnabled=new URLSearchParams(location.search).get('parcelCull')!=='0';
 const referenceFacades={referenceBuildings:northBroadModels.entries.length,drawObjects:0,snapshots:()=>[]};
 window.__DD_NORTH_BROAD=northBroadModels;
@@ -4942,6 +4942,13 @@ function spawnFurnitureDebris(pos,type='wood',origin=null){
   isFurnitureDebris:true,
   trail:false
  });
+}
+function emitStructuralSection(p){
+ if(debris.length>=220)return;
+ const mesh=new THREE.Mesh(cube,mats.brick||mats.stone);
+ mesh.position.set(p.position.x,p.position.y,p.position.z);
+ mesh.scale.set(p.size,p.size*.65,p.size*.8);scene.add(mesh);
+ debris.push({mesh,v:new THREE.Vector3(p.velocity.x,p.velocity.y,p.velocity.z),angVel:new THREE.Vector3(1,2,1),life:8,bounces:0,rubble:true,type:'brick',contactId:p.id,ownerKey:p.ownerKey,pieceIndex:0});
 }
 function emitContactCrumble(m,contact){
  if(!contact||m.contactCrumbleEmitted||m.harmless||m.isTrainingTarget)return;
