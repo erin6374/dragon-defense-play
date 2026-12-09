@@ -7,14 +7,16 @@ export function createCorridorDrawAdapter(T,scene,{capacity=256,maxGroups=96,max
  const root=new T.Group();root.name='perf07-corridor-draw';scene.add(root);
  const identities=new WeakMap();let nextId=0,closed=false,busy=false;
  const id=o=>{if(!identities.has(o))identities.set(o,++nextId);return identities.get(o);};
- const cache=new Map(),inverse=new T.Matrix4(),matrix=new T.Matrix4();
+ const cache=new Map(),inverse=new T.Matrix4(),matrix=new T.Matrix4(),projection=new T.Matrix4(),frustum=new T.Frustum();
  let stats={eligible:0,batched:0,batches:0,savedDraws:0,fallbacks:0};
  const eligible=m=>m.isMesh&&!m.isInstancedMesh&&!m.isSkinnedMesh&&!m.morphTargetInfluences&&m.children.length===0&&m.geometry&&m.material&&!Array.isArray(m.material)&&m.material.visible!==false&&!m.material.transparent&&m.material.depthWrite&&m.material.opacity===1&&!m.material.isShaderMaterial&&!m.material.isRawShaderMaterial&&!m.material.clippingPlanes?.length&&!m.material.alphaTest&&!m.customDepthMaterial&&!m.customDistanceMaterial&&m.renderOrder===0&&m.layers.mask===1&&!m.castShadow&&!m.receiveShadow&&m.onBeforeRender===T.Object3D.prototype.onBeforeRender&&m.onAfterRender===T.Object3D.prototype.onAfterRender;
- function render(roots,draw,{enabled=true}={}){
-  if(closed||!enabled||busy)return draw();
+ function render(roots,draw,{enabled=true,camera}={}){
+  if(closed||busy)return draw();
+  if(!enabled||!camera){for(const b of cache.values())b.dispose();cache.clear();return draw();}
   busy=true;stats={eligible:0,batched:0,batches:0,savedDraws:0,fallbacks:0};
   const hidden=[],used=new Set(),groups=new Map(),seen=new Set();let visited=0,prepared=false;
   try{
+   camera.updateWorldMatrix(true,false);frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
    scene.updateWorldMatrix(true,false);root.updateWorldMatrix(true,false);inverse.copy(root.matrixWorld).invert();
    for(const item of roots){
     if(!item||item===root||!item.visible)continue;
@@ -24,7 +26,7 @@ export function createCorridorDrawAdapter(T,scene,{capacity=256,maxGroups=96,max
     item.updateWorldMatrix(true,true);
     item.traverseVisible(m=>{
      if(visited>=maxMeshes||seen.has(m))return;visited++;seen.add(m);
-     if(!eligible(m))return;
+     if(!eligible(m)||(m.frustumCulled&&!frustum.intersectsObject(m)))return;
      // Negative determinant matrices are unsupported by Three InstancedMesh.
      if(m.matrixWorld.determinant()<=0)return;
      const key=id(m.geometry)+':'+id(m.material);
@@ -49,7 +51,7 @@ export function createCorridorDrawAdapter(T,scene,{capacity=256,maxGroups=96,max
   try{return draw();}
   finally{
    for(const m of hidden)m.visible=true;
-   for(const [k,b] of cache){b.clear();if(!prepared||!used.has(k)){b.dispose();cache.delete(k);}}
+   for(const [k,b] of cache){b.suspend();if(!prepared||!used.has(k)){b.dispose();cache.delete(k);}}
    busy=false;
   }
  }
