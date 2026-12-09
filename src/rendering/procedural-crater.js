@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {bowlVertex} from '../simulation/crater-profile.js';
 
 export function createSubwaySteelMaterial() {
   return new THREE.MeshStandardMaterial({color:0x5e6670,roughness:0.35,metalness:0.85,fog:false});
@@ -277,16 +278,9 @@ export function createVolumetricImpactBowl(radius, profile = null) {
 
   for (let r = 0; r < rings; r++) {
     const frac = r / (rings - 1); // 0 to 1
-    // The outer ring must cover the full mask, including polygon chord error.
-    const rRad = radius * (0.98 - frac * 0.70);
-    const yDepth = (r === 0) ? 0.02 : (-depth * Math.pow(frac, 1.35));
-
     for (let s = 0; s < segments; s++) {
       const angle = (s / segments) * Math.PI * 2;
-      const noise = (r === 0) ? 0 : (Math.sin(s * 4.7 + r * 2.1 + phase) * 0.055 * radius);
-      const px = Math.cos(angle) * (rRad + noise)+drift*radius*frac*Math.cos(phase);
-      const pz = (Math.sin(angle) * (rRad + noise)+drift*radius*frac*Math.sin(phase))*aspect;
-      const py = yDepth + (r > 0 ? Math.cos(s * 3.3+phase) * 0.04 * depth*(1-frac) : 0);
+      const [px,py,pz]=bowlVertex(radius,{aspect,depth,phase,drift},frac,angle);
 
       positions.push(px, py, pz);
 
