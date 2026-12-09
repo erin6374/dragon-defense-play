@@ -94,12 +94,36 @@ try {
     assert.equal(expanded.startup.perf01.warmup.state, 'ready');
   }
   report.checks.protectedArchitecture = expanded;
-  await active.click('#start');
-  await active.waitForFunction(() => window.__DD_QA.snap().active);
-  const before = await active.evaluate(() => window.__DD_QA.snap().dragon.x);
-  await active.keyboard.down('ArrowRight');
-  await active.waitForFunction(x => window.__DD_QA.snap().dragon.x > x + 3, before);
-  await active.keyboard.up('ArrowRight');
+  // Exercise ordinary controls only after startup and actual foreground focus.
+  // Retain the original >3 world-unit movement assertion; never step or teleport via QA.
+  await active.bringToFront();
+  await active.waitForFunction(() => window.__DD_BOOT_OK === true &&
+    window.__DD_COMBINED_READY !== false && document.hasFocus() && !document.hidden,
+    undefined, {timeout: 60000, polling: 250});
+  await active.click('#start', {timeout: 60000});
+  await active.waitForFunction(() => window.__DD_QA.snap().active && document.hasFocus() &&
+    !document.hidden, undefined, {timeout: 60000, polling: 250});
+  const inputSample = () => active.evaluate(() => ({
+    x: window.__DD_QA.snap().dragon.x, input: window.__DD_QA.inputEvidence(),
+    focus: document.hasFocus(), visibility: document.visibilityState,
+    renderUTC: window.__DD_LAST_RENDER_UTC
+  }));
+  const initial = await inputSample();
+  const before = initial.x;
+  report.inputDiagnostics = {initial, elapsedMs: null, final: null};
+  const inputStart = Date.now();
+  try {
+    await active.keyboard.down('ArrowRight');
+    await active.waitForFunction(x => window.__DD_QA.snap().dragon.x > x + 3, before,
+      {timeout: 60000, polling: 250});
+  } finally {
+    try { report.inputDiagnostics.whileHeld = await inputSample(); }
+    finally { await active.keyboard.up('ArrowRight'); }
+    report.inputDiagnostics.elapsedMs = Date.now() - inputStart;
+    report.inputDiagnostics.final = await inputSample();
+    console.log('C02_REAL_INPUT_DIAGNOSTICS', JSON.stringify(report.inputDiagnostics));
+  }
+  assert.ok(report.inputDiagnostics.final.x > before + 3, 'ordinary keyboard traversal');
   await active.screenshot({ path: join(out, 'play.png') });
   report.checks.realInput = true;
   const lifecycle = await active.evaluate(({ commercial, pma }) => {

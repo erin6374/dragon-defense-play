@@ -1,0 +1,30 @@
+{
+  "assignment": "P13-D03-c02-integration",
+  "claim": 7370358579,
+  "base": "83a45b62ffb382cfc36b90a008e05254ac78c866",
+  "source": "DD07 dbd232e5e56bb11b45136070d2b7e8c8c41d13ef receipt #7543480582",
+  "status": "isolated successor candidate; no staging acceptance",
+  "changedPaths": [
+    "qa/preview13-c02-combined-browser.mjs",
+    "src/simulation/meteor-trajectory-v2.js",
+    "tests/dd07-meteor-trajectory-v2.mjs",
+    "handoff/unity/dd07-meteor-trajectory-v2.json",
+    ".github/workflows/dd03-r02-host.yml"
+  ],
+  "sourceBlobs": {
+    "src/simulation/meteor-trajectory-v2.js": "f20062ca68687b2097ce250aa401d15884ee4936",
+    "tests/dd07-meteor-trajectory-v2.mjs": "c930a94ae0664d60afd648612b6dff66d5766071",
+    "handoff/unity/dd07-meteor-trajectory-v2.json": "cb1fa3b1a539e20c92f6c0654c4bb1a42f76c643"
+  },
+  "coordinates": "Unchanged world metres, Y up; no new assets or coordinate conversion.",
+  "owners": "DD03 QA host integration, DD04 scheduler/health/shield, DD07 pure helpers, DD06 swept collision, DD12 visuals.",
+  "tests": [
+    "Existing actual ArrowRight >3 world-unit movement retained; focus/readiness gates, bounded 60s software test, before/after input evidence; no synthetic simulation.",
+    "DD07 exact v2 fixture added to combined CI; source only, no scheduler wiring."
+  ],
+  "gaps": [
+    "Root cause of timeout not proven; successor CI required.",
+    "DD04 togglePause/radar regressions await corrected owner checkpoint.",
+    "GTX1070 deferred; native combined RTX pending."
+  ]
+}

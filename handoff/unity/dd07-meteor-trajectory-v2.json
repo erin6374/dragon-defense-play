@@ -1,0 +1,35 @@
+{
+  "assignment": "P13-D03-meteor-encounters",
+  "claim": 7337158509,
+  "status": "isolated candidate",
+  "base": "4bfe55710118d095cb2a1c678321cd77245d4c7b",
+  "sourceCommit": "34b85c3b528ad17d76eb0db7c51ba73645bd0216",
+  "testCommit": "07ec3edc79f035cb036444b71b3edc2f6fecc857",
+  "blobs": {
+    "src/simulation/meteor-trajectory-v2.js": "f20062ca68687b2097ce250aa401d15884ee4936",
+    "tests/dd07-meteor-trajectory-v2.mjs": "c930a94ae0664d60afd648612b6dff66d5766071"
+  },
+  "dependencies": [
+    "meteor-geometry-helpers.js",
+    "meteor-encounters.js"
+  ],
+  "units": "metres, seconds, Y-up; host converts handedness",
+  "contracts": {
+    "aimedLaunch": "same discrete vertical integration as predictor; exact target plane absent wind or earlier collision; reject horizon or horizontal cap",
+    "predictTrajectory": "bounded fixed ticks, first canonical swept contact, optional deterministic velocity override; samples allocated per tick; no runtime mutation",
+    "earliestIntercept": "conservative sequential axes, point intercept only, no obstacles or acceleration",
+    "laserChildren": "verified foreground parent laser event supplied by host, deterministic child IDs; host validates contact and deduplicates",
+    "regionPattern": "zero-based barrage/slot; waves 1–3 school, later rotate supplied region targets; no scheduling; provisional policy"
+  },
+  "owners": "DD04 scheduler/health/shield/HUD; DD06 contact; DD12 effects; DD03 integration",
+  "tests": "21/21 adapted V8 assertions; module scopes emulated; no Node/browser/native run",
+  "license": "repository source only; no external assets",
+  "gaps": [
+    "actual host parity and wiring",
+    "real geographic targets and flight constraints",
+    "W15 boss-specific breakup and satellite gate",
+    "difficulty balance",
+    "performance at full wave scale",
+    "C# port"
+  ]
+}

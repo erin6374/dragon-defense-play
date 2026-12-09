@@ -32,6 +32,7 @@ jobs:
           node tests/preview13-c02-startup.mjs
           if [ "$GITHUB_REF_NAME" = 'candidate/dd03-fc-playable' ]; then
             node --experimental-default-type=module tests/dd07-meteor-geometry.mjs
+            node --experimental-default-type=module tests/dd07-meteor-trajectory-v2.mjs
             node --experimental-default-type=module tests/dd41-paulo-presentation.mjs
             node --experimental-default-type=module --test tests/dd06-fc-contact.mjs
             node --import ./tests/three-vendor-hook.mjs --test tests/ag-dd08-vehicles-audio-delta.mjs tests/ag-dd12-camera-effects-delta.mjs
