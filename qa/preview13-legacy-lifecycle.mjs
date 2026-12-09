@@ -16,7 +16,7 @@ try{
  });
  const page=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
  page.on('pageerror',e=>report.errors.push(String(e)));
- await page.addInitScript(()=>{let s=20261202;Math.random=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);});
+ await page.addInitScript(()=>{let s=20261202,n=0;window.legacyRng=()=>({seed:s,calls:n});Math.random=()=>{n++;return ((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);};});
  await page.goto(url.href,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:180000});
  const ids=mode==='baseline-large'?['1050174','1007131','1542243']:['1000951','1007131','1542243','1050174','1005656','1547386'];
@@ -24,6 +24,10 @@ try{
   const q=window.__DD_QA;q.start(1);q.toggleFreeFlight(true);q.toggleDragon(false);q.setMusicMuted(true);q.setSfxMuted(true);q.repairAllBuildings();
   const list=q.getCity().buildings;
   window.legacyState=id=>{const b=list.find(b=>b.id===id),e=window.__DD_NORTH_BROAD.findEntry(id);return {damage:b.damage,pressure:b.pressure,visible:e.model.visible,entryDamage:e.damage,full:!!b.fullCollapseReconciled,detached:b.structuralParts.filter(p=>p.state!=='attached').length,structural:b.structuralParts.length,attached:b.parts.filter(p=>p.state==='attached').length,strikes:e.impactMask?.strikes()??0,fireDamage:b.fireDamage??0};};
+  window.legacyTrace={events:[],phase:'setup',tick:0,target:null};
+  const trace=window.legacyTrace;
+  for(const b of list){const desc=Object.getOwnPropertyDescriptor(b,'damage');if(!desc||!desc.configurable||!desc.writable||!('value' in desc))throw Error('nontraceable damage '+b.id);let value=desc.value;Object.defineProperty(b,'damage',{configurable:desc.configurable,enumerable:desc.enumerable,get(){return value;},set(next){const prev=value;value=next;if(next!==prev&&trace.events.length<5000){trace.events.push({phase:trace.phase,tick:trace.tick,target:trace.target,owner:b.id,prev,next,rng:window.legacyRng(),stack:new Error('damage write').stack});}}});}
+  window.legacyEvidence=()=>({rng:window.legacyRng(),fires:q.getFiresCount(),snap:q.snap(),owners:list.filter(b=>b.damage>0||b.fireDamage>0).map(b=>({id:b.id,damage:b.damage,fireDamage:b.fireDamage,nextFireDamageAt:b.nextFireDamageAt}))});
   return ids.map(id=>{const b=list.find(v=>v.id===id);if(!b)return {id,error:'missing'};const candidates=[];for(let i=1;i<20;i++)for(let j=1;j<20;j++){const x=b.x-b.w/2+b.w*i/20,z=b.z-b.d/2+b.d*j/20,hit=q.park13ProbeContact({x,y:80,z},{x,y:.7,z});if(hit?.kind==='building'&&hit.id===id)candidates.push({x,z,score:Math.hypot(x-b.x,z-b.z)});}
   candidates.sort((a,b)=>a.score-b.score);return {id,name:b.name,h:b.h,w:b.w,d:b.d,...candidates[0],error:candidates.length?null:'no contact'};});
  },ids);
@@ -35,10 +39,12 @@ try{
  const sizes=mode==='baseline-large'?[8]:mode==='baseline'?[1.35,3.6]:[1.35,8,3.6];
  for(const size of sizes){
  const hit=await page.evaluate(({f,size})=>{const q=window.__DD_QA,ls=window.legacyState,other=q.getCity().buildings.filter(b=>b.id!==f.id).map(b=>[b.id,b.damage]),before=ls(f.id);q.clearMeteors();
+ const audit=window.legacyTrace;audit.target=f.id;audit.phase='impact-'+size;audit.tick=0;audit.events.length=0;const initial=window.legacyEvidence();
  const spawn=q.spawnTestMeteorAt(f.x,Math.max(.7,f.h*.55),f.z,size,'iron');if(!spawn.ok)throw Error(spawn.error);
- const trace=[];for(let i=0;i<60;i++){q.advanceSimulation(15);const s=ls(f.id);trace.push({t:(i+1)*.25,...s});}
- return {size,before,trace,after:ls(f.id),school:q.getSchoolDamage(),others:q.getCity().buildings.filter(b=>b.id!==f.id&&b.damage!==other.find(x=>x[0]===b.id)?.[1]).map(b=>({id:b.id,damage:b.damage}))};
- },{f,size});result.hits.push(hit);await capture(f,'hit-'+result.hits.length);
+ const trace=[];for(let i=0;i<60;i++){audit.tick=i+1;q.advanceSimulation(15);const s=ls(f.id);trace.push({t:(i+1)*.25,...s});}
+ const final=window.legacyEvidence();const events=audit.events.slice();audit.phase='after-hit';
+ return {size,before,trace,initial,final,events,after:ls(f.id),school:q.getSchoolDamage(),others:q.getCity().buildings.filter(b=>b.id!==f.id&&b.damage!==other.find(x=>x[0]===b.id)?.[1]).map(b=>({id:b.id,damage:b.damage}))};
+ },{f,size});result.hits.push(hit);console.log('LEGACY_OWNER_TRACE '+JSON.stringify({id:f.id,size,initial:{rng:hit.initial.rng,fires:hit.initial.fires,owners:hit.initial.owners},final:{rng:hit.final.rng,fires:hit.final.fires,owners:hit.final.owners},cross:hit.events.filter(e=>e.owner!==f.id).slice(0,15),other:hit.others}));await capture(f,'hit-'+result.hits.length);
  if(mode==='candidate'){assert.ok(hit.after.damage>=hit.before.damage);assert.ok(hit.trace.every((s,i)=>!i||s.damage>=hit.trace[i-1].damage-1e-8));assert.equal(hit.school,0);assert.equal(hit.others.length,0);assert.ok(hit.after.detached<=Math.floor(hit.after.structural*hit.after.damage+1e-6),'proxy detached beyond committed gauge');assert.ok(Math.abs(hit.after.damage-Math.min(1,hit.before.damage+(size===1.35?.10:.50)))<.002,'legacy hit budget mismatch');if(result.hits.length===1||result.hits.length===2)assert.ok(hit.after.damage<1&&hit.after.visible,'premature collapse');}
  if(hit.after.damage>=.999)break;
  }

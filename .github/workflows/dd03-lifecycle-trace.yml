@@ -1,0 +1,35 @@
+name: DD03 exact legacy lifecycle trace
+on:
+  push:
+    branches: ['candidate/dd03-fc-lifecycle-trace']
+permissions:
+  contents: read
+jobs:
+  ordered:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact ordered legacy fixture (all assertions retained)
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/legacy" --no-save playwright-core@1.56.1
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/legacy/node_modules/playwright-core/index.mjs"
+          export LEGACY_URL='http://127.0.0.1:8765/?c02=1'
+          export LEGACY_OUTPUT=qa-output/legacy-trace
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8765/build-info.json >/dev/null
+          node qa/preview13-legacy-lifecycle.mjs candidate "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ordered-legacy-trace
+          path: qa-output/legacy-trace
