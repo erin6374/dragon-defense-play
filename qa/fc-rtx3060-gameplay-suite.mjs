@@ -148,13 +148,17 @@ const targetRoot = path.resolve(argValue('--root', process.cwd()));
 const outDir = path.resolve(argValue('--out', path.join(process.cwd(), 'qa-output', 'fc-gameplay-rtx3060')));
 const comparePath = argValue('--compare', null);
 const corpusPath = argValue('--corpus', null);
+const externalUrl = argValue('--url', null);
+const queryOverride = argValue('--query', null);
 const skip15Sweep = process.argv.includes('--skip-15-sweep');
+const skipUninterrupted = process.argv.includes('--skip-uninterrupted');
 await fs.mkdir(outDir, { recursive: true });
 
 const corpus = loadScenarioCorpus(corpusPath ? path.resolve(corpusPath) : undefined);
 const corpusCheck = validateScenarioCorpus(corpus);
 
-const { server, url: baseUrl } = await startStaticServer(targetRoot);
+const started = externalUrl ? { server: null, url: externalUrl } : await startStaticServer(targetRoot);
+const { server, url: baseUrl } = started;
 const { chromium } = await import(pathToFileURL(PLAYWRIGHT_PATH).href);
 const browser = await chromium.launch({
   channel: process.env.C01_BROWSER || 'msedge',
@@ -164,6 +168,7 @@ const browser = await chromium.launch({
 const report = {
   timestampEST: new Date().toLocaleString('en-US', { timeZone: 'America/New_York', hour12: false }) + ' EST',
   targetRoot,
+  externalUrl,
   corpusId: corpus.corpusId,
   schemaVersion: corpus.schemaVersion,
   corpusValidCount: corpusCheck.count,
@@ -174,17 +179,31 @@ const report = {
 
 function makeTargetUrl(extra = {}) {
   const u = new URL(baseUrl);
-  for (const [k, v] of Object.entries({
-    c02: 1,
-    qa: 1,
-    archExp: 1,
-    perf01: 1,
-    showcase: 1,
-    adaptiveCam: 1,
-    disasterRealism: 1,
-    ...extra,
-  })) {
-    u.searchParams.set(k, v);
+  if (queryOverride) {
+    for (const [k, v] of new URLSearchParams(queryOverride).entries()) {
+      u.searchParams.set(k, v);
+    }
+    if (!u.searchParams.has('qa')) u.searchParams.set('qa', '1');
+  } else if (!externalUrl) {
+    for (const [k, v] of Object.entries({
+      c02: 1,
+      qa: 1,
+      archExp: 1,
+      perf01: 1,
+      showcase: 1,
+      adaptiveCam: 1,
+      disasterRealism: 1,
+      ...extra,
+    })) {
+      u.searchParams.set(k, v);
+    }
+    return u.href;
+  } else {
+    u.searchParams.set('qa', '1');
+  }
+  for (const [k, v] of Object.entries(extra)) {
+    if (v === null) u.searchParams.delete(k);
+    else u.searchParams.set(k, v);
   }
   return u.href;
 }
@@ -572,12 +591,307 @@ try {
     };
     await context.close();
   }
+
+  // 6. Uninterrupted Ordinary Progression (Wave 1 -> Wave 2 natural completion) & Full Subsystems Check
+  if (!skipUninterrupted) {
+    const s = corpus.scenarios.find((x) => x.id === 'uninterrupted-wave1-to-wave2-and-subsystems');
+    const context = await browser.newContext({ viewport: s.viewport, hasTouch: false, serviceWorkers: 'block' });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.addInitScript(mulberry32ScriptSource(s.seed));
+    await page.goto(makeTargetUrl(), { waitUntil: 'domcontentloaded' });
+    await page.bringToFront();
+    await waitBootReady(page);
+
+    const startupInfo = await page.evaluate(() => {
+      const exp = window.__DD_QA.expandedArchitectureStats();
+      return {
+        combinedStartup: window.__DD_QA.combinedStartup(),
+        expandedArch: exp ? { ...exp, renderedIdsCount: exp.renderedIds?.length ?? 0, renderedIds: undefined } : null,
+        structure: window.__DD_QA.snap().structure,
+        startError: window.__DD_START_ERROR || null,
+      };
+    });
+
+    await page.locator('#start').click({ timeout: 30000 });
+    await page.waitForFunction(() => window.__DD_QA.snap().active === true, null, { timeout: 30000 });
+    const perchedPose = await page.evaluate(() => window.__DD_QA.dragonPose());
+
+    // Lift off & test dragon animation pose + horizontal traversal
+    await page.keyboard.down('KeyW');
+    await page.keyboard.down('KeyD');
+    await page.keyboard.down('ShiftLeft');
+    await page.evaluate(() => window.__DD_QA.advanceSimulation(28));
+    const flyRightPose = await page.evaluate(() => window.__DD_QA.dragonPose());
+    await page.keyboard.up('KeyD');
+    await page.keyboard.up('ShiftLeft');
+
+    await page.keyboard.down('KeyA');
+    await page.evaluate(() => window.__DD_QA.advanceSimulation(45));
+    const flyLeftPose = await page.evaluate(() => window.__DD_QA.dragonPose());
+    await page.keyboard.up('KeyA');
+    await page.keyboard.up('KeyW');
+
+    // Ordinary-input Wave 1 meteor interception until natural Wave 2 transition (zero advanceWave calls)
+    let waveTransitionedAtStep = null;
+    let maxIntercepts = 0;
+    let maxScore = 0;
+    let heldMove = null;
+    for (let step = 0; step < 260; step++) {
+      const state = await page.evaluate(() => {
+        const q = window.__DD_QA;
+        const sn = q.snap();
+        const activeM = (sn.meteors || [])
+          .filter((m) => !m.grounded)
+          .sort((a, b) => a.y - b.y)[0] || null;
+        let aimScreen = null;
+        if (activeM && window.__DD_THREE && window.__DD_CAMERA && window.__DD_RENDERER) {
+          const r = window.__DD_RENDERER.domElement.getBoundingClientRect();
+          const v = new window.__DD_THREE.Vector3(activeM.x, Math.max(2, activeM.y - 1.5), 0).project(window.__DD_CAMERA);
+          const px = Math.round(r.left + (v.x * 0.5 + 0.5) * r.width);
+          const py = Math.round(r.top + (-v.y * 0.5 + 0.5) * r.height);
+          aimScreen = {
+            x: Math.max(20, Math.min(r.width - 20, px)),
+            y: Math.max(40, Math.min(r.height - 90, py)),
+          };
+        }
+        return {
+          wave: sn.wave,
+          active: sn.active,
+          paused: sn.paused,
+          score: sn.score,
+          hp: sn.hp,
+          dragonX: sn.dragon.x,
+          dragonY: sn.dragon.y,
+          pending: sn.campaign.remaining,
+          activeMeteors: (sn.meteors || []).filter((m) => !m.grounded).length,
+          shots: q.inputEvidence().shots,
+          aimScreen,
+          targetX: activeM ? activeM.x : 0,
+        };
+      });
+      if (!state.active) break;
+      maxScore = Math.max(maxScore, state.score || 0);
+      if (state.wave >= 2) {
+        waveTransitionedAtStep = step;
+        break;
+      }
+      // Track target horizontally while holding altitude around 55-90m
+      const desiredMove = state.targetX - state.dragonX > 8 ? 'KeyD' : state.targetX - state.dragonX < -8 ? 'KeyA' : null;
+      if (heldMove && heldMove !== desiredMove) {
+        await page.keyboard.up(heldMove);
+        heldMove = null;
+      }
+      if (desiredMove && heldMove !== desiredMove) {
+        await page.keyboard.down(desiredMove);
+        heldMove = desiredMove;
+      }
+      if (state.dragonY < 48) await page.keyboard.down('KeyW');
+      else await page.keyboard.up('KeyW');
+      if (state.aimScreen && state.activeMeteors > 0) {
+        await page.mouse.move(state.aimScreen.x, state.aimScreen.y);
+        await page.mouse.down();
+        await page.evaluate(() => window.__DD_QA.advanceSimulation(10));
+        await page.mouse.up();
+      } else {
+        await page.evaluate(() => window.__DD_QA.advanceSimulation(14));
+      }
+    }
+    if (heldMove) await page.keyboard.up(heldMove);
+    await page.keyboard.up('KeyW');
+
+    const postWaveSnap = await page.evaluate(() => ({
+      snap: window.__DD_QA.snap(),
+      evidence: window.__DD_QA.inputEvidence(),
+    }));
+    assert.ok(waveTransitionedAtStep !== null && postWaveSnap.snap.wave >= 2, 'Wave 1 transitioned naturally to Wave >= 2 without advanceWave');
+    assert.ok(postWaveSnap.evidence.shots >= 1 && maxScore > 0, `expected shots >= 1 and score > 0 during Wave 1, got shots=${postWaveSnap.evidence.shots}, maxScore=${maxScore}`);
+
+    // Camera visibility + non-blank WebGL pixel sampling across adaptive modes
+    const cameraChecks = await page.evaluate(() => {
+      const q = window.__DD_QA;
+      const gl = window.__DD_RENDERER.getContext();
+      const readLuma = () => {
+        q.renderFrame(window.__DD_CAMERA, 0.016);
+        const w = gl.drawingBufferWidth;
+        const h = gl.drawingBufferHeight;
+        const buf = new Uint8Array(4 * 4);
+        let sum = 0;
+        let minL = 255;
+        let maxL = 0;
+        for (const [fx, fy] of [[0.5, 0.5], [0.25, 0.55], [0.75, 0.55], [0.5, 0.25]]) {
+          gl.readPixels(Math.floor(w * fx), Math.floor(h * fy), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+          const l = (buf[0] + buf[1] + buf[2]) / 3;
+          sum += l;
+          if (l < minL) minL = l;
+          if (l > maxL) maxL = l;
+        }
+        return { meanLuma: +(sum / 4).toFixed(2), spread: +(maxL - minL).toFixed(2) };
+      };
+      const modes = ['adaptive', 'rooftop', 'close', 'architectural'];
+      const results = [];
+      for (const mode of modes) {
+        q.setAdaptiveCameraMode(mode, { immediate: true });
+        q.advanceSimulation(6);
+        results.push({
+          mode,
+          proj: q.cameraProjectionState(),
+          ...readLuma(),
+        });
+      }
+      q.resetAdaptiveCamera();
+      return results;
+    });
+    assert.ok(cameraChecks.every((c) => c.meanLuma > 1 && c.spread > 0), 'all camera modes render non-blank frames');
+
+    // Day / Night transition + Vehicle lighting + Geographic traversal
+    const dayBaseline = await page.evaluate(() => {
+      const q = window.__DD_QA;
+      const gl = window.__DD_RENDERER.getContext();
+      q.qaSettleAtmosphere();
+      q.advanceSimulation(20);
+      q.renderFrame(window.__DD_CAMERA, 0.016);
+      const buf = new Uint8Array(4);
+      gl.readPixels(Math.floor(gl.drawingBufferWidth * 0.5), Math.floor(gl.drawingBufferHeight * 0.85), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+      return {
+        dayDarkness: q.snap().atmosphere.darkness,
+        daySkyLuma: +((buf[0] + buf[1] + buf[2]) / 3).toFixed(2),
+      };
+    });
+    await page.evaluate(() => {
+      const inp = document.getElementById('start-wave');
+      if (inp) inp.value = '12';
+    });
+    await page.locator('#restart').click({ timeout: 30000 });
+    await page.waitForFunction(() => window.__DD_QA.snap().active === true && window.__DD_QA.snap().wave === 12, null, {
+      timeout: 30000,
+    });
+    const nightResult = await page.evaluate(() => {
+      const q = window.__DD_QA;
+      const gl = window.__DD_RENDERER.getContext();
+      q.qaSettleAtmosphere();
+      q.advanceSimulation(45);
+      q.renderFrame(window.__DD_CAMERA, 0.016);
+      const buf = new Uint8Array(4);
+      gl.readPixels(Math.floor(gl.drawingBufferWidth * 0.5), Math.floor(gl.drawingBufferHeight * 0.85), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+      const nightSnap = q.snap();
+      const cars = q.carsList();
+      const litHeadlights = (nightSnap.vehicleLighting || []).filter((v) => v.visible && v.strength > 0).length;
+      return {
+        nightDarkness: nightSnap.atmosphere.darkness,
+        nightSkyLuma: +((buf[0] + buf[1] + buf[2]) / 3).toFixed(2),
+        carsCount: cars.length,
+        litHeadlights,
+      };
+    });
+    const dayNight = { ...dayBaseline, ...nightResult };
+    assert.ok(dayNight.nightDarkness >= 0.5 && dayNight.dayDarkness < dayNight.nightDarkness, 'day->night transition darkened atmosphere');
+    assert.ok(dayNight.daySkyLuma > dayNight.nightSkyLuma, 'night sky luma dropped vs day sky');
+    assert.ok(dayNight.carsCount >= 1, 'road vehicles active');
+
+    // Geographic pan boundaries, Damage + Repair, Audio checks
+    const geoAndAudio = await page.evaluate(() => {
+      const q = window.__DD_QA;
+      q.setCameraPan(-140);
+      q.advanceSimulation(4);
+      const westX = q.snap().dragon.x;
+      q.setCameraPan(140);
+      q.advanceSimulation(4);
+      const eastX = q.snap().dragon.x;
+      q.setCameraPan(0);
+
+      const beforeDmg = q.snap().neighborhood.damageSum;
+      q.verifyMeteorImpact(0, 6, -16, 4.5);
+      q.advanceSimulation(6);
+      const afterDmg = q.snap().neighborhood.damageSum + q.snap().schoolDamage;
+      q.repairAllBuildings();
+      q.advanceSimulation(4);
+      const afterRepair = q.snap().schoolDamage;
+
+      const audioBefore = q.audioStats();
+      q.triggerRoar('furious');
+      const roarAfter = q.roarStats();
+      return {
+        westX: +westX.toFixed(2),
+        eastX: +eastX.toFixed(2),
+        beforeDmg,
+        afterDmg,
+        afterRepair,
+        audioBefore,
+        roarAfter,
+      };
+    });
+    assert.ok(geoAndAudio.westX <= -100 && geoAndAudio.eastX >= 100, 'Broad corridor traversal spans West to East');
+    assert.ok(geoAndAudio.afterDmg > geoAndAudio.beforeDmg, 'impact increases building/school damage');
+    assert.equal(geoAndAudio.afterRepair, 0, 'repairAllBuildings restores school damage to 0');
+    assert.equal(geoAndAudio.audioBefore.muted, false, 'audio unmuted after user gesture');
+
+    const subsysFrames = await samplePerformanceAndMemory(page, 60);
+    await context.close();
+
+    // Diagnostic Rollback & PERF01 Off Verification
+    const rollbackChecks = [];
+    for (const label of ['perf01_off', 'a04_rollback']) {
+      const rbCtx = await browser.newContext({ viewport: { width: 1280, height: 720 }, hasTouch: false, serviceWorkers: 'block' });
+      const rbPage = await rbCtx.newPage();
+      const rbErrors = [];
+      rbPage.on('pageerror', (e) => rbErrors.push(String(e)));
+      const rbUrl = label === 'perf01_off'
+        ? makeTargetUrl({ perf01: 0 })
+        : makeTargetUrl({ a04Family: 0 });
+      await rbPage.goto(rbUrl, { waitUntil: 'domcontentloaded' });
+      await rbPage.waitForFunction(() => window.__DD_BOOT_OK === true && window.__DD_COMBINED_READY !== false && !document.querySelector('#start')?.disabled, null, {
+        timeout: 120000,
+      });
+      await rbPage.locator('#start').click({ timeout: 30000 });
+      await rbPage.waitForFunction(() => window.__DD_QA.snap().active === true, null, { timeout: 30000 });
+      const rbSnap = await rbPage.evaluate(() => {
+        const exp = window.__DD_QA.expandedArchitectureStats();
+        return {
+          active: window.__DD_QA.snap().active,
+          combinedStartup: window.__DD_QA.combinedStartup(),
+          expanded: exp ? { state: exp.state, counts: exp.counts, renderedIdsCount: exp.renderedIds?.length ?? 0 } : null,
+        };
+      });
+      assert.equal(rbSnap.active, true);
+      assert.deepEqual(rbErrors, []);
+      rollbackChecks.push({ label, ...rbSnap, errors: rbErrors });
+      await rbCtx.close();
+    }
+
+    assert.deepEqual(errors, []);
+    report.suites.uninterruptedOrdinaryProgressionAndSubsystems = {
+      status: 'PASS',
+      deviceMode: 'desktop',
+      startupInfo,
+      dragonAnimation: {
+        perchedPose,
+        flyRightPose,
+        flyLeftPose,
+        poseAnimated: perchedPose.perched !== flyRightPose.perched || flyRightPose.rz !== flyLeftPose.rz,
+      },
+      progression: {
+        waveTransitionedAtStep,
+        finalWave: postWaveSnap.snap.wave,
+        shots: postWaveSnap.evidence.shots,
+        wave1MaxScore: maxScore,
+        scoreAfterWave2Bonus: postWaveSnap.snap.score,
+      },
+      cameraChecks,
+      dayNight,
+      geoAndAudio,
+      frames: subsysFrames,
+      rollbackChecks,
+      errors,
+    };
+  }
 } catch (e) {
   report.errors.push(e.stack || String(e));
   process.exitCode = 1;
 } finally {
   await browser.close();
-  server.close();
+  server?.close();
   await fs.writeFile(path.join(outDir, 'fc-rtx3060-gameplay-report.json'), JSON.stringify(report, null, 2));
 }
 

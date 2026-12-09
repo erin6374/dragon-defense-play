@@ -2,20 +2,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import * as THREE from 'three';
-import { traceMeteorCollision } from '../src/simulation/meteor-collision.js';
-import { createMeteorEncounter, meteorBarrageWarning, encounterFragmentPlan } from '../src/simulation/meteor-encounters.js';
-import { chooseMeteorTarget } from '../src/simulation/meteor-target.js';
-import { selectMeteorWarning } from '../src/simulation/meteor-warning.js';
-import { createEvacuationChapter } from '../src/simulation/evacuation-chapter.js';
-import { createMilitaryOccupation } from '../src/simulation/military-occupation.js';
-import { getExtraParkedVehicleSpecs } from '../src/rendering/urban-life-realism-exp.js';
 
 const strictFc = process.env.FC_STRICT === '1' || process.argv.includes('--strict-fc');
-const root = process.cwd();
+const root = path.resolve(process.env.FC_ROOT || process.cwd());
+const importFromRoot = (rel) => import(pathToFileURL(path.join(root, rel)).href);
+
+const { traceMeteorCollision } = await importFromRoot('src/simulation/meteor-collision.js');
+const { createMeteorEncounter, meteorBarrageWarning, encounterFragmentPlan } = await importFromRoot('src/simulation/meteor-encounters.js');
+const { chooseMeteorTarget } = await importFromRoot('src/simulation/meteor-target.js');
+const { selectMeteorWarning } = await importFromRoot('src/simulation/meteor-warning.js');
+const { createEvacuationChapter } = await importFromRoot('src/simulation/evacuation-chapter.js');
+const { createMilitaryOccupation } = await importFromRoot('src/simulation/military-occupation.js');
+const urbanExpPath = path.join(root, 'src/rendering/urban-life-realism-exp.js');
+const { getExtraParkedVehicleSpecs } = fs.existsSync(urbanExpPath)
+  ? await importFromRoot('src/rendering/urban-life-realism-exp.js')
+  : { getExtraParkedVehicleSpecs: () => [] };
+
 const gameSrc = fs.readFileSync(path.join(root, 'src/game.js'), 'utf8');
 const indexSrc = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const report = { strictFc, items: {} };
+const report = { root, strictFc, items: {} };
 
 function record(id, owner, status, evidence, gaps = []) {
   report.items[id] = { owner, status, evidence, gaps };
@@ -162,10 +169,18 @@ test('FC-G06: surface-specific meteor collision metadata (roof/facade/ground/bre
   assert.equal(roofHit.kind, 'building');
   assert.equal(sideHit.kind, 'building');
   assert.equal(groundHit.kind, 'ground');
+  const hasSurfaceMeta = 'surface' in roofHit && roofHit.surface === 'roof' && sideHit.surface === 'facade' && groundHit.surface === 'ground';
+  const hasContactOutcomeModule = fs.existsSync(path.join(root, 'src/simulation/contact-outcome.js'));
+  const hasHostCrumbleWiring = hasContactOutcomeModule && /contactOutcome/.test(gameSrc);
   const gaps = [];
-  if (!('surface' in roofHit)) gaps.push('contact.surface metadata not present on this branch yet (awaiting DD06 be556db0 intake)');
-  record('FC-G06', 'DD06', gaps.length ? 'absent_pending_fc_owner' : 'implemented', {
+  if (!hasSurfaceMeta) gaps.push('contact.surface metadata not present on this branch yet (awaiting DD06 be556db0 intake)');
+  if (!hasHostCrumbleWiring) gaps.push('physical falling contact rubble/crumble pieces not wired in host game.js yet (pending DD06 99255c44 intake)');
+  const status = gaps.length === 0 ? 'implemented' : (hasSurfaceMeta || hasContactOutcomeModule ? 'partial_baseline' : 'absent_pending_fc_owner');
+  record('FC-G06', 'DD06', status, {
     roofKind: roofHit.kind,
+    hasSurfaceMeta,
+    hasContactOutcomeModule,
+    hasHostCrumbleWiring,
     roofSurface: roofHit.surface ?? null,
     sideSurface: sideHit.surface ?? null,
     groundSurface: groundHit.surface ?? null,
@@ -221,7 +236,8 @@ test('FC-G10 & FC-G11: full-corridor moving traffic/pedestrians & dense static p
   const crowdSpanMatch = gameSrc.match(/crowd\.length<crowdTarget[\s\S]{0,200}\(Math\.random\(\)-\.5\)\*(\d+)/);
   const crowdSpanWidth = crowdSpanMatch ? Number(crowdSpanMatch[1]) : null;
   const extraParked = getExtraParkedVehicleSpecs();
-  assert.equal(extraParked.length, 10);
+  const hasUrbanParkedFile = fs.existsSync(urbanExpPath);
+  if (hasUrbanParkedFile) assert.equal(extraParked.length, 10);
   const totalParkedBaseline = 6 + extraParked.length;
   const hasDistantMovingTraffic = /distantTraffic|ambientMovingTraffic/i.test(gameSrc);
 

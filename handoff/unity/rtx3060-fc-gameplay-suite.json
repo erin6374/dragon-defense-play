@@ -3,12 +3,13 @@
   "assignment": "P13-FC-RTX3060-NATIVE-QA",
   "claim": 7542163635,
   "authorization": 7542973329,
-  "hostBaseCommit": "a5690e2c40d2a92ca271ab1d68c170a8e7de120d",
-  "status": "qa-only-gameplay-suite-checkpoint; zero runtime/src edits",
+  "hostBaseCommit": "bcc575e474ca98e51115cac2be99178d4ece02b9",
+  "status": "qa-only-gameplay-suite-uninterrupted-and-subsystems-checkpoint; zero runtime/src edits",
   "changedPaths": [
     "qa/scenarios/fc-rtx3060-scenarios.json",
     "qa/fc-scenario-library.mjs",
     "qa/fc-rtx3060-gameplay-suite.mjs",
+    "tests/fc-g01-g11-contract.mjs",
     "tests/fc-rtx3060-suite-contract.mjs",
     "handoff/unity/rtx3060-fc-gameplay-suite.json"
   ],

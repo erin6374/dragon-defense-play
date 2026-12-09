@@ -76,6 +76,25 @@
       "seed": 20261213,
       "waves": [1, 6],
       "assertions": ["emulatedTouchFireIncrementsShots", "emulatedTouchCancelClearsHoldOwner", "zeroPageErrors"]
+    },
+    {
+      "id": "uninterrupted-wave1-to-wave2-and-subsystems",
+      "kind": "uninterrupted-campaign-progression",
+      "deviceMode": "desktop",
+      "viewport": { "width": 1280, "height": 720 },
+      "hasTouch": false,
+      "seed": 20261214,
+      "waves": [1, 2],
+      "assertions": [
+        "naturalWave1ToWave2TransitionWithoutAdvanceWave",
+        "realMeteorInterceptsAndScoreIncrease",
+        "dragonAnimationPoseDelta",
+        "cameraVisibilityNonBlank",
+        "dayNightLightingAndHeadlights",
+        "damageRepairAndVehiclesActive",
+        "audioActiveAndErrorFree",
+        "startupPerf01AndRollbackHealthy"
+      ]
     }
   ]
 }

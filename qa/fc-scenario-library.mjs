@@ -13,7 +13,7 @@ export function loadScenarioCorpus(filePath = fileURLToPath(DEFAULT_CORPUS_URL))
 
 export function validateScenarioCorpus(corpus) {
   assert.equal(corpus?.schemaVersion, TRACE_SCHEMA_VERSION, 'invalid scenario corpus schemaVersion');
-  assert.ok(Array.isArray(corpus.scenarios) && corpus.scenarios.length >= 5, 'expected >= 5 scenarios');
+  assert.ok(Array.isArray(corpus.scenarios) && corpus.scenarios.length >= 6, 'expected >= 6 scenarios');
   const seen = new Set();
   for (const s of corpus.scenarios) {
     assert.ok(s.id && !seen.has(s.id), `duplicate or empty scenario id: ${s.id}`);
