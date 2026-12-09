@@ -51,8 +51,8 @@ export function stepCar(s,input,dt,world){
  const front=world.floor(x+ahead.x*1.2,z+ahead.z*1.2),rear=world.floor(x-ahead.x*1.2,z-ahead.z*1.2);
  const left=world.floor(x-right.x*.8,z-right.z*.8),r=world.floor(x+right.x*.8,z+right.z*.8);
  const target=(front+rear+left+r)/4,vy=(s.heaveV+(target-s.heave)*45*dt)*Math.exp(-9*dt);
- const held=s.contact&&Math.hypot(x-s.contactX,z-s.contactZ)<.5&&(hit||Math.abs(nextSpeed)<.15),damage=clamp((s.damage||0)+(hit&&!held?Math.max(0,impact-1.5)*.018:0),0,1),blend=1-Math.exp(-dt*10);
- return {...s,x,z,yaw,speed:nextSpeed,steer,heave:s.heave+vy*dt,heaveV:vy,pitch:s.pitch+(clamp(Math.atan2(front-rear,2.4)+acc*.005,-.15,.15)-s.pitch)*blend,roll:s.roll+(clamp(Math.atan2(r-left,1.6)-steer*nextSpeed*.004,-.16,.16)-s.roll)*blend,damage,slip:hit?slip*.25:slip,scrapes:(s.scrapes||0)+Number(scrape&&!held),impact:Math.max(impact,(s.impact||0)*Math.exp(-dt*5)),hits:s.hits+Number(hit&&!held),contact:hit||held,contactX:hit&&!held?x:s.contactX,contactZ:hit&&!held?z:s.contactZ};
+ const held=s.contact&&Math.hypot(x-s.contactX,z-s.contactZ)<.5&&!( !hit && Math.abs(nextSpeed)>.15 && Math.sign(nextSpeed)===-(s.contactDirection||1)),damage=clamp((s.damage||0)+(hit&&!held?Math.max(0,impact-1.5)*.018:0),0,1),blend=1-Math.exp(-dt*10);
+ return {...s,x,z,yaw,speed:nextSpeed,steer,heave:s.heave+vy*dt,heaveV:vy,pitch:s.pitch+(clamp(Math.atan2(front-rear,2.4)+acc*.005,-.15,.15)-s.pitch)*blend,roll:s.roll+(clamp(Math.atan2(r-left,1.6)-steer*nextSpeed*.004,-.16,.16)-s.roll)*blend,damage,slip:hit?slip*.25:slip,scrapes:(s.scrapes||0)+Number(scrape&&!held),impact:Math.max(impact,(s.impact||0)*Math.exp(-dt*5)),hits:s.hits+Number(hit&&!held),contact:hit||held,contactDirection:hit&&!held?Math.sign(speed||throttle):s.contactDirection,contactX:hit&&!held?x:s.contactX,contactZ:hit&&!held?z:s.contactZ};
 }
 export function recoverCar(points,blocked,floor){for(const p of points){if(!blocked(p)){const c=makeCar(p.x,p.z,p.yaw);c.heave=floor(c.x,c.z);return c;}}return null;}
 export function makeRace(gates){return {gates,index:0,active:false,finished:false,elapsed:0,best:null};}

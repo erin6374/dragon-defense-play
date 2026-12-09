@@ -1,6 +1,6 @@
 {
   "schema": "lse.unity-portability/1",
-  "exact_source_sha": "fd49803d1a051192f01ce32e295f56b4f5172f75",
+  "exact_source_sha": "6ae489544c94eeefd2e7c11451abfa3b9ab6d2a5",
   "candidate_accepted_held_status": "candidate; no Unity native acceptance",
   "changed_paths": [
     "experiments/live-street-explorer/README.md",
@@ -37,8 +37,8 @@
     },
     {
       "path": "experiments/live-street-explorer/driving.mjs",
-      "gitBlob": "f47497cf13090232c284b5c7b02f82fef092ceb0",
-      "bytes": 5754,
+      "gitBlob": "97e743b0277251d447bb7c633dedb515c30bce85",
+      "bytes": 5884,
       "previousGitBlob": "8f3cfabcf6dcade498e737eca45b668b29d02ed1"
     },
     {
@@ -102,7 +102,8 @@
   ],
   "engine_specific_adapters": "Three.js camera and DOM/fetch only in index.html; migrate pure helpers to C# and use explicit fixed ticks.",
   "test_seeds_traces": [
-    "milestone14.test.mjs deterministic obstacle x>12, route endpoint 10, cockpit pitch .1, debris radius 1; 11/11 adapted V8 assertions"
+    "milestone14.test.mjs deterministic obstacle x>12, route endpoint 10, cockpit pitch .1, debris radius 1; 11/11 adapted V8 assertions",
+    "Contact latch correction: driving.test.mjs 21/21 and milestone14 11/11 adapted execution; sustained wall/curb contact remains single impact, deliberate reverse releases."
   ],
   "unverified_gaps": [
     "native CI pending",
