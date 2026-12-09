@@ -1,0 +1,1412 @@
+{
+  "schemaVersion": "1.0",
+  "assignment": "P13-D06-ARCH-EXP",
+  "claim": 7416129036,
+  "authorization": 7535278916,
+  "exactCommit": "ee852c2ec18b6df9dabf76cc651b0931d93d1aef",
+  "status": "candidate-source-only; not mounted",
+  "changedPaths": [
+    {
+      "path": "src/rendering/authored-corridor-a05-open-recovery.mjs",
+      "gitBlob": "c77eb784b63f4d80fcb1a865e02f3d5840d0a92f"
+    }
+  ],
+  "sourcePins": {
+    "broad-street/expanded-neighborhood-data.json": "44485d26bc7510e0f26075312eee837de328aaab",
+    "handoff/showcase-restoration-omitted-features.json": "ecbdae48917c5d736087597fde4df7697b7df8b1",
+    "broad-street/park13-integration/park13-polygon-overlap.mjs": "3c99db147855d001bf367f8774b50ce389ad9ae8",
+    "src/simulation/expanded-architecture-intake.js": "bec5a76f09ca73ae9b9e79ea4d6a2f2cab49efe3",
+    "src/rendering/authored-corridor-geometry.mjs": "049a66e539521426410a6e2ba52bf2f69a5a79c9",
+    "src/rendering/authored-corridor-a02.mjs": "6acd2682aa6a380b699ba8764048ffa044a76131"
+  },
+  "sourceReference": "960cdc174240706ecc1fdfd111d788839c5f500b",
+  "stableIds": [
+    {
+      "id": "osm-469105229:a05-open:228:-63",
+      "sourceId": "osm-469105229",
+      "kind": "park-lawn",
+      "area": 72
+    },
+    {
+      "id": "osm-469105229:a05-open:228:-60",
+      "sourceId": "osm-469105229",
+      "kind": "park-lawn",
+      "area": 72
+    },
+    {
+      "id": "osm-469105229:a05-open:228:-57",
+      "sourceId": "osm-469105229",
+      "kind": "park-lawn",
+      "area": 72
+    },
+    {
+      "id": "osm-469105229:a05-open:228:-54",
+      "sourceId": "osm-469105229",
+      "kind": "park-lawn",
+      "area": 72
+    },
+    {
+      "id": "osm-469105229:a05-open:228:-51",
+      "sourceId": "osm-469105229",
+      "kind": "park-lawn",
+      "area": 72
+    },
+    {
+      "id": "osm-469105229:a05-open:228:-48",
+      "sourceId": "osm-469105229",
+      "kind": "park-lawn",
+      "area": 72
+    },
+    {
+      "id": "osm-469105229:a05-open:228:-45",
+      "sourceId": "osm-469105229",
+      "kind": "park-lawn",
+      "area": 72
+    },
+    {
+      "id": "osm-469105229:a05-open:228:-42",
+      "sourceId": "osm-469105229",
+      "kind": "park-lawn",
+      "area": 72
+    },
+    {
+      "id": "osm-469105229:a05-open:228:-39",
+      "sourceId": "osm-469105229",
+      "kind": "park-lawn",
+      "area": 72
+    },
+    {
+      "id": "osm-469105229:a05-open:228:-36",
+      "sourceId": "osm-469105229",
+      "kind": "park-lawn",
+      "area": 72
+    },
+    {
+      "id": "osm-469105229:a05-open:228:-33",
+      "sourceId": "osm-469105229",
+      "kind": "park-lawn",
+      "area": 72
+    },
+    {
+      "id": "osm-469105229:a05-open:228:-30",
+      "sourceId": "osm-469105229",
+      "kind": "park-lawn",
+      "area": 72
+    },
+    {
+      "id": "osm-469105229:a05-open:228:-27",
+      "sourceId": "osm-469105229",
+      "kind": "park-lawn",
+      "area": 72
+    },
+    {
+      "id": "osm-469105229:a05-open:228:-24",
+      "sourceId": "osm-469105229",
+      "kind": "park-lawn",
+      "area": 72
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-87",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-84",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-81",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-78",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-75",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-72",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-69",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-66",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-63",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-60",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-57",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-54",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-51",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-48",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-45",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-42",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-39",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-36",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-33",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 27
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-30",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 54
+    },
+    {
+      "id": "osm-786026733:a05-open:-168:-27",
+      "sourceId": "osm-786026733",
+      "kind": "parking-lot",
+      "area": 126
+    },
+    {
+      "id": "osm-911080591:a05-open:-648:-60",
+      "sourceId": "osm-911080591",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-911080591:a05-open:-648:-57",
+      "sourceId": "osm-911080591",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-911080591:a05-open:-663:-54",
+      "sourceId": "osm-911080591",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-911080591:a05-open:-648:-54",
+      "sourceId": "osm-911080591",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-911080591:a05-open:-663:-51",
+      "sourceId": "osm-911080591",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-911080591:a05-open:-648:-51",
+      "sourceId": "osm-911080591",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-911080591:a05-open:-663:-48",
+      "sourceId": "osm-911080591",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-911080591:a05-open:-648:-48",
+      "sourceId": "osm-911080591",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-911080591:a05-open:-663:-45",
+      "sourceId": "osm-911080591",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-911080591:a05-open:-648:-45",
+      "sourceId": "osm-911080591",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-911080591:a05-open:-663:-42",
+      "sourceId": "osm-911080591",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-911080591:a05-open:-648:-42",
+      "sourceId": "osm-911080591",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-911080591:a05-open:-663:-39",
+      "sourceId": "osm-911080591",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-911080591:a05-open:-663:-36",
+      "sourceId": "osm-911080591",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-911080591:a05-open:-663:-33",
+      "sourceId": "osm-911080591",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-973971960:a05-open:-42:-57",
+      "sourceId": "osm-973971960",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-973971960:a05-open:-42:-54",
+      "sourceId": "osm-973971960",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-973971960:a05-open:-42:-51",
+      "sourceId": "osm-973971960",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-973971960:a05-open:-42:-48",
+      "sourceId": "osm-973971960",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-973971960:a05-open:-42:-45",
+      "sourceId": "osm-973971960",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-973971960:a05-open:-42:-42",
+      "sourceId": "osm-973971960",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-973971960:a05-open:-42:-39",
+      "sourceId": "osm-973971960",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-973971960:a05-open:-42:-36",
+      "sourceId": "osm-973971960",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "osm-973971960:a05-open:-42:-33",
+      "sourceId": "osm-973971960",
+      "kind": "parking-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-9971:a05-open:-405:-111",
+      "sourceId": "vac-9971",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-61311:a05-open:-618:-105",
+      "sourceId": "vac-61311",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-61311:a05-open:-618:-102",
+      "sourceId": "vac-61311",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-61311:a05-open:-618:-99",
+      "sourceId": "vac-61311",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-61311:a05-open:-618:-96",
+      "sourceId": "vac-61311",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-61311:a05-open:-618:-93",
+      "sourceId": "vac-61311",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-61311:a05-open:-618:-90",
+      "sourceId": "vac-61311",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-61311:a05-open:-618:-87",
+      "sourceId": "vac-61311",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-75010:a05-open:-564:-168",
+      "sourceId": "vac-75010",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-78554:a05-open:-234:-108",
+      "sourceId": "vac-78554",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-78554:a05-open:-234:-105",
+      "sourceId": "vac-78554",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-78554:a05-open:-234:-102",
+      "sourceId": "vac-78554",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-78554:a05-open:-234:-99",
+      "sourceId": "vac-78554",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-78554:a05-open:-234:-96",
+      "sourceId": "vac-78554",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-78554:a05-open:-234:-93",
+      "sourceId": "vac-78554",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-78554:a05-open:-234:-90",
+      "sourceId": "vac-78554",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-78554:a05-open:-234:-87",
+      "sourceId": "vac-78554",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-87124:a05-open:-570:-138",
+      "sourceId": "vac-87124",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-87124:a05-open:-570:-135",
+      "sourceId": "vac-87124",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-87124:a05-open:-570:-132",
+      "sourceId": "vac-87124",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-87124:a05-open:-570:-129",
+      "sourceId": "vac-87124",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-89141:a05-open:-537:-138",
+      "sourceId": "vac-89141",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-89141:a05-open:-537:-135",
+      "sourceId": "vac-89141",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-89141:a05-open:-537:-132",
+      "sourceId": "vac-89141",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-89141:a05-open:-537:-129",
+      "sourceId": "vac-89141",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-96483:a05-open:-720:-171",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-96483:a05-open:-723:-168",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-96483:a05-open:-729:-165",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 36
+    },
+    {
+      "id": "vac-96483:a05-open:-732:-162",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 45
+    },
+    {
+      "id": "vac-96483:a05-open:-735:-159",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 54
+    },
+    {
+      "id": "vac-96483:a05-open:-741:-156",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 72
+    },
+    {
+      "id": "vac-96483:a05-open:-744:-153",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 81
+    },
+    {
+      "id": "vac-96483:a05-open:-747:-150",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 90
+    },
+    {
+      "id": "vac-96483:a05-open:-753:-147",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 108
+    },
+    {
+      "id": "vac-96483:a05-open:-756:-144",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 162
+    },
+    {
+      "id": "vac-96483:a05-open:-762:-141",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 180
+    },
+    {
+      "id": "vac-96483:a05-open:-765:-138",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 189
+    },
+    {
+      "id": "vac-96483:a05-open:-768:-135",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 198
+    },
+    {
+      "id": "vac-96483:a05-open:-774:-132",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 216
+    },
+    {
+      "id": "vac-96483:a05-open:-774:-129",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 216
+    },
+    {
+      "id": "vac-96483:a05-open:-771:-126",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 207
+    },
+    {
+      "id": "vac-96483:a05-open:-771:-123",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 207
+    },
+    {
+      "id": "vac-96483:a05-open:-768:-120",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 198
+    },
+    {
+      "id": "vac-96483:a05-open:-765:-117",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 144
+    },
+    {
+      "id": "vac-96483:a05-open:-765:-114",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 144
+    },
+    {
+      "id": "vac-96483:a05-open:-765:-111",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 144
+    },
+    {
+      "id": "vac-96483:a05-open:-762:-108",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 135
+    },
+    {
+      "id": "vac-96483:a05-open:-762:-105",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 135
+    },
+    {
+      "id": "vac-96483:a05-open:-762:-102",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 135
+    },
+    {
+      "id": "vac-96483:a05-open:-762:-99",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 135
+    },
+    {
+      "id": "vac-96483:a05-open:-765:-96",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 144
+    },
+    {
+      "id": "vac-96483:a05-open:-765:-93",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 144
+    },
+    {
+      "id": "vac-96483:a05-open:-738:-90",
+      "sourceId": "vac-96483",
+      "kind": "vacant-lot",
+      "area": 63
+    },
+    {
+      "id": "vac-142596:a05-open:-633:-147",
+      "sourceId": "vac-142596",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-142596:a05-open:-633:-144",
+      "sourceId": "vac-142596",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-205106:a05-open:-939:180",
+      "sourceId": "vac-205106",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-205106:a05-open:-939:183",
+      "sourceId": "vac-205106",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-205106:a05-open:-939:186",
+      "sourceId": "vac-205106",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-205106:a05-open:-939:189",
+      "sourceId": "vac-205106",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-205106:a05-open:-939:192",
+      "sourceId": "vac-205106",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-205106:a05-open:-939:195",
+      "sourceId": "vac-205106",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-240006:a05-open:-564:-87",
+      "sourceId": "vac-240006",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-297191:a05-open:-390:-150",
+      "sourceId": "vac-297191",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-297191:a05-open:-390:-147",
+      "sourceId": "vac-297191",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-297191:a05-open:-390:-144",
+      "sourceId": "vac-297191",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-297191:a05-open:-390:-141",
+      "sourceId": "vac-297191",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-297191:a05-open:-390:-138",
+      "sourceId": "vac-297191",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-297191:a05-open:-390:-135",
+      "sourceId": "vac-297191",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-297191:a05-open:-390:-132",
+      "sourceId": "vac-297191",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-299430:a05-open:-216:-147",
+      "sourceId": "vac-299430",
+      "kind": "vacant-lot",
+      "area": 81
+    },
+    {
+      "id": "vac-299430:a05-open:-216:-144",
+      "sourceId": "vac-299430",
+      "kind": "vacant-lot",
+      "area": 81
+    },
+    {
+      "id": "vac-314363:a05-open:-381:-111",
+      "sourceId": "vac-314363",
+      "kind": "vacant-lot",
+      "area": 45
+    },
+    {
+      "id": "vac-314363:a05-open:-381:-108",
+      "sourceId": "vac-314363",
+      "kind": "vacant-lot",
+      "area": 45
+    },
+    {
+      "id": "vac-314363:a05-open:-381:-105",
+      "sourceId": "vac-314363",
+      "kind": "vacant-lot",
+      "area": 45
+    },
+    {
+      "id": "vac-314363:a05-open:-381:-102",
+      "sourceId": "vac-314363",
+      "kind": "vacant-lot",
+      "area": 45
+    },
+    {
+      "id": "vac-314363:a05-open:-381:-99",
+      "sourceId": "vac-314363",
+      "kind": "vacant-lot",
+      "area": 45
+    },
+    {
+      "id": "vac-314363:a05-open:-381:-96",
+      "sourceId": "vac-314363",
+      "kind": "vacant-lot",
+      "area": 45
+    },
+    {
+      "id": "vac-314363:a05-open:-381:-93",
+      "sourceId": "vac-314363",
+      "kind": "vacant-lot",
+      "area": 45
+    },
+    {
+      "id": "vac-314363:a05-open:-381:-90",
+      "sourceId": "vac-314363",
+      "kind": "vacant-lot",
+      "area": 45
+    },
+    {
+      "id": "vac-314363:a05-open:-381:-87",
+      "sourceId": "vac-314363",
+      "kind": "vacant-lot",
+      "area": 36
+    },
+    {
+      "id": "vac-314363:a05-open:-381:-84",
+      "sourceId": "vac-314363",
+      "kind": "vacant-lot",
+      "area": 36
+    },
+    {
+      "id": "vac-360578:a05-open:-552:-90",
+      "sourceId": "vac-360578",
+      "kind": "vacant-lot",
+      "area": 45
+    },
+    {
+      "id": "vac-436007:a05-open:-663:-153",
+      "sourceId": "vac-436007",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-436007:a05-open:-663:-150",
+      "sourceId": "vac-436007",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-436007:a05-open:-663:-147",
+      "sourceId": "vac-436007",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-436007:a05-open:-663:-144",
+      "sourceId": "vac-436007",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-436007:a05-open:-663:-141",
+      "sourceId": "vac-436007",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-436007:a05-open:-663:-138",
+      "sourceId": "vac-436007",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-436007:a05-open:-663:-135",
+      "sourceId": "vac-436007",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-436007:a05-open:-663:-132",
+      "sourceId": "vac-436007",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-436007:a05-open:-663:-129",
+      "sourceId": "vac-436007",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-449348:a05-open:-552:-96",
+      "sourceId": "vac-449348",
+      "kind": "vacant-lot",
+      "area": 45
+    },
+    {
+      "id": "vac-487927:a05-open:-621:-147",
+      "sourceId": "vac-487927",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-487927:a05-open:-621:-144",
+      "sourceId": "vac-487927",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-489071:a05-open:-537:-168",
+      "sourceId": "vac-489071",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-489071:a05-open:-537:-165",
+      "sourceId": "vac-489071",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-516561:a05-open:-582:-177",
+      "sourceId": "vac-516561",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-527639:a05-open:-537:-306",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-527639:a05-open:-543:-303",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 27
+    },
+    {
+      "id": "vac-527639:a05-open:-546:-300",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 36
+    },
+    {
+      "id": "vac-527639:a05-open:-549:-297",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 45
+    },
+    {
+      "id": "vac-527639:a05-open:-555:-294",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 63
+    },
+    {
+      "id": "vac-527639:a05-open:-558:-291",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 72
+    },
+    {
+      "id": "vac-527639:a05-open:-561:-288",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 81
+    },
+    {
+      "id": "vac-527639:a05-open:-567:-285",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 99
+    },
+    {
+      "id": "vac-527639:a05-open:-570:-282",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 108
+    },
+    {
+      "id": "vac-527639:a05-open:-573:-279",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 117
+    },
+    {
+      "id": "vac-527639:a05-open:-579:-276",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 135
+    },
+    {
+      "id": "vac-527639:a05-open:-582:-273",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 144
+    },
+    {
+      "id": "vac-527639:a05-open:-585:-270",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 153
+    },
+    {
+      "id": "vac-527639:a05-open:-591:-267",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 171
+    },
+    {
+      "id": "vac-527639:a05-open:-594:-264",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 180
+    },
+    {
+      "id": "vac-527639:a05-open:-597:-261",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 189
+    },
+    {
+      "id": "vac-527639:a05-open:-603:-258",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 207
+    },
+    {
+      "id": "vac-527639:a05-open:-606:-255",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 216
+    },
+    {
+      "id": "vac-527639:a05-open:-612:-252",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 234
+    },
+    {
+      "id": "vac-527639:a05-open:-615:-249",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 243
+    },
+    {
+      "id": "vac-527639:a05-open:-618:-246",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 252
+    },
+    {
+      "id": "vac-527639:a05-open:-624:-243",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 270
+    },
+    {
+      "id": "vac-527639:a05-open:-627:-240",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 279
+    },
+    {
+      "id": "vac-527639:a05-open:-630:-237",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 288
+    },
+    {
+      "id": "vac-527639:a05-open:-636:-234",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 306
+    },
+    {
+      "id": "vac-527639:a05-open:-639:-231",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 315
+    },
+    {
+      "id": "vac-527639:a05-open:-642:-228",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 324
+    },
+    {
+      "id": "vac-527639:a05-open:-648:-225",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 342
+    },
+    {
+      "id": "vac-527639:a05-open:-651:-222",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 351
+    },
+    {
+      "id": "vac-527639:a05-open:-654:-219",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 360
+    },
+    {
+      "id": "vac-527639:a05-open:-660:-216",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 378
+    },
+    {
+      "id": "vac-527639:a05-open:-663:-213",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 387
+    },
+    {
+      "id": "vac-527639:a05-open:-666:-210",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 396
+    },
+    {
+      "id": "vac-527639:a05-open:-672:-207",
+      "sourceId": "vac-527639",
+      "kind": "vacant-lot",
+      "area": 414
+    },
+    {
+      "id": "vac-538797:a05-open:-420:-111",
+      "sourceId": "vac-538797",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-538797:a05-open:-420:-108",
+      "sourceId": "vac-538797",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-538797:a05-open:-420:-105",
+      "sourceId": "vac-538797",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-538797:a05-open:-420:-102",
+      "sourceId": "vac-538797",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-538797:a05-open:-420:-99",
+      "sourceId": "vac-538797",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-431116:a05-open:-276:-66",
+      "sourceId": "vac-431116",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-431116:a05-open:-276:-63",
+      "sourceId": "vac-431116",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-431116:a05-open:-276:-60",
+      "sourceId": "vac-431116",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-431116:a05-open:-276:-57",
+      "sourceId": "vac-431116",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-431116:a05-open:-276:-54",
+      "sourceId": "vac-431116",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-431116:a05-open:-276:-51",
+      "sourceId": "vac-431116",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-431116:a05-open:-276:-48",
+      "sourceId": "vac-431116",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-431116:a05-open:-276:-45",
+      "sourceId": "vac-431116",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-431116:a05-open:-276:-42",
+      "sourceId": "vac-431116",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-431116:a05-open:-276:-39",
+      "sourceId": "vac-431116",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-431116:a05-open:-276:-36",
+      "sourceId": "vac-431116",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-431116:a05-open:-276:-33",
+      "sourceId": "vac-431116",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-431116:a05-open:-276:-30",
+      "sourceId": "vac-431116",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-431116:a05-open:-276:-27",
+      "sourceId": "vac-431116",
+      "kind": "vacant-lot",
+      "area": 9
+    },
+    {
+      "id": "vac-274626:a05-open:-231:-66",
+      "sourceId": "vac-274626",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-274626:a05-open:-231:-63",
+      "sourceId": "vac-274626",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-274626:a05-open:-231:-60",
+      "sourceId": "vac-274626",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-274626:a05-open:-231:-57",
+      "sourceId": "vac-274626",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-274626:a05-open:-231:-54",
+      "sourceId": "vac-274626",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-274626:a05-open:-231:-51",
+      "sourceId": "vac-274626",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-274626:a05-open:-231:-48",
+      "sourceId": "vac-274626",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-274626:a05-open:-231:-45",
+      "sourceId": "vac-274626",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-274626:a05-open:-231:-42",
+      "sourceId": "vac-274626",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-274626:a05-open:-231:-39",
+      "sourceId": "vac-274626",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-274626:a05-open:-231:-36",
+      "sourceId": "vac-274626",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-274626:a05-open:-231:-33",
+      "sourceId": "vac-274626",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-274626:a05-open:-231:-30",
+      "sourceId": "vac-274626",
+      "kind": "vacant-lot",
+      "area": 18
+    },
+    {
+      "id": "vac-274626:a05-open:-231:-27",
+      "sourceId": "vac-274626",
+      "kind": "vacant-lot",
+      "area": 18
+    }
+  ],
+  "licenseAttribution": "Existing project/Viewer-derived geographic records; no new external asset import. Original GIS provenance and attribution remain at canonical Viewer master; license validation not repeated.",
+  "coordinates": {
+    "units": "metres",
+    "source": "viewer local X/Z footprint, Y up, Three.js right-handed",
+    "worldOffset": [
+      255.88,
+      -0.34,
+      22.06
+    ],
+    "horizontalBridgeNotComposed": [
+      255.88,
+      0,
+      22.06
+    ],
+    "groundTopLocal": -0.225,
+    "groundTopWorld": -0.565,
+    "pivot": "original viewer root; patch rings local; optional mesh pivot centroid only if inverse offset retained",
+    "unity": "reuse stable source IDs; use consistent handedness/winding conversion and world transform once; render-only ground patches; no new collider or owner"
+  },
+  "dependencies": [
+    "canonical R01 dataset and omission ledger",
+    "A01/A02 existing reservations",
+    "exact polygon intersection and footprint index",
+    "DD03 live placement/owner/route index and measured terrain adapter"
+  ],
+  "canonicalOwners": {
+    "geometry": "DD10",
+    "renderer": "DD03",
+    "sourceMaster": "Broad Street Viewer",
+    "simulation": "no new route/collision/damage owner"
+  },
+  "engineAdapters": {
+    "browser": "reuse realmGeometry or existing ground batch; selectA05OpenRecovery requires actual live witness",
+    "unity": "generate planar polygon Mesh from exact ground ring; reuse ground/asphalt material role, verify winding/normals, preserve original terrain/route and owner reservations; use same admission tests"
+  },
+  "tests": {
+    "connectorV8": 901,
+    "repeatReadback": 901,
+    "fixtureSeeds": "exact R01 source, deterministic 3m cells, merged X runs; synthetic positive gate and negative tests",
+    "nativeBrowser": false,
+    "nativeUnity": false,
+    "actualAdmissions": 0
+  },
+  "gaps": [
+    "live owner/route and actual mesh terrain validation for every candidate",
+    "226 omitted roads retained pending actual route continuity and duplication evidence",
+    "14 prior realm sources preserved; remaining no-clear-cell sites held",
+    "no stall/fence/interior fabrication, no new physical support"
+  ]
+}
