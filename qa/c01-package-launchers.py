@@ -71,7 +71,7 @@ for name, mode, extra_query in (
                            check=True, timeout=210, cwd=log.parent)
             if name == "PLAY-C02-COMBINED.cmd":
                 subprocess.run(["node", str(ROOT / "qa/r02-a04-host-browser.mjs"), url, "--normal-launch"],
-                               check=True, timeout=240, cwd=log.parent)
+                               check=True, timeout=420, cwd=log.parent)
             print(f"PASS {name} via {'cmd.exe' if os.name == 'nt' else 'Python on Linux'}"
                   f" — {urlsplit(url).query}, combined menu, exact runtime bytes and JS MIME.", flush=True)
         finally:

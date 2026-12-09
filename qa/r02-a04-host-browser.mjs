@@ -2,9 +2,11 @@
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {mkdir,writeFile} from 'node:fs/promises';
+import {loadavg,availableParallelism} from 'node:os';
+import {performance} from 'node:perf_hooks';
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE));
 const browser=await chromium.launch({channel:process.env.C01_BROWSER||'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const report={source:process.env.QA_SOURCE_SHA,checks:{},errors:[]};
+const report={source:process.env.QA_SOURCE_SHA,checks:{},diagnostics:{},errors:[]};
 const output='qa-output/r02-host';
 await mkdir(output,{recursive:true});
 async function open(flag,fail=false){
@@ -28,6 +30,42 @@ async function open(flag,fail=false){
  assert.equal(data.auth.facadeIds.length,23);assert.equal(data.auth.a02.detailIds.length,71);assert.equal(data.auth.a02.signIds.length,23);
  assert.deepEqual(errors,[]);return {page,data,errors};
 }
+async function startNormal(page){
+ const t0=performance.now();
+ await page.bringToFront();
+ await page.waitForFunction(()=>window.__DD_BOOT_OK===true&&window.__DD_COMBINED_READY!==false,
+    undefined,{timeout:150000,polling:250});
+ const readinessMs=performance.now()-t0;
+ const pre=await page.evaluate(async()=>{
+   const started=performance.now(),frames=[];
+   await new Promise(resolve=>{
+     let done=false;
+     const finish=()=>{if(!done){done=true;clearTimeout(timer);resolve();}};
+     const timer=setTimeout(finish,3000);
+     const frame=now=>{if(done)return;frames.push(now);if(frames.length>=4)finish();else requestAnimationFrame(frame);};
+     requestAnimationFrame(frame);
+   });
+   const button=document.querySelector('#start');
+   return {ready:window.__DD_COMBINED_READY!==false,boot:window.__DD_BOOT_OK===true,
+     focus:document.hasFocus(),visibility:document.visibilityState,buttonDisabled:button?.disabled,
+     rafSamples:frames.length,rafIntervalsMs:frames.slice(1).map((t,i)=>t-frames[i]),
+     sampleMs:performance.now()-started,startup:window.__DD_QA.combinedStartup()};
+ });
+ report.diagnostics.normalLaunch={readinessMs,pre,host:{parallelism:availableParallelism(),loadavg:loadavg()},clickCompleted:false};
+ console.log('R02_NORMAL_PRECLICK',JSON.stringify(report.diagnostics.normalLaunch));
+ assert.equal(pre.ready,true);assert.equal(pre.boot,true);assert.equal(pre.buttonDisabled,false);
+ const clickStart=performance.now();
+ try{
+   await page.locator('#start').click({timeout:60000});
+   report.diagnostics.normalLaunch.clickCompleted=true;
+   report.diagnostics.normalLaunch.clickMs=performance.now()-clickStart;
+   await page.waitForFunction(()=>window.__DD_QA.snap().active===true,null,{timeout:60000,polling:250});
+   report.diagnostics.normalLaunch.activeMs=performance.now()-clickStart;
+ }finally{
+   report.diagnostics.normalLaunch.elapsedMs=performance.now()-clickStart;
+   console.log('R02_NORMAL_ACTION',JSON.stringify(report.diagnostics.normalLaunch));
+ }
+}
 function parity(a,b,exactBatches=false){
  assert.deepEqual(a.arch,b.arch);assert.deepEqual(a.owners,b.owners);assert.deepEqual(a.school,b.school);
  for(const k of ['facadeIds','realmIds','partCounts','a02'])assert.deepEqual(a.auth[k],b.auth[k],k);
@@ -45,7 +83,9 @@ try{
   assert.equal(r.accepted.length,1007);assert.equal(new Set(r.accepted).size,1007);
   assert.equal(r.priorDisposed,1007);assert.equal(r.pending,0);assert.equal(r.interiorHeld,23);
   assert.equal(r.held.length,132);assert.equal(r.activePrior,1139);
-  await normal.page.locator('#start').click();await normal.page.waitForFunction(()=>window.__DD_QA.snap().active,null,{timeout:30000});
+  report.checks.normalLaunchAdmission=normal.data;
+  console.log('R02_NORMAL_LAUNCH_ADMISSION',r.replaced);
+  await startNormal(normal.page);
   assert.deepEqual(normal.errors,[]);report.checks.normalLaunch=normal.data;
   console.log('R02_NORMAL_LAUNCH_ACTUAL_REPLACEMENTS',r.replaced);
   await normal.page.close();

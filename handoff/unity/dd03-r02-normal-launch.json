@@ -37,9 +37,11 @@
   "tests": [
     "Extracted launcher URL exact query",
     "Normal launcher actual 1007 unique replacements, 132 terrain holds, 23 held interiors, 1007 prior disposals, start and no page errors",
-    "Existing explicit off, failed import, rollback and R01 compatibility suites"
+    "Existing explicit off, failed import, rollback and R01 compatibility suites",
+    "Readiness before real ordinary start click; bounded 60s click/active observation, RAF/focus/readiness/host diagnostics and admission logged separately; no JS start bypass."
   ],
   "gaps": [
-    "CI and native successor results pending at composition; no source geometry modifications; exact derivative blob hashes and commit in receipt"
+    "New readiness/click successor pending actual CI/native verification; prior e0613d86 19/20 jobs, positive admission before Windows software click timeout; prior native report is producer-only.",
+    "Exact derivative blobs in receipt; no geometry changes."
   ]
 }
