@@ -1,0 +1,25 @@
+import {proposeColossusBreakup,planRegionalWarning} from '../src/simulation/meteor-finale-contracts.js';
+const passed=[];const check=(n,v)=>{if(!v)throw Error(n);passed.push(n);};
+const p={wave:15,boss:true,layer:'foreground',id:'boss',runId:'r',position:{x:0,y:300,z:0},velocity:{x:2,y:-22,z:1},maxHp:120,hp:120,fracturePhase:0};
+const e={id:'laser1',runId:'r',parentId:'boss',kind:'laser',authoritative:true,satelliteId:'sat',position:{x:2,y:299,z:0},hpAfter:70};
+const call=(parent=p,contact=e,availableSlots=20,admittedKeys=[])=>proposeColossusBreakup({parent,contact,availableSlots,admittedKeys});
+const first=call();check('crust',first.nextPhase===1&&first.children.length===2);
+check('contact local',first.children.every(c=>c.position.y===298&&c.parentId==='boss'&&c.satelliteId==='sat'));
+check('stable replay',JSON.stringify(first)===JSON.stringify(call()));
+check('duplicate',call(p,e,20,[first.eventKey]).status==='duplicate');
+check('capacity atomic',call(p,e,1).status==='capacity'&&call(p,e,1).children.length===0);
+const second=call({...p,hp:70,fracturePhase:1},{...e,id:'laser2',hpAfter:30});
+check('core',second.nextPhase===2&&second.children.length===3);
+const last=call({...p,hp:30,fracturePhase:2},{...e,id:'laser3',hpAfter:0});
+check('terminal',last.terminal&&last.nextPhase===3&&last.children.length===3);
+const all=call(p,{...e,hpAfter:0});check('threshold jump',all.children.length===8&&new Set(all.children.map(c=>c.id)).size===8);
+for(const [n,pa,ev] of [['stale',p,{...e,runId:'old'}],['visual',p,{...e,authoritative:false}],['background',{...p,layer:'background'},e],['missing satellite',p,{...e,satelliteId:''}]]){let rejected=false;try{call(pa,ev);}catch(x){rejected=x instanceof RangeError;}check(n,rejected);}
+const region={id:'north',target:{x:20,y:0,z:4}};
+const trace=(a,b)=>b.y<=0?{fraction:a.y/(a.y-b.y),regionId:'north',ownerId:'ground'}:null;
+const args={region,launch:{worldTop:400,speed:10,offsetX:80,stage:'parent'},trace,dragon:{x:20,y:0,z:4},travel:{horizontalSpeed:50,verticalSpeed:50},now:100,entryDelay:2};
+const w=planRegionalWarning(args);check('actual region',w.status==='ready'&&w.impact.ownerId==='ground');
+check('absolute time',Math.abs(w.impactAt-102-w.impact.seconds)<1e-9);
+check('reachable before impact',w.interceptAt<w.impactAt);
+check('mismatch rejected',planRegionalWarning({...args,trace:(a,b)=>{const h=trace(a,b);return h?{...h,regionId:'south'}:null;}}).status==='region-mismatch');
+check('no contact',planRegionalWarning({...args,trace:()=>null}).status==='no-contact');
+console.log(JSON.stringify({passed:passed.length,checks:passed}));
