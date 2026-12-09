@@ -1,5 +1,29 @@
 // Original procedural assets: curved bodywork, fitted glazing and mechanical detail.
 // Generic silhouettes and liveries; no third-party model downloads.
+const ROTOR_DISC_VERT='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
+const ROTOR_DISC_FRAG=`varying vec2 vUv;uniform float uOpacity;
+ void main(){float r=length((vUv-0.5)*2.0);if(r>1.0||r<0.12)discard;
+ float ring=smoothstep(0.12,0.45,r)*smoothstep(1.0,0.72,r);
+ float tipRing=exp(-pow((r-0.94)/0.05,2.0))*0.45;
+ gl_FragColor=vec4(0.76,0.80,0.84,(ring*0.42+tipRing)*uOpacity);}`;
+const SEARCHLIGHT_CONE_VERT=`varying vec2 vUv;
+ varying float vFresnel;
+ void main(){
+  vUv=uv;
+  vec4 mv=modelViewMatrix*vec4(position,1.0);
+  vec3 n=normalize(normalMatrix*normal);
+  vFresnel=pow(clamp(abs(dot(n,normalize(-mv.xyz))),0.0,1.0),1.35);
+  gl_Position=projectionMatrix*mv;
+ }`;
+const SEARCHLIGHT_CONE_FRAG=`varying vec2 vUv;
+ varying float vFresnel;
+ uniform float uOpacity;
+ void main(){
+  float axial=smoothstep(0.0,0.72,vUv.y)*smoothstep(1.0,0.88,vUv.y);
+  float a=axial*vFresnel*uOpacity;
+  if(a<0.005)discard;
+  gl_FragColor=vec4(0.86,0.95,1.0,a);
+ }`;
 const caches=new WeakMap();
 function kit(T){if(caches.has(T))return caches.get(T);const mats=new Map(),geo=new Map();
  const mat=(c,metal=.15,rough=.55)=>{const k=[c,metal,rough].join();if(!mats.has(k))mats.set(k,new T.MeshStandardMaterial({color:c,metalness:metal,roughness:rough}));return mats.get(k)};
@@ -139,13 +163,13 @@ export function buildRoadVehicle(T,root,o){
  return {beacon,brakes,tailDim,tailBright};
 }
 export function setRoadVehicleNight(root,darkness,moving=true){
- const strength=Math.max(0,Math.min(1,(darkness-.18)/.62));
+ const strength=Math.max(0,Math.min(1,(darkness-.15)/.62));
  const beam=root.userData.headlightBeam;
- if(beam){beam.visible=moving&&strength>.001;beam.material.uniforms.strength.value=strength*.24;}
- if(root.userData.headlightMaterial)root.userData.headlightMaterial.emissiveIntensity=.15+strength*1.8;
+ if(beam){beam.visible=moving&&strength>.001;beam.material.uniforms.strength.value=strength*.32;}
+ if(root.userData.headlightMaterial)root.userData.headlightMaterial.emissiveIntensity=.15+strength*1.85;
 }
 export function buildHelicopter(T,root,variant=0){
- const {mat,block,oval,rod,part}=kit(T),fire=variant===2,heavy=variant>0,color=mat(fire?0xb83525:heavy?0xe6e5dc:0x294f70,.30,.37),glass=mat(0x254450,.52,.14),metal=mat(0x5d6268,.65,.35),dark=mat(0x22292e,.2,.62),white=mat(0xe9e6d8);
+ const {mat,block,oval,rod,part,geo}=kit(T),fire=variant===2,heavy=variant>0,color=mat(fire?0xb83525:heavy?0xe6e5dc:0x294f70,.30,.37),glass=mat(0x254450,.52,.14),metal=mat(0x5d6268,.65,.35),dark=mat(0x22292e,.2,.62),white=mat(0xe9e6d8);
  oval(root,color,-.25,0,0,heavy?2.15:1.75,.82,.91);oval(root,glass,1.13,.04,0,1.0,.68,.82);oval(root,color,1.24,-.42,0,.90,.24,.77);
  rod(root,color,[2.10,-.10,0],[1.56,.63,0],.045);rod(root,color,[1.56,.63,0],[.72,.72,0],.045);
  // Windscreen framing and segmented cabin glazing.
@@ -157,6 +181,9 @@ export function buildHelicopter(T,root,variant=0){
  for(const z of heavy?[-.4,.4]:[0]){oval(root,color,-.5,.73,z,.85,.30,.24);const exhaust=part(root,new T.CylinderGeometry(.18,.18,.5,18),dark,-1.35,.75,z);exhaust.rotation.z=Math.PI/2}
  rod(root,metal,[0,.6,0],[0,1.5,0],.09);oval(root,metal,0,1.42,0,.28,.12,.28);
  const rotor=new T.Group();rotor.position.y=1.5;root.add(rotor);for(let i=0;i<(heavy?5:4);i++){const blade=block(rotor,dark,2.1,.01,0,4.2,.035,.23);blade.rotation.y=i*Math.PI*2/(heavy?5:4);blade.position.set(Math.cos(blade.rotation.y)*2.1,0,-Math.sin(blade.rotation.y)*2.1)}
+ if(!geo.has('rotorBlurDisc')){const d=new T.CircleGeometry(4.45,28);d.rotateX(-Math.PI/2);geo.set('rotorBlurDisc',d);}
+ const rotorBlurMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{uOpacity:{value:.72}},vertexShader:ROTOR_DISC_VERT,fragmentShader:ROTOR_DISC_FRAG});
+ const rotorBlurDisc=new T.Mesh(geo.get('rotorBlurDisc'),rotorBlurMat);rotorBlurDisc.position.y=.03;rotor.add(rotorBlurDisc);
  const tail=new T.Group();tail.position.set(-5.62,.85,.18);root.add(tail);for(let i=0;i<4;i++){const a=i*Math.PI/2;const blade=block(tail,dark,Math.cos(a)*.43,Math.sin(a)*.43,0,.85,.07,.035);blade.rotation.z=a}
  if(fire){oval(root,white,-.35,-.72,0,1.25,.35,.64);rod(root,metal,[.2,-.85,0],[.5,-1.45,0],.14)}
  // Authentic aviation lighting: red/green navigation, glowing cockpit, flashing anti-collision strobes, and sweeping searchlight
@@ -174,25 +201,21 @@ export function buildHelicopter(T,root,variant=0){
  const lens=new T.Mesh(new T.CircleGeometry(.20,14),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));
  lens.rotation.x=-Math.PI/2;lens.position.y=-.34;searchlightGimbal.add(lens);
 
- const beamLength=34,beamRadius=4.2;
- const beamGeo=new T.CylinderGeometry(.18,beamRadius,beamLength,16,1,true);
- beamGeo.translate(0,-beamLength/2,0);
- const searchlightCone=new T.Mesh(beamGeo,new T.MeshBasicMaterial({color:0xdcf2ff,transparent:true,opacity:.08,depthWrite:false,side:T.FrontSide,blending:T.AdditiveBlending}));
+ if(!geo.has('searchlightCone')){const g=new T.CylinderGeometry(.22,5.4,36,20,1,true);g.translate(0,-18,0);geo.set('searchlightCone',g);}
+ const searchlightConeMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.FrontSide,blending:T.AdditiveBlending,uniforms:{uOpacity:{value:.28}},vertexShader:SEARCHLIGHT_CONE_VERT,fragmentShader:SEARCHLIGHT_CONE_FRAG});
+ const searchlightCone=new T.Mesh(geo.get('searchlightCone'),searchlightConeMat);
  searchlightCone.position.y=-.34;
  searchlightGimbal.add(searchlightCone);
+ const innerCore=null;
 
- const innerCoreGeo=new T.CylinderGeometry(.10,beamRadius*.48,beamLength*.96,12,1,true);
- innerCoreGeo.translate(0,-(beamLength*.96)/2,0);
- const innerCore=new T.Mesh(innerCoreGeo,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.14,depthWrite:false,side:T.FrontSide,blending:T.AdditiveBlending}));
- searchlightCone.add(innerCore);
-
+ root.userData.rotorBlurDisc=rotorBlurDisc;
  root.userData.strobe=strobe;
  root.userData.cockpitGlow=cockpitGlow;
  root.userData.searchlightCone=searchlightCone;
  root.userData.innerCore=innerCore;
  root.userData.searchlightGimbal=searchlightGimbal;
  root.userData.searchlightMount=searchlightMount;
- root.userData.aircraftVariant=['news-camera-helicopter','police-patrol-helicopter','firefighting-tanker'][variant];return {rotor,tail,beacon,strobe,cockpitGlow,searchlightCone,searchlightGimbal,firefighting:fire};
+ root.userData.aircraftVariant=['news-camera-helicopter','police-patrol-helicopter','firefighting-tanker'][variant];return {rotor,rotorBlurDisc,tail,beacon,strobe,cockpitGlow,searchlightCone,searchlightGimbal,firefighting:fire};
 }
 export function buildPerson(T,seed=0,showcase=false){const {mat,oval,rod}=kit(T),g=new T.Group(),cloth=showcase?mat([0x385470,0x8f3a34,0x3b4d3f,0xc29838,0x4b465c,0x2a2f36,0x9b5a3c,0x5c7282,0x7c435a,0xd1cdc4][seed%10],.02,.88):mat([0x4f687c,0x865853,0x5e685c,0xada394][seed%4]),skin=showcase?mat([0xc99672,0x84573e,0xdcb896,0x5c3c2a,0xb58160][seed%5],.02,.72):mat([0xb98564,0x76503a,0xd5ac87][seed%3]),pants=showcase?mat([0x24303c,0x1e2024,0x3c3732,0x4e483c,0x293b52][seed%5],.02,.90):mat(0x303942),shoe=mat(0x252629);
  oval(g,cloth,0,.93,0,.20,.32,.14);oval(g,skin,0,1.39,0,.125,.16,.12);oval(g,showcase?mat([0x241d18,0x453224,0x6b4b2f,0x161618,0x8d8882][seed%5],.04,.86):mat(0x45382c),0,1.49,-.02,.128,.09,.12);

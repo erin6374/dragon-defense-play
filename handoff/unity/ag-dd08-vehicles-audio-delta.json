@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1.0",
+  "assignment": "P13-D08-AG-SHOWCASE-RESTORE -> P13-FC-STREET-LIFE (DD-08)",
+  "claim": 7474333083,
+  "authorization": 7535278916,
+  "hostBaseCommit": "960cdc174240706ecc1fdfd111d788839c5f500b",
+  "referenceVisualBaseline": "d08724b7b3908bef7e3df8e29405ad8fc812ed19",
+  "status": "detached-recoverable-delta; no staging or foreign branch write",
+  "changedPaths": [
+    "src/rendering/realistic-vehicles.js",
+    "src/audio/sound-engine.js",
+    "src/game.js",
+    "tests/ag-dd08-vehicles-audio-delta.mjs",
+    "handoff/unity/ag-dd08-vehicles-audio-delta.json"
+  ],
+  "sourcePins": {
+    "src/rendering/realistic-vehicles.js": "d08724b7b3908bef7e3df8e29405ad8fc812ed19",
+    "src/audio/sound-engine.js": "b53969c18a8f49401f5368d0a27a87928209f101",
+    "tests/c02-showcase-vehicle-visual.mjs": "unchanged-contract",
+    "tests/c02-showcase-presentation.mjs": "unchanged-contract"
+  },
+  "stableIds": [
+    {
+      "id": "aircraftVariant:news-camera-helicopter",
+      "variant": 0,
+      "features": ["rotorBlurDisc", "searchlightCone:Fresnel"]
+    },
+    {
+      "id": "aircraftVariant:police-patrol-helicopter",
+      "variant": 1,
+      "features": ["rotorBlurDisc", "searchlightCone:Fresnel"]
+    },
+    {
+      "id": "aircraftVariant:firefighting-tanker",
+      "variant": 2,
+      "features": ["rotorBlurDisc", "searchlightCone:Fresnel"]
+    },
+    {
+      "id": "roadHeadlightBeam",
+      "maxStrength": 0.32,
+      "thresholdDarkness": 0.15
+    },
+    {
+      "id": "aud02:8-dispatch-aliases",
+      "events": ["collapse", "car", "electricSpark", "spark", "skid", "thud", "water", "whoosh_launch"],
+      "disabledPreserved": ["babyCry"]
+    }
+  ],
+  "licenseAttribution": "Uses only existing repository procedural geometry/shaders and verified bundled audio samples under assets/audio/; no third-party assets imported.",
+  "coordinates": {
+    "units": "metres",
+    "source": "Three.js right-handed helicopter/vehicle local group (forward +X, up +Y, lateral +Z)",
+    "rotorDiscLocalY": 1.53,
+    "searchlightMountLocal": [1.35, -0.62, 0.0],
+    "unity": "Flip Z on local child pivots (+X nose stays +X or project standardized forward) and convert ShaderMaterial rotor/cone procedural UV alpha ramps to URP/HDRP Unlit transparent additive/alpha shaders."
+  },
+  "dependencies": [
+    "src/rendering/realistic-vehicles.js captureVehicleResources / releaseVehicleResources",
+    "src/rendering/helicopter-crash.js",
+    "assets/audio/*.ogg"
+  ],
+  "canonicalOwners": {
+    "streetLifeAndAudio": "DD-08 (P13-FC-STREET-LIFE)",
+    "hostIntegration": "DD-03",
+    "recoverableDeltaAuthor": "Antigravity (RoboLab1, #7474333083)"
+  },
+  "engineAdapters": {
+    "browser": "buildHelicopter, setRoadVehicleNight, createSoundEngine.play",
+    "unity": "Helicopter visual child prefab mirrors rotor disc radial blur ShaderGraph (uOpacity 0.72 flight / 0.42 wind-disoriented / 0.15 crashing) and Fresnel searchlight volumetric cone shader (uOpacity 0.28 * darknessRatio); AudioRouter maps the 8 event IDs onto existing bundled clips while keeping babyCry muted."
+  },
+  "tests": {
+    "nodeContracts": "tests/ag-dd08-vehicles-audio-delta.mjs + tests/c02-showcase-vehicle-visual.mjs + tests/c02-showcase-presentation.mjs + tests/integration-preview-regressions.mjs",
+    "nativeEdgeD3D11": "pending execution right after commit"
+  },
+  "gaps": [
+    "Does not push to work/preview13-feature-completion-street-life or staging/preview13-c02; awaits DD-08 / DD-03 intake.",
+    "Full 4-lane traffic/evacuation wave pacing (STREET-01/03/05) remains DD-08 + DD-04 scope."
+  ]
+}
