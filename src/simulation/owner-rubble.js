@@ -1,0 +1,3 @@
+// Presentation-only bounded rubble; canonical damage remains external.
+export function rubbleRecord(owner,contact,index,scale){const key=JSON.stringify([owner??null,contact??null,index]);let h=2166136261;for(let i=0;i<key.length;i++)h=Math.imul(h^key.charCodeAt(i),16777619);const u=(h>>>0)/4294967296;return {ownerKey:owner??null,contactId:contact??null,rotation:u*Math.PI*2,scale:scale*(.8+.4*u)}}
+export function rubbleEviction(records,owner,capacity){if(records.length<capacity)return -1;const counts=new Map();for(const r of records)counts.set(r.ownerKey,(counts.get(r.ownerKey)||0)+1);let best=0;for(let i=1;i<records.length;i++)if(counts.get(records[i].ownerKey)>counts.get(records[best].ownerKey))best=i;return best}
