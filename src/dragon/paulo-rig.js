@@ -393,7 +393,7 @@ function resetEvents(t){
  ev.blinkAt=ev.flickAt=ev.shrugAt=ev.growlAt=-99;ev.gazeY=ev.gazeP=ev.gazeTilt=ev.shiftTo=0;
 }
 function env(t,start,dur){const u=(t-start)/dur;return u<0||u>1?0:Math.sin(Math.PI*u);}
-function applyPose(t,state,bankDirection=1,poseElapsed=t){
+function applyPose(t,state,bankDirection=1,poseElapsed=t,cue=null){
  if(disposed)return; // never update buffers after the fallback releases this rig
  let dt=lastT===null?0:t-lastT;
  // First call, a restart, a lab scrub backward or a large skip: re-initialise
@@ -401,6 +401,9 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t){
  if(lastT===null||dt<0||dt>.25){springs.clear();dt=0;flap=t*4;breath=0;tailPh=0;resetEvents(t);prevState=null;}
  lastT=t;
  const S=state,airborne=!['idle','land','ground-turn'].includes(S);
+ const climb=airborne?(cue?.climb??0):0, speed=airborne?(cue?.speed??0):0;
+ const travelBank=airborne?(cue?.bank??0):0, recoil=cue?.recoil??0, recoverCue=cue?.recovery??0;
+ const defeat=cue?.defeated??0;
  const enteredNew=prevState!==S&&prevState!==null;
  const attack=S==='inhale'||S==='wind'||S==='fire'||S==='gas';
  const calm0=S==='idle'?1:S==='hover'||S==='glide'?.7:attack?.12:.35; // how freely he fidgets
@@ -425,7 +428,7 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t){
   S==='inhale'?.3:S==='wind'?.42:S==='fire'?.38:S==='gas'?.4:S==='burst'?.18:S==='brake'?.82:S==='glide'?.07:S==='idle'?.05:.1;
  const rateT=S==='idle'?1.4:S==='hover'?5.2:S==='takeoff'?6:S==='flight'?4.4:S==='glide'?2.2:S==='bank'?4.2:
   S==='hit'?6.2:S==='land'?5:S==='ground-turn'?2:4.6;
- const power=sp('power',powerT,2.2,1);
+ const power=sp('power',Math.max(.03,powerT*(1-.3*speed)+.24*Math.max(0,climb))*(1-.85*defeat),2.2,1);
  const rate=sp('rate',rateT,1.6,1);
  flap+=dt*rate;breath+=dt*sp('breathRate',airborne?2.4:1.65,.6,1);tailPh+=dt*(1.15+.6*power);
  const bank=sp('bank',S==='bank'?.35*dir:0,3.4,.72);
@@ -451,10 +454,10 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t){
  const beatBob=stroke(flap-.35);
  const lift=sp('lift',airborne?.3:0,2.2,.85);
  root.position.y=lift+Math.sin(t*1.5)*.035*(1-Math.min(1,lift/.3))+beatBob*.11*power+groundTurn*.18+bobK*.12-crouch+(bs-.5)*.025*bAmp;
- root.rotation.x=bank*(.78+.22*Math.cos(t*.9))+roll+calm*drift(t,1.3)*.02;
+ root.rotation.x=bank*(.78+.22*Math.cos(t*.9))+roll+calm*drift(t,1.3)*.02+travelBank*.09+recoil*dir*.12+defeat*.25;
  root.rotation.y=bank*.48+groundTurn*dir*.36+calm*drift(t,4.1)*.025;
  const bodyPitch=pitchK+stroke(flap-.9)*-.035*power+(S==='gas'?.04:0);
- root.rotation.z=bodyPitch+(S==='bank'?-.09*Math.abs(bank)/.35:0)+groundTurn*.28;
+ root.rotation.z=bodyPitch+(S==='bank'?-.09*Math.abs(bank)/.35:0)+groundTurn*.28+climb*.12-recoil*.18-defeat*.28;
  torso.scale.set(1,1+inhale*.16+(bs*.028+drift(t,2)*.006)*bAmp,1+bs*.04*bAmp);
  torso.rotation.y=calm*drift(t,7.7)*.04;
  chest.scale.set(1+bs*.02*bAmp,1+inhale*.19+windB*.10+bs*.05*bAmp,1+bs*.055*bAmp+inhale*.06);
@@ -477,11 +480,12 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t){
  // jaw: open for attacks (with overshoot), slack when idle, occasional working/growl
  if(t>=ev.growl&&S==='idle'){ev.growlAt=t;ev.growl=t+9+rnd()*10;}
  if(t>=ev.growl)ev.growl=t+9+rnd()*10;
- const jawT=(S==='wind'||S==='fire'||S==='gas')?-.37:S==='inhale'?-.11:0;
+ const jawT=S==='wind'?-.44:S==='fire'?-.39:S==='gas'?-.29:S==='inhale'?-.11:-.08*recoil;
  jaw.rotation.z=sp('jaw',jawT,9,.45)-env(t,ev.growlAt,.9)*.14-poseIdle*.02-bs*.012*bAmp-calm*Math.max(0,drift(t,8.8))*.015;
  // eyes: blink on a random timer (sometimes double), squint when hit or firing
  if(t>=ev.blink){ev.blinkAt=t;ev.blink=t+(rnd()<.22?.32:2.2+rnd()*3.8);}
- const lidV=Math.min(1,env(t,ev.blinkAt,.17)*1.25);
+ const lidV=Math.min(1,env(t,ev.blinkAt,.17)*1.25+defeat*.7);
+ mat.eye.emissiveIntensity=.72+.45*recoverCue-.35*defeat;
  const squint=sp('squint',(S==='hit'?.6:S==='fire'?.4:S==='wind'?.3:0),8,.9);
  for(const e of eyes){
   e.lid.scale.y=.0006+lidV*.1;e.lid.visible=lidV>.04;
@@ -492,7 +496,7 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t){
  else if(t>=ev.shrug)ev.shrug=t+5+rnd()*6;
  const shrugE=env(t,ev.shrugAt,1.1)*(1-power*.6);
  wings.forEach(({shoulder,elbow,wrist,side})=>{
-  const turnFold=sp('tf'+side,S==='bank'?(side===dir?.34:.045):0,4,.8);
+  const turnFold=sp('tf'+side,(S==='bank'?(side===dir?.34:.045):0)+speed*.16+Math.max(0,-climb)*.18+Math.max(0,travelBank*side)*.09+defeat*.25,4,.8);
   const shBeat=stroke(flap)*power,elBeat=stroke(flap-.58)*power,wrBeat=stroke(flap-1.1)*power;
   const sh=sp('shY'+side,poseGT>.5?.45+groundTurn*.13:poseLand>.5?-.15-landingBrake*.26:poseGlide>.5?-.10:poseIdle>.5?-.5:.04+fireFold+turnFold,3.4,.85);
   const wy=sp('wrY'+side,poseLand>.5?-.06-landingBrake*.28:poseGlide>.5?.02:poseIdle>.5?-.75:.11+fireFold*.5+turnFold*.72,3.4,.85);

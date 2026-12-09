@@ -1,0 +1,57 @@
+{
+  "assignment": "P13-D03-dragon",
+  "batch": "T02.4",
+  "baseCommit": "2796a61cbb7cc617118cfe9205cdbb4ea359c088",
+  "status": "candidate",
+  "sourceBlobs": {
+    "src/game.js": "f9c20e6dc98d054335e8841c6e7927fec028ac83",
+    "src/dragon/paulo-rig.js": "bc0cd3525b397eaca4dcf7dd4978cfb937142ca1",
+    "src/dragon/paulo-pose-driver.js": "e33be20b3436e23a4d4ac859df542c821d0f4d31"
+  },
+  "sourceFiles": [
+    "src/dragon/paulo-presentation.js",
+    "src/game.js",
+    "src/dragon/paulo-rig.js",
+    "src/dragon/paulo-pose-driver.js"
+  ],
+  "canonicalOwners": {
+    "health": "DD04",
+    "collision": "DD06",
+    "rig": "DD41",
+    "integration": "DD03"
+  },
+  "units": {
+    "velocity": "world units per second; metre correspondence requires host validation",
+    "angles": "radians",
+    "time": "seconds",
+    "localForward": "+X",
+    "localUp": "+Y"
+  },
+  "anchors": {
+    "root": "root",
+    "head": "head",
+    "jaw": "jaw",
+    "breath": "mouthAnchor",
+    "neck": "neck",
+    "chest": "chest",
+    "wing": "wings[].shoulder/elbow/wrist",
+    "legs": "legs[].hip/knee/foot"
+  },
+  "curves": {
+    "motionBlend": "1-exp(-9*dt)",
+    "recoilDecay": "exp(-5.5*dt)",
+    "recoveryDecay": "exp(-2.2*dt)",
+    "defeatRampPerSecond": 1.7,
+    "stepCap": 0.05
+  },
+  "license": "Existing original procedural Paulo source; no imported assets or new third-party license.",
+  "integration": "Legacy host supplies observed dragonLives, movement and boost. Future DD04 canonical health, healthMax, regenerating and defeated, DD06 impactPulse adapter required. Do not infer defeat from health or create a health state. impactPulse must be a one-step canonical event.",
+  "tests": [
+    "tests/dd41-paulo-presentation.mjs"
+  ],
+  "gaps": [
+    "No native or Unity render test",
+    "GP01 defeat and regeneration signals not present in this baseline",
+    "No new gait changes"
+  ]
+}

@@ -6501,6 +6501,8 @@ if(elapsed<blueFireballUntil&&Math.random()<dt*18){
 }
 pauloPoseDriver?.update(dt,{
  burst:flightBurst.direction!==0,braking:flightBurst.recovering,
+ horizontalVelocity:dragonVelX,verticalVelocity:dragonVelY,steer:move,boosting:isBoosting,
+ health:dragonLives,healthMax:3,
  stunned:dragonStun>0,recovering:recoveryLift>0,windGust:gustTime>0,
  gasAttack:gasPose>0,galeSettling:gustTime<=0&&windCooldown>GALE.recharge-GALE.duration-GALE.settle,windCharging:holdStart>0&&windCooldown<=0,
  fireAttack:elapsed<pauloFirePoseUntil,
