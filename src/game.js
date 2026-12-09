@@ -7917,8 +7917,10 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
  window.__DD_SCENE=scene;window.__DD_RENDERER=renderer;window.__DD_CAMERA=camera;window.__DD_THREE=THREE;
 window.__DD_QA={snap,
   showcaseDisasterStats:()=>showcaseDisaster?.stats()??null,
+  disasterRealismStats:()=>showcaseDisaster?.stats()??null,
   showcaseLastContact:()=>showcaseLastContact?{...showcaseLastContact}:null,
   showcaseUrbanStats:()=>showcaseUrban?.stats()??null,
+  urbanLifeRealismStats:()=>showcaseUrban?.stats()??null,
   showcaseAtmosStats:()=>expandedArchitecture.atmosphereStats(),
   showcaseAuthoredStats:()=>expandedArchitecture.authoredStats(),
   showcaseObjective:()=>currentObjectiveProjection(),

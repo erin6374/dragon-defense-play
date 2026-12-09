@@ -275,9 +275,9 @@ export function patchExpansion3Material(mat, role, uniforms, { corridorFade = fa
  */
 export function createCorridorOutlineMaterial(T, uniforms) {
   const mat = new T.LineBasicMaterial({
-    color: 0xd8ecff,
+    color: 0x6f8499,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.28,
     depthTest: true,
     depthWrite: false
   });
@@ -343,8 +343,8 @@ export function createCorridorOutlineMaterial(T, uniforms) {
       float reveal = clamp(max(max(climbReveal, eastReveal), 1.0 - crossAxis), 0.0, 1.0);
       float fadeAmount = eyeWedge * (1.0 - reveal) * (1.0 - clamp(uExp3MinAlpha, 0.0, 1.0)) * clamp(uExp3ApertureWeight, 0.0, 1.0);
       if (fadeAmount < 0.04) discard;
-      vec3 edgeCol = mix(vec3(0.76, 0.89, 0.99), vec3(0.42, 0.68, 0.96), uExp3Darkness);
-      gl_FragColor = vec4(edgeCol, clamp(fadeAmount * 0.78, 0.0, 0.72));`
+      vec3 edgeCol = mix(vec3(0.30, 0.39, 0.48), vec3(0.42, 0.68, 0.96), uExp3Darkness);
+      gl_FragColor = vec4(edgeCol, clamp(fadeAmount * 0.32, 0.0, 0.28));`
     );
   };
   return mat;

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.0",
+  "assignment": "P13-D08-AG-SHOWCASE-RESTORE -> P13-FC-EFFECTS (DD-12) / CAM-01 (DD-03)",
+  "claim": 7474333083,
+  "authorization": 7535278916,
+  "hostBaseCommit": "960cdc174240706ecc1fdfd111d788839c5f500b",
+  "referenceVisualBaseline": "d08724b7b3908bef7e3df8e29405ad8fc812ed19",
+  "status": "detached-recoverable-delta; no staging or foreign branch write",
+  "changedPaths": [
+    "src/rendering/expansion3-atmosphere-exp.js",
+    "src/game.js",
+    "tests/ag-dd12-camera-effects-delta.mjs",
+    "handoff/unity/ag-dd12-camera-effects-delta.json"
+  ],
+  "sourcePins": {
+    "src/rendering/expansion3-atmosphere-exp.js": "8c356fb0",
+    "src/rendering/adaptive-camera.js": "899a9eb9",
+    "src/rendering/disaster-realism-exp.js": "990a9be",
+    "src/rendering/interior-visibility-adapter.js": "r01-960cdc17",
+    "src/rendering/r02-a04-host.mjs": "9176906d"
+  },
+  "stableIds": [
+    {
+      "id": "exp3-corridor-outline-v1",
+      "materialColorHex": "0x6f8499",
+      "maxAlphaDayNight": 0.28
+    },
+    {
+      "id": "CAMERA_MODES",
+      "verifiedModes": ["adaptive", "rooftop", "close", "architectural"]
+    },
+    {
+      "id": "r02:interiorHeld-coordination",
+      "heldGroupsCount": 23,
+      "adapterModule": "src/rendering/interior-visibility-adapter.js",
+      "t01RuntimeHook": "src/neighborhood.js (t01DestructionPreview / createT01InteriorAdapter)"
+    }
+  ],
+  "licenseAttribution": "Procedural shader adjustment and QA bridge telemetry getter alias only; no third-party asset imports.",
+  "coordinates": {
+    "units": "metres",
+    "source": "Three.js right-handed world space (Y up, West corridor z >= 18, eye.y < 92)",
+    "unity": "Convert corridor outline and aperture frustum projection uniforms (uCorridorEye, uCorridorForward, uCorridorRight, uCorridorUp, uCorridorProj) to Unity HDRP/URP Forward+ custom pass or shader property block with flipped Z axis; preserve outline alpha clamp <= 0.28 so daylight corridors do not shimmer."
+  },
+  "dependencies": [
+    "src/rendering/showcase-atmosphere.js",
+    "src/rendering/adaptive-camera.js",
+    "src/rendering/expanded-architecture.js",
+    "src/rendering/disaster-realism-exp.js"
+  ],
+  "canonicalOwners": {
+    "effects": "DD-12 (P13-FC-EFFECTS)",
+    "cameraAndHost": "AG (CAM-01) / DD-03 (integration)",
+    "heldInteriors": "DD-10 (23 A04 additions / authored-corridor-a05-holds.mjs) -> DD-06 (breach visibility)"
+  },
+  "engineAdapters": {
+    "browser": "createCorridorOutlineMaterial, window.__DD_QA.disasterRealismStats/showcaseDisasterStats, setAdaptiveCameraMode",
+    "unity": "Adaptive camera controller feeds corridor aperture ShaderGraph uniforms and wireframe/silhouette edge pass capped at alpha 0.28; breach-triggered exposed interiors consume committed owner snapshots (damage in (0,1), proxy == 'breach-triangles')."
+  },
+  "tests": {
+    "nodeContracts": "tests/ag-dd12-camera-effects-delta.mjs + qa/adaptive-camera-contract.mjs + tests/c02-showcase-presentation.mjs + tests/disaster-realism.mjs + tests/dd06-integrated-disaster.mjs",
+    "nativeEdgeD3D11": "pending execution right after commit"
+  },
+  "gaps": [
+    "Does not admit R02's 23 held interior groups prematurely; awaits DD-10/DD-03 host ordering after R02 launcher delivery.",
+    "Day/night and explosion glow differences vs d08724b7 are documented with matched GTX 1070 captures."
+  ]
+}

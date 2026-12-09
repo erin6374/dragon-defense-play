@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0",
+  "assignment": "P13-D03-c02-integration",
+  "authorization": 7541963558,
+  "claim": 7370358579,
+  "hostBase": "310685d406d47b9b99082f282e82d6cfd7a86993",
+  "status": "detached host composition; not staging accepted",
+  "acceptedScope": "DD11 #7540605618 CAM-01 outline presentation and two QA aliases; original AG patch #7535677696, SHA256 12102880c844932d0fe46164e60592b5ed6363d65db534c28b9e44db378f7187 independently verified by DD11",
+  "sourceBlobs": {
+    "handoff/unity/ag-dd12-camera-effects-delta.json": null,
+    "src/game.js": "55d86fdd6a7ec78d1e26f5ca8e36411f94bc9d9a",
+    "src/rendering/expansion3-atmosphere-exp.js": "8c356fb0d748128d6c051aa1f663224b5212fe44",
+    "tests/ag-dd12-camera-effects-delta.mjs": null
+  },
+  "derivativeBlobs": {
+    "handoff/unity/ag-dd12-camera-effects-delta.json": "9c9479381467d8f11d910b64c90bedbc38145482",
+    "src/game.js": "698ccce5ae1d5abf9b5761e0dda00d2f1628780a",
+    "src/rendering/expansion3-atmosphere-exp.js": "bcd36136d22cbe465b5cd3f0f29353e4fb4fc9d3",
+    "tests/ag-dd12-camera-effects-delta.mjs": "664352a5aee37d33d87f39dde9a9886816f38940"
+  },
+  "stableIds": [
+    "exp3-corridor-outline-v1",
+    "CAMERA_MODES",
+    "disasterRealismStats",
+    "urbanLifeRealismStats"
+  ],
+  "coordinates": "Metres, Y up; Unity handedness conversion once; preserve camera eye/right/up/forward and projection.",
+  "canonicalOwners": "DD12 presentation, DD11 camera acceptance, DD03 host, DD10 geometry; no gameplay authority changes.",
+  "license": "Existing repository-authored shader and bridge only; no imported assets.",
+  "engineAdapter": "Depth-tested no-depth-write outline, day RGB/alpha correction; preserve reveal/occlusion and night color, use golden camera poses. No Unity implementation.",
+  "dependencies": [
+    "src/rendering/showcase-atmosphere.js",
+    "src/rendering/expanded-architecture.js",
+    "src/rendering/r02-a04-host.mjs",
+    "src/game.js"
+  ],
+  "tests": [
+    "Exact source context applied; recovered three producer blobs checked against abbreviated Git IDs; host game adapter two aliases only; producer Node/native evidence separate.",
+    "Run existing test with Three vendor hook, adaptive camera and combined R02 native day/night/aim/repair/reset."
+  ],
+  "gaps": [
+    "No native/browser/Node execution for detached host here; 23 interior holds unchanged; preserve first R02 release independent."
+  ]
+}
