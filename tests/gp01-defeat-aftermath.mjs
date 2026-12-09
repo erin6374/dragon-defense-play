@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {createDefeatAftermath} from '../src/simulation/defeat-aftermath.js';
+const a=createDefeatAftermath();
+assert.equal(a.begin('dragon',42,15),true);
+assert.equal(a.begin('school',0,1),false);
+for(let i=0;i<329;i++)assert.equal(a.step(),false);
+assert.equal(a.step(true),false);
+assert.equal(a.pending,true);
+assert.equal(a.step(),true);
+assert.equal(a.pending,false);
+assert.equal(a.snapshot.score,42);
+assert.equal(a.step(),false);
+a.reset();assert.equal(a.begin('school',5,2),true);
+assert.equal(a.snapshot.reason,'school');
+console.log('GP01 fixed tick regression passed');
