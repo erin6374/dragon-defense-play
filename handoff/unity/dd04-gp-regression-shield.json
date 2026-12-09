@@ -1,0 +1,18 @@
+{
+  "assignment": "P13-D07-GP01-GP03",
+  "claim": 7470560751,
+  "status": "candidate",
+  "sourceCommit": "cdfc6ea3dbd6b732de872ad30c5d5092ef3ceb16",
+  "hostBlob": "a1b4d2beb971cebe6a6afedaf5171f446bdd66b5",
+  "regressionCommit": "c909262dc28952830e86193fd7e8ce3e84436cb1",
+  "paths": [
+    "src/game.js",
+    "tests/integration-preview-regressions.mjs"
+  ],
+  "units": "seconds, metres, Y up",
+  "shield": "existing authoritative expiry; earned recharge 9s, cap 25s, no unlimited evacuation grant",
+  "owners": "DD04 scheduler/HUD/shield; DD06 contact; DD08 rescue; DD41 dragon; DD03 intake",
+  "tests": "15 extracted pause/radar assertions and 6 shield assertions executed in JS isolate; full Node/browser not run",
+  "gaps": "other shield grants, health, world-top, campaign, radar forecast performance, full freeze",
+  "license": "existing repository; no new assets"
+}
