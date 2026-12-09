@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { makeViewerBuilding } from './viewer-building-fit.js';
 import { containsParcel,touchesParcel } from '../simulation/viewer-parcels.js';
 import { createParcelDamageMask } from './parcel-damage-mask.js';
+import {structuralSections} from '../simulation/structural-sections.js';
 
 // Cull entire static parcel hierarchies only for a synchronous render pass.
  // Never change simulation visibility, damage, collision or other cameras.
@@ -35,7 +36,7 @@ export function createParcelRenderCuller(T,entries) {
  return {render,stats:()=>({...stats})};
 }
 
-export function createViewerCityModels(scene,city) {
+export function createViewerCityModels(scene,city,{onStructuralSection=null}={}) {
   const root=new THREE.Group();
   root.name='Broad Street Viewer buildings';
   scene.add(root);
@@ -107,8 +108,10 @@ export function createViewerCityModels(scene,city) {
     // damage to an adjacent footprint, even if geometry overlaps.
     const containsContact=ownsSweep?touchesParcel:containsParcel;
     if(!e||e.targetBuilding.damage>=1||!containsContact(e.targetBuilding,point.x,point.z))return 0;
+    const previous=e.targetBuilding.damage??0;
     city.impact(e.targetBuilding,point,radius,strength,{budget});
     apply(e,e.targetBuilding.damage);
+    if(onStructuralSection)for(const section of structuralSections(e.targetBuilding,previous,e.targetBuilding.damage,point))onStructuralSection(section);
     if(e.damage<1)stampImpact(e,point,radius,strength);
     return 1;
   }
