@@ -5010,7 +5010,8 @@ function showcaseContact(meteor,x,y,z,power,surfaceType){
  const contact=meteor.impactOwner;
  const roofY=contact?.kind==='school'?schoolBounds?.max?.y:contact?.building?.h;
  const atContact=contact?.point&&Math.abs(contact.point.y-y)<.2;
- if(surfaceType==='building'&&atContact&&Number.isFinite(roofY)&&Math.abs(contact.point.y-roofY)<.2)surfaceType='roof';
+ if(atContact&&['roof','facade'].includes(contact.surface))surfaceType=contact.surface;
+ else if(surfaceType==='building'&&atContact&&Number.isFinite(roofY)&&Math.abs(contact.point.y-roofY)<.2)surfaceType='roof';
  const surfaceY=surfaceType==='road'||surfaceType==='ground'? .12:(atContact?contact.point.y:y);
  const meta={kind:meteor.kind||'stone',surfaceType,surfaceY,eventId:`contact-${++showcaseContactSequence}`};
  showcaseLastContact={...meta,x,z};

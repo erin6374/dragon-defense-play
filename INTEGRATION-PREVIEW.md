@@ -59,3 +59,6 @@ Director's intake decisions and the private delivery record.
 
 ## FC private evaluation
 Includes accepted CAM-01, vehicle/audio recovery, Paulo presentation, contact surface metadata and optional PERF06 diagnostics. DD07 helper source is available to the canonical gameplay owner; regional scheduling, health regeneration, shield and other FC-G01–G11 work are not yet complete. R02 launcher and explicit rollback remain unchanged. The exact package SHA identifies the evaluation.
+
+### FC Evaluation 03 candidate
+Selective GP01 aftermath, wide geographic estimate radar, bounded earned shield, structural contact crumble and cinematic impact effects. PERF07 adapters are supplied but not connected to new traffic/parking render producers. Pending exact CI and native acceptance. Legacy ordered lifecycle investigation remains separate; no release certification.

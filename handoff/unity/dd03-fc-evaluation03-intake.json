@@ -1,0 +1,35 @@
+{
+  "assignment": "P13-D03-c02-integration",
+  "authorization": 7555973132,
+  "claim": 7370358579,
+  "base": "94091072b2948b38f9af74ff45fdc1c855b7993b",
+  "status": "isolated FC evaluation successor; no full acceptance yet",
+  "sourceCommits": {
+    "DD04": "ef77abb18f170a056475c56d23be349eaf5e487a",
+    "DD06": "99255c445461db31baabeec080a3e6514398df61",
+    "DD12": "0d6fdd169962ddd5f36df48c0088d268838aed5e",
+    "DD13": "7ed9944fee937a48f3f0ae1b16a59e0d9ca5dde6"
+  },
+  "integrationCommits": [
+    "6289b0949953ca6c048a3f7bd1f73a36327f8e03",
+    "684d5fb039ee8d4fabbfa1f1766720cc36098ce9"
+  ],
+  "stableIDs": "Existing collision owner IDs, meteor contact IDs, one scheduler, one createPerf01; no new damage authority or new asset IDs",
+  "units": "Metres, seconds, world Y up, existing local axes; Unity convert handedness once",
+  "license": "Repository-authored source, no external assets",
+  "owners": {
+    "scheduler": "DD04",
+    "damage": "DD06",
+    "presentation": "DD12",
+    "perf": "DD13",
+    "host": "DD03"
+  },
+  "hostAdaptation": "Preserve adaptiveCamera immediate reset alongside GP01 reset; use existing showcaseContact dispatch, prefer canonical roof/facade classification when contact matches, no second effects dispatch. DD06 pieces are non-authoritative visual/physical debris; PERF07 modules available, not activated by host.",
+  "tests": "Existing full compatibility and host tests plus GP01, integration regressions, DD06 contact outcome, DD12 fiery impact, PERF07 corridor fixtures. Separate exact ordered lifecycle trace branch on prior pin e3e63ea5007fc2c29ce1817bdf1051be4541ba98; preserve assertion.",
+  "gaps": [
+    "Sequential legacy-lifecycle failure not yet resolved; root cause pending exact trace",
+    "GP01 inner-loop freeze, full health/regeneration, shield HUD and geographic/world-top scheduler not complete",
+    "PERF07 caller adoption and native profiling outstanding",
+    "GTX1070 deferred, RTX exact combined verification pending"
+  ]
+}
