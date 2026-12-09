@@ -31,6 +31,8 @@ jobs:
           node tests/expanded-architecture-intake.mjs
           node tests/preview13-c02-startup.mjs
           if [ "$GITHUB_REF_NAME" = 'candidate/dd03-fc-playable' ]; then
+            node --experimental-default-type=module tests/gp01-defeat-aftermath.mjs
+            node tests/integration-preview-regressions.mjs
             node --experimental-default-type=module tests/dd07-meteor-geometry.mjs
             node --experimental-default-type=module tests/dd07-meteor-trajectory-v2.mjs
             node --experimental-default-type=module tests/dd41-paulo-presentation.mjs
