@@ -152,6 +152,7 @@ const externalUrl = argValue('--url', null);
 const queryOverride = argValue('--query', null);
 const skip15Sweep = process.argv.includes('--skip-15-sweep');
 const skipUninterrupted = process.argv.includes('--skip-uninterrupted');
+const onlyUninterrupted = process.argv.includes('--only-uninterrupted');
 await fs.mkdir(outDir, { recursive: true });
 
 const corpus = loadScenarioCorpus(corpusPath ? path.resolve(corpusPath) : undefined);
@@ -210,7 +211,7 @@ function makeTargetUrl(extra = {}) {
 
 try {
   // 1. Ordinary-input automated playthrough coverage across all 15 waves
-  if (!skip15Sweep) {
+  if (!skip15Sweep && !onlyUninterrupted) {
     const s = corpus.scenarios.find((x) => x.id === 'ordinary-15-wave-sweep');
     const context = await browser.newContext({ viewport: s.viewport, hasTouch: false, serviceWorkers: 'block' });
     const page = await context.newPage();
@@ -605,11 +606,12 @@ try {
     await waitBootReady(page);
 
     const startupInfo = await page.evaluate(() => {
-      const exp = window.__DD_QA.expandedArchitectureStats();
+      const q = window.__DD_QA;
+      const exp = q.expandedArchitectureStats?.();
       return {
-        combinedStartup: window.__DD_QA.combinedStartup(),
+        combinedStartup: q.combinedStartup ? q.combinedStartup() : null,
         expandedArch: exp ? { ...exp, renderedIdsCount: exp.renderedIds?.length ?? 0, renderedIds: undefined } : null,
-        structure: window.__DD_QA.snap().structure,
+        structure: q.snap().structure,
         startError: window.__DD_START_ERROR || null,
       };
     });
@@ -633,12 +635,15 @@ try {
     await page.keyboard.up('KeyA');
     await page.keyboard.up('KeyW');
 
-    // Ordinary-input Wave 1 meteor interception until natural Wave 2 transition (zero advanceWave calls)
+    // Ordinary-input uninterrupted progression Wave 1 -> Wave 2 -> Chapter Transition -> Wave 3 (zero advanceWave calls)
     let waveTransitionedAtStep = null;
-    let maxIntercepts = 0;
+    let wave3TransitionedAtStep = null;
+    let wave2CutsceneObserved = false;
+    let wave3Snapshot = null;
+    let lastState = null;
     let maxScore = 0;
     let heldMove = null;
-    for (let step = 0; step < 260; step++) {
+    for (let step = 0; step < 520; step++) {
       const state = await page.evaluate(() => {
         const q = window.__DD_QA;
         const sn = q.snap();
@@ -660,22 +665,51 @@ try {
           wave: sn.wave,
           active: sn.active,
           paused: sn.paused,
+          postCutsceneWave: sn.chapterTransition?.postCutsceneWave ?? null,
           score: sn.score,
           hp: sn.hp,
+          lives: sn.dragon.lives,
+          escort: sn.encounterGates?.escort ?? false,
+          powerHud: document.getElementById('power-status')?.textContent ?? null,
           dragonX: sn.dragon.x,
           dragonY: sn.dragon.y,
           pending: sn.campaign.remaining,
+          between: sn.campaign.between,
           activeMeteors: (sn.meteors || []).filter((m) => !m.grounded).length,
+          firstMeteor: activeM ? { x: +activeM.x.toFixed(1), y: +activeM.y.toFixed(1), stage: activeM.stage } : null,
           shots: q.inputEvidence().shots,
           aimScreen,
           targetX: activeM ? activeM.x : 0,
         };
       });
+      lastState = state;
       if (!state.active) break;
       maxScore = Math.max(maxScore, state.score || 0);
-      if (state.wave >= 2) {
+      if (state.wave >= 2 && waveTransitionedAtStep === null) {
         waveTransitionedAtStep = step;
+      }
+      if (state.wave >= 3) {
+        wave3TransitionedAtStep = step;
+        wave3Snapshot = { escort: state.escort, powerHud: state.powerHud, wave2CutsceneObserved };
         break;
+      }
+      if (state.paused && state.postCutsceneWave !== null) {
+        wave2CutsceneObserved = true;
+        if (heldMove) {
+          await page.keyboard.up(heldMove);
+          heldMove = null;
+        }
+        await page.keyboard.up('KeyW');
+        const skipBtn = page.locator('#cinematic-skip');
+        if (await skipBtn.isVisible().catch(() => false)) {
+          await skipBtn.click({ timeout: 5000 });
+        } else {
+          await page.evaluate(() => {
+            document.querySelector('#cinematic-skip')?.click();
+            document.querySelector('#campaign-transition button')?.click();
+          });
+        }
+        continue;
       }
       // Track target horizontally while holding altitude around 55-90m
       const desiredMove = state.targetX - state.dragonX > 8 ? 'KeyD' : state.targetX - state.dragonX < -8 ? 'KeyA' : null;
@@ -705,8 +739,15 @@ try {
       snap: window.__DD_QA.snap(),
       evidence: window.__DD_QA.inputEvidence(),
     }));
-    assert.ok(waveTransitionedAtStep !== null && postWaveSnap.snap.wave >= 2, 'Wave 1 transitioned naturally to Wave >= 2 without advanceWave');
-    assert.ok(postWaveSnap.evidence.shots >= 1 && maxScore > 0, `expected shots >= 1 and score > 0 during Wave 1, got shots=${postWaveSnap.evidence.shots}, maxScore=${maxScore}`);
+    assert.ok(
+      waveTransitionedAtStep !== null && postWaveSnap.snap.wave >= 2,
+      `Wave 1 transitioned naturally to Wave >= 2 without advanceWave; lastState=${JSON.stringify(lastState)}`
+    );
+    assert.ok(
+      wave3TransitionedAtStep !== null && postWaveSnap.snap.wave >= 3,
+      `Wave 2 transitioned naturally to Wave >= 3 without advanceWave; w2Step=${waveTransitionedAtStep}, lastState=${JSON.stringify(lastState)}`
+    );
+    assert.ok(postWaveSnap.evidence.shots >= 1 && maxScore > 0, `expected shots >= 1 and score > 0 across Waves 1-2, got shots=${postWaveSnap.evidence.shots}, maxScore=${maxScore}`);
 
     // Camera visibility + non-blank WebGL pixel sampling across adaptive modes
     const cameraChecks = await page.evaluate(() => {
@@ -729,19 +770,27 @@ try {
         }
         return { meanLuma: +(sum / 4).toFixed(2), spread: +(maxL - minL).toFixed(2) };
       };
-      const modes = ['adaptive', 'rooftop', 'close', 'architectural'];
-      const results = [];
-      for (const mode of modes) {
-        q.setAdaptiveCameraMode(mode, { immediate: true });
-        q.advanceSimulation(6);
-        results.push({
-          mode,
-          proj: q.cameraProjectionState(),
-          ...readLuma(),
-        });
+      if (typeof q.setAdaptiveCameraMode === 'function') {
+        const modes = ['adaptive', 'rooftop', 'close', 'architectural'];
+        const results = [];
+        for (const mode of modes) {
+          q.setAdaptiveCameraMode(mode, { immediate: true });
+          q.advanceSimulation(6);
+          results.push({
+            mode,
+            proj: q.cameraProjectionState?.() ?? { fov: window.__DD_CAMERA.fov, pos: window.__DD_CAMERA.position.toArray() },
+            ...readLuma(),
+          });
+        }
+        q.resetAdaptiveCamera?.();
+        return results;
       }
-      q.resetAdaptiveCamera();
-      return results;
+      q.advanceSimulation(6);
+      return [{
+        mode: 'default-perspective',
+        proj: { fov: window.__DD_CAMERA.fov, pos: window.__DD_CAMERA.position.toArray() },
+        ...readLuma(),
+      }];
     });
     assert.ok(cameraChecks.every((c) => c.meanLuma > 1 && c.spread > 0), 'all camera modes render non-blank frames');
 
@@ -830,34 +879,36 @@ try {
     const subsysFrames = await samplePerformanceAndMemory(page, 60);
     await context.close();
 
-    // Diagnostic Rollback & PERF01 Off Verification
+    // Diagnostic Rollback & PERF01 Off Verification (when combinedStartup/PERF01 is present)
     const rollbackChecks = [];
-    for (const label of ['perf01_off', 'a04_rollback']) {
-      const rbCtx = await browser.newContext({ viewport: { width: 1280, height: 720 }, hasTouch: false, serviceWorkers: 'block' });
-      const rbPage = await rbCtx.newPage();
-      const rbErrors = [];
-      rbPage.on('pageerror', (e) => rbErrors.push(String(e)));
-      const rbUrl = label === 'perf01_off'
-        ? makeTargetUrl({ perf01: 0 })
-        : makeTargetUrl({ a04Family: 0 });
-      await rbPage.goto(rbUrl, { waitUntil: 'domcontentloaded' });
-      await rbPage.waitForFunction(() => window.__DD_BOOT_OK === true && window.__DD_COMBINED_READY !== false && !document.querySelector('#start')?.disabled, null, {
-        timeout: 120000,
-      });
-      await rbPage.locator('#start').click({ timeout: 30000 });
-      await rbPage.waitForFunction(() => window.__DD_QA.snap().active === true, null, { timeout: 30000 });
-      const rbSnap = await rbPage.evaluate(() => {
-        const exp = window.__DD_QA.expandedArchitectureStats();
-        return {
-          active: window.__DD_QA.snap().active,
-          combinedStartup: window.__DD_QA.combinedStartup(),
-          expanded: exp ? { state: exp.state, counts: exp.counts, renderedIdsCount: exp.renderedIds?.length ?? 0 } : null,
-        };
-      });
-      assert.equal(rbSnap.active, true);
-      assert.deepEqual(rbErrors, []);
-      rollbackChecks.push({ label, ...rbSnap, errors: rbErrors });
-      await rbCtx.close();
+    if (startupInfo.combinedStartup) {
+      for (const label of ['perf01_off', 'a04_rollback']) {
+        const rbCtx = await browser.newContext({ viewport: { width: 1280, height: 720 }, hasTouch: false, serviceWorkers: 'block' });
+        const rbPage = await rbCtx.newPage();
+        const rbErrors = [];
+        rbPage.on('pageerror', (e) => rbErrors.push(String(e)));
+        const rbUrl = label === 'perf01_off'
+          ? makeTargetUrl({ perf01: 0 })
+          : makeTargetUrl({ a04Family: 0 });
+        await rbPage.goto(rbUrl, { waitUntil: 'domcontentloaded' });
+        await rbPage.waitForFunction(() => window.__DD_BOOT_OK === true && window.__DD_COMBINED_READY !== false && !document.querySelector('#start')?.disabled, null, {
+          timeout: 120000,
+        });
+        await rbPage.locator('#start').click({ timeout: 30000 });
+        await rbPage.waitForFunction(() => window.__DD_QA.snap().active === true, null, { timeout: 30000 });
+        const rbSnap = await rbPage.evaluate(() => {
+          const exp = window.__DD_QA.expandedArchitectureStats?.();
+          return {
+            active: window.__DD_QA.snap().active,
+            combinedStartup: window.__DD_QA.combinedStartup?.() ?? null,
+            expanded: exp ? { state: exp.state, counts: exp.counts, renderedIdsCount: exp.renderedIds?.length ?? 0 } : null,
+          };
+        });
+        assert.equal(rbSnap.active, true);
+        assert.deepEqual(rbErrors, []);
+        rollbackChecks.push({ label, ...rbSnap, errors: rbErrors });
+        await rbCtx.close();
+      }
     }
 
     assert.deepEqual(errors, []);
@@ -873,10 +924,12 @@ try {
       },
       progression: {
         waveTransitionedAtStep,
+        wave3TransitionedAtStep,
+        wave3Snapshot,
         finalWave: postWaveSnap.snap.wave,
         shots: postWaveSnap.evidence.shots,
-        wave1MaxScore: maxScore,
-        scoreAfterWave2Bonus: postWaveSnap.snap.score,
+        wave1to2MaxScore: maxScore,
+        scoreAtWave3: postWaveSnap.snap.score,
       },
       cameraChecks,
       dayNight,

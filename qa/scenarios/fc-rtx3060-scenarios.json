@@ -84,9 +84,9 @@
       "viewport": { "width": 1280, "height": 720 },
       "hasTouch": false,
       "seed": 20261214,
-      "waves": [1, 2],
+      "waves": [1, 2, 3],
       "assertions": [
-        "naturalWave1ToWave2TransitionWithoutAdvanceWave",
+        "naturalWave1ToWave2ToWave3TransitionWithoutAdvanceWave",
         "realMeteorInterceptsAndScoreIncrease",
         "dragonAnimationPoseDelta",
         "cameraVisibilityNonBlank",

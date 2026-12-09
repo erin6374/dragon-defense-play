@@ -134,6 +134,8 @@ test('FC-G03: helicopter rescue escort climbing corridor & safe-exit vs crash ac
 test('FC-G04: dragon health gauge & continuous regeneration vs discrete dragonLives', () => {
   const hasHealthGauge = /dragon-health|dragonHealthBar|id=["']dragon-hp/i.test(indexSrc) || /dragonHealth\b/.test(gameSrc);
   const hasRegen = /dragonRegen|regenerateDragonHealth/i.test(gameSrc);
+  const resetsHealth = gameSrc.includes('dragonHealth=100;dragonRegenDelay=0');
+  const hasRamCost = /PHYSICAL METEOR CONTACT/.test(gameSrc);
   assert.ok(gameSrc.includes('let ambulanceTimer=10;let helicopterTimer=8,crowdTimer=0,gasCooldown=0,dragonLives=3'));
   const gaps = [];
   if (!hasHealthGauge) gaps.push('no dedicated dragon-health gauge in HUD (uses discrete #lives = 3)');
@@ -142,6 +144,8 @@ test('FC-G04: dragon health gauge & continuous regeneration vs discrete dragonLi
     discreteLivesHudPresent: indexSrc.includes('id="lives"'),
     hasHealthGauge,
     hasRegen,
+    resetsHealth,
+    hasRamCost,
   }, gaps);
 });
 
