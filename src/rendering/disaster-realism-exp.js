@@ -618,7 +618,7 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
     slot.alpha = alpha;
   }
 
-  function spawnStreaks(x, y, z, count, power = 1.0, colorHex = 0xff8b28) {
+  function spawnStreaks(x, y, z, count, power = 1.0, colorHex = 0xff8b28, burning = false) {
     if (!isEnabled || isDisposed) return;
     const maxBudget = profile.maxStreaks;
     const num = Math.min(28, Math.max(2, Math.round(count)));
@@ -634,10 +634,10 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
       slot.y = Math.max(0.2, y + _rng() * 0.6);
       slot.z = z + (_rng() - 0.5) * 0.8;
       slot.vx = Math.cos(theta) * horiz;
-      slot.vy = up;
+      slot.vy = burning ? -up * 0.65 : up;
       slot.vz = Math.sin(theta) * horiz;
       slot.age = 0;
-      slot.life = 0.28 + _rng() * 0.45;
+      slot.life = burning ? 0.9 + _rng() * 1.15 : 0.28 + _rng() * 0.45;
       slot.width = 0.10 + _rng() * 0.14 * Math.min(1.6, power);
       slot.r = _col.r; slot.g = _col.g; slot.b = _col.b;
       slot.gravity = 16 + _rng() * 6;
@@ -690,6 +690,8 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
       ? kindOrMeta
       : (extraMeta && typeof extraMeta === 'object' ? { ...extraMeta, kind: kindOrMeta } : { kind: kindOrMeta });
 
+    if (![x, y, z, power].every(Number.isFinite)) return;
+    power = Math.max(0, Math.min(4, power));
     const kind = meta.kind || 'molten';
     // Resolve explicit gameplay surface rather than relying blindly on a y < 3.2 cutoff
     const surfaceType = meta.surfaceType || (y <= 0.9 ? 'ground' : 'building');
@@ -717,7 +719,22 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
     const streakCount = Math.round((6 + power * 11) * (profile.detail === 0 ? 0.55 : profile.detail === 1 ? 0.85 : 1.0));
     spawnStreaks(x, anchorY + 0.3, z, streakCount, Math.max(0.6, Math.min(1.8, power * 0.9)), spec.colorHex);
 
-    if ((surfaceType === 'ground' || surfaceType === 'road' || surfaceType === 'roof' || surfaceType === 'building' || surfaceType === 'expansion') && power >= 0.65) {
+    // FC-G07: visual-only incandescent fragments, bounded by existing pools.
+    const airborne = surfaceType === 'air' || surfaceType === 'intercept';
+    const elevated = surfaceType === 'roof' || surfaceType === 'facade' || surfaceType === 'building' || surfaceType === 'expansion';
+    const distant = surfaceType === 'skyline' || surfaceType === 'background';
+    if (power >= 0.65 && (airborne || elevated || distant || isSurfaceStrike)) {
+      spawnStreaks(x, anchorY, z, Math.round((5 + power * 5) * (profile.detail === 0 ? 0.5 : 1)), Math.min(1.8, power), 0xff8b28, true);
+      const n = profile.detail === 0 ? 1 : 3;
+      for (let i = 0; i < n; i++) {
+        spawnPlume(x, anchorY + 0.4, z, (_rng() - 0.5) * power, 3 + power * 2, (_rng() - 0.5) * power,
+          1.2 + power * 0.35, 0.8 + power, 3 + power * 3, 0.72, 1.0, 0.35, spec.smokeRgb, 'impact');
+      }
+      if (power >= 1.4 && !airborne) {
+        spawnRing(x, anchorY, z, Math.min(48, 10 + power * 9), 1.05, spec.colorHex, 0.18, 0.82);
+      }
+    }
+    if ((surfaceType === 'ground' || surfaceType === 'road' || elevated || distant) && power >= 0.65) {
       const sootCount = profile.detail === 0 ? 2 : 4;
       for (let i = 0; i < sootCount; i++) {
         const ang = (i / sootCount) * Math.PI * 2 + _rng() * 0.7;
