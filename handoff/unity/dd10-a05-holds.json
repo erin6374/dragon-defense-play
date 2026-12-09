@@ -1,0 +1,1434 @@
+{
+  "schemaVersion": "1.0",
+  "assignment": "P13-D06-ARCH-EXP",
+  "claim": 7416129036,
+  "authorization": 7535278916,
+  "exactCommit": "894280a6cf7562337036d77461552984abbcedcd",
+  "status": "held; source identities validated, no runtime admission",
+  "changedPaths": [
+    {
+      "path": "src/rendering/authored-corridor-a05-holds.mjs",
+      "gitBlob": "1464f964b0ba1a83ed254f25ab23926aefb29890"
+    }
+  ],
+  "sourcePins": {
+    "src/rendering/authored-corridor-geometry.mjs": "049a66e539521426410a6e2ba52bf2f69a5a79c9",
+    "src/rendering/authored-corridor-a02.mjs": "6acd2682aa6a380b699ba8764048ffa044a76131",
+    "src/rendering/authored-corridor-a03.mjs": "c75195f61c6a1249cc75d8ad47cd464c3ad52ca0",
+    "src/rendering/authored-corridor-a04.mjs": "c2e23035a32d2341afba58d4a86bd35146ca47b3",
+    "src/rendering/authored-corridor-a04b.mjs": "256386c9d355123c298dd1f1e1c9485d03626017",
+    "src/rendering/authored-corridor-a04c.mjs": "a3fef5f9d420d4c205d908d1ffca80b117e4d4d1"
+  },
+  "stableIds": [
+    {
+      "id": "osm-450683442:a04:A01-realm:0",
+      "sourceId": "osm-450683442",
+      "priorPartIndex": 0,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-450683442:a04:A01-realm:3",
+      "sourceId": "osm-450683442",
+      "priorPartIndex": 3,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-450683442:a04:A01-realm:6",
+      "sourceId": "osm-450683442",
+      "priorPartIndex": 6,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-450683442:a04:A01-realm:9",
+      "sourceId": "osm-450683442",
+      "priorPartIndex": 9,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-450683442:a04:A01-realm:12",
+      "sourceId": "osm-450683442",
+      "priorPartIndex": 12,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-450683442:a04:A01-realm:15",
+      "sourceId": "osm-450683442",
+      "priorPartIndex": 15,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-450683442:a04:A01-realm:18",
+      "sourceId": "osm-450683442",
+      "priorPartIndex": 18,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-786026732:a04:A01-realm:0",
+      "sourceId": "osm-786026732",
+      "priorPartIndex": 0,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-786026732:a04:A01-realm:3",
+      "sourceId": "osm-786026732",
+      "priorPartIndex": 3,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-786026732:a04:A01-realm:6",
+      "sourceId": "osm-786026732",
+      "priorPartIndex": 6,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-786026732:a04:A01-realm:9",
+      "sourceId": "osm-786026732",
+      "priorPartIndex": 9,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-786026732:a04:A01-realm:12",
+      "sourceId": "osm-786026732",
+      "priorPartIndex": 12,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-786026732:a04:A01-realm:15",
+      "sourceId": "osm-786026732",
+      "priorPartIndex": 15,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-786026732:a04:A01-realm:18",
+      "sourceId": "osm-786026732",
+      "priorPartIndex": 18,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-786026732:a04:A01-realm:21",
+      "sourceId": "osm-786026732",
+      "priorPartIndex": 21,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-786026732:a04:A01-realm:24",
+      "sourceId": "osm-786026732",
+      "priorPartIndex": 24,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-786026732:a04:A01-realm:27",
+      "sourceId": "osm-786026732",
+      "priorPartIndex": 27,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-786026732:a04:A01-realm:30",
+      "sourceId": "osm-786026732",
+      "priorPartIndex": 30,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-786026732:a04:A01-realm:33",
+      "sourceId": "osm-786026732",
+      "priorPartIndex": 33,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-786026732:a04:A01-realm:36",
+      "sourceId": "osm-786026732",
+      "priorPartIndex": 36,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-786026732:a04:A01-realm:39",
+      "sourceId": "osm-786026732",
+      "priorPartIndex": 39,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-786026732:a04:A01-realm:42",
+      "sourceId": "osm-786026732",
+      "priorPartIndex": 42,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-786026732:a04:A01-realm:45",
+      "sourceId": "osm-786026732",
+      "priorPartIndex": 45,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-973544569:a04:A01-realm:0",
+      "sourceId": "osm-973544569",
+      "priorPartIndex": 0,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-973544569:a04:A01-realm:3",
+      "sourceId": "osm-973544569",
+      "priorPartIndex": 3,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-973544569:a04:A01-realm:6",
+      "sourceId": "osm-973544569",
+      "priorPartIndex": 6,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-973544569:a04:A01-realm:9",
+      "sourceId": "osm-973544569",
+      "priorPartIndex": 9,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-973544569:a04:A01-realm:12",
+      "sourceId": "osm-973544569",
+      "priorPartIndex": 12,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-973544569:a04:A01-realm:15",
+      "sourceId": "osm-973544569",
+      "priorPartIndex": 15,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-973544569:a04:A01-realm:18",
+      "sourceId": "osm-973544569",
+      "priorPartIndex": 18,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-973544569:a04:A01-realm:21",
+      "sourceId": "osm-973544569",
+      "priorPartIndex": 21,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-973544569:a04:A01-realm:24",
+      "sourceId": "osm-973544569",
+      "priorPartIndex": 24,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "osm-973544569:a04:A01-realm:27",
+      "sourceId": "osm-973544569",
+      "priorPartIndex": 27,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "vac-356087:a04:A01-realm:0",
+      "sourceId": "vac-356087",
+      "priorPartIndex": 0,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "vac-356087:a04:A01-realm:3",
+      "sourceId": "vac-356087",
+      "priorPartIndex": 3,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "vac-517092:a04:A01-realm:0",
+      "sourceId": "vac-517092",
+      "priorPartIndex": 0,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "vac-517092:a04:A01-realm:3",
+      "sourceId": "vac-517092",
+      "priorPartIndex": 3,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "vac-517092:a04:A01-realm:6",
+      "sourceId": "vac-517092",
+      "priorPartIndex": 6,
+      "parts": 2,
+      "status": "held-original-placement",
+      "missing": [
+        "actual prior admission",
+        "measured terrain",
+        "live owner/route clearance"
+      ]
+    },
+    {
+      "id": "li-1074077:a04:interior",
+      "sourceId": "li-1074077",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          7.9303
+        ],
+        "y": [
+          0,
+          3.2467
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 5,
+      "sourceHeight": 9.74,
+      "frame": {
+        "origin": [
+          -810.49,
+          10.86
+        ],
+        "tangent": [
+          1,
+          0.0088
+        ],
+        "outward": [
+          0.0088,
+          -1
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1546951:a04:interior",
+      "sourceId": "li-1546951",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          7.5
+        ],
+        "y": [
+          0,
+          3.86
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 0,
+      "sourceHeight": 7.72,
+      "frame": {
+        "origin": [
+          -724.88,
+          10
+        ],
+        "tangent": [
+          1,
+          0.0027
+        ],
+        "outward": [
+          0.0027,
+          -1
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1050692:a04:interior",
+      "sourceId": "li-1050692",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          10.6307
+        ],
+        "y": [
+          0,
+          3.6033
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 1,
+      "sourceHeight": 10.81,
+      "frame": {
+        "origin": [
+          -397.41,
+          9.92
+        ],
+        "tangent": [
+          0.9999,
+          0.0113
+        ],
+        "outward": [
+          0.0113,
+          -0.9999
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1071545:a04:interior",
+      "sourceId": "li-1071545",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          8.7
+        ],
+        "y": [
+          0,
+          4.6
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 4,
+      "sourceHeight": 5.89,
+      "frame": {
+        "origin": [
+          -1006.3,
+          10.5
+        ],
+        "tangent": [
+          1,
+          0
+        ],
+        "outward": [
+          0,
+          -1
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1052295:a04:interior",
+      "sourceId": "li-1052295",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          9.6412
+        ],
+        "y": [
+          0,
+          3.32
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 8,
+      "sourceHeight": 6.64,
+      "frame": {
+        "origin": [
+          -498.89,
+          12.09
+        ],
+        "tangent": [
+          0.9999,
+          -0.0156
+        ],
+        "outward": [
+          -0.0156,
+          -0.9999
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1050689:a04:interior",
+      "sourceId": "li-1050689",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          5.1302
+        ],
+        "y": [
+          0,
+          3.67
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 2,
+      "sourceHeight": 14.68,
+      "frame": {
+        "origin": [
+          -402.54,
+          9.87
+        ],
+        "tangent": [
+          1,
+          0.0097
+        ],
+        "outward": [
+          0.0097,
+          -1
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1531016:a04:interior",
+      "sourceId": "li-1531016",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          6.3101
+        ],
+        "y": [
+          0,
+          3.73
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 3,
+      "sourceHeight": 14.92,
+      "frame": {
+        "origin": [
+          -339.13,
+          9.55
+        ],
+        "tangent": [
+          1,
+          0.0063
+        ],
+        "outward": [
+          0.0063,
+          -1
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1525353:a04:interior",
+      "sourceId": "li-1525353",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          8.21
+        ],
+        "y": [
+          0,
+          3.45
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 1,
+      "sourceHeight": 10.35,
+      "frame": {
+        "origin": [
+          -332.75,
+          10.43
+        ],
+        "tangent": [
+          1,
+          -0.0024
+        ],
+        "outward": [
+          -0.0024,
+          -1
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1508752:a04:interior",
+      "sourceId": "li-1508752",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          5.0405
+        ],
+        "y": [
+          0,
+          4.6
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 3,
+      "sourceHeight": 5.24,
+      "frame": {
+        "origin": [
+          -229.97,
+          11.06
+        ],
+        "tangent": [
+          0.9999,
+          0.0139
+        ],
+        "outward": [
+          0.0139,
+          -0.9999
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1000277:a04:interior",
+      "sourceId": "li-1000277",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          5.4501
+        ],
+        "y": [
+          0,
+          3.8133
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 1,
+      "sourceHeight": 11.44,
+      "frame": {
+        "origin": [
+          -224.93,
+          11.13
+        ],
+        "tangent": [
+          1,
+          0.0055
+        ],
+        "outward": [
+          0.0055,
+          -1
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1002672:a04:interior",
+      "sourceId": "li-1002672",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          5.04
+        ],
+        "y": [
+          0,
+          4.09
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 1,
+      "sourceHeight": 12.27,
+      "frame": {
+        "origin": [
+          -159.78,
+          11.99
+        ],
+        "tangent": [
+          1,
+          0.002
+        ],
+        "outward": [
+          0.002,
+          -1
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1006772:a04:interior",
+      "sourceId": "li-1006772",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          11.2304
+        ],
+        "y": [
+          0,
+          4.04
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 3,
+      "sourceHeight": 12.12,
+      "frame": {
+        "origin": [
+          26.37,
+          27.24
+        ],
+        "tangent": [
+          1,
+          0.008
+        ],
+        "outward": [
+          0.008,
+          -1
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1007161:a04:interior",
+      "sourceId": "li-1007161",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          5.14
+        ],
+        "y": [
+          0,
+          4.18
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 3,
+      "sourceHeight": 12.54,
+      "frame": {
+        "origin": [
+          -256.25,
+          10.85
+        ],
+        "tangent": [
+          1,
+          0.0019
+        ],
+        "outward": [
+          0.0019,
+          -1
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1508955:a04:interior",
+      "sourceId": "li-1508955",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          5.19
+        ],
+        "y": [
+          0,
+          4.0067
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 0,
+      "sourceHeight": 12.02,
+      "frame": {
+        "origin": [
+          -251.11,
+          10.86
+        ],
+        "tangent": [
+          1,
+          0.0019
+        ],
+        "outward": [
+          0.0019,
+          -1
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1002634:a04:interior",
+      "sourceId": "li-1002634",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          3.19
+        ],
+        "y": [
+          0,
+          4.05
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 6,
+      "sourceHeight": 16.2,
+      "frame": {
+        "origin": [
+          -153.78,
+          11.31
+        ],
+        "tangent": [
+          1,
+          0.0031
+        ],
+        "outward": [
+          0.0031,
+          -1
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1050694:a04:interior",
+      "sourceId": "li-1050694",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          10.5307
+        ],
+        "y": [
+          0,
+          3.54
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 1,
+      "sourceHeight": 10.62,
+      "frame": {
+        "origin": [
+          -386.78,
+          10.04
+        ],
+        "tangent": [
+          0.9999,
+          0.0114
+        ],
+        "outward": [
+          0.0114,
+          -0.9999
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1000278:a04:interior",
+      "sourceId": "li-1000278",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          29.3722
+        ],
+        "y": [
+          0,
+          3.9033
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 0,
+      "sourceHeight": 11.71,
+      "frame": {
+        "origin": [
+          -219.48,
+          11.16
+        ],
+        "tangent": [
+          0.9999,
+          0.0123
+        ],
+        "outward": [
+          0.0123,
+          -0.9999
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1002660:a04:interior",
+      "sourceId": "li-1002660",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          10.75
+        ],
+        "y": [
+          0,
+          3.9167
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 5,
+      "sourceHeight": 11.75,
+      "frame": {
+        "origin": [
+          -170.53,
+          11.97
+        ],
+        "tangent": [
+          1,
+          0.0019
+        ],
+        "outward": [
+          0.0019,
+          -1
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1525354:a04:interior",
+      "sourceId": "li-1525354",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          5.7901
+        ],
+        "y": [
+          0,
+          4.005
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 1,
+      "sourceHeight": 16.02,
+      "frame": {
+        "origin": [
+          -344.92,
+          9.51
+        ],
+        "tangent": [
+          1,
+          0.0069
+        ],
+        "outward": [
+          0.0069,
+          -1
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1546934:a04:interior",
+      "sourceId": "li-1546934",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          22.4101
+        ],
+        "y": [
+          0,
+          4.42
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 9,
+      "sourceHeight": 8.84,
+      "frame": {
+        "origin": [
+          -747.29,
+          9.94
+        ],
+        "tangent": [
+          1,
+          0.0027
+        ],
+        "outward": [
+          0.0027,
+          -1
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1546940:a04:interior",
+      "sourceId": "li-1546940",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          7.79
+        ],
+        "y": [
+          0,
+          3.3967
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 7,
+      "sourceHeight": 10.19,
+      "frame": {
+        "origin": [
+          -755.08,
+          9.92
+        ],
+        "tangent": [
+          1,
+          0.0026
+        ],
+        "outward": [
+          0.0026,
+          -1
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1546929:a04:interior",
+      "sourceId": "li-1546929",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          10.5209
+        ],
+        "y": [
+          0,
+          4.6
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 4,
+      "sourceHeight": 9.68,
+      "frame": {
+        "origin": [
+          -788.93,
+          9.72
+        ],
+        "tangent": [
+          0.9999,
+          0.0133
+        ],
+        "outward": [
+          0.0133,
+          -0.9999
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    },
+    {
+      "id": "li-1546936:a04:interior",
+      "sourceId": "li-1546936",
+      "parts": 12,
+      "openingSpan": {
+        "u": [
+          0,
+          23.3301
+        ],
+        "y": [
+          0,
+          3.7833
+        ],
+        "retainUpperWall": true,
+        "requiresExactShellEdgeCut": true
+      },
+      "edgeIndex": 3,
+      "sourceHeight": 11.35,
+      "frame": {
+        "origin": [
+          -778.41,
+          9.86
+        ],
+        "tangent": [
+          1,
+          0.0026
+        ],
+        "outward": [
+          0.0026,
+          -1
+        ]
+      },
+      "status": "held-interior-live-opening",
+      "missing": [
+        "exact live cut handle",
+        "active final geometry clearance",
+        "protected owner and terrain evidence"
+      ],
+      "interiorType": "generic typological; not verified plan"
+    }
+  ],
+  "licenseAttribution": "Existing project source geometry; interiors generic typological, not verified plans; no new asset import.",
+  "coordinates": {
+    "units": "metres",
+    "axes": "viewer local x,y,z, Y up, Three.js right-handed; facade u,y,n frames; root [255.88,-.34,22.06] once",
+    "pivot": "existing source frame and owner",
+    "unity": "preserve frame, opening, source ID and exact owner; consistent handedness conversion"
+  },
+  "dependencies": [
+    "A01–A04C source",
+    "actual prior admission",
+    "actual wall-cut witness",
+    "live clearance and terrain"
+  ],
+  "canonicalOwners": {
+    "geometry": "DD10",
+    "renderer": "DD03",
+    "simulation": "unchanged existing owner IDs"
+  },
+  "engineAdapters": {
+    "browser": "testA05HeldGroups, existing mapActiveParts",
+    "unity": "mirror same gate using actual active mesh/opening identity and live collision/clearance evidence; no admission solely from source"
+  },
+  "tests": {
+    "connectorV8": 216,
+    "repeatReadback": 216,
+    "fixtureSeeds": "exact existing groups, missing/protected/clearance synthetic controls",
+    "nativeUnity": false,
+    "actualAdmissions": 0
+  },
+  "gaps": [
+    "38 original unadmitted realm groups remain held",
+    "23 interior assemblies/276 parts remain held",
+    "actual site and wall-cut evidence needed; no forced admission"
+  ]
+}
