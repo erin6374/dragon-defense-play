@@ -6455,15 +6455,15 @@ function update(dt){if(defeatAftermath.pending){if(paused)return;const done=defe
  scene.add(mesh);
  const hp=isGiant?Math.max(4,Math.ceil(size*1.3)):Math.max(2,Math.ceil(size*1.1));
  meteors.push({kind,mesh,target:new THREE.Vector3(x+(Math.random()-0.5)*30,0.5,z),vel:new THREE.Vector3((Math.random()-0.5)*4,isGiant?-11:-15,0),trail:0,hp,size,damage:isGiant?2.5:1.0,burning:kind==='molten'||kind==='flaming',largeSplitter:isGiant});
-},(reason)=>{if(!freeFlightMode)stunDragon(reason||'SATELLITE ELECTRICAL DEFENSE GRID');});if(active){neighborhood.school.damage=schoolDamage;hp=Math.max(0,Math.round((1-schoolDamage)*100));}updateNight(dt);if(performanceLab.isEnabled('weather'))cinematicWeather.update(dt,wave,dayDarkness(wave));if(performanceLab.isEnabled('particles'))updateEffects(dt);foregroundMeteors?.update(dt,elapsed,(x,y,z)=>flashAt(x,y,z,.42));
- if(secondaryEscortTimer>0){secondaryEscortTimer-=dt;if(secondaryEscortTimer<=0&&!evacuationChapter?.isActive()){const rNum=wave===7?1:wave===9?2:wave===12?3:4;evacuationChapter?.startSecondaryEscort(rNum);}} evacuationChapter?.update(dt,elapsed,meteors);if(performanceLab.isEnabled('fires'))updateFires(dt);if(active&&performanceLab.isEnabled('traffic'))updateCars(dt);helicopterRescue.update(dt);updateEmergencyLighting();updateBuildingElectricalShorts(dt);}else{
+},(reason)=>{if(active&&!freeFlightMode)stunDragon(reason||'SATELLITE ELECTRICAL DEFENSE GRID');});if(!active)return;if(active){neighborhood.school.damage=schoolDamage;hp=Math.max(0,Math.round((1-schoolDamage)*100));}updateNight(dt);if(performanceLab.isEnabled('weather'))cinematicWeather.update(dt,wave,dayDarkness(wave));if(performanceLab.isEnabled('particles'))updateEffects(dt);foregroundMeteors?.update(dt,elapsed,(x,y,z)=>flashAt(x,y,z,.42));
+ if(secondaryEscortTimer>0){secondaryEscortTimer-=dt;if(secondaryEscortTimer<=0&&!evacuationChapter?.isActive()){const rNum=wave===7?1:wave===9?2:wave===12?3:4;evacuationChapter?.startSecondaryEscort(rNum);}} evacuationChapter?.update(dt,elapsed,meteors);if(!active)return;if(performanceLab.isEnabled('fires'))updateFires(dt);if(!active)return;if(performanceLab.isEnabled('traffic'))updateCars(dt);if(!active)return;helicopterRescue.update(dt);if(!active)return;updateEmergencyLighting();updateBuildingElectricalShorts(dt);}else{
  hp=100;schoolDamage=0;remaining=0;spawnTimer=9999;updateEffects(dt);
  trainingMissions.update(dt,{dragonPos:dragon.position,dragonVelX,dragonVelY,dragonSpeed:Math.hypot(dragonVelX,dragonVelY),isGasDeployed:gasPose>0&&!gasHolding,hasBusterCollided:busterRamCollided,meteorsList:meteors});
  }}if(!active||paused){
  // A fatal school impact ends gameplay immediately, but the visible gravity
  // cascade must finish on the same fixed simulation clock. Do not advance
  // controls, campaign, damage or scoring in this presentation-only path.
- if(!active&&!paused&&schoolDamage>=1){
+ if(!active&&!paused&&schoolDamage>=1&&!defeatAftermath.snapshot){
   cinematicFX.begin(dt);
   schoolReconstruction?.update(dt);
   if(performanceLab.isEnabled('particles'))updateEffects(dt);
@@ -6472,7 +6472,7 @@ function update(dt){if(defeatAftermath.pending){if(paused)return;const done=defe
 if(!freeFlightMode&&active&&neighborhoodHealth()<=0){hp=0;gameOver();return;}
  if(!active&&impactMarker)impactMarker.visible=false;
  if(targetingReticle)targetingReticle.visible=false;
- if(!paused&&neighborhoodHealth()===0&&performanceLab.isEnabled('backgroundMeteors')){
+ if(!paused&&!defeatAftermath.snapshot&&neighborhoodHealth()===0&&performanceLab.isEnabled('backgroundMeteors')){
   updateSkyBursts(dt);updateDistantMeteors(dt);escalateBackgroundNeighborhood(dt);
  }
  return;
