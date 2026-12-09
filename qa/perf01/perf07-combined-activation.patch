@@ -1,0 +1,18 @@
+diff --git a/src/game.js b/src/game.js
+--- a/src/game.js
++++ b/src/game.js
+@@ -76,1 +76,2 @@
+-import {createVehicleGeometryCache} from './rendering/perf01/vehicle-geometry.js';
++import {createVehicleGeometryCache} from './rendering/perf01/vehicle-geometry.js';
++import {createCorridorDrawAdapter} from './rendering/perf01/corridor-draw-adapter.js';
+@@ -7785,1 +7786,1 @@
+- try{northBroadModels.renderCuller.render(renderCamera,()=>debrisRenderBatch.render(debris,()=>renderer.render(scene,renderCamera),{enabled:debrisBatchEnabled,shadows:renderer.shadowMap.enabled,allowShadowNeutral:perf01Enabled}),{enabled:parcelRenderCullEnabled,shadows:renderer.shadowMap.enabled,allowShadowNeutral:perf01Enabled});}finally{if(grade){sun.color.copy(t04SavedSun);ambience.color.copy(t04SavedAmbient);sun.intensity=t04SavedSunIntensity;ambience.intensity=t04SavedAmbientIntensity;}}const renderMs=performance.now()-renderStart;const renderEndUTC=Date.now();if(renderMs>=100){diagnosticFrames.rendererBlocks100++;diagnosticFrames.maxRendererBlockMs=Math.max(diagnosticFrames.maxRendererBlockMs,renderMs);diagnosticFrames.lastRendererBlockUTC=renderEndUTC;}window.__DD_LAST_RENDER_UTC=renderEndUTC;diagnosticFrames.rendered++;diagnosticFrames.lastRenderUTC=window.__DD_LAST_RENDER_UTC;const captureStart=performance.now();captureLab.afterRender();const captureEnd=performance.now();
++ try{northBroadModels.renderCuller.render(renderCamera,()=>debrisRenderBatch.render(debris,()=>corridorDraw?corridorDraw.render([...cars.map(c=>c.root),...parkedCars.filter(c=>!c.destroyed).map(c=>c.root),...(performanceLab.isEnabled('backgroundBuildings')?[scene.getObjectByName('DD-10 expanded architecture')]:[])],()=>renderer.render(scene,renderCamera),{camera:renderCamera}):renderer.render(scene,renderCamera),{enabled:debrisBatchEnabled,shadows:renderer.shadowMap.enabled,allowShadowNeutral:perf01Enabled}),{enabled:parcelRenderCullEnabled,shadows:renderer.shadowMap.enabled,allowShadowNeutral:perf01Enabled});}finally{if(grade){sun.color.copy(t04SavedSun);ambience.color.copy(t04SavedAmbient);sun.intensity=t04SavedSunIntensity;ambience.intensity=t04SavedAmbientIntensity;}}const renderMs=performance.now()-renderStart;const renderEndUTC=Date.now();if(renderMs>=100){diagnosticFrames.rendererBlocks100++;diagnosticFrames.maxRendererBlockMs=Math.max(diagnosticFrames.maxRendererBlockMs,renderMs);diagnosticFrames.lastRendererBlockUTC=renderEndUTC;}window.__DD_LAST_RENDER_UTC=renderEndUTC;diagnosticFrames.rendered++;diagnosticFrames.lastRenderUTC=window.__DD_LAST_RENDER_UTC;const captureStart=performance.now();captureLab.afterRender();const captureEnd=performance.now();
+@@ -7789,1 +7790,1 @@
+-   frameMs:+(dt*1000).toFixed(1),recording:captureLab.isRecording(),stallCount:frameHealth.summary().totalLongFrames,parcelRenderCulling:northBroadModels.renderCuller.stats(),debrisRenderBatch:debrisRenderBatch.stats()};
++   frameMs:+(dt*1000).toFixed(1),recording:captureLab.isRecording(),stallCount:frameHealth.summary().totalLongFrames,parcelRenderCulling:northBroadModels.renderCuller.stats(),debrisRenderBatch:debrisRenderBatch.stats(),perf07Corridor:corridorDraw?.stats()??null};
+@@ -7805,1 +7806,3 @@
+-let perf01;
++let perf01;
++const corridorDraw=perf01Enabled&&previewOptions.get('perf07Corridor')==='1'?createCorridorDrawAdapter(THREE,scene):null;
++window.addEventListener('pagehide',event=>{if(!event.persisted)corridorDraw?.dispose();});
