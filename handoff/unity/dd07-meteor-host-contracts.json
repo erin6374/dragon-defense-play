@@ -1,0 +1,41 @@
+{
+  "assignment": "P13-D03-meteor-encounters",
+  "claim": 7337158509,
+  "status": "isolated candidate",
+  "base": "55ff3db9b8ca7cb3441495d511634728b2915b08",
+  "sourceCommits": [
+    "510e1c72892e6c9f8f4ce1fd7f598c7c40962e94",
+    "a6f0ff1412a68cd4c2a24981c424bca3c6a74e53"
+  ],
+  "fixtureCommit": "379352d8f43ad26f673440ccda267d427e4ba2d1",
+  "blobs": {
+    "src/simulation/meteor-stream-forecast.js": "37d9fa381b0cb9d67d4b24d06b81c78527b5b1d1",
+    "src/simulation/meteor-admission-contracts.js": "3ddd9b74198e709739a4571104ee0ff8bb370f21",
+    "tests/dd07-meteor-host-contracts.mjs": "14fd247c7224d0183a987d2903ab076c3c43409f"
+  },
+  "dependencies": [
+    "meteor-encounters.js",
+    "meteor-geometry-helpers.js",
+    "meteor-trajectory-v2.js",
+    "meteor-finale-contracts.js"
+  ],
+  "units": "metres seconds Y-up; explicit host handedness conversion",
+  "owners": {
+    "DD04": "scheduler and atomic transaction commit; reserve slots, revalidate current snapshot, apply hp phase children and event key together; no old emitter in parallel",
+    "DD06": "read-only canonical first swept contact trace, regionId ownerId fraction",
+    "DD12": "present admitted children only",
+    "DD03": "selective intake and rollback",
+    "DD40": "portable event mapping"
+  },
+  "tests": "57/57 adapted V8 assertions, no new Node/native/browser execution",
+  "limitations": [
+    "streaming forecast retains no sample array but per-tick vectors still allocated; aim solver still allocates samples",
+    "wind callback must be deterministic, no future wind inferred",
+    "pre-entry reachability assumes unobstructed sequential axes, no acceleration",
+    "transaction validation assumes trusted immutable proposal, no actual host commit",
+    "campaign annotations provisional; no W15 scheduler replacement",
+    "actual canonical geometry and Gemini/RTX trace schema not verified"
+  ],
+  "license": "repository source only",
+  "resume": "actual owner trace adapter and host atomic admission integration fixtures, real geometry and native parity; no shared runtime writes"
+}
