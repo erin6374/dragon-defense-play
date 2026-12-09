@@ -13,12 +13,7 @@ export function straightAhead(track,s,dist=12){
 export function stepRacer(a,track,dt,blocked,surface){
  dt=clamp(dt,0,.1);
  const lane=a.lane??0,prev={...a},pass=a.pass??false;
- const centerBlocked=Array.from({length:12},(_,i)=>i+1).some(d=>blocked(lanePose(track,a.s+d),prev));
- const clearLane=(offset)=>{for(let d=0;d<=12;d+=.5){const q=lanePose(track,a.s+d,offset);if(surface(q.x,q.z)!=='road'||blocked(q,prev))return false;}return true;};
- const straight=straightAhead(track,a.s,Math.max(18,a.speed*2.5));
- let targetLane=0;
- if(straight&&(centerBlocked||pass)&&clearLane(PASS_OFFSET))targetLane=PASS_OFFSET;
- if(pass&&!centerBlocked&&clearLane(0))targetLane=0;
+ const targetLane=choosePassLane(a,track,blocked,surface),centerBlocked=targetLane!==0;
  // Lateral movement is rate-limited and continuously sampled, not a teleport.
  const lateralRate=Math.min(1.25,Math.abs(a.speed)*.5);const nextLane=lane+clamp(targetLane-lane,-lateralRate*dt,lateralRate*dt);
  const ahead=track.at(a.s+Math.max(3,a.speed*.8)),now=track.at(a.s),curve=Math.abs(Math.atan2(Math.sin(ahead.yaw-now.yaw),Math.cos(ahead.yaw-now.yaw)));
@@ -39,7 +34,7 @@ export function stepRacer(a,track,dt,blocked,surface){
   pose=q;moved=distance*t;offset=lane+(nextLane-lane)*t;
  }
  // Offset may remain nonzero near a bend if blocked; the sweeps still enforce clearance.
- return {...a,...pose,s:a.s+moved,speed,lane:offset,pass:targetLane>0||offset>.05,distance:a.distance+moved,stalled:moved<.001?(a.stalled||0)+dt:0,passes:(a.passes||0)+Number(lane>.3&&offset<=.3&&!centerBlocked)};
+ return {...a,...pose,s:a.s+moved,speed,lane:offset,pass:Math.abs(targetLane)>0||Math.abs(offset)>.05,distance:a.distance+moved,stalled:moved<.001?(a.stalled||0)+dt:0,passes:(a.passes||0)+Number(Math.abs(lane)>.3&&Math.abs(offset)<=.3&&!centerBlocked)};
 }
 export function makePedRoutes(parts,ox,oz,blocked,limit=14){
  const routes=[];
@@ -151,3 +146,11 @@ export function circleEntryBlocked(from,to,actors,margin=.65){
 export function cockpitPose(car,eye,look=0,tilt=0){const f=forward(car.yaw),g=forward(car.yaw+look);return {x:car.x+f.x*.55-f.z*.32,y:car.heave+eye+Math.sin(car.pitch||0)*.55-Math.sin(car.roll||0)*.32,z:car.z+f.z*.55+f.x*.32,gazeX:g.x,gazeZ:g.z,slope:Math.tan(tilt)+Math.sin(car.pitch||0)*.45};}
 export function chasePosition(car,look,blocked){const f=forward(car.yaw+look),distance=6.8+Math.min(3,Math.abs(car.speed)*.12);return cameraClip(car,{x:car.x-f.x*distance,z:car.z-f.z*distance},blocked);}
 export function hazardEscapeBlocked(from,to,hazards,margin=.32){return circleEntryBlocked(from,to,hazards,margin);}
+
+// Local-only right-of-way policy. Responders are existing synthetic snapshots.
+export function emergencyYield(p,responders){const f=forward(p.yaw);return responders.some(v=>{const g=forward(v.yaw),dx=p.x-v.x,dz=p.z-v.z,along=dx*g.x+dz*g.z,lateral=Math.abs(dx*g.z-dz*g.x);return along>0&&along<28&&lateral<4.2&&f.x*g.x+f.z*g.z>.5;});}
+export function pedestrianAlert(p,responders){return responders.some(v=>vehicleClearance(p,v)<2.4);}
+export function localVehicleTarget(agent,responders,hazards){const warning=nearbyHazard(agent,hazards,[]);const cap=warning?Math.max(2,Math.min(agent.target,warning.distance*.65)):agent.target;return emergencyYield(agent,responders)?0:cap;}
+export function stepCivilian(a,track,dt,blocked,responders,hazards,step){const target=localVehicleTarget(a,responders,hazards);const n=step({...a,target},track,dt,blocked);return {...n,target:a.target,yielding:target===0&&a.target>0};}
+export function stepStreetPedestrian(p,dt,blocked,hazards,responders){const n=stepPed(p,dt,blocked,hazards);if(!n.panicked&&pedestrianAlert(p,responders))return {...p,moving:false,yielding:true};return {...n,yielding:false};}
+export function choosePassLane(a,track,blocked,surface){const look=Math.max(12,a.speed*a.speed/9+2),centerBlocked=Array.from({length:Math.ceil(look)},(_,i)=>i+1).some(d=>blocked(lanePose(track,a.s+d),a));const clearLane=o=>{for(let d=0;d<=look;d+=.5){const q=lanePose(track,a.s+d,o);if(surface(q.x,q.z)!=='road'||blocked(q,a))return false;}return true;};if(!straightAhead(track,a.s,Math.max(18,a.speed*2.5)))return 0;if(!centerBlocked&&clearLane(0))return 0;const preferred=(a.lane||0)<-.1?-PASS_OFFSET:PASS_OFFSET;for(const o of [preferred,-preferred])if(clearLane(o))return o;return 0;}

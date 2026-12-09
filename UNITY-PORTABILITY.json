@@ -1,115 +1,100 @@
 {
   "schema": "lse.unity-portability/1",
-  "exact_source_sha": "6ae489544c94eeefd2e7c11451abfa3b9ab6d2a5",
-  "candidate_accepted_held_status": "candidate; no Unity native acceptance",
+  "assignment": "Live Street Explorer independent existing authority",
+  "exact_source_sha": "fc853a5d27ab0ed24362b12703320102809ce08a",
+  "candidate_accepted_held_status": "candidate; no native Unity acceptance",
   "changed_paths": [
     "experiments/live-street-explorer/README.md",
     "experiments/live-street-explorer/Start-Street-Explorer.cmd",
-    "experiments/live-street-explorer/driving.mjs",
     "experiments/live-street-explorer/index.html",
-    "experiments/live-street-explorer/milestone14.test.mjs",
+    "experiments/live-street-explorer/milestone15.test.mjs",
     "experiments/live-street-explorer/serve_explorer.py",
     "experiments/live-street-explorer/street-life.mjs",
-    "experiments/live-street-explorer/street-simulation.mjs",
     "experiments/live-street-explorer/test_release_browser.py"
   ],
   "stable_asset_owner_component_ids": [
-    "lse.vehicle.fixedstep",
-    "lse.traffic.path",
-    "lse.camera.cockpit",
-    "lse.camera.chase",
-    "lse.pedestrian.route",
+    "lse.traffic.rightofway",
+    "lse.racing.passlane",
+    "lse.pedestrian.yield",
     "lse.hazard.local",
     "lse.observer.synthetic"
   ],
   "source_and_derivative_hashes": [
     {
       "path": "experiments/live-street-explorer/README.md",
-      "gitBlob": "9a00a17690e30f4352ea5493340fb604f9afc18b",
-      "bytes": 52729,
-      "previousGitBlob": "57866ad709268ce0e4885b495f01530a2b7e36b6"
+      "gitBlob": "be2b5445c8c85c82996f75715ba6d72a1e47bcf2",
+      "bytes": 53118,
+      "previousGitBlob": "9a00a17690e30f4352ea5493340fb604f9afc18b"
     },
     {
       "path": "experiments/live-street-explorer/Start-Street-Explorer.cmd",
-      "gitBlob": "2a427af0f1260f7ca74fae391f4d413a34386059",
+      "gitBlob": "5aa0dcaaf1fca213b0bbe2f3699420b940ab71d0",
       "bytes": 1013,
-      "previousGitBlob": "e39766d5e3a4e924f7de86e8cfc7c5d34014b61f"
-    },
-    {
-      "path": "experiments/live-street-explorer/driving.mjs",
-      "gitBlob": "97e743b0277251d447bb7c633dedb515c30bce85",
-      "bytes": 5884,
-      "previousGitBlob": "8f3cfabcf6dcade498e737eca45b668b29d02ed1"
+      "previousGitBlob": "2a427af0f1260f7ca74fae391f4d413a34386059"
     },
     {
       "path": "experiments/live-street-explorer/index.html",
-      "gitBlob": "c4d774796b600b22d61a5b6c86b28a5da5b3afde",
-      "bytes": 61089,
-      "previousGitBlob": "c05e6b2236ef07211a411d3a657ecc4f8790febd"
+      "gitBlob": "d2fd69857f4e533f601fea2a74dfd1efbcab0d01",
+      "bytes": 61372,
+      "previousGitBlob": "c4d774796b600b22d61a5b6c86b28a5da5b3afde"
     },
     {
-      "path": "experiments/live-street-explorer/milestone14.test.mjs",
-      "gitBlob": "b3c1936aecaf83bc76ac11e73668d94e78477149",
-      "bytes": 1790,
+      "path": "experiments/live-street-explorer/milestone15.test.mjs",
+      "gitBlob": "69df960073937f6c94e26c3dc4205cfc2cc36076",
+      "bytes": 2065,
       "previousGitBlob": null
     },
     {
       "path": "experiments/live-street-explorer/serve_explorer.py",
-      "gitBlob": "1b2a9cff551a2f7546339bc40fa486c98dd85ed2",
+      "gitBlob": "219cc913d1a10e5b21b2eecf24c97927cc120cfd",
       "bytes": 5236,
-      "previousGitBlob": "802ac9266daed9364099a8ef653330dc62221217"
+      "previousGitBlob": "1b2a9cff551a2f7546339bc40fa486c98dd85ed2"
     },
     {
       "path": "experiments/live-street-explorer/street-life.mjs",
-      "gitBlob": "f58a707ec75db5fa26f79c24567c2b4a596a5cb9",
-      "bytes": 12150,
-      "previousGitBlob": "2343b5128d99a72b52d61731754e9a615e94577d"
-    },
-    {
-      "path": "experiments/live-street-explorer/street-simulation.mjs",
-      "gitBlob": "05e3fc4b0c16d88b473d6a7e576fc904b3e10d66",
-      "bytes": 7419,
-      "previousGitBlob": "25698419ac4c526adb3d7b363fab7efcd6b51942"
+      "gitBlob": "bf1e0a1a21cb4663e5aaa2d3a1aea383ce45025b",
+      "bytes": 13517,
+      "previousGitBlob": "f58a707ec75db5fa26f79c24567c2b4a596a5cb9"
     },
     {
       "path": "experiments/live-street-explorer/test_release_browser.py",
-      "gitBlob": "d4d31d8eed43538f5a3a18d3a75f9b1e2bc78375",
+      "gitBlob": "54c4a270f77054869bf88128152df2aca86dc00c",
       "bytes": 5212,
-      "previousGitBlob": "512ed3a806c489be5f0b6cd05433cd7fae36506c"
+      "previousGitBlob": "d4d31d8eed43538f5a3a18d3a75f9b1e2bc78375"
     }
   ],
-  "license_attribution": "Existing repository source and asset attribution retained; no new third-party assets; original asset licenses not independently re-audited.",
+  "license_attribution": "Existing attribution retained; no added external assets; original license inventory not independently reaudited.",
   "units_axes_pivots": {
     "units": "metres, seconds, radians",
     "up": "+Y",
     "vehicleForward": "+X",
     "forwardFormula": "cos(yaw),0,-sin(yaw)",
-    "pivot": "vehicle centre; cockpit offset .55 forward/.32 right",
+    "pivot": "vehicle centre",
     "canonicalOffset": [
       255.88,
       -0.34,
       22.06
     ],
     "terrainDatum": -0.58,
-    "unityConversion": "Validate handedness and asymmetric landmarks; do not apply offset twice."
+    "unityConversion": "Validate handedness and asymmetric landmarks; never apply horizontal and expanded offsets twice."
   },
   "dependencies_and_event_contracts": [
-    "driving.mjs fixed 120Hz runtime",
-    "street-simulation.mjs traffic 30Hz",
-    "street-life.mjs camera/pedestrian helpers",
-    "existing synthetic lse.observer/1 and lse.shared/1 unchanged",
-    "existing map and owner IDs unchanged"
+    "experiments/live-street-explorer/street-life.mjs",
+    "experiments/live-street-explorer/street-simulation.mjs",
+    "experiments/live-street-explorer/driving.mjs",
+    "existing lse.observer/1 and lse.shared/1 synthetic responder/hazard snapshots; no new ownership",
+    "30Hz traffic/pedestrians,120Hz vehicle"
   ],
-  "engine_specific_adapters": "Three.js camera and DOM/fetch only in index.html; migrate pure helpers to C# and use explicit fixed ticks.",
+  "engine_specific_adapters": "Pure right-of-way, pedestrian and pass-lane functions port to C#; browser DOM and Three.js presentation remain index.html.",
   "test_seeds_traces": [
-    "milestone14.test.mjs deterministic obstacle x>12, route endpoint 10, cockpit pitch .1, debris radius 1; 11/11 adapted V8 assertions",
-    "Contact latch correction: driving.test.mjs 21/21 and milestone14 11/11 adapted execution; sustained wall/curb contact remains single impact, deliberate reverse releases."
+    "milestone15.test.mjs deterministic 14/14 adapted assertions: responder rear x=-8, obstacle x=4..15, lateral lane ±2.65m, pedestrian route -20..20; 180+120 fixed traffic ticks"
   ],
   "unverified_gaps": [
     "native CI pending",
     "physical Android",
-    "manual player race",
-    "authoritative producer and full map parity",
-    "Unity import and golden trace parity"
+    "manual race",
+    "authoritative synchronization",
+    "full neighborhood runtime parity",
+    "native Unity import and trace parity"
   ]
 }

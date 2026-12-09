@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {stadium,agent,updateAgent} from './street-simulation.mjs';
+import {emergencyYield,pedestrianAlert,localVehicleTarget,stepCivilian,stepStreetPedestrian,choosePassLane,stepRacer,PASS_OFFSET} from './street-life.mjs';
+const track=stadium(),road=()=> 'road',clear=()=>false,v={x:-8,z:11.5,yaw:0},a={...agent('civil',track,0,8),speed:5},p={id:'p',x:0,z:11.5,dir:1,phase:0,route:{x0:-20,x1:20,z:11.5}};
+const near={x:-1,z:11.5,yaw:0},h={x:10,z:11.5,radius:2};
+let yielded=a;for(let i=0;i<180;i++)yielded=stepCivilian(yielded,track,1/30,clear,[v],[],updateAgent);
+let resumed=yielded;for(let i=0;i<120;i++)resumed=stepCivilian(resumed,track,1/30,clear,[],[],updateAgent);
+const laneBlocked=q=>q.x>4&&q.x<15&&q.z>=11.5-.2;
+const racer={...a,s:0,lane:0};
+const checks=[['same lane responder behind requests yield',emergencyYield(a,[v])],['opposing responder ignored',!emergencyYield(a,[{...v,yaw:Math.PI}])],['other lane ignored',!emergencyYield(a,[{...v,z:22}])],['ahead responder not a rear priority request',!emergencyYield(a,[{...v,x:8}])],['debris slows traffic',localVehicleTarget(a,[],[h])<a.target],['civilian stops and preserves desired speed',yielded.speed===0&&yielded.target===8&&yielded.yielding],['civilian resumes after response passes',resumed.speed>0&&!resumed.yielding],['pedestrian detects close responder',pedestrianAlert(p,[near])],['pedestrian waits',stepStreetPedestrian(p,.1,clear,[],[near]).yielding],['pedestrian resumes',stepStreetPedestrian(p,.1,clear,[],[]).x>p.x],['panic overrides responder wait',stepStreetPedestrian(p,.1,clear,[{x:-5,z:11.5,radius:1}],[near]).panicked],['alternate lane chosen',choosePassLane(racer,track,laneBlocked,road)===-PASS_OFFSET],['no passing off road',choosePassLane(racer,track,laneBlocked,(x,z)=>Math.abs(z-11.5)<.1?'road':'other')===0],['negative lane movement bounded',stepRacer(racer,track,.1,laneBlocked,road).lane>=-.126]];
+for(const [name,pass] of checks){assert(pass,name);console.log('PASS '+name);}console.log(checks.length+'/'+checks.length+' passed');
