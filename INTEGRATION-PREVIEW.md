@@ -56,3 +56,6 @@ For the prior playable checkpoint, use the C01 source at
 `7c742f75d38bd4e02a4f4f5c021d7d877302f637` or its separate Windows package.
 `build-info.json` records the exact C02 intake commits. Issue #8 holds the
 Director's intake decisions and the private delivery record.
+
+## FC private evaluation
+Includes accepted CAM-01, vehicle/audio recovery, Paulo presentation, contact surface metadata and optional PERF06 diagnostics. DD07 helper source is available to the canonical gameplay owner; regional scheduling, health regeneration, shield and other FC-G01–G11 work are not yet complete. R02 launcher and explicit rollback remain unchanged. The exact package SHA identifies the evaluation.

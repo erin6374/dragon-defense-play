@@ -1,7 +1,7 @@
 name: Preview 13 C02 staging compatibility
 on:
   push:
-    branches: ['staging/preview13-c02','candidate/dd03-c02-camera-intake','work/preview13-showcase-restoration','candidate/dd03-r02-on-r01']
+    branches: ['staging/preview13-c02','candidate/dd03-c02-camera-intake','work/preview13-showcase-restoration','candidate/dd03-r02-on-r01','candidate/dd03-fc-playable']
 permissions:
   contents: read
 concurrency:

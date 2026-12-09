@@ -1,7 +1,7 @@
 name: DD03 R02 isolated host acceptance
 on:
   push:
-    branches: ['candidate/dd03-r02-on-r01']
+    branches: ['candidate/dd03-r02-on-r01','candidate/dd03-fc-playable']
 permissions:
   contents: read
 concurrency:
@@ -30,6 +30,12 @@ jobs:
           node tests/r02-a04-host.mjs
           node tests/expanded-architecture-intake.mjs
           node tests/preview13-c02-startup.mjs
+          if [ "$GITHUB_REF_NAME" = 'candidate/dd03-fc-playable' ]; then
+            node --experimental-default-type=module tests/dd07-meteor-geometry.mjs
+            node --experimental-default-type=module tests/dd41-paulo-presentation.mjs
+            node --experimental-default-type=module --test tests/dd06-fc-contact.mjs
+            node --import ./tests/three-vendor-hook.mjs --test tests/ag-dd08-vehicles-audio-delta.mjs tests/ag-dd12-camera-effects-delta.mjs
+          fi
   isolated-browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 22
@@ -94,6 +100,7 @@ jobs:
           if-no-files-found: error
 
   windows-r01-baseline-package:
+    if: github.ref_name != 'candidate/dd03-fc-playable'
     # Exact accepted-CI R01 source, not the optional R02 port.
     runs-on: windows-2025
     timeout-minutes: 18

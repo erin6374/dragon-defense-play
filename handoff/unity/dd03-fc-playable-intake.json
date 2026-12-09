@@ -1,0 +1,46 @@
+{
+  "assignment": "P13-D03-c02-integration",
+  "authorization": 7543050706,
+  "claim": 7370358579,
+  "hostBase": "19b3f6ee52858e51787f08174d779fc14705be47",
+  "r02": "310685d406d47b9b99082f282e82d6cfd7a86993",
+  "status": "private combined evaluation candidate; pending exact CI and native acceptance",
+  "sourceCommits": {
+    "meteor": "4bfe55710118d095cb2a1c678321cd77245d4c7b",
+    "dragon": "4c60198803e135db12b9ff85e38108ee49b4a8ab",
+    "collision": "be556db00a12b20f21b231784f5cc2019894b00a",
+    "cam": "19b3f6ee52858e51787f08174d779fc14705be47",
+    "vehicle": "148a6c1a1e6d2fe30d85cda91c484e4c48e77d87",
+    "performance": "74277db9c21185f65b9e0bd66b0dc277a6f8b72d"
+  },
+  "producerReceipts": {
+    "vehicle": 7535677696,
+    "performance": 7534439334
+  },
+  "perfBlobs": {
+    "impactInstance": "15f2c72da12fead3b0f0df1e030cb09185a3b89f",
+    "impactTextures": "60ecfdf00aa297d9959467eeda80640be5f5bac3",
+    "warmup": "3d866b4d37e236d53f128569c954b930fa3e2bd8",
+    "startup": "a0c1957c2622367de382e8fce882f75c27fa6285"
+  },
+  "canonicalOwners": {
+    "schedulerHealthShield": "DD04",
+    "meteorPureHelpers": "DD07",
+    "rig": "DD41",
+    "collision": "DD06",
+    "vehiclesAudio": "DD08",
+    "effects": "DD12",
+    "performance": "DD13",
+    "integration": "DD03"
+  },
+  "stableIds": "Preserve R02 1007 group IDs, contact owner IDs, M01 ancestry and single createPerf01 startup. DD07 helpers not wired to scheduler yet.",
+  "coordinates": "Metres / existing world Y up; Paulo local +X forward; no coordinate transform or new assets",
+  "license": "Existing repository and original producer sidecars; no new asset imports.",
+  "tests": "Exact blob and patch-context checks; FC branch CI runs full C02, isolated R02 host, DD07/DD41/DD06 tests and AG vendor-hook suites; Windows archive extracted launch.",
+  "gaps": [
+    "No claim full FC-G01–G11 completion",
+    "GP01/GP03 scheduler and street life expansion pending owner handoff",
+    "GTX1070 hardware gate deferred, not waived",
+    "PERF06 diagnostic options remain opt-in"
+  ]
+}
