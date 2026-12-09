@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 1d7b4fe3739c11033730425ac90fa7138d4a9167
+          ref: 63880c7edce9b478e4c551f7a5b32775c26f5ae7
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -26,8 +26,8 @@ jobs:
           python - <<'PY'
           import hashlib,json,pathlib,subprocess
           m=json.loads(pathlib.Path("PACKAGE-MANIFEST.json").read_text())
-          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="1d7b4fe3739c11033730425ac90fa7138d4a9167"
-          assert m["sourceCommit"]=="fd49803d1a051192f01ce32e295f56b4f5172f75" and m["version"]=="0.13.0"
+          assert subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()=="63880c7edce9b478e4c551f7a5b32775c26f5ae7"
+          assert m["sourceCommit"]=="6ae489544c94eeefd2e7c11451abfa3b9ab6d2a5" and m["version"]=="0.13.0"
           assert len(m["files"])==m["retainedFiles"]==405
           assert len({f["path"] for f in m["files"]})==405
           for f in m["files"]:
@@ -68,7 +68,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 1d7b4fe3739c11033730425ac90fa7138d4a9167
+          ref: 63880c7edce9b478e4c551f7a5b32775c26f5ae7
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
