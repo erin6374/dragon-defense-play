@@ -11,7 +11,7 @@ import { createEvacuationChapter } from '../src/simulation/evacuation-chapter.js
 import { createMilitaryOccupation } from '../src/simulation/military-occupation.js';
 import { getExtraParkedVehicleSpecs } from '../src/rendering/urban-life-realism-exp.js';
 
-const strictFc = process.argv.includes('--strict-fc');
+const strictFc = process.env.FC_STRICT === '1' || process.argv.includes('--strict-fc');
 const root = process.cwd();
 const gameSrc = fs.readFileSync(path.join(root, 'src/game.js'), 'utf8');
 const indexSrc = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
