@@ -15,3 +15,10 @@ export function applyShieldPresentation(mesh, until, elapsed, active, capacitySe
   mesh.material.color.setHex(cue.color);
   return cue;
 }
+
+// Direct normalized energy adapter for canonical DD04 energy producers.
+export function shieldEnergyPresentation(energy, capacity, active, elapsed = 0) {
+  if (!Number.isFinite(energy) || !Number.isFinite(capacity) || capacity <= 0 || !Number.isFinite(elapsed)) return shieldPresentation(0,0,false);
+  const strength = Math.max(0, Math.min(1, energy / capacity));
+  return shieldPresentation(elapsed + strength * 25, elapsed, active, 25);
+}
