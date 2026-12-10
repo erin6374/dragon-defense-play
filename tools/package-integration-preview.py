@@ -16,7 +16,6 @@ ROOT_FILES = {
     "index.html", "build-info.json", "model-inspector.html",
     "manifest.webmanifest", "sw.js", "icon-192.png", "icon-512.png",
     "PLAY-INTEGRATION-PREVIEW.cmd", "INTEGRATION-PREVIEW.md",
-    "PLAY-PARK13-PREVIEW.cmd", "PLAY-C02-COMBINED.cmd", "PLAY-C02-SHOWCASE.cmd",
 }
 TOOL_FILES = {"tools/launch-integration-preview.py", "tools/windows-preview-server.py",
               "tools/launch-preview10-rollback.py"}
@@ -63,7 +62,7 @@ def main():
                 "park13-diamond-seam-20261127.json", "park13-campus-links-20261127.json",
                 "park13-background.mjs", "watts-antigravity.mjs")
         } | {"src/rendering/park13-expansion.js", "src/rendering/park13-breach.js",
-             "src/rendering/park13-fragments.js", "PLAY-PARK13-PREVIEW.cmd"}
+             "src/rendering/park13-fragments.js"}
         if required_park13 - set(files):
             raise SystemExit(f"Missing Preview 11 runtime: {sorted(required_park13 - set(files))}")
     for key in ("schoolFBX", "schoolPlayMesh"):

@@ -789,7 +789,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   let hint=document.getElementById('dd-load-warning');
   if(!hint){hint=document.createElement('div');hint.id='dd-load-warning';hint.setAttribute('role','alert');hint.style.cssText='margin-top:10px;padding:12px;border:2px solid #f0a261;border-radius:6px;background:#422528;color:#fff3d4;white-space:pre-wrap;text-align:left;font-size:13px';panel?.appendChild(hint);}
   const launchHelp=location.protocol==='file:'
-   ?'This page was opened as file://. Close this tab and run PLAY-PREVIEW.cmd from the game folder, then use http://127.0.0.1:8769/.'
+   ?'This page was opened as file://. Run PLAY-INTEGRATION-PREVIEW.cmd from the game folder and open the loopback URL shown in the launcher window.'
    :'Check the browser console (F12), that you started the server from the game folder, and that vendor/three/build/three.module.js and src/game.js load successfully.';
   hint.textContent='GAME ENGINE DID NOT INITIALIZE. Start is unavailable.\n'+details+'\n'+launchHelp;
  },10000);

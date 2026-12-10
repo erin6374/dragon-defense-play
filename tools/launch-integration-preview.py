@@ -26,19 +26,15 @@ def main():
     parser.add_argument("--r02-off", action="store_true", help="Diagnostic rollback to original architecture groups")
     args = parser.parse_args()
     with create_server(args.port) as server:
-        options = {}
-        if args.preview13 or args.combined_c02 or args.showcase_c02:
-            options["c02"] = 1
-            options["a04Family"] = 0 if args.r02_off else 1
-        if args.park13:
+        default_game = not (args.preview13 or args.park13 or args.combined_c02 or args.showcase_c02)
+        options = {"c02": 1, "a04Family": 0 if args.r02_off else 1}
+        if default_game or args.park13:
             options["park13"] = 1
-        if args.combined_c02 or args.showcase_c02:
+        if default_game or args.combined_c02 or args.showcase_c02:
             options.update(archExp=1, perf01=1)
-        if args.showcase_c02:
+        if default_game or args.showcase_c02:
             options["showcase"] = 1
-        url = f"http://127.0.0.1:{server.server_port}/"
-        if options:
-            url += "?" + urlencode(options)
+        url = f"http://127.0.0.1:{server.server_port}/?{urlencode(options)}"
         print(f"Dragon Defense — Integration Preview\n{url}\nPerformance CSV: {server.log_path}\nKeep this window open while playing.", flush=True)
         if not args.no_browser:
             webbrowser.open(url)

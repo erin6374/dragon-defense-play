@@ -6,7 +6,7 @@ where py >nul 2>&1
 if not errorlevel 1 (
   py -3 -c "import sys" >nul 2>&1
   if not errorlevel 1 (
-    py -3 tools\launch-integration-preview.py --preview13 %*
+    py -3 tools\launch-integration-preview.py %*
     goto :done
   )
 )
@@ -16,6 +16,6 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-python tools\launch-integration-preview.py --preview13 %*
+python tools\launch-integration-preview.py %*
 :done
 if errorlevel 1 pause

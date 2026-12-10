@@ -1,4 +1,4 @@
-"""Boot the extracted combined preview through both Windows commands."""
+"""Boot the extracted Windows launcher and each supported preview mode."""
 import hashlib
 import json
 import os
@@ -23,17 +23,20 @@ for key in ("version", "build"):
 preview_query = "c02" if manifest["build"].startswith("preview13-c02-") else "c01"
 print("Runtime manifest SHA-256:", hashlib.sha256(manifest_bytes).hexdigest(), flush=True)
 
+launcher = "PLAY-INTEGRATION-PREVIEW.cmd"
+assert sorted(p.name for p in game.glob("*.cmd")) == [launcher]
 for name, mode, extra_query in (
-    ("PLAY-INTEGRATION-PREVIEW.cmd", [], {}),
-    ("PLAY-PARK13-PREVIEW.cmd", ["--park13"], {"park13": ["1"]}),
-    ("PLAY-C02-COMBINED.cmd", ["--combined-c02"], {"archExp": ["1"], "perf01": ["1"]}),
-    ("PLAY-C02-SHOWCASE.cmd", ["--showcase-c02"], {"archExp": ["1"], "perf01": ["1"], "showcase": ["1"]}),
+    ("default", [], {k: ["1"] for k in ("park13", "archExp", "perf01", "showcase")}),
+    ("base", ["--preview13"], {}),
+    ("park13", ["--park13"], {"park13": ["1"]}),
+    ("combined", ["--combined-c02"], {"archExp": ["1"], "perf01": ["1"]}),
+    ("showcase", ["--showcase-c02"], {"archExp": ["1"], "perf01": ["1"], "showcase": ["1"]}),
 ):
     flags = ["--port", "0", "--no-browser"]
     if os.name == "nt":
-        command = ["cmd.exe", "/d", "/c", name, *flags]
+        command = ["cmd.exe", "/d", "/c", launcher, *flags, *mode]
     else:
-        command = [sys.executable, "tools/launch-integration-preview.py", "--preview13", *flags, *mode]
+        command = [sys.executable, "tools/launch-integration-preview.py", *flags, *mode]
     log = Path(sys.argv[1]).with_name(name + ".log")
     with log.open("wb") as stream:
         process = subprocess.Popen(command, cwd=game, stdin=subprocess.DEVNULL,
@@ -59,7 +62,7 @@ for name, mode, extra_query in (
                 assert info[key] == manifest[key]
             paths = ["src/game.js", "assets/tech-freire-play-mesh-v1.bin",
                      "broad-street/park13-integration/park13-background.mjs"]
-            if mode in (["--combined-c02"], ["--showcase-c02"]):
+            if name in ("default", "combined", "showcase"):
                 paths += ["assets/models/expanded-architecture/buildings.json", "assets/models/t044/models/packed.glb.gz",
                           "src/rendering/perf01/startup.js"]
             for path in paths:
@@ -72,15 +75,15 @@ for name, mode, extra_query in (
             try:
                 subprocess.run(smoke, check=True, timeout=210, cwd=log.parent)
             except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-                if name == "PLAY-INTEGRATION-PREVIEW.cmd":
+                if name == "default":
                     from urllib.parse import urlunsplit
                     with (log.parent / "served-comparison.log").open("wb") as comparison_log:
-                        comparison = subprocess.Popen([sys.executable, "tools/launch-integration-preview.py", "--preview13", *flags],
+                        comparison = subprocess.Popen([sys.executable, "tools/launch-integration-preview.py", *flags],
                             cwd=ROOT, stdout=comparison_log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
                         try:
                             comparison_url = None
                             for _ in range(120):
-                                match = re.search(r"http://127\\.0\\.0\\.1:\\d+/[^\\s]*",
+                                match = re.search(r"http://127\.0\.0\.1:\d+/[^\s]*",
                                     (log.parent / "served-comparison.log").read_text(encoding="utf-8", errors="replace"))
                                 if match:
                                     parts = urlsplit(match.group(0))
@@ -96,7 +99,7 @@ for name, mode, extra_query in (
                             comparison.terminate()
                             comparison.wait(timeout=15)
                 raise
-            if name == "PLAY-C02-COMBINED.cmd":
+            if name == "default":
                 subprocess.run(["node", str(ROOT / "qa/r02-a04-host-browser.mjs"), url, "--normal-launch"],
                                check=True, timeout=420, cwd=log.parent)
             print(f"PASS {name} via {'cmd.exe' if os.name == 'nt' else 'Python on Linux'}"
