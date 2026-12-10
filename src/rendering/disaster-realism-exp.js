@@ -532,6 +532,7 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
     r: 0.25, g: 0.24, b: 0.23
   }));
   let plumeHead = 0;
+  let fireScanCursor = 0;
 
   // -------------------------------------------------------------------------
   // 5. AMBIENT DRIFTING ASH & WINDBLOWN CINDERS (PROGRESSION ATMOSPHERE)
@@ -1034,8 +1035,13 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
       const windX = 2.8 + Math.sin(clock * 0.17) * 0.7;
       const windZ = -0.5 + Math.cos(clock * 0.13) * 0.25;
 
-      for (let i = 0; i < fires.length && i < 12; i++) {
-        const f = fires[i];
+      // Rotate the existing bounded emission window across all canonical fires.
+      // No fire ownership, suppression or damage changes.
+      const fireScanCount = Math.min(fires.length, profile.detail === 0 ? 6 : 12);
+      const fireStart = fires.length ? fireScanCursor % fires.length : 0;
+      fireScanCursor = fires.length ? (fireStart + fireScanCount) % fires.length : 0;
+      for (let i = 0; i < fireScanCount; i++) {
+        const f = fires[(fireStart + i) % fires.length];
         const pos = f?.root?.position;
         if (!pos) continue;
         const power = fireEmissionPower(f.suppression);
@@ -1313,6 +1319,7 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
     for (const s of streaksPool) s.active = false;
     for (const p of plumesPool) p.active = false;
     ringHead = streakHead = plumeHead = 0;
+    fireScanCursor = 0;
     clock = 0;
     darkness = 0;
     disasterLevel = 0;

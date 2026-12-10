@@ -1,0 +1,28 @@
+{
+  "assignment": "P13-D03-dragon",
+  "batch": "T02.7",
+  "baseCommit": "8d87360c3e4433780531640d78c753add66433d1",
+  "sourceBlobs": {
+    "src/dragon/paulo-presentation.js": "3279a82c177ea70c29478049db61e97b17377a2c",
+    "src/dragon/paulo-rig.js": "820eccf011f8a2db933a84dc32c1e212147c7cd4",
+    "src/dragon/paulo-rig-export.js": "41d810e03c69258e75f093cd428bedcda270a390",
+    ".github/workflows/dd41-paulo-presentation.yml": "cf30f511a4be0b0ef2a95c96231e4b8bd8f16997",
+    "tools/export-paulo-unity.mjs": "8a1838e90e2dca37b6ab6691ef16109d529b4e54"
+  },
+  "status": "candidate",
+  "changes": [
+    "bounded session replay ledger, fail closed at 8192 IDs",
+    "IK finite inputs, reachable interval, stale contact clearing",
+    "actual post-pose ground solver sampling",
+    "validated local TRS restore"
+  ],
+  "coordinates": "existing local quaternion xyzw mirror Z; ground clip root motion metadata +X",
+  "owners": "DD41 presentation, DD04 gameplay, DD06 contacts, DD03 integration, DD40 portability",
+  "license": "existing original procedural source",
+  "limitations": [
+    "canonical host must supply admitted stable impact ID; health-loss observation remains active",
+    "no native visual or Unity engine acceptance",
+    "flat pavement only; no new terrain physics",
+    "fore pivot may be non-visible in existing wyvern anatomy"
+  ]
+}

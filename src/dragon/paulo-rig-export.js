@@ -16,11 +16,19 @@ export function mirrorZTransform(t){
  // Reflection S*M*S, S=diag(1,1,-1), preserving scale and proper rotation.
  return {...t,translation:[t.translation[0],t.translation[1],-t.translation[2]],rotation:[-t.rotation[0],-t.rotation[1],t.rotation[2],t.rotation[3]],scale:[...t.scale]};
 }
-export function samplePauloClip(rig,{name='hover',duration=1,fps=30,signals={},driverFactory,initialPose='hover'}={}){
+export function samplePauloClip(rig,{name='hover',duration=1,fps=30,signals={},driverFactory,initialPose='hover',afterPose=null}={}){
  if(!Number.isFinite(duration)||duration<=0||duration>10||!Number.isInteger(fps)||fps<20||fps>120)throw RangeError('invalid clip sampling');
  if(typeof driverFactory!=='function')throw TypeError('driverFactory required');
  const anchors=collectPauloAnchors(rig),driver=driverFactory(rig,{initialState:initialPose});driver.reset(initialPose);
+ if(afterPose)afterPose(rig,0,0);
  const samples=[{time:0,transforms:capturePauloTransforms(anchors)}],count=Math.ceil(duration*fps);
- for(let i=1;i<=count;i++){const time=Math.min(i/fps,duration),dt=time-samples[samples.length-1].time;driver.update(dt,typeof signals==='function'?signals(time):signals);samples.push({time,transforms:capturePauloTransforms(anchors)});}
+ for(let i=1;i<=count;i++){const time=Math.min(i/fps,duration),dt=time-samples[samples.length-1].time;driver.update(dt,typeof signals==='function'?signals(time):signals);if(afterPose)afterPose(rig,time,dt);samples.push({time,transforms:capturePauloTransforms(anchors)});}
  return {name,duration,fps,space:'local',units:'rig-local',quaternionOrder:'xyzw',samples};
+}
+
+// Restore validated local transforms to the same procedural hierarchy. No gameplay state is restored.
+export function restorePauloTransforms(anchors,transforms){
+ if(!Array.isArray(transforms)||anchors.length!==transforms.length)throw RangeError('anchor count mismatch');
+ for(let i=0;i<anchors.length;i++){const a=anchors[i],t=transforms[i];if(t.id!==a.id||t.parent!==a.parent||t.translation?.length!==3||t.rotation?.length!==4||t.scale?.length!==3||![...t.translation,...t.rotation,...t.scale].every(Number.isFinite)||Math.abs(Math.hypot(...t.rotation)-1)>1e-5)throw RangeError('invalid transform '+a.id);}
+ for(let i=0;i<anchors.length;i++){const n=anchors[i].node,t=transforms[i];n.position.fromArray(t.translation);n.quaternion.fromArray(t.rotation);n.scale.fromArray(t.scale);}
 }

@@ -1,0 +1,20 @@
+{
+  "assignment": "P13-D03-dragon",
+  "batch": "T02.8",
+  "baseCommit": "749f9afb02afac2b5d31f40908891d8fe3069714",
+  "status": "candidate",
+  "sourceBlobs": {
+    "src/dragon/paulo-rig.js": "956d75620152421fff4584a76be156302de742b1",
+    "src/dragon/paulo-pose-driver.js": "582aadbdc66fd8ab1739e47ffd7bc693497477b2",
+    "tools/export-paulo-unity.mjs": "ceafe85030a6436a66efe0477e8dff559f7a7ab1",
+    ".github/workflows/dd41-paulo-presentation.yml": "c8f6ae5a1a983ecc3a4e201c6e00c9e94302c7e3"
+  },
+  "changes": [
+    "explicit seeded rig reset on existing driver reset",
+    "offline landing and takeoff transition sequences using actual flat-pavement IK",
+    "same-rig retry and deterministic clip tests"
+  ],
+  "owners": "DD41 rig; DD03 host; DD04 canonical movement/defeat; DD40 exporter consumer",
+  "license": "existing procedural source",
+  "limits": "Offline root motion illustrative, not new canonical flight dynamics; native visual and Unity engine acceptance deferred."
+}
