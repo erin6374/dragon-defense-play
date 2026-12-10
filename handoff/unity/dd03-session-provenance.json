@@ -1,0 +1,10 @@
+{
+  "base": "37ad25b16c645f32d7f8ed3959bee184df75d7f6",
+  "authorization": 7575382297,
+  "claim": 7370358579,
+  "scope": "detached candidate child; no branch update while release gate runs",
+  "schemaVersion": 1,
+  "fields": "declared package source SHA, SHA256 of manifest bytes, existing context renderer, coarse client, allowlisted flags, actual architecture, outcome and separate timing",
+  "test": "adapted pure JS assertions",
+  "remaining": "real browser export, package and missing manifest test before integration; no native evidence"
+}
