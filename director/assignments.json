@@ -3025,6 +3025,39 @@
       "telemetry_reuse": "Warmup already queries WEBGL_debug_renderer_info on renderer.getContext(); reuse cached guarded renderer metadata for export, including fallback/unknown when warmup disabled or extension unavailable.",
       "verification": "14 refs unchanged, no new receipt; source audit only, no runtime test or root cause claim. Local uploaded archive hash, CRC and 499 payload SHA256 checks independently reproduced.",
       "progress_unchanged": 72.34
+    },
+    "worker_restart_20261209_2347": {
+      "timestamp_et": "2026-12-09 23:47 EST",
+      "owner_directive": "Owner explicitly requests updated prompts and restart of eligible development sessions after extended absence of published checkpoints.",
+      "supersedes_dispatch_disposition": "Prior no-additional-dispatch recommendation; existing scopes and claims unchanged.",
+      "base_authorizations": [
+        7557409903,
+        7570182991,
+        7572143324,
+        7573954255,
+        7575186916,
+        7575236650
+      ],
+      "verified_refs": 14,
+      "new_source_checkpoints": 0,
+      "combined_head": "a02299bcab13d299ddc77049e0cf2ff74ab2e59a",
+      "priorities": {
+        "DD03": "Actual release repair and retrievable Evaluation04 first; phase diagnostics per release_startup_source_audit_20261209_2339; automatic telemetry provenance per owner_playtest_telemetry_20261209_2323, nonblocking; remaining full integration queue.",
+        "DD13": "Actual matched PERF07 activation/registry adoption, RTX3060 owner playtest stall diagnosis, startup warmup phase timing assistance; software evidence only absent independent native access.",
+        "DD04": "Investigate 215s W3 interval; implement canonical atomic W15/ancestry, campaign balancing, actual outcome trace and rescue; coordinate DD07.",
+        "DD07": "Actual DD04 atomic admission/phase and event trace integration, world-top/trajectory parity, W3 stall reproduction and W15 tests.",
+        "DD10": "Actual road/parking/terrain and geometry batches, 122 legacy count vs expanded activation, no forced geographic admissions.",
+        "DD08": "Actual route/parking, vehicle/rescue/evacuation and military work after acknowledged escort delivery.",
+        "DD06": "Executed breach/rubble lifecycle tests and actual detached structure geometry, owner isolation.",
+        "DD12": "Satellite/military/skyline effects, fire/smoke lifecycle and 81-site budget.",
+        "DD41": "Ground contact IK, animation and actual portable rig clips.",
+        "DD40": "Portable geometry/rig/event exports, read-only if authority unresolved.",
+        "Gemini": "GEM04 executable trace corrections and actual compatible fixtures; no repo writes.",
+        "Explorer": "v0.15+ actual playable packages, shared route/parking and observer reliability.",
+        "Viewer": "Verified reusable geometry and placement export; read-only if authority unresolved.",
+        "Assets": "Actual retrievable validated asset packs, no catalog-only reports."
+      },
+      "execution_rule": "Existing 14-worker dispatch reissued on owner request; verify current authority and exact head, continue current session not duplicate executors, no new claim. Skip completed work and execute successive substantial implementation/test/delivery milestones within actual resource limits, checkpoint not stopping point. If actual execution already underway, continue without interrupting. If scope blocked, continue independent permitted work. No new paid resources, AG/Codex reactivation, unauthorized staging/public promotion, fabricated tests or repeated permission cycles. DD09/DD11/DD30 remain targeted read-only review roles; no new dispatch absent relevant changed candidate. No completion credit until accepted. Prompt submission is manual, no automatic launch or claim of active execution."
     }
   },
   "progress_baseline": {
