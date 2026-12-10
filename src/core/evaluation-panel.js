@@ -5,6 +5,7 @@ const evidenceLimit=24*1024*1024;
 const pauseForUi=()=>new Promise(resolve=>setTimeout(resolve,0));
 
 export function installEvaluationPanel(panel,{qa,renderer,camera,telemetry,startupTrace}){
+ panel.dataset.featureBenchmarks='';
  const section=document.createElement('section');
  const heading=document.createElement('h3');heading.textContent='Feature benchmarks';
  const full=document.createElement('button');full.type='button';full.textContent='Run Full Benchmark';
@@ -19,7 +20,6 @@ export function installEvaluationPanel(panel,{qa,renderer,camera,telemetry,start
  const controls=[recent,full,individual,select];
 
  async function run(mode){
-  for(const control of controls)control.disabled=true;
   const files={};let bytes=0;
   const results=[];
   const get=id=>document.getElementById(id);
@@ -138,7 +138,13 @@ export function installEvaluationPanel(panel,{qa,renderer,camera,telemetry,start
   }catch(error){status.textContent=String(error);}
   finally{for(const control of controls)control.disabled=false;}
  }
- recent.addEventListener('click',()=>void run('new'));
- full.addEventListener('click',()=>void run('full'));
- individual.addEventListener('click',()=>void run('individual'));
+ function schedule(mode){
+  for(const control of controls)control.disabled=true;
+  status.textContent='Preparing benchmark…';
+  // Present the status and let the trusted click finish before the first GL draw.
+  setTimeout(()=>void run(mode),150);
+ }
+ recent.addEventListener('click',()=>schedule('new'));
+ full.addEventListener('click',()=>schedule('full'));
+ individual.addEventListener('click',()=>schedule('individual'));
 }

@@ -53,8 +53,10 @@ try {
     try {
       const detail = await runScenario[id]();
       report.results.push({id,passed:true,...detail});
+      console.log('EVALUATION PASS '+id);
     } catch(error) {
       report.results.push({id,passed:false,error:String(error.stack ?? error)});
+      console.error('EVALUATION FAIL '+id,String(error));
     }
   }
 } catch(error) {
@@ -101,20 +103,23 @@ async function launch() {
   const frames=[await capture('canonical-start')];
   if(values['require-panel']){
     await page.evaluate(()=>window.__DD_PERF_UI.open());
-    await page.getByRole('button',{name:'Run New Features'}).waitFor();
-    await page.getByRole('button',{name:'Run Full Benchmark'}).waitFor();
-    await page.getByRole('combobox',{name:'Benchmark scenario'}).selectOption('launch');
-    const [panelFile]=await Promise.all([page.waitForEvent('download',{timeout:90000}),
-      page.getByRole('button',{name:'Run selected scenario'}).click()]);
-    const panelPath=join(out,'panel-feature-benchmark.zip');
-    await panelFile.saveAs(panelPath);
-    const files=unzipSync(new Uint8Array(await readFile(panelPath)));
-    const panelReport=JSON.parse(strFromU8(files['report.json']));
-    assert.equal(panelReport.passed,true,JSON.stringify(panelReport.results));
-    assert.equal(panelReport.session.provenance.package.sourceCommit,values.source);
-    assert.equal(panelReport.results[0].id,'launch');
-    assert.ok(files['launch.png'].length>0);
-    await page.evaluate(()=>window.__DD_PERF_UI.close());
+    try{
+      await page.getByRole('button',{name:'Run New Features'}).waitFor();
+      await page.getByRole('button',{name:'Run Full Benchmark'}).waitFor();
+      await page.getByRole('combobox',{name:'Benchmark scenario'}).selectOption('launch');
+      const [panelFile]=await Promise.all([page.waitForEvent('download',{timeout:90000}),
+        page.getByRole('button',{name:'Run selected scenario'}).click({noWaitAfter:true,timeout:90000})]);
+      const panelPath=join(out,'panel-feature-benchmark.zip');
+      await panelFile.saveAs(panelPath);
+      const files=unzipSync(new Uint8Array(await readFile(panelPath)));
+      const panelReport=JSON.parse(strFromU8(files['report.json']));
+      assert.equal(panelReport.passed,true,JSON.stringify(panelReport.results));
+      assert.equal(panelReport.session.provenance.package.sourceCommit,values.source);
+      assert.equal(panelReport.results[0].id,'launch');
+      assert.ok(files['launch.png'].length>0);
+    }finally{
+      await page.evaluate(()=>window.__DD_PERF_UI.close());
+    }
   }
   return {architecture,client,timing:session.provenance.timing,frames};
 }
