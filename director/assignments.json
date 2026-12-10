@@ -3300,6 +3300,36 @@
         "DD10": "Continue independent public realm, interiors, recognizable architecture, held-road preparation and benchmarks; prepare host-compatible terrain adapter without modifying host-owned files."
       },
       "preserve": "All claims, branches, rollback, existing workloads and staging protections unchanged; no completion credit until acceptance."
+    },
+    "next_combined_intake_20261210": {
+      "authority": [
+        7577257508,
+        7578144694
+      ],
+      "dd03Receipt": 7578557377,
+      "verifiedPins": {
+        "DD03": "71d31c7a2f4d63c3771c92a1efbd516b9475c11d",
+        "DD04": "2a5160b59075ba67d2f36865741c668ff36bb112",
+        "DD07": "847da109dd7b485467af07445b9d418b9721c5aa",
+        "DD06": "4a846d1b93a459359b51e67b69d51b06497159d5",
+        "DD08": "d97d1e32bc02fe0238d1a2a6960c3116ce7a2883",
+        "DD10": "f973f4df1d88b1b60649dd0cc97507cfbbe7cdd3",
+        "DD12": "d93e5c93957d0f468374d3dff1295bbd6ffeaed6",
+        "DD13": "8629e7d10a8c9f71cfeded295e6d9ec8a5dbf4be",
+        "DD41": "0b1d546c860466d3764f3412e59939ed43fd1eba",
+        "DD40": "a892112322c3fb6821a1dac227114fd9bc056f69",
+        "Explorer": "473f00e8a3202168c23efb72eeb49611f8dc3e79",
+        "Viewer": "28d978e5afd8c706cef5028f7b5e97372ae063b6",
+        "Assets": "c04e0acb44d9251ccc56da6eaa2b9bef9797f2da"
+      },
+      "disposition": "Observed live source pins, authorized selective intake subject to compatibility and actual acceptance; not accepted runtime features. DD04 canonical GP01/GP03 branch, not historical campaign branch. DD07 existing claim unchanged pending explicit owner successor transfer.",
+      "priorities": [
+        "DD03 resolve destruction-ui real-input failure and readiness/render delay; integrate compatible existing source in successive tested checkpoints; one canonical default launcher, benchmark scenarios, private Evaluation05 when gates pass. No waiting for entire backlog.",
+        "DD04 implement actual W3/W15 canonical host transactions, shield/regen/health and ordinary-input campaign evidence using verified DD07 source; no duplicate scheduler.",
+        "DD08 consume DD10 street export with live route/parking clearance and fix continuous rescue helicopter exit; no duplicate roads.",
+        "DD13 implement measured matched on/off producer optimization and capture startup/long-frame evidence; no native GPU claim without actual run."
+      ],
+      "preserve": "DD10 independent ongoing queue, other workers continue existing workload, no new claims or mass dispatch, no staging/public promotion, Evaluation04 rollback preserved, 72.34 percent unchanged."
     }
   },
   "progress_baseline": {
