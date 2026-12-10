@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
+import {installStartupDiagnostics} from './startup-diagnostics.mjs';
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const out='preview13-t01-playable-output';await mkdir(out,{recursive:true});
 const source=process.env.QA_SOURCE_SHA||process.env.GITHUB_SHA;assert.match(source??'',/^[a-f0-9]{40}$/);
@@ -11,6 +12,7 @@ let browser;
 try{
  browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const page=await browser.newPage({viewport:{width:1280,height:720},serviceWorkers:'block'});
+ await installStartupDiagnostics(page,report);
  page.on('pageerror',e=>report.errors.push(String(e)));
  await page.addInitScript(()=>{let s=20261201;Math.random=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);});
  await page.goto('http://127.0.0.1:8765/?t01=1&motion=1'+(process.env.C01_COMBINED==='1'?'&c01=1&visualWorld=1':''),{waitUntil:'domcontentloaded'});

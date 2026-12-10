@@ -113,6 +113,7 @@ export function startRenderWarmup(T, renderer, scene, camera, {
     impactSelectedBytes:0,impactRecords:[],impactInstances:null};
   const gl = renderer.getContext();
   const start = performance.now();
+  const mark=(phase,edge,detail={})=>{if(globalThis.__DD_STARTUP_TRACE_ENABLED)console.info('DD_STARTUP '+JSON.stringify({phase,edge,ms:Math.round(performance.now()*10)/10,...detail}));};
   const textures = new Set(extraTextures);
   const probes = new T.Group();
   const drawProbes = new T.Group();
@@ -149,28 +150,30 @@ export function startRenderWarmup(T, renderer, scene, camera, {
   async function run() {
     try {
       await yieldTask();
-      telemetry.assetsReady = await readyForAssets(readiness);
+      mark('warmup-assets','begin');telemetry.assetsReady = await readyForAssets(readiness);mark('warmup-assets','end',{ready:telemetry.assetsReady});
       if (disposed || gl.isContextLost()) return;
-      addProbes(T,objects,probes,textures);
+      mark('warmup-probes','begin');addProbes(T,objects,probes,textures);
       addProbes(T,residencyObjects,drawProbes,textures);
       telemetry.shaderVariants = probes.children.length;
       scene.traverseVisible(object=>{
         for (const material of [object.material].flat()) if (material) collectTextures(material,textures);
       });
+      mark('warmup-probes','end',{variants:telemetry.shaderVariants,textures:textures.size});
       const originalShadows = renderer.shadowMap.enabled;
-      function queuePrograms(shadows) {
+      async function queuePrograms(shadows) {
         const priorPrograms = renderer.info.programs.length;
         const started = performance.now();
         try {
           renderer.shadowMap.enabled = shadows;
-          renderer.compile(scene,camera);
-          renderer.compile(probes,camera,scene);
+          mark('compile-world','begin',{shadows});renderer.compile(scene,camera);mark('compile-world','end',{shadows});
+          renderer.shadowMap.enabled=originalShadows;await yieldTask();renderer.shadowMap.enabled=shadows;
+          mark('compile-probes','begin',{shadows});renderer.compile(probes,camera,scene);mark('compile-probes','end',{shadows});
         } finally {renderer.shadowMap.enabled = originalShadows;}
         telemetry.worldPrograms.push({shadows,added:renderer.info.programs.length-priorPrograms,elapsedMs:performance.now()-started});
         telemetry.shadowConfigurations.push(shadows);
         return renderer.info.programs.slice(priorPrograms);
       }
-      const firstPrograms = queuePrograms(originalShadows);
+      const firstPrograms = await queuePrograms(originalShadows);
       await yieldTask();
 
       // Submit texture uploads while the active preset links. Resolve that queue
@@ -181,7 +184,7 @@ export function startRenderWarmup(T, renderer, scene, camera, {
         telemetry.impactSelected=priority.selected.size;
         telemetry.impactSelectedBytes=priority.bytes;
       }
-      let sliceStart = performance.now();
+      mark('texture-upload','begin');let sliceStart = performance.now();
       for (const texture of priority?new Set([...priority.selected,...textures]):textures) {
         if (disposed || gl.isContextLost()) return;
         if (texture.isVideoTexture || texture.isRenderTargetTexture || texture.version <= 0) continue;
@@ -210,18 +213,19 @@ export function startRenderWarmup(T, renderer, scene, camera, {
         }
         if (performance.now()-sliceStart >= 5) {await yieldTask();sliceStart = performance.now();}
       }
-      await waitForLinks(firstPrograms);
+      mark('texture-upload','end',{attempts:telemetry.textureAttempts,bytes:telemetry.estimatedAttemptBytes});
+      mark('shader-link','begin',{shadows:originalShadows});await waitForLinks(firstPrograms);mark('shader-link','end',{shadows:originalShadows});
       if (disposed || gl.isContextLost()) return;
-      const alternatePrograms = queuePrograms(!originalShadows);
-      await waitForLinks(alternatePrograms);
-      await reflect(renderer.info.programs.slice());
+      await yieldTask();const alternatePrograms = await queuePrograms(!originalShadows);
+      mark('shader-link','begin',{shadows:!originalShadows});await waitForLinks(alternatePrograms);mark('shader-link','end',{shadows:!originalShadows});
+      mark('shader-reflection','begin');await reflect(renderer.info.programs.slice());mark('shader-reflection','end',{programs:telemetry.reflectedPrograms});
       const glExt = gl.getExtension('WEBGL_debug_renderer_info');
       const glRenderer = String(glExt ? gl.getParameter(glExt.UNMASKED_RENDERER_WEBGL) || '' : '');
       const softwareRenderer = /SwiftShader|llvmpipe|Software/i.test(glRenderer);
       const shadowPasses = softwareRenderer ? [originalShadows] : [originalShadows, !originalShadows];
       if (residency) for (const view of views) for (const shadows of shadowPasses) {
         if (disposed || gl.isContextLost()) return;
-        const drawStart = performance.now();
+        mark('residency-draw','begin',{shadows});const drawStart = performance.now();
         const draw=()=>warmDraw(T,renderer,scene,view,drawProbes,shadows);
         if (impactInstanceDiagnostic&&!telemetry.impactInstances) {
           const {objects,...summary}=selectImpactInstances(scene,view);
@@ -230,11 +234,11 @@ export function startRenderWarmup(T, renderer, scene, camera, {
           telemetry.impactInstances.status='renderer-returned';
           telemetry.impactInstances.ms=performance.now()-drawStart;
         } else draw();
-        telemetry.residencyDraws.push({shadows,ms:performance.now()-drawStart});
+        telemetry.residencyDraws.push({shadows,ms:performance.now()-drawStart});mark('residency-draw','end',{shadows,elapsedMs:performance.now()-drawStart});
         await yieldTask();
       }
     } catch (error) {
-      telemetry.errors.push(String(error));
+      telemetry.errors.push(String(error));mark('warmup','error',{error:String(error)});
     } finally {
       for (const group of [probes,drawProbes]) {
         for (const probe of group.children) if (probe.isInstancedMesh) probe.dispose();

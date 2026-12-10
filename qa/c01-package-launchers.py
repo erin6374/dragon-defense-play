@@ -67,8 +67,35 @@ for name, mode, extra_query in (
                     assert hashlib.sha256(response.read()).hexdigest() == manifest["files"][path]["sha256"]
                     if path.endswith((".js", ".mjs")):
                         assert response.headers.get_content_type() in ("text/javascript", "application/javascript")
-            subprocess.run(["node", str(ROOT / "qa/preview13-c01-browser.mjs"), url, "--smoke-only"],
-                           check=True, timeout=210, cwd=log.parent)
+            smoke = ["node", str(ROOT / "qa/preview13-c01-browser.mjs"), url, "--smoke-only"]
+            print("EXTRACTED_STARTUP", urlsplit(url).query, flush=True)
+            try:
+                subprocess.run(smoke, check=True, timeout=210, cwd=log.parent)
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                if name == "PLAY-INTEGRATION-PREVIEW.cmd":
+                    from urllib.parse import urlunsplit
+                    with (log.parent / "served-comparison.log").open("wb") as comparison_log:
+                        comparison = subprocess.Popen([sys.executable, "tools/launch-integration-preview.py", "--preview13", *flags],
+                            cwd=ROOT, stdout=comparison_log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+                        try:
+                            comparison_url = None
+                            for _ in range(120):
+                                match = re.search(r"http://127\\.0\\.0\\.1:\\d+/[^\\s]*",
+                                    (log.parent / "served-comparison.log").read_text(encoding="utf-8", errors="replace"))
+                                if match:
+                                    parts = urlsplit(match.group(0))
+                                    comparison_url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlsplit(url).query, ""))
+                                    break
+                                if comparison.poll() is not None: break
+                                time.sleep(.25)
+                            if comparison_url:
+                                print("MATCHED_SERVED_STARTUP", urlsplit(comparison_url).query, flush=True)
+                                subprocess.run([*smoke[:2], comparison_url, "--smoke-only"], check=False, timeout=210, cwd=log.parent,
+                                    env={**os.environ, "C01_OUTPUT":"c01-served-output"})
+                        finally:
+                            comparison.terminate()
+                            comparison.wait(timeout=15)
+                raise
             if name == "PLAY-C02-COMBINED.cmd":
                 subprocess.run(["node", str(ROOT / "qa/r02-a04-host-browser.mjs"), url, "--normal-launch"],
                                check=True, timeout=420, cwd=log.parent)

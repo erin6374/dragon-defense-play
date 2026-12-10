@@ -1,0 +1,9 @@
+{
+  "base": "a02299bcab13d299ddc77049e0cf2ff74ab2e59a",
+  "authorization": 7575382297,
+  "claim": 7370358579,
+  "scope": "release recovery and startup phase evidence",
+  "cause": "intermittent; same source passed all four launchers separately; not established",
+  "changes": "yield compile phases, defer first render, idle software GL scheduling, activation rollback and actual input trace",
+  "native": "deferred"
+}

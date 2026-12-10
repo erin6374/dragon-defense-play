@@ -143,6 +143,11 @@ jobs:
         with:
           name: combined-architecture-evidence
           path: qa-output/c02-combined
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.suite == 'destruction-ui'
+        with:
+          name: destruction-ui-evidence
+          path: preview13-t01-playable-output/
   windows-launchers:
     runs-on: windows-2025
     timeout-minutes: 18

@@ -80,6 +80,7 @@ import {getExtraParkedVehicleSpecs} from './rendering/urban-life-realism-exp.js'
 import {createVehicleGeometryCache} from './rendering/perf01/vehicle-geometry.js';
 import {createCorridorDrawAdapter} from './rendering/perf01/corridor-draw-adapter.js';
 import {collectStartupInputs} from './rendering/c02-startup.js';
+import {createStartupTrace,rendererIdentity} from './core/startup-trace.js';
 import {createCaptureLab} from './core/capture-lab.js';
 import {batchStaticBim} from './rendering/static-bim-batch.js';
 import {createCrowdRenderer} from './rendering/crowd-renderer.js';
@@ -102,6 +103,10 @@ import {craterProfile,craterFootprintsOverlap,isDesignatedTrainReveal,FICTIONAL_
 
 import {createVisualMaterials,enhanceDragon,enhanceCar,enhanceHelicopter,createCinematicWeather} from './rendering/cinematic-assets.js';
 const previewOptions=new URLSearchParams(location.search);
+const startupTrace=createStartupTrace({emit:event=>{if(window.__DD_STARTUP_TRACE_ENABLED)console.info('DD_STARTUP '+JSON.stringify(event));}});
+const startupMark=(phase,edge,detail)=>startupTrace.mark(phase,edge,detail);
+window.__DD_STARTUP_TRACE=()=>startupTrace.snapshot();
+startupMark('module','begin');
 const showcaseRollback=previewOptions.get('showcase')==='0'||previewOptions.get('archExp')==='0';
 const perf01Enabled=previewOptions.get('perf01')!=='0';
 // Restored showcase active by default; explicit ?showcase=0 / ?archExp=0 / ?<key>=0 provides diagnostic rollback.
@@ -207,6 +212,7 @@ function meteorEntryHeight(z,size,minimum=330){
  return base+(size||1)*2.0;
 }
 const camera=new THREE.PerspectiveCamera(streetView.fov,1,1,showcaseRollback?1600:2100),renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:new URLSearchParams(location.search).get('qa')==='1'});
+const startupRenderer=rendererIdentity(renderer.getContext());startupMark('renderer','ready',startupRenderer);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));window.pixelArtMode=false;renderer.shadowMap.enabled=!window.matchMedia('(pointer:coarse)').matches;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;document.body.prepend(renderer.domElement);applyVisualPreset();const graphicsDropdown=document.getElementById('graphics');if(graphicsDropdown)graphicsDropdown.value=visualPreset;
 scene.add(new THREE.HemisphereLight(0xe9f2ff,0x6d6871,1.06));const sun=new THREE.DirectionalLight(0xfff3da,2.20);sun.position.set(-22,36,24);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.025;sun.shadow.bias=-.0002;Object.assign(sun.shadow.camera,{left:-140,right:140,top:75,bottom:-55,near:1,far:160});scene.add(sun);
 const moonLight=new THREE.DirectionalLight(0xa5c6f5,0);moonLight.position.set(45,62,28);scene.add(moonLight);
@@ -5803,7 +5809,13 @@ function toggleDragon(enable){
 window.toggleDragon=toggleDragon;
 window.toggleMusic=()=>{window.__DD_AUDIO.setMusicMuted(!soundEngine.isMusicMuted());refreshAudioButtons();};
 window.toggleSfx=()=>{window.__DD_AUDIO.setSfxMuted(!soundEngine.isSfxMuted());refreshAudioButtons();};
-window.startSandboxDirect=()=>{document.getElementById('overlay').style.display='none';if(!active){try{reset();}catch(e){}}toggleFreeFlight(true);toggleDragon(false);};
+window.startSandboxDirect=()=>{
+ startupMark('sandbox-handler','begin',{active});
+ try{document.getElementById('overlay').style.display='none';if(!active){startupMark('sandbox-reset','begin');reset();startupMark('sandbox-reset','end');}
+ startupMark('sandbox-free-flight','begin');toggleFreeFlight(true);toggleDragon(false);startupMark('sandbox-free-flight','end');}
+ catch(error){startupMark('sandbox-handler','error',{error:String(error)});throw error;}
+ finally{startupMark('sandbox-handler','end',{active,freeFlightMode});}
+};
 
 
 function runPresetBorehole(){
@@ -6581,7 +6593,7 @@ function safelyStart(){
   }
  }
 }
-window.__DD_BOOT_OK=true;
+window.__DD_BOOT_OK=true;startupMark('boot','ready');
 const QUERY_PARAMS=new URLSearchParams(location.search);
 const DEVLAB_MODE=QUERY_PARAMS.get('devlab')==='1'||QUERY_PARAMS.get('qa')==='1';
 const TRIAL_PARAM=QUERY_PARAMS.get('trial')==='1'||QUERY_PARAMS.get('encounter')==='1';
@@ -7648,7 +7660,12 @@ if(schoolQA||new URLSearchParams(location.search).get('benchmark')==='1'){
  });
 }
 const motionQA=schoolQA&&new URLSearchParams(location.search).get('motion')==='1';
-function animate(){if(!motionQA){requestAnimationFrame(animate);if(cinematicActive){clock.getDelta();nextRenderAt=null;return;}renderFrame();}}
+function animate(){if(!motionQA){
+ // Yield between software-rendered idle menu frames; leave active play unchanged.
+ if(startupRenderer.software===true&&!active&&!defeatAftermath.pending&&!cinematicActive)setTimeout(()=>requestAnimationFrame(animate),50);
+ else requestAnimationFrame(animate);
+ if(cinematicActive){clock.getDelta();nextRenderAt=null;return;}renderFrame();
+}}
 window.renderFrame=renderFrame;
 // Keep the flight camera player-led while showing nearby tutorial objectives.
 function trainingCameraFraming(focus,position){
@@ -7829,7 +7846,8 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
   ambience.color.lerp(t04Tint.copy(t04DayAmbient).lerp(t04NightAmbient,displayedDarkness),grade*.62);
   sun.intensity*=1+grade*.10*(1-displayedDarkness);ambience.intensity*=1+grade*.10*displayedDarkness;
  }
- try{northBroadModels.renderCuller.render(renderCamera,()=>debrisRenderBatch.render(debris,()=>corridorDraw?corridorDraw.render([...cars.map(c=>c.root),...parkedCars.filter(c=>!c.destroyed).map(c=>c.root),...(performanceLab.isEnabled('backgroundBuildings')?[scene.getObjectByName('DD-10 expanded architecture')]:[])],()=>renderer.render(scene,renderCamera),{camera:renderCamera}):renderer.render(scene,renderCamera),{enabled:debrisBatchEnabled,shadows:renderer.shadowMap.enabled,allowShadowNeutral:perf01Enabled}),{enabled:parcelRenderCullEnabled,shadows:renderer.shadowMap.enabled,allowShadowNeutral:perf01Enabled});}finally{if(grade){sun.color.copy(t04SavedSun);ambience.color.copy(t04SavedAmbient);sun.intensity=t04SavedSunIntensity;ambience.intensity=t04SavedAmbientIntensity;}}const renderMs=performance.now()-renderStart;const renderEndUTC=Date.now();if(renderMs>=100){diagnosticFrames.rendererBlocks100++;diagnosticFrames.maxRendererBlockMs=Math.max(diagnosticFrames.maxRendererBlockMs,renderMs);diagnosticFrames.lastRendererBlockUTC=renderEndUTC;}window.__DD_LAST_RENDER_UTC=renderEndUTC;diagnosticFrames.rendered++;diagnosticFrames.lastRenderUTC=window.__DD_LAST_RENDER_UTC;const captureStart=performance.now();captureLab.afterRender();const captureEnd=performance.now();
+ if(diagnosticFrames.rendered===0)startupMark('first-render','begin');
+ try{northBroadModels.renderCuller.render(renderCamera,()=>debrisRenderBatch.render(debris,()=>corridorDraw?corridorDraw.render([...cars.map(c=>c.root),...parkedCars.filter(c=>!c.destroyed).map(c=>c.root),...(performanceLab.isEnabled('backgroundBuildings')?[scene.getObjectByName('DD-10 expanded architecture')]:[])],()=>renderer.render(scene,renderCamera),{camera:renderCamera}):renderer.render(scene,renderCamera),{enabled:debrisBatchEnabled,shadows:renderer.shadowMap.enabled,allowShadowNeutral:perf01Enabled}),{enabled:parcelRenderCullEnabled,shadows:renderer.shadowMap.enabled,allowShadowNeutral:perf01Enabled});}finally{if(grade){sun.color.copy(t04SavedSun);ambience.color.copy(t04SavedAmbient);sun.intensity=t04SavedSunIntensity;ambience.intensity=t04SavedAmbientIntensity;}}const renderMs=performance.now()-renderStart;const renderEndUTC=Date.now();if(diagnosticFrames.rendered===0)startupMark('first-render','end',{renderMs});if(renderMs>=100){diagnosticFrames.rendererBlocks100++;diagnosticFrames.maxRendererBlockMs=Math.max(diagnosticFrames.maxRendererBlockMs,renderMs);diagnosticFrames.lastRendererBlockUTC=renderEndUTC;}window.__DD_LAST_RENDER_UTC=renderEndUTC;diagnosticFrames.rendered++;diagnosticFrames.lastRenderUTC=window.__DD_LAST_RENDER_UTC;const captureStart=performance.now();captureLab.afterRender();const captureEnd=performance.now();
  const setupMs=simStart-present,cameraAudioMs=prepareStart-simStart-simMs,prepareMs=renderStart-prepareStart,captureMs=captureEnd-captureStart;
  if(hostMetricTime>=1){
   window.__DD_GAME_METRICS={wave,fps:Math.round(hostMetricFrames/hostMetricTime*10)/10,drawCalls:renderer.info.render.calls,
@@ -7855,7 +7873,8 @@ window.addEventListener('pagehide',event=>{if(!event.persisted)corridorDraw?.dis
 function startGameRendering(){
  if(combinedStartup.gameStarts)return;
  combinedStartup.gameStarts++;
- animate();
+ // Keep synchronous first GL draw out of readiness finalizer.
+ if(!motionQA)requestAnimationFrame(animate);
 }
 window.__DD_COMBINED_READY=false;
 async function prepareCombinedStartup(){
@@ -7870,12 +7889,15 @@ async function prepareCombinedStartup(){
    {name:'Showcase urban halos',ready:Promise.resolve(),objects:()=>showcaseUrban?.warmupObjects()??[],discard:()=>{showcaseUrban?.dispose();showcaseUrban=null;}},
    {name:'Showcase disaster visuals',ready:Promise.resolve(),objects:()=>showcaseDisaster?.warmupObjects()??[],discard:()=>{showcaseDisaster?.dispose();showcaseDisaster=null;}},
   ];
-  const {objects,textures,fallbacks}=await collectStartupInputs(layers);
+  startupMark('asset-layers','begin');
+ const {objects,textures,fallbacks}=await collectStartupInputs(layers,15000,startupMark);
+ startupMark('asset-layers','end',{objects:objects.length,textures:textures.length,fallbacks});
   Object.assign(combinedStartup,{architectureObjects:objects.length,extraTextures:textures.length,fallbacks});
   const warmView=new THREE.PerspectiveCamera(streetView.fov,16/9,1,expandedArchitectureEnabled?2100:1600);
   warmView.position.set(streetView.x,streetView.y,streetView.z);
   warmView.lookAt(0,streetView.targetY,streetView.targetZ);
   combinedStartup.preparations++;
+  startupMark('perf01-create','begin');
   perf01=createPerf01(THREE,renderer,scene,camera,{
    street:staticGroup.getObjectByName('Viewer street grid and public realm'),effects,
    materials:[...rockMaterialVariants,ironMeteorMaterial,moltenMaterial,flamingMaterial,fastImpactMaterial,
@@ -7890,16 +7912,20 @@ async function prepareCombinedStartup(){
    views:[warmView],glassShard:{geometry:glassShardGeometry,material:looseGlassShardMaterial},
    batch:previewOptions.get('perf01Batch')!=='0',
   });
+  startupMark('perf01-create','end');
   if(schoolQA)window.__DD_PERF01=perf01;
   await perf01.ready;
+  startupMark('perf01-ready','end',{state:perf01.snapshot().warmup.state});
  }catch(error){
   combinedStartup.error=String(error);
   console.warn('PERF01 startup fallback',error);
  }finally{
-  expandedArchitecture.activate();
-  for(const button of menuButtons)button.disabled=false;
-  window.__DD_COMBINED_READY=true;
-  startGameRendering();
+  startupMark('architecture-activate','begin');
+  try{expandedArchitecture.activate();startupMark('architecture-activate','end');}
+  catch(error){combinedStartup.error=combinedStartup.error??String(error);startupMark('architecture-activate','error',{error:String(error)});
+  try{expandedArchitecture.dispose();}catch(rollback){startupMark('architecture-rollback','error',{error:String(rollback)});}}
+  finally{for(const button of menuButtons)button.disabled=false;window.__DD_COMBINED_READY=true;startupMark('menu','ready',{error:combinedStartup.error});startGameRendering();}
+
  }
 }
 const combinedReadiness=perf01Enabled?prepareCombinedStartup():(window.__DD_COMBINED_READY=true,startGameRendering(),Promise.resolve());

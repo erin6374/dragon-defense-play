@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
+import {installStartupDiagnostics} from './startup-diagnostics.mjs';
 
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const url=new URL(process.argv[2]||'http://127.0.0.1:8765/?c01=1');
@@ -18,6 +19,7 @@ const browser=await chromium.launch({
 const report={source:process.env.QA_SOURCE_SHA??null,checks:[],errors:[]};
 const context=await browser.newContext({viewport:{width:960,height:540},serviceWorkers:'block'});
 const page=await context.newPage();
+await installStartupDiagnostics(page,report);
 page.on('pageerror',e=>report.errors.push(String(e)));
 page.on('response',r=>{if(r.status()>=400&&/\.(?:m?js|bin)(?:\?|$)/.test(r.url()))report.errors.push(r.status()+' '+r.url());});
 await page.addInitScript(()=>{let seed=20261201;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);});

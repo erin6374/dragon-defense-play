@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {createStartupTrace,rendererIdentity} from '../src/core/startup-trace.js';
+let t=0,emitted=[];const trace=createStartupTrace({now:()=>++t,emit:e=>emitted.push(e),limit:2});
+trace.mark('one','begin');trace.mark('two','end');trace.mark('three','error',{error:'fixture'});
+assert.equal(emitted.length,3);assert.deepEqual(trace.snapshot().map(e=>e.phase),['two','three']);const copy=trace.snapshot();copy[0].phase='mutated';assert.equal(trace.snapshot()[0].phase,'two');
+const gl={RENDERER:1,getExtension:()=>({UNMASKED_RENDERER_WEBGL:2,UNMASKED_VENDOR_WEBGL:3}),getParameter:key=>({1:'WebGL',2:'ANGLE SwiftShader',3:'Google'}[key])};
+assert.equal(rendererIdentity(gl).software,true);assert.equal(rendererIdentity(gl).status,'unmasked');
+assert.deepEqual(rendererIdentity({...gl,getExtension:()=>null}),{renderer:'WebGL',vendor:null,status:'masked',software:false});
+assert.equal(rendererIdentity({...gl,getExtension(){throw Error('unavailable')},getParameter(){throw Error('lost')}}).status,'unavailable');
+console.log('PASS bounded startup trace and existing-context renderer metadata');

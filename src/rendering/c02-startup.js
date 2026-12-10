@@ -1,15 +1,17 @@
 // Render layers contribute readiness and draw resources to the host's single
 // PERF01 stage. A rejected layer is discarded without blocking startup.
-export async function collectStartupInputs(sources, timeoutMs = 15000) {
+export async function collectStartupInputs(sources, timeoutMs = 15000, mark=()=>{}) {
   const contributions = await Promise.all(sources.map(async source => {
     let timer;
+    mark('asset:'+source.name,'begin');
     try {
       await Promise.race([source.ready, new Promise((_, reject) => {
         timer = setTimeout(() => reject(new Error('readiness timed out')), timeoutMs);
       })]);
-      return { objects: source.objects?.() ?? [], textures: source.textures?.() ?? [] };
+      const result={objects:source.objects?.()??[],textures:source.textures?.()??[]};
+      mark('asset:'+source.name,'end',{objects:result.objects.length,textures:result.textures.length});return result;
     } catch (error) {
-      source.discard?.();
+      mark('asset:'+source.name,'error',{error:String(error)});source.discard?.();
       return { fallback: `${source.name}: ${error.message ?? error}` };
     } finally {
       clearTimeout(timer);

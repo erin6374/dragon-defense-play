@@ -30,6 +30,7 @@ jobs:
           node tests/r02-a04-host.mjs
           node tests/expanded-architecture-intake.mjs
           node tests/preview13-c02-startup.mjs
+          node tests/dd03-startup-trace.mjs
           if [ "$GITHUB_REF_NAME" = 'candidate/dd03-fc-playable' ]; then
             node --experimental-default-type=module tests/gp01-defeat-aftermath.mjs
             node tests/integration-preview-regressions.mjs
@@ -104,6 +105,17 @@ jobs:
           name: r02-evaluation-package-${{ github.sha }}
           path: ${{ runner.temp }}/r02-package/
           if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r02-evaluation-diagnostics-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/r02-package/*.log
+            ${{ runner.temp }}/r02-package/c01-output/
+            ${{ runner.temp }}/r02-package/c01-served-output/
+            ${{ runner.temp }}/r02-package/qa-output/
+          if-no-files-found: warn
 
   windows-r01-baseline-package:
     if: github.ref_name != 'candidate/dd03-fc-playable'
