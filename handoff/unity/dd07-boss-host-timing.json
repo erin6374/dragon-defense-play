@@ -1,0 +1,21 @@
+{
+  "assignment": "P13-D03-meteor-encounters",
+  "claim": 7337158509,
+  "status": "candidate; host wiring pending",
+  "base": "291b4311dc684887aec8a22afa2e19c6fb4a9241",
+  "hostPins": [
+    "a02299bcab13d299ddc77049e0cf2ff74ab2e59a",
+    "2a5160b59075ba67d2f36865741c668ff36bb112"
+  ],
+  "sourceCommits": [
+    "a4c253a0bd7965637b1dff1627bf87092868534e",
+    "86be97835d8d91d797b80c98000a9a0a1e33bce4"
+  ],
+  "fixture": "2c649d7613d781f7dfb484b85c8baec7550bd6b9",
+  "units": "metres seconds Y-up",
+  "owners": "DD04 owns actual scene admission, removal, score, scheduler and victory; DD12 consumes admitted events; DD06 contact validation",
+  "tests": "14/14 adapted V8",
+  "limitations": "snapshot reducer not live scene transaction; terminal replay returns stale if parent absent; no actual W3 reproduction, real geometry, native or Gemini schema validation; 360m hypothetical altitude",
+  "resume": "DD04 scene adapter and exact trace schema; diagnose actual gate and child lifetimes",
+  "license": "repository source only"
+}
