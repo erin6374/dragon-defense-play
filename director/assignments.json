@@ -626,7 +626,7 @@
         "latest_continuation_receipt": 7592947540,
         "continuation_receipt_required": true,
         "authorized_candidate_branch": "candidate/dd03-fc-playable",
-        "authorized_candidate_head": "438d49a2c112a61791533cf79667861a2fb10ad4",
+        "authorized_candidate_head": "a2c610469a1190c964c74ade2c586edb56577177",
         "protected_staging_head": "960cdc174240706ecc1fdfd111d788839c5f500b",
         "prior_process_state": "Prior regular ChatGPT and Codex future write authorization suspended; physical process state not observable; preserve unpublished work",
         "task_id": "6b1ad36e-64ec-83ea-a92f-ce8e2541f0c9"
@@ -3461,6 +3461,35 @@
         "scope": "New independently verified live PERF08 source successor; compatibility and measured performance acceptance pending."
       },
       "action": "DD03 continue existing implementation and CI, preserve rollback. DD-INFRA continue existing queue, improve structured conflict reporting and propose safe migration from historical prose to effective authority fields; no active manifest edits or automation activation. Director reconciles source pins independently; no new claims or duplicate dispatch. No runtime acceptance credit."
+    },
+    "codex_resource_pause_20261210": {
+      "owner_report": "Codex resources at limit for next three hours, reported 13:09 EST; approximate replenishment 16:09 EST, not independently verified.",
+      "preserve": "DD03 and DD-INFRA exclusive Codex identities and branches unchanged. No replacement or transfer, no Codex invocation until owner resources available. No Antigravity reactivation, purchases, staging/public promotion.",
+      "DD03": {
+        "head": "a2c610469a1190c964c74ade2c586edb56577177",
+        "combinedRun": 48600684352,
+        "hostRun": 48600684100,
+        "passed": 19,
+        "skipped": 1,
+        "packageArtifact": 16431588972,
+        "packageArtifactBytes": 42968071,
+        "artifactDigest": "sha256:d5585bca77e676f2f588aeaa0f78ab0dc3e74f37cf7df254163545d4f1ff05fc",
+        "diagnosticsArtifact": 16432800063,
+        "disposition": "Exact SHA CI and artifact metadata verified; private Evaluation05 candidate eligible for owner evaluation, no native acceptance, no full feature acceptance, preserve Evaluation04 rollback."
+      },
+      "DD_INFRA": {
+        "head": "be6a3f2d17337b03bee001f43ec259c1350ca78b",
+        "disposition": "Dry-run tooling only, review and prepare next requirements; no active automation."
+      },
+      "parallelWork": {
+        "DD04": "Continue canonical W3/W15, health, shield, campaign and tests on existing isolated branch under #7591886282.",
+        "DD08": "Implement DD10 admission/traffic/parking and visible helicopter exit; existing isolated branch only.",
+        "DD13": "Continue PERF08 producer, measured matched draw-call and frame timings and host-compatible patch.",
+        "DD10": "Continue public realm, interiors, terrain adapter, geometry and benchmarks; no host edits.",
+        "DD06_DD12_DD41": "Continue existing independent implementation queues, deliver host-compatible exact source/test evidence.",
+        "DD40_Explorer_Viewer_Assets": "Continue existing independent portable and asset queues; no shared ownership changes.",
+        "Director": "Review exact candidate CI, package metadata and owner telemetry; reconcile pins and prepare targeted Codex resume intake. No claims of direct execution or background work."
+      }
     }
   },
   "progress_baseline": {
