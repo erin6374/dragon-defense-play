@@ -603,24 +603,25 @@
       },
       "execution_registry": {
         "displayed_title": "DD-03 | Codex | Integration",
-        "environment": "Single owner-launched Codex task; local Windows preferred, cloud permitted for scoped source/CI",
+        "environment": "Codex Cloud Linux",
         "identity_evidence": "Owner's explicit targeted Codex restoration and actual successor task/worktree identity plus first continuation receipt; no predecessor report authorship required.",
         "direct_link_status": "unavailable",
         "local_access": "Verify actual environment; no assumed Windows/GPU access",
         "unpublished_work": "Reported local-only; GitHub compare returned 404, not independently recovered. Preserve original worktree, refs, stash, candidate and package; no reset/clean/delete/force push. Inspect recoverable remote references and request local export if necessary; continue independent nonconflicting source composition without waiting.",
-        "status": "owner_authorized_codex_successor_pending_receipt",
+        "status": "owner_authorized_codex_successor_receipt_verified",
         "verified_date_et": "2026-12-09 20:49 EST",
         "blocked_receipt": 7487882560,
         "identity_resolution": "Owner authorizes targeted Codex restoration for DD03 integration and separate development infrastructure troubleshooting only. This later directive supersedes prior Codex suspension and regular-ChatGPT-only DD03 identity requirements in all older notes, objectives, prompts and registry fields for these two scopes only. All previous DD03 executors (regular ChatGPT and prior Codex sessions) have future write authority suspended. Existing claim #7370358579 remains unique and reserved for ONE owner-launched Codex DD03 successor; do not reactivate an old session or launch duplicate writers. Before first write, verify actual Codex execution environment, selected task/worktree identity, remote and live candidate HEAD, preserve local uncommitted work and all refs, and record one continuation receipt identifying the task and claim without secrets or private links. No historical report authorship required; owner dispatch plus actual task identity is sufficient. No write until these checks pass; if remote HEAD differs, reconcile with Director without discarding work. Use normal non-force updates; preserve protected staging and Evaluation04. No staging/public promotion, weakened tests, paid purchases, or other worker branch writes. Continue implementation and executable tests, not just readiness; report actual limitations. Antigravity remains suspended and other workers' ownership unchanged.",
         "owner_confirmation_date_et": "2026-12-09",
         "continuity_receipt": 7538718140,
         "claim_ref": 7370358579,
-        "latest_continuation_receipt": 7578557377,
+        "latest_continuation_receipt": 7592947540,
         "continuation_receipt_required": true,
         "authorized_candidate_branch": "candidate/dd03-fc-playable",
         "authorized_candidate_head": "71d31c7a2f4d63c3771c92a1efbd516b9475c11d",
         "protected_staging_head": "960cdc174240706ecc1fdfd111d788839c5f500b",
-        "prior_process_state": "Prior regular ChatGPT and Codex future write authorization suspended; physical process state not observable; preserve unpublished work"
+        "prior_process_state": "Prior regular ChatGPT and Codex future write authorization suspended; physical process state not observable; preserve unpublished work",
+        "task_id": "6b1ad36e-64ec-83ea-a92f-ce8e2541f0c9"
       },
       "combined_intake": {
         "revision": "P13-D06-C02-SHOWCASE-CONSOLIDATION-02",
@@ -1544,14 +1545,16 @@
       "mode": "isolated-infrastructure-implementation",
       "branch": "work/preview13-codex-infrastructure",
       "base_commit": "71d31c7a2f4d63c3771c92a1efbd516b9475c11d",
-      "observed_head": null,
+      "observed_head": "71d31c7a2f4d63c3771c92a1efbd516b9475c11d",
       "execution_registry": {
         "displayed_title": "DD-INFRA | Codex | Development Infrastructure",
-        "environment": "One owner-launched Codex task, preferably local Windows or cloud if appropriate",
-        "status": "authorized_pending_first_task_receipt",
+        "environment": "Codex Cloud Linux x86_64",
+        "status": "owner_authorized_codex_task_receipt_verified",
         "direct_link_status": "unavailable",
         "identity_evidence": "Owner's targeted Codex restoration; actual task identity and initial receipt required. No preexisting claim to transfer. Single executor; assignment ID reserves scope; do not reuse DD03 claim.",
-        "branch_creation": "Create only this new isolated ref from verified candidate base if absent, after confirming it does not already exist; otherwise inspect and reconcile before edits."
+        "branch_creation": "Create only this new isolated ref from verified candidate base if absent, after confirming it does not already exist; otherwise inspect and reconcile before edits.",
+        "latest_continuation_receipt": 7592967282,
+        "task_id": "6b1ad391-5fac-83e8-bb04-122e18a2d0f9"
       },
       "objective": "Audit actual repository-based causes of blocked development: conflicting manifest identity and checkpoint rules, GitHub Actions triggers and exact refs, test/package orchestration, task/receipt status reconciliation, and concrete reproducible failures. Deliver isolated executable tooling: read-only preflight of refs/claims/tool availability, manifest validator and conflict/stale-pin reports, machine-readable task/result schema, bounded queue runner prototype using supported Codex CLI/SDK only if actually available, dry-run task selection and duplicate-write prevention, evidence collector and resume/checkpoint report, tests and concise operator instructions. Use fixtures and mocked credentials where needed. Prefer a small working vertical slice over an architecture plan. Document what cannot be observed or fixed about ChatGPT service/session internals. No direct interaction with other ChatGPT chats, no unsupported endpoint/UI automation, no credential extraction, no automatic dispatch, no unattended execution, no installing paid services. May inspect other refs read-only; write only isolated infrastructure branch, preferably tooling/docs/tests. Do not change canonical game, active Director manifest, protected staging, other branches, existing workflow behavior, permissions, secrets or enable new scheduled jobs. Any workflow proposals stay disabled/dry-run on isolated branch until explicit Director review. No automated merge/push across branches. Publish tested source and exact evidence; coordinate interfaces with DD00/DD03 without blocking Evaluation05.",
       "acceptance": "Executable dry-run preflight/validator and evidence collector against real read-only repository data or clearly labeled fixtures; tests for stale HEAD, duplicate ownership, incompatible instructions and failed tool invocation; actual documented test output and exact SHA; no new active automation, no protected branch changes or claims of repairing platform internals.",
@@ -3371,7 +3374,7 @@
         "branch": "candidate/dd03-fc-playable",
         "verified_head": "71d31c7a2f4d63c3771c92a1efbd516b9475c11d",
         "preferred_environment": "Local Codex on Windows when available; cloud permitted for source/CI, distinguish native GPU evidence",
-        "status": "authorized_pending_single_owner_launched_successor_receipt",
+        "status": "initialized_receipt_verified",
         "prior_receipt": 7578557377,
         "prior_authorization": 7591614054,
         "rollback": "37ad25b16c645f32d7f8ed3959bee184df75d7f6",
@@ -3383,11 +3386,37 @@
         "assignment": "P13-DD-INFRA-CODEX",
         "branch": "work/preview13-codex-infrastructure",
         "base": "71d31c7a2f4d63c3771c92a1efbd516b9475c11d",
-        "status": "authorized_pending_first_task_receipt",
+        "status": "initialized_isolated_branch_created_receipt_verified",
         "scope": "Audit actual repository-based causes of blocked development: conflicting manifest identity and checkpoint rules, GitHub Actions triggers and exact refs, test/package orchestration, task/receipt status reconciliation, and concrete reproducible failures. Deliver isolated executable tooling: read-only preflight of refs/claims/tool availability, manifest validator and conflict/stale-pin reports, machine-readable task/result schema, bounded queue runner prototype using supported Codex CLI/SDK only if actually available, dry-run task selection and duplicate-write prevention, evidence collector and resume/checkpoint report, tests and concise operator instructions. Use fixtures and mocked credentials where needed. Prefer a small working vertical slice over an architecture plan. Document what cannot be observed or fixed about ChatGPT service/session internals. No direct interaction with other ChatGPT chats, no unsupported endpoint/UI automation, no credential extraction, no automatic dispatch, no unattended execution, no installing paid services. May inspect other refs read-only; write only isolated infrastructure branch, preferably tooling/docs/tests. Do not change canonical game, active Director manifest, protected staging, other branches, existing workflow behavior, permissions, secrets or enable new scheduled jobs. Any workflow proposals stay disabled/dry-run on isolated branch until explicit Director review. No automated merge/push across branches. Publish tested source and exact evidence; coordinate interfaces with DD00/DD03 without blocking Evaluation05.",
         "acceptance": "Executable dry-run preflight/validator and evidence collector against real read-only repository data or clearly labeled fixtures; tests for stale HEAD, duplicate ownership, incompatible instructions and failed tool invocation; actual documented test output and exact SHA; no new active automation, no protected branch changes or claims of repairing platform internals."
       },
       "preserve": "DD04 authority #7591886282; DD10 authority #7578144694; DD07 existing claim, all other workers unchanged; Antigravity suspended; 72.34% accepted project completion unchanged. No auto launch, no resource quota claim, no new feature acceptance."
+    },
+    "codex_activation_receipts_20261210": {
+      "authorization": 7592013430,
+      "DD03": {
+        "owner_launch_confirmed": true,
+        "receipt": 7592947540,
+        "task_id": "6b1ad36e-64ec-83ea-a92f-ce8e2541f0c9",
+        "environment": "Codex Cloud Linux",
+        "verified_remote_head": "71d31c7a2f4d63c3771c92a1efbd516b9475c11d",
+        "claim": 7370358579,
+        "state": "initialized_receipt_verified",
+        "receipt_time_et": "2026-12-10 11:30 EST",
+        "verification_disposition": "Receipt and remote ref verified; actual local execution, tests and artifact availability not independently inspected. No new source commits."
+      },
+      "DD_INFRA": {
+        "owner_launch_confirmed": true,
+        "receipt": 7592967282,
+        "task_id": "6b1ad391-5fac-83e8-bb04-122e18a2d0f9",
+        "environment": "Codex Cloud Linux x86_64",
+        "verified_remote_head": "71d31c7a2f4d63c3771c92a1efbd516b9475c11d",
+        "state": "initialized_isolated_branch_created_receipt_verified",
+        "receipt_time_et": "2026-12-10 11:31:48 EST",
+        "verification_disposition": "Receipt and new remote branch at exact base verified; no new implementation commits."
+      },
+      "protected_staging": "960cdc174240706ecc1fdfd111d788839c5f500b",
+      "scope": "Register owner launch and actual receipt/branch evidence, no new authority, no launch of additional tasks, no completion credit. Continue existing queues."
     }
   },
   "progress_baseline": {
