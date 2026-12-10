@@ -1,3 +1,7 @@
+# Live Street Explorer v0.15 — distributed corridor activity
+
+Existing road/collider admission gates sector loops; rejected sectors remain held, not asserted as canonical surveyed routes. Stable route IDs, 12 desktop/8 coarse-pointer civilian budget, distributed sidewalk selection 24/8. Existing map and synthetic events unchanged. Physical Android and actual authoritative synchronization pending.
+
 # Live Street Explorer v0.14 — street right-of-way and racing AI
 
 Director #7540428085. Local synthetic responders trigger directional civilian yielding and pedestrian waits; hazard proximity reduces civilian target speed; racing AI checks both passing sides and preserves swept road admission. No new dataset or authoritative event producer. Physical Android and native Unity pending.

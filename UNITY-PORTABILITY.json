@@ -1,100 +1,104 @@
 {
   "schema": "lse.unity-portability/1",
-  "assignment": "Live Street Explorer independent existing authority",
-  "exact_source_sha": "fc853a5d27ab0ed24362b12703320102809ce08a",
-  "candidate_accepted_held_status": "candidate; no native Unity acceptance",
+  "assignment": "Existing independent Live Street Explorer",
+  "exact_source_sha": "eb86d3f6ae747f8309c528e52366d4ff62e1f21c",
+  "candidate_accepted_held_status": "candidate; geographic runtime counts and native acceptance pending",
   "changed_paths": [
     "experiments/live-street-explorer/README.md",
     "experiments/live-street-explorer/Start-Street-Explorer.cmd",
     "experiments/live-street-explorer/index.html",
-    "experiments/live-street-explorer/milestone15.test.mjs",
+    "experiments/live-street-explorer/milestone16.test.mjs",
     "experiments/live-street-explorer/serve_explorer.py",
     "experiments/live-street-explorer/street-life.mjs",
+    "experiments/live-street-explorer/street-simulation.mjs",
     "experiments/live-street-explorer/test_release_browser.py"
   ],
   "stable_asset_owner_component_ids": [
-    "lse.traffic.rightofway",
-    "lse.racing.passlane",
-    "lse.pedestrian.yield",
-    "lse.hazard.local",
-    "lse.observer.synthetic"
+    "lse.traffic.sector-route",
+    "lse.traffic.agent",
+    "lse.pedestrian.sector-distribution"
   ],
   "source_and_derivative_hashes": [
     {
       "path": "experiments/live-street-explorer/README.md",
-      "gitBlob": "be2b5445c8c85c82996f75715ba6d72a1e47bcf2",
-      "bytes": 53118,
-      "previousGitBlob": "9a00a17690e30f4352ea5493340fb604f9afc18b"
+      "gitBlob": "771f85c4934b223e3ac5d123170ab17d4689aa6d",
+      "bytes": 53521,
+      "previousGitBlob": "be2b5445c8c85c82996f75715ba6d72a1e47bcf2"
     },
     {
       "path": "experiments/live-street-explorer/Start-Street-Explorer.cmd",
-      "gitBlob": "5aa0dcaaf1fca213b0bbe2f3699420b940ab71d0",
+      "gitBlob": "6dcdf95031694a081275127d4fa51e40c4367cde",
       "bytes": 1013,
-      "previousGitBlob": "2a427af0f1260f7ca74fae391f4d413a34386059"
+      "previousGitBlob": "5aa0dcaaf1fca213b0bbe2f3699420b940ab71d0"
     },
     {
       "path": "experiments/live-street-explorer/index.html",
-      "gitBlob": "d2fd69857f4e533f601fea2a74dfd1efbcab0d01",
-      "bytes": 61372,
-      "previousGitBlob": "c4d774796b600b22d61a5b6c86b28a5da5b3afde"
+      "gitBlob": "947286c9c2aa530858015ba86a8293c9371c7165",
+      "bytes": 61822,
+      "previousGitBlob": "d2fd69857f4e533f601fea2a74dfd1efbcab0d01"
     },
     {
-      "path": "experiments/live-street-explorer/milestone15.test.mjs",
-      "gitBlob": "69df960073937f6c94e26c3dc4205cfc2cc36076",
-      "bytes": 2065,
+      "path": "experiments/live-street-explorer/milestone16.test.mjs",
+      "gitBlob": "ebd06c5164043a95293ee56a599766d1ed9b795d",
+      "bytes": 1486,
       "previousGitBlob": null
     },
     {
       "path": "experiments/live-street-explorer/serve_explorer.py",
-      "gitBlob": "219cc913d1a10e5b21b2eecf24c97927cc120cfd",
+      "gitBlob": "15483a91c7b4be2d7982daf5fa2a0c248def7df0",
       "bytes": 5236,
-      "previousGitBlob": "1b2a9cff551a2f7546339bc40fa486c98dd85ed2"
+      "previousGitBlob": "219cc913d1a10e5b21b2eecf24c97927cc120cfd"
     },
     {
       "path": "experiments/live-street-explorer/street-life.mjs",
-      "gitBlob": "bf1e0a1a21cb4663e5aaa2d3a1aea383ce45025b",
-      "bytes": 13517,
-      "previousGitBlob": "f58a707ec75db5fa26f79c24567c2b4a596a5cb9"
+      "gitBlob": "4dd574453f4d0cee3e07b8abd7df6f45e10a5ebb",
+      "bytes": 14048,
+      "previousGitBlob": "bf1e0a1a21cb4663e5aaa2d3a1aea383ce45025b"
+    },
+    {
+      "path": "experiments/live-street-explorer/street-simulation.mjs",
+      "gitBlob": "6e90d50ff187dbba5f7f52487d60ab32d10fe51e",
+      "bytes": 8439,
+      "previousGitBlob": "05e3fc4b0c16d88b473d6a7e576fc904b3e10d66"
     },
     {
       "path": "experiments/live-street-explorer/test_release_browser.py",
-      "gitBlob": "54c4a270f77054869bf88128152df2aca86dc00c",
+      "gitBlob": "8b77517059d86ec5d1cd095fc93c36bd02ea8a94",
       "bytes": 5212,
-      "previousGitBlob": "d4d31d8eed43538f5a3a18d3a75f9b1e2bc78375"
+      "previousGitBlob": "54c4a270f77054869bf88128152df2aca86dc00c"
     }
   ],
-  "license_attribution": "Existing attribution retained; no added external assets; original license inventory not independently reaudited.",
+  "license_attribution": "Existing repository attribution retained; no new third-party assets. No new license audit.",
   "units_axes_pivots": {
     "units": "metres, seconds, radians",
     "up": "+Y",
-    "vehicleForward": "+X",
-    "forwardFormula": "cos(yaw),0,-sin(yaw)",
-    "pivot": "vehicle centre",
+    "forward": "+X",
+    "yaw": "cos(yaw),0,-sin(yaw)",
+    "pivot": "vehicle center",
     "canonicalOffset": [
       255.88,
       -0.34,
       22.06
     ],
-    "terrainDatum": -0.58,
-    "unityConversion": "Validate handedness and asymmetric landmarks; never apply horizontal and expanded offsets twice."
+    "terrainDatum": -0.58
   },
   "dependencies_and_event_contracts": [
-    "experiments/live-street-explorer/street-life.mjs",
-    "experiments/live-street-explorer/street-simulation.mjs",
-    "experiments/live-street-explorer/driving.mjs",
-    "existing lse.observer/1 and lse.shared/1 synthetic responder/hazard snapshots; no new ownership",
-    "30Hz traffic/pedestrians,120Hz vehicle"
+    "existing map surface and collision checks",
+    "street-simulation.mjs",
+    "street-life.mjs",
+    "30 Hz traffic and pedestrian tick",
+    "existing synthetic observer and shared event interfaces unchanged"
   ],
-  "engine_specific_adapters": "Pure right-of-way, pedestrian and pass-lane functions port to C#; browser DOM and Three.js presentation remain index.html.",
+  "engine_specific_adapters": "Three.js presentation remains in index.html; pure route admission and distribution functions are portable.",
   "test_seeds_traces": [
-    "milestone15.test.mjs deterministic 14/14 adapted assertions: responder rear x=-8, obstacle x=4..15, lateral lane ±2.65m, pedestrian route -20..20; 180+120 fixed traffic ticks"
+    "milestone16.test.mjs 11/11 adapted JS checks with rectangular all-road fixture and blocked-sector negative case; no real-world claim from fixture"
   ],
   "unverified_gaps": [
-    "native CI pending",
+    "actual admitted sector counts and rendered behavior",
+    "DD10 canonical route and parking slot intake",
     "physical Android",
-    "manual race",
+    "manual native play",
     "authoritative synchronization",
-    "full neighborhood runtime parity",
-    "native Unity import and trace parity"
+    "Unity import"
   ]
 }
