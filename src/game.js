@@ -168,7 +168,8 @@ function evaluateRenderPressure(dt,activeNow){
 }
 function applyVisualPreset(){
  if(typeof renderer==='undefined')return;
- const ratio=renderPixelRatio(innerWidth,innerHeight,window.devicePixelRatio||1,visualPreset,adaptiveResolution);
+ const scale=startupRenderer.software===true?Math.min(.7,adaptiveResolution):adaptiveResolution;
+ const ratio=renderPixelRatio(innerWidth,innerHeight,window.devicePixelRatio||1,visualPreset,scale);
  // Three.js setPixelRatio calls setSize even for an unchanged ratio.
  if(Math.abs(renderer.getPixelRatio()-ratio)>1e-6)renderer.setPixelRatio(ratio);
  renderer.shadowMap.enabled=visualPreset==='cinematic'&&performanceLab.isEnabled('shadows');
@@ -485,8 +486,12 @@ function seeded(seed){let s=seed>>>0;return()=>((s=(Math.imul(1664525,s)+1013904
 import {buildNeighborhood} from './neighborhood.js';
 import {legacyMeteorBudget} from './simulation/legacy-building-damage.js';
 import {loadPark13Expansion} from './rendering/park13-expansion.js';
-const viewerGrid=await loadViewerGrid();
-const park13Data=previewOptions.get('park13')!=='0'&&(combinedPreview||t01DestructionPreview||previewOptions.get('park13')==='1')?await loadPark13Expansion():null;
+startupMark('map-data','begin');
+const [viewerGrid,park13Data]=await Promise.all([
+ loadViewerGrid(),
+ previewOptions.get('park13')!=='0'&&(combinedPreview||t01DestructionPreview||previewOptions.get('park13')==='1')?loadPark13Expansion():null,
+]);
+startupMark('map-data','end');
 const neighborhood=buildNeighborhood({scene,staticGroup,block,material,visualBank,grid:viewerGrid,park13Data,park13TreesPreview:new URLSearchParams(location.search).get('park13trees')==='preview',park13InteriorPreview:new URLSearchParams(location.search).get('park13Interiors')==='1',t01DestructionPreview,
  sparsePresentationRestore:perf01Enabled&&previewOptions.get('perf01Reset')!=='0'});
 const expandedArchitectureEnabled=previewOptions.get('archExp')!=='0'&&previewOptions.get('showcase')!=='0';
@@ -7616,6 +7621,16 @@ else if(d.isImploding){const b=neighborhood.targetBuildings?.find(tb=>Math.abs(t
 if(d.mesh.position.y<floorY){d.mesh.position.y=floorY;if(d.v.y<-.4&&d.bounces<3){d.v.y=-d.v.y*.28;d.v.x*=.65;d.v.z*=.65;d.bounces++;}else{d.v.y=0;d.v.x*=Math.max(0,1-dt*5);d.v.z*=Math.max(0,1-dt*5);}}if(d.life<=0){if(d.rubble&&!d.trail){preserveRubble(d);debris.splice(i,1)}else remove(debris,i)}}
 }
 const clock=new THREE.Clock();let lastW=0,lastH=0;let cameraScrollX=0;let cameraFollowY=null;let qaCameraScrollX=null;let hostMetricTime=0;let hostMetricFrames=0;
+function syncRenderSize(){
+ const w=innerWidth,h=innerHeight;
+ if(w===lastW&&h===lastH)return false;
+ applyVisualPreset();
+ renderer.setSize(w,h,false);
+ renderer.domElement.style.width=w+'px';renderer.domElement.style.height=h+'px';
+ camera.aspect=w/h;camera.updateProjectionMatrix();
+ lastW=w;lastH=h;
+ return true;
+}
 let maxRenderFPS=Number(new URLSearchParams(location.search).get('fps')||localStorage.getItem('ddFPSCap')||'45');let nextRenderAt=null;
 // Advance from the scheduled deadline, not the last actual vsync. Otherwise
 // a 45 FPS cap on a 60 Hz screen renders every second tick (30 FPS).
@@ -7663,12 +7678,24 @@ if(schoolQA||new URLSearchParams(location.search).get('benchmark')==='1'){
  });
 }
 const motionQA=schoolQA&&new URLSearchParams(location.search).get('motion')==='1';
-function animate(){if(!motionQA){
- // Yield between software-rendered idle menu frames; leave active play unchanged.
- if(startupRenderer.software===true&&!active&&!defeatAftermath.pending&&!cinematicActive)setTimeout(()=>requestAnimationFrame(animate),50);
- else requestAnimationFrame(animate);
- if(cinematicActive){clock.getDelta();nextRenderAt=null;return;}renderFrame();
-}}
+function animate(){
+ if(motionQA)return;
+ const software=startupRenderer.software===true;
+ const usesSoftwareDraw=software&&!cinematicActive;
+ const idle=!active&&!freeFlightMode&&!defeatAftermath.pending;
+ if(!usesSoftwareDraw)requestAnimationFrame(animate);
+ try{
+  // Keep the launch menu interactive until the first play action.
+  if(cinematicActive||(software&&idle&&!diagnosticFrames.rendered)){
+   clock.getDelta();nextRenderAt=null;return;
+  }
+  renderFrame();
+ }finally{
+  // Start the software renderer's delay after submission. A frame queued
+  // before submission can leave the compositor and input without a turn.
+  if(usesSoftwareDraw)setTimeout(()=>requestAnimationFrame(animate),80);
+ }
+}
 window.renderFrame=renderFrame;
 // Keep the flight camera player-led while showing nearby tutorial objectives.
 function trainingCameraFraming(focus,position){
@@ -7690,6 +7717,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
   const decision=renderDeadline(present,nextRenderAt,maxRenderFPS);nextRenderAt=decision.next;
   if(!decision.render)return;
  }
+ if(diagnosticFrames.rendered===0)startupMark('first-frame','begin');
  const dt=forcedDt!==null?forcedDt:(motionQA?3/60:clock.getDelta());
  if(!motionQA){
   if(dt>.25&&active&&!paused)quality.sample(Math.min(dt,.2));
@@ -7707,15 +7735,8 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  };
  lastCameraFrameOrder=adaptiveFrame?'pose-before-simulation':'simulation-before-pose';
  if(!adaptiveFrame){lastCameraSimPose=lastAdaptivePose?.poseId??null;advanceFrameSimulation();}
- const w=innerWidth,h=innerHeight;
- const resized=w!==lastW||h!==lastH;
- if(resized){
-  applyVisualPreset();
-  renderer.setSize(w,h,false);
-  renderer.domElement.style.width=w+'px';renderer.domElement.style.height=h+'px';
-  camera.aspect=w/h;
-  lastW=w;lastH=h;
- }
+ const resized=syncRenderSize();
+ if(!diagnosticFrames.rendered)startupMark('first-frame-size','end',{resized});
  // Do not turn a missed frame into a full camera catch-up jump.
  const cameraDt=Number.isFinite(dt)?Math.max(0,Math.min(dt,.05)):0;
  const jitter=shake>0?Math.sin(present*.053)*shake*.5:0;
@@ -7887,6 +7908,10 @@ async function prepareCombinedStartup(){
   .map(id=>document.getElementById(id)).filter(button=>button&&!button.disabled);
  for(const button of menuButtons)button.disabled=true;
  try{
+  // Resize before shader compilation and texture uploads queue GL work.
+  startupMark('viewport','begin');
+  syncRenderSize();
+  startupMark('viewport','end');
   const layers=[
    {name:'T04.4',ready:t044Architecture.ready,objects:t044Architecture.warmupObjects,discard:t044Architecture.dispose},
    {name:'Expanded architecture',ready:expandedArchitecture.ready,objects:expandedArchitecture.warmupObjects,discard:expandedArchitecture.dispose},

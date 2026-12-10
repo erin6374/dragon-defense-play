@@ -1,5 +1,6 @@
 import {collectTextures,selectImpactTextures,textureBytes} from './impact-textures.js';
 import {selectImpactInstances,withImpactInstances} from './impact-instance-diagnostic.js';
+import {rendererIdentity} from '../../core/startup-trace.js';
 
 // The game owns this stage once per renderer. Adapters contribute objects and
 // textures and can join the same readiness promise.
@@ -112,6 +113,7 @@ export function startRenderWarmup(T, renderer, scene, camera, {
     textureAttempts:0,estimatedAttemptBytes:0,impactCandidates:0,impactSelected:0,
     impactSelectedBytes:0,impactRecords:[],impactInstances:null};
   const gl = renderer.getContext();
+  const softwareRenderer = rendererIdentity(gl).software === true;
   const start = performance.now();
   const mark=(phase,edge,detail={})=>{if(globalThis.__DD_STARTUP_TRACE_ENABLED)console.info('DD_STARTUP '+JSON.stringify({phase,edge,ms:Math.round(performance.now()*10)/10,...detail}));};
   const textures = new Set(extraTextures);
@@ -216,14 +218,14 @@ export function startRenderWarmup(T, renderer, scene, camera, {
       mark('texture-upload','end',{attempts:telemetry.textureAttempts,bytes:telemetry.estimatedAttemptBytes});
       mark('shader-link','begin',{shadows:originalShadows});await waitForLinks(firstPrograms);mark('shader-link','end',{shadows:originalShadows});
       if (disposed || gl.isContextLost()) return;
-      await yieldTask();const alternatePrograms = await queuePrograms(!originalShadows);
-      mark('shader-link','begin',{shadows:!originalShadows});await waitForLinks(alternatePrograms);mark('shader-link','end',{shadows:!originalShadows});
+      // Software GL shares CPU time with the input and compositor threads.
+      // Compile its current preset and let Three prepare alternate presets on demand.
+      if (!softwareRenderer) {
+        await yieldTask();const alternatePrograms = await queuePrograms(!originalShadows);
+        mark('shader-link','begin',{shadows:!originalShadows});await waitForLinks(alternatePrograms);mark('shader-link','end',{shadows:!originalShadows});
+      }
       mark('shader-reflection','begin');await reflect(renderer.info.programs.slice());mark('shader-reflection','end',{programs:telemetry.reflectedPrograms});
-      const glExt = gl.getExtension('WEBGL_debug_renderer_info');
-      const glRenderer = String(glExt ? gl.getParameter(glExt.UNMASKED_RENDERER_WEBGL) || '' : '');
-      const softwareRenderer = /SwiftShader|llvmpipe|Software/i.test(glRenderer);
-      const shadowPasses = softwareRenderer ? [originalShadows] : [originalShadows, !originalShadows];
-      if (residency) for (const view of views) for (const shadows of shadowPasses) {
+      if (residency && !softwareRenderer) for (const view of views) for (const shadows of [originalShadows, !originalShadows]) {
         if (disposed || gl.isContextLost()) return;
         mark('residency-draw','begin',{shadows});const drawStart = performance.now();
         const draw=()=>warmDraw(T,renderer,scene,view,drawProbes,shadows);

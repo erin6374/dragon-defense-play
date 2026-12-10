@@ -6,6 +6,6 @@ export async function installStartupDiagnostics(page,report){
  page.on('pageerror',e=>console.log('DD_PAGE_ERROR '+String(e)));
  page.on('crash',()=>console.log('DD_PAGE_CRASH'));
  await page.addInitScript(()=>{window.__DD_STARTUP_TRACE_ENABLED=true;
- for(const type of ['pointerdown','pointerup','click'])document.addEventListener(type,e=>{const target=e.target?.closest?.('#start-sandbox-direct,#start,#dd-t01-focus,#dd-t01-small,#dd-t01-large,#dd-t01-repair');if(target)console.info('DD_INPUT '+JSON.stringify({type,id:target.id,trusted:e.isTrusted,ms:performance.now(),ready:window.__DD_COMBINED_READY,boot:window.__DD_BOOT_OK}));},true);
+ for(const type of ['pointerdown','pointerup','click'])document.addEventListener(type,e=>{const target=e.target?.closest?.('#start-sandbox-direct,#start,#dd-t01-focus,#dd-t01-small,#dd-t01-large,#dd-t01-repair,#dd-t01-street,#dd-tb-exit');if(target)console.info('DD_INPUT '+JSON.stringify({type,id:target.id,trusted:e.isTrusted,ms:performance.now(),ready:window.__DD_COMBINED_READY,boot:window.__DD_BOOT_OK}));},true);
  });
 }
