@@ -390,7 +390,7 @@ const ev={blink:1.4,glance:.9,flick:4.5,shrug:6,growl:9,shift:3,blinkAt:-9,flick
  gazeY:0,gazeP:0,gazeTilt:0,shiftTo:0};
 function resetEvents(t){
  ev.blink=t+1.2+rnd()*2;ev.glance=t+.6+rnd()*1.5;ev.flick=t+3.5+rnd()*4;ev.shrug=t+5+rnd()*6;ev.growl=t+8+rnd()*8;ev.shift=t+2+rnd()*3;
- ev.blinkAt=ev.flickAt=ev.shrugAt=ev.growlAt=-99;ev.gazeY=ev.gazeP=ev.gazeTilt=ev.shiftTo=0;
+ ev.blinkAt=ev.flickAt=ev.shrugAt=ev.growlAt=-99;ev.gazeY=ev.gazeP=ev.gazeTilt=ev.shiftTo=0;ev.flickDir=ev.shrugDir=1;
 }
 function env(t,start,dur){const u=(t-start)/dur;return u<0||u>1?0:Math.sin(Math.PI*u);}
 const spareClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -544,6 +544,7 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t,cue=null){
 // Explicit deterministic timeline seek for inspection tools. Live gameplay
 // continues using applyPose and retains spring history. Discontinuous lab
 // samples must not depend on whichever pose/direction was inspected before.
+function resetAnimation(){lastT=null;prevState=null;rngState=0x9e3779b9;springs.clear();for(const leg of legs)leg.planted=false;}
 function seekPose(time,state,bankDirection=1){
  if(disposed)return;
  if(!Number.isFinite(time)||time<0)throw new RangeError('Invalid pose seek time');
@@ -613,7 +614,7 @@ function seekPose(time,state,bankDirection=1){
  return {
   root,rigMarkers,wings,legs,tail,torso,tailProfile,membranePanels,plateIndex,
   upperTeeth,lowerTeeth,breathPreview,head,jaw,mouthAnchor,neck,chest,
-  applyPose,seekPose,dispose,placePavementFeet,
+  applyPose,seekPose,resetAnimation,dispose,placePavementFeet,
   membraneDeformation(){
    const p=membranePanels[0],off=((MRAD>>1)*(MSEG+1)+(MSEG>>1))*3+1;
    return {rest:p.rest[off],current:p.mesh.geometry.attributes.position.array[off]};

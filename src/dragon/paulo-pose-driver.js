@@ -32,6 +32,7 @@ export function createPauloPoseDriver(rig,{initialState='hover'}={}){
  function reset(state='hover'){
   if(!PAULO_POSES.includes(state))throw new RangeError('Invalid Paulo reset state');
   pose=state;poseTime=0;animationTime=0;bankDirection=1;
+  rig.resetAnimation?.();
   rig.applyPose(0,pose,bankDirection,0,presentation.reset());
   return pose;
  }
