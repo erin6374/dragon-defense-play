@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {awaitDefeatResults} from './defeat-aftermath-acceptance.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -85,7 +86,10 @@ try {
       await page.locator('#start-wave').fill('15');
       await page.click('#start');
       if (await page.locator('#cinematic-player').isVisible()) await page.click('#cinematic-skip');
-      await page.evaluate(() => window.__DD_QA.hitSchool(100));
+      const immediate = await page.evaluate(() => {window.__DD_QA.hitSchool(100);return window.__DD_QA.snap();});
+      assert.equal(immediate.defeatAftermath.pending,true);
+      assert.equal(immediate.defeatAftermath.progress,0);
+      await awaitDefeatResults(page);
       await page.click('#again');
       await page.locator('#cinematic-player').waitFor({ state: 'visible' });
       const chapter = await page.locator('#cinematic-chapter').innerText();

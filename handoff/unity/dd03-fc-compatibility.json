@@ -1,0 +1,18 @@
+{
+  "assignment": "P13-D03-c02-integration",
+  "authorization": 7572143324,
+  "claim": 7370358579,
+  "base": "9ba1231c18de440f366a191e9ccbeb9b334826d3",
+  "radar": {
+    "axis": "world X horizontal; world Y altitude; metres",
+    "forecast": "existing forecastImpact + traceMeteorCollision; owner IDs unchanged",
+    "warning": "existing target ETA separately from canonical forecast; no damage authority"
+  },
+  "defeat": {
+    "fixedStepHz": 60,
+    "durationTicks": 330,
+    "snapshot": "canonical presentation reason, score, wave; no combat advancement",
+    "qa": "read-only snapshot and bounded simulation steps; ordinary retry click"
+  },
+  "scope": "candidate only; browser CI pending; native deferred"
+}

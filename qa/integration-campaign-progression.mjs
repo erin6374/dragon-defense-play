@@ -2,6 +2,7 @@
 // outcomes are deliberately assisted. This is NOT a human full playthrough.
 // Revalidate all campaign waves after isolating sandbox orbital projectiles.
 import assert from 'node:assert/strict';
+import {awaitDefeatResults} from './defeat-aftermath-acceptance.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
@@ -131,7 +132,9 @@ try{
  await page.screenshot({path:out+'/ending-escape.png'});
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady&&window.__DD_COMBINED_READY!==false&&window.__DD_QA.snap().frameTimes.frames>=2,undefined,{timeout:180000});
- await page.evaluate(()=>{const q=window.__DD_QA,r=q.start(1);if(!r.ok)throw Error(r.error);q.hitSchool(100);});
+ const immediateDefeat=await page.evaluate(()=>{const q=window.__DD_QA,r=q.start(1);if(!r.ok)throw Error(r.error);q.hitSchool(100);return q.snap();});
+ assert.equal(immediateDefeat.defeatAftermath.pending,true);assert.equal(immediateDefeat.defeatAftermath.progress,0);
+ await awaitDefeatResults(page);
  assert.match(await page.locator('#panel h1').innerText(),/GAME OVER/);
  const defeated=await page.evaluate(()=>window.__DD_QA.snap());assert.equal(defeated.active,false);assert.equal(defeated.hp,0);
  report.resultLayers.defeat=await assertResultLayer(page);

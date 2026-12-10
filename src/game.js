@@ -7910,7 +7910,7 @@ window.__DD_SANDBOX={
 // production functions; no mock gameplay or alternate renderer is involved.
 if(new URLSearchParams(location.search).get('qa')==='1'){
  const qaLog=[];let qaSequence=0;
- const snap=()=>({version:GAME_VERSION,build:BUILD_ID,active,paused,wave,score,hp,campaignSettings:{startWave:readCampaignStartWave(),difficulty:readCampaignDifficulty()},
+ const snap=()=>({version:GAME_VERSION,build:BUILD_ID,active,paused,wave,score,hp,defeatAftermath:{pending:defeatAftermath.pending,progress:defeatAftermath.progress,reason:defeatAftermath.snapshot?.reason??null},campaignSettings:{startWave:readCampaignStartWave(),difficulty:readCampaignDifficulty()},
   dragon:{x:dragon.position.x,y:dragon.position.y,z:dragon.position.z,lives:dragonLives},
   aim:{x:pointer.x,y:pointer.y,z:pointer.z},
   chapterTransition:{...chapterSettlement,postCutsceneWave,stagingMode:chapterStaging.mode,fadeOpacity:chapterFade.style.opacity},

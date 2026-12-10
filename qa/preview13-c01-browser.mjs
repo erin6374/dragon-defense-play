@@ -56,10 +56,16 @@ try{
  });
  if(!smokeOnly){
   await check('Ordinary menu toggles atmosphere and destruction independently',async()=>{
-   await Promise.all([page.waitForURL(u=>u.searchParams.get('visualWorld')==='1',{waitUntil:'commit'}),action('c01-world')]);
+   const worldHref=new URL(await page.locator('#c01-world').getAttribute('href'),page.url());
+   assert.equal(worldHref.searchParams.get('visualWorld'),'1');
+   // Align navigation budget with click/SwiftShader startup rather than expiring before real click.
+   await Promise.all([page.waitForURL(u=>u.searchParams.get('visualWorld')==='1',{waitUntil:'commit',timeout:150000}),action('c01-world')]);
    await page.waitForFunction(()=>window.__DD_BOOT_OK===true&&window.__DD_COMBINED_READY!==false,undefined,{timeout:150000,polling:250});
    assert.equal(await page.locator('#c01-world').innerText(),'Cinematic atmosphere on');
-   await Promise.all([page.waitForURL(u=>u.searchParams.get('t01')==='0',{waitUntil:'commit'}),action('c01-destruction')]);
+   const destructionHref=new URL(await page.locator('#c01-destruction').getAttribute('href'),page.url());
+   assert.equal(destructionHref.searchParams.get('t01'),'0');
+   assert.equal(destructionHref.searchParams.get('visualWorld'),'1');
+   await Promise.all([page.waitForURL(u=>u.searchParams.get('t01')==='0',{waitUntil:'commit',timeout:150000}),action('c01-destruction')]);
    await page.waitForFunction(()=>window.__DD_BOOT_OK===true&&window.__DD_COMBINED_READY!==false,undefined,{timeout:150000,polling:250});
    assert.equal(await page.locator('#c01-destruction').innerText(),'Destruction kit off');
    assert.equal(await page.locator('#c01-world').innerText(),'Cinematic atmosphere on');

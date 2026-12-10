@@ -1,6 +1,7 @@
 // Runs the ordinary campaign entry point in real Chromium/WebGL. The QA clock
 // advances production fixed steps between browser inputs and rendered captures.
 import assert from 'node:assert/strict';
+import {awaitDefeatResults} from './defeat-aftermath-acceptance.mjs';
 import {execFileSync} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -228,6 +229,7 @@ try{
    }
    assert.equal(state.active,false);
    assert.ok(state.hp===0||state.dragon.lives===0);
+   await awaitDefeatResults(page);
    assert.match(await page.locator('#panel h1').innerText(),/GAME OVER/);
    await capture(page,'defeat');
    await page.click('#again');
