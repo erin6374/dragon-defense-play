@@ -27,7 +27,8 @@
           "branch": "candidate/dd03-fc-playable",
           "verified_head": "1111111111111111111111111111111111111111",
           "protected_staging": "2222222222222222222222222222222222222222",
-          "claim": 100
+          "claim": 100,
+          "status": "initialized_receipt_verified"
         }
       },
       "codex_activation_receipts_20261210": {
@@ -38,6 +39,14 @@
           "task_id": "11111111-2222-4333-8444-555555555555",
           "verified_remote_head": "1111111111111111111111111111111111111111",
           "state": "initialized_isolated_branch_created_receipt_verified"
+        },
+        "DD03": {
+          "owner_launch_confirmed": true,
+          "state": "initialized_receipt_verified",
+          "task_id": "22222222-3333-4444-8555-666666666666",
+          "receipt": 102,
+          "claim": 100,
+          "verified_remote_head": "1111111111111111111111111111111111111111"
         }
       }
     },
@@ -65,7 +74,10 @@
           "authorized_candidate_branch": "candidate/dd03-fc-playable",
           "authorized_candidate_head": "1111111111111111111111111111111111111111",
           "protected_staging_head": "2222222222222222222222222222222222222222",
-          "claim_ref": 100
+          "claim_ref": 100,
+          "status": "owner_authorized_codex_successor_receipt_verified",
+          "latest_continuation_receipt": 102,
+          "task_id": "22222222-3333-4444-8555-666666666666"
         }
       }
     ]

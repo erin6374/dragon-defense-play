@@ -34,6 +34,16 @@ For live read-only validation and CI evidence, optionally supply the Director SH
 
 The default report format is JSON. `--summary` renders a short operator report. Exit 1 indicates registry errors in `validate` or held tasks in `queue`. Exit 2 indicates an incomplete observation or invalid invocation. Evidence can report failed CI jobs while the observation itself succeeds.
 
+## Review a structured authority proposal
+
+```sh
+"$DD_INFRA_PY" tools/dd-infra/ddinfra.py validate --authority-draft
+```
+
+The proposal covers DD03 and DD-INFRA. It ties each record to the exact Director manifest and distinguishes the initial launch SHA, the current registered SHA and the independently observed remote HEAD. The record also carries the original authorization, exclusive claim when applicable, registered executor and activation receipt. Protected staging has its own field. Registry conflicts carry a stable code, a reason and the field names that disagree. Exit 1 marks a proposal with held assignments.
+
+For a migration, give each supported assignment one structured authority record and retain historical prose for reference. First compare the proposal with the live manifest, issue #8 receipts and exact remote heads. Test equivalent decisions against historical and current fixtures, including divergent pins, competing claims and protected refs. After explicit Director approval, update consumers to read the versioned record and hold on missing or inconsistent fields. The existing registry remains the source for this utility. `reviewable` describes a proposal ready for human review.
+
 ## Director and operator workflow
 
 1. The Director registers the authorized assignment, exact branch and source pin. The owner starts one authorized Codex task. The executor checks the actual environment and checkout, then records the one issue #8 receipt for the authorization. The registry and receipt reference give the owner a record of the launch.

@@ -12,6 +12,11 @@ PENDING = "authorized_pending_first_task_receipt"
 ACTIVATED = "initialized_isolated_branch_created_receipt_verified"
 REGISTRY_ACTIVATED = "owner_authorized_codex_task_receipt_verified"
 DD03 = "P13-D03-c02-integration"
+DD03_PENDING = "authorized_pending_single_owner_launched_successor_receipt"
+DD03_ACTIVATED = "initialized_receipt_verified"
+DD03_REGISTRY_PENDING = "owner_authorized_codex_successor_pending_receipt"
+DD03_REGISTRY_ACTIVATED = "owner_authorized_codex_successor_receipt_verified"
+DD03_STAGING = "staging/preview13-c02"
 DD10 = "P13-D06-ARCH-EXP"
 DD10_SUCCESSION = "execution_authority_succession_20261210"
 ANTIGRAVITY_SUSPENSION = "antigravity_resource_suspension_20261209"
@@ -24,6 +29,20 @@ RECEIPT_STATES = {
     "acknowledged", "branch_verified", "blocked", "checkpoint_published", "delivered", "accepted",
 }
 FIELD = re.compile(r"^- ([a-z_]+):\s*`?([\w/#.-]+)`?", re.MULTILINE)
+FINDING_MESSAGES = {
+    "incompatible_director_authority": "Structured authority fields disagree.",
+    "incompatible_activation_receipt": "The registered executor or receipt cannot be corroborated by the activation record.",
+    "historical_writer_route": "The historical top-level route differs from the registered candidate route.",
+    "superseded_executor_in_assignment_text": "The assignment text retains a superseded executor instruction.",
+    "superseded_checkpoint_stop": "The assignment objective retains a superseded checkpoint stop.",
+    "protected_writer_route": "A ready writer is routed to a protected ref.",
+    "ready_during_resource_suspension": "The assignment is ready while the Director's resource suspension applies.",
+    "missing_remote_branch": "The branch is absent from the remote observation.",
+    "missing_head_pin": "The ready assignment has no usable exact HEAD pin.",
+    "stale_head": "The Director's effective pin differs from remote HEAD.",
+    "duplicate_branch_owner": "Multiple ready writers use the same branch.",
+    "duplicate_claim": "Multiple ready writers use the same claim.",
+}
 
 
 def object_at(parent, key):
@@ -39,6 +58,53 @@ def exact_sha(value):
 
 def protected(branch, default_branch):
     return branch in {"main", default_branch} or branch.startswith(("staging/", "director/"))
+
+
+def dd03_authority(row, registry, notes, initial):
+    """Resolve a current DD03 pin only after checking its immutable activation lineage."""
+    branch = initial["branch"]
+    launch_head = initial["verified_head"]
+    registered_head = registry.get("authorized_candidate_head")
+    activated = initial.get("status") == DD03_ACTIVATED
+    staging = initial.get("protected_staging")
+    checks = {
+        "execution_registry.authorized_candidate_branch": registry.get("authorized_candidate_branch") == branch,
+        "execution_registry.authorized_candidate_head": exact_sha(registered_head) if activated
+        else registered_head == launch_head,
+        "execution_registry.claim_ref": type(initial.get("claim")) is int
+        and initial["claim"] > 0 and registry.get("claim_ref") == initial["claim"],
+        "execution_registry.protected_staging_head": exact_sha(staging)
+        and registry.get("protected_staging_head") == staging,
+        "assignments[].observed_head": row.get("observed_head") == staging,
+        "assignments[].branch": row["branch"] == DD03_STAGING,
+        "execution_registry.status": registry.get("status")
+        == (DD03_REGISTRY_ACTIVATED if activated else DD03_REGISTRY_PENDING),
+        f"director_notes.{NOTE}.dd03.status": initial.get("status") in {DD03_PENDING, DD03_ACTIVATED},
+    }
+    receipt_checks = {}
+    if activated:
+        activation = object_at(notes, ACTIVATION)
+        receipt = object_at(activation, "DD03")
+        receipt_checks = {
+            "authorization": activation.get("authorization") == AUTHORIZATION,
+            "state": receipt.get("state") == DD03_ACTIVATED and receipt.get("owner_launch_confirmed") is True,
+            "claim": receipt.get("claim") == initial.get("claim"),
+            "verified_remote_head": receipt.get("verified_remote_head") == launch_head,
+            "task_id": isinstance(receipt.get("task_id"), str) and bool(receipt["task_id"])
+            and receipt["task_id"] == registry.get("task_id"),
+            "receipt": type(receipt.get("receipt")) is int and receipt["receipt"] > 0
+            and receipt["receipt"] == registry.get("latest_continuation_receipt"),
+        }
+    pin = registered_head if activated else launch_head
+    return {
+        "branch": branch,
+        "initial_head": launch_head,
+        "expected_head": pin if exact_sha(pin) else None,
+        "pin_source": "execution_registry.authorized_candidate_head" if activated else f"director_notes.{NOTE}.dd03.verified_head",
+        "authority_mismatches": [field for field, agrees in checks.items() if not agrees],
+        "activation_mismatches": [f"director_notes.{ACTIVATION}.DD03.{field}"
+                                  for field, agrees in receipt_checks.items() if not agrees],
+    }
 
 
 def inspect_manifest(snapshot):
@@ -92,7 +158,8 @@ def inspect_manifest(snapshot):
     claims = defaultdict(list)
 
     def finding(level, code, assignment, **details):
-        findings.append({"level": level, "code": code, "assignment_id": assignment, **details})
+        findings.append({"level": level, "code": code, "assignment_id": assignment,
+                         "reason": FINDING_MESSAGES[code], **details})
 
     for row in assignments:
         if not isinstance(row, dict) or not all(
@@ -113,17 +180,16 @@ def inspect_manifest(snapshot):
         registered_branch = row["branch"]
         branch = registered_branch
         pin = row.get("observed_head")
+        initial_head = row.get("base_commit")
+        pin_source = "assignments[].observed_head"
         if identity == DD03:
-            branch, pin = dd03["branch"], dd03["verified_head"]
-            if (
-                registry.get("authorized_candidate_branch") != branch
-                or registry.get("authorized_candidate_head") != pin
-                or registry.get("protected_staging_head") != dd03.get("protected_staging")
-                or row.get("observed_head") != dd03.get("protected_staging")
-                or not protected(registered_branch, snapshot["default_branch"])
-                or claim is None or claim != dd03.get("claim")
-            ):
-                finding("error", "incompatible_director_authority", identity)
+            effective = dd03_authority(row, registry, notes, dd03)
+            branch, pin = effective["branch"], effective["expected_head"]
+            initial_head, pin_source = effective["initial_head"], effective["pin_source"]
+            for key, code in (("authority_mismatches", "incompatible_director_authority"),
+                              ("activation_mismatches", "incompatible_activation_receipt")):
+                if effective[key]:
+                    finding("error", code, identity, fields=effective[key])
             if registered_branch != branch:
                 finding("warning", "historical_writer_route", identity,
                         registry_branch=registered_branch, effective_branch=branch, directive=NOTE)
@@ -131,29 +197,37 @@ def inspect_manifest(snapshot):
             if "regular chatgpt" in legacy or "codex authority suspended" in legacy:
                 finding("warning", "superseded_executor_in_assignment_text", identity, directive=NOTE)
         if identity == ASSIGNMENT:
-            pin = pin or infra["base"]
+            initial_head = infra["base"]
+            if pin is None:
+                pin, pin_source = initial_head, f"director_notes.{NOTE}.infrastructure.base"
             activated = infra["status"] == ACTIVATED
             registry_status = REGISTRY_ACTIVATED if activated else PENDING
-            if (
-                branch != BRANCH or row.get("base_commit") != infra["base"] or claim is not None
-                or row.get("mode") != "isolated-infrastructure-implementation"
-                or registry.get("status") != registry_status
-            ):
-                finding("error", "incompatible_director_authority", identity)
+            checks = {
+                "assignments[].branch": branch == BRANCH,
+                "assignments[].base_commit": row.get("base_commit") == infra["base"],
+                "assignments[].mode": row.get("mode") == "isolated-infrastructure-implementation",
+                "execution_registry.claim_ref": claim is None,
+                "execution_registry.status": registry.get("status") == registry_status,
+            }
+            mismatches = [field for field, agrees in checks.items() if not agrees]
+            if mismatches:
+                finding("error", "incompatible_director_authority", identity, fields=mismatches)
             if activated:
                 activation = object_at(notes, ACTIVATION)
                 receipt = object_at(activation, "DD_INFRA")
-                if (
-                    activation.get("authorization") != AUTHORIZATION
-                    or receipt.get("owner_launch_confirmed") is not True
-                    or receipt.get("state") != ACTIVATED
-                    or receipt.get("verified_remote_head") != infra["base"]
-                    or not isinstance(receipt.get("task_id"), str)
-                    or type(receipt.get("receipt")) is not int
-                    or receipt["task_id"] != registry.get("task_id")
-                    or receipt["receipt"] != registry.get("latest_continuation_receipt")
-                ):
-                    finding("error", "incompatible_activation_receipt", identity)
+                checks = {
+                    "authorization": activation.get("authorization") == AUTHORIZATION,
+                    "state": receipt.get("state") == ACTIVATED and receipt.get("owner_launch_confirmed") is True,
+                    "verified_remote_head": receipt.get("verified_remote_head") == infra["base"],
+                    "task_id": isinstance(receipt.get("task_id"), str) and bool(receipt["task_id"])
+                    and receipt["task_id"] == registry.get("task_id"),
+                    "receipt": type(receipt.get("receipt")) is int and receipt["receipt"] > 0
+                    and receipt["receipt"] == registry.get("latest_continuation_receipt"),
+                }
+                mismatches = [f"director_notes.{ACTIVATION}.DD_INFRA.{field}"
+                              for field, agrees in checks.items() if not agrees]
+                if mismatches:
+                    finding("error", "incompatible_activation_receipt", identity, fields=mismatches)
 
         ready = row["status"] == "ready"
         writer = ready and row.get("mode") != "read-only-review"
@@ -162,6 +236,8 @@ def inspect_manifest(snapshot):
             "status": row["status"], "mode": row.get("mode"), "branch": branch,
             "expected_head": pin, "remote_head": live, "claim_ref": claim,
             "registry_receipt_ref": registry.get("latest_continuation_receipt"),
+            "registry_task_id": registry.get("task_id"),
+            "initial_head": initial_head, "pin_source": pin_source,
         }
         if writer:
             writers[branch].append(identity)
@@ -195,6 +271,47 @@ def inspect_manifest(snapshot):
     if ASSIGNMENT not in rows or DD03 not in rows:
         raise Hold("Targeted assignments missing from the live registry")
     return rows, findings
+
+
+def authority_draft(snapshot, rows, findings):
+    """Generate a shadow comparison for Director review. The queue never consumes it."""
+    note = snapshot["manifest"]["director_notes"][NOTE]
+    activated = {
+        DD03: note["dd03"].get("status") == DD03_ACTIVATED,
+        ASSIGNMENT: note["infrastructure"].get("status") == ACTIVATED,
+    }
+    records = {}
+    for identity in (DD03, ASSIGNMENT):
+        row = rows[identity]
+        blockers = sorted({item["code"] for item in findings
+                           if item["assignment_id"] == identity and item["level"] == "error"})
+        if row["status"] != "ready":
+            blockers.append("assignment_not_ready")
+        if not activated[identity] or not row["registry_receipt_ref"] or not row["registry_task_id"]:
+            blockers.append("activation_required")
+        records[identity] = {
+            "write_branch": row["branch"],
+            "initial_head": row["initial_head"],
+            "registered_head": row["expected_head"],
+            "observed_head": row["remote_head"],
+            "head_source": row["pin_source"],
+            "claim_ref": row["claim_ref"],
+            "executor_id": row["registry_task_id"],
+            "activation_receipt_ref": row["registry_receipt_ref"],
+            "disposition": "held" if blockers else "reviewable",
+            "blockers": blockers,
+        }
+    return {
+        "schema_version": 1,
+        "mode": "proposal-only",
+        "repository": REPOSITORY,
+        "source": snapshot["source"],
+        "source_manifest_sha": snapshot["manifest_sha"],
+        "authorization_ref": AUTHORIZATION,
+        "manual_approval_required": True,
+        "protected_staging": {"branch": DD03_STAGING, "head": note["dd03"]["protected_staging"]},
+        "assignments": records,
+    }
 
 
 def owner_comment(comment):

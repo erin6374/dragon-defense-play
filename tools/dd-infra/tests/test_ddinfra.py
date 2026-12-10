@@ -17,7 +17,7 @@ from ddinfra import load_task, new_result, validate
 from observation import ASSIGNMENT, BRANCH, CANDIDATE, DIRECTOR_REF, Hold, collect, probe, strict_json
 from registry import (
     ACTIVATION, ANTIGRAVITY_SUSPENSION, AUTH_MANIFEST, DD03, DD10, DD10_SUCCESSION,
-    NOTE, PENDING, inspect_manifest, verify_task,
+    DD03_PENDING, DD03_REGISTRY_PENDING, NOTE, PENDING, authority_draft, inspect_manifest, verify_task,
 )
 
 OTHER = "99999999-8888-4777-8666-555555555555"
@@ -46,10 +46,56 @@ class WorkflowTests(unittest.TestCase):
         self.snapshot["heads"][DIRECTOR_REF] = AUTH_MANIFEST
         manifest = self.snapshot["manifest"]
         manifest["director_notes"][NOTE]["infrastructure"]["status"] = PENDING
+        manifest["director_notes"][NOTE]["dd03"]["status"] = DD03_PENDING
         del manifest["director_notes"][ACTIVATION]
         manifest["assignments"][0]["execution_registry"] = {"status": PENDING}
         manifest["assignments"][0]["observed_head"] = None
+        manifest["assignments"][1]["execution_registry"]["status"] = DD03_REGISTRY_PENDING
         self.verify()
+        _, findings = inspect_manifest(self.snapshot)
+        self.assertFalse(any(item["level"] == "error" for item in findings))
+
+    def test_activated_candidate_may_advance_independently_of_launch_pin(self):
+        pin = "9" * 40
+        self.snapshot["manifest"]["assignments"][1]["execution_registry"]["authorized_candidate_head"] = pin
+        self.snapshot["heads"][CANDIDATE] = pin
+        rows, findings = inspect_manifest(self.snapshot)
+        self.assertEqual(rows[DD03]["initial_head"], "1" * 40)
+        self.assertEqual(rows[DD03]["expected_head"], pin)
+        self.assertEqual(rows[DD03]["pin_source"], "execution_registry.authorized_candidate_head")
+        self.assertFalse(any(item["level"] == "error" for item in findings))
+
+        self.snapshot["heads"][CANDIDATE] = "a" * 40
+        _, findings = inspect_manifest(self.snapshot)
+        warning = next(item for item in findings if item["code"] == "stale_head")
+        self.assertEqual(warning["expected"], pin)
+        self.assertEqual(warning["observed"], "a" * 40)
+        self.verify()
+
+    def test_candidate_activation_mismatch_lists_affected_fields(self):
+        manifest = self.snapshot["manifest"]
+        dd03_registry = manifest["assignments"][1]["execution_registry"]
+        dd03_registry["task_id"] = OTHER
+        dd03_registry["authorized_candidate_branch"] = "work/wrong-branch"
+        rows, findings = inspect_manifest(self.snapshot)
+        errors = {item["code"]: item for item in findings
+                  if item["level"] == "error" and item["assignment_id"] == DD03}
+        self.assertEqual(errors["incompatible_director_authority"]["fields"],
+                         ["execution_registry.authorized_candidate_branch"])
+        self.assertEqual(errors["incompatible_activation_receipt"]["fields"],
+                         [f"director_notes.{ACTIVATION}.DD03.task_id"])
+        self.assertEqual(authority_draft(self.snapshot, rows, findings)["assignments"][DD03]["disposition"], "held")
+
+    def test_authority_draft_is_scoped_and_keeps_protected_pin_separate(self):
+        rows, findings = inspect_manifest(self.snapshot)
+        draft = authority_draft(self.snapshot, rows, findings)
+        self.assertEqual(draft["mode"], "proposal-only")
+        self.assertIs(draft["manual_approval_required"], True)
+        self.assertEqual(draft["source_manifest_sha"], self.snapshot["manifest_sha"])
+        self.assertEqual(set(draft["assignments"]), {DD03, ASSIGNMENT})
+        self.assertEqual(draft["protected_staging"], {"branch": "staging/preview13-c02", "head": "2" * 40})
+        self.assertEqual(draft["assignments"][DD03]["write_branch"], CANDIDATE)
+        self.assertEqual(draft["assignments"][DD03]["disposition"], "reviewable")
 
     def test_stale_head_holds_even_when_task_matches_remote(self):
         self.snapshot["heads"][BRANCH] = self.task["expected_head"] = "9" * 40

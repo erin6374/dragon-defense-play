@@ -22,7 +22,7 @@ from observation import (
     ASSIGNMENT, AUTHORIZATION, BRANCH, CANDIDATE, DIRECTOR_REF, SHA, Hold,
     capabilities, checkout, ci_runs, collect, now, probe, read_json,
 )
-from registry import FIELD, inspect_manifest, owner_comment, verify_task
+from registry import FIELD, authority_draft, inspect_manifest, owner_comment, verify_task
 
 HERE = Path(__file__).resolve().parent
 MAX_TASKS = 20
@@ -122,6 +122,10 @@ def records(args):
 def audit(args):
     snapshot = load_snapshot(args, with_receipts=args.coord)
     rows, findings = inspect_manifest(snapshot)
+    if args.command == "validate" and args.authority_draft:
+        draft = authority_draft(snapshot, rows, findings)
+        print(json.dumps(draft, indent=2))
+        return 1 if any(row["blockers"] for row in draft["assignments"].values()) else 0
     report = {
         "source": snapshot["source"],
         "observed_at_utc": snapshot.get("observed_at_utc"),
@@ -169,7 +173,12 @@ def audit(args):
         print(f"{report['source']} Director {report['manifest_sha']} · {counts or 'no findings'}")
         for item in findings:
             if item["level"] != "info":
-                print(f"{item['level']} {item['assignment_id']} {item['code']}")
+                message = f"{item['level']} {item['assignment_id']} {item['code']}: {item['reason']}"
+                if item["code"] == "stale_head":
+                    message += f" Expected {item['expected'][:12]}, observed {item['observed'][:12]}."
+                if item.get("fields"):
+                    message += " " + ", ".join(item["fields"])
+                print(message)
         for name, tool in report.get("tools", {}).items():
             if tool["state"] != "ok":
                 print(f"Tool {name} {tool['state']} (exit {tool['exit_code']})")
@@ -200,8 +209,13 @@ def parser():
     sub = cli.add_subparsers(dest="command", required=True)
     for command in ("validate", "evidence"):
         report = sub.add_parser(command)
-        report.add_argument("--summary", action="store_true", help="Print a concise human report")
-        report.add_argument("--coord", action="store_true", help="Include issue #8 receipt observations")
+        formats = report.add_mutually_exclusive_group()
+        formats.add_argument("--summary", action="store_true", help="Print a concise human report")
+        if command == "validate":
+            formats.add_argument("--authority-draft", action="store_true",
+                                 help="Export a proposal-only authority comparison")
+        report.add_argument("--coord", action="store_true",
+                            help="Check issue #8 receipt observations for validation and evidence")
         if command == "evidence":
             report.add_argument("--ci", nargs=2, metavar=("BRANCH", "SHA"), help="Read exact Actions run metadata")
         report.set_defaults(run=audit)
