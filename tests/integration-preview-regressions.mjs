@@ -1203,15 +1203,22 @@ test('Comic playback counts real visible elapsed time even when rendering stalls
  assert.ok(c34.includes("if(awaiting)return;last=performance.now();playing=!playing"));
 });
 test('Fully covering cinematics suspend normal WebGL renders and drain the gameplay clock',()=>{
- const start=game.indexOf('function animate(){'),end=game.indexOf('\n',start);
+ const start=game.indexOf('function animate(){'),end=game.indexOf('window.renderFrame=renderFrame;',start);
+ assert.ok(start>=0&&end>start);
  const api=new Function(`
- let motionQA=false,cinematicActive=true,nextRenderAt=42,queued=0,rendered=0,drained=0;
+ let motionQA=false,cinematicActive=true,nextRenderAt=42,queued=0,rendered=0,drained=0,active=true;
+ const startupRenderer={software:true},defeatAftermath={pending:false},timers=[];
  const requestAnimationFrame=()=>queued++,renderFrame=()=>rendered++,clock={getDelta(){drained++;}};
+ const setTimeout=(fn,ms)=>timers.push({fn,ms});
  `+game.slice(start,end)+`
- return {animate,close(){cinematicActive=false},state:()=>({nextRenderAt,queued,rendered,drained})};
+ return {animate,close(){cinematicActive=false},idle(){active=false},resume(){active=true},after(on){defeatAftermath.pending=on},flush(){const t=timers.shift();t.fn();return t.ms},state:()=>({nextRenderAt,queued,rendered,drained}),pending:()=>timers.length};
  `)();
  api.animate();assert.deepEqual(api.state(),{nextRenderAt:null,queued:1,rendered:0,drained:1});
  api.close();api.animate();assert.deepEqual(api.state(),{nextRenderAt:null,queued:2,rendered:1,drained:1});
+ api.idle();api.animate();assert.equal(api.pending(),1);assert.deepEqual(api.state(),{nextRenderAt:null,queued:2,rendered:2,drained:1});
+ assert.equal(api.flush(),50);assert.equal(api.state().queued,3);
+ api.after(true);api.animate();assert.equal(api.pending(),0);assert.equal(api.state().queued,4);
+ api.after(false);api.resume();api.animate();assert.equal(api.pending(),0);assert.equal(api.state().queued,5);
 });
 test('Crowd warnings do not injure pedestrians and remote street coordinates survive cleanup',()=>{
  const a=game.indexOf('function warnCrowd('),b=game.indexOf('// Distant atmospheric streaks',a);
