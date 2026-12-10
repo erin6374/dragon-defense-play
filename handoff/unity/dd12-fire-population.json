@@ -1,0 +1,24 @@
+{
+  "assignment": "P13-FC-EFFECTS",
+  "claim": 7540524775,
+  "status": "candidate",
+  "sourceCommit": "c9e8deddd253f0d3bcb7189363c74b5d80bc8d89",
+  "sourceBlob": "8943628193601834e670f21ae30c988f23b19b20",
+  "fixtureCommit": "dafff4313d32eac6d65c4e3e9aaa5e74fdfbb261",
+  "rollback": "087f840ac9fc5e465d46de4e1f24d0a7dc47662a",
+  "stableId": "DD12-fire-population",
+  "owner": "DD12 presentation only; DD06 canonical damage; DD13 budgets",
+  "paths": [
+    "src/rendering/disaster-realism-exp.js",
+    "tests/dd12-fire-population.mjs"
+  ],
+  "license": "procedural source; no external assets",
+  "units": "existing world coordinates unchanged",
+  "adapter": "round-robin fire source window, 6 mobile/12 other per emission cycle; reset cursor on lifecycle reset; reuse existing plume pool",
+  "tests": "48 extracted source assertions executed in JS isolate; committed Node fixture not run",
+  "gaps": [
+    "actual skyline renderer may use separate combustion pools",
+    "matched frame timing",
+    "native deferred"
+  ]
+}
