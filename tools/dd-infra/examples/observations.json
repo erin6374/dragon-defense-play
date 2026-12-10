@@ -1,0 +1,105 @@
+{
+  "source": "fixture",
+  "observed_at_utc": "2026-12-10T16:30:00+00:00",
+  "default_branch": "main",
+  "manifest_sha": "3333333333333333333333333333333333333333",
+  "manifest": {
+    "schema_version": "1.0.0",
+    "authority": "Director-authored",
+    "repository": "erin6374/dragon-defense-play",
+    "coordination_issue": 8,
+    "dispatch_policy": {
+      "eligible_status": "ready",
+      "manual_approval_required": true,
+      "verify_branch_head_before_dispatch": true,
+      "no_automatic_merge": true
+    },
+    "director_notes": {
+      "codex_reactivation_20261210": {
+        "infrastructure": {
+          "assignment": "P13-DD-INFRA-CODEX",
+          "branch": "work/preview13-codex-infrastructure",
+          "base": "1111111111111111111111111111111111111111",
+          "status": "initialized_isolated_branch_created_receipt_verified"
+        },
+        "dd03": {
+          "assignment": "P13-D03-c02-integration",
+          "branch": "candidate/dd03-fc-playable",
+          "verified_head": "1111111111111111111111111111111111111111",
+          "protected_staging": "2222222222222222222222222222222222222222",
+          "claim": 100
+        }
+      },
+      "codex_activation_receipts_20261210": {
+        "authorization": 7592013430,
+        "DD_INFRA": {
+          "owner_launch_confirmed": true,
+          "receipt": 101,
+          "task_id": "11111111-2222-4333-8444-555555555555",
+          "verified_remote_head": "1111111111111111111111111111111111111111",
+          "state": "initialized_isolated_branch_created_receipt_verified"
+        }
+      }
+    },
+    "assignments": [
+      {
+        "assignment_id": "P13-DD-INFRA-CODEX",
+        "status": "ready",
+        "mode": "isolated-infrastructure-implementation",
+        "branch": "work/preview13-codex-infrastructure",
+        "base_commit": "1111111111111111111111111111111111111111",
+        "observed_head": "1111111111111111111111111111111111111111",
+        "execution_registry": {
+          "status": "owner_authorized_codex_task_receipt_verified",
+          "task_id": "11111111-2222-4333-8444-555555555555",
+          "latest_continuation_receipt": 101
+        }
+      },
+      {
+        "assignment_id": "P13-D03-c02-integration",
+        "status": "ready",
+        "branch": "staging/preview13-c02",
+        "observed_head": "2222222222222222222222222222222222222222",
+        "objective": "Historically routed to regular ChatGPT.",
+        "execution_registry": {
+          "authorized_candidate_branch": "candidate/dd03-fc-playable",
+          "authorized_candidate_head": "1111111111111111111111111111111111111111",
+          "protected_staging_head": "2222222222222222222222222222222222222222",
+          "claim_ref": 100
+        }
+      }
+    ]
+  },
+  "heads": {
+    "main": "4444444444444444444444444444444444444444",
+    "director/preview12-assignments": "3333333333333333333333333333333333333333",
+    "work/preview13-codex-infrastructure": "1111111111111111111111111111111111111111",
+    "candidate/dd03-fc-playable": "1111111111111111111111111111111111111111",
+    "staging/preview13-c02": "2222222222222222222222222222222222222222"
+  },
+  "authorization": {
+    "issue_url": "https://api.github.com/repos/erin6374/dragon-defense-play/issues/8",
+    "user": {
+      "login": "erin6374"
+    },
+    "id": 7592013430,
+    "body": "f103858a3a7b48301bae18ebd29c8619c73e3a5d P13-DD-INFRA-CODEX work/preview13-codex-infrastructure 1111111111111111111111111111111111111111"
+  },
+  "comments": [
+    {
+      "issue_url": "https://api.github.com/repos/erin6374/dragon-defense-play/issues/8",
+      "user": {
+        "login": "erin6374"
+      },
+      "id": 101,
+      "body": "- assignment_id: P13-DD-INFRA-CODEX\n- session_id: 11111111-2222-4333-8444-555555555555\n- director_authorization_ref: #7592013430\n- repository: erin6374/dragon-defense-play\n- target_branch: work/preview13-codex-infrastructure\n- verified_remote_head_or_exact_base: 1111111111111111111111111111111111111111\n- state: branch_verified"
+    }
+  ],
+  "checkout": {
+    "origin_matches": true,
+    "head": "1111111111111111111111111111111111111111",
+    "branch": "work/preview13-codex-infrastructure",
+    "dirty": false,
+    "shallow": true
+  }
+}

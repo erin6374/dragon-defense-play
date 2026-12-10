@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dragon Defense development result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mode",
+    "task_id",
+    "assignment_id",
+    "repository",
+    "branch",
+    "manifest_sha",
+    "expected_head",
+    "executor_id",
+    "status",
+    "source",
+    "observed_head",
+    "recorded_at_utc",
+    "task_sha256",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "mode": {
+      "const": "dry-run"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "assignment_id": {
+      "const": "P13-DD-INFRA-CODEX"
+    },
+    "repository": {
+      "const": "erin6374/dragon-defense-play"
+    },
+    "branch": {
+      "const": "work/preview13-codex-infrastructure"
+    },
+    "manifest_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "minLength": 40,
+      "maxLength": 40
+    },
+    "expected_head": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "minLength": 40,
+      "maxLength": 40
+    },
+    "executor_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "status": {
+      "enum": [
+        "planned",
+        "held",
+        "reviewed"
+      ]
+    },
+    "source": {
+      "enum": [
+        "live",
+        "fixture"
+      ]
+    },
+    "observed_head": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$",
+          "minLength": 40,
+          "maxLength": 40
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "recorded_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "task_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    }
+  }
+}

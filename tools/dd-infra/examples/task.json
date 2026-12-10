@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "mode": "dry-run",
+  "task_id": "fixture-milestone-01",
+  "assignment_id": "P13-DD-INFRA-CODEX",
+  "repository": "erin6374/dragon-defense-play",
+  "branch": "work/preview13-codex-infrastructure",
+  "manifest_sha": "3333333333333333333333333333333333333333",
+  "expected_head": "1111111111111111111111111111111111111111",
+  "executor_id": "11111111-2222-4333-8444-555555555555",
+  "authorization_ref": 7592013430,
+  "receipt_ref": 101,
+  "objective": "Review a synthetic tooling milestone.",
+  "write_paths": [
+    "tools/dd-infra/README.md"
+  ]
+}
