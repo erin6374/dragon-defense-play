@@ -1,0 +1,30 @@
+{
+  "assignment": "P13-FC-EFFECTS",
+  "status": "candidate",
+  "claim": 7540524775,
+  "sourceCommit": "1d01bc9545db3a3b38a20acdd779f5f18ae25b4a",
+  "sourceBlob": "d33f86813e23bb2d26f9549d525fe8f30bc1d715",
+  "fixtureCommit": "7ba9086a7cfec75bd71db671ce3f144955301247",
+  "rollback": "a0b9d8093c5e5123b67a5d1f251708f2a98943a5",
+  "dependency": "DD07 3cbaa22f142fb00c265a27005b3ac84ef976250b src/simulation/meteor-boss-host-transaction.js",
+  "stableId": "FC-G07 admitted breakup",
+  "units": "metres, Y up, existing world contact; Unity convert Z once",
+  "license": "procedural source, no external assets",
+  "owner": "DD04/DD07 admission; DD12 visual; DD03 host",
+  "adapter": "createBreakupPresenter(existingDisaster,existingOrbital); present only committed event; reset on run reset",
+  "benchmark": {
+    "events": 1000,
+    "duplicateAttempts": 1000,
+    "capacity": 64,
+    "assertionsExecuted": 3004,
+    "environment": "JS isolate",
+    "rendered": false
+  },
+  "acceptance": "One beam for admitted satellite event at actual contact, one pooled fiery burst, no pending or duplicate recent event; no gameplay writes; bounded replay cache",
+  "gaps": [
+    "old replay beyond cache requires host admission guarantee",
+    "Node fixture not executed",
+    "release-relative rendered benchmark pending",
+    "actual host integration pending"
+  ]
+}
