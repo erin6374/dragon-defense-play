@@ -100,6 +100,8 @@ def main():
             errors.append("The baseline browser benchmark failed")
         if candidate["config"] != baseline["config"] or candidate["renderer"]["renderer"] != baseline["renderer"]["renderer"]:
             errors.append("Baseline and candidate launch configuration or renderer differ")
+        if candidate.get("fixture") != baseline.get("fixture"):
+            errors.append("Baseline and candidate scenario setup differ")
         for name, current in screenshots.items():
             if name not in prior:
                 errors.append(f"Baseline is missing {name}")

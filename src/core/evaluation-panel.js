@@ -83,24 +83,39 @@ export function installEvaluationPanel(panel,{qa,renderer,camera,telemetry,start
    async rescue(){
     start(7);
     const samples=[],frames=[];
+    const project=position=>{
+     const p=camera.position.clone().fromArray(position).project(camera);
+     return {screen:p.toArray(),inFrustum:Math.abs(p.x)<=1&&Math.abs(p.y)<=1&&Math.abs(p.z)<=1};
+    };
+    async function recordFlightFrame(name,position){
+     const [x,y]=position;
+     qa.move(x,y-4);
+     qa.setCameraPan(x);
+     frames.push({...await capture(name),aircraft:project(position)});
+    }
+    let initialPlayerView;
     let escaped=false;
     for(let i=0;i<90;i++){
      qa.clearMeteors();step(30);
      const s=qa.evacuationStats();
-     if(s.phase==='escort'&&frames.length===0)frames.push(await capture('escort-climb'));
+     if(s.phase==='escort'&&frames.length===0)await recordFlightFrame('escort-climb',s.chopperPos);
      if(s.departure.active||escaped){
-      const p=camera.position.clone().fromArray(s.chopperPos).project(camera);
-      samples.push({simulatedSeconds:qa.snap().elapsed,position:s.chopperPos,screen:p.toArray(),
-       inFrustum:Math.abs(p.x)<=1&&Math.abs(p.y)<=1&&Math.abs(p.z)<=1,...s.departure});
-      if(s.departure.active&&frames.length===1)frames.push(await capture('escort-safe-sky'));
-      if(s.departure.active&&samples.length===4)frames.push(await capture('escort-departure'));
+      if(s.departure.active&&frames.length===1){
+       initialPlayerView=project(s.chopperPos);
+       await recordFlightFrame('escort-safe-sky',s.chopperPos);
+      }
+      if(s.departure.active&&samples.length===3)await recordFlightFrame('escort-departure',s.chopperPos);
+      samples.push({simulatedSeconds:qa.snap().elapsed,position:s.chopperPos,...project(s.chopperPos),...s.departure});
       if(!s.departure.active&&escaped)break;
       escaped=true;
      }
      await pauseForUi();
     }
     if(!escaped||samples.length<5||samples.at(-1).visible)throw Error('No complete continuous departure observed');
-    return {samples,frames,assistance:'Threats cleared while the production escort follows its route'};
+    if(frames.length!==3||frames.some(frame=>!frame.aircraft.inFrustum)){
+     throw Error('The climb and departure frames must show the aircraft in the player camera');
+    }
+    return {samples,frames,initialPlayerView,assistance:'Threats cleared and Paulo repositioned for the normal player camera'};
    },
    async flight(){
     start(1);

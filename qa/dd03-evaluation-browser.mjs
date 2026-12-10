@@ -17,9 +17,12 @@ assert.ok(values.url, '--url must identify the running extracted package');
 assert.match(values.source ?? '', /^[a-f0-9]{40}$/);
 const out = resolve(values.output);
 const {chromium} = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
+const viewport={width:960,height:540};
+const seed=20261201;
 const report = {schema:1, source:values.source, baseline:evaluationBaseline, mode:values.mode, renderer:null,
   scope:'Extracted package, seeded browser scenarios with trusted controls and explicit fixed-step assistance',
-  config:null, results:[], startupTrace:[], startupRequests:[], errors:[]};
+  config:null, fixture:{viewport,seed,isolation:'fresh browser context for each scenario'},
+  results:[], startupTrace:[], startupRequests:[], errors:[]};
 const runScenario={launch,destruction,progression,corridor};
 const selected=selectEvaluationScenarios(values.mode,values.feature,'browser');
 await mkdir(out,{recursive:true});
@@ -29,28 +32,39 @@ const browser = await chromium.launch({
   args:['--use-angle=swiftshader','--enable-unsafe-swiftshader'],
 });
 let page;
-try {
-  page = await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
+const address = new URL(values.url);
+report.config = Object.fromEntries(address.searchParams);
+for (const [key,value] of Object.entries({qa:'1',motion:'1',benchmark:'1'})) address.searchParams.set(key,value);
+
+async function openScenario(url=address) {
+  await page?.close();
+  page = await browser.newPage({viewport,serviceWorkers:'block'});
   page.on('pageerror',error=>report.errors.push(String(error)));
   await installStartupDiagnostics(page,report);
-  const url = new URL(values.url);
-  report.config = Object.fromEntries(url.searchParams);
-  for (const [key,value] of Object.entries({qa:'1',motion:'1',benchmark:'1'})) url.searchParams.set(key,value);
   const packageRequest = page.waitForResponse(response =>
     response.url() === new URL('./PACKAGE-MANIFEST.json',url).href && response.status() === 200,
     {timeout:150000});
   const [response] = await Promise.all([packageRequest, page.goto(url.href,{waitUntil:'domcontentloaded'})]);
   await page.waitForFunction(() => window.__DD_BOOT_OK && window.__DD_COMBINED_READY === true &&
     window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady, null,{polling:250,timeout:150000});
-  report.renderer = await page.evaluate(() => window.__DD_STARTUP_TRACE()
+  const renderer = await page.evaluate(() => window.__DD_STARTUP_TRACE()
     .find(event=>event.phase==='renderer'));
-  assert.equal(report.renderer.software,true,'Software run must report the observed backend');
+  assert.equal(renderer.software,true,'Software run must report the observed backend');
+  report.renderer??=renderer;
+  assert.equal(renderer.renderer,report.renderer.renderer);
   const manifestBytes = await response.body();
   const manifest = JSON.parse(manifestBytes);
   assert.equal(manifest.commit,values.source);
-  report.manifestSha256 = createHash('sha256').update(manifestBytes).digest('hex');
+  const digest=createHash('sha256').update(manifestBytes).digest('hex');
+  report.manifestSha256??=digest;
+  assert.equal(digest,report.manifestSha256);
+  await page.evaluate(seed=>window.__DD_BENCH_RESEED(seed),seed);
+}
+
+try {
   for (const {id} of selected) {
     try {
+      await openScenario();
       const detail = await runScenario[id]();
       report.results.push({id,passed:true,...detail});
       console.log('EVALUATION PASS '+id);
@@ -182,10 +196,10 @@ async function progression() {
 }
 
 async function corridor() {
-  const measure = () => page.evaluate(() => {
+  const measure = () => page.evaluate(seed => {
     const q = window.__DD_QA;
     const bench = window.__DD_BENCHMARK;
-    bench.reseed();
+    bench.reseed(seed);
     const start = q.start(4);
     if(!start.ok) throw Error(start.error);
     q.clearMeteors();
@@ -202,21 +216,17 @@ async function corridor() {
       corridor:window.__DD_GAME_METRICS.perf07Corridor, settings:result.testSettings,
       state:{wave:result.scene.wave, hp:result.scene.hp, score:result.scene.score,
         dragon:result.scene.dragon, counts:result.scene.counts}};
-  });
-  const address = new URL(page.url());
+  },seed);
   assert.notEqual(address.searchParams.get('perf07Corridor'),'1','start from the canonical package URL');
-  async function load() {
-    await page.goto(address.href,{waitUntil:'domcontentloaded'});
-    await page.waitForFunction(()=>window.__DD_COMBINED_READY===true&&window.__DD_BENCHMARK,
-      null,{polling:250,timeout:150000});
-  }
   const off = await measure();
   assert.equal(off.corridor,null);
   const frames = [await capture('corridor-off')];
-  address.searchParams.set('perf07Corridor','1');
-  address.searchParams.set('perf07Registry','1');
-  await load();
+  const enabled = new URL(address);
+  enabled.searchParams.set('perf07Corridor','1');
+  enabled.searchParams.set('perf07Registry','1');
+  await openScenario(enabled);
   const on = await measure();
+  await writeFile(join(out,'corridor-samples.json'),JSON.stringify({source:values.source,off,on},null,2)+'\n');
   assert.ok(on.corridor);
   assert.deepEqual(on.settings,off.settings);
   assert.deepEqual(on.state,off.state);
