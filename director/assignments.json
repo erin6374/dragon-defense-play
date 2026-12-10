@@ -2905,6 +2905,87 @@
       ],
       "diagnostic": "Exact source readback: T01 ordinary UI runs ?t01=1&motion=1, 1280x720 Chrome SwiftShader; readiness predicate allows undefined combined-ready and click reaches performing action before 30s timeout. Packaged smoke runs first standard CMD ?c02=1&a04Family=1, 960x540 Edge SwiftShader; exact served source/mesh/background hashes and JS MIME checks precede failure at 150s boot predicate, before menu identity or real click. Same broad boot predicate but distinct stages/environment; no shared root cause proven. Compare explicit startup completion/error, renderer/frame and input handler timing; retain failure reports, page errors, resource failures and request trace on both. Do not remove gates or merely extend timeout. Existing DD03 assignment already covers this; no new dispatch necessary.",
       "disposition": "No new source writes or acceptance credit. Continue existing queues; no repeated dispatch while work may be executing."
+    },
+    "owner_playtest_telemetry_20261209_2323": {
+      "source": "Two owner-uploaded runtime JSON exports; only summarized diagnostic data registered, not raw files.",
+      "export_time_et": [
+        "2026-12-09 23:21:24 EST",
+        "2026-12-09 23:23:13 EST"
+      ],
+      "build": "5.5.0-integration.11 / preview13-c02-combined01-rc174",
+      "source_sha": null,
+      "hardware": null,
+      "launch_flags": null,
+      "scope": "Owner-supplied runtime evidence, not exact-head QA or native GPU certification. Same build label spans multiple candidates; do not infer commit or GPU. Direct wave15 run not proof of victory. MappedBuildings counter is 122 in both, bimBatch null; does not measure total expanded geometry or establish absence of showcase. Verify exact runtime admission/launcher flags and provenance.",
+      "campaign": {
+        "normal_cinematic": true,
+        "duration_seconds": 771,
+        "highest_wave": 14,
+        "score": 325400,
+        "school_health": 0,
+        "dragon_lives": 2,
+        "shots": 5156,
+        "intercepts": 721,
+        "powerups": 142,
+        "average_fps": 44.9,
+        "fps_cap": 45,
+        "p95_ms": 33.4,
+        "p99_ms": 33.7,
+        "peak_draw_calls": 3418,
+        "recorded_stalls_ms": [
+          191.4,
+          119.6,
+          290.9,
+          194.5,
+          173.9
+        ],
+        "wave_start_seconds": [
+          0,
+          24,
+          75,
+          290,
+          314,
+          379,
+          411,
+          448,
+          482,
+          519,
+          592,
+          640,
+          689,
+          733
+        ],
+        "frame_time_total_seconds": 1259.7309,
+        "sim_cpu_max_ms": 160.6
+      },
+      "direct_wave15": {
+        "duration_seconds": 81,
+        "score": 41725,
+        "school_health": 24,
+        "dragon_lives": 3,
+        "shots": 1077,
+        "intercepts": 128,
+        "powerups": 25,
+        "average_fps": 44.7,
+        "fps_cap": 45,
+        "p95_ms": 33.4,
+        "p99_ms": 33.6,
+        "peak_draw_calls": 2550,
+        "recorded_stalls_ms": [
+          83.2,
+          103.7,
+          92.1,
+          190.6,
+          82.7
+        ]
+      },
+      "priorities": {
+        "DD13": "Use owner telemetry supplemental evidence: 7/10 retained stalls >100ms, worst290.9ms, 5 classified renderer/driver blocking across both, 4 unattributed RAF gaps, 1 other long task. Analyze startup/first-wave warmup, shader/texture uploads, draw submission, geometry/material batching, shadow/effects budgets, GC/scheduling; retain matched A/B tests, separate CPU phases from GPU timing; no invented root cause/native claim. Campaign peak3418 draws, actual previous vehicle bake cumulative saved10299, debris snapshot saved43. Retain 45 FPS cap context. No repeat AG or native task.",
+        "DD04_DD07": "Investigate Wave3 215s active interval vs other completed waves 24–73s, verify actual event schedule, boss/encounter completion and stalled progression, no assumption of cause. Direct W15 81s 24 school health; add exact boss phase/outcome, spawn/admission and victory reason telemetry, validate ordinary campaign and direct start. Accuracy is intercepts/shots not necessarily shot hit probability. Review health/balance only on verified comparable inputs.",
+        "DD03": "Ensure packaged export includes exact commit SHA, launcher/query flags, active geometry counts, enabled feature flags, hardware/browser renderer when available, actual final result, timing definitions, wave/event state. Campaign duration771s vs frameTimeTotal1259.73s and wall elapsed1271.55s; investigate clock semantics/pause/cutscene accounting before declaring defect. Report stall window/sample retention consistently (campaign sim max160.6ms but retained stall rows differ). Verify 122 mapped counter vs 1007 replacement group expectation without conflation. Do not block Evaluation04 recovery on telemetry enhancement.",
+        "DD10_DD12_DD08": "Use existing geometry/visual/vehicle budgets; 81 active skyline burn sites campaign, 4 combustion draws, cumulative source writes4962, 16 parked cars, 122 mapped-building counter; profile matched scenes and verify exact architecture activation, not blanket removal of content."
+      },
+      "disposition": "Additive priorities within existing queues, no new claims/dispatch cycle, no additional acceptance credit. No paid resources or raw export publication."
     }
   },
   "progress_baseline": {
