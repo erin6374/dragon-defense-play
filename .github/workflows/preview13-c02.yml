@@ -116,6 +116,7 @@ jobs:
               ;;
             helicopter-rescue)
               node --test tests/dd08-escort-flight.mjs
+              node --import ./tests/three-vendor-hook.mjs --test tests/dd08-helicopter-egress.mjs
               node qa/preview13-helicopter-rescue.mjs 'http://127.0.0.1:8765/?c02=1'
               ;;
             adaptive-camera)

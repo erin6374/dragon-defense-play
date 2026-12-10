@@ -196,7 +196,7 @@ export function createHelicopterRescue({scene, smokeMap, roofAt, groundBlocked, 
       g.position.copy(inside);
       scene.add(g);
       survivors.push({
-        g, id: plan.id * MAX_SURVIVORS + i, inside, outside, exits: safeExits, heading, desired: heading + fan, fan,
+        g, id: plan.id * MAX_SURVIVORS + i, exit, exits: safeExits, heading, desired: heading + fan, fan,
         speed: 3.9 + (i % 4) * .63, stride: i * .76, delay: .36 + i * interval,
         age: 0, life: 13 + (i % 4), distance: 0, stage: 'waiting'
       });
@@ -224,6 +224,21 @@ export function createHelicopterRescue({scene, smokeMap, roofAt, groundBlocked, 
       Math.abs(dx * sin + dz * cos) < (escort ? 1.48 : 1.22);
   }
 
+  function survivorStepOpen(x, z, dx, dz) {
+    return !wrecks.some(w => hullBlocks(w, x, z)) && !groundBlocked(x, z, .28) &&
+      !groundBlocked(x + dx * .72, z + dz * .72, .28) && !trafficBlocked(x, z, .25);
+  }
+
+  function canUseExit({inside, outside}, person, dt) {
+    if (trafficBlocked(outside.x, outside.z, .3)) return false;
+    const heading = Math.atan2(outside.x - inside.x, outside.z - inside.z) + person.fan;
+    const step = person.speed * dt;
+    return TURN_OPTIONS.some(offset => {
+      const dx = Math.sin(heading + offset), dz = Math.cos(heading + offset);
+      return survivorStepOpen(outside.x + dx * step, outside.z + dz * step, dx, dz);
+    });
+  }
+
   function runSurvivor(p, dt) {
     const {g} = p;
     const step = p.speed * dt;
@@ -234,8 +249,7 @@ export function createHelicopterRescue({scene, smokeMap, roofAt, groundBlocked, 
       const dx = Math.sin(angle), dz = Math.cos(angle);
       const x = g.position.x + dx * step, z = g.position.z + dz * step;
       // Look a little ahead so runners start a turn before reaching obstacles.
-      if (wrecks.some(w => hullBlocks(w, x, z)) || groundBlocked(x, z, .28) || groundBlocked(x + dx * .72, z + dz * .72, .28) ||
-          trafficBlocked(x, z, .25)) continue;
+      if (!survivorStepOpen(x, z, dx, dz)) continue;
       let score = Math.abs(offset) * 1.4 + .35 * Math.abs(Math.atan2(Math.sin(angle - p.heading), Math.cos(angle - p.heading)));
       for (const other of survivors) {
         if (other === p || !other.g.visible) continue;
@@ -293,22 +307,22 @@ export function createHelicopterRescue({scene, smokeMap, roofAt, groundBlocked, 
         continue;
       }
       const exiting = t < .68;
-      if (p.stage === 'waiting' && trafficBlocked(p.outside.x, p.outside.z, .3)) {
-        const alternate = p.exits.find(({outside}) => !trafficBlocked(outside.x, outside.z, .3));
+      if (p.stage === 'waiting' && !canUseExit(p.exit, p, dt)) {
+        const alternate = p.exits.find(exit => canUseExit(exit, p, dt));
         if (!alternate) {
           p.delay += dt;
           p.waited = (p.waited || 0) + dt;
           if (p.waited > 6) releasePerson(survivors.splice(i, 1)[0]);
           continue;
         }
-        p.inside = alternate.inside;
-        p.outside = alternate.outside;
-        p.heading = Math.atan2(p.outside.x - p.inside.x, p.outside.z - p.inside.z);
+        p.exit = alternate;
+        const {inside, outside} = alternate;
+        p.heading = Math.atan2(outside.x - inside.x, outside.z - inside.z);
         p.desired = p.heading + p.fan;
       }
       p.g.visible = true;
       const progress = Math.min(1, t / .68);
-      if (exiting || p.stage === 'exiting') p.g.position.lerpVectors(p.inside, p.outside, progress);
+      if (exiting || p.stage === 'exiting') p.g.position.lerpVectors(p.exit.inside, p.exit.outside, progress);
       p.stage = exiting ? 'exiting' : 'running';
       const moved = exiting ? dt * 2.7 : runSurvivor(p, dt);
       p.distance += moved;

@@ -41,7 +41,7 @@ try {
     Math.random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
   });
   await page.goto(address.href, {waitUntil: 'domcontentloaded'});
-  await page.waitForFunction(() => window.__DD_BOOT_OK && window.__DD_QA?.helicopterRescue,
+  await page.waitForFunction(() => window.__DD_BOOT_OK && window.__DD_COMBINED_READY === true && window.__DD_QA?.helicopterRescue,
     undefined, {timeout: 180000});
   console.log('BOOT', await page.evaluate(() => window.__DD_BUILD_INFO));
 
