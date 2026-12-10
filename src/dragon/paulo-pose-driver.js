@@ -18,7 +18,7 @@ export function createPauloPoseDriver(rig,{initialState='hover'}={}){
   // Match the lab's bounded frame advance. Keep wing cycle phase continuous
   // even as attacks briefly change the visible animation state.
   const step=Math.min(dt,.05);
-  const next=choosePauloPose(signals);
+  const next=signals.defeated===true?'hit':signals.defeatReason==='school'||signals.defeatReason==='defense'?'idle':choosePauloPose(signals);
   bankDirection=choosePauloBankDirection({
    horizontal:signals.horizontal??0,facing:signals.facing??1
   });

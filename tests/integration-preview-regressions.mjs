@@ -1266,10 +1266,10 @@ test('Normal campaign radar shows impact warnings and distinct pickup/hunter sym
  const trainingMissions={isActive:()=>training},impactMarker=null,rallyLoop=false,between=0,waveStats=[];
  const active=true,paused=false,tacticalTrialActive=false,chapterSettlement={active:false};
  const meteorAlert={},meteorEncounter=null,meteorBarrageWarning=()=>null;
- const flightCeiling=330,schoolBounds={},schoolDamage=0;const traceMeteorCollision=()=>null;const forecastImpact=()=>({regionId:'school',seconds:2.2,position:{x:0}});const dragon={position:{x:0,y:10}},neighborhood={school:{},targetBuildings:[]},containsParcel=()=>false;
+ const flightCeiling=330,schoolBounds={},schoolDamage=0;const traceMeteorCollision=()=>null;const forecastImpact=()=>({regionId:'school',seconds:2.2,position:{x:0,y:20,z:0}});const dragon={position:{x:0,y:10}},neighborhood={school:{},targetBuildings:[]},containsParcel=()=>false;
  const THREE={MathUtils:{clamp:(v,a,b)=>Math.min(b,Math.max(a,v))}};
  const radarCtx=new Proxy({},{get(target,k){if(k in target)return target[k];return (...args)=>calls.push([k,...args]);},set(target,k,v){target[k]=v;calls.push([k,v]);return true;}});
- const meteors=[{size:2,vel:{y:-10},mesh:{position:{x:1,y:20}}},{size:3,isPowerup:'blue_fireball',mesh:{position:{x:2,y:25}}},{size:2,dragonHunter:true,mesh:{position:{x:-2,y:26}}}];
+ const meteors=[{size:2,burning:true,vel:{x:0,y:-10,z:0},mesh:{position:{x:1,y:20,z:0}}},{size:3,isPowerup:'blue_fireball',mesh:{position:{x:2,y:25,z:0}}},{size:2,dragonHunter:true,mesh:{position:{x:-2,y:26,z:0}}}];
  const selectMeteorWarning=()=>{selected++;return {label:'SCHOOL',eta:2.2,meteor:meteors[0]}};
  const warnCrowd=()=>warned++;
  `+game.slice(a,b)+`
@@ -1279,11 +1279,11 @@ test('Normal campaign radar shows impact warnings and distinct pickup/hunter sym
  const normal=api.run('normal');
  assert.ok(normal.calls.some(x=>x[0]==='fillText'&&x[1]==='EST. SCHOOL IMPACT 3s'));
  assert.ok(normal.calls.some(x=>x[0]==='fillText'&&x[1]==='TECH FREIRE'));
- assert.ok(normal.calls.some(x=>x[0]==='fillStyle'&&x[1]==='#b8e9ff'));
+ assert.ok(normal.calls.some(x=>x[0]==='fillStyle'&&x[1]==='#60a5fa'));
  assert.ok(normal.calls.some(x=>x[0]==='fillStyle'&&x[1]==='#ff5252'));
  assert.equal(normal.calls.filter(x=>x[0]==='closePath').length,2);
  assert.equal(normal.warned,0);
- for(const mode of ['sandbox','training']){const r=api.run(mode);assert.ok(r.calls.some(x=>x[0]==='fillText'&&x[1]==='GEOGRAPHIC THREAT RADAR · ESTIMATED PATHS'));assert.equal(r.selected,1);}
+ for(const mode of ['sandbox','training']){const r=api.run(mode);assert.ok(r.calls.some(x=>x[0]==='fillText'&&x[1]==='INCOMING RADAR · ESTIMATED PATHS'));assert.equal(r.selected,1);}
 });
 test('Distant bolide palette stays cool in normal and escalated skyline variants',()=>{
  const src=read('src/rendering/distant-meteors.js');

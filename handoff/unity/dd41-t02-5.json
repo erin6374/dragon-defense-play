@@ -1,0 +1,53 @@
+{
+  "assignment": "P13-D03-dragon",
+  "batch": "T02.5",
+  "base": "4c60198803e135db12b9ff85e38108ee49b4a8ab",
+  "canonicalHealth": "b6935f8794603f82cd91d609f8d4f6336a24d95c",
+  "latestHealthSuccessor": "2a5160b59075ba67d2f36865741c668ff36bb112",
+  "status": "candidate",
+  "sourceBlobs": {
+    "src/dragon/paulo-presentation.js": "bb0adb94d5f10d91897f91d4417fa9d159fad5cf",
+    "src/dragon/paulo-pose-driver.js": "754864ac78a105430a5d4ef7205deac1dd43538d",
+    "src/dragon/paulo-rig.js": "3453609df83cd968d55b948b221661b4c0b6e722",
+    "tests/dd41-paulo-presentation.mjs": "4f04a382fdb34a3766ff72164e94cfac5c03c062",
+    ".github/workflows/dd41-paulo-presentation.yml": "ed87e3883324f2ceef2da47376aef4dbf5054d22"
+  },
+  "ownership": {
+    "health": "DD04",
+    "contact": "DD06",
+    "host": "DD03",
+    "animation": "DD41"
+  },
+  "axes": {
+    "forward": "+X",
+    "up": "+Y",
+    "angles": "radians",
+    "units": "rig-local; host scale applied once"
+  },
+  "curves": {
+    "fatigue": "1-health/healthMax, exponential 3/s",
+    "acceleration": "absolute horizontal speed derivative /60, clamp -1..1",
+    "recoil": "exp(-5.5 dt)",
+    "attack": "exponential 12/s in, 5/s out",
+    "mourning": "exponential 3/s"
+  },
+  "anchors": [
+    "root",
+    "torso",
+    "chest",
+    "neck",
+    "head",
+    "jaw",
+    "mouthAnchor",
+    "wings[].shoulder/elbow/wrist",
+    "legs[].hip/knee/foot",
+    "tail[]"
+  ],
+  "integration": "Apply handoff/dd41-canonical-host.md on canonical combined host only. Legacy game.js intentionally unchanged.",
+  "license": "existing procedural source",
+  "gaps": [
+    "native visuals pending",
+    "canonical host patch not yet admitted",
+    "ground gait balance unchanged"
+  ]
+}

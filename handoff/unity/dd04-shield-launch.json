@@ -1,0 +1,9 @@
+{
+  "sourceCommit": "00647a456e13dddd273ece91e857b3ddaff35513",
+  "claim": 7470560751,
+  "shield": "existing expiry energy in seconds, impact cost clamp(size*1.5,1,12), insufficient energy depleted and impact proceeds",
+  "launch": "DD07 upperLaunch linear primary path, metres Y up",
+  "tests": "11 extracted assertions; browser/native not run",
+  "remaining": "gravity-aware v2, regional reachability, finale atomic breakup, rescue, campaign, full regression",
+  "owners": "DD04 canonical gameplay; DD07 trajectory; DD06 contact; DD08 rescue; DD41 presentation; DD03 integration"
+}

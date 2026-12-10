@@ -1,0 +1,15 @@
+{
+  "assignment": "P13-D03-c02-integration",
+  "claim": 7370358579,
+  "authorization": 7572143324,
+  "base": "c4545fc4c12eded04f6ed986fb72d1ff918749d5",
+  "sourcePins": {
+    "DD04": "2a5160b59075ba67d2f36865741c668ff36bb112",
+    "DD12": "087f840ac9fc5e465d46de4e1f24d0a7dc47662a",
+    "DD41": "8d87360c3e4433780531640d78c753add66433d1"
+  },
+  "active": "canonical DD04 health and shield spend, DD12 presentation, DD41 canonical signals and rig",
+  "deferred": "DD04 linear upperLaunch change pending DD07 canonical trajectory adapter; no duplicate scheduler",
+  "units": "health points, seconds, metres; rig world Y-up",
+  "test": "actual extracted V8 assertions; Node and browser CI pending; native deferred"
+}

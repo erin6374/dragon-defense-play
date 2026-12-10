@@ -79,6 +79,10 @@ jobs:
               node tests/preview12-effects-repair.mjs
               node tests/preview12-effects-smoke.mjs
               node tests/preview12-radar-contract.mjs
+              node tests/dd03-vitals-contract.mjs
+              node tests/dd12-shield-presentation.mjs
+              node tests/dd41-paulo-health.mjs
+              node tests/dd41-paulo-rig-export.mjs
               node qa/t04-visual-world.mjs
               node qa/t04-smoke-world.mjs
               node qa/integration-threat-acceptance.mjs
