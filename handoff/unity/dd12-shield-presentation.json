@@ -1,0 +1,23 @@
+{
+  "assignment": "P13-FC-EFFECTS",
+  "status": "candidate",
+  "claim": 7540524775,
+  "sourceCommit": "57b95496cc644d8479be3df04cdcc4a60848eabf",
+  "sourceBlob": "454ce8d3b4661b7ebf689d28cb8b32e5d81c4cf5",
+  "rollback": "f7a07a27994cf421bae91cb1e0d31246b9cdee3b",
+  "stableId": "FC-G05",
+  "paths": [
+    "src/rendering/dd12-shield-presentation.js",
+    "tests/dd12-shield-presentation.mjs"
+  ],
+  "owner": "DD04 canonical energy; DD12 presentation; DD03 host",
+  "units": "normalized strength, seconds, no geometry transform",
+  "license": "procedural code; no external assets",
+  "adapter": "existing shield mesh material opacity and color; Unity MaterialPropertyBlock",
+  "tests": "6 energy assertions executed in JS isolate; prior 9 timer assertions; Node and native pending",
+  "gaps": [
+    "canonical host wiring",
+    "native rendering",
+    "no independent shield state"
+  ]
+}
