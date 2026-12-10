@@ -1,0 +1,21 @@
+{
+  "assignment": "P13-D03-meteor-encounters",
+  "claim": 7337158509,
+  "status": "candidate",
+  "base": "3cbaa22f142fb00c265a27005b3ac84ef976250b",
+  "source": "97ca4d0246ab0e8c3582f42b41b939e5ecc2a69d",
+  "sourceBlob": "d236da79984975ab9d7bed7dc23205bce7970d33",
+  "fixture": "0e06adc5699e7a3473dd9f904a3acbe97e961f73",
+  "host": "a02299bcab13d299ddc77049e0cf2ff74ab2e59a",
+  "units": "simulation seconds; no coordinate transforms",
+  "owner": "DD04 supplies canonical read-only gate snapshot, DD03 export and benchmark capture",
+  "acceptance": [
+    "trace pending entries and blocking identities without altering progression",
+    "capture ordinary W3 start and clear, gate intervals, actual ages and ancestry",
+    "record W15 satellite hold and final recovery",
+    "compare exact release SHA and same scenario; rendered review required separately"
+  ],
+  "tests": "20/20 adapted V8",
+  "limitations": "synthetic trace only; no actual runtime or rendered benchmark; sample intervals approximate between observations; identity and age supplied by host",
+  "license": "repository source only"
+}

@@ -113,6 +113,8 @@ export function createEvacuationChapter({
   let crash = null;
   let contactedAt = 0;
   let gust = { x: 0, y: 0, z: 0 };
+  const departureDuration = 3;
+  let departureTime = 0;
   function applyGust(impulse) {
     if (!active || phase !== 'escort') return false;
     for (const axis of ['x','y','z']) if (Number.isFinite(impulse?.[axis])) gust[axis] = Math.max(-8, Math.min(8, gust[axis] + impulse[axis]));
@@ -152,6 +154,7 @@ export function createEvacuationChapter({
     phaseTimer = 0;
     escortThreatTimer = 1.2;
     crash = null;
+    departureTime = 0;
     gust = { x: 0, y: 0, z: 0 };
     dir = runNum % 2 === 1 ? 1 : -1;
 
@@ -246,10 +249,13 @@ export function createEvacuationChapter({
 
   function safeEscape(allowLoading = false) {
     if (!active || phase !== 'escort' && !(allowLoading && phase === 'loading')) return false;
+    // Keep the existing aircraft moving past the gameplay safety gate.
+    // A forced loading fixture has no flight to continue.
+    departureTime = phase === 'escort' ? departureDuration : 0;
     phase = 'safe_escaped';
     phaseTimer = 0;
     totalEscaped++;
-    foregroundRoot.visible = false;
+    foregroundRoot.visible = departureTime > 0;
     civilianGroup.visible = false;
     sound('bonus');
     sound('fanfare');
@@ -287,7 +293,7 @@ export function createEvacuationChapter({
   function completeChapter() {
     phase = 'complete';
     active = false;
-    foregroundRoot.visible = false;
+    foregroundRoot.visible = departureTime > 0;
     civilianGroup.visible = false;
     sound('waveWin');
     sound('dragonRoar', { variant: 'challenge' });
@@ -299,6 +305,17 @@ export function createEvacuationChapter({
     if (evacNoticeTimer > 0) {
       evacNoticeTimer -= dt;
       if (evacNoticeTimer <= 0 && evacNotice) evacNotice.style.display = 'none';
+    }
+    if (departureTime > 0) {
+      const step = Math.min(dt, departureTime);
+      const flight = stepEscortFlight(chopperPos, dir, gust, step);
+      chopperPos.set(flight.position.x, flight.position.y, flight.position.z);
+      gust = flight.gust;
+      foregroundRoot.position.copy(chopperPos);
+      foregroundChinook.rotorFront.rotation.y += rotorSpeed * step;
+      foregroundChinook.rotorAft.rotation.y -= rotorSpeed * step;
+      departureTime = Math.max(0, departureTime - dt);
+      if (departureTime <= 1e-6) { departureTime = 0; foregroundRoot.visible = false; }
     }
     if (!active) return;
 
@@ -439,6 +456,7 @@ export function createEvacuationChapter({
     totalCrashed = 0;
     crash = null;
     contactedAt = 0;
+    departureTime = 0;
     gust = { x: 0, y: 0, z: 0 };
     escortThreatTimer = 1.0;
     foregroundRoot.visible = false;
@@ -459,6 +477,7 @@ export function createEvacuationChapter({
       totalEscaped,
       totalCrashed,
       chopperPos: chopperPos.toArray(),
+      departure: { active: departureTime > 0, visible: foregroundRoot.visible },
       attitude: foregroundRoot.rotation.toArray().slice(0, 3),
       crashId: crash?.id ?? null,
       isShieldActive: active && !isSecondary && (phase === 'loading' || phase === 'escort')

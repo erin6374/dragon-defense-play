@@ -1,6 +1,6 @@
 // Session provenance is additive. The package manifest declares the source SHA;
  // this is not a re-hash of every runtime payload. No extra GL context or upload.
-const switches=['c02','c01','a04Family','archExp','perf01','showcase','park13','t01','t044','visualWorld','perf07Corridor','perf01Batch','perf01Reset','meteorUpperLaunch','vehicleVisual','authoredA01','authoredA02','authoredA03','disasterRealism','waterVisuals','ruptureSpray','qa','motion','benchmark'];
+const switches=['c02','c01','a04Family','archExp','perf01','showcase','park13','t01','t044','visualWorld','perf07Corridor','perf07Registry','perf01Batch','perf01Reset','meteorUpperLaunch','vehicleVisual','authoredA01','authoredA02','authoredA03','disasterRealism','waterVisuals','ruptureSpray','qa','motion','benchmark'];
 export function launchProvenance(params){
  const result={};
  for(const name of switches){const values=params.getAll(name);if(values.length===1&&['0','1'].includes(values[0]))result[name]=values[0];}

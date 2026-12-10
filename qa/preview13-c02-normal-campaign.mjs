@@ -105,7 +105,8 @@ try {
       const overlay = getComputedStyle(document.getElementById('overlay')).display !== 'none';
       const cinematic = document.getElementById('cinematic-player');
       const block = document.getElementById('call-block');
-      return { wave, elapsed, score, hp, dragon, paused, active, gates: encounterGates, remaining: campaign.remaining,
+      return { wave, elapsed, score, hp, dragon, paused, active, gates: encounterGates,
+        progression: qa.progressionGate?.(), remaining: campaign.remaining,
         shotsInFlight: s.counts.shots, meteors: threats.length, power, mega, satellites: satellites.length,
         escort: qa.evacuationStats(), shot, target: objective ? [objective.x, objective.y] : null,
         block: !!block && !block.disabled && !!block.getClientRects().length && /100%/.test(block.textContent),

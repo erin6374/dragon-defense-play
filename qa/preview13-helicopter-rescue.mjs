@@ -352,7 +352,26 @@ try {
     assert.equal(result.after.score, result.atEscape.score);
     assert.equal(result.duplicateEscape, false);
     assert.equal(result.duplicateCrash, false);
-    return {position: result.stats.chopperPos, credited: result.atEscape.score - result.before};
+    const stepDeparture = () => page.evaluate(() => {
+      const q=window.__DD_QA, frames=[];
+      for(let j=0;j<4;j++){
+        q.clearMeteors();
+        q.advanceSimulation(30);
+        frames.push(q.evacuationStats());
+      }
+      return frames;
+    });
+    const safeSkyRender = await capture('chinook-safe-sky', result.stats.chopperPos);
+    const climbing = await stepDeparture();
+    const departureRender = await capture('chinook-departure', climbing.at(-1).chopperPos);
+    const departure = [result.stats, ...climbing, ...await stepDeparture()];
+    const visible = departure.filter(s => s.departure.active && s.departure.visible);
+    assert.ok(visible.length >= 5, 'same Chinook remains visible beyond the reward boundary');
+    assert.ok(visible.at(-1).chopperPos[1] > visible[0].chopperPos[1] + 5);
+    assert.ok(maxStep(visible.map(s => ({ position: s.chopperPos }))) < 5);
+    assert.deepEqual(departure.at(-1).departure, { active: false, visible: false });
+    return {position: result.stats.chopperPos, credited: result.atEscape.score - result.before,
+      departure: departure.map(s => ({position:s.chopperPos,...s.departure})), safeSkyRender, departureRender};
   });
 } finally {
   await browser.close();
