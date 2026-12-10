@@ -77,6 +77,7 @@ export function buildOpenRecovery(dataset,omission,realm,recovery,{createFootpri
  }
  return {candidates,sites,reservations,roadInventory:omission.roads.omitted.map(x=>({...x,status:"held-existing-route-or-corridor-ownership"}))};
 }
+const canonicalOpenRecords=new Map(RECOVERY.candidates.map(q=>[q.id,JSON.stringify(q)]));
 export function selectA05OpenPatches(records,{sourceById,placement,measureTerrain,closedRing,intersectionArea,AREA_TOLERANCE}){
  // Source candidates only. Host must provide canonical current placement index,
  // actual measured terrain witness and original omitted IDs. Do not mount here.
@@ -85,13 +86,14 @@ export function selectA05OpenPatches(records,{sourceById,placement,measureTerrai
  for(const q of records){
   const fail=reason=>held.push({id:q.id,reason});
   if(seen.has(q.id)){fail("duplicate ID");continue;}seen.add(q.id);
+  if(canonicalOpenRecords.get(q.id)!==JSON.stringify(q)){fail("unregistered or altered canonical record");continue;}
   const src=sourceById.get(q.sourceId);
   if(!src||src.kind!==q.kind||JSON.stringify(src.p)!==JSON.stringify(q.sourceRing)||q.ownerId!==null){fail("source/owner mismatch");continue;}
   const polys=[[closedRing(q.ground.ring)]],orig=[[closedRing(src.p)]],area=intersectionArea(polys,polys);
   if(!(area>AREA_TOLERANCE)||Math.abs(area-q.area)>AREA_TOLERANCE||area-intersectionArea(polys,orig)>AREA_TOLERANCE){fail("source containment");continue;}
   if(placement.conflicts(polys).length||selectedPolys.some(p=>intersectionArea(p,polys)>AREA_TOLERANCE)){fail("live owner/route or candidate overlap");continue;}
   const ev=measureTerrain(q);
-  if(!ev||ev.status!=="verified"||ev.siteId!==q.id||!Number.isFinite(ev.terrainTopWorld)||Math.abs(q.ground.top-.34-ev.terrainTopWorld-.015)>.002||!(ev.higherOverlapArea<=AREA_TOLERANCE)||!Number.isFinite(ev.supportedArea)||Math.abs(ev.supportedArea-area)>AREA_TOLERANCE||!Array.isArray(ev.meshIds)||!ev.meshIds.length){fail("actual terrain evidence missing");continue;}
+  if(!ev||ev.status!=="verified"||ev.siteId!==q.id||!Number.isFinite(ev.terrainTopWorld)||Math.abs(q.ground.top-.34-ev.terrainTopWorld-.015)>.002||(!Number.isFinite(ev.higherOverlapArea)||ev.higherOverlapArea<0||ev.higherOverlapArea>AREA_TOLERANCE)||!Number.isFinite(ev.supportedArea)||ev.supportedArea<0||Math.abs(ev.supportedArea-area)>AREA_TOLERANCE||!Array.isArray(ev.meshIds)||!ev.meshIds.length){fail("actual terrain evidence missing");continue;}
   accepted.push({record:q,evidence:ev});selectedPolys.push(polys);
  }
  return {accepted,held};
@@ -114,6 +116,10 @@ export function testOpenRecovery(result,dataset,omission,realm,recovery,ops){
  assert(selectA05OpenPatches([q],{...ctx,measureTerrain:()=>({...evidence,higherOverlapArea:.1})}).accepted.length===0,"higher overlap reject");
  assert(selectA05OpenPatches([q,q],ctx).accepted.length===1,"duplicate reject");
  assert(selectA05OpenPatches([{...q,ownerId:"protected"}],ctx).accepted.length===0,"owner reject");
+ assert(selectA05OpenPatches([{...q,id:q.id+"-renamed"}],ctx).accepted.length===0,"unregistered identity reject");
+ assert(selectA05OpenPatches([{...q,materialRole:"asphalt"}],ctx).accepted.length===0,"material mutation reject");
+ for(const higherOverlapArea of [-1,NaN,Infinity])assert(selectA05OpenPatches([q],{...ctx,measureTerrain:()=>({...evidence,higherOverlapArea})}).accepted.length===0,"invalid higher area reject");
+ assert(selectA05OpenPatches([{...q,ground:{...q.ground,color:0}}],ctx).accepted.length===0,"ground mutation reject");
  return {checks,candidateSites:result.sites.filter(x=>x.patchCount).length,patches:result.candidates.length,area:result.candidates.reduce((n,x)=>n+x.area,0),sourceReservations:result.reservations,roadHolds:226,realAdmissions:0};
 }
 const ops={createFootprintIndex,closedRing,rectangle,intersectionArea,AREA_TOLERANCE};
