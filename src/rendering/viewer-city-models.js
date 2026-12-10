@@ -82,9 +82,15 @@ export function createViewerCityModels(scene,city,{onStructuralSection=null}={})
       city.commitViewerDamage(entry.targetBuilding,Math.max(entry.damage,entry.targetBuilding.fullCollapseReconciled?1:0));
       damage=entry.targetBuilding.damage;
     }
+    const previous=entry.damage;
     entry.damage=damage;
     entry.model.visible=damage<1;
     if(!entry.model.visible&&entry.impactMask)clearImpactMask(entry);
+    if(!repair&&onStructuralSection&&damage>previous){
+      const b=entry.targetBuilding;
+      const point=entry.sectionContact??{x:b.x,y:b.h,z:b.z};
+      for(const section of structuralSections(b,previous,damage,point))onStructuralSection(section);
+    }
   }
   function update() {
     for(const e of entries)if(e.damage!==e.targetBuilding.damage)apply(e,e.targetBuilding.damage);
@@ -108,10 +114,11 @@ export function createViewerCityModels(scene,city,{onStructuralSection=null}={})
     // damage to an adjacent footprint, even if geometry overlaps.
     const containsContact=ownsSweep?touchesParcel:containsParcel;
     if(!e||e.targetBuilding.damage>=1||!containsContact(e.targetBuilding,point.x,point.z))return 0;
-    const previous=e.targetBuilding.damage??0;
-    city.impact(e.targetBuilding,point,radius,strength,{budget});
-    apply(e,e.targetBuilding.damage);
-    if(onStructuralSection)for(const section of structuralSections(e.targetBuilding,previous,e.targetBuilding.damage,point))onStructuralSection(section);
+    e.sectionContact=point;
+    try{
+      city.impact(e.targetBuilding,point,radius,strength,{budget});
+      apply(e,e.targetBuilding.damage);
+    }finally{e.sectionContact=null;}
     if(e.damage<1)stampImpact(e,point,radius,strength);
     return 1;
   }
