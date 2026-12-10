@@ -19,6 +19,7 @@ import {T01_BAYS} from './rendering/t01-destruction-kit.js';
 import {rubbleRecord,rubbleEviction} from './simulation/owner-rubble.js';
 import {t01InspectionPose,chooseT01Strike,installT01Controls} from './rendering/t01-sandbox.js';
 import {forecastImpact} from './simulation/meteor-geometry-helpers.js';
+import {barrageLaunchArguments} from './simulation/meteor-dd04-adapter.js';
 import {traceMeteorCollision} from './simulation/meteor-collision.js';
 import {contactOutcome} from './simulation/contact-outcome.js';
 import {buildRoadVehicle,setRoadVehicleNight,buildHelicopter,buildPerson,animatePerson,captureVehicleResources,releaseVehicleResources} from './rendering/realistic-vehicles.js';
@@ -4543,9 +4544,14 @@ function launchBarrageRock(entry){
    target.set(building.x,building.h,building.z);
   }
  }
- const position=new THREE.Vector3(target.x+entry.side*7,entry.height,target.z+2);
- const vel=target.clone().sub(position).multiplyScalar(entry.speed/(position.y-target.y));
+ // Keep canonical M01 pacing by default; upper-world launches are a separate candidate opt-in.
+ const worldTop=previewOptions.get('meteorUpperLaunch')==='1'?Math.max(330,flightCeiling):entry.height;
+ const launch=barrageLaunchArguments({entry,target,worldTop,easy:easyMode()});
+ if(!launch)return false;
+ const position=new THREE.Vector3(launch.position.x,launch.position.y,launch.position.z);
+ const vel=new THREE.Vector3(launch.velocity.x,launch.velocity.y,launch.velocity.z);
  addBarrageRock(entry,position,vel,target);
+ return true;
 }
 
 function splitBarrageRock(m){
@@ -4592,8 +4598,7 @@ function updateMeteorEncounter(dt){
  if(spawnTimer>0)return;
  // Reserve a second slot per parent so every planned shard can enter play.
  if(reservedMeteorSlots()+(entry.stage==='parent'?2:1)>MAX_PLAYABLE_METEORS)return;
- launchBarrageRock(entry);
- remaining--;
+ if(launchBarrageRock(entry)!==false)remaining--;
 }
 
 function spawnMeteor(random=Math.random,opening=null,variation=Math.random){

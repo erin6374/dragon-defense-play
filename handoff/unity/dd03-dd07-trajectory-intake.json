@@ -1,0 +1,20 @@
+{
+  "owner": "DD07",
+  "source": "291b4311dc684887aec8a22afa2e19c6fb4a9241",
+  "active": "gravity-aware canonical target aiming with existing entry.height and one scheduler",
+  "upperWorld": "opt-in meteorUpperLaunch=1, browser and campaign parity unverified",
+  "admission": "failed aim does not consume reserved encounter entry",
+  "finale": "pure helper source imported; live boss atomic transaction not yet connected",
+  "identity": "persistent identity adapters retained, not wired until split lifecycle integration",
+  "validation": [
+    [
+      "{\"passed\":21,\"checks\":[\"aim parent false\",\"aim shard false\",\"aim fireball false\",\"aim supply false\",\"aim parent true\",\"aim shard true\",\"aim fireball true\",\"aim supply true\",\"region\",\"wind\",\"budget\",\"speed cap\",\"reachable\",\"unreachable\",\"laser ancestry\",\"visual\",\"background\",\"stale\",\"early school\",\"late spread\",\"terminal clamp\"]}"
+    ],
+    [
+      "{\"passed\":17,\"checks\":[\"crust\",\"contact local\",\"stable replay\",\"duplicate\",\"capacity atomic\",\"core\",\"terminal\",\"threshold jump\",\"stale\",\"visual\",\"background\",\"missing satellite\",\"actual region\",\"absolute time\",\"reachable before impact\",\"mismatch rejected\",\"no contact\"]}"
+    ],
+    [
+      "{\"passed\":99}"
+    ]
+  ]
+}
