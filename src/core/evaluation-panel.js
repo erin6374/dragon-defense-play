@@ -88,16 +88,23 @@ export function installEvaluationPanel(panel,{qa,renderer,camera,telemetry,start
      return {screen:p.toArray(),inFrustum:Math.abs(p.x)<=1&&Math.abs(p.y)<=1&&Math.abs(p.z)<=1};
     };
     async function recordFlightFrame(name,position){
+     const {dragon,camera:previousCamera}=qa.snap();
      const [x,y]=position;
      qa.move(x,y-4);
      qa.setCameraPan(x);
-     frames.push({...await capture(name),aircraft:project(position)});
+     try{frames.push({...await capture(name),aircraft:project(position)});}
+     finally{
+      qa.setCameraPan(previousCamera.scroll);
+      qa.move(dragon.x,dragon.y);
+     }
     }
     let initialPlayerView;
     let escaped=false;
     for(let i=0;i<90;i++){
      qa.clearMeteors();step(30);
      const s=qa.evacuationStats();
+     const state=qa.snap();
+     if(!state.active)throw Error('Escort scenario ended at '+state.elapsed.toFixed(1)+' seconds');
      if(s.phase==='escort'&&frames.length===0)await recordFlightFrame('escort-climb',s.chopperPos);
      if(s.departure.active||escaped){
       if(s.departure.active&&frames.length===1){
@@ -105,7 +112,7 @@ export function installEvaluationPanel(panel,{qa,renderer,camera,telemetry,start
        await recordFlightFrame('escort-safe-sky',s.chopperPos);
       }
       if(s.departure.active&&samples.length===3)await recordFlightFrame('escort-departure',s.chopperPos);
-      samples.push({simulatedSeconds:qa.snap().elapsed,position:s.chopperPos,...project(s.chopperPos),...s.departure});
+      samples.push({simulatedSeconds:state.elapsed,position:s.chopperPos,...project(s.chopperPos),...s.departure});
       if(!s.departure.active&&escaped)break;
       escaped=true;
      }
@@ -115,7 +122,7 @@ export function installEvaluationPanel(panel,{qa,renderer,camera,telemetry,start
     if(frames.length!==3||frames.some(frame=>!frame.aircraft.inFrustum)){
      throw Error('The climb and departure frames must show the aircraft in the player camera');
     }
-    return {samples,frames,initialPlayerView,assistance:'Threats cleared and Paulo repositioned for the normal player camera'};
+    return {samples,frames,initialPlayerView,assistance:'Threats cleared. Paulo repositioned only while each normal player camera frame was captured.'};
    },
    async flight(){
     start(1);

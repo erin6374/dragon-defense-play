@@ -23,7 +23,7 @@ const report = {schema:1, source:values.source, baseline:evaluationBaseline, mod
   scope:'Extracted package, seeded browser scenarios with trusted controls and explicit fixed-step assistance',
   config:null, fixture:{viewport,seed,isolation:'fresh browser context for each scenario'},
   results:[], startupTrace:[], startupRequests:[], errors:[]};
-const runScenario={launch,destruction,progression,corridor};
+const runScenario={launch,destruction,progression,finale,corridor};
 const selected=selectEvaluationScenarios(values.mode,values.feature,'browser');
 await mkdir(out,{recursive:true});
 const browser = await chromium.launch({
@@ -193,6 +193,87 @@ async function progression() {
     durations[sample.gate.gate]=(durations[sample.gate.gate]??0)+seconds;
   });
   return {...fixture,durations,frames:[await capture('wave-three')]};
+}
+
+async function finale() {
+  const initial = await page.evaluate(() => {
+    const q=window.__DD_QA;
+    const started=q.start(15);
+    if(!started.ok) throw Error(started.error);
+    q.closeCinematic();
+    q.clearMeteors();
+    q.activatePowerup('mega_fire_breath');
+    return window.__DD_ORBITAL_THEATER.satellites.map(satellite=>satellite.hp);
+  });
+  assert.deepEqual(initial,Array(12).fill(100));
+  const assistance='Wave 15 start, opening meteors cleared, scripted positioning, Mega Fire Breath and fixed steps. Playwright aims and fires through production input.';
+  const samples=[];
+  for(let index=0;index<initial.length;index++) {
+    for(let attempt=0;attempt<8;attempt++) {
+      const target=await page.evaluate(({index,attempt}) => {
+        const q=window.__DD_QA;
+        const satellite=window.__DD_ORBITAL_THEATER.satellites[index];
+        if(satellite.destroyed) return null;
+        const position=satellite.root.position;
+        // Briefly leave the electrical defense range between attack runs.
+        q.move(position.x,275);
+        q.advanceSimulation(6);
+        const rear=position.z<0;
+        const offset=rear?(attempt%2===0?-25:25):-14;
+        q.setCameraPan(position.x);
+        q.move(position.x+offset,position.y-1);
+        q.activatePowerup('mega_fire_breath');
+        q.stepFrame(1,0);
+        const {dragon,elapsed}=q.snap();
+        const mouth=new window.__DD_THREE.Vector3(dragon.x+1.8,dragon.y+.6,dragon.z);
+        const predicted=position.clone();
+        if(rear) {
+          // Lead the distant row using its current dodge and projectile travel time.
+          const travel=mouth.distanceTo(position)/120+.08;
+          const time=elapsed+travel;
+          const dodge=-Math.sign(offset)*32+Math.sin(time*4+satellite.baseX)*20;
+          predicted.x=satellite.baseX+dodge+(satellite.dodgeX-dodge)*Math.exp(-2.5*travel);
+          predicted.y=satellite.baseY+Math.cos(time*3.5+satellite.baseX)*14;
+        }
+        // Normal pointer input aims along a ray onto the world's z=0 plane.
+        const aim=mouth.clone().lerp(predicted,mouth.z/(mouth.z-position.z)).project(window.__DD_CAMERA);
+        return {x:(aim.x+1)*innerWidth/2,y:(1-aim.y)*innerHeight/2,hp:satellite.hp};
+      },{index,attempt});
+      if(!target) break;
+      assert.ok(target.x>=0&&target.x<viewport.width&&target.y>=0&&target.y<viewport.height,
+        `Satellite ${index+1} aim outside the viewport: ${JSON.stringify(target)}`);
+      await page.mouse.move(target.x,target.y);
+      await page.keyboard.down('Space');
+      try {await page.evaluate(()=>window.__DD_QA.advanceSimulation(30));}
+      finally {await page.keyboard.up('Space');}
+      const sample=await page.evaluate(index => {
+        const satellite=window.__DD_ORBITAL_THEATER.satellites[index];
+        const {elapsed,counts}=window.__DD_QA.snap();
+        return {hp:satellite.hp,destroyed:satellite.destroyed,elapsed,shotsInFlight:counts.shots};
+      },index);
+      samples.push({index,attempt,hpBefore:target.hp,...sample});
+      if(sample.destroyed) break;
+    }
+  }
+  const outcome=await page.evaluate(() => {
+    const q=window.__DD_QA;
+    q.advanceSimulation(120);
+    q.advanceSimulation(30);
+    const {active,hp,encounterGates}=q.snap();
+    const satellites=window.__DD_ORBITAL_THEATER.satellites.map(satellite=>({hp:satellite.hp,destroyed:satellite.destroyed}));
+    return {active,schoolHealth:hp,cleared:encounterGates.satellitesCleared,satellites};
+  });
+  await writeFile(join(out,'finale-samples.json'),JSON.stringify({source:values.source,assistance,initial,samples,outcome},null,2)+'\n');
+  assert.ok(outcome.satellites.every(satellite=>satellite.destroyed&&satellite.hp<=0),'All satellites must be destroyed by the attack runs');
+  assert.equal(outcome.cleared,true);
+  assert.equal(outcome.active,false);
+  assert.match(await page.locator('#panel h1').innerText(),/PHILADELPHIA SAVED/);
+  await page.screenshot({path:join(out,'finale-victory.png')});
+  await page.locator('#ending-block').click();
+  const ending=await page.locator('#panel h2').innerText();
+  assert.match(ending,/ACCOUNTABILITY VICTORY/);
+  await page.screenshot({path:join(out,'finale-accountability.png')});
+  return {assistance,initial,samples,outcome,ending,frames:[{file:'finale-victory.png'},{file:'finale-accountability.png'}]};
 }
 
 async function corridor() {

@@ -6,6 +6,7 @@ export const evaluationScenarios = [
  {id:'progression', label:'Wave 3 progression', changed:true, browser:true, panel:true},
  {id:'rescue', label:'Chinook safe departure', changed:true, panel:true},
  {id:'flight', label:'Paulo movement and pose', changed:false, panel:true},
+ {id:'finale', label:'Wave 15 satellite victory', changed:false, browser:true},
  {id:'corridor', label:'PERF07 corridor comparison', changed:false, browser:true},
 ];
 
