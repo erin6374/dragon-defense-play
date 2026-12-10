@@ -3804,31 +3804,47 @@ function updateMeteorRadar(dt){
  const c=radarCtx,W=720,H=112;
  c.clearRect(0,0,W,H);
  const left=Math.min(-220,dragon.position.x-80),right=Math.max(220,dragon.position.x+80);
- const px=x=>12+Math.max(0,Math.min(1,(x-left)/(right-left)))*(W-24);
- const py=y=>82-Math.max(0,Math.min(1,y/Math.max(330,flightCeiling)))*55;
+ const top=Math.max(330,flightCeiling),clamp=v=>Math.max(0,Math.min(1,v));
+ const px=x=>12+clamp((x-left)/(right-left))*(W-24);
+ const py=y=>82-clamp(y/top)*55;
+ const finitePoint=p=>p&&[p.x,p.y,p.z].every(Number.isFinite);
  c.fillStyle='#9be8f0';c.font='bold 12px sans-serif';
  c.fillText('NORTH / WEST',12,13);c.fillText('TECH FREIRE',W/2-42,13);c.fillText('SOUTH / EAST',W-105,13);
  c.strokeStyle='#3b777a';c.beginPath();c.moveTo(12,82);c.lineTo(W-12,82);c.stroke();
  c.fillStyle='#4ff5b3';c.fillRect(px(dragon.position.x)-3,py(dragon.position.y)-3,6,6);
- let earliest=null;
+ let earliest=null,forecastCount=0,priorityMark=null;
+ const suppress=freeFlightMode||trainingMissions?.isActive();
  for(const m of meteors){
-  if(!m?.mesh||m.grounded||m.crunching||m.harmless)continue;
-  const p=m.mesh.position,x=px(p.x),y=py(p.y);
-  c.fillStyle=m.isPowerup?'#b8e9ff':m.dragonHunter?'#ff5252':m.burning?'#ff7a32':'#ffcf56';
-  c.beginPath();const radius=m.size>=3?4:2;if(m.isPowerup){c.moveTo(x,y-radius);c.lineTo(x+radius,y);c.lineTo(x,y+radius);c.lineTo(x-radius,y);c.closePath();}else if(m.dragonHunter){c.moveTo(x,y+radius);c.lineTo(x-radius,y-radius);c.lineTo(x+radius,y-radius);c.closePath();}else c.arc(x,y,radius,0,Math.PI*2);c.fill();
-  if(freeFlightMode||trainingMissions?.isActive()||m.isPowerup||m.dragonHunter||!m.vel||m.vel.y>=0)continue;
-  // Forecast a bounded subset of canonical swept trajectories, never mutate gameplay.
-  if(meteors.indexOf(m)>=8)continue;
+  const p=m?.mesh?.position;
+  if(!finitePoint(p)||m.grounded||m.crunching||m.harmless)continue;
+  const x=px(p.x),y=py(p.y);
+  c.fillStyle=m.isPowerup?(radarPowerColors[m.isPowerup]??'#b8e9ff'):m.dragonHunter?'#ff5252':m.burning?'#ff7a32':'#ffcf56';
+  c.beginPath();const radius=m.size>=3?4:2;
+  if(m.isPowerup){c.moveTo(x,y-radius);c.lineTo(x+radius,y);c.lineTo(x,y+radius);c.lineTo(x-radius,y);c.closePath();}
+  else if(m.dragonHunter){c.moveTo(x,y+radius);c.lineTo(x-radius,y-radius);c.lineTo(x+radius,y-radius);c.closePath();}
+  else c.arc(x,y,radius,0,Math.PI*2);
+  c.fill();
+  if(m.encounterStage==='parent'){c.strokeStyle='#ffd570';c.beginPath();c.arc(x,y,radius+3,0,Math.PI*2);c.stroke();}
+  const ox=p.x<left?-1:p.x>right?1:0,oy=p.y>top?-1:p.y<0?1:0;
+  if(ox||oy){const length=Math.hypot(ox,oy),ux=ox/length,uy=oy/length;
+   c.strokeStyle=c.fillStyle;c.beginPath();c.moveTo(x-uy*3,y+ux*3);c.lineTo(x+ux*7,y+uy*7);c.lineTo(x+uy*3,y-ux*3);c.stroke();}
+  if(warning?.meteor===m)priorityMark={x,y,radius};
+  if(suppress||m.isPowerup||m.dragonHunter||m.testMeteor||!finitePoint(m.vel)||m.vel.y>=0||forecastCount>=8)continue;
+  forecastCount++;
   const hit=forecastImpact({position:p,velocity:m.vel,stage:m.encounterStage==='parent'?'parent':'fireball',easy:!!m.encounterEasy,dt:1/15,maxSeconds:12,trace:(a,b)=>{
    const h=traceMeteorCollision(a,b,neighborhood.targetBuildings,schoolBounds,schoolDamage<1,neighborhood.park13?.collisionParcels);
    return h?{fraction:h.t,regionId:h.kind,ownerId:h.building?.id??null}:null;
   }});
   if(!hit)continue;
-  c.strokeStyle=hit.regionId==='school'?'#ff765d':'#ffcf56';c.beginPath();c.moveTo(x,y);c.lineTo(px(hit.position.x),82);c.stroke();
+  c.strokeStyle=hit.regionId==='school'?'#ff765d':'#ffcf56';c.beginPath();c.moveTo(x,y);c.lineTo(px(hit.position.x),py(hit.position.y));c.stroke();
   if(!earliest||hit.seconds<earliest.seconds)earliest=hit;
  }
+ if(priorityMark){c.strokeStyle='#fff2ce';c.beginPath();c.arc(priorityMark.x,priorityMark.y,priorityMark.radius+5,0,Math.PI*2);c.stroke();}
  c.fillStyle='#e5f4ff';c.font='12px sans-serif';
- c.fillText(earliest?('EST. '+earliest.regionId.toUpperCase()+' IMPACT '+Math.ceil(earliest.seconds)+'s'):barrage?'BARRAGE INCOMING':'GEOGRAPHIC THREAT RADAR · ESTIMATED PATHS',12,103);
+ if(warning){c.fillText(warning.label+' IMPACT',12,25);c.fillText(Math.ceil(warning.eta)+'s',135,25);}
+ if(barrage)c.fillText('BARRAGE '+barrage.number+'/'+barrage.total,255,25);
+ c.fillText(earliest?('EST. '+earliest.regionId.toUpperCase()+' IMPACT '+Math.ceil(earliest.seconds)+'s'):barrage?'BARRAGE INCOMING':'INCOMING RADAR · ESTIMATED PATHS',12,103);
+ c.fillText('POWERUP ◆  HUNTER ▲',530,103);
 
 }
 let bossSpawned=false,bossDefeated=false;let dragonMeteorTimer=8;const input=createInputState();
