@@ -12,3 +12,6 @@ applyShieldPresentation(mesh,25,24,true);
 assert.ok(mesh.visible&&mesh.material.color.value===0xffa34d);
 applyShieldPresentation(mesh,25,25,true);
 assert.ok(!mesh.visible&&mesh.material.opacity===0);
+
+import {shieldEnergyPresentation as energyCue} from '../src/rendering/dd12-shield-presentation.js';
+for(const [e,c,a,v] of [[50,100,true,.5],[100,100,true,1],[200,100,true,1],[-1,100,true,0],[1,0,true,0],[50,100,false,0]]) assert.ok(Math.abs(energyCue(e,c,a).strength-v)<1e-9);
