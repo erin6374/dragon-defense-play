@@ -3058,6 +3058,29 @@
         "Assets": "Actual retrievable validated asset packs, no catalog-only reports."
       },
       "execution_rule": "Existing 14-worker dispatch reissued on owner request; verify current authority and exact head, continue current session not duplicate executors, no new claim. Skip completed work and execute successive substantial implementation/test/delivery milestones within actual resource limits, checkpoint not stopping point. If actual execution already underway, continue without interrupting. If scope blocked, continue independent permitted work. No new paid resources, AG/Codex reactivation, unauthorized staging/public promotion, fabricated tests or repeated permission cycles. DD09/DD11/DD30 remain targeted read-only review roles; no new dispatch absent relevant changed candidate. No completion credit until accepted. Prompt submission is manual, no automatic launch or claim of active execution."
+    },
+    "feature_completion_restart_20261210": {
+      "authorization": 7577257508,
+      "owner_directives": [
+        7577026754,
+        7577110565,
+        7577187056
+      ],
+      "evaluation04": {
+        "source": "37ad25b16c645f32d7f8ed3959bee184df75d7f6",
+        "artifact": 16367462976,
+        "receipt": 7575809805,
+        "ci": "19/19 reported passed",
+        "visual_acceptance": "Helicopter departure reopened by owner"
+      },
+      "reported_successors": {
+        "DD03": "71d31c7a2f4d63c3771c92a1efbd516b9475c11d",
+        "DD07": "3cbaa22f142fb00c265a27005b3ac84ef976250b",
+        "DD12": "678c0682c08214a104754ac35f8420a23787e4d2"
+      },
+      "pin_disposition": "Reported successors only; verify exact remote HEAD before registering intake; previous observed heads preserved.",
+      "scope": "Execute entire existing persistent_max_workload_20261209 and independent queues plus issue #8 authorization #7577257508. One canonical feature-rich default; mandatory release-relative automated visual benchmark; actual rescue departure correction; successive private packages. No new claims, paid resources, AG/Codex or public/staging promotion. Review-only roles unchanged. Preserve previous acceptance evidence and distinguish actual rendered review from functional tests.",
+      "dispatch": "14 eligible worker prompts; manual submission only; do not interrupt visibly active work. No completion credit until accepted."
     }
   },
   "progress_baseline": {
