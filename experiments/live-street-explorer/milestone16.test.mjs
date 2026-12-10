@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {corridorTrafficRoutes,seedCorridorTraffic,updateAgent} from './street-simulation.mjs';
+import {distributePedRoutes} from './street-life.mjs';
+const d=corridorTrafficRoutes([-460,642,-208,127],()=>false,()=> 'road');
+const held=corridorTrafficRoutes([-460,642,-208,127],q=>q.x< -150,()=> 'road');
+const fleet=seedCorridorTraffic(d.routes,()=>false,12),low=seedCorridorTraffic(d.routes,()=>false,8);
+const a=fleet[0],track=d.routes.find(t=>t.id===a.routeId),n=updateAgent(a,track,.1,()=>false);
+const p=distributePedRoutes(Array.from({length:18},(_,i)=>({id:i,x0:(i%3)*200+i,x1:(i%3)*200+i+10,z:0})),3);
+const checks=[['multiple admitted sectors',d.routes.length>=8],['rejected sectors retained',held.held.length>0],['no blocked sector admitted',held.routes.every(t=>t.at(0).x-56>=-150)],['desktop budget',fleet.length===12],['mobile budget',low.length===8],['unique stable identities',new Set(fleet.map(a=>a.id)).size===fleet.length],['north south coverage',Math.min(...fleet.map(a=>a.x))< -200&&Math.max(...fleet.map(a=>a.x))>200],['dynamic spawn rejection',seedCorridorTraffic(d.routes,()=>true).length===0],['route remains assigned',n.routeId===a.routeId&&n.s>a.s],['crowd spreads before density',new Set(p.map(x=>Math.floor(x.x0/100))).size===3],['empty safe',distributePedRoutes([],24).length===0]];
+for(const [name,pass] of checks){assert(pass,name);console.log('PASS '+name);}console.log(checks.length+'/'+checks.length+' passed');

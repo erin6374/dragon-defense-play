@@ -88,3 +88,24 @@ export function countdownAt(now,start){return now<start?Math.max(1,Math.ceil(sta
 export function loadBests(raw){try{const parsed=JSON.parse(raw||'{}');return new Map(Object.entries(parsed).filter(([k,v])=>k.length<160&&Number.isFinite(v)&&v>0&&v<36000));}catch{return new Map();}}
 export function saveBest(map,key,time){if(!Number.isFinite(time)||time<=0||time>=36000)return false;const previous=map.get(key);if(previous!==undefined&&time>=previous)return false;map.set(key,time);return true;}
 export function weatherGrip(weather){return weather==='wet'?.72:1;}
+
+// Derive local traffic loops from the existing road surface and collision query.
+// Candidate coordinates are not surveyed routes; every loop must pass admission.
+export function corridorTrafficRoutes(bounds,blocked,surface){
+ const routes=[],held=[];
+ for(let center=Math.ceil((bounds[0]+65)/110)*110;center<=bounds[1]-65;center+=110){
+  const track=stadium(50,11.5,22,center,'civil-sector-'+center);
+  const evidence=validateTrack(track,blocked,surface);
+  if(evidence.ok)routes.push(track);else held.push({id:track.id,samples:evidence.samples,failures:evidence.failures.length});
+ }
+ return {routes,held};
+}
+export function seedCorridorTraffic(routes,blocked,limit=12){
+ const result=[];
+ for(let round=0;round<2;round++)for(const track of routes){
+  if(result.length>=limit)return result;
+  const i=result.length,s=track.length*(round===0?.18:.68),a={...agent(track.id+'-'+round,track,s,7+(i%4)*.7,['sedan','wagon','crossover'][i%3]),routeId:track.id};
+  if(!blocked(a,result))result.push(a);
+ }
+ return result;
+}

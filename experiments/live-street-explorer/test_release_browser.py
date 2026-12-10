@@ -52,7 +52,7 @@ def main():
                 page.on("pageerror",lambda exc:errors.append(str(exc)))
                 page.goto(url,wait_until="domcontentloaded")
                 page.wait_for_function("window.__LSE_INSPECT && window.__LSE_INSPECT().ready",timeout=90000)
-                assert page.locator("h1").inner_text().endswith("v0.14.0")
+                assert page.locator("h1").inner_text().endswith("v0.15.0")
                 assert page.locator("#settings").is_hidden()
                 page.locator("#mode").click()
                 assert inspect(page)["mode"]=="drive"

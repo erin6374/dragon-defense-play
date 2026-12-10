@@ -154,3 +154,11 @@ export function localVehicleTarget(agent,responders,hazards){const warning=nearb
 export function stepCivilian(a,track,dt,blocked,responders,hazards,step){const target=localVehicleTarget(a,responders,hazards);const n=step({...a,target},track,dt,blocked);return {...n,target:a.target,yielding:target===0&&a.target>0};}
 export function stepStreetPedestrian(p,dt,blocked,hazards,responders){const n=stepPed(p,dt,blocked,hazards);if(!n.panicked&&pedestrianAlert(p,responders))return {...p,moving:false,yielding:true};return {...n,yielding:false};}
 export function choosePassLane(a,track,blocked,surface){const look=Math.max(12,a.speed*a.speed/9+2),centerBlocked=Array.from({length:Math.ceil(look)},(_,i)=>i+1).some(d=>blocked(lanePose(track,a.s+d),a));const clearLane=o=>{for(let d=0;d<=look;d+=.5){const q=lanePose(track,a.s+d,o);if(surface(q.x,q.z)!=='road'||blocked(q,a))return false;}return true;};if(!straightAhead(track,a.s,Math.max(18,a.speed*2.5)))return 0;if(!centerBlocked&&clearLane(0))return 0;const preferred=(a.lane||0)<-.1?-PASS_OFFSET:PASS_OFFSET;for(const o of [preferred,-preferred])if(clearLane(o))return o;return 0;}
+
+// Spread the visible crowd across the existing admitted sidewalks before adding density.
+export function distributePedRoutes(routes,limit=14,sectorWidth=100){
+ const bins=new Map();for(const r of routes){const k=Math.floor((r.x0+r.x1)/2/sectorWidth);if(!bins.has(k))bins.set(k,[]);bins.get(k).push(r);}
+ const ordered=[...bins.entries()].sort((a,b)=>a[0]-b[0]).map(([,v])=>v);const out=[];
+ for(let i=0;out.length<limit&&ordered.some(v=>v[i]);i++)for(const v of ordered){if(v[i]&&out.length<limit)out.push(v[i]);}
+ return out;
+}
