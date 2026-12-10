@@ -1,0 +1,22 @@
+{
+  "assignment": "P13-FC-STREET-LIFE",
+  "claim": 7542900169,
+  "parent": "2d289735ce67de6c5868af7b271e13bf3faceb1d",
+  "status": "candidate",
+  "stableId": "escort-chinook",
+  "units": "metres, seconds",
+  "axes": "+X forward, +Y up, +Z lateral; Unity flip Z",
+  "owner": "DD08 evacuation chapter; DD04 campaign; DD03 host",
+  "dependencies": [
+    "src/simulation/evacuation-chapter.js",
+    "src/simulation/helicopter-crash.js"
+  ],
+  "license": "existing project source; no new assets",
+  "events": [
+    "applyGust",
+    "safeEscape",
+    "crashChopper"
+  ],
+  "tests": "tests/dd08-escort-flight.mjs; execution pending",
+  "limitations": "Default safe bounds retained from R01; DD10 measured bounds and DD03 gust caller pending; no native acceptance"
+}

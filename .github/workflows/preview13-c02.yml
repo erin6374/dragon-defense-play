@@ -65,6 +65,7 @@ jobs:
               ;;
             legacy-lifecycle)
               node tests/preview13-legacy-damage.mjs
+              node --test tests/dd06-mask-lifecycle.mjs tests/dd06-owner-rubble.mjs tests/dd06-structural-sections.mjs
               LEGACY_URL='http://127.0.0.1:8765/?c02=1&visualWorld=1' node qa/preview13-legacy-lifecycle.mjs candidate "$QA_SOURCE_SHA"
               ;;
             water)
@@ -89,6 +90,7 @@ jobs:
               ;;
             school-crater)
               node tests/preview12-physics-contact.mjs
+              node --test tests/dd06-deep-crater.mjs
               node qa/preview12-physics-browser.mjs
               node qa/preview12-crater-browser.mjs
               ;;
@@ -113,6 +115,7 @@ jobs:
               node qa/preview13-meteor-encounters.mjs 'http://127.0.0.1:8765/?c02=1' 'http://127.0.0.1:8766/?c01=1'
               ;;
             helicopter-rescue)
+              node --test tests/dd08-escort-flight.mjs
               node qa/preview13-helicopter-rescue.mjs 'http://127.0.0.1:8765/?c02=1'
               ;;
             adaptive-camera)

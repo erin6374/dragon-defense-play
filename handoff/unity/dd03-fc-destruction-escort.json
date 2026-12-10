@@ -1,0 +1,14 @@
+{
+  "assignment": "P13-D03-c02-integration",
+  "claim": 7370358579,
+  "authorization": 7572143324,
+  "base": "88bc2bf98794a7c659cffea4215ed9b40378098b",
+  "sourcePins": {
+    "DD06": "4a846d1b93a459359b51e67b69d51b06497159d5",
+    "DD08": "d97d1e32bc02fe0238d1a2a6960c3116ce7a2883"
+  },
+  "DD06": "exact crater, masks, viewer stage callbacks, bounded provenance rubble; no new canonical damage or school structural stages",
+  "DD08": "exact continuous safe-sky flight, one-shot background departure, canonical world-space gust adapter, existing H01 rescue and scoring retained; source pin Director-verified, separate DD08 receipt still pending",
+  "units": "world metres, seconds, Y-up",
+  "validation": "11 exact owner fixture cases, 1272 V8-adapted assertions passed; actual Node and browser pending; GPU deferred"
+}

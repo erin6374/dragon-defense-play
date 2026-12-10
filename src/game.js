@@ -16,6 +16,7 @@ import {createMeteorEncounter,meteorBarrageWarning,encounterFragmentPlan} from '
 import {occupiesCrossStreet,CROSS_STREET_X,CROSS_STREETS,BROAD_LANES,BROAD_CENTER,BROAD_X,isBroadRoad} from './simulation/road-corridors.js';
 import {loadViewerGrid,containsParcel,ownsSchoolFootprint} from './simulation/viewer-parcels.js';
 import {T01_BAYS} from './rendering/t01-destruction-kit.js';
+import {rubbleRecord,rubbleEviction} from './simulation/owner-rubble.js';
 import {t01InspectionPose,chooseT01Strike,installT01Controls} from './rendering/t01-sandbox.js';
 import {forecastImpact} from './simulation/meteor-geometry-helpers.js';
 import {traceMeteorCollision} from './simulation/meteor-collision.js';
@@ -499,7 +500,7 @@ const expandedArchitecture=createExpandedArchitecture(staticGroup,{
  groundMeshes:neighborhood.architectureTerrain,
 });
 // The school is drawn by the FBX ONLY when available. No second window/card facade.
-const northBroadModels=createViewerCityModels(scene,neighborhood.city);
+const northBroadModels=createViewerCityModels(scene,neighborhood.city,{onStructuralSection:emitStructuralSection});
 const parcelRenderCullEnabled=new URLSearchParams(location.search).get('parcelCull')!=='0';
 const referenceFacades={referenceBuildings:northBroadModels.entries.length,drawObjects:0,snapshots:()=>[]};
 window.__DD_NORTH_BROAD=northBroadModels;
@@ -4094,6 +4095,14 @@ function updateDragonWind(dt){
  if(rocketsDeflected.affected&&!gustMissileNotified){gustMissileNotified=true;message('PAULO DEFLECTS MILITARY ROCKETS!');}
  for(const m of meteors){if((m.testMeteor&&!m.flightPractice)||m.grounded||!m.mesh)continue;const delta=m.mesh.position.clone().sub(origin),along=delta.dot(direction),across=delta.clone().addScaledVector(direction,-along).length();if(along>0&&along<(isGreenGale?75:43)&&across<(isGreenGale?12:5)+along*(isGreenGale?.35:.22)){m.vel.addScaledVector(direction,dt*36*galePowerMult/(1+(m.size||1)*.16));m.vel.y+=dt*(isGreenGale?65.0:8.0);m.windPushedTime=elapsed;}}
  for(const h of helicopters){if(h.crashing||!h.root)continue;const delta=h.root.position.clone().sub(origin),along=delta.dot(direction),across=delta.clone().addScaledVector(direction,-along).length();if(along>0&&along<48&&across<7+along*.35){h.root.position.addScaledVector(direction,dt*29);h.root.position.y+=dt*5;if(h.disorientTime<=0){h.disorientTime=5;h.contactTime=0;message('HELICOPTER CAUGHT IN WIND — LOSING CONTROL!');}h.evasion=Math.max(h.evasion,1);h.dodgeSide=direction.x>0?1:-1;}}
+ // The same world-space gust cone drives the existing escort owner, not a second flight loop.
+ if(evacuationChapter?.isActive()){
+  const escort=evacuationChapter.getStats();
+  if(escort.phase==='escort'&&escort.chopperPos?.length===3){
+   const delta=new THREE.Vector3(...escort.chopperPos).sub(origin),along=delta.dot(direction),across=delta.clone().addScaledVector(direction,-along).length();
+   if(along>0&&along<48&&across<7+along*.35)evacuationChapter.applyGust({x:direction.x*dt*29,y:direction.y*dt*29+dt*5,z:direction.z*dt*29});
+  }
+ }
  // Project the gust onto street level, independent of the dragon’s altitude.
  let windX=direction.x,windZ=direction.z;
  const groundLen=Math.hypot(windX,windZ);
@@ -4888,11 +4897,12 @@ const settledRubble=[];const MAX_RUBBLE=250;
 const rubblePool=new InstancedParticlePool({THREE,parent:scene,geometry:cube,material:mats.stone,capacity:MAX_RUBBLE});
 let rubbleDirty=false;
 function refreshRubble(){if(!rubbleDirty)return;rubbleDirty=false;rubblePool.begin();for(const r of settledRubble)rubblePool.add(r.position,r.scale,r.rotation);rubblePool.end();}
-function preserveRubble(d){if(settledRubble.length>=MAX_RUBBLE)settledRubble.shift();
+function preserveRubble(d){const evict=rubbleEviction(settledRubble,d.ownerKey??null,MAX_RUBBLE);if(evict>=0)settledRubble.splice(evict,1);
  const scale=d.scale||d.mesh?.scale?.x||0.4;
  const pos=d.position||d.mesh?.position;
  const posY=(pos?.y!==undefined&&pos.y<0.2)?pos.y:((pos?.y>1.0)?pos.y:Math.max(.045,scale*.5));
- settledRubble.push({position:new THREE.Vector3(pos.x,posY,pos.z),scale,rotation:Math.random()*Math.PI});
+ const record=d.contactId?rubbleRecord(d.ownerKey,d.contactId,d.pieceIndex??0,scale):{ownerKey:d.ownerKey??null,contactId:null,scale,rotation:Math.random()*Math.PI};
+ settledRubble.push({position:new THREE.Vector3(pos.x,posY,pos.z),...record});
  if(d.mesh&&d.mesh.parent)scene.remove(d.mesh);
  rubbleDirty=true;}
 function settleMeteorAsPermanentSlag(m){
@@ -4954,6 +4964,13 @@ function spawnFurnitureDebris(pos,type='wood',origin=null){
   trail:false
  });
 }
+function emitStructuralSection(p){
+ if(debris.length>=220)return;
+ const mesh=new THREE.Mesh(cube,mats.brick||mats.stone);
+ mesh.position.set(p.position.x,p.position.y,p.position.z);
+ mesh.scale.set(p.size,p.size*.65,p.size*.8);scene.add(mesh);
+ debris.push({mesh,v:new THREE.Vector3(p.velocity.x,p.velocity.y,p.velocity.z),angVel:new THREE.Vector3(1,2,1),life:8,bounces:0,rubble:true,type:'brick',contactId:p.id,ownerKey:p.ownerKey,pieceIndex:0});
+}
 function emitContactCrumble(m,contact){
  if(!contact||m.contactCrumbleEmitted||m.harmless||m.isTrainingTarget)return;
  m.contactCrumbleEmitted=true;
@@ -4961,7 +4978,7 @@ function emitContactCrumble(m,contact){
  for(const p of outcome.pieces){
   if(debris.length>=220)break;
   const mesh=new THREE.Mesh(cube,mats.stone);mesh.position.set(p.position.x,p.position.y,p.position.z);mesh.scale.setScalar(p.size);scene.add(mesh);
-  debris.push({mesh,v:new THREE.Vector3(p.velocity.x,p.velocity.y,p.velocity.z),angVel:new THREE.Vector3(2,3,1),life:8,bounces:0,rubble:true,type:'stone',contactId:outcome.id,ownerKey:outcome.owner});
+  debris.push({mesh,v:new THREE.Vector3(p.velocity.x,p.velocity.y,p.velocity.z),angVel:new THREE.Vector3(2,3,1),life:8,bounces:0,rubble:true,type:'stone',contactId:outcome.id,ownerKey:outcome.owner,pieceIndex:outcome.pieces.indexOf(p)});
  }
 }
 function debrisPiece(pos,type,origin=null){

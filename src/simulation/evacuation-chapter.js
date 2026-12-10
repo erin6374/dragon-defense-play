@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { stepEscortFlight, reachedSafeSky } from './escort-flight.js';
 import { buildChinookHelicopter, buildPerson, animatePerson } from '../rendering/realistic-vehicles.js';
 
 // Evacuation Chapter: Operation Skyfall
@@ -22,7 +23,8 @@ export function createEvacuationChapter({
   onComplete,
   onChopperEscaped,
   onChopperCrashed,
-  spawnEscortThreat
+  spawnEscortThreat,
+  safeZone = { minX: -275, maxX: 275, altitude: 95 }
 }) {
   // Dedicated Tactical Alert Notice Box
   let evacNotice = (typeof document !== 'undefined') ? document.getElementById('dd-evac-notice') : null;
@@ -110,6 +112,12 @@ export function createEvacuationChapter({
   let dir = 1; // 1 = flying right, -1 = flying left
   let crash = null;
   let contactedAt = 0;
+  let gust = { x: 0, y: 0, z: 0 };
+  function applyGust(impulse) {
+    if (!active || phase !== 'escort') return false;
+    for (const axis of ['x','y','z']) if (Number.isFinite(impulse?.[axis])) gust[axis] = Math.max(-8, Math.min(8, gust[axis] + impulse[axis]));
+    return true;
+  }
 
   function start() {
     active = true;
@@ -144,6 +152,7 @@ export function createEvacuationChapter({
     phaseTimer = 0;
     escortThreatTimer = 1.2;
     crash = null;
+    gust = { x: 0, y: 0, z: 0 };
     dir = runNum % 2 === 1 ? 1 : -1;
 
     // Place Chinook on street
@@ -317,10 +326,10 @@ export function createEvacuationChapter({
       bg.data.rotorAft.rotation.y -= bg.spool * dt;
       bg.pos.addScaledVector(bg.vel, dt);
       bg.root.position.copy(bg.pos);
-      // Recycle once far off screen
-      if (bg.pos.y > 95 || Math.abs(bg.pos.x) > 275) {
-        bg.pos.y = 22 + Math.random() * 10;
-        bg.pos.x = (Math.random() - 0.5) * 120;
+      // Each visual evacuation flight departs once; no teleport/recycle.
+      if (bg.pos.y > safeZone.altitude || bg.pos.x < safeZone.minX || bg.pos.x > safeZone.maxX) {
+        bg.active = false;
+        bg.root.visible = false;
       }
     });
 
@@ -349,12 +358,10 @@ export function createEvacuationChapter({
     }
     // --- ESCORT FLIGHT PHASE ---
     else if (phase === 'escort') {
-      chopperPos.x += chopperVel.x * dt;
-      chopperPos.y += chopperVel.y * dt;
-      // Steadily climb upward into the high sky as it moves along the street, leveling off between Y=38 and Y=46
-      if (chopperPos.y > 38.0) {
-        chopperVel.y = Math.max(0.5, chopperVel.y - dt * 0.35);
-      }
+      const flight = stepEscortFlight(chopperPos, dir, gust, dt);
+      chopperPos.set(flight.position.x, flight.position.y, flight.position.z);
+      chopperVel.set(flight.velocity.x, flight.velocity.y, flight.velocity.z);
+      gust = flight.gust;
       foregroundRoot.position.copy(chopperPos);
 
       // Bank forward into flight direction (pitch nose down gently, upright rotors)
@@ -375,7 +382,7 @@ export function createEvacuationChapter({
       if (meteors) {
         for (let i = meteors.length - 1; i >= 0; i--) {
           const m = meteors[i];
-          if (m.grounded || !m.mesh) continue;
+          if (m.grounded || m.background || m.visualOnly || !m.mesh) continue;
           const dist = m.mesh.position.distanceTo(chopperPos);
           if (dist < 5.2) {
             // Chinook hit by meteor!
@@ -388,7 +395,7 @@ export function createEvacuationChapter({
       }
 
       // Check safe escape past board edge or into upper stratosphere.
-      if (phase === 'escort' && (Math.abs(chopperPos.x) > 275.0 || chopperPos.y > 95.0)) {
+      if (phase === 'escort' && reachedSafeSky(chopperPos, dir, safeZone)) {
         safeEscape();
       }
     }
@@ -432,6 +439,7 @@ export function createEvacuationChapter({
     totalCrashed = 0;
     crash = null;
     contactedAt = 0;
+    gust = { x: 0, y: 0, z: 0 };
     escortThreatTimer = 1.0;
     foregroundRoot.visible = false;
     civilianGroup.visible = false;
@@ -462,6 +470,7 @@ export function createEvacuationChapter({
     startSecondaryEscort,
     update,
     crashChopper,
+    applyGust,
     safeEscape,
     reset,
     isActive: () => active,

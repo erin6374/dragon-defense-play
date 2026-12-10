@@ -54,6 +54,13 @@ export function createParcelDamageMask(T,model,bounds){
   originals.set(node,node.material);
   node.material=Array.isArray(node.material)?node.material.map(patch):patch(node.material);
  });
+ function sample(point){
+  if(disposed||!point||![point.x,point.y,point.z].every(Number.isFinite))return 0;
+  const u=[(point.x-min.x)/size.x,(point.y-min.y)/size.y,(point.z-min.z)/size.z];
+  if(u.some(v=>v<0||v>1))return 0;
+  const [x,y,z]=u.map((v,i)=>Math.min(dims[i]-1,Math.floor(v*dims[i])));
+  return data[(z*ny+y)*nx+x]/255;
+ }
  function stamp(point,radius,strength=1){
   if(disposed||!Number.isFinite(radius)||radius<=0||!Number.isFinite(strength)||strength<=0||
    !point||![point.x,point.y,point.z].every(Number.isFinite))return false;
@@ -83,7 +90,7 @@ export function createParcelDamageMask(T,model,bounds){
   if(changed){strikes++;texture.needsUpdate=true;textureUpdates++;}else unchangedStamps++;
   return changed;
  }
- return {stamp,strikes:()=>strikes,stats:()=>({strikes,unchangedStamps,textureUpdates,textureBytes:data.byteLength}),byteLength:data.byteLength,dispose(){
+ return {stamp,sample,strikes:()=>strikes,stats:()=>({strikes,unchangedStamps,textureUpdates,textureBytes:data.byteLength}),byteLength:data.byteLength,dispose(){
   if(disposed)return;disposed=true;
   for(const [node,original] of originals)node.material=original;
   for(const mat of clones.values())mat.dispose();
