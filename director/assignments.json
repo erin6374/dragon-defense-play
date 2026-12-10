@@ -3272,6 +3272,34 @@
         "director_notes.identity_reconciliation receipt-bearing-conversation condition for DD03/DD10",
         "older checkpoint-only stopping rules for active queues"
       ]
+    },
+    "dd10_street_assets_intake_20261210": {
+      "authority": 7578144694,
+      "claim": 7416129036,
+      "verifiedHead": "f973f4df1d88b1b60649dd0cc97507cfbbe7cdd3",
+      "generator": "src/rendering/dd10-street-assets.mjs",
+      "export": "handoff/unity/dd10-street-assets.json",
+      "exportBlob": "a1ea3fe8ca647d0db3a20d62024dd0057a5e3135",
+      "sourceRef": "960cdc174240706ecc1fdfd111d788839c5f500b",
+      "verifiedCounts": {
+        "roads": 2234,
+        "sidewalks": 2136,
+        "routes": 2234,
+        "parkingCandidates": 58,
+        "roadHolds": 226,
+        "lotHolds": 74
+      },
+      "reportedAssertions": 11095,
+      "acceptance": "Source and export verified; assertions not independently reproduced; no live admission, native rendering or Unity import acceptance.",
+      "routing": {
+        "DD03": "Inspect and selectively intake exact export/generator, wire measured terrain witness to existing host renderer and validate ownership; do not mount duplicate roads or bypass holds.",
+        "DD08": "Reuse route and parking candidates, validate direction, driveway, lot, terrain and live clearance before admission.",
+        "DD13": "Reuse mesh/material IDs and evaluate measured instancing benefit without duplicate producers.",
+        "DD40": "Validate existing coordinate conversion and actual Unity import; reuse export.",
+        "Explorer": "Reuse same source geometry and route identities; validate live road ownership and driving compatibility.",
+        "DD10": "Continue independent public realm, interiors, recognizable architecture, held-road preparation and benchmarks; prepare host-compatible terrain adapter without modifying host-owned files."
+      },
+      "preserve": "All claims, branches, rollback, existing workloads and staging protections unchanged; no completion credit until acceptance."
     }
   },
   "progress_baseline": {
