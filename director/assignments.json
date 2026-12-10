@@ -3005,6 +3005,26 @@
         "finding": "Snapshot exports version/build constants and metrics, not source commit, package manifest or GPU. Package manifest already contains exact commit; build-info.js contains version/build/timestamp only. Current export does not carry authoritative package provenance.",
         "required": "DD03 implement versioned backwards-compatible session provenance in next eligible candidate after release recovery, or alongside only if nonblocking. Cache and validate actual PACKAGE-MANIFEST.json commit or trusted launcher/server metadata when available; unpackaged dev builds explicitly unknown unless trusted exact source provided; never infer from build label or stale upstream commit. Record allowlisted launch/feature flags, actual loaded architecture counts and renderer identity from existing WebGL context via WEBGL_debug_renderer_info when available, fallback masked renderer/unknown with detection status. No additional WebGL context, no hardcoded RTX model, no IP/path/device serial or credentials. Include explicit outcome, start/export UTC, active simulation vs wall vs rendered-frame timing, sample window and caps; retain old fields. Test exact packaged SHA, missing/malformed manifest, unsupported extension, software renderer, all existing launcher modes, ordinary export, no readiness regression. Do not require live GPU query before game startup. DD13 consume evidence as probable 65ce4679, RTX3060 owner-confirmed; do not compare as exact latest a02299bc or matched A/B."
       }
+    },
+    "release_startup_source_audit_20261209_2339": {
+      "timestamp_et": "2026-12-09 23:39 EST",
+      "exact_source": "a02299bcab13d299ddc77049e0cf2ff74ab2e59a",
+      "findings": [
+        {
+          "path": "src/game.js",
+          "lines": "6584,7850–7905",
+          "finding": "BOOT_OK set before combined startup; __DD_COMBINED_READY starts false; menu disabled while collectStartupInputs and perf01.ready pending; finally calls expandedArchitecture.activate before restoring buttons/ready. Activation exception could prevent readiness; do not assert it occurred."
+        },
+        {
+          "path": "src/rendering/perf01/render-warmup.js",
+          "lines": "121–248",
+          "finding": "Shader compile(scene,camera) and compile(probes,camera,scene) synchronous, called for both shadow configurations even on software renderer. Existing shader timeout only applies to link polling after synchronous calls return. Texture init and residency warm draw may also block. Existing telemetry snapshot accumulates phase timing but not streamed to browser QA during pending initialization. Software detection currently after compile/reflection; reuse existing-context renderer detection earlier for diagnostics, not a second context."
+        }
+      ],
+      "next_action": "DD03/DD13 isolate exact standard extracted A04 launch against equivalent served A04 URL, matching browser/viewport, with timestamped phase begin/end markers before/after asset layer readiness, compile per shadow pass, texture upload, link/reflection, residency draw, expandedArchitecture.activate and first rendered frame; emit failure/last phase/page errors to retained job artifacts even when readiness never completes. Distinguish actual synchronous blockage from unresolved promise or activation exception; only choose bounded batching/yielding or isolated repair after evidence. For sandbox ordinary click capture pointerdown/up/click and handler begin/end, preserve ordinary UI input, 24 owner and damage/repair checks. Do not change acceptance predicates merely to pass. Existing source authority and CI quota preserved; no new dispatch required.",
+      "telemetry_reuse": "Warmup already queries WEBGL_debug_renderer_info on renderer.getContext(); reuse cached guarded renderer metadata for export, including fallback/unknown when warmup disabled or extension unavailable.",
+      "verification": "14 refs unchanged, no new receipt; source audit only, no runtime test or root cause claim. Local uploaded archive hash, CRC and 499 payload SHA256 checks independently reproduced.",
+      "progress_unchanged": 72.34
     }
   },
   "progress_baseline": {
