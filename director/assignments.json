@@ -2914,7 +2914,7 @@
       ],
       "build": "5.5.0-integration.11 / preview13-c02-combined01-rc174",
       "source_sha": null,
-      "hardware": null,
+      "hardware": "RTX 3060 (owner-confirmed, not auto-detected in exports)",
       "launch_flags": null,
       "scope": "Owner-supplied runtime evidence, not exact-head QA or native GPU certification. Same build label spans multiple candidates; do not infer commit or GPU. Direct wave15 run not proof of victory. MappedBuildings counter is 122 in both, bimBatch null; does not measure total expanded geometry or establish absence of showcase. Verify exact runtime admission/launcher flags and provenance.",
       "campaign": {
@@ -2982,10 +2982,29 @@
       "priorities": {
         "DD13": "Use owner telemetry supplemental evidence: 7/10 retained stalls >100ms, worst290.9ms, 5 classified renderer/driver blocking across both, 4 unattributed RAF gaps, 1 other long task. Analyze startup/first-wave warmup, shader/texture uploads, draw submission, geometry/material batching, shadow/effects budgets, GC/scheduling; retain matched A/B tests, separate CPU phases from GPU timing; no invented root cause/native claim. Campaign peak3418 draws, actual previous vehicle bake cumulative saved10299, debris snapshot saved43. Retain 45 FPS cap context. No repeat AG or native task.",
         "DD04_DD07": "Investigate Wave3 215s active interval vs other completed waves 24–73s, verify actual event schedule, boss/encounter completion and stalled progression, no assumption of cause. Direct W15 81s 24 school health; add exact boss phase/outcome, spawn/admission and victory reason telemetry, validate ordinary campaign and direct start. Accuracy is intercepts/shots not necessarily shot hit probability. Review health/balance only on verified comparable inputs.",
-        "DD03": "Ensure packaged export includes exact commit SHA, launcher/query flags, active geometry counts, enabled feature flags, hardware/browser renderer when available, actual final result, timing definitions, wave/event state. Campaign duration771s vs frameTimeTotal1259.73s and wall elapsed1271.55s; investigate clock semantics/pause/cutscene accounting before declaring defect. Report stall window/sample retention consistently (campaign sim max160.6ms but retained stall rows differ). Verify 122 mapped counter vs 1007 replacement group expectation without conflation. Do not block Evaluation04 recovery on telemetry enhancement.",
+        "DD03": "Ensure packaged export includes exact commit SHA, launcher/query flags, active geometry counts, enabled feature flags, hardware/browser renderer when available, actual final result, timing definitions, wave/event state. Campaign duration771s vs frameTimeTotal1259.73s and wall elapsed1271.55s; investigate clock semantics/pause/cutscene accounting before declaring defect. Report stall window/sample retention consistently (campaign sim max160.6ms but retained stall rows differ). Verify 122 mapped counter vs 1007 replacement group expectation without conflation. Do not block Evaluation04 recovery on telemetry enhancement. DD03 implement versioned backwards-compatible session provenance in next eligible candidate after release recovery, or alongside only if nonblocking. Cache and validate actual PACKAGE-MANIFEST.json commit or trusted launcher/server metadata when available; unpackaged dev builds explicitly unknown unless trusted exact source provided; never infer from build label or stale upstream commit. Record allowlisted launch/feature flags, actual loaded architecture counts and renderer identity from existing WebGL context via WEBGL_debug_renderer_info when available, fallback masked renderer/unknown with detection status. No additional WebGL context, no hardcoded RTX model, no IP/path/device serial or credentials. Include explicit outcome, start/export UTC, active simulation vs wall vs rendered-frame timing, sample window and caps; retain old fields. Test exact packaged SHA, missing/malformed manifest, unsupported extension, software renderer, all existing launcher modes, ordinary export, no readiness regression. Do not require live GPU query before game startup. DD13 consume evidence as probable 65ce4679, RTX3060 owner-confirmed; do not compare as exact latest a02299bc or matched A/B.",
         "DD10_DD12_DD08": "Use existing geometry/visual/vehicle budgets; 81 active skyline burn sites campaign, 4 combustion draws, cumulative source writes4962, 16 parked cars, 122 mapped-building counter; profile matched scenes and verify exact architecture activation, not blanket removal of content."
       },
-      "disposition": "Additive priorities within existing queues, no new claims/dispatch cycle, no additional acceptance credit. No paid resources or raw export publication."
+      "disposition": "Additive priorities within existing queues, no new claims/dispatch cycle, no additional acceptance credit. No paid resources or raw export publication.",
+      "package_provenance": {
+        "owner_identifies_package_tentatively": true,
+        "verified_uploaded_zip": "Dragon-Defense-5.5.0-integration.11-65ce46790db4.zip",
+        "commit": "65ce46790db4ed2fac7b6a352a010d99e0d992a4",
+        "sha256": "8eaf98e208ae4a7f736beb14a4b5fc6e5145798651da66a95cbac0e44512afc4",
+        "bytes": 41543763,
+        "manifest_files_verified": 499,
+        "crc_pass": true,
+        "prior_record_match": true,
+        "run_attribution": "Probable Evaluation03, owner identifies package tentatively; exact run revision not machine-verified by JSON.",
+        "hardware_owner_confirmed": "NVIDIA GeForce RTX 3060",
+        "browser": null,
+        "launch_flags": null
+      },
+      "telemetry_source_audit": {
+        "source": "actual uploaded 65ce4679 package src/game.js telemetrySnapshot/exportTelemetry and src/core/build-info.js inspected",
+        "finding": "Snapshot exports version/build constants and metrics, not source commit, package manifest or GPU. Package manifest already contains exact commit; build-info.js contains version/build/timestamp only. Current export does not carry authoritative package provenance.",
+        "required": "DD03 implement versioned backwards-compatible session provenance in next eligible candidate after release recovery, or alongside only if nonblocking. Cache and validate actual PACKAGE-MANIFEST.json commit or trusted launcher/server metadata when available; unpackaged dev builds explicitly unknown unless trusted exact source provided; never infer from build label or stale upstream commit. Record allowlisted launch/feature flags, actual loaded architecture counts and renderer identity from existing WebGL context via WEBGL_debug_renderer_info when available, fallback masked renderer/unknown with detection status. No additional WebGL context, no hardcoded RTX model, no IP/path/device serial or credentials. Include explicit outcome, start/export UTC, active simulation vs wall vs rendered-frame timing, sample window and caps; retain old fields. Test exact packaged SHA, missing/malformed manifest, unsupported extension, software renderer, all existing launcher modes, ordinary export, no readiness regression. Do not require live GPU query before game startup. DD13 consume evidence as probable 65ce4679, RTX3060 owner-confirmed; do not compare as exact latest a02299bc or matched A/B."
+      }
     }
   },
   "progress_baseline": {
