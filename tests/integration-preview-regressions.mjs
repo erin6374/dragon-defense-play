@@ -323,7 +323,8 @@ test('Rubble writes are batched and capped',()=>{
  assert.ok(game.includes(`const MAX_RUBBLE=${limit};`));
  let builds=0,adds=0;
  class V{constructor(x,y,z){Object.assign(this,{x,y,z});}}
- const api=new Function('THREE','rubblePool','scene','MAX_RUBBLE','const settledRubble=[];'+game.slice(a,b)+'return {preserveRubble,refreshRubble,settledRubble};')({Vector3:V},{begin(){builds++;},add(){adds++;},end(){}},{remove(){}},limit);
+ const {rubbleRecord,rubbleEviction}=load('src/simulation/owner-rubble.js',{},['rubbleRecord','rubbleEviction']);
+ const api=new Function('THREE','rubblePool','scene','MAX_RUBBLE','rubbleRecord','rubbleEviction','const settledRubble=[];'+game.slice(a,b)+'return {preserveRubble,refreshRubble,settledRubble};')({Vector3:V},{begin(){builds++;},add(){adds++;},end(){}},{remove(){}},limit,rubbleRecord,rubbleEviction);
  for(let i=0;i<50;i++)api.preserveRubble({position:{x:i,y:0,z:0},scale:.4});
  assert.equal(builds,0);api.refreshRubble();assert.equal(builds,1);assert.equal(adds,50);
  api.refreshRubble();assert.equal(builds,1);

@@ -77,6 +77,7 @@ import {objectiveProjection} from './simulation/c02-objective-projection.js';
 import {createUrbanLifeRealism} from './rendering/showcase-urban-halos.js';
 import {getExtraParkedVehicleSpecs} from './rendering/urban-life-realism-exp.js';
 import {createVehicleGeometryCache} from './rendering/perf01/vehicle-geometry.js';
+import {createCorridorDrawAdapter} from './rendering/perf01/corridor-draw-adapter.js';
 import {collectStartupInputs} from './rendering/c02-startup.js';
 import {createCaptureLab} from './core/capture-lab.js';
 import {batchStaticBim} from './rendering/static-bim-batch.js';
@@ -7823,11 +7824,11 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
   ambience.color.lerp(t04Tint.copy(t04DayAmbient).lerp(t04NightAmbient,displayedDarkness),grade*.62);
   sun.intensity*=1+grade*.10*(1-displayedDarkness);ambience.intensity*=1+grade*.10*displayedDarkness;
  }
- try{northBroadModels.renderCuller.render(renderCamera,()=>debrisRenderBatch.render(debris,()=>renderer.render(scene,renderCamera),{enabled:debrisBatchEnabled,shadows:renderer.shadowMap.enabled,allowShadowNeutral:perf01Enabled}),{enabled:parcelRenderCullEnabled,shadows:renderer.shadowMap.enabled,allowShadowNeutral:perf01Enabled});}finally{if(grade){sun.color.copy(t04SavedSun);ambience.color.copy(t04SavedAmbient);sun.intensity=t04SavedSunIntensity;ambience.intensity=t04SavedAmbientIntensity;}}const renderMs=performance.now()-renderStart;const renderEndUTC=Date.now();if(renderMs>=100){diagnosticFrames.rendererBlocks100++;diagnosticFrames.maxRendererBlockMs=Math.max(diagnosticFrames.maxRendererBlockMs,renderMs);diagnosticFrames.lastRendererBlockUTC=renderEndUTC;}window.__DD_LAST_RENDER_UTC=renderEndUTC;diagnosticFrames.rendered++;diagnosticFrames.lastRenderUTC=window.__DD_LAST_RENDER_UTC;const captureStart=performance.now();captureLab.afterRender();const captureEnd=performance.now();
+ try{northBroadModels.renderCuller.render(renderCamera,()=>debrisRenderBatch.render(debris,()=>corridorDraw?corridorDraw.render([...cars.map(c=>c.root),...parkedCars.filter(c=>!c.destroyed).map(c=>c.root),...(performanceLab.isEnabled('backgroundBuildings')?[scene.getObjectByName('DD-10 expanded architecture')]:[])],()=>renderer.render(scene,renderCamera),{camera:renderCamera}):renderer.render(scene,renderCamera),{enabled:debrisBatchEnabled,shadows:renderer.shadowMap.enabled,allowShadowNeutral:perf01Enabled}),{enabled:parcelRenderCullEnabled,shadows:renderer.shadowMap.enabled,allowShadowNeutral:perf01Enabled});}finally{if(grade){sun.color.copy(t04SavedSun);ambience.color.copy(t04SavedAmbient);sun.intensity=t04SavedSunIntensity;ambience.intensity=t04SavedAmbientIntensity;}}const renderMs=performance.now()-renderStart;const renderEndUTC=Date.now();if(renderMs>=100){diagnosticFrames.rendererBlocks100++;diagnosticFrames.maxRendererBlockMs=Math.max(diagnosticFrames.maxRendererBlockMs,renderMs);diagnosticFrames.lastRendererBlockUTC=renderEndUTC;}window.__DD_LAST_RENDER_UTC=renderEndUTC;diagnosticFrames.rendered++;diagnosticFrames.lastRenderUTC=window.__DD_LAST_RENDER_UTC;const captureStart=performance.now();captureLab.afterRender();const captureEnd=performance.now();
  const setupMs=simStart-present,cameraAudioMs=prepareStart-simStart-simMs,prepareMs=renderStart-prepareStart,captureMs=captureEnd-captureStart;
  if(hostMetricTime>=1){
   window.__DD_GAME_METRICS={wave,fps:Math.round(hostMetricFrames/hostMetricTime*10)/10,drawCalls:renderer.info.render.calls,
-   frameMs:+(dt*1000).toFixed(1),recording:captureLab.isRecording(),stallCount:frameHealth.summary().totalLongFrames,parcelRenderCulling:northBroadModels.renderCuller.stats(),debrisRenderBatch:debrisRenderBatch.stats()};
+   frameMs:+(dt*1000).toFixed(1),recording:captureLab.isRecording(),stallCount:frameHealth.summary().totalLongFrames,parcelRenderCulling:northBroadModels.renderCuller.stats(),debrisRenderBatch:debrisRenderBatch.stats(),perf07Corridor:corridorDraw?.stats()??null};
   hostMetricTime=0;hostMetricFrames=0;
  }
  if(active&&!paused)performanceLab.record({dt,simMs,renderMs,drawCalls:renderer.info.render.calls});
@@ -7844,6 +7845,8 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
 
 const combinedStartup={gameStarts:0,preparations:0,architectureObjects:0,extraTextures:0,fallbacks:[],error:null};
 let perf01;
+const corridorDraw=perf01Enabled&&previewOptions.get('perf07Corridor')==='1'?createCorridorDrawAdapter(THREE,scene):null;
+window.addEventListener('pagehide',event=>{if(!event.persisted)corridorDraw?.dispose();});
 function startGameRendering(){
  if(combinedStartup.gameStarts)return;
  combinedStartup.gameStarts++;

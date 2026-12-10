@@ -1,0 +1,11 @@
+{
+  "owner": "DD13",
+  "source": "4663cc119e59b6ed45b65845f85d423657b39eb8",
+  "activation": "perf01Enabled && perf07Corridor=1",
+  "default": "off",
+  "ownership": "render-only borrowed identical opaque geometry and material; existing scene entities and collision authority unchanged",
+  "cleanup": "pagehide except persisted bfcache",
+  "registry": "portable source only, not attached to producer lifecycles",
+  "nativeAcceptance": "deferred",
+  "validation": "exact source fixture adapted to V8; four exact host patch hunks; existing rubble-cap fixture restored with real owner helpers"
+}
