@@ -51,6 +51,27 @@ affects street gameplay. The building inspector uses its existing camera and
 lighting. Main C02 URL parameters are `?c02=1`, `&t01=0`, and
 `&visualWorld=1`. The latter two are optional.
 
+## Evaluate an extracted build
+
+Run the packaged launcher with `--no-browser` and use the printed URL in
+the checkout's benchmark command. Set `PLAYWRIGHT_MODULE` to Playwright
+Core's `index.mjs` and use the SHA recorded in the package report.
+
+```sh
+node qa/dd03-evaluation-browser.mjs --url "$DD_EVALUATION_URL" \
+  --source "$DD_EVALUATION_SHA" --mode full --output qa-output/evaluation
+python qa/dd03-visual-benchmarks.py qa-output/evaluation
+```
+
+`--mode new` runs scenarios marked new in the feature registry.
+`--mode individual --feature destruction` runs one scenario. The visual
+report uses Pillow to check the collapse capture and can compare matching
+scenes with `--baseline <previous-run-directory>`. Open the generated
+`index.html` to inspect captures and differences. The evidence ZIP contains
+the browser report, captures and available package telemetry. The seeded
+browser bench uses SwiftShader and explicit fixed simulation steps. The
+ordinary-input and native performance suites have separate acceptance.
+
 For the prior playable checkpoint, use the C01 source at
 `7c742f75d38bd4e02a4f4f5c021d7d877302f637` or its separate Windows package.
 `build-info.json` records the exact C02 intake commits. Issue #8 holds the
