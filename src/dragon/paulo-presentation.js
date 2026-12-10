@@ -1,9 +1,10 @@
 // DD41 visual observations only. No gameplay state mutation.
 export function createPauloPresentation(){
  const finite=(v,f=0)=>Number.isFinite(v)?v:f, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,dt,k)=>a+(b-a)*(1-Math.exp(-dt*k));
- let lastHealth=null,lastLives=null,lastVelocity=null,lastImpact=null;
+ let lastHealth=null,lastLives=null,lastVelocity=null;
+ const seenImpacts=new Set(),MAX_IMPACTS=8192;
  const frame={climb:0,speed:0,bank:0,recoil:0,recovery:0,defeated:0,fatigue:0,acceleration:0,brake:0,landing:0,takeoff:0,attack:0,followThrough:0,mourning:0};
- function reset(){lastHealth=lastLives=lastVelocity=lastImpact=null;for(const k of Object.keys(frame))frame[k]=0;return frame;}
+ function reset(){lastHealth=lastLives=lastVelocity=null;seenImpacts.clear();for(const k of Object.keys(frame))frame[k]=0;return frame;}
  function update(dt,s={}){
   if(s.paused)return frame;
   if(!Number.isFinite(dt)||dt<0)throw new RangeError('Invalid presentation step');
@@ -12,7 +13,10 @@ export function createPauloPresentation(){
   const air=!s.ground&&!s.perched&&s.active!==false&&!fatal&&!mourning;
   const max=Math.max(1,finite(s.healthMax,3)),h=Number.isFinite(s.health)?clamp(s.health,0,max):null,lives=Number.isFinite(s.lives)?s.lives:null;
   const lost=lives!==null&&lastLives!==null&&lives<lastLives, resetLife=lives!==null&&lastLives!==null&&lives>lastLives;
-  const impact=s.impactId!=null&&s.impactId!==lastImpact;
+  // Fail closed at capacity until the existing session reset; no replay eviction.
+  const key=typeof s.impactId==='string'&&s.impactId.length>0&&s.impactId.length<=256?'s:'+s.impactId:Number.isSafeInteger(s.impactId)?'n:'+s.impactId:null;
+  const impact=key!==null&&!seenImpacts.has(key)&&seenImpacts.size<MAX_IMPACTS;
+  if(impact)seenImpacts.add(key);
   const damaged=!resetLife&&h!==null&&lastHealth!==null&&h<lastHealth;
   if(!fatal&&!mourning&&(lost||damaged||s.impactPulse===true||impact)){
    frame.recoil=Math.max(frame.recoil,lost||s.impactPulse||impact?1:clamp((lastHealth-h)/max*3,.2,1));frame.recovery=0;
@@ -20,7 +24,7 @@ export function createPauloPresentation(){
    frame.recovery=Math.min(1,frame.recovery+(h-lastHealth)/max*8+.15);
   }
   if(resetLife){frame.recoil=0;frame.recovery=0;}
-  lastHealth=h;lastLives=lives;if(s.impactId!=null)lastImpact=s.impactId;
+  lastHealth=h;lastLives=lives;
   frame.defeated=fatal?Math.min(1,frame.defeated+step*1.7):0;
   frame.mourning=mix(frame.mourning,mourning?1:0,step,3);
   frame.fatigue=mix(frame.fatigue,h!==null&&!fatal?1-h/max:0,step,3);

@@ -525,6 +525,7 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t,cue=null){
   seg.rotation.z=Math.sin(tailPh-i*.35)*.04+stroke(flap-1.2-i*.3)*-.03*power*(1+i*.12)+(bs-.5)*.01*(i<2?1:0)
    +bodyPitch*-.08*(i+1)*.3-climb*.10*(i+1)/tail.length+braking*.08*(i+1)/tail.length-fatigue*.04-defeat*.08;
  });
+ for(const leg of legs)leg.planted=false;
  // ---- legs: tuck envelope, idle weight shifting, landing/takeoff compression
  if(t>=ev.shift){ev.shiftTo=(rnd()*2-1);ev.shift=t+3+rnd()*5;}
  const shiftV=sp('shift',ev.shiftTo,1.3,.9)*(poseIdle>.5?1:0)*.5;
@@ -578,8 +579,11 @@ function seekPose(time,state,bankDirection=1){
  }
  const ankleTarget=new THREE.Vector3(),hipWorld=new THREE.Vector3();
  function placePavementFeet({x,heading,phase,speed,turn,blend}){
-  if(blend<=0)return;
+  if(![x,heading,phase,speed,turn,blend].every(Number.isFinite)||blend<=0){for(const leg of legs)leg.planted=false;return;}
+  blend=THREE.MathUtils.clamp(blend,0,1);speed=Math.abs(speed);turn=THREE.MathUtils.clamp(turn,0,1);
+  heading=heading<0?-1:1;phase=((phase%1)+1)%1;
   const scale=root.getWorldScale(ankleTarget).y;
+  if(!Number.isFinite(scale)||scale<=0){for(const leg of legs)leg.planted=false;return;}
   const gait=Math.min(1,speed/13);
   const moving=speed>.1;
   for(const leg of legs){
@@ -595,14 +599,15 @@ function seekPose(time,state,bankDirection=1){
    torso.worldToLocal(ankleTarget).sub(hip.position);
    const upper=Math.hypot(knee.position.x,knee.position.y);
    const lower=Math.hypot(foot.position.x,foot.position.y);
-   const length=Math.min(upper+lower-.0001,Math.hypot(ankleTarget.x,ankleTarget.y));
+   const distance=Math.hypot(ankleTarget.x,ankleTarget.y);
+   const length=THREE.MathUtils.clamp(distance,Math.abs(upper-lower)+.0001,upper+lower-.0001);
    const bend=(fore?-1:1)*Math.acos(THREE.MathUtils.clamp((length*length-upper*upper-lower*lower)/(2*upper*lower),-1,1));
    const first=Math.atan2(ankleTarget.x,-ankleTarget.y)-Math.atan2(lower*Math.sin(bend),upper+lower*Math.cos(bend));
    const second=first+bend;
    hip.rotation.z=THREE.MathUtils.lerp(hip.rotation.z,first-Math.atan2(knee.position.x,-knee.position.y),blend);
    knee.rotation.z=THREE.MathUtils.lerp(knee.rotation.z,second-hip.rotation.z-Math.atan2(foot.position.x,-foot.position.y),blend);
    foot.rotation.z=THREE.MathUtils.lerp(foot.rotation.z,-root.rotation.z-hip.rotation.z-knee.rotation.z,blend);
-   leg.planted=blend===1&&step.planted&&rearLift<.01;
+   leg.planted=blend===1&&step.planted&&rearLift<.01&&Math.abs(length-distance)<.001;
   }
  }
  return {
