@@ -4,11 +4,14 @@ This is a packaging gate, not a release authorization.
 """
 import argparse
 import hashlib
+from html.parser import HTMLParser
 import json
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import zipfile
+
+from runtime_package import MANIFEST, verify_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME_DIRS = {"assets", "broad-street", "campaign", "dragon-lab", "src", "vendor"}
@@ -18,7 +21,7 @@ ROOT_FILES = {
     "PLAY-DRAGON-DEFENSE.cmd", "START-HERE.txt", "INTEGRATION-PREVIEW.md",
 }
 TOOL_FILES = {"tools/launch-integration-preview.py", "tools/windows-preview-server.py",
-              "tools/launch-preview10-rollback.py"}
+              "tools/launch-preview10-rollback.py", "tools/runtime_package.py"}
 REQUIRED = ROOT_FILES | TOOL_FILES | {
     "src/game.js", "src/core/build-info.js",
     "vendor/three/build/three.module.js",
@@ -37,6 +40,54 @@ def sha(data):
 
 def included(name):
     return name in ROOT_FILES or name in TOOL_FILES or name.split("/", 1)[0] in RUNTIME_DIRS
+
+
+class ModuleScripts(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.scripts = []
+        self.import_map = {}
+        self.active = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "script":
+            attrs = dict(attrs)
+            kind = attrs.get("type")
+            self.active = {"kind": kind, "src": attrs.get("src"), "source": ""} if kind in {"module", "importmap"} else None
+
+    def handle_data(self, data):
+        if self.active is not None:
+            self.active["source"] += data
+
+    def handle_endtag(self, tag):
+        if tag != "script" or self.active is None:
+            return
+        kind = self.active.pop("kind")
+        if kind == "module":
+            self.scripts.append(self.active)
+        else:
+            self.import_map = json.loads(self.active["source"])
+        self.active = None
+
+
+def static_module_graph(files):
+    pages = []
+    for page in ("index.html", "model-inspector.html", "dragon-lab/index.html"):
+        if page not in files:
+            continue
+        html = ModuleScripts()
+        html.feed((ROOT / page).read_text(encoding="utf-8"))
+        if html.scripts:
+            # Follow the entry points used only by the benchmark and R02 startup.
+            additional = ["src/core/evaluation-panel.js", "src/rendering/r02-a04-host.mjs"] if page == "index.html" else []
+            pages.append({"page": page, "scripts": html.scripts, "importMap": html.import_map, "additional": additional})
+    result = subprocess.check_output(
+        ["node", "--disable-warning=ExperimentalWarning", "--experimental-vm-modules",
+         str(ROOT / "tools/package-module-graph.mjs"), str(ROOT)],
+        input=json.dumps({"files": files, "pages": pages}).encode("utf-8"),
+    )
+    return json.loads(result)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -76,7 +127,8 @@ def main():
     archive = output / f"Dragon-Defense-{version}-{commit[:12]}.zip"
     prefix = f"Dragon-Defense-{version}/"
     manifest = {"version": version, "build": info["build"], "commit": commit,
-                "status": "candidate packaging evidence; not release certification", "files": {}}
+                "status": "candidate packaging evidence; not release certification",
+                "staticModules": static_module_graph(files), "files": {}}
     def put(z, name, data):
         entry = zipfile.ZipInfo(prefix + name, date_time=(2026, 1, 1, 0, 0, 0))
         entry.compress_type = zipfile.ZIP_DEFLATED
@@ -93,18 +145,16 @@ def main():
                 raise SystemExit(f"Unresolved Git LFS pointer: {name}")
             manifest["files"][name] = {"bytes": len(data), "sha256": sha(data)}
             put(z, name, data)
-        put(z, "PACKAGE-MANIFEST.json", (json.dumps(manifest, indent=2, sort_keys=True)+"\n").encode())
+        put(z, MANIFEST, (json.dumps(manifest, indent=2, sort_keys=True)+"\n").encode())
     with zipfile.ZipFile(archive) as z:
         if z.testzip() is not None:
             raise SystemExit("ZIP integrity failure")
-        if set(z.namelist()) != {prefix + n for n in files + ["PACKAGE-MANIFEST.json"]}:
+        if set(z.namelist()) != {prefix + n for n in files + [MANIFEST]}:
             raise SystemExit("ZIP inventory differs from manifest")
         z.extractall(extract)
     game = extract / prefix
-    for name, expected in manifest["files"].items():
-        data = (game / name).read_bytes()
-        if len(data) != expected["bytes"] or sha(data) != expected["sha256"]:
-            raise SystemExit(f"Extracted asset mismatch: {name}")
+    if verify_runtime(game) != manifest:
+        raise SystemExit("Extracted manifest differs from the package inventory")
     result = {"archive": archive.name, "sha256": sha(archive.read_bytes()),
               "bytes": archive.stat().st_size, "files": len(files), "version": version,
               "build": info["build"], "commit": commit, "extractedRoot": str(game),

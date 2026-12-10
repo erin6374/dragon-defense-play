@@ -16,15 +16,29 @@ def create_server(port=0, root=ROOT, log_path=None):
 
 
 def main():
+    from runtime_package import verify_runtime
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--verify-only", action="store_true", help="Check an extracted archive without starting the server")
     parser.add_argument("--park13", action="store_true", help="Enable the experimental Park-to-13th expansion")
     parser.add_argument("--preview13", action="store_true", help="Launch the Preview 13 C02 combined build")
     parser.add_argument("--combined-c02", action="store_true", help="Enable expanded architecture and PERF01 in C02")
     parser.add_argument("--showcase-c02", action="store_true", help="Enable the private consolidated C02 showcase candidate")
     parser.add_argument("--r02-off", action="store_true", help="Diagnostic rollback to original architecture groups")
     args = parser.parse_args()
+    try:
+        manifest = verify_runtime(ROOT)
+        if args.verify_only and manifest is None:
+            raise ValueError("Run this check from an extracted Dragon Defense package")
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        parser.exit(1, f"Dragon Defense could not verify this installation.\nFolder: {ROOT}\n{error}\n"
+                      "Extract the complete inner Dragon-Defense ZIP to a new folder and run the launcher there.\n")
+    if manifest is not None:
+        print(f"Verified {len(manifest['files'])} package files ({manifest['commit']}) in {ROOT}", flush=True)
+    if args.verify_only:
+        return
     with create_server(args.port) as server:
         default_game = not (args.preview13 or args.park13 or args.combined_c02 or args.showcase_c02)
         options = {"c02": 1, "a04Family": 0 if args.r02_off else 1}

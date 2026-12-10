@@ -18,4 +18,6 @@ if errorlevel 1 (
 )
 python tools\launch-integration-preview.py %*
 :done
-if errorlevel 1 pause
+set "dd_exit=%errorlevel%"
+if not "%dd_exit%"=="0" if /i not "%~1"=="--verify-only" pause
+exit /b %dd_exit%

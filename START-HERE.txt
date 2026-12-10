@@ -1,9 +1,14 @@
 DRAGON DEFENSE
 
-Extract the full archive to a folder. On Windows, run PLAY-DRAGON-DEFENSE.cmd.
+Extract the full Dragon-Defense ZIP to a new folder. If you downloaded a
+GitHub Actions artifact, open its outer ZIP and extract the inner
+Dragon-Defense ZIP first. On Windows, run PLAY-DRAGON-DEFENSE.cmd from
+the extracted folder.
 The launcher requires Python 3 and opens your default browser. Keep the
 launcher window open while you play. If the browser stays closed, copy
 the address shown in the launcher window into your browser.
+If verification reports missing or changed files, extract the inner ZIP
+again into a new folder. The launcher shows the folder it checked.
 
 Defend Philadelphia starts the campaign. Flight Academy teaches the
 controls. Director Sandbox opens the city and its destruction tools.

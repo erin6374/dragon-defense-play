@@ -1,13 +1,16 @@
 """Boot the extracted Windows launcher and each supported preview mode."""
 import hashlib
+from http.client import HTTPConnection
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import time
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +28,26 @@ print("Runtime manifest SHA-256:", hashlib.sha256(manifest_bytes).hexdigest(), f
 
 launcher = "PLAY-DRAGON-DEFENSE.cmd"
 assert sorted(p.name for p in game.glob("*.cmd")) == [launcher]
+entry = (["cmd.exe", "/d", "/c", launcher] if os.name == "nt"
+         else [sys.executable, "tools/launch-integration-preview.py"])
+reported_missing = [
+    "broad-street/park13-integration/park13-polygon-overlap.mjs",
+    "vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
+    "broad-street/park13-integration/park13-background.mjs",
+]
+static_modules = manifest["staticModules"]["index.html"]
+assert set(reported_missing) <= set(static_modules)
+verified = subprocess.run([*entry, "--verify-only"], cwd=game, capture_output=True, text=True, timeout=45)
+assert verified.returncode == 0 and manifest["commit"] in verified.stdout, verified.stderr
+with TemporaryDirectory(prefix="DD03 incomplete extraction ") as fixture:
+    incomplete = Path(fixture) / game.name
+    shutil.copytree(game, incomplete)
+    for path in reported_missing:
+        (incomplete / path).unlink()
+    rejected = subprocess.run([*entry, "--verify-only"], cwd=incomplete, capture_output=True, text=True, timeout=45)
+    assert rejected.returncode != 0 and "http://127.0.0.1:" not in rejected.stdout
+    assert all(f"Missing file: {path}" in rejected.stderr for path in reported_missing), rejected.stderr
+
 for name, mode, extra_query in (
     ("default", [], {k: ["1"] for k in ("park13", "archExp", "perf01", "showcase")}),
     ("base", ["--preview13"], {}),
@@ -33,10 +56,7 @@ for name, mode, extra_query in (
     ("showcase", ["--showcase-c02"], {"archExp": ["1"], "perf01": ["1"], "showcase": ["1"]}),
 ):
     flags = ["--port", "0", "--no-browser"]
-    if os.name == "nt":
-        command = ["cmd.exe", "/d", "/c", launcher, *flags, *mode]
-    else:
-        command = [sys.executable, "tools/launch-integration-preview.py", *flags, *mode]
+    command = [*entry, *flags, *mode]
     log = Path(sys.argv[1]).with_name(name + ".log")
     with log.open("wb") as stream:
         process = subprocess.Popen(command, cwd=game, stdin=subprocess.DEVNULL,
@@ -60,16 +80,24 @@ for name, mode, extra_query in (
                 info = json.load(response)
             for key in ("version", "build"):
                 assert info[key] == manifest[key]
-            paths = ["src/game.js", "assets/tech-freire-play-mesh-v1.bin",
-                     "broad-street/park13-integration/park13-background.mjs"]
+            paths = [*reported_missing, "src/game.js", "assets/tech-freire-play-mesh-v1.bin"]
             if name in ("default", "combined", "showcase"):
                 paths += ["assets/models/expanded-architecture/buildings.json", "assets/models/t044/models/packed.glb.gz",
                           "src/rendering/perf01/startup.js"]
-            for path in paths:
-                with urlopen(base + path, timeout=15) as response:
-                    assert hashlib.sha256(response.read()).hexdigest() == manifest["files"][path]["sha256"]
+            if name == "default":
+                paths.extend(static_modules)
+            address = urlsplit(base)
+            connection = HTTPConnection(address.hostname, address.port, timeout=15)
+            try:
+                for path in dict.fromkeys(paths):
+                    connection.request("GET", "/" + quote(path))
+                    response = connection.getresponse()
+                    assert response.status == 200, f"HTTP {response.status} reading {path} under {base}"
+                    assert hashlib.sha256(response.read()).hexdigest() == manifest["files"][path]["sha256"], path
                     if path.endswith((".js", ".mjs")):
                         assert response.headers.get_content_type() in ("text/javascript", "application/javascript")
+            finally:
+                connection.close()
             smoke = ["node", str(ROOT / "qa/preview13-c01-browser.mjs"), url, "--smoke-only"]
             print("EXTRACTED_STARTUP", urlsplit(url).query, flush=True)
             try:
