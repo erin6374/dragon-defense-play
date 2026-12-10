@@ -141,6 +141,10 @@ class PreviewServer(ThreadingHTTPServer):
 
 
 class PreviewHandler(SimpleHTTPRequestHandler):
+    # Reuse loopback sockets across the browser's module graph. HTTP/1.0
+    # churns through hundreds of connections per cold page.
+    protocol_version = 'HTTP/1.1'
+    timeout = 20
     # Windows registry MIME associations differ by host; ES modules require
     # a JavaScript MIME type. Keep serving exact file bytes.
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
@@ -163,12 +167,14 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         self.send_header('Expires', '0')
         super().end_headers()
 
-    def send_json(self, data, status=200):
+    def send_json(self, data, status=200, close=False):
         raw = json.dumps(data, allow_nan=False).encode('utf-8')
         self.send_response(status)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Cache-Control', 'no-store')
         self.send_header('Content-Length', str(len(raw)))
+        if close:
+            self.send_header('Connection', 'close')
         self.end_headers()
         self.wfile.write(raw)
 
@@ -236,20 +242,24 @@ class PreviewHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         if urlsplit(self.path).path != '/__game_telemetry':
-            self.send_json({'error': 'Unknown endpoint'}, 404)
+            self.send_json({'error': 'Unknown endpoint'}, 404, close=True)
             return
         origin = self.headers.get('Origin')
         allowed = (f'http://127.0.0.1:{self.server.server_port}',
                    f'http://localhost:{self.server.server_port}')
         if origin is not None and origin not in allowed:
-            self.send_json({'error': 'Origin not permitted'}, 403)
+            self.send_json({'error': 'Origin not permitted'}, 403, close=True)
             return
         try:
             size = int(self.headers.get('Content-Length', '-1'))
-            if size < 0 or size > 4096:
-                self.send_json({'error': 'Invalid telemetry length'}, 413)
+            if size < 0 or size > 4096 or self.headers.get('Transfer-Encoding'):
+                self.send_json({'error': 'Invalid telemetry length'}, 413, close=True)
                 return
-            incoming = json.loads(self.rfile.read(size))
+            body = self.rfile.read(size)
+            if len(body) != size:
+                self.send_json({'error': 'Incomplete telemetry body'}, 400, close=True)
+                return
+            incoming = json.loads(body)
             if not isinstance(incoming, dict):
                 raise ValueError('Expected JSON object')
             row = {key: safe_number(incoming.get(key), 0, 1000000)
@@ -264,7 +274,7 @@ class PreviewHandler(SimpleHTTPRequestHandler):
             for key in ('heartbeatIndex', 'gameFrameCount', 'lastGameFrameUTC'):
                 row[key] = safe_number(incoming.get(key), 0, 1e15)
         except (ValueError, TypeError, UnicodeError):
-            self.send_json({'error': 'Invalid telemetry JSON'}, 400)
+            self.send_json({'error': 'Invalid telemetry JSON'}, 400, close=True)
             return
         with self.server.lock:
             self.server.game = row.copy()

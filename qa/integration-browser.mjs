@@ -40,7 +40,10 @@ try{
  page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text());if(m.type()==='warning')report.warnings.push(m.text());});
  page.on('response',r=>{if(r.status()>=400)report.errors.push(r.status()+' '+r.url());});
  await page.goto(new URL('?qa=1',base).href);
- await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady&&window.__DD_QA.snap().frameTimes.frames>=2,undefined,{timeout:180000});
+ await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady&&
+  window.__DD_COMBINED_READY===true,undefined,{timeout:180000});
+ await page.evaluate(()=>window.__DD_QA.stepFrame(2,0));
+ assert.ok((await snap()).frameTimes.frames>=2);
  report.build=await page.evaluate(()=>window.__DD_BUILD_INFO);
  await check('actual packaged school mesh fits mapped collision envelope',async()=>{
    const result=await page.evaluate(()=>{

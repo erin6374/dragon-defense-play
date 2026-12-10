@@ -1,6 +1,7 @@
 """Stdlib integration checks for the packaged Windows preview server."""
 import csv
 import importlib.util
+from http.client import HTTPConnection
 import io
 import json
 from pathlib import Path
@@ -59,6 +60,22 @@ class PreviewServerTest(unittest.TestCase):
         self.assertEqual(build['build'], 'test-build')
         self.assertTrue(build['directory'])
         self.assertEqual(self.get('/index.html')[2], b'local game fixture')
+
+    def test_preview_reuses_module_and_build_socket(self):
+        client = HTTPConnection('127.0.0.1', self.server.server_port, timeout=5)
+        try:
+            client.request('GET', '/index.html')
+            with client.getresponse() as first:
+                self.assertEqual(first.read(), b'local game fixture')
+                self.assertFalse(first.will_close)
+            socket = client.sock
+            self.assertIsNotNone(socket)
+            client.request('GET', '/__build')
+            with client.getresponse() as second:
+                self.assertEqual(json.load(second)['build'], 'test-build')
+            self.assertIs(client.sock, socket)
+        finally:
+            client.close()
 
     def test_system_metrics_do_not_invent_gpu(self):
         status, _, raw = self.get('/__system_metrics')

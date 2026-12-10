@@ -28,9 +28,14 @@ try{
  browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const page=await browser.newPage({viewport:{width:960,height:540},acceptDownloads:true,serviceWorkers:'block'});
  page.on('pageerror',e=>report.errors.push(String(e)));
+ const ready=()=>page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady&&
+  window.__DD_COMBINED_READY===true,undefined,{timeout:180000,polling:250});
+ const playingFrames=()=>page.waitForFunction(()=>window.__DD_QA.snap().frameTimes.frames>=2,
+  undefined,{timeout:180000,polling:250});
  await page.goto(base.href,{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady&&window.__DD_COMBINED_READY!==false&&window.__DD_QA.snap().frameTimes.frames>=2,undefined,{timeout:180000});
+ await ready();
  await page.locator('#start-training').click({timeout:90000});
+ await playingFrames();
  assert.ok(await page.evaluate(()=>window.__DD_QA.trainingStats().active),'Training UI failed to start');
  const trainingBefore=await page.evaluate(()=>window.__DD_QA.trainingStats());
  await page.keyboard.press('Tab');
@@ -123,16 +128,20 @@ try{
  const restarted=await page.evaluate(()=>window.__DD_QA.snap());
  assert.equal(restarted.wave,1);assert.equal(restarted.hp,100);assert.equal(restarted.dragon.lives,3);assert.ok(restarted.active&&!restarted.paused);
  await page.reload({waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady&&window.__DD_COMBINED_READY!==false&&window.__DD_QA.snap().frameTimes.frames>=2,undefined,{timeout:180000});
- await page.evaluate(()=>{const q=window.__DD_QA,r=q.start(15);if(!r.ok)throw Error(r.error);q.destroyAllSatellites();q.advanceProgress(2.3);});
+ await ready();
+ await page.evaluate(()=>{const r=window.__DD_QA.start(15);if(!r.ok)throw Error(r.error);});
+ await playingFrames();
+ await page.evaluate(()=>{const q=window.__DD_QA;q.destroyAllSatellites();q.advanceProgress(2.3);});
  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
  await page.locator('#ending-wait').click({timeout:30000});
  assert.match(await page.locator('#panel h2').innerText(),/ESCAPE ENDING/);
  report.resultLayers.escape=await assertResultLayer(page);
  await page.screenshot({path:out+'/ending-escape.png'});
  await page.reload({waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady&&window.__DD_COMBINED_READY!==false&&window.__DD_QA.snap().frameTimes.frames>=2,undefined,{timeout:180000});
- const immediateDefeat=await page.evaluate(()=>{const q=window.__DD_QA,r=q.start(1);if(!r.ok)throw Error(r.error);q.hitSchool(100);return q.snap();});
+ await ready();
+ await page.evaluate(()=>{const r=window.__DD_QA.start(1);if(!r.ok)throw Error(r.error);});
+ await playingFrames();
+ const immediateDefeat=await page.evaluate(()=>{const q=window.__DD_QA;q.hitSchool(100);return q.snap();});
  assert.equal(immediateDefeat.defeatAftermath.pending,true);assert.equal(immediateDefeat.defeatAftermath.progress,0);
  await awaitDefeatResults(page);
  assert.match(await page.locator('#panel h1').innerText(),/GAME OVER/);
