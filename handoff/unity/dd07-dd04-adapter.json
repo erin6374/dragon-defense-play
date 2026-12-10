@@ -1,0 +1,20 @@
+{
+  "assignment": "P13-D03-meteor-encounters",
+  "claim": 7337158509,
+  "status": "candidate",
+  "base": "7e0a17e7851a2b3766c3a39f14d984afbc44deaa",
+  "host": "2a5160b59075ba67d2f36865741c668ff36bb112",
+  "source": "2cc9ffdeb223d441e88ac59529464cd2e15f585a",
+  "sourceBlob": "7c772ffe48977b52a2e40c8f77fdab36d10416ec",
+  "fixture": "a2f173eaa9ee601dad4a5cfb6581e669a0a6b5fe",
+  "units": "metres seconds Y-up",
+  "dependencies": [
+    "meteor-trajectory-v2.js",
+    "meteor-geometry-helpers.js",
+    "meteor-encounters.js"
+  ],
+  "intake": "DD04 launchBarrageRock retains target selection; supply canonical worldTop and actual dt, convert plain vectors to THREE.Vector3, call addBarrageRock once. splitBarrageRock uses admitted event and persistent identity, host computes child target and dedup; preserve encounterEasy. No parallel emitter.",
+  "tests": "99/99 adapted V8; 96 actual M01 entries and 3 ancestry checks; no native run",
+  "limitations": "synthetic roof plane, worldTop360 fixture not canonical bound; host wiring, actual trace and Gemini/native parity pending",
+  "license": "repository source only"
+}
