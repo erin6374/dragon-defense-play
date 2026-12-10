@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "dd-fc-trace-1.0",
+  "assignment": "P13-FC-RTX3060-NATIVE-QA",
+  "claim": 7542163635,
+  "authorization": 7542973329,
+  "hostBaseCommit": "7236c473f99d51dd5f6a175b978713cf44c7e504",
+  "status": "qa-only-gameplay-suite-wave1to3-capability-safe-checkpoint; zero runtime/src edits",
+  "changedPaths": [
+    "qa/scenarios/fc-rtx3060-scenarios.json",
+    "qa/fc-scenario-library.mjs",
+    "qa/fc-rtx3060-gameplay-suite.mjs",
+    "tests/fc-g01-g11-contract.mjs",
+    "tests/fc-rtx3060-suite-contract.mjs",
+    "handoff/unity/rtx3060-fc-gameplay-suite.json"
+  ],
+  "geminiTraceCompatibility": {
+    "corpusId": "p13-fc-rtx3060-ordinary-campaign-and-stress",
+    "traceSchemaVersion": "dd-fc-trace-1.0",
+    "prng": "mulberry32",
+    "firstDivergenceReportFields": ["identical", "comparedSteps", "firstDivergenceStep", "stepTick", "field", "expected", "actual"]
+  },
+  "dependencies": [
+    "src/input/actions.js",
+    "src/game.js",
+    "index.html"
+  ],
+  "coordinates": {
+    "units": "metres",
+    "source": "Three.js right-handed Broad Street world coordinates; projected screen reticle via THREE.Vector3.project(camera)",
+    "unity": "Map Mulberry32 seed + scenario actions ('KeyA'/'KeyD'/'KeyW'/'KeyS'/'ShiftLeft'/mouse click/#mobile-fire tap/touchCancel/'KeyP') onto Unity InputSystem InputTestFixture playback and Assert per-tick state diff reporting firstDivergenceStep."
+  },
+  "tests": {
+    "nodeContracts": "node --test tests/fc-rtx3060-suite-contract.mjs",
+    "nativeEdgeD3D11": "node qa/fc-rtx3060-gameplay-suite.mjs"
+  },
+  "gaps": [
+    "Emulated mobile checks use Chromium 390x844 hasTouch=true / CDP Input.dispatchTouchEvent on Windows Edge RTX 3060, never certified as physical Android hardware."
+  ]
+}

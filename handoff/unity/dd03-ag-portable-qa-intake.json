@@ -1,0 +1,14 @@
+{
+  "source": "66e541e45502056018285ad9f4ce21d4440efe21",
+  "scope": "detached exact frozen QA files, no release branch advance; preserve physical GPU acceptance",
+  "automation": "schema, deterministic seed, replay divergence and existing DD07/PERF07 contracts in candidate-only host job",
+  "verification": {
+    "adaptedV8Cases": [
+      "scenario corpus validates cleanly against Gemini-compatible portable schema",
+      "mulberry32 deterministic PRNG script produces identical repeatable sequences",
+      "compareReplayTraces returns identical=true on matching runs and pinpoints first divergence step/field"
+    ],
+    "assertions": 68
+  },
+  "nativeAcceptance": "deferred, not waived"
+}

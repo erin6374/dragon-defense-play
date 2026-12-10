@@ -36,6 +36,11 @@ jobs:
             node tests/integration-preview-regressions.mjs
             node --experimental-default-type=module tests/dd07-meteor-geometry.mjs
             node --experimental-default-type=module tests/dd07-meteor-trajectory-v2.mjs
+            node --experimental-default-type=module tests/dd07-meteor-finale-contracts.mjs
+            node --experimental-default-type=module tests/dd07-dd04-adapter.mjs
+            node --experimental-default-type=module qa/perf01/corridor-draw-adapter.test.mjs
+            node --test tests/fc-rtx3060-suite-contract.mjs
+            node tests/dd03-session-provenance.mjs
             node --experimental-default-type=module tests/dd41-paulo-presentation.mjs
             node --experimental-default-type=module --test tests/dd06-fc-contact.mjs
             node --experimental-default-type=module --test tests/dd06-contact-outcome.mjs
