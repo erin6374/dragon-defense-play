@@ -3490,6 +3490,20 @@
         "DD40_Explorer_Viewer_Assets": "Continue existing independent portable and asset queues; no shared ownership changes.",
         "Director": "Review exact candidate CI, package metadata and owner telemetry; reconcile pins and prepare targeted Codex resume intake. No claims of direct execution or background work."
       }
+    },
+    "evaluation05_owner_startup_failure_20261210": {
+      "candidate": "a2c610469a1190c964c74ade2c586edb56577177",
+      "artifact": 16431588972,
+      "disposition": "Owner Windows startup failed; Evaluation05 not accepted. Preserve Evaluation04 rollback and all ownership. Actual downloaded archive identity/inventory not yet independently verified.",
+      "evidence": "Owner screenshots Dec10 18:25–18:38 EST: engine did not initialize; version remains loading; local HTTP 404 on three required static imports; owner confirms park13-background.mjs missing from extracted folder. Other browser-extension error not established as relevant.",
+      "missingPaths": [
+        "broad-street/park13-integration/park13-polygon-overlap.mjs",
+        "vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
+        "broad-street/park13-integration/park13-background.mjs"
+      ],
+      "sourceVerification": "All three paths independently retrieved at exact a2c61046; packager explicitly requires background module for integration.11, includes runtime directories and verifies extracted manifest. CI19/19 previously passed; discrepancy not explained by source alone.",
+      "DD03": "Urgent next task: verify exact downloaded artifact outer/inner ZIP and manifest inventory/hash, compare owner archive/extraction and actual server root, identify source vs distribution vs extraction discrepancy. Reproduce from clean extracted distributed package on Windows or label environment; preflight complete manifest and resolved static import graph including import map paths, fail clearly before opening browser; actual default launcher/menu readiness/ordinary input and all modes from extracted package; verify download artifact and source SHA, publish replacement private package with explicit evidence. Do not weaken existing CI or bypass architecture; preserve rollback. Do not claim native acceptance without owner retest.",
+      "DD_INFRA": "Add isolated archive and runtime dependency preflight proposal and evidence capture; no shared host edits or active automation."
     }
   },
   "progress_baseline": {
