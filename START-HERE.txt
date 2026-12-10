@@ -1,0 +1,14 @@
+DRAGON DEFENSE
+
+Extract the full archive to a folder. On Windows, run PLAY-DRAGON-DEFENSE.cmd.
+The launcher requires Python 3 and opens your default browser. Keep the
+launcher window open while you play. If the browser stays closed, copy
+the address shown in the launcher window into your browser.
+
+Defend Philadelphia starts the campaign. Flight Academy teaches the
+controls. Director Sandbox opens the city and its destruction tools.
+
+Move with WASD or the arrow keys. Shift bursts, Space fires, hold and
+release E for Gale, and press F for Gas. Touch controls appear on mobile.
+
+INTEGRATION-PREVIEW.md includes compatibility and diagnostic options.

@@ -105,6 +105,10 @@ try{
  await on.page.evaluate(()=>window.__DD_QA.expandedArchitectureDispose());
  assert.equal(await on.page.evaluate(()=>!!window.__DD_SCENE.getObjectByName('DD-10 expanded architecture')),false);
  await on.page.close();
+ const clean=await open(undefined);parity(on.data,clean.data,true);
+ assert.equal(clean.data.auth.r02.enabled,true);
+ assert.equal(clean.data.auth.r02.replaced,1007);
+ report.checks.cleanDefault=clean.data;await clean.page.close();
  const failed=await open('1',true);parity(off.data,failed.data,true);assert.equal(failed.data.auth.r02.enabled,false);assert.ok(failed.data.auth.r02.error);assert.deepEqual(failed.errors,[]);
  report.checks.failedImport=failed.data;await failed.page.close();
  const rollback=await open('0');parity(off.data,rollback.data,true);assert.equal(rollback.data.auth.r02.enabled,false);

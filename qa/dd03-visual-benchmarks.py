@@ -122,7 +122,7 @@ def main():
                "passed":candidate["passed"] and not errors}
     (root / "visual-report.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf-8")
     (root / "index.html").write_text(gallery(candidate, comparisons),encoding="utf-8")
-    artifacts += [root / name for name in ("report.json","visual-report.json","index.html","session-telemetry.json")
+    artifacts += [root / name for name in ("report.json","visual-report.json","index.html","session-telemetry.json","panel-feature-benchmark.zip")
                   if (root / name).is_file()]
     if sum(file.stat().st_size for file in artifacts) > MAX_BUNDLE_BYTES:
         raise ValueError("Evidence exceeds the 24 MiB budget")

@@ -510,7 +510,7 @@ const expandedArchitecture=createExpandedArchitecture(staticGroup,{
  enabled:expandedArchitectureEnabled,
  awaitPrewarm:perf01Enabled,
  showcaseAtmos:showcaseOptIn('exp3Atmos')||adaptiveCamAvailable,adaptiveCamera:adaptiveCamAvailable,
- authoredDetails:showcaseOptIn('authoredA01'),authoredA02:showcaseOptIn('authoredA02'),authoredA03:showcaseOptIn('authoredA03'),authoredR02:previewOptions.get('a04Family')==='1',clearanceMeshes:neighborhood.architectureClearance,
+ authoredDetails:showcaseOptIn('authoredA01'),authoredA02:showcaseOptIn('authoredA02'),authoredA03:showcaseOptIn('authoredA03'),authoredR02:previewOptions.get('a04Family')!=='0',clearanceMeshes:neighborhood.architectureClearance,
  craterPatchFn:neighborhood.patchCraterDiscardShader,
  onActivatePlaceholders:setLongRangePlaceholdersHidden,
  legacyReservations:()=>neighborhood.longRange.architectureReservations(),
@@ -9210,6 +9210,12 @@ window.__DD_QA={snap,
  };
  setInterval(()=>{if(!panel.hidden){if(performanceLab.progress())refresh();if(videoButton)videoButton.textContent=captureLab.isRecording()?'⏹ Stop recording':'⏺ Record 25s WebM';}},350);
  refresh();
+ if(motionQA&&previewOptions.get('benchmark')==='1'){
+  import('./core/evaluation-panel.js').then(({installEvaluationPanel})=>{
+   installEvaluationPanel(panel,{qa:window.__DD_QA,renderer,camera,
+    telemetry:telemetrySnapshot,startupTrace:()=>startupTrace.snapshot()});
+  }).catch(error=>console.error('Could not load feature benchmarks:',error));
+ }
 })();
 
 

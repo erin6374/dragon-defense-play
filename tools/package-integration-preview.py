@@ -15,7 +15,7 @@ RUNTIME_DIRS = {"assets", "broad-street", "campaign", "dragon-lab", "src", "vend
 ROOT_FILES = {
     "index.html", "build-info.json", "model-inspector.html",
     "manifest.webmanifest", "sw.js", "icon-192.png", "icon-512.png",
-    "PLAY-INTEGRATION-PREVIEW.cmd", "INTEGRATION-PREVIEW.md",
+    "PLAY-DRAGON-DEFENSE.cmd", "START-HERE.txt", "INTEGRATION-PREVIEW.md",
 }
 TOOL_FILES = {"tools/launch-integration-preview.py", "tools/windows-preview-server.py",
               "tools/launch-preview10-rollback.py"}

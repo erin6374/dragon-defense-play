@@ -23,7 +23,7 @@ for key in ("version", "build"):
 preview_query = "c02" if manifest["build"].startswith("preview13-c02-") else "c01"
 print("Runtime manifest SHA-256:", hashlib.sha256(manifest_bytes).hexdigest(), flush=True)
 
-launcher = "PLAY-INTEGRATION-PREVIEW.cmd"
+launcher = "PLAY-DRAGON-DEFENSE.cmd"
 assert sorted(p.name for p in game.glob("*.cmd")) == [launcher]
 for name, mode, extra_query in (
     ("default", [], {k: ["1"] for k in ("park13", "archExp", "perf01", "showcase")}),
@@ -101,6 +101,9 @@ for name, mode, extra_query in (
                 raise
             if name == "default":
                 subprocess.run(["node", str(ROOT / "qa/r02-a04-host-browser.mjs"), url, "--normal-launch"],
+                               check=True, timeout=420, cwd=log.parent)
+                subprocess.run(["node", str(ROOT / "qa/dd03-evaluation-browser.mjs"),
+                                "--url", url, "--source", manifest["commit"], "--mode", "new", "--require-panel"],
                                check=True, timeout=420, cwd=log.parent)
             print(f"PASS {name} via {'cmd.exe' if os.name == 'nt' else 'Python on Linux'}"
                   f" — {urlsplit(url).query}, combined menu, exact runtime bytes and JS MIME.", flush=True)

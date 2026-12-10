@@ -5,27 +5,23 @@ import {resolve, join} from 'node:path';
 import {parseArgs} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import {installStartupDiagnostics} from './startup-diagnostics.mjs';
+import {damageStages,evaluationBaseline,selectEvaluationScenarios} from '../src/core/evaluation-scenarios.js';
+import {strFromU8,unzipSync} from '../vendor/three/examples/jsm/libs/fflate.module.js';
 
 const {values} = parseArgs({options:{
   url:{type:'string'}, source:{type:'string'}, output:{type:'string',default:'qa-output/dd03-evaluation'},
   mode:{type:'string',default:'new'}, feature:{type:'string'},
+  'require-panel':{type:'boolean',default:false},
 }});
 assert.ok(values.url, '--url must identify the running extracted package');
 assert.match(values.source ?? '', /^[a-f0-9]{40}$/);
 const out = resolve(values.output);
 const {chromium} = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
-const report = {schema:1, source:values.source, mode:values.mode, renderer:null,
+const report = {schema:1, source:values.source, baseline:evaluationBaseline, mode:values.mode, renderer:null,
   scope:'Extracted package, seeded browser scenarios with trusted controls and explicit fixed-step assistance',
   config:null, results:[], startupTrace:[], startupRequests:[], errors:[]};
-const features = {
-  launch:{new:true, run:launch},
-  destruction:{new:true, run:destruction},
-  progression:{new:true, run:progression},
-};
-assert.ok(['new','full','individual'].includes(values.mode));
-assert.ok(values.mode !== 'individual' || Object.hasOwn(features,values.feature ?? ''), 'unknown --feature');
-const selected = Object.entries(features).filter(([id,meta]) =>
-  values.mode === 'full' || (values.mode === 'new' ? meta.new : id === values.feature));
+const runScenario={launch,destruction,progression,corridor};
+const selected=selectEvaluationScenarios(values.mode,values.feature,'browser');
 await mkdir(out,{recursive:true});
 const browser = await chromium.launch({
   ...(process.env.CHROMIUM_EXECUTABLE ? {executablePath:process.env.CHROMIUM_EXECUTABLE}
@@ -53,9 +49,9 @@ try {
   const manifest = JSON.parse(manifestBytes);
   assert.equal(manifest.commit,values.source);
   report.manifestSha256 = createHash('sha256').update(manifestBytes).digest('hex');
-  for (const [id,{run}] of selected) {
+  for (const {id} of selected) {
     try {
-      const detail = await run();
+      const detail = await runScenario[id]();
       report.results.push({id,passed:true,...detail});
     } catch(error) {
       report.results.push({id,passed:false,error:String(error.stack ?? error)});
@@ -102,7 +98,25 @@ async function launch() {
   assert.equal(architecture.a04ReplacementGroups,1007);
   assert.equal(architecture.admittedExpandedRecords,8517);
   assert.equal(session.provenance.launchFlags.c02,report.config.c02);
-  return {architecture,client,timing:session.provenance.timing,frames:[await capture('canonical-start')]};
+  const frames=[await capture('canonical-start')];
+  if(values['require-panel']){
+    await page.evaluate(()=>window.__DD_PERF_UI.open());
+    await page.getByRole('button',{name:'Run New Features'}).waitFor();
+    await page.getByRole('button',{name:'Run Full Benchmark'}).waitFor();
+    await page.getByRole('combobox',{name:'Benchmark scenario'}).selectOption('launch');
+    const [panelFile]=await Promise.all([page.waitForEvent('download',{timeout:90000}),
+      page.getByRole('button',{name:'Run selected scenario'}).click()]);
+    const panelPath=join(out,'panel-feature-benchmark.zip');
+    await panelFile.saveAs(panelPath);
+    const files=unzipSync(new Uint8Array(await readFile(panelPath)));
+    const panelReport=JSON.parse(strFromU8(files['report.json']));
+    assert.equal(panelReport.passed,true,JSON.stringify(panelReport.results));
+    assert.equal(panelReport.session.provenance.package.sourceCommit,values.source);
+    assert.equal(panelReport.results[0].id,'launch');
+    assert.ok(files['launch.png'].length>0);
+    await page.evaluate(()=>window.__DD_PERF_UI.close());
+  }
+  return {architecture,client,timing:session.provenance.timing,frames};
 }
 
 async function destruction() {
@@ -113,7 +127,8 @@ async function destruction() {
   await page.locator('#dd-t01-focus').click();
   const frames = [await capture('building-intact')];
   const statuses = [];
-  for(const [button,damage] of [['small',5], ...[20,35,50,65,80,95,100].map(n=>['large',n])]){
+  for(const damage of damageStages){
+    const button=damage===damageStages[0]?'small':'large';
     await page.locator('#dd-t01-'+button).click();
     const status = await page.evaluate(() => {
       const q=window.__DD_QA;
@@ -159,4 +174,47 @@ async function progression() {
     durations[sample.gate.gate]=(durations[sample.gate.gate]??0)+seconds;
   });
   return {...fixture,durations,frames:[await capture('wave-three')]};
+}
+
+async function corridor() {
+  const measure = () => page.evaluate(() => {
+    const q = window.__DD_QA;
+    const bench = window.__DD_BENCHMARK;
+    bench.reseed();
+    const start = q.start(4);
+    if(!start.ok) throw Error(start.error);
+    q.clearMeteors();
+    q.move(-32,20);
+    q.setCameraPan(-32);
+    q.stepFrame(1,0);
+    bench.start('matched corridor');
+    q.stepFrame(12,0.1);
+    const result = bench.stop();
+    const ranked = result.samples.map(frame=>frame.renderMs).sort((a,b)=>a-b);
+    return {drawCalls:result.samples.map(frame=>frame.drawCalls),samples:ranked,
+      p95SubmitMs:ranked[Math.floor((ranked.length-1)*.95)],
+      p99SubmitMs:ranked[Math.floor((ranked.length-1)*.99)],
+      corridor:window.__DD_GAME_METRICS.perf07Corridor, settings:result.testSettings,
+      state:{wave:result.scene.wave, hp:result.scene.hp, score:result.scene.score,
+        dragon:result.scene.dragon, counts:result.scene.counts}};
+  });
+  const address = new URL(page.url());
+  assert.notEqual(address.searchParams.get('perf07Corridor'),'1','start from the canonical package URL');
+  async function load() {
+    await page.goto(address.href,{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>window.__DD_COMBINED_READY===true&&window.__DD_BENCHMARK,
+      null,{polling:250,timeout:150000});
+  }
+  const off = await measure();
+  assert.equal(off.corridor,null);
+  const frames = [await capture('corridor-off')];
+  address.searchParams.set('perf07Corridor','1');
+  address.searchParams.set('perf07Registry','1');
+  await load();
+  const on = await measure();
+  assert.ok(on.corridor);
+  assert.deepEqual(on.settings,off.settings);
+  assert.deepEqual(on.state,off.state);
+  frames.push(await capture('corridor-on'));
+  return {off,on,frames,savedDraws:on.corridor.savedDraws,scope:'matched scripted snapshots, CPU submission'};
 }

@@ -11,7 +11,7 @@ Antigravity visual corrections await a separate intake decision.
 ## Run a staging checkout on Windows
 
 1. Install Python 3 if it is missing.
-2. Double-click **PLAY-INTEGRATION-PREVIEW.cmd**. The evaluation archive opens
+2. Double-click **PLAY-DRAGON-DEFENSE.cmd**. The evaluation archive opens
    the combined campaign and Director Sandbox with Park-to-13th, expanded
    architecture, the 1,007 R02 replacements, showcase visuals and PERF01.
    Run the same command with `--r02-off` to inspect the original architectural
@@ -52,6 +52,10 @@ lighting. Main C02 URL parameters are `?c02=1`, `&t01=0`, and
 `&visualWorld=1`. The latter two are optional.
 
 ## Evaluate an extracted build
+
+From the game, open **Developer Lab** to run New Features, Full Benchmark,
+or one scenario in a separate tab. Each run downloads a local ZIP with
+the rendered captures, scenario results, package provenance and timings.
 
 Run the packaged launcher with `--no-browser` and use the printed URL in
 the checkout's benchmark command. Set `PLAYWRIGHT_MODULE` to Playwright
