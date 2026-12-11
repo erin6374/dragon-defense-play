@@ -1124,8 +1124,10 @@ test('Chapter settlement boundaries follow campaign starts, and escorts block pr
  const ends=new Function(game.slice(a,b)+game.slice(c,d)+'return Array.from({length:15},(_,i)=>i+1).filter(isChapterEnd);')();
  assert.equal(ends.join(','),'2,5,10,14');
  const progress=game.slice(game.indexOf('function updateWaveProgress('),game.indexOf('function newWave()'));
- assert.ok(progress.indexOf("if(meteors.some(m=>!m.grounded)||evacuationChapter?.isActive()){between=0;return;}")<progress.lastIndexOf('if(chapterEnd)'));
- assert.ok(progress.includes('evacuationChapter?.isActive()){between=0;return;}'));
+ const wait=progress.indexOf('if(liveThreat||escortPending)');
+ assert.ok(wait>0&&wait<progress.lastIndexOf('if(chapterEnd)'));
+ assert.match(progress,/escortPending=secondaryEscortTimer>0\|\|evacuationChapter\?\.isActive\(\)/);
+ assert.match(progress.slice(wait),/between=0;return;/);
 });
 test('Cinematic completion consumes a pending transition once and invalidates earlier timers',()=>{
  const a=game.indexOf('function cancelChapterCinematic()'),b=game.indexOf('function playChapterCinematic(',a);
@@ -1351,6 +1353,7 @@ test('Production wave progression preserves capped budgets, escorts, boundaries 
  const meteorEncounter=createMeteorEncounter(1,difficulty);
  meteorEncounter.clock=meteorEncounter.entries.at(-1).time-.05;
  const meteors=[],shots=[],dragon={position:{x:0,y:0,z:0}};
+ const waveStats=[{progression:{pending:0,admitted:0,capacityWaitSeconds:0,liveThreatWaitSeconds:0,escortWaitSeconds:0,lastAdmissionSeconds:null,clearAt:null}}];
  const orbitalTheater={getBattery:()=>battery,setBattery:v=>{battery=v},allSatellitesDestroyed:()=>satsDown};
  const trainingMissions={isActive:()=>training},evacuationChapter={isActive:()=>escort};
  const isChapterEnd=w=>[2,5,10,14].includes(w);
@@ -1359,15 +1362,18 @@ test('Production wave progression preserves capped budgets, escorts, boundaries 
  const launchBarrageRock=entry=>{spawned++;meteors.push({encounterStage:entry.stage});};
  const beginChapterSettlement=()=>{settlements++;chapterSettlement.active=true;},newWave=()=>{},winGame=()=>{wins++;active=false};
  `+game.slice(scheduleStart,scheduleEnd)+game.slice(a,b)+`
- return {tick:updateWaveProgress,set(v){({wave,remaining,between,battery,satsDown,escort,training,secondaryEscortTimer}=Object.assign({wave,remaining,between,battery,satsDown,escort,training,secondaryEscortTimer},v));},fill(count){meteors.splice(0,meteors.length,...Array.from({length:count},()=>({})));},clear(){meteors.length=0;},state:()=>({wave,remaining,spawned,settlements,wins,clears,battery,between,satellitesCleared}),finishSettlement(){chapterSettlement.active=false;wave++;between=0;},addHostile(){shots.push({hostile:true})},shotCount:()=>shots.length};
+ return {tick:updateWaveProgress,set(v){({wave,remaining,between,battery,satsDown,escort,training,secondaryEscortTimer}=Object.assign({wave,remaining,between,battery,satsDown,escort,training,secondaryEscortTimer},v));},fill(count){meteors.splice(0,meteors.length,...Array.from({length:count},()=>({})));},clear(){meteors.length=0;},state:()=>({wave,remaining,spawned,settlements,wins,clears,battery,between,satellitesCleared,progression:waveStats.at(-1).progression}),finishSettlement(){chapterSettlement.active=false;wave++;between=0;},addHostile(){shots.push({hostile:true})},shotCount:()=>shots.length};
  `;
  const create=new Function('createMeteorEncounter','meteorBarrageWarning','MAX_PLAYABLE_METEORS','difficulty',fixture);
  for(const mode of ['easy','normal','hard']){
   const api=create(createMeteorEncounter,meteorBarrageWarning,MAX_PLAYABLE_METEORS,mode);
   api.set({battery:0});api.fill(MAX_PLAYABLE_METEORS-1);api.tick(.1);assert.equal(api.state().remaining,1);
+  assert.ok(api.state().progression.capacityWaitSeconds>0);
   api.fill(MAX_PLAYABLE_METEORS-2);api.tick(.3);assert.equal(api.state().remaining,0);assert.equal(api.state().spawned,1);
+  assert.equal(api.state().progression.admitted,1);
   api.set({training:true});api.clear();api.tick(10);assert.equal(api.state().wave,1);
   api.set({training:false,escort:true});api.tick(10);assert.equal(api.state().wave,1);
+  assert.ok(api.state().progression.escortWaitSeconds>0);
   api.set({escort:false,secondaryEscortTimer:1});api.tick(3);assert.equal(api.state().wave,1);
   api.set({secondaryEscortTimer:0});api.tick(3);assert.equal(api.state().wave,2);
   for(let wave=2;wave<15;wave++){

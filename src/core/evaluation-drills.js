@@ -144,10 +144,15 @@ export function createEvaluationDrills(host){
    await show(4);
    const impact=qa.getSchoolDamage();
    mark('Crater, active fire and water main');
-   qa.igniteAt(0,3,8);qa.triggerWaterMain(8,12,3.2);await show(5);
-   const water=qa.waterVisualAudit(),fires=qa.getFiresCount(),craters=qa.getCraterUniforms().length;
+   const originalWater=qa.waterVisualAudit().enabled;
+   let water,fires,craters;
+   try{
+    qa.setCinematicVisualOptions({waterVisuals:true,ruptureSpray:true});
+    qa.igniteAt(0,3,8);qa.triggerWaterMain(8,12,3.2);await show(5);
+    water=qa.waterVisualAudit();fires=qa.getFiresCount();craters=qa.getCraterUniforms().length;
+   }finally{qa.setCinematicVisualOptions({waterVisuals:originalWater,ruptureSpray:originalWater});}
    assert(impact>before||qa.getDebrisCount()>0,'No physical school impact observed');
-   assert(craters>0&&fires>0,'Fire or crater missing from live scene');
+   assert(craters>0&&fires>0&&water.enabled&&water.waterOnly>0,'Fire, crater or water rupture missing from live scene');
    return {impact,water,fires,craters};
   },
   async district({show,mark}){
@@ -246,9 +251,9 @@ export function createEvaluationDrills(host){
   },
   async campaign({show,mark}){
    reset(1);
-   const waves=[1];
+   const waves=[1],boundaries=new Set(qa.campaignBoundaries().map(item=>item.start-1));
    for(let wave=1;wave<15;wave++){
-    const end=[5,10,14].includes(wave);
+    const end=boundaries.has(wave);
     mark('Campaign transition '+wave+' to '+(wave+1));
     host.finishWave();
     await show(end?14:3.1,{until:()=>qa.snap().wave!==wave,before:()=>{
