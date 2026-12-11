@@ -3590,12 +3590,12 @@
       "succession_receipt": 7609022233,
       "precedence": "Current v2 procedure supersedes historical procedural dispatch gates; all existing exclusive claims, branch scope, production-write restrictions, resource holds and release safety remain. Current queue overrides stale prompt priorities; never infer new write authority.",
       "resource_policy": {
-        "Codex": "hold: owner reported exhausted December 11 01:20 EST; existing DD03 and DD-INFRA only on explicit owner resume",
+        "Codex": "Prior owner exhaustion hold remains until owner confirms quota and resumes existing DD03 task. Expected reset approx 06:27 EST per owner estimate; not independently verified. Prioritize DD03; defer DD-INFRA activation until release-critical needs permit. No automatic launches or transfers.",
         "Antigravity": "suspended",
         "Gemini": "external portable deliverables; no repo write grant",
         "ChatGPT": "existing authorized scope only"
       },
-      "queue_revision": "v2-004",
+      "queue_revision": "v2-005",
       "pins_note": "Last observed checkpoints, not freshly verified in this transaction; workers must verify actual remote head and own lineage once. No acceptance inferred.",
       "queues": [
         {
@@ -3608,7 +3608,7 @@
             {
               "id": "DD-03-1",
               "priority": "P0",
-              "objective": "On owner-confirmed Codex resume, fix exact R02 run48726219295: evaluation06-video job149784356605 ffprobe ENOENT (install pinned/verified decoder and fail-fast availability check), vitals/progression/rescue-failure/campaign chapter timeouts (instrument elapsed simulation/render/capture time, correct runner/scenarios, preserve honest bounded failure evidence); windows job149785144582 still fails two decoded frame callback gate. Distinguish encoded frames vs callback scheduling. Retain actual decoding, cumulative coverage and police egress thresholds. No writes during hold.",
+              "objective": "First use restored quota ONLY after owner confirms availability and resumes existing exclusive Codex task. Fix ffprobe missing dependency and Windows playback/decode verification at 128ae688; instrument four timed-out chapters and retain honest failures. Run focused extracted-package tests before full CI. Fix police egress and final hidden-frame rescue continuity. Then actual cumulative recording, integrate verified specialist deltas and publish private Evaluation06 only with gates. Preserve Evaluation04 rollback, staging and no public promotion.",
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
@@ -3675,7 +3675,7 @@
             {
               "id": "DD-04-2",
               "priority": "P0",
-              "objective": "Convert actual host boss contact, score/removal and retry paths to imported DD07 transaction adapter incrementally; persist failure/rollback and live-child victory tests. Preserve existing satellite airborne threat gate. Report exact remaining host paths.",
+              "objective": "P0 split last-satellite producer shutdown from existing threat drain, based on #7613344577: stop new orbital/fighter admissions exactly once, preserve live children and defer victory until drain then recovery; retry resets latch and satellites. Convert actual boss contact to atomic transaction before HP mutation; handle multiple crossed phases, capacity failure rollback and terminal breakup. Persist regression tests and execute available runtime tests; synthetic cases do not prove runtime failure.",
               "state": "partial",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
@@ -3919,7 +3919,7 @@
             {
               "id": "DD-20-1",
               "priority": "P0",
-              "objective": "GEM04 v6 archive received; validate provenance, executable tests and coverage before further overlapping assignment",
+              "objective": "GEM04 archive independently CRC-valid 118 entries, SHA256 96d9dd6f721d439ee56971608495cf649dad7a21c15a6c7577b9b7cb633ce698; executed Python tests/eval06_benchmark_suite.py 18/18 pass in Director sandbox. Source f956942d older than candidate128ae688; manifest-only validator does not decode actual video. Selective auxiliary QA intake pending actual host mapping; GEM05 requested overnight, not received. No direct writes or acceptance credit.",
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
@@ -4062,6 +4062,7 @@
         "basis": "Seven new receipts after v2-001, 12 refs checked, two advanced; GitHub read/write proven. Actual session duration and reason for nonresponders unknown. No assumed platform-wide outage.",
         "method": "Use small concrete executable increments with acceptance evidence; do not stop at first increment when further feasible work exists. For missing local runtime, use authorized isolated source/fixtures and existing CI where available. A workspace handoff or failed operation is not completion; report exact failure, alternate method attempted and next unfinished task. Do not repeatedly dispatch read-only coordinators for already established findings.",
         "priority_activation": [
+          "DD-03",
           "DD-04"
         ],
         "other_workers": "Existing authorized queues continue; do not activate retired or duplicate sessions. DD03 and DD-INFRA hold unchanged.",
@@ -4076,26 +4077,18 @@
         ],
         "unverified": "Gemini archive validation, independent repositories, actual worker running state and R02 final result.",
         "latest_audit": {
-          "comments": 549,
+          "timestamp_et": "2026-12-11 10:14 EST",
+          "comments": 551,
           "tracked_refs_verified": 12,
-          "new_receipts": 1,
-          "new_advancing_workers": 1,
-          "dd04_receipt": 7613134373,
-          "dd04_head": "7ed4bad94743a91b8b49081b0380cf5facec2645",
-          "dd08": "unchanged, no receipt; owner reports execution finished; cause unknown",
-          "ci": {
-            "c02": "48726219477 failure",
-            "r02": "48726219295 failure",
-            "video_job": 149784356605,
-            "windows_job": 149785144582,
-            "observed_failures": [
-              "ffprobe ENOENT",
-              "vitals/progression/rescue-failure/campaign chapter timeouts",
-              "Windows two-frame callback timeout"
-            ]
-          }
+          "overnight_source_changes_main_repo": 0,
+          "new_review": 7613344577,
+          "automations": "five enabled; latest Director/Physics audits incomplete, gameplay checked refs, assets reported no milestone, Viewer result unavailable",
+          "gem04": "18/18 independent fixture tests pass; archive CRC pass; no host acceptance",
+          "gem05": "not received",
+          "codex": "owner quota confirmation outstanding",
+          "independent_repositories": "not independently reconciled in this audit"
         },
-        "next_strategy": "Continue productive DD04; do not repeatedly activate DD08 blindly. Owner may report DD08 terminal blocker or request one capability diagnostic. Reserve next Codex capacity for DD03. No transfer of claims. Preserve all existing independent queues."
+        "next_strategy": "Owner resumes existing DD03 Codex if available; use first capacity on playable release gates, not infrastructure refactoring. Parallel DD04 regular ChatGPT targeted Wave15/atomic boss correction. Keep DD08 existing claim; DD03 may repair its canonical host within existing integration authority, no competing specialist writes. No blind coordinator redispatch. Request GEM05 archive only if available."
       }
     }
   },
