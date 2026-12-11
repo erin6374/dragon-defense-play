@@ -5395,6 +5395,9 @@ function updateWaveProgress(dt,rally=rallyLoop){
  }else{
   const allSatsDown=!!orbitalTheater&&orbitalTheater.allSatellitesDestroyed();
   if(allSatsDown){
+   // Satellite completion alone must not erase active colossus threats or fragments.
+   const finaleThreats=meteors.some(m=>!m.grounded&&!m.isPowerup);
+   if(finaleThreats){between=0;return;}
    if(!satellitesCleared){
     satellitesCleared=true;
     orbitalTheater.setBattery(0);finalSquadron.clear();
