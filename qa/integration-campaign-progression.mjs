@@ -6,7 +6,7 @@ import {awaitDefeatResults} from './defeat-aftermath-acceptance.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
-const out='integration-campaign-output';
+const out=process.env.CAMPAIGN_EVIDENCE||'integration-campaign-output';
 await mkdir(out,{recursive:true});
 const base=new URL(process.argv[2]||'http://127.0.0.1:8765/');
 base.searchParams.set('qa','1');
@@ -25,7 +25,10 @@ async function assertResultLayer(page){
 }
 let browser;
 try{
- browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ browser=await chromium.launch({
+  ...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{channel:'chrome'}),
+  args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']
+ });
  const page=await browser.newPage({viewport:{width:960,height:540},acceptDownloads:true,serviceWorkers:'block'});
  page.on('pageerror',e=>report.errors.push(String(e)));
  const ready=()=>page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady&&
@@ -122,10 +125,21 @@ try{
   }else assert.equal(result.wave,wave+1,'Wave progression blocked at '+wave);
  }
  const finale=await page.evaluate(()=>{
-  const q=window.__DD_QA,before=q.snap();q.destroyAllSatellites();q.advanceProgress(2.3);const after=q.snap();
-  return {before:{wave:before.wave,bosses:before.counts.bossMeteors},after:{active:after.active,wave:after.wave},heading:document.querySelector('#panel h1')?.textContent};
+  const q=window.__DD_QA,before=q.snap();
+  q.destroyAllSatellites();q.advanceProgress(2.3);
+  const waiting={active:q.snap().active,gate:q.progressionGate()};
+  // This assisted campaign fixture checks both endings after proving the
+  // scheduler preserved the actual airborne finale threats.
+  q.clearMeteors();q.advanceProgress(2.3);
+  const after=q.snap();
+  return {before:{wave:before.wave,bosses:before.counts.bossMeteors},waiting,
+   after:{active:after.active,wave:after.wave},heading:document.querySelector('#panel h1')?.textContent};
  });
- assert.ok(finale.before.bosses>0,'Finale bosses were not spawned');assert.equal(finale.after.active,false);assert.match(finale.heading,/PHILADELPHIA SAVED/);
+ assert.ok(finale.before.bosses>0,'Finale bosses were not spawned');
+ assert.equal(finale.waiting.active,true);
+ assert.equal(finale.waiting.gate.gate,'final-threat-drain');
+ assert.ok(finale.waiting.gate.blockers.length>0);
+ assert.equal(finale.after.active,false);assert.match(finale.heading,/PHILADELPHIA SAVED/);
  report.resultLayers={choice:await assertResultLayer(page)};
  await page.locator('#ending-block').click();assert.match(await page.locator('#panel h2').innerText(),/ACCOUNTABILITY VICTORY/);
  report.resultLayers.accountability=await assertResultLayer(page);
@@ -139,7 +153,7 @@ try{
  await ready();
  await page.evaluate(()=>{const r=window.__DD_QA.start(15);if(!r.ok)throw Error(r.error);});
  await playingFrames();
- await page.evaluate(()=>{const q=window.__DD_QA;q.destroyAllSatellites();q.advanceProgress(2.3);});
+ await page.evaluate(()=>{const q=window.__DD_QA;q.destroyAllSatellites();q.clearMeteors();q.advanceProgress(2.3);});
  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
  await page.locator('#ending-wait').click({timeout:30000});
  assert.match(await page.locator('#panel h2').innerText(),/ESCAPE ENDING/);

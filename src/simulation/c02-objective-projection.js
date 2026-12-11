@@ -9,10 +9,9 @@ export function objectiveProjection({wave,pendingEntries=[],liveMeteors=[],escor
  const detail=`Incoming: ${pendingParents} · Airborne: ${threats} · Fragments: ${fragments}`;
  let phase,title,description;
  if(wave===15){
-  const threat=liveMeteors.filter(m=>!m.grounded&&!m.isPowerup).length;
-  phase=satellitesCleared&&!threat?'VICTORY':'FINALE';
-  title=satellitesCleared?(threat?'Defend against remaining meteors':'Satellite array destroyed'):'Destroy the satellite array';
-  description=satellitesCleared&&threat?`${threat} airborne threats`:`${satellites.filter(s=>s.destroyed).length}/${satellites.length||12} satellites · Mega Fire Breath`;
+  phase=satellitesCleared&&!threats?'VICTORY':'FINALE';
+  title=satellitesCleared?(threats?'Defend against remaining meteors':'Satellite array destroyed'):'Destroy the satellite array';
+  description=satellitesCleared&&threats?`${threats} airborne threats`:`${satellites.filter(s=>s.destroyed).length}/${satellites.length||12} satellites · Mega Fire Breath`;
  }
  else if(settlement){phase='RECOVERY';title='Secure the neighborhood';description='Prepare for the next chapter';}
  else if(escort?.active||escortPending){phase='ESCORT';title=escort?.active?'Protect evacuation helicopters':'Evacuation incoming';description=`${escort?.active?`Run ${escort.currentRun}/${escort.TOTAL_RUNS} · `:''}Escaped: ${escaped} · Crashed: ${crashed} · ${detail}`;}

@@ -29,17 +29,20 @@ async function evidence(page,mode,url){
  await download.saveAs(path);
  return unzipSync(new Uint8Array(await readFile(path)));
 }
-async function decode(files,clip,minFrames){
+async function decode(files,clip,minFrames,requireAudio=false){
  assert.ok(clip?.file&&files[clip.file]?.length===clip.bytes,JSON.stringify(clip));
  const path=join(out,clip.file.replaceAll('/','-'));
  await writeFile(path,files[clip.file]);
- const video=JSON.parse(execFileSync('ffprobe',['-v','error','-count_frames','-select_streams','v:0',
-  '-show_entries','stream=codec_name,width,height,nb_read_frames','-of','json',path],{encoding:'utf8'})).streams[0];
+ const {streams}=JSON.parse(execFileSync('ffprobe',['-v','error','-count_frames',
+  '-show_entries','stream=codec_type,codec_name,width,height,nb_read_frames','-of','json',path],{encoding:'utf8'}));
+ const video=streams.find(stream=>stream.codec_type==='video');
+ const audio=streams.find(stream=>stream.codec_type==='audio');
  assert.ok(['vp8','vp9','h264','av1'].includes(video.codec_name));
  assert.equal(video.width,clip.width??960);
  assert.equal(video.height,clip.height??540);
  assert.ok(Number(video.nb_read_frames)>=minFrames,path+' only decoded '+video.nb_read_frames+' frames');
- return video;
+ if(requireAudio)assert.ok(Number(audio?.nb_read_frames)>0,path+' has no decodable gameplay audio');
+ return {...video,audio:audio??null};
 }
 
 async function verifyFailureExport(){
@@ -83,7 +86,8 @@ async function verifyFullExport(){
   try{
    assert.ok(row.startMs<=row.endMs&&(!i||row.startMs>=report.results[i-1].endMs));
    assert.ok(row.gameFrames>=2,row.id+' '+row.error);
-   decoded[row.id]=await decode(full,row.video,2);
+   const minimum=Math.max(2,Math.min(20,Math.ceil(row.gameFrames/10)));
+   decoded[row.id]=await decode(full,row.video,minimum,row.id==='audio');
   }catch(error){errors.push(row.id+' '+error.message);}
  }
  const rescue=report.results.find(row=>row.id==='rescue');
@@ -91,6 +95,12 @@ async function verifyFullExport(){
  assert.ok(rescue.traces.aircraft?.length>50);
  assert.equal(rescue.data?.outcome,'outside-player-view');
  assert.equal(new Set(rescue.traces.aircraft.map(frame=>frame.aircraftId)).size,1);
+ const retired=rescue.traces.aircraft.at(-1);
+ assert.equal(retired.retirementReason,'outside-player-view');
+ assert.equal(retired.departure.visible,false);
+ assert.equal(retired.inFrustum,false);
+ assert.equal(retired.viewMatrix.length,16);
+ assert.equal(retired.projectionMatrix.length,16);
  assert.equal(report.passed,true,JSON.stringify(report.results.filter(row=>!row.passed).map(row=>[row.id,row.error])));
  assert.deepEqual(errors,[]);
  assert.deepEqual(failures,[]);

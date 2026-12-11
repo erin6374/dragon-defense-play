@@ -137,7 +137,7 @@ export function createEvaluationDrills(host){
    return {starting,injury,recovered:recovered.dragon,shield:recovered.schoolShield,outcome:telemetry().provenance.outcome};
   },
   async destruction({show,mark}){
-   reset();button('start-sandbox-direct');
+   reset();host.enterSandbox();
    const owner=element('dd-t01-owner');
    assert(owner?.options.length===24,'Building inventory changed');
    const select=value=>{owner.value=value;owner.dispatchEvent(new Event('change',{bubbles:true}));};
@@ -165,9 +165,13 @@ export function createEvaluationDrills(host){
    unwrap(qa.cinematicStage('quiet'));
    await show(4);
    const impact=qa.getSchoolDamage();
-   mark('Crater, active fire and water main');
+   mark('Active structural fire');
+   unwrap(qa.igniteAt(-28,5,8));
+   await show(.7);
+   const fires=qa.getFiresCount();
+   mark('Crater and water main');
    const originalWater=qa.waterVisualAudit().enabled;
-   let water,fires,craters;
+   let water,craters;
    try{
     qa.setCinematicVisualOptions({waterVisuals:true,ruptureSpray:true});
     const roadZ=16.25;
@@ -175,9 +179,9 @@ export function createEvaluationDrills(host){
      isBroadRoad(x,roadZ)&&qa.park13ProbeContact({x,y:30,z:roadZ},{x,y:0,z:roadZ})?.kind==='ground');
     assert(roadX!==undefined,'No open roadway for the crater');
     unwrap(qa.spawnTestMeteorAt(roadX,7,roadZ,3.6,'iron'));
-    unwrap(qa.igniteAt(0,3,8));qa.triggerWaterMain(18,roadZ,4.2);
+    qa.triggerWaterMain(18,roadZ,4.2);
     await show(2);
-    water=qa.waterVisualAudit();fires=qa.getFiresCount();
+    water=qa.waterVisualAudit();
     craters=qa.getCraters().filter(crater=>!crater.waterOnly).length;
     await show(3);
    }finally{qa.setCinematicVisualOptions({waterVisuals:originalWater,ruptureSpray:originalWater});}
@@ -273,11 +277,20 @@ export function createEvaluationDrills(host){
    assert(before.cars.length>0&&before.pedestrians.length>0&&before.helicopters.length>0,'Street population incomplete');
    return {civilian:before,military:after};
   },
-  async progression({show}){
+  async progression({show,mark}){
    reset(3);
    const samples=[];
-   await show(15,{after:({index})=>{if(index%15===0)samples.push(qa.progressionGate());}});
+   let last=null;
+   mark('Wave 3 warning and incoming entries');
+   await show(17,{after:({index})=>{
+    if(index%6!==0)return;
+    const state=qa.progressionGate();
+    samples.push(state);
+    if(last!==state.gate&&state.gate==='live-objects-or-escort')mark('Live barrage and evacuation hold');
+    last=state.gate;
+   }});
    assert(samples.some(s=>s.gate==='entries'),'No Wave 3 entries observed');
+   assert(samples.some(s=>s.gate==='live-objects-or-escort'&&s.evacuationActive),'No real Wave 3 evacuation hold observed');
    assert(qa.snap().meteors.length||samples.some(s=>s.meteor),'No live barrage observed');
    return {samples,intervals:telemetry().waves.at(-1)?.progression??null};
   },

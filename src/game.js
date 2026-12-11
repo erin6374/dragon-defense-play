@@ -9277,6 +9277,7 @@ window.__DD_QA={snap,
     },
     setDifficulty:value=>setCampaignDifficulty(value),
     leaveTraining:()=>{if(playTrainingMode)startChapterOneCombat();},
+    enterSandbox:()=>window.startSandboxDirect(),
     finishWave:()=>{window.__DD_QA.clearMeteors();secondaryEscortTimer=0;evacuationChapter.reset();},
     cueSettlement:()=>{if(chapterSettlement.active)chapterSettlement.timer=Math.min(1.5,chapterSettlement.timer);},
     stageDefenseMeteor:(x,y,z)=>{
