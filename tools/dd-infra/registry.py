@@ -42,6 +42,7 @@ FINDING_MESSAGES = {
     "stale_head": "The Director's effective pin differs from remote HEAD.",
     "duplicate_branch_owner": "Multiple ready writers use the same branch.",
     "duplicate_claim": "Multiple ready writers use the same claim.",
+    "queue_branch_mismatch": "The operating queue names a different effective branch.",
 }
 
 
@@ -58,6 +59,34 @@ def exact_sha(value):
 
 def protected(branch, default_branch):
     return branch in {"main", default_branch} or branch.startswith(("staging/", "director/"))
+
+
+def operating_queue(notes):
+    queue = notes.get("operating_system_v2")
+    if queue is None:
+        return None, {}
+    if not isinstance(queue, dict) or not isinstance(queue.get("queues"), list):
+        raise Hold("Invalid structured operating queue")
+    revision = queue.get("queue_revision")
+    if not isinstance(revision, str) or not re.fullmatch(r"v[23]-[0-9]+", revision):
+        raise Hold("Unsupported operating queue revision")
+    entries = {}
+    for entry in queue["queues"]:
+        if not isinstance(entry, dict):
+            raise Hold("Invalid operating queue entry")
+        identity = entry.get("assignment_id")
+        if identity is None:
+            continue
+        if not isinstance(identity, str) or identity in entries:
+            raise Hold("Invalid or duplicate operating queue assignment")
+        if not isinstance(entry.get("status"), str) or not isinstance(entry.get("tasks"), list):
+            raise Hold(f"Invalid operating queue status or tasks: {identity}")
+        if entry.get("activation_mode") is not None and not isinstance(entry["activation_mode"], str):
+            raise Hold(f"Invalid operating queue activation mode: {identity}")
+        if entry.get("last_observed") is not None and not exact_sha(entry["last_observed"]):
+            raise Hold(f"Invalid operating queue commit pin: {identity}")
+        entries[identity] = entry
+    return revision, entries
 
 
 def dd03_authority(row, registry, notes, initial):
@@ -124,10 +153,16 @@ def inspect_manifest(snapshot):
     ):
         raise Hold("Unexpected manifest version, authority, repository, issue or observation fields")
     dispatch = object_at(manifest, "dispatch_policy")
-    gates = ("manual_approval_required", "verify_branch_head_before_dispatch", "no_automatic_merge")
-    if dispatch.get("eligible_status") != "ready" or any(dispatch.get(gate) is not True for gate in gates):
-        raise Hold("Manual approval, exact HEAD and no automatic merge gates must be present")
     notes = object_at(manifest, "director_notes")
+    queue_revision, queue_entries = operating_queue(notes)
+    if "operating_system_v3" in notes:
+        object_at(notes, "operating_system_v3")
+    gates = ("verify_branch_head_before_dispatch", "no_automatic_merge")
+    manual_flag = dispatch.get("manual_approval_required")
+    current_policy = notes.get("operating_system_v2", {}).get("status") == "active"
+    if (dispatch.get("eligible_status") != "ready" or any(dispatch.get(gate) is not True for gate in gates)
+            or not (manual_flag is True or (manual_flag is False and queue_revision and current_policy))):
+        raise Hold("Exact HEAD, recognized activation policy and no automatic merge gates must be present")
     note = object_at(notes, NOTE)
     infra = object_at(note, "infrastructure")
     dd03 = object_at(note, "dd03")
@@ -239,6 +274,16 @@ def inspect_manifest(snapshot):
             "registry_task_id": registry.get("task_id"),
             "initial_head": initial_head, "pin_source": pin_source,
         }
+        queue = queue_entries.get(identity)
+        if queue:
+            rows[identity]["queue"] = {
+                "revision": queue_revision, "status": queue["status"],
+                "activation_mode": queue.get("activation_mode"), "observed_head": queue.get("last_observed"),
+                "task_ids": [task["id"] for task in queue["tasks"]
+                             if isinstance(task, dict) and isinstance(task.get("id"), str) and task.get("state") != "done"],
+            }
+            if queue.get("branch") is not None and queue["branch"] != branch:
+                finding("error", "queue_branch_mismatch", identity, queue_branch=queue["branch"], effective_branch=branch)
         if writer:
             writers[branch].append(identity)
             if claim is not None:
@@ -367,6 +412,9 @@ def verify_task(task, snapshot, rows, findings):
     authority = rows[ASSIGNMENT]
     if authority["status"] != "ready" or authority["branch"] != task["branch"]:
         raise Hold("Assignment must be ready on the exact authorized branch")
+    queue = authority.get("queue")
+    if queue and (queue["status"].startswith("hold") or queue["activation_mode"] == "reserve_hold"):
+        raise Hold("Current Director queue keeps Codex task activation in reserve")
     errors = [item["code"] for item in findings if item["level"] == "error"
               and item["assignment_id"] == ASSIGNMENT]
     if errors:

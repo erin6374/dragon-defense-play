@@ -1,5 +1,27 @@
 # P13-DD-INFRA-CODEX verification
 
+## Operator cycle under the v3 activation policy
+
+The verified remote prerequisite was `1dc2be0cab841f7f8b3d97378abf62fcc68faee0`,
+a successor of `be6a3f2d17337b03bee001f43ec259c1350ca78b`. The live cycle
+read 36 assignments at Director commit `8261d2083f75c882829bc3463224aed9ef15ef9d`.
+It proposed six fast-forward pin reconciliations and retained the DD-INFRA
+reserve restriction for task activation. [Pinned Director registry](https://github.com/erin6374/dragon-defense-play/blob/8261d2083f75c882829bc3463224aed9ef15ef9d/director/assignments.json)
+
+- `python -B -m unittest discover -s tools/dd-infra/tests -q` passed 44 tests.
+  The fixture cycle reserved a task, read a saved CLI thread ID and recovered
+  it on a separate invocation. The installed Codex CLI accepted the capability
+  probes. The optional SDK package was absent in this environment.
+- The live cycle verified the exact playable archive for `8006044a3a23bd81bb441654b160a2c542213173`,
+  indexed 17 chapters and decoded all 18 clips including startup. It ingested
+  the two exact GitHub Actions runs. The dedicated audio clip in this CI
+  archive had an audible signal. The separate owner native audio review
+  remains the reference for that native recording. [Video artifact](https://github.com/erin6374/dragon-defense-play/actions/runs/48821222038/artifacts/16552828816) · [Windows archive](https://github.com/erin6374/dragon-defense-play/actions/runs/48821222038/artifacts/16544082227)
+- The earlier `128ae688` archive decoded all 17 clips and remained held
+  because vitals, progression, rescue failure and campaign exceeded their
+  chapter budgets. A generated silent Opus fixture measured `-91.0 dBFS`.
+  These checks use FFmpeg and FFprobe 7.1.5. [Earlier video artifact](https://github.com/erin6374/dragon-defense-play/actions/runs/48726219295/artifacts/16496760076)
+
 On December 10, 2026 ET, the owner-launched Codex Cloud Linux x86_64 task found an empty workspace with no usable Git checkout. HTTPS ref lookup and public GitHub reads succeeded. The initial receipt links the new isolated branch to the candidate at `71d31c7a2f4d63c3771c92a1efbd516b9475c11d`. The Director ref advanced from the dispatch checkpoint `f103858a3a7b48301bae18ebd29c8619c73e3a5d` to `d408aa0f81fcf1e6555f170d4569b59839e2feda` and recorded both Codex receipts under the existing authorization. Testing exercised the original pin hold and the receipt-backed activation. [Authorization](https://github.com/erin6374/dragon-defense-play/issues/8#issuecomment-7592013430) · [Initial receipt](https://github.com/erin6374/dragon-defense-play/issues/8#issuecomment-7592967282) · [Activation manifest](https://github.com/erin6374/dragon-defense-play/blob/d408aa0f81fcf1e6555f170d4569b59839e2feda/director/assignments.json)
 
 ## Registry and CI observations

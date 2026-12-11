@@ -19,11 +19,12 @@ import adapters
 import benchmark
 import checkpoint
 import director
+import ingestion
 from artifacts import DIGEST, package_check
 from contracts import validate
 from observation import (
     ASSIGNMENT, AUTHORIZATION, BRANCH, CANDIDATE, DIRECTOR_REF, SHA, Hold,
-    capabilities, checkout, ci_runs, collect, now, probe, read_json, registered_comments, remote_snapshot,
+    ancestry, capabilities, checkout, ci_runs, collect, now, probe, read_json, registered_comments, remote_snapshot,
 )
 from registry import FIELD, authority_draft, inspect_manifest, owner_comment, verify_task
 
@@ -112,14 +113,7 @@ def records(args):
     return 0
 
 
-def director_view(args):
-    if args.history:
-        if not args.state_dir:
-            raise Hold("Director continuity history requires --state-dir")
-        with checkpoint.open_ledger(args.state_dir, git_root(args.repo)) as db:
-            history = checkpoint.continuity_history(db)
-        print(json.dumps(history, indent=2))
-        return 0
+def director_snapshot(args):
     snapshot = load_snapshot(args, with_receipts=True)
     rows, findings = inspect_manifest(snapshot)
     if snapshot["source"] == "live":
@@ -134,6 +128,18 @@ def director_view(args):
             raise Hold("Director manifest moved during receipt reconciliation; rerun the observation")
         snapshot.update(default_branch=default, heads=current, observed_at_utc=now())
         rows, findings = inspect_manifest(snapshot)
+    return snapshot, rows, findings
+
+
+def director_view(args):
+    if args.history:
+        if not args.state_dir:
+            raise Hold("Director continuity history requires --state-dir")
+        with checkpoint.open_ledger(args.state_dir, git_root(args.repo)) as db:
+            history = checkpoint.continuity_history(db)
+        print(json.dumps(history, indent=2))
+        return 0
+    snapshot, rows, findings = director_snapshot(args)
     view = director.build_view(snapshot, rows, findings, read_json(args.plan) if args.plan else None)
     if args.state_dir:
         with checkpoint.open_ledger(args.state_dir, git_root(args.repo), snapshot["source"]) as db:
@@ -153,6 +159,85 @@ def director_view(args):
     else:
         print(json.dumps(view, indent=2))
     return 0
+
+
+def run_cycle(args):
+    snapshot, rows, findings = director_snapshot(args)
+    view = director.build_view(snapshot, rows, findings, read_json(args.plan) if args.plan else None)
+    report = {
+        "mode": "dry-run", "dispatch_permitted": False,
+        "director": view,
+        "reconciliation": director.pin_proposals(
+            snapshot, rows, findings, lambda old, new: ancestry(args.repo, old, new)
+            if snapshot["source"] == "live" else "unknown"),
+    }
+    task = load_task(args.task) if args.task else None
+    if args.events and (task is None or args.backend != "cli"):
+        raise Hold("Event recovery requires a Codex CLI task")
+    if args.recording and not args.source:
+        raise Hold("A recording requires the exact package source SHA")
+    with checkpoint.open_ledger(args.state_dir, git_root(args.repo), snapshot["source"]) as db:
+        previous = checkpoint.continuity(db, view)
+        report["continuity"] = director.summarize_change(view, previous)
+        if task:
+            report["task"] = new_result(task, snapshot)
+            try:
+                verify_task(task, snapshot, rows, findings)
+                report["task"] = checkpoint.plan(db, report["task"])
+                observation = adapters.recover_events(args.events) if args.events else None
+                recovered = checkpoint.adapter_run(db, task["task_id"], report["task"]["task_sha256"], observation)
+                report["adapter"] = adapters.preview(task, args.repo, args.backend, recovered)
+            except Hold as exc:
+                report["task"].update(status="held", summary=str(exc)[:1000])
+        if args.recording:
+            try:
+                evidence = ingestion.inspect(args.recording, provenance(args))
+                encoded = json.dumps(evidence, sort_keys=True).encode()
+                digest = hashlib.sha256(encoded).hexdigest()
+                evidence["observation_sha256"] = digest
+                report["recording"] = checkpoint.ingest_evidence(
+                    db, args.source, "evaluation-video", digest, evidence,
+                )
+            except (Hold, BadZipFile) as exc:
+                report["recording"] = {"state": "held", "error": str(exc)}
+        if args.ci:
+            branch, sha = args.ci
+            if snapshot["source"] != "live" or branch not in {BRANCH, CANDIDATE} or not SHA.fullmatch(sha):
+                raise Hold("CI ingestion requires a supported branch and exact live SHA")
+            try:
+                evidence = ci_runs(branch, sha)
+                encoded = json.dumps(evidence, sort_keys=True).encode()
+                report["ci"] = checkpoint.ingest_evidence(db, sha, "github-actions",
+                                                          hashlib.sha256(encoded).hexdigest(), evidence)
+            except Hold as exc:
+                report["ci"] = {"state": "held", "error": str(exc)}
+    if args.summary:
+        print(f"Dry-run operator · {view['queue_revision'] or 'historical registry'} · {view['manifest_sha']}")
+        print(f"{len(view['assignments'])} assignments · {len(report['reconciliation']['proposals'])} stale pins")
+        for proposal in report["reconciliation"]["proposals"]:
+            print(f"{proposal['assignment_id']} · {proposal['registered_head'][:12]} → "
+                  f"{proposal['observed_head'][:12]} · {proposal['ancestry']} · {proposal['disposition']}")
+        for key in ("task", "adapter", "recording", "ci"):
+            if key in report:
+                print(f"{key.title()} {report[key].get('status') or report[key].get('action') or report[key].get('state') or 'observed'}")
+                detail = report[key].get("error") or report[key].get("reason") or report[key].get("summary")
+                if detail:
+                    print(detail)
+        if report.get("recording", {}).get("clips"):
+            recording = report["recording"]
+            counts = Counter(clip["media_state"] for clip in recording["clips"])
+            print(f"Recording {'reviewable' if recording['reviewable'] else 'held'} · "
+                  + ", ".join(f"{count} {state}" for state, count in sorted(counts.items())))
+            for clip in recording["clips"]:
+                if clip["run_state"] != "passed" or clip.get("audio_content", {}).get("state") == "silent":
+                    tag = "silent audio" if clip.get("audio_content", {}).get("state") == "silent" else clip["run_state"]
+                    print(f"{clip['id']} · {tag}")
+    else:
+        print(json.dumps(report, indent=2))
+    return 1 if (report.get("task", {}).get("status") == "held"
+                 or report.get("adapter", {}).get("available") is False
+                 or (args.recording and not report.get("recording", {}).get("reviewable"))
+                 or report.get("ci", {}).get("state") == "held") else 0
 
 
 def operator(args):
@@ -326,6 +411,22 @@ def parser():
     adapter.add_argument("--backend", choices=("cli", "sdk"), default="cli")
     adapter.add_argument("--events", type=Path, help="Recover the saved task from a local Codex CLI JSONL file")
     adapter.set_defaults(run=operator)
+    cycle = sub.add_parser("cycle", help="Review authority, reconcile pins, recover a task and ingest evidence")
+    cycle.add_argument("--state-dir", type=Path, required=True)
+    cycle.add_argument("--plan", type=Path)
+    cycle.add_argument("--task", type=Path)
+    cycle.add_argument("--backend", choices=("cli", "sdk"), default="cli")
+    cycle.add_argument("--events", type=Path)
+    cycle.add_argument("--recording", type=Path, help="Real Evaluation06 evidence ZIP")
+    cycle.add_argument("--source")
+    cycle.add_argument("--package", type=Path)
+    cycle.add_argument("--manifest-digest")
+    cycle.add_argument("--zip-digest")
+    cycle.add_argument("--build")
+    cycle.add_argument("--require", action="append", default=[])
+    cycle.add_argument("--ci", nargs=2, metavar=("BRANCH", "SHA"))
+    cycle.add_argument("--summary", action="store_true")
+    cycle.set_defaults(run=run_cycle)
     for command in ("benchmark", "package-check"):
         check = sub.add_parser(command, help="Verify evidence or a packaged game without extracting it")
         check.add_argument("--source", required=True)

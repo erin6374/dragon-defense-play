@@ -4,6 +4,34 @@ This operator utility validates Director and GitHub observations, plans a bounde
 
 ## Run the prototype
 
+Use `cycle` to review the live Director queue, stale pins and local continuity.
+The summary is for an operator. Omit `--summary` for machine-readable JSON.
+
+```sh
+python tools/dd-infra/ddinfra.py cycle --state-dir /tmp/ddinfra-live --summary
+python tools/dd-infra/ddinfra.py --fixture tools/dd-infra/examples/observations.json \
+  cycle --state-dir /tmp/ddinfra-fixture --task tools/dd-infra/examples/task.json
+```
+
+Add `--task` to reserve an exact dry-run milestone and preview the Codex CLI
+or SDK adapter. Add `--events` with a saved Codex CLI JSONL file to recover
+that task. Resource-limit events hold recovery while preserving the task and
+thread reservation. Stale-pin proposals check local Git ancestry and preserve
+both the registered and observed commits for Director review. A reserve hold
+continues to apply when a historical assignment is marked ready.
+
+For Evaluation06, pass the inner recording ZIP with `--recording`, the exact
+game commit with `--source`, and the inner playable ZIP with `--package`. The
+cycle verifies provenance and the chapter index, decodes clips with `ffprobe`,
+and measures peak sound in the dedicated audio chapter with `ffmpeg`. It
+reports chapter timeouts, missing media, decoder failures and silent audio
+separately. An audible signal confirms audio content. Gameplay cue quality
+and release acceptance require human review. Add `--ci BRANCH SHA` to capture
+exact GitHub Actions runs in the same cycle.
+
+The operator has no dispatch or manifest-write command. It records preview
+plans and evidence in a local ledger outside the checkout.
+
 From the repository root, install the tooling dependency in an isolated Python environment if needed.
 
 ```sh

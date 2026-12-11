@@ -107,6 +107,14 @@ def build_view(snapshot, rows, findings, plan=None):
             "dependencies": {},
             "holds": sorted(holds),
         }
+        queue = row.get("queue")
+        if queue:
+            entries[identity]["queue"] = queue
+            entries[identity]["dispatch_policy"] = (
+                "reserve" if queue["activation_mode"] == "reserve_hold" or queue["status"].startswith("hold")
+                else "owner_on_demand" if queue["activation_mode"] == "active_on_demand"
+                else "director_review"
+            )
     for identity in TopologicalSorter(deps).static_order():
         entry = entries[identity]
         for upstream, pin in deps.get(identity, {}).items():
@@ -121,6 +129,8 @@ def build_view(snapshot, rows, findings, plan=None):
     for entry in entries.values():
         entry["disposition"] = ("waiting" if entry["status"] != "ready"
                                 else "held" if entry["holds"] else "reviewable")
+        if entry.get("dispatch_policy") == "reserve" and entry["disposition"] == "reviewable":
+            entry["disposition"] = "waiting"
     features = {}
     for feature, record in feature_plan.items():
         source = entries[record["assignment"]]
@@ -132,6 +142,10 @@ def build_view(snapshot, rows, findings, plan=None):
     return {
         "mode": "dry-run", "source": snapshot["source"], "manifest_sha": snapshot["manifest_sha"],
         "coordination_issue": snapshot["manifest"]["coordination_issue"],
+        "queue_revision": next((row["queue"]["revision"] for row in rows.values() if row.get("queue")), None),
+        "activation_policy_revision": snapshot["manifest"]["director_notes"].get(
+            "operating_system_v3", {}
+        ).get("revision"),
         "assignments": entries, "declared_features": features,
         "metrics": {
             "assignments": dict(Counter(row["disposition"] for row in entries.values())),
@@ -143,6 +157,26 @@ def build_view(snapshot, rows, findings, plan=None):
             "stale_branch_pins": sum(f["code"] == "stale_head" for f in findings),
         },
     }
+
+
+def pin_proposals(snapshot, rows, findings, ancestry):
+    proposals = []
+    for item in findings:
+        if item["code"] != "stale_head":
+            continue
+        identity = item["assignment_id"]
+        row = rows[identity]
+        blockers = sorted({issue["code"] for issue in findings if issue["assignment_id"] == identity
+                           and issue["level"] == "error" and issue["code"] != "stale_head"})
+        relation = ancestry(item["expected"], item["observed"])
+        proposals.append({
+            "assignment_id": identity, "branch": row["branch"], "pin_source": row["pin_source"],
+            "registered_head": item["expected"], "observed_head": item["observed"],
+            "queue_observed_head": row.get("queue", {}).get("observed_head"),
+            "ancestry": relation, "blockers": blockers,
+            "disposition": "director_review" if relation == "fast_forward" and not blockers else "hold",
+        })
+    return {"mode": "proposal-only", "manifest_sha": snapshot["manifest_sha"], "proposals": proposals}
 
 
 def summarize_change(report, previous):

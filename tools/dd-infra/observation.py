@@ -58,7 +58,7 @@ def read_json(path):
     return strict_json(raw)
 
 
-def probe(argv, cwd, timeout=10):
+def probe(argv, cwd, timeout=10, include_stderr=False):
     try:
         result = subprocess.run(
             argv, cwd=cwd, capture_output=True, text=True, errors="replace", timeout=timeout
@@ -68,7 +68,8 @@ def probe(argv, cwd, timeout=10):
     except OSError:
         return {"state": "unavailable", "exit_code": None}, ""
     state = "ok" if result.returncode == 0 else "failed"
-    return {"state": state, "exit_code": result.returncode}, result.stdout
+    output = result.stdout + result.stderr if include_stderr else result.stdout
+    return {"state": state, "exit_code": result.returncode}, output
 
 
 def require_git(cwd, *args):
@@ -76,6 +77,17 @@ def require_git(cwd, *args):
     if probe_result["state"] != "ok":
         raise Hold(f"Git {args[0]}: {probe_result['state']} ({probe_result['exit_code']})")
     return output
+
+
+def ancestry(cwd, previous, observed):
+    if not all(isinstance(value, str) and SHA.fullmatch(value) for value in (previous, observed)):
+        raise Hold("Commit ancestry requires two exact SHA pins")
+    result, _ = probe(["git", "merge-base", "--is-ancestor", previous, observed], cwd)
+    if result["state"] == "ok":
+        return "fast_forward"
+    if result["exit_code"] == 1 and not checkout(cwd)["shallow"]:
+        return "not_fast_forward"
+    return "unknown"
 
 
 def get_json(url):
@@ -137,7 +149,7 @@ def coordination_comments():
         raise Hold("Director authorization comment could not be corroborated")
     comments = []
     for page in range(1, MAX_RECEIPT_PAGES + 1):
-        query = urlencode({"since": authorization["created_at"], "per_page": 50, "page": page})
+        query = urlencode({"since": authorization["created_at"], "per_page": 100, "page": page})
         batch, more = get_json(f"{API}/issues/{ISSUE}/comments?{query}")
         if not isinstance(batch, list):
             raise Hold("Unexpected coordination comment response")
@@ -218,7 +230,9 @@ def ci_runs(branch, sha):
                 for job in jobs["jobs"]
             ],
             "artifacts": [
-                {key: artifact[key] for key in ("id", "name", "size_in_bytes", "expired")}
+                {key: artifact.get(key) for key in (
+                    "id", "name", "size_in_bytes", "expired", "digest", "expires_at"
+                )}
                 for artifact in artifacts["artifacts"]
             ],
         })
@@ -234,11 +248,13 @@ def capabilities(cwd):
         "codex_exec": ["codex", "exec", "--help"],
         "codex_resume": ["codex", "exec", "resume", "--help"],
         "codex_sdk": ["node", "-e", "require.resolve('@openai/codex-sdk')"],
+        "ffprobe": ["ffprobe", "-version"],
+        "ffmpeg": ["ffmpeg", "-version"],
     }
     report = {}
     for name, argv in probes.items():
         result, output = probe(argv, cwd)
-        if name in {"git", "gh", "node", "codex"} and result["state"] == "ok":
+        if name in {"git", "gh", "node", "codex", "ffprobe", "ffmpeg"} and result["state"] == "ok":
             result["version"] = next(iter(output.splitlines()), "")[:120]
         if name == "codex_exec" and result["state"] == "ok":
             result["supported_flags"] = [flag for flag in ("--json", "--output-schema", "--sandbox") if flag in output]

@@ -36,6 +36,13 @@ EXTENSIONS = (
         state TEXT NOT NULL
     )""",
 )
+EVIDENCE = """CREATE TABLE evidence (
+    source_sha TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    digest TEXT NOT NULL,
+    report TEXT NOT NULL,
+    PRIMARY KEY (source_sha, kind, digest)
+)"""
 
 
 @contextmanager
@@ -83,8 +90,11 @@ def open_ledger(state_dir, checkout_root, source=None):
             if version == 1:
                 for statement in EXTENSIONS:
                     db.execute(statement)
-                db.execute("PRAGMA user_version = 2")
-            elif version != 2:
+                version = 2
+            if version == 2:
+                db.execute(EVIDENCE)
+                db.execute("PRAGMA user_version = 3")
+            elif version != 3:
                 raise Hold("Unrecognized checkpoint database schema version")
         yield db
     finally:
@@ -127,6 +137,16 @@ def status(db):
     return [json.loads(row["result"]) for row in db.execute("SELECT result FROM plans ORDER BY rowid")]
 
 
+def ingest_evidence(db, source, kind, digest, report):
+    with transaction(db):
+        existing = db.execute("SELECT report FROM evidence WHERE source_sha=? AND kind=? AND digest=?",
+                              (source, kind, digest)).fetchone()
+        if existing:
+            return json.loads(existing["report"])
+        db.execute("INSERT INTO evidence VALUES (?,?,?,?)", (source, kind, digest, json.dumps(report)))
+    return report
+
+
 def continuity(db, report):
     with transaction(db):
         item = db.execute("SELECT report FROM continuity ORDER BY id DESC LIMIT 1").fetchone()
@@ -155,7 +175,9 @@ def adapter_run(db, task_id, digest, observation=None):
         other = db.execute("SELECT task_id FROM adapter_runs WHERE thread_id = ?", (thread,)).fetchone()
         if other and other["task_id"] != task_id:
             raise Hold("This Codex CLI thread is attached to another task")
-        if row and row["state"] == "completed":
+        if row and (row["state"] == "completed" or (
+            row["state"] == "resource_limited" and observation["state"] != "completed"
+        )):
             return dict(row)
         db.execute(
             """INSERT INTO adapter_runs VALUES (?, ?, ?)
