@@ -3595,7 +3595,7 @@
         "Gemini": "external portable deliverables; no repo write grant",
         "ChatGPT": "existing authorized scope only"
       },
-      "queue_revision": "v2-003",
+      "queue_revision": "v2-004",
       "pins_note": "Last observed checkpoints, not freshly verified in this transaction; workers must verify actual remote head and own lineage once. No acceptance inferred.",
       "queues": [
         {
@@ -3608,7 +3608,7 @@
             {
               "id": "DD-03-1",
               "priority": "P0",
-              "objective": "On owner-confirmed Codex resume: inspect final R02 result and actual video acceptance artifacts; compare qa/dd03-evaluation-browser.mjs nested frame callbacks with qa/dd03-evaluation-video.mjs ffprobe frame counts and src/core/evaluation-video.js captureStream(0)/requestFrame pacing. Isolate encoder vs playback scheduling, preserve actual two-frame decode and real cumulative video requirements. Fix police egress using DD08 intake or within existing integration authority; retain thresholds.",
+              "objective": "On owner-confirmed Codex resume, fix exact R02 run48726219295: evaluation06-video job149784356605 ffprobe ENOENT (install pinned/verified decoder and fail-fast availability check), vitals/progression/rescue-failure/campaign chapter timeouts (instrument elapsed simulation/render/capture time, correct runner/scenarios, preserve honest bounded failure evidence); windows job149785144582 still fails two decoded frame callback gate. Distinguish encoded frames vs callback scheduling. Retain actual decoding, cumulative coverage and police egress thresholds. No writes during hold.",
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
@@ -3652,7 +3652,7 @@
             {
               "id": "DD-INFRA-3",
               "priority": "P1",
-              "objective": "Validate benchmark artifacts and operational metrics; dry-run only",
+              "objective": "When authorized Codex resumed, validate benchmark environment dependencies including ffprobe availability/version and actual decoding; detect chapter timeout and incomplete evidence distinctly from recording defects. Dry-run only; DD03 owns production workflow.",
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
@@ -3662,20 +3662,20 @@
           "worker": "DD-04",
           "assignment_id": "P13-D07-GP01-GP03",
           "branch": "work/preview13-gp01-gp03",
-          "last_observed": "8278b5ef25b4971b62c4bfc04301ad00ebb07d9f",
+          "last_observed": "7ed4bad94743a91b8b49081b0380cf5facec2645",
           "status": "ready",
           "tasks": [
             {
               "id": "DD-04-1",
               "priority": "P0",
-              "objective": "Fix three reproducible synthetic admission faults in receipt #7612946221: duplicate new mesh references, orphan appended scene objects, removal of prior objects before throw. Enforce unique admitted mesh/plume bijection and append-only contract or restore prior scene children; preserve pending exactly once; persist regression cases and execute them. Then separate simultaneous pending/threat/escort timing and attackable vs blocking flags. No W3 runtime cause claim without evidence.",
+              "objective": "Preserve v2-003 ownership bijection/restore and timing corrections at 7ed4bad9; execute persisted regression tests in actual Node/browser when available. Do not repeat corrected cases. Finish W3 diagnostic runtime evidence.",
               "state": "partial",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
             {
               "id": "DD-04-2",
-              "priority": "P1",
-              "objective": "Wire already imported DD07 boss transaction modules into actual contact/retry/victory host path; retain live-child victory gate and rollback. Persist executable regression cases. Do not reimport modules already present at 8278b5ef.",
+              "priority": "P0",
+              "objective": "Convert actual host boss contact, score/removal and retry paths to imported DD07 transaction adapter incrementally; persist failure/rollback and live-child victory tests. Preserve existing satellite airborne threat gate. Report exact remaining host paths.",
               "state": "partial",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
@@ -3744,7 +3744,7 @@
             {
               "id": "DD-08-1",
               "priority": "P0",
-              "objective": "First concrete increment: reproduce police crew egress route failure using exact C02 fixture job149784240966 at 128ae688, implement isolated route geometry/separation fix, persist deterministic test. Preserve >0.4 rad heading and >3m separation gates. Then continuous normal-view helicopter departure including final hidden frame; do not conflate police egress and flight visibility.",
+              "objective": "Mandatory capability diagnosis before another generic restart: report whether GitHub read/write tools are available, exact attempted operation and error if any. If capable, implement narrow police crew egress correction/test against C02 job149784240966; preserve >0.4rad and >3m gates. No competing authority; no assertion of blocker without evidence. Continue normal-view helicopter lifecycle correction if feasible.",
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
@@ -4062,7 +4062,6 @@
         "basis": "Seven new receipts after v2-001, 12 refs checked, two advanced; GitHub read/write proven. Actual session duration and reason for nonresponders unknown. No assumed platform-wide outage.",
         "method": "Use small concrete executable increments with acceptance evidence; do not stop at first increment when further feasible work exists. For missing local runtime, use authorized isolated source/fixtures and existing CI where available. A workspace handoff or failed operation is not completion; report exact failure, alternate method attempted and next unfinished task. Do not repeatedly dispatch read-only coordinators for already established findings.",
         "priority_activation": [
-          "DD-08",
           "DD-04"
         ],
         "other_workers": "Existing authorized queues continue; do not activate retired or duplicate sessions. DD03 and DD-INFRA hold unchanged.",
@@ -4077,20 +4076,26 @@
         ],
         "unverified": "Gemini archive validation, independent repositories, actual worker running state and R02 final result.",
         "latest_audit": {
-          "comments": 548,
-          "new_receipts_since_previous_check": 0,
+          "comments": 549,
           "tracked_refs_verified": 12,
-          "new_commits_since_previous_check": 0,
-          "prior_receipt_reconciled": 7612941207,
-          "regression_receipt": 7612946221,
+          "new_receipts": 1,
+          "new_advancing_workers": 1,
+          "dd04_receipt": 7613134373,
+          "dd04_head": "7ed4bad94743a91b8b49081b0380cf5facec2645",
+          "dd08": "unchanged, no receipt; owner reports execution finished; cause unknown",
           "ci": {
-            "candidate": "128ae688904751e763c20a1de22f09de71add180",
             "c02": "48726219477 failure",
-            "r02": "48726219295 in_progress at retrieval"
-          },
-          "unknown": "Actual reason workers ended without new publication; no platform-wide failure established."
+            "r02": "48726219295 failure",
+            "video_job": 149784356605,
+            "windows_job": 149785144582,
+            "observed_failures": [
+              "ffprobe ENOENT",
+              "vitals/progression/rescue-failure/campaign chapter timeouts",
+              "Windows two-frame callback timeout"
+            ]
+          }
         },
-        "next_strategy": "Do not blindly redispatch entire roster. Ask only DD08 and DD04 for one focused executable correction each, with explicit blocker if no implementation capability. DD07/DD13 remain authorized but lower activation priority until real execution capability or useful concrete delta. Reserve next Codex capacity for DD03 release-critical work. No claim transfer."
+        "next_strategy": "Continue productive DD04; do not repeatedly activate DD08 blindly. Owner may report DD08 terminal blocker or request one capability diagnostic. Reserve next Codex capacity for DD03. No transfer of claims. Preserve all existing independent queues."
       }
     }
   },
