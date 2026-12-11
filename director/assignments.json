@@ -3603,8 +3603,8 @@
           "worker": "DD-03",
           "assignment_id": "P13-D03-c02-integration",
           "branch": "candidate/dd03-fc-playable",
-          "last_observed": "128ae688904751e763c20a1de22f09de71add180",
-          "status": "hold_codex",
+          "last_observed": "8006044a3a23bd81bb441654b160a2c542213173",
+          "status": "owner_evaluation_pending",
           "tasks": [
             {
               "id": "DD-03-1",
@@ -4277,6 +4277,32 @@
           "sha": "491d13baef1a8d68cc0e12c4fe7c06f767e24e15"
         },
         "dd03_observed_head": "8006044a3a23bd81bb441654b160a2c542213173"
+      },
+      "latest_evaluation": {
+        "audit_et": "2026-12-11 14:44",
+        "candidate": "8006044a3a23bd81bb441654b160a2c542213173",
+        "status": "CI successful; private owner evaluation pending; not certified",
+        "combined_run": 48821222010,
+        "combined_jobs_passed": 16,
+        "host_run": 48821222038,
+        "host_jobs_passed": 4,
+        "host_jobs_skipped": 1,
+        "video_job": 150110478388,
+        "video_job_conclusion": "success",
+        "video_artifact": {
+          "id": 16552828816,
+          "expires_utc": "2026-12-25T17:50:27Z",
+          "bytes": 101560455,
+          "reported_sha256": "b27ac9e89e63fef2a61a6d9c10a8c0713746cc17a74d4f9e5b29dabf43c47319"
+        },
+        "windows_package": {
+          "id": 16544082227,
+          "expires_utc": "2027-03-11T16:06:47Z",
+          "reported_sha256": "071668822e47b7ec1c0a709015afa7547baadd52df60dfb30747cd8b9e5b0499"
+        },
+        "receipt": 7626926658,
+        "limitations": "Job success and artifact metadata independently verified; full video content, exact chapter evidence, native GPU and owner visual review not independently assessed. DD04 branch unchanged 7ed4bad9; no push workflows returned. No release promotion.",
+        "next": "Owner evaluate Windows-tested exact candidate and inspect rescue/video benchmark; DD03 address only observed defects and confirm full chapter coverage. Keep reserve suspended, no new blanket dispatch. Preserve new expiring evidence."
       }
     }
   },
