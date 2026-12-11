@@ -12,3 +12,15 @@ for(const launch of [()=>{},()=>{add();add();},()=>{add();throw Error('fault');}
 assert.equal(admitMeteorBatch(meteors,scene,2,()=>{add();add();}),true);
 assert.deepEqual(classifyWaveGates([{}, {isPowerup:'blue'}, {grounded:true}],true),{threats:1,pickups:1,escort:true});
 console.log('meteor admission fault cases passed');
+
+const prior=meteors.slice(), children=scene.children.slice();
+for(const [expected,launch] of [
+ [2,()=>{add();meteors.push({mesh:meteors.at(-1).mesh});}],
+ [1,()=>{add();scene.add({});}],
+ [1,()=>{scene.remove(children[0]);throw Error('prior removed');}],
+ [1,()=>{add();meteors.at(-1).plume=meteors.at(-1).mesh;}]
+]){
+ assert.equal(admitMeteorBatch(meteors,scene,expected,launch),false);
+ assert.deepEqual(meteors,prior);assert.deepEqual(scene.children,children);
+ assert.ok(children.every(c=>c.parent===scene));
+}
