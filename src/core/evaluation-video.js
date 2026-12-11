@@ -12,7 +12,7 @@ export function createEvidenceCanvas({software=false,renderer}={}) {
  const canvas=document.createElement('canvas');
  canvas.width=software?960:1280;
  canvas.height=software?540:720;
- const ctx=canvas.getContext('2d',{alpha:Boolean(renderer)});
+ const ctx=canvas.getContext('2d',{alpha:Boolean(renderer),willReadFrequently:software});
  const {width,height}=canvas;
  let scene,camera,texture,geometry,material;
  if(renderer){
@@ -28,23 +28,24 @@ export function createEvidenceCanvas({software=false,renderer}={}) {
   else{ctx.fillStyle='#081323';ctx.fillRect(0,0,width,height);}
   ctx.fillStyle='#081323ed';
   ctx.fillRect(0,0,width,78);
-  ctx.fillRect(0,height-64,width,64);
+  ctx.fillRect(0,height-70,width,70);
   ctx.fillStyle='#f7d98c';ctx.font='700 22px system-ui';
   ctx.fillText(chapter,18,26,width-135);
   ctx.textAlign='right';ctx.fillText(elapsed(timestamp),width-18,26);
-  ctx.textAlign='left';ctx.fillStyle='#e6f3ff';ctx.font='15px system-ui';
-  const hud=[...document.querySelectorAll('#hud > div')].map(concise).filter(Boolean).join('   •   ');
-  ctx.fillText(hud,18,53,width-36);
+  ctx.textAlign='left';ctx.fillStyle='#e6f3ff';ctx.font='600 21px system-ui';
+  const hud=[['Wave','wave'],['Score','score'],['Lives','lives'],['School','hp'],['Block','blockhp']]
+   .map(([label,id])=>label+' '+concise(document.getElementById(id))).join('   ·   ');
+  ctx.fillText(hud,18,56,width-36);
   const radar=document.getElementById('incoming-radar');
   if(radar?.width&&radar.getClientRects().length){
    const w=Math.min(width*.56,600),h=w*radar.height/radar.width;
    ctx.drawImage(radar,(width-w)/2,80,w,h);
   }
-  const labels=['#toast','#dd-evac-notice','#g07-objective','#dd-t01-status','#power-status','#cinematic-chapter']
-   .map(selector=>document.querySelector(selector)).filter(node=>node?.getClientRects().length).map(concise).filter(Boolean);
-  ctx.fillText(labels.join('   •   '),18,height-41,width-36);
+  const labels=['#dd-evac-notice','#toast','#dd-t01-status','#power-status','#g07-objective','#cinematic-chapter']
+   .map(selector=>document.querySelector(selector)).filter(node=>node?.getClientRects().length).map(concise);
+  ctx.fillText(labels.find(Boolean)??'',18,height-43,width-36);
   ctx.fillStyle='#a7d8fc';
-  ctx.fillText([status,...signals].filter(Boolean).join('   •   '),18,height-17,width-36);
+  ctx.fillText([status,...signals].filter(Boolean).join('   ·   '),18,height-15,width-36);
   const overlay=document.querySelector('#overlay'),panel=document.querySelector('#panel');
   if(overlay?.getClientRects().length&&panel?.getClientRects().length){
    const lines=[concise(panel.querySelector('h1')),concise(panel.querySelector('h2')),

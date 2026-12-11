@@ -107,7 +107,11 @@ export function installEvaluationPanel(panel,host){
      const timings=[],drawCalls=[];
      const source=initial.provenance.package.sourceCommit;
      const metrics=measure&&source?createBenchmarkWindow({allowFixedStep:true,recording:()=>Boolean(recorder)}):null;
-     if(capture&&!recorder)recorder=startEvidenceVideo(output.canvas,{budget:videoBudget-bytes,fps,audioTrack:audio?.track,preferFrameWriter:true});
+     if(capture&&!recorder){
+      const audioTrack=audio?.state()==='running'?audio.track:null;
+      recorder=startEvidenceVideo(output.canvas,{budget:videoBudget-bytes,fps,audioTrack,preferFrameWriter:true});
+      row.audioTrack=Boolean(audioTrack);
+     }
      metrics?.start({source,scenario:id,seed:evaluationSeed,capture:capture?'on':'off',optimization:'off',
       preset:initial.graphics,backend:initial.provenance.renderer.renderer,
       viewport:renderer.domElement.width+'x'+renderer.domElement.height,plannedFrames:count});
@@ -199,8 +203,8 @@ export function installEvaluationPanel(panel,host){
       const image=await pendingScreenshot;
       if(image)files['launch.png']=new Uint8Array(await image.arrayBuffer());
      }
-     if(id==='audio'&&!row.audioCues.some(cue=>['shoot','fire','gust','wing','gas'].some(token=>cue.kind.toLowerCase().includes(token)))){
-      row.passed=false;row.error??='No matching gameplay audio dispatch observed';
+     if(id==='audio'&&(!row.audioTrack||!row.audioCues.some(cue=>['shoot','fire','gust','wing','gas'].some(token=>cue.kind.toLowerCase().includes(token))))){
+      row.passed=false;row.error??=row.audioTrack?'No matching gameplay audio dispatch observed':'Browser audio was suspended during recording';
      }
      row.endMs=Math.round(performance.now()-began);
      const timing=frameTimes.sort((a,b)=>a-b);
