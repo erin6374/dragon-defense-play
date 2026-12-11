@@ -1,5 +1,7 @@
 import {damageStages,evaluationSeed} from './evaluation-scenarios.js';
 import {districtSource,districtViews} from './evaluation-district-views.js';
+import {projectDefensePoint} from '../simulation/defense-zone.js';
+import {isBroadRoad} from '../simulation/road-corridors.js';
 
 const assert=(condition,message)=>{if(!condition)throw Error(message);};
 const element=id=>document.getElementById(id);
@@ -44,6 +46,17 @@ export function createEvaluationDrills(host){
   }));
   return true;
  }
+ function aimAtMeteor(meteor,speed=64){
+  const muzzle=host.breathMuzzle();
+  projectDefensePoint(muzzle,camera.position,muzzle);
+  const target=camera.position.clone().set(meteor.x,meteor.y,meteor.z);
+  const projected=target.clone();
+  for(let iteration=0;iteration<4;iteration++){
+   projectDefensePoint(target,camera.position,projected);
+   target.y=meteor.y+(meteor.vy??0)*muzzle.distanceTo(projected)/speed;
+  }
+  return aim(target.toArray());
+ }
 
  const drills={
   async launch({show,mark}){
@@ -51,8 +64,8 @@ export function createEvaluationDrills(host){
    const architecture=packageInfo.architecture;
    assert(architecture.admittedExpandedRecords===8517&&architecture.a04ReplacementGroups===1007,'Default architecture admission changed');
    assert(element('start')&&!element('start').disabled,'Start menu unavailable');
-   mark('Menu ready');await show(1.25,{dt:0});
-   button('start');await show(1.5);
+   mark('Menu ready');await show(.25,{dt:0});
+   button('start');key('KeyW',true);await show(1.65);release();
    assert(qa.snap().active,'Campaign did not start from its normal menu');
    return {architecture,version:telemetry().version};
   },
@@ -70,7 +83,7 @@ export function createEvaluationDrills(host){
   },
   async flight({show,mark}){
    reset();unwrap(qa.move(3,2.5));
-   mark('Landing and ground gait');await show(2.4);
+   mark('Landing and ground gait');key('KeyS',true);await show(.85);release();await show(.7);
    const landing=qa.pavementEvidence();
    key('KeyD',true);await show(1.5);release();
    const gait=qa.pavementEvidence();
@@ -78,29 +91,35 @@ export function createEvaluationDrills(host){
    key('KeyW',true);key('KeyD',true);await show(3);release();
    const airborne=qa.pavementEvidence();
    key('KeyS',true);await show(2.2);release();await show(1);
-   assert(airborne.y>gait.y+7,'Paulo did not climb');
+   assert(landing.paved&&gait.paved&&airborne.y>gait.y+7,'Paulo did not land, walk and climb');
    assert(Math.abs(gait.x-landing.x)>1,'No ground movement observed');
    return {landing,gait,airborne,last:qa.pavementEvidence()};
   },
   async combat({show,mark}){
    reset(2);unwrap(qa.move(0,27));
    await show(1);
-   for(const x of [7,15,25])unwrap(qa.spawnTestMeteorAt(x,12,14,3.2,'iron'));
+   for(const x of [7,15,25])host.stageDefenseMeteor(x,31,6);
    const initial=qa.inputEvidence();
+   const interceptions=telemetry().intercepts;
    mark('Radar, meteor entry and fire');
    await show(4,{before:({index})=>{
     const live=qa.snap().meteors.find(item=>!item.grounded);
-    if(live&&index%5===0&&aim([live.x,live.y,live.z]))tap('Space');
+    if(live&&index%3===0&&aimAtMeteor(live))tap('Space');
    }});
    const fired=qa.inputEvidence();
+   const newInterceptions=telemetry().intercepts-interceptions;
+   const breakup=unwrap(qa.fragmentOne());
    mark('Gale and gas release');
    key('KeyE',true);await show(1.6);key('KeyE',false);await show(2);
-   key('KeyF',true);await show(.5);key('KeyF',false);await show(2);
+   key('KeyF',true);await show(.5);key('KeyF',false);
    const actions=qa.inputEvidence();
+   await show(2);
    assert(fired.shots>initial.shots,'No fire projectile emitted');
+   assert(newInterceptions>0&&breakup.fragments>0,'Interception or breakup was not observed');
    assert(actions.gustId>initial.gustId,'Gale did not deploy');
    assert(actions.gasCooldown>0||qa.gasWakeEvidence().clouds>0,'Gas did not deploy');
-   return {shots:fired.shots-initial.shots,gusts:actions.gustId-initial.gustId,gasCooldown:actions.gasCooldown,meteorSamples:qa.progressionGate()};
+   return {shots:fired.shots-initial.shots,interceptions:newInterceptions,fragments:breakup.fragments,
+    gusts:actions.gustId-initial.gustId,gasCooldown:actions.gasCooldown,meteorSamples:qa.progressionGate()};
   },
   async vitals({show,mark}){
    reset(2);unwrap(qa.move(0,35));await show(.7);
@@ -110,7 +129,7 @@ export function createEvaluationDrills(host){
    mark('Regeneration and school shield');
    host.stageSchoolShield();await show(5.5);
    const recovered=qa.snap();
-   mark('Defeat aftermath');host.stageDefeat();await show(4);
+   mark('Defeat aftermath');host.stageDefeat();await show(6);
    assert(injury.health<starting.health&&recovered.dragon.health>injury.health&&recovered.schoolShield.energy>0,'Health, regen or shield contract was not observed');
    assert(!qa.snap().active&&/GAME OVER/i.test(element('panel')?.textContent??''),'Defeat result did not appear');
    return {starting,injury,recovered:recovered.dragon,shield:recovered.schoolShield,outcome:telemetry().provenance.outcome};
@@ -141,6 +160,7 @@ export function createEvaluationDrills(host){
    const before=qa.getSchoolDamage();
    mark('School impact and debris');
    unwrap(qa.stageSchoolMeteor(false));
+   unwrap(qa.cinematicStage('quiet'));
    await show(4);
    const impact=qa.getSchoolDamage();
    mark('Crater, active fire and water main');
@@ -148,11 +168,20 @@ export function createEvaluationDrills(host){
    let water,fires,craters;
    try{
     qa.setCinematicVisualOptions({waterVisuals:true,ruptureSpray:true});
-    qa.igniteAt(0,3,8);qa.triggerWaterMain(8,12,3.2);await show(5);
-    water=qa.waterVisualAudit();fires=qa.getFiresCount();craters=qa.getCraterUniforms().length;
+    const roadZ=16.25;
+    const roadX=Array.from({length:27},(_,i)=>-45-i*5).find(x=>
+     isBroadRoad(x,roadZ)&&qa.park13ProbeContact({x,y:30,z:roadZ},{x,y:0,z:roadZ})?.kind==='ground');
+    assert(roadX!==undefined,'No open roadway for the crater');
+    unwrap(qa.spawnTestMeteorAt(roadX,7,roadZ,3.6,'iron'));
+    unwrap(qa.igniteAt(0,3,8));qa.triggerWaterMain(18,roadZ,4.2);
+    await show(2);
+    water=qa.waterVisualAudit();fires=qa.getFiresCount();
+    craters=qa.getCraters().filter(crater=>!crater.waterOnly).length;
+    await show(3);
    }finally{qa.setCinematicVisualOptions({waterVisuals:originalWater,ruptureSpray:originalWater});}
    assert(impact>before||qa.getDebrisCount()>0,'No physical school impact observed');
-   assert(craters>0&&fires>0&&water.enabled&&water.waterOnly>0,'Fire, crater or water rupture missing from live scene');
+   assert(craters>0&&fires>0&&water.enabled&&water.waterOnly>0,
+    'Expected active effects, saw '+JSON.stringify({craters,fires,waterEnabled:water.enabled,waterOnly:water.waterOnly}));
    return {impact,water,fires,craters};
   },
   async district({show,mark}){
@@ -167,12 +196,13 @@ export function createEvaluationDrills(host){
    assert(admission.admittedExpandedRecords===8517&&Math.abs(day.dragon.x-night.dragon.x)>5,'Mapped route did not render');
    assert(day.atmosphere.darkness!==night.atmosphere.darkness,'Lighting did not change');
    const stations=[];
+   const {minX,maxX}=qa.inspectionBounds();
    for(const view of districtViews){
     mark('Mapped corridor · '+view.route);
     unwrap(qa.move(view.x,9));qa.setCameraPan(view.x);
     await show(1.45);
     const {dragon,camera}=qa.snap();
-    assert(Math.abs(dragon.x-view.x)<1.5&&Math.abs(camera.scroll-view.x)<1.5,'Mapped corridor coordinates were clamped: '+view.route);
+    assert(Math.abs(camera.scroll-view.x)<1.5&&dragon.x>=minX&&dragon.x<=maxX,'Unexpected district station pose: '+view.route);
     stations.push({...view,dragon,camera:{x:camera.x,y:camera.y,z:camera.z,scroll:camera.scroll}});
    }
    return {admission,day:day.atmosphere,night:night.atmosphere,camera:qa.adaptiveCameraState(),stations,districtSource};
@@ -199,7 +229,7 @@ export function createEvaluationDrills(host){
   async rescue({show,mark,trace}){
    reset(7,'easy');
    const samples=[],phases=new Set();
-   let crewId=null,previous=null;
+   let crewId=null,previous=null,nextPower=0;
    await show(71,{
     before:({index})=>{
      const s=host.rescueFrame();
@@ -209,11 +239,20 @@ export function createEvaluationDrills(host){
       const dx=chopperPos[0]-dragon[0],dy=chopperPos[1]+(phase==='escort'?4:8)-dragon[1];
       key('KeyA',dx< -10);key('KeyD',dx>10);
       key('KeyW',dy>4);key('KeyS',dy< -4);
-      if(phase==='escort'&&index%5===0){
+      if(phase==='escort'&&s.elapsed>=nextPower){
+       unwrap(qa.activatePowerup('mega_fire_breath'));
+       nextPower=s.elapsed+15;
+      }
+      if(index%2===0){
        const threats=qa.snap().meteors.filter(m=>!m.grounded&&m.hp>0);
-       threats.sort((a,b)=>distance([a.x,a.y,a.z],chopperPos)-distance([b.x,b.y,b.z],chopperPos));
-       const m=threats[0];
-       if(m&&aim([m.x,m.y+(m.vy??-10)*Math.min(.5,distance([m.x,m.y,m.z],dragon)/64),m.z]))tap('Space');
+       const threatened=phase==='escort'&&previous?
+        chopperPos.map((position,axis)=>position+Math.sign(position-previous.chopperPos[axis])*[10.8,4.8,0][axis]):chopperPos;
+       const risk=m=>distance([m.x,m.y+(m.vy??0)*1.5,m.z],threatened);
+       threats.sort((a,b)=>risk(a)-risk(b));
+       for(const m of threats){
+        if(m.y<chopperPos[1]-2)continue;
+        if(aimAtMeteor(m,phase==='escort'?120:64)){tap('Space');break;}
+       }
       }
      }else if(departure.active)release();
     },

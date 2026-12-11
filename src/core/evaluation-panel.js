@@ -44,8 +44,13 @@ export function installEvaluationPanel(panel,host){
  const progress=document.createElement('output');
  progress.id='evaluation-progress';progress.hidden=true;
  progress.style.cssText='position:fixed;left:12px;bottom:48px;z-index:220;background:#081729;color:#edf7ff;padding:9px 12px;border:1px solid #91d3fb;border-radius:6px;font:600 14px system-ui;pointer-events:none';
- document.body.append(progress);
+ const stop=document.createElement('button');
+ stop.type='button';stop.hidden=true;stop.textContent='Stop and export partial evidence';
+ stop.style.cssText='position:fixed;right:12px;bottom:47px;z-index:220';
+ document.body.append(progress,stop);
  let running=false;
+ let stopped=false;
+ stop.addEventListener('click',()=>{stopped=true;stop.disabled=true;});
 
  async function run(mode,feature){
   const files={};
@@ -73,6 +78,7 @@ export function installEvaluationPanel(panel,host){
    audio=host.recordAudio();
    panel.hidden=true;
    for(const scenario of selected){
+    if(stopped){fatal='Run stopped by the player';break;}
     const chapterStart=performance.now();
     const {id,label}=scenario;
     const marks=[],traces={};
@@ -94,7 +100,7 @@ export function installEvaluationPanel(panel,host){
      output.paint({chapter:label,status:caption,timestamp:performance.now()-began,
       signals:[marker]});
     }
-    const maximum=performance.now()+Math.max(95000,scenario.seconds*9500);
+    const maximum=performance.now()+Math.max(software?165000:60000,scenario.seconds*(software?12500:4000));
     async function render(seconds,{dt=1/fps,before,after,until,capture=true,measure=false}={}){
      const count=Math.max(2,Math.ceil(seconds*fps));
      const timings=[],drawCalls=[];
@@ -106,8 +112,10 @@ export function installEvaluationPanel(panel,host){
       viewport:renderer.domElement.width+'x'+renderer.domElement.height,plannedFrames:count});
      let previous=performance.now();
      for(let index=0;index<count;index++){
+      if(stopped)throw Error('Run stopped by the player');
       if(performance.now()>maximum)throw Error('Chapter exceeded its time budget');
       if(document.hidden)throw Error('The game tab was hidden while recording');
+      if(renderer.getContext().isContextLost())throw Error('The game renderer lost its WebGL context');
       const timestamp=Math.round(performance.now()-chapterStart);
       before?.({index,timestamp});
       const start=performance.now();
@@ -136,7 +144,9 @@ export function installEvaluationPanel(panel,host){
       previous=submitted;
       after?.({index,timestamp});
       if(until?.())break;
-      await wait(Math.max(0,1000/fps-(performance.now()-start)));
+      // Software GL needs a complete compositor turn after submission. A
+      // zero-delay series of slow frames can saturate its queue and encoder.
+      await wait(software?80:Math.max(0,1000/fps-(performance.now()-start)));
      }
      const sorted=timings.slice(1).sort((a,b)=>a-b);
      return {frames:timings.length,frameMs:{p50:quantile(sorted,.5),p95:quantile(sorted,.95),p99:quantile(sorted,.99)},
@@ -196,6 +206,9 @@ export function installEvaluationPanel(panel,host){
       meanDrawCalls:measuredFrames?capturedDrawCalls/measuredFrames:null};
      console.info('Evaluation06 '+id+' '+(row.passed?'PASS':row.error));
     }
+    if(stopped||document.hidden||renderer.getContext().isContextLost()){
+     fatal=row.error??'The recording was interrupted';break;
+    }
    }
   }catch(error){fatal=String(error);}
   finally{
@@ -222,19 +235,28 @@ export function installEvaluationPanel(panel,host){
     setStatus((report.passed?'Passed. ':'Review required. ')+'Evidence ZIP downloaded.');
    }catch(error){setStatus('Could not export evidence ZIP: '+String(error));}
    running=false;
+   stop.hidden=true;
    for(const control of controls)control.disabled=false;
   }
  }
  function schedule(mode,feature=select.value){
   if(running)return;
   running=true;
+  stopped=false;stop.disabled=false;stop.hidden=false;
   for(const control of controls)control.disabled=true;
   progress.hidden=false;progress.textContent='Preparing benchmark…';
   setTimeout(()=>void run(mode,feature),150);
  }
- recent.addEventListener('click',()=>schedule('new'));
- full.addEventListener('click',()=>schedule('full'));
- individual.addEventListener('click',()=>schedule('individual'));
+ function launch(mode){
+  const address=new URL(location.href);
+  if(address.searchParams.has('eval06')){schedule(mode);return;}
+  address.searchParams.set('eval06',mode);
+  if(mode==='individual')address.searchParams.set('feature',select.value);
+  location.assign(address.href);
+ }
+ recent.addEventListener('click',()=>launch('new'));
+ full.addEventListener('click',()=>launch('full'));
+ individual.addEventListener('click',()=>launch('individual'));
  const query=new URLSearchParams(location.search);
  if(['full','new','individual'].includes(query.get('eval06')))schedule(query.get('eval06'),query.get('feature')||select.value);
 }

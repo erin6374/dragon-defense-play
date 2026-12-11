@@ -17,7 +17,7 @@ const browser=await chromium.launch({
 
 function parse(files,name){return JSON.parse(strFromU8(files[name]));}
 async function evidence(page,mode,url){
- const pending=page.waitForEvent('download',{timeout:24*60*1000});
+ const pending=page.waitForEvent('download',{timeout:(mode==='full'?78:6)*60*1000});
  await page.goto(url,{waitUntil:'domcontentloaded'});
  if(mode==='full'){
   await page.waitForFunction(()=>window.__DD_COMBINED_READY===true,null,{timeout:150000});
@@ -41,39 +41,14 @@ async function decode(files,clip,minFrames){
  return video;
 }
 
-try{
- const fullPage=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
- const failures=[];
- fullPage.on('pageerror',error=>failures.push(String(error)));
- const full=await evidence(fullPage,'full',address);
- const report=parse(full,'report.json'),index=parse(full,'chapter-index.json');
- assert.equal(report.session.provenance.package.sourceCommit,source);
- assert.match(report.session.provenance.package.manifestSha256,/^[a-f0-9]{64}$/);
- assert.deepEqual(report.results.map(row=>row.id),selectEvaluationScenarios('full',null,'panel').map(row=>row.id));
- assert.deepEqual(index.chapters.map(row=>row.id),report.results.map(row=>row.id));
- await decode(full,index.startup,2);
- const decoded={};
- for(const [i,row] of report.results.entries()){
-  assert.ok(row.startMs<=row.endMs&&(!i||row.startMs>=report.results[i-1].endMs));
-  assert.ok(row.gameFrames>=2,row.id+' '+row.error);
-  decoded[row.id]=await decode(full,row.video,2);
- }
- const rescue=report.results.find(row=>row.id==='rescue');
- assert.equal(rescue.camera,'Normal player camera');
- assert.ok(rescue.traces.aircraft.length>50);
- assert.equal(rescue.data.outcome,'outside-player-view');
- assert.equal(new Set(rescue.traces.aircraft.map(frame=>frame.aircraftId)).size,1);
- assert.equal(report.passed,true,JSON.stringify(report.results.filter(row=>!row.passed).map(row=>[row.id,row.error])));
- assert.deepEqual(failures,[]);
- await fullPage.close();
-
+async function verifyFailureExport(){
  const broken=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
  await broken.addInitScript(()=>{
   addEventListener('dragon-defense-qa-ready',()=>{
    let calls=0;
    const bridge=window.__DD_QA,render=bridge.renderFrame;
    bridge.renderFrame=(...args)=>{
-    if(++calls===16)throw Error('Injected recording fixture failure');
+    if(bridge.inputEvidence().active&&++calls===9)throw Error('Injected recording fixture failure');
     return render(...args);
    };
   });
@@ -84,6 +59,50 @@ try{
  const failure=parse(partial,'report.json');
  assert.equal(failure.passed,false);
  assert.match(failure.results[0].error,/Injected recording fixture failure/);
- const preserved=await decode(partial,failure.results[0].video,2);
- await writeFile(join(out,'video-acceptance.json'),JSON.stringify({source,decoded,preserved},null,2)+'\n');
+ await broken.close();
+ return decode(partial,failure.results[0].video,2);
+}
+
+async function verifyFullExport(){
+ const page=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
+ const failures=[];
+ page.on('pageerror',error=>failures.push(String(error)));
+ page.on('console',message=>{
+  if(message.text().startsWith('Evaluation06 '))console.log(message.text());
+ });
+ const full=await evidence(page,'full',address);
+ const report=parse(full,'report.json'),index=parse(full,'chapter-index.json');
+ assert.equal(report.session.provenance.package.sourceCommit,source);
+ assert.match(report.session.provenance.package.manifestSha256,/^[a-f0-9]{64}$/);
+ assert.deepEqual(report.results.map(row=>row.id),selectEvaluationScenarios('full',null,'panel').map(row=>row.id));
+ assert.deepEqual(index.chapters.map(row=>row.id),report.results.map(row=>row.id));
+ await decode(full,index.startup,2);
+ const decoded={},errors=[];
+ for(const [i,row] of report.results.entries()){
+  try{
+   assert.ok(row.startMs<=row.endMs&&(!i||row.startMs>=report.results[i-1].endMs));
+   assert.ok(row.gameFrames>=2,row.id+' '+row.error);
+   decoded[row.id]=await decode(full,row.video,2);
+  }catch(error){errors.push(row.id+' '+error.message);}
+ }
+ const rescue=report.results.find(row=>row.id==='rescue');
+ assert.equal(rescue.camera,'Normal player camera');
+ assert.ok(rescue.traces.aircraft?.length>50);
+ assert.equal(rescue.data?.outcome,'outside-player-view');
+ assert.equal(new Set(rescue.traces.aircraft.map(frame=>frame.aircraftId)).size,1);
+ assert.equal(report.passed,true,JSON.stringify(report.results.filter(row=>!row.passed).map(row=>[row.id,row.error])));
+ assert.deepEqual(errors,[]);
+ assert.deepEqual(failures,[]);
+ await page.close();
+ return decoded;
+}
+
+try{
+ const results={source};
+ for(const [name,verify] of [['preserved',verifyFailureExport],['decoded',verifyFullExport]]){
+  try{results[name]=await verify();}
+  catch(error){results[name+'Error']=String(error);console.error(error);}
+  await writeFile(join(out,'video-acceptance.json'),JSON.stringify(results,null,2)+'\n');
+ }
+ assert.ok(results.preserved&&results.decoded,'One or more extracted-package video checks failed');
 }finally{await browser.close();}

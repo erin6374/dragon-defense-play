@@ -122,7 +122,7 @@ async function launch() {
       await lab.getByRole('button',{name:'Run New Features'}).waitFor();
       await lab.getByRole('button',{name:'Run Full Benchmark'}).waitFor();
       await lab.getByRole('combobox',{name:'Benchmark scenario'}).selectOption('launch');
-      const [panelFile]=await Promise.all([page.waitForEvent('download',{timeout:90000}),
+      const [panelFile]=await Promise.all([page.waitForEvent('download',{timeout:300000}),
         lab.getByRole('button',{name:'Run selected scenario'}).click({noWaitAfter:true,timeout:90000})]);
       const panelPath=join(out,'panel-feature-benchmark.zip');
       await panelFile.saveAs(panelPath);

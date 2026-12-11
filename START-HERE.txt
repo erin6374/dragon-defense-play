@@ -15,9 +15,10 @@ controls. Director Sandbox opens the city and its destruction tools.
 
 Run Full Benchmark on the main menu records the Evaluation06 chapters
 and downloads a ZIP with video, chapter timing, and results. Keep that tab
-visible while it runs. Open index.html from the extracted evidence ZIP
-to review the chapters. Developer Lab also offers new-feature and single
-chapter runs on the benchmark route.
+visible while it runs. Stop and export partial evidence saves footage
+already collected when you need to interrupt a run. Open index.html from
+the extracted evidence ZIP to review the chapters. Developer Lab also
+offers new-feature and single chapter runs on the benchmark route.
 
 Move with WASD or the arrow keys. Shift bursts, Space fires, hold and
 release E for Gale, and press F for Gas. Touch controls appear on mobile.

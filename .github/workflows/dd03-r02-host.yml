@@ -81,7 +81,7 @@ jobs:
   evaluation06-video:
     if: github.ref_name == 'candidate/dd03-fc-playable'
     runs-on: ubuntu-24.04
-    timeout-minutes: 34
+    timeout-minutes: 95
     steps:
       - uses: actions/checkout@v4
         with:
@@ -91,13 +91,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Record and decode extracted package video and failure export
+      - name: Build and verify the exact playable archive
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
+          python3 tools/package-integration-preview.py --output "$RUNNER_TEMP/recording-package" --extract "$RUNNER_TEMP/recording-game"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evaluation06-playable-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/recording-package/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Record and decode extracted package video and failure export
+        run: |
+          set -euo pipefail
           npm install --prefix "$RUNNER_TEMP/evaluation06" --no-save playwright-core@1.56.1
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/evaluation06/node_modules/playwright-core/index.mjs"
-          python3 tools/package-integration-preview.py --output "$RUNNER_TEMP/recording-package" --extract "$RUNNER_TEMP/recording-game"
           game=$(jq -r .extractedRoot "$RUNNER_TEMP/recording-package/package-report.json")
           python3 "$game/tools/launch-integration-preview.py" --port 8765 --no-browser > "$RUNNER_TEMP/evaluation06-server.log" 2>&1 &
           server=$!

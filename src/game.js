@@ -216,7 +216,11 @@ function meteorEntryHeight(z,size,minimum=330){
  const base=Math.max(minimum,325+Math.random()*35);
  return base+(size||1)*2.0;
 }
-const camera=new THREE.PerspectiveCamera(streetView.fov,1,1,showcaseRollback?1600:2100),renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:new URLSearchParams(location.search).get('qa')==='1'});
+const automaticRecording=previewOptions.has('eval06');
+const camera=new THREE.PerspectiveCamera(streetView.fov,1,1,showcaseRollback?1600:2100),renderer=new THREE.WebGLRenderer({
+ antialias:!automaticRecording,powerPreference:'high-performance',
+ preserveDrawingBuffer:!automaticRecording&&previewOptions.get('qa')==='1'
+});
 const startupRenderer=rendererIdentity(renderer.getContext());startupMark('renderer','ready',startupRenderer);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));window.pixelArtMode=false;renderer.shadowMap.enabled=!window.matchMedia('(pointer:coarse)').matches;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;document.body.prepend(renderer.domElement);applyVisualPreset();const graphicsDropdown=document.getElementById('graphics');if(graphicsDropdown)graphicsDropdown.value=visualPreset;
 scene.add(new THREE.HemisphereLight(0xe9f2ff,0x6d6871,1.06));const sun=new THREE.DirectionalLight(0xfff3da,2.20);sun.position.set(-22,36,24);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.025;sun.shadow.bias=-.0002;Object.assign(sun.shadow.camera,{left:-140,right:140,top:75,bottom:-55,near:1,far:160});scene.add(sun);
@@ -9239,6 +9243,7 @@ window.__DD_QA={snap,
     telemetry:telemetrySnapshot,startupTrace:()=>startupTrace.snapshot(),
     loadProvenance:()=>packageProvenance.load(),
     recordAudio:()=>soundEngine.recordOutput(),
+    breathMuzzle:()=>getBreathMouthWorld(new THREE.Vector3()),
     timing:()=>evaluationTiming,
     beginAudioTrace:()=>{evaluationAudio=[];},
     endAudioTrace:()=>{const cues=evaluationAudio??[];evaluationAudio=null;return cues;},
@@ -9252,6 +9257,11 @@ window.__DD_QA={snap,
     leaveTraining:()=>{if(playTrainingMode)startChapterOneCombat();},
     finishWave:()=>{window.__DD_QA.clearMeteors();secondaryEscortTimer=0;evacuationChapter.reset();},
     cueSettlement:()=>{if(chapterSettlement.active)chapterSettlement.timer=Math.min(1.5,chapterSettlement.timer);},
+    stageDefenseMeteor:(x,y,z)=>{
+     const meteor=spawnMeteor(()=>.7,{kind:'iron',size:3.2});
+     if(!meteor)throw Error('No room for the benchmark meteor');
+     meteor.mesh.position.set(x,y,z);meteor.target.set(x,1,z);meteor.vel.set(0,-8,0);
+    },
     stageInjury:()=>hurtDragon('BENCHMARK IMPACT'),
     stageSchoolShield:()=>{blockCharge=100;activateBlock();},
     stageDefeat:()=>{dragonLives=1;invulnerable=0;blockShield=0;hurtDragon('BENCHMARK DEFEAT',100);},

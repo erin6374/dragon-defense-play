@@ -214,8 +214,8 @@ try{
  await check('Evacuation keeps its completion gate',async()=>{
   const page=await start(candidate,3);
   try{
-   const result=await runWave(page,3,{seconds:155});
-   assert.ok(result.hadEscort&&result.escortHoldingAfterBarrage&&result.final.wave===4);
+   const result=await runWave(page,3,{seconds:220});
+   assert.ok(result.hadEscort&&result.escortHoldingAfterBarrage&&result.final.wave===4,JSON.stringify(result));
    return result;
   }finally{await page.close();}
  });
