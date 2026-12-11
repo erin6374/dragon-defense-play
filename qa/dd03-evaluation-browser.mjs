@@ -134,7 +134,7 @@ async function launch() {
       assert.ok(files['launch.png'].length>0);
       const clip=panelReport.results[0].video;
       assert.ok(clip&&files[clip.file].length===clip.bytes&&panelReport.results[0].gameFrames>=2);
-      const playback=await verifyVideoPlayback(page.context(),Buffer.from(files[clip.file]),clip.mime);
+      const playback=await verifyVideoPlayback(browser,Buffer.from(files[clip.file]),clip.mime);
       assert.ok(playback.pts>0&&playback.width===clip.width&&playback.height===clip.height);
     }finally{
       await page.evaluate(()=>window.__DD_PERF_UI.close());
@@ -143,8 +143,8 @@ async function launch() {
   return {architecture,client,timing:session.provenance.timing,frames};
 }
 
-async function verifyVideoPlayback(context,data,mime){
-  const viewer=await context.newPage();
+async function verifyVideoPlayback(browser,data,mime){
+  const viewer=await browser.newPage();
   try{
     const url='http://recording.test/';
     await viewer.route(url,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><video muted playsinline width="640"></video>'}));
