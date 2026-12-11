@@ -3595,7 +3595,7 @@
         "Gemini": "external portable deliverables; no repo write grant",
         "ChatGPT": "existing authorized scope only"
       },
-      "queue_revision": "v2-002",
+      "queue_revision": "v2-003",
       "pins_note": "Last observed checkpoints, not freshly verified in this transaction; workers must verify actual remote head and own lineage once. No acceptance inferred.",
       "queues": [
         {
@@ -3608,7 +3608,7 @@
             {
               "id": "DD-03-1",
               "priority": "P0",
-              "objective": "On authorized Codex resume fix C02 Windows two-frame decode timeout qa/dd03-evaluation-browser.mjs:137, distinguish encoded frames via ffprobe vs callback delivery; integrate DD08 police egress fix preserving thresholds. R02 run 48726219295 pending at audit. No writes during hold.",
+              "objective": "On owner-confirmed Codex resume: inspect final R02 result and actual video acceptance artifacts; compare qa/dd03-evaluation-browser.mjs nested frame callbacks with qa/dd03-evaluation-video.mjs ffprobe frame counts and src/core/evaluation-video.js captureStream(0)/requestFrame pacing. Isolate encoder vs playback scheduling, preserve actual two-frame decode and real cumulative video requirements. Fix police egress using DD08 intake or within existing integration authority; retain thresholds.",
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
@@ -3662,21 +3662,21 @@
           "worker": "DD-04",
           "assignment_id": "P13-D07-GP01-GP03",
           "branch": "work/preview13-gp01-gp03",
-          "last_observed": "184b2ff9190d31c5197a2d016f445cc56f52241f",
+          "last_observed": "8278b5ef25b4971b62c4bfc04301ad00ebb07d9f",
           "status": "ready",
           "tasks": [
             {
               "id": "DD-04-1",
               "priority": "P0",
-              "objective": "Use receipt #7612787221 fault cases: transactional admission rollback on throw/double append, pending exactly once, classify actionable threats/pickups and escort gates; persist tests; do not claim W3 cause without runtime evidence.",
+              "objective": "Fix three reproducible synthetic admission faults in receipt #7612946221: duplicate new mesh references, orphan appended scene objects, removal of prior objects before throw. Enforce unique admitted mesh/plume bijection and append-only contract or restore prior scene children; preserve pending exactly once; persist regression cases and execute them. Then separate simultaneous pending/threat/escort timing and attackable vs blocking flags. No W3 runtime cause claim without evidence.",
               "state": "partial",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
             {
               "id": "DD-04-2",
               "priority": "P1",
-              "objective": "Consume DD07 atomic fragmentation and victory gates",
-              "state": "open",
+              "objective": "Wire already imported DD07 boss transaction modules into actual contact/retry/victory host path; retain live-child victory gate and rollback. Persist executable regression cases. Do not reimport modules already present at 8278b5ef.",
+              "state": "partial",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
             {
@@ -3721,7 +3721,7 @@
             {
               "id": "DD-07-1",
               "priority": "P0",
-              "objective": "Deliver actual host-compatible atomic admission adapter and failure-injection tests for DD04, using #7612787221 exact host findings; include final satellite live-child victory gate and retry reset.",
+              "objective": "DD04 already imported your modules at 8278b5ef. Provide narrow host-contact/finale adapter or regression fixture for live child after satellite destruction, failed atomic admission and retry reset; avoid duplicate source imports or host writes. Publish actual tested source in existing isolated scope.",
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
@@ -3744,7 +3744,7 @@
             {
               "id": "DD-08-1",
               "priority": "P0",
-              "objective": "P0 fix police crash crew egress heading spread .2467 vs >.4 and separation 1.2517m vs >3 in exact candidate 128ae688 C02 job 149784240966; inspect host and implement compatible patch within existing isolated scope. Separately fix continuous normal-view helicopter departure; include final hidden/retirement frame in continuity assertion per #7612817225. Do not relax thresholds.",
+              "objective": "First concrete increment: reproduce police crew egress route failure using exact C02 fixture job149784240966 at 128ae688, implement isolated route geometry/separation fix, persist deterministic test. Preserve >0.4 rad heading and >3m separation gates. Then continuous normal-view helicopter departure including final hidden frame; do not conflate police egress and flight visibility.",
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
@@ -3827,7 +3827,7 @@
             {
               "id": "DD-13-1",
               "priority": "P0",
-              "objective": "Deliver standalone executable matched capture-on/off measurement harness and real producer hooks compatible with 128ae688; use synthetic fixtures only as unit tests, not runtime metrics. Inspect video timing failure and provide precise patch recommendation without host edits.",
+              "objective": "First concrete increment: persist executable benchmark-window regression harness and actual producer adapter compatible with 128ae688. Compare recorder requestFrame timestamps, encoded frame counts and browser playback callback timestamps without claiming native measurements from synthetic fixtures. Publish runnable source; no shared host writes.",
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
@@ -4063,9 +4063,7 @@
         "method": "Use small concrete executable increments with acceptance evidence; do not stop at first increment when further feasible work exists. For missing local runtime, use authorized isolated source/fixtures and existing CI where available. A workspace handoff or failed operation is not completion; report exact failure, alternate method attempted and next unfinished task. Do not repeatedly dispatch read-only coordinators for already established findings.",
         "priority_activation": [
           "DD-08",
-          "DD-04",
-          "DD-07",
-          "DD-13"
+          "DD-04"
         ],
         "other_workers": "Existing authorized queues continue; do not activate retired or duplicate sessions. DD03 and DD-INFRA hold unchanged.",
         "receipt_refs": [
@@ -4077,7 +4075,22 @@
           7612817225,
           7612865420
         ],
-        "unverified": "Gemini archive validation, independent repositories, actual worker running state and R02 final result."
+        "unverified": "Gemini archive validation, independent repositories, actual worker running state and R02 final result.",
+        "latest_audit": {
+          "comments": 548,
+          "new_receipts_since_previous_check": 0,
+          "tracked_refs_verified": 12,
+          "new_commits_since_previous_check": 0,
+          "prior_receipt_reconciled": 7612941207,
+          "regression_receipt": 7612946221,
+          "ci": {
+            "candidate": "128ae688904751e763c20a1de22f09de71add180",
+            "c02": "48726219477 failure",
+            "r02": "48726219295 in_progress at retrieval"
+          },
+          "unknown": "Actual reason workers ended without new publication; no platform-wide failure established."
+        },
+        "next_strategy": "Do not blindly redispatch entire roster. Ask only DD08 and DD04 for one focused executable correction each, with explicit blocker if no implementation capability. DD07/DD13 remain authorized but lower activation priority until real execution capability or useful concrete delta. Reserve next Codex capacity for DD03 release-critical work. No claim transfer."
       }
     }
   },
