@@ -90,7 +90,8 @@
       "unity_portability": "Required sidecars remain in force."
     },
     "resource_override_20261209": "Current v2 resource policy controls: Codex on hold per owner December 11 01:20 EST; Antigravity suspended; preserve existing assignments.",
-    "v2_current": "director_notes.operating_system_v2 and director/OPERATING-SYSTEM-V2.md supersede conflicting historical procedural dispatch instructions. Manual owner activation still required where applicable; new scope/authority/cost requires approval."
+    "v2_current": "director_notes.operating_system_v2 and director/OPERATING-SYSTEM-V2.md supersede conflicting historical procedural dispatch instructions. Manual owner activation still required where applicable; new scope/authority/cost requires approval.",
+    "v3_current": "director_notes.operating_system_v3 controls resource allocation and activation; activation_mode on current queues overrides legacy ready labels for dispatch. No automated launch; existing exclusive authority and prior holds remain."
   },
   "assignments": [
     {
@@ -3590,12 +3591,12 @@
       "succession_receipt": 7609022233,
       "precedence": "Current v2 procedure supersedes historical procedural dispatch gates; all existing exclusive claims, branch scope, production-write restrictions, resource holds and release safety remain. Current queue overrides stale prompt priorities; never infer new write authority.",
       "resource_policy": {
-        "Codex": "Prior owner exhaustion hold remains until owner confirms quota and resumes existing DD03 task. Expected reset approx 06:27 EST per owner estimate; not independently verified. Prioritize DD03; defer DD-INFRA activation until release-critical needs permit. No automatic launches or transfers.",
+        "Codex": "Conservation mode: DD03 existing exclusive Codex assignment is the sole routine Codex activation, only when owner confirms availability. DD-INFRA reserve, no automatic activation or transfer.",
         "Antigravity": "suspended",
-        "Gemini": "external portable deliverables; no repo write grant",
-        "ChatGPT": "existing authorized scope only"
+        "Gemini": "DD20 external on demand, non-overlapping portable development and QA, no direct repository writes.",
+        "ChatGPT": "DD00 on demand, DD04 selectively on demand within existing authority. All other specialists reserve; do not routinely activate. No expansion of existing scope."
       },
-      "queue_revision": "v2-005",
+      "queue_revision": "v3-001",
       "pins_note": "Last observed checkpoints, not freshly verified in this transaction; workers must verify actual remote head and own lineage once. No acceptance inferred.",
       "queues": [
         {
@@ -3626,7 +3627,8 @@
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
-          ]
+          ],
+          "activation_mode": "active_on_demand"
         },
         {
           "worker": "DD-INFRA",
@@ -3656,7 +3658,8 @@
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
-          ]
+          ],
+          "activation_mode": "reserve_hold"
         },
         {
           "worker": "DD-04",
@@ -3686,7 +3689,8 @@
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
-          ]
+          ],
+          "activation_mode": "active_on_demand"
         },
         {
           "worker": "DD-06",
@@ -3709,7 +3713,8 @@
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
-          ]
+          ],
+          "activation_mode": "reserve_hold"
         },
         {
           "worker": "DD-07",
@@ -3732,7 +3737,8 @@
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
-          ]
+          ],
+          "activation_mode": "reserve_hold"
         },
         {
           "worker": "DD-08",
@@ -3762,7 +3768,8 @@
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
-          ]
+          ],
+          "activation_mode": "reserve_hold"
         },
         {
           "worker": "DD-10",
@@ -3792,7 +3799,8 @@
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
-          ]
+          ],
+          "activation_mode": "reserve_hold"
         },
         {
           "worker": "DD-12",
@@ -3815,7 +3823,8 @@
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
-          ]
+          ],
+          "activation_mode": "reserve_hold"
         },
         {
           "worker": "DD-13",
@@ -3845,7 +3854,8 @@
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
-          ]
+          ],
+          "activation_mode": "reserve_hold"
         },
         {
           "worker": "DD-41",
@@ -3868,7 +3878,8 @@
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
-          ]
+          ],
+          "activation_mode": "reserve_hold"
         },
         {
           "worker": "DD-40",
@@ -3891,7 +3902,8 @@
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
-          ]
+          ],
+          "activation_mode": "reserve_hold"
         },
         {
           "worker": "DD-09",
@@ -3907,7 +3919,8 @@
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
-          ]
+          ],
+          "activation_mode": "reserve_hold"
         },
         {
           "worker": "DD-20",
@@ -3923,7 +3936,8 @@
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
-          ]
+          ],
+          "activation_mode": "active_on_demand"
         },
         {
           "worker": "Explorer",
@@ -3939,7 +3953,8 @@
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
-          ]
+          ],
+          "activation_mode": "reserve_hold"
         },
         {
           "worker": "Asset Acquisition",
@@ -3955,7 +3970,8 @@
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
-          ]
+          ],
+          "activation_mode": "reserve_hold"
         },
         {
           "worker": "Broad Street Autonomous Development",
@@ -3971,7 +3987,8 @@
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
-          ]
+          ],
+          "activation_mode": "reserve_hold"
         },
         {
           "worker": "Physics & Effects Coordination",
@@ -3987,7 +4004,8 @@
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
-          ]
+          ],
+          "activation_mode": "reserve_hold"
         },
         {
           "worker": "Gameplay Coordination",
@@ -4003,7 +4021,8 @@
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
-          ]
+          ],
+          "activation_mode": "reserve_hold"
         },
         {
           "worker": "DD-30",
@@ -4019,7 +4038,8 @@
               "state": "open",
               "acceptance": "Concrete novel source-level findings and exact evidence; no duplicate audit."
             }
-          ]
+          ],
+          "activation_mode": "reserve_hold"
         },
         {
           "worker": "DD-11",
@@ -4035,7 +4055,8 @@
               "state": "open",
               "acceptance": "Concrete novel source-level findings and exact evidence; no duplicate audit."
             }
-          ]
+          ],
+          "activation_mode": "reserve_hold"
         }
       ],
       "continuous_improvement": {
@@ -4063,7 +4084,8 @@
         "method": "Use small concrete executable increments with acceptance evidence; do not stop at first increment when further feasible work exists. For missing local runtime, use authorized isolated source/fixtures and existing CI where available. A workspace handoff or failed operation is not completion; report exact failure, alternate method attempted and next unfinished task. Do not repeatedly dispatch read-only coordinators for already established findings.",
         "priority_activation": [
           "DD-03",
-          "DD-04"
+          "DD-04",
+          "DD-20"
         ],
         "other_workers": "Existing authorized queues continue; do not activate retired or duplicate sessions. DD03 and DD-INFRA hold unchanged.",
         "receipt_refs": [
@@ -4088,8 +4110,150 @@
           "codex": "owner quota confirmation outstanding",
           "independent_repositories": "not independently reconciled in this audit"
         },
-        "next_strategy": "Owner resumes existing DD03 Codex if available; use first capacity on playable release gates, not infrastructure refactoring. Parallel DD04 regular ChatGPT targeted Wave15/atomic boss correction. Keep DD08 existing claim; DD03 may repair its canonical host within existing integration authority, no competing specialist writes. No blind coordinator redispatch. Request GEM05 archive only if available."
+        "next_strategy": "Owner-approved v3 conservation mode controls. Concentrate on canonical Evaluation06 delivery; no routine reserve activation, repetitive audits or new coordinator sessions. Review on owner return after 24 hours; no automatic restart."
       }
+    },
+    "operating_system_v3": {
+      "status": "active",
+      "revision": "v3-001",
+      "owner_approval": "Owner approved consolidation and suspension of all five scheduled tasks in successor Director conversation on 2026-12-11.",
+      "precedence": "V3 controls activation and resource allocation over older instructions. V2 handbook remains standing authority and continuity reference except conflicting activation instructions. Existing branch ownership, claims, read-only restrictions, resource holds, rollback and acceptance gates unchanged. No authority transfers or merges.",
+      "active_roster": [
+        {
+          "worker": "DD-00",
+          "role": "On-demand Director, incremental reconciliation, low-overhead administrative work"
+        },
+        {
+          "worker": "DD-03",
+          "role": "Sole routine Codex developer, canonical integration and playable delivery; owner-confirmed quota and activation required"
+        },
+        {
+          "worker": "DD-04",
+          "role": "Selective targeted gameplay implementation, existing isolated scope"
+        },
+        {
+          "worker": "DD-20",
+          "role": "External Gemini independent portable engineering and QA; avoid overlapping DD03/DD04 assignments"
+        }
+      ],
+      "reserve_policy": "All other workers and independent projects paused from routine activation; preserve code, conversations, exact ownership and unfinished queues. Existing tasks that are running are not remotely terminated by this policy. DD00 may propose targeted activation when justified by release-critical deliverable and available resources; owner activation required. No standing automatic resumption.",
+      "prior_queue_status": [
+        {
+          "worker": "DD-03",
+          "status": "hold_codex"
+        },
+        {
+          "worker": "DD-INFRA",
+          "status": "hold_codex"
+        },
+        {
+          "worker": "DD-04",
+          "status": "ready"
+        },
+        {
+          "worker": "DD-06",
+          "status": "ready"
+        },
+        {
+          "worker": "DD-07",
+          "status": "ready"
+        },
+        {
+          "worker": "DD-08",
+          "status": "ready"
+        },
+        {
+          "worker": "DD-10",
+          "status": "ready"
+        },
+        {
+          "worker": "DD-12",
+          "status": "ready"
+        },
+        {
+          "worker": "DD-13",
+          "status": "ready"
+        },
+        {
+          "worker": "DD-41",
+          "status": "ready"
+        },
+        {
+          "worker": "DD-40",
+          "status": "reconcile_scope"
+        },
+        {
+          "worker": "DD-09",
+          "status": "read_only"
+        },
+        {
+          "worker": "DD-20",
+          "status": "external"
+        },
+        {
+          "worker": "Explorer",
+          "status": "existing_scope"
+        },
+        {
+          "worker": "Asset Acquisition",
+          "status": "existing_scope"
+        },
+        {
+          "worker": "Broad Street Autonomous Development",
+          "status": "existing_scope"
+        },
+        {
+          "worker": "Physics & Effects Coordination",
+          "status": "read_only"
+        },
+        {
+          "worker": "Gameplay Coordination",
+          "status": "read_only"
+        },
+        {
+          "worker": "DD-30",
+          "status": "read_only"
+        },
+        {
+          "worker": "DD-11",
+          "status": "read_only"
+        }
+      ],
+      "scheduled_tasks": {
+        "state": "paused",
+        "verified_update_success": true,
+        "titles": [
+          "Preview 13 Director & QA",
+          "Preview 13 Physics & Effects",
+          "Preview 13 Gameplay Coordinator",
+          "Dragon Defense Asset Acquisition",
+          "Broad Street Autonomous Development"
+        ],
+        "max_scheduled_occurrences_avoided_per_day": 120,
+        "actual_usage_savings": "unknown"
+      },
+      "experiment": {
+        "duration_hours": 24,
+        "baseline": {
+          "source": "owner screenshot at 11:08 local on 2026-12-11",
+          "five_hour_remaining_percent": 32,
+          "weekly_remaining_percent": 42,
+          "weekly_reset_display": "6 days",
+          "five_hour_reset_display": "4 hours",
+          "credits": 0
+        },
+        "metrics": [
+          "usage percentage points consumed within same allowance window",
+          "verified playable releases",
+          "accepted release gates",
+          "useful source and executed regression tests",
+          "owner administrative interactions",
+          "zero-output executions"
+        ],
+        "rules": "Record reset events separately; no attribution of account-wide usage to specific worker without evidence. Compare observed output and usage, not commit counts alone. No automatic reactivation at 24 hours; assess on owner return."
+      },
+      "release_target": "Evaluation06: full real automatic cumulative video benchmark, verified decoder and playback, scenario timeouts resolved, continuous normal-view rescue plus police egress correction, package/startup integrity and compatible specialist intake. Preserve Evaluation04 rollback and protected staging.",
+      "continuity": "Successor Directors must read director/OPERATING-SYSTEM-V2.md and this v3 note before dispatch. Do not reactivate reserve by reading legacy ready flags alone; activation_mode is controlling."
     }
   },
   "progress_baseline": {
