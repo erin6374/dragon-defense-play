@@ -79,6 +79,14 @@ try{
     // advanceSimulation(120) advances only two seconds, not six.
     // Never award another escape until a new transport is actually loaded.
     for(let i=0;i<escort.TOTAL_RUNS+1&&q.evacuationStats().active;i++){
+     const approach=q.evacuationStats();
+     if(approach.phase==='approach'){
+      for(let j=0;j<3&&q.evacuationStats().phase==='approach';j++)q.advanceSimulation(120);
+      const landed=q.evacuationStats();
+      if(landed.phase!=='loading'||landed.aircraftId!==approach.aircraftId||landed.chopperPos[1]>=approach.chopperPos[1]){
+       throw Error('Approaching transport did not land with a stable aircraft ID '+JSON.stringify({approach,landed}));
+      }
+     }
      const before=q.evacuationStats();
      if(!['loading','escort'].includes(before.phase))throw Error('Unexpected transport phase '+JSON.stringify(before));
      q.triggerChopperEscape();

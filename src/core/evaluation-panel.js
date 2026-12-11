@@ -38,6 +38,8 @@ export function installEvaluationPanel(panel,host){
  status.textContent='Record gameplay and HUD, then download the video evidence ZIP. Keep this tab visible.';
  section.append(heading,recent,full,select,individual,status);
  panel.append(section);
+ const lastDownload=document.createElement('a');lastDownload.textContent='Download last evidence ZIP';lastDownload.hidden=true;
+ section.append(lastDownload);
  const controls=[recent,full,individual,select];
  const progress=document.createElement('output');
  progress.id='evaluation-progress';progress.hidden=true;
@@ -52,7 +54,7 @@ export function installEvaluationPanel(panel,host){
   const started=new Date().toISOString();
   const boot=window.__DD_EVAL_BOOT;
   const began=boot?.started??performance.now();
-  let bytes=0,fatal=null,session=null,audio=null,audioState=null,startupVideo=null;
+  let bytes=0,fatal=null,session=null,audio=null,audioState=null,startupVideo=null,output;
   const setStatus=value=>{status.textContent=progress.textContent=value;};
   try{
    await qa.combinedReadiness();
@@ -67,7 +69,7 @@ export function installEvaluationPanel(panel,host){
    }
    const initial=telemetry(),software=initial.provenance.renderer.software===true;
    const fps=software?12:30;
-   const output=createEvidenceCanvas({software});
+   output=createEvidenceCanvas({software,renderer});
    audio=host.recordAudio();
    panel.hidden=true;
    for(const scenario of selected){
@@ -89,7 +91,7 @@ export function installEvaluationPanel(panel,host){
     }
     function trace(name,value){(traces[name]??=[]).push(value);}
     function paint(caption){
-     output.paint({source:renderer.domElement,chapter:label,status:caption,timestamp:performance.now()-began,
+     output.paint({chapter:label,status:caption,timestamp:performance.now()-began,
       signals:[marker]});
     }
     const maximum=performance.now()+Math.max(95000,scenario.seconds*9500);
@@ -113,13 +115,14 @@ export function installEvaluationPanel(panel,host){
       if(stepCount>3)qa.advanceSimulation(stepCount-3);
       qa.renderFrame(null,Math.min(.05,dt));
       const submitted=performance.now();
-      drawCalls.push(renderer.info.render.calls);
+      const sceneDrawCalls=renderer.info.render.calls;
+      drawCalls.push(sceneDrawCalls);
       if(capture){
        paint(row.error??'Live game and HUD');
        if(recorder.frame(true)){
         if(lastFrame!==undefined)frameTimes.push(submitted-lastFrame);
         lastFrame=submitted;
-        capturedDrawCalls+=renderer.info.render.calls;measuredFrames++;
+        capturedDrawCalls+=sceneDrawCalls;measuredFrames++;
        }
        if(id==='launch'&&!pendingScreenshot){
         pendingScreenshot=new Promise(resolve=>output.canvas.toBlob(resolve,'image/png'));
@@ -188,7 +191,7 @@ export function installEvaluationPanel(panel,host){
      }
      row.endMs=Math.round(performance.now()-began);
      const timing=frameTimes.sort((a,b)=>a-b);
-     row.performance={captureFps:row.video?1000*row.gameFrames/row.video.durationMs:null,
+     row.performance={submittedFps:row.video?1000*row.gameFrames/row.video.durationMs:null,
       frameMs:{p50:quantile(timing,.5),p95:quantile(timing,.95),p99:quantile(timing,.99)},
       meanDrawCalls:measuredFrames?capturedDrawCalls/measuredFrames:null};
      console.info('Evaluation06 '+id+' '+(row.passed?'PASS':row.error));
@@ -197,13 +200,14 @@ export function installEvaluationPanel(panel,host){
   }catch(error){fatal=String(error);}
   finally{
    release();
+   output?.dispose();
    audioState=audio?.state()??'unavailable';audio?.stop();
    try{session=telemetry();}catch(error){fatal??=String(error);}
    const missing=selected.filter(scenario=>!results.some(row=>row.id===scenario.id)).map(scenario=>scenario.id);
    const report={schema:2,baseline:evaluationBaseline,mode,started,seed:evaluationSeed,session,
     scope:'Production renderer and live gameplay HUD. Chapters record continuously during simulated play; explicitly staged setups are assisted.',
     flags:Object.fromEntries(new URLSearchParams(location.search)),startup:startupTrace(),audioContext:audioState,
-    passed:!fatal&&!missing.length&&!boot?.error&&!startupVideo?.error&&results.every(row=>row.passed),fatal,missing,results,
+    passed:!fatal&&!missing.length&&!boot?.error&&!startupVideo?.error&&(!boot||Boolean(startupVideo))&&results.every(row=>row.passed),fatal,missing,results,
     startupVideo,startupRecordingError:boot?.error??startupVideo?.error??null,
     files:Object.fromEntries(Object.entries(files).map(([name,data])=>[name,{bytes:data.length}]))};
    files['report.json']=json(report);
@@ -212,8 +216,9 @@ export function installEvaluationPanel(panel,host){
    try{
     const archive=zipSync(files,{level:0});
     const url=URL.createObjectURL(new Blob([archive],{type:'application/zip'}));
-    const link=document.createElement('a');link.href=url;link.download='dragon-defense-evaluation06-'+mode+'.zip';link.click();
-    setTimeout(()=>URL.revokeObjectURL(url),15000);
+    if(!lastDownload.hidden)URL.revokeObjectURL(lastDownload.href);
+    lastDownload.href=url;lastDownload.download='dragon-defense-evaluation06-'+mode+'.zip';
+    lastDownload.hidden=false;lastDownload.click();
     setStatus((report.passed?'Passed. ':'Review required. ')+'Evidence ZIP downloaded.');
    }catch(error){setStatus('Could not export evidence ZIP: '+String(error));}
    running=false;

@@ -1,25 +1,31 @@
-// Composite the finished production WebGL frame and the live DOM HUD. The
-// MediaStream belongs to this canvas, so capture never asks to share a tab.
+import * as THREE from 'three';
+
+// Draw the live HUD over the game's own backbuffer. Capturing that buffer
+// avoids synchronously copying a WebGL frame into an unrelated 2D canvas.
 export const videoMimeTypes = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
 export const videoBudget = 144 * 1024 * 1024;
 
 const concise = node => node?.innerText.trim().replace(/\s+/g,' ') ?? '';
 const elapsed = ms => (ms/1000).toFixed(1)+'s';
 
-export function createEvidenceCanvas({software=false}={}) {
+export function createEvidenceCanvas({software=false,renderer}={}) {
  const canvas=document.createElement('canvas');
  canvas.width=software?960:1280;
  canvas.height=software?540:720;
- const ctx=canvas.getContext('2d',{alpha:false});
+ const ctx=canvas.getContext('2d',{alpha:Boolean(renderer)});
  const {width,height}=canvas;
- function paint({source,chapter,status,timestamp,signals=[]}){
-  ctx.fillStyle='#081323';
-  ctx.fillRect(0,0,width,height);
-  if(source?.width&&source.height){
-   const scale=Math.min(width/source.width,height/source.height);
-   const w=source.width*scale,h=source.height*scale;
-   ctx.drawImage(source,(width-w)/2,(height-h)/2,w,h);
-  }
+ let scene,camera,texture,geometry,material;
+ if(renderer){
+  scene=new THREE.Scene();camera=new THREE.OrthographicCamera(-1,1,1,-1,0,2);camera.position.z=1;
+  texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+  texture.generateMipmaps=false;texture.minFilter=THREE.LinearFilter;
+  geometry=new THREE.PlaneGeometry(2,2);
+  material=new THREE.MeshBasicMaterial({map:texture,transparent:true,depthTest:false,depthWrite:false,toneMapped:false});
+  scene.add(new THREE.Mesh(geometry,material));
+ }
+ function paint({chapter,status,timestamp,signals=[]}){
+  if(renderer)ctx.clearRect(0,0,width,height);
+  else{ctx.fillStyle='#081323';ctx.fillRect(0,0,width,height);}
   ctx.fillStyle='#081323ed';
   ctx.fillRect(0,0,width,78);
   ctx.fillRect(0,height-64,width,64);
@@ -49,8 +55,14 @@ export function createEvidenceCanvas({software=false}={}) {
    for(const [i,line] of lines.entries())ctx.fillText(line,width/2,(height-box)/2+30+i*28,width*.59);
    ctx.textAlign='left';
   }
+  if(renderer){
+   texture.needsUpdate=true;
+   const clear=renderer.autoClear,autoReset=renderer.info.autoReset;
+   renderer.autoClear=false;renderer.info.autoReset=false;
+   try{renderer.render(scene,camera);}finally{renderer.autoClear=clear;renderer.info.autoReset=autoReset;}
+  }
  }
- return {canvas,paint};
+ return {canvas:renderer?.domElement??canvas,paint,dispose(){texture?.dispose();geometry?.dispose();material?.dispose();}};
 }
 
 export function startEvidenceVideo(canvas,{budget,fps=30,audioTrack}){

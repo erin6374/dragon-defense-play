@@ -118,11 +118,12 @@ async function launch() {
   if(values['require-panel']){
     await page.evaluate(()=>window.__DD_PERF_UI.open());
     try{
-      await page.getByRole('button',{name:'Run New Features'}).waitFor();
-      await page.getByRole('button',{name:'Run Full Benchmark'}).waitFor();
-      await page.getByRole('combobox',{name:'Benchmark scenario'}).selectOption('launch');
+      const lab=page.locator('#performance-lab-panel');
+      await lab.getByRole('button',{name:'Run New Features'}).waitFor();
+      await lab.getByRole('button',{name:'Run Full Benchmark'}).waitFor();
+      await lab.getByRole('combobox',{name:'Benchmark scenario'}).selectOption('launch');
       const [panelFile]=await Promise.all([page.waitForEvent('download',{timeout:90000}),
-        page.getByRole('button',{name:'Run selected scenario'}).click({noWaitAfter:true,timeout:90000})]);
+        lab.getByRole('button',{name:'Run selected scenario'}).click({noWaitAfter:true,timeout:90000})]);
       const panelPath=join(out,'panel-feature-benchmark.zip');
       await panelFile.saveAs(panelPath);
       const files=unzipSync(new Uint8Array(await readFile(panelPath)));
