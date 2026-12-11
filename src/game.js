@@ -4533,12 +4533,15 @@ function updateMeteorEncounter(dt){
   sound('warning');
  }
  const entry=encounter.entries[encounter.entries.length-remaining];
+ const trace=waveStats.at(-1)?.progression;
+ if(trace)trace.pending=remaining;
  spawnTimer=Math.max(0,entry.time-encounter.clock);
  if(spawnTimer>0)return;
  // Reserve a second slot per parent so every planned shard can enter play.
- if(reservedMeteorSlots()+(entry.stage==='parent'?2:1)>MAX_PLAYABLE_METEORS)return;
+ if(reservedMeteorSlots()+(entry.stage==='parent'?2:1)>MAX_PLAYABLE_METEORS){if(trace)trace.capacityWaitSeconds+=dt;return;}
  launchBarrageRock(entry);
  remaining--;
+ if(trace){trace.admitted++;trace.pending=remaining;trace.lastAdmissionSeconds=encounter.clock;}
 }
 
 function spawnMeteor(random=Math.random,opening=null,variation=Math.random){
@@ -5419,7 +5422,10 @@ function updateWaveProgress(dt,rally=rallyLoop){
    return;
   }
  }
- if(meteors.some(m=>!m.grounded)||secondaryEscortTimer>0||evacuationChapter?.isActive()){between=0;return;}
+ const liveThreat=meteors.some(m=>!m.grounded), escortPending=secondaryEscortTimer>0||evacuationChapter?.isActive();
+ const trace=waveStats.at(-1)?.progression;
+ if(liveThreat||escortPending){if(trace){if(liveThreat)trace.liveThreatWaitSeconds+=dt;if(escortPending)trace.escortWaitSeconds+=dt;}between=0;return;}
+ if(trace&&trace.clearAt===null)trace.clearAt=elapsed;
  const previous=between;
  if(previous===0){
   sound('waveWin');
@@ -5448,7 +5454,7 @@ function newWave(){waveClearZoomBlend=0.0;const chapterIndex=(wave<=5?1:wave<=10
  if(impactMarker)impactMarker.visible=false;
  for(let i=cars.length-1;i>=0;i--)if(cars[i].frozen){recycleCar(cars[i]);cars.splice(i,1)}
  updateAtmosphere();sessionStats.highestWave=Math.max(sessionStats.highestWave,wave);
- const entry={wave,startedAt:Math.round(elapsed),scoreAtStart:score};
+ const entry={wave,startedAt:Math.round(elapsed),scoreAtStart:score,progression:{pending:0,admitted:0,capacityWaitSeconds:0,liveThreatWaitSeconds:0,escortWaitSeconds:0,lastAdmissionSeconds:null,clearAt:null}};
  if(rallyLoop)entry.rallyStart={intercepts:sessionStats.intercepts,schoolHealth:hp,blockHealth:neighborhoodHealth()};
  waveStats.push(entry);
  if(wave>1&&(!rallyLoop||waveStats.length>1)){const saved=neighborhood.targetBuildings.filter(b=>b.damage<.05&&(!rallyLoop||!b.background)).length;
