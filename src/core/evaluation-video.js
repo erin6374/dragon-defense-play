@@ -65,17 +65,29 @@ export function createEvidenceCanvas({software=false,renderer}={}) {
  return {canvas:renderer?.domElement??canvas,paint,dispose(){texture?.dispose();geometry?.dispose();material?.dispose();}};
 }
 
-export function startEvidenceVideo(canvas,{budget,fps=30,audioTrack}){
- if(typeof MediaRecorder==='undefined'||!canvas.captureStream)throw Error('Video recording is unavailable in this browser');
+export function startEvidenceVideo(canvas,{budget,fps=30,audioTrack,preferFrameWriter=false}){
+ if(typeof MediaRecorder==='undefined')throw Error('Video recording is unavailable in this browser');
  const type=videoMimeTypes.find(mime=>MediaRecorder.isTypeSupported(mime));
  if(!type)throw Error('No supported WebM or MP4 encoder');
- const stream=canvas.captureStream(0);
+ let stream,writer;
+ if(preferFrameWriter&&typeof MediaStreamTrackGenerator==='function'&&typeof VideoFrame==='function'){
+  const video=new MediaStreamTrackGenerator({kind:'video'});
+  writer=video.writable.getWriter();
+  stream=new MediaStream([video]);
+ }else{
+  if(!canvas.captureStream)throw Error('Canvas recording is unavailable in this browser');
+  stream=canvas.captureStream(0);
+ }
  if(audioTrack?.readyState==='live')stream.addTrack(audioTrack.clone());
  const [track]=stream.getVideoTracks();
- if(!track?.requestFrame){stream.getTracks().forEach(item=>item.stop());throw Error('Manual canvas video frames are unavailable');}
+ if(!writer&&!track?.requestFrame){stream.getTracks().forEach(item=>item.stop());throw Error('Manual canvas video frames are unavailable');}
+ function release(){
+  writer?.releaseLock();
+  stream.getTracks().forEach(item=>item.stop());
+ }
  let recorder;
  try{recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:1050000});}
- catch(error){stream.getTracks().forEach(item=>item.stop());throw error;}
+ catch(error){release();throw error;}
  const chunks=[];
  let bytes=0,frames=0,gameFrames=0,error=null;
  const began=performance.now();
@@ -93,7 +105,7 @@ export function startEvidenceVideo(canvas,{budget,fps=30,audioTrack}){
  });
  recorder.addEventListener('error',event=>{error=event.error?.message||'Video recorder error';});
  recorder.addEventListener('stop',()=>finish(),{once:true});
- try{recorder.start(500);}catch(cause){stream.getTracks().forEach(item=>item.stop());throw cause;}
+ try{recorder.start(500);}catch(cause){release();throw cause;}
  let lastFrame=-Infinity;
  return {
   frame(game=false){
@@ -101,17 +113,20 @@ export function startEvidenceVideo(canvas,{budget,fps=30,audioTrack}){
    if(recorder.state!=='recording')throw Error('Video recorder stopped early');
    const now=performance.now();
    if(now-lastFrame<1000/fps-2)return false;
-   track.requestFrame(); lastFrame=now;frames++;if(game)gameFrames++;
-   return true;
+   lastFrame=now;
+   const counted=()=>{frames++;if(game)gameFrames++;return true;};
+   if(!writer){track.requestFrame();return counted();}
+   const videoFrame=new VideoFrame(canvas,{timestamp:Math.round(now*1000)});
+   return writer.write(videoFrame).then(counted).finally(()=>videoFrame.close());
   },
   async stop(){
-   if(recorder.state!=='inactive')recorder.stop();
+   if(recorder.state!=='inactive'){recorder.requestData();recorder.stop();}
    let timer;
-   await Promise.race([stopped,new Promise(resolve=>{timer=setTimeout(()=>{error??='Video finalization timed out';resolve();},5000);})]);
-   clearTimeout(timer);stream.getTracks().forEach(item=>item.stop());
+   await Promise.race([stopped,new Promise(resolve=>{timer=setTimeout(()=>{error??='Video finalization timed out';resolve();},15000);})]);
+   clearTimeout(timer);release();
    const mime=recorder.mimeType||type;
    return {blob:new Blob(chunks,{type:mime}),mime,extension:mime.startsWith('video/mp4')?'mp4':'webm',
-    frames,gameFrames,durationMs:Math.round(performance.now()-began),error};
+    frames,gameFrames,durationMs:Math.round(performance.now()-began),error,backend:writer?'video-frame-writer':'canvas-capture-stream'};
   }
  };
 }

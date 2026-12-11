@@ -6,8 +6,9 @@ import {pathToFileURL} from 'node:url';
 import {strFromU8,unzipSync} from '../vendor/three/examples/jsm/libs/fflate.module.js';
 import {selectEvaluationScenarios} from '../src/core/evaluation-scenarios.js';
 
-const [address,source,out='qa-output/evaluation06']=process.argv.slice(2);
+const [address,source,out='qa-output/evaluation06',...focused]=process.argv.slice(2);
 assert.match(source??'',/^[a-f0-9]{40}$/);
+execFileSync('ffprobe',['-version'],{stdio:'ignore'});
 await mkdir(out,{recursive:true});
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const browser=await chromium.launch({
@@ -17,7 +18,7 @@ const browser=await chromium.launch({
 
 function parse(files,name){return JSON.parse(strFromU8(files[name]));}
 async function evidence(page,mode,url){
- const pending=page.waitForEvent('download',{timeout:(mode==='full'?78:6)*60*1000});
+ const pending=page.waitForEvent('download',{timeout:(mode==='full'?110:mode==='partial'?6:30)*60*1000});
  await page.goto(url,{waitUntil:'domcontentloaded'});
  if(mode==='full'){
   await page.waitForFunction(()=>window.__DD_COMBINED_READY===true,null,{timeout:150000});
@@ -97,12 +98,30 @@ async function verifyFullExport(){
  return decoded;
 }
 
+async function verifyChapter(id){
+ const selected=selectEvaluationScenarios('individual',id,'panel');
+ const page=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
+ const url=new URL(address);
+ for(const [key,value] of Object.entries({qa:1,motion:1,benchmark:1,eval06:'individual',feature:id}))url.searchParams.set(key,value);
+ try{
+  const archive=await evidence(page,id,url.href);
+  const report=parse(archive,'report.json'),row=report.results[0];
+  assert.equal(report.session.provenance.package.sourceCommit,source);
+  assert.deepEqual(report.results.map(item=>item.id),selected.map(item=>item.id));
+  const clip=await decode(archive,row.video,2);
+  assert.equal(report.passed,true,JSON.stringify({id,error:row.error,performance:row.performance}));
+  return clip;
+ }finally{await page.close();}
+}
+
 try{
  const results={source};
- for(const [name,verify] of [['preserved',verifyFailureExport],['decoded',verifyFullExport]]){
+ const checks=focused.length?focused.map(id=>[id,id==='partial'?verifyFailureExport:()=>verifyChapter(id)]):
+  [['preserved',verifyFailureExport],['decoded',verifyFullExport]];
+ for(const [name,verify] of checks){
   try{results[name]=await verify();}
   catch(error){results[name+'Error']=String(error);console.error(error);}
   await writeFile(join(out,'video-acceptance.json'),JSON.stringify(results,null,2)+'\n');
  }
- assert.ok(results.preserved&&results.decoded,'One or more extracted-package video checks failed');
+ assert.ok(checks.every(([name])=>results[name]),'One or more extracted-package video checks failed');
 }finally{await browser.close();}

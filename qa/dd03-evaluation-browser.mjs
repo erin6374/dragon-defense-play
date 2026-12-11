@@ -134,27 +134,51 @@ async function launch() {
       assert.ok(files['launch.png'].length>0);
       const clip=panelReport.results[0].video;
       assert.ok(clip&&files[clip.file].length===clip.bytes&&panelReport.results[0].gameFrames>=2);
-      const playback=await page.evaluate(async({data,mime})=>{
-        const video=document.createElement('video');video.muted=true;
-        video.style.cssText='position:fixed;width:160px;height:90px;z-index:222;top:0;left:0';
-        const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(data),value=>value.charCodeAt(0))],{type:mime}));
-        video.src=url;document.body.append(video);
-        try{
-          await video.play();
-          return await new Promise((resolve,reject)=>{
-            const timer=setTimeout(()=>reject(Error('Recorded video did not decode two frames')),12000);
-            video.requestVideoFrameCallback(()=>video.requestVideoFrameCallback((_,frame)=>{
-              clearTimeout(timer);resolve({pts:frame.mediaTime,width:video.videoWidth,height:video.videoHeight});
-            }));
-          });
-        }finally{video.remove();URL.revokeObjectURL(url);}
-      },{data:Buffer.from(files[clip.file]).toString('base64'),mime:clip.mime});
+      const playback=await verifyVideoPlayback(page.context(),Buffer.from(files[clip.file]),clip.mime);
       assert.ok(playback.pts>0&&playback.width===clip.width&&playback.height===clip.height);
     }finally{
       await page.evaluate(()=>window.__DD_PERF_UI.close());
     }
   }
   return {architecture,client,timing:session.provenance.timing,frames};
+}
+
+async function verifyVideoPlayback(context,data,mime){
+  const viewer=await context.newPage();
+  try{
+    const url='http://recording.test/';
+    await viewer.route(url,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><video muted playsinline width="640"></video>'}));
+    await viewer.route(url+'clip',route=>route.fulfill({contentType:mime,body:data}));
+    await viewer.goto(url);
+    return await viewer.evaluate(async()=>{
+      const video=document.querySelector('video');
+      const frames=new Set();
+      let timer;
+      function frame(_,metadata){
+        frames.add(metadata.mediaTime);
+        if(frames.size<2)video.requestVideoFrameCallback(frame);
+      }
+      video.requestVideoFrameCallback(frame);
+      video.src='/clip';
+      try{
+        return await new Promise((resolve,reject)=>{
+          const check=()=>{
+            if(frames.size>=2){
+              clearInterval(timer);
+              resolve({pts:Math.max(...frames),width:video.videoWidth,height:video.videoHeight});
+            }else if(video.error||video.ended){
+              clearInterval(timer);
+              reject(Error('Video presented only '+frames.size+' distinct timestamps; media error '+(video.error?.code??'none')));
+            }
+          };
+          timer=setInterval(check,100);
+          setTimeout(()=>reject(Error('Video playback timed out with '+frames.size+' distinct timestamps')),75000);
+          video.playbackRate=3;
+          video.play().catch(reject);
+        });
+      }finally{clearInterval(timer);}
+    });
+  }finally{await viewer.close();}
 }
 
 async function destruction() {

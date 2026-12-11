@@ -89,7 +89,7 @@ export function installEvaluationPanel(panel,host){
      startMs:Math.round(chapterStart-began)};
     results.push(row);
     let recorder,marker=label,lastFrame,capturedDrawCalls=0;
-    let measuredFrames=0;
+    let measuredFrames=0, renderedFrames=0, plans=0, lastFrameTiming=null;
     let pendingScreenshot;
     function mark(value){
      marker=value;marks.push({label:value,offsetMs:Math.round(performance.now()-chapterStart)});
@@ -100,20 +100,21 @@ export function installEvaluationPanel(panel,host){
      output.paint({chapter:label,status:caption,timestamp:performance.now()-began,
       signals:[marker]});
     }
-    const maximum=performance.now()+Math.max(software?165000:60000,scenario.seconds*(software?12500:4000));
+    const maximum=performance.now()+Math.max(software?165000:60000,scenario.seconds*(software?fps*4200:4000)+45000);
     async function render(seconds,{dt=1/fps,before,after,until,capture=true,measure=false}={}){
      const count=Math.max(2,Math.ceil(seconds*fps));
+     plans+=count;
      const timings=[],drawCalls=[];
      const source=initial.provenance.package.sourceCommit;
      const metrics=measure&&source?createBenchmarkWindow({allowFixedStep:true,recording:()=>Boolean(recorder)}):null;
-     if(capture&&!recorder)recorder=startEvidenceVideo(output.canvas,{budget:videoBudget-bytes,fps,audioTrack:audio?.track});
+     if(capture&&!recorder)recorder=startEvidenceVideo(output.canvas,{budget:videoBudget-bytes,fps,audioTrack:audio?.track,preferFrameWriter:true});
      metrics?.start({source,scenario:id,seed:evaluationSeed,capture:capture?'on':'off',optimization:'off',
       preset:initial.graphics,backend:initial.provenance.renderer.renderer,
       viewport:renderer.domElement.width+'x'+renderer.domElement.height,plannedFrames:count});
      let previous=performance.now();
      for(let index=0;index<count;index++){
       if(stopped)throw Error('Run stopped by the player');
-      if(performance.now()>maximum)throw Error('Chapter exceeded its time budget');
+      if(performance.now()>maximum)throw Error('Chapter exceeded its time budget after '+renderedFrames+' frames at '+marker);
       if(document.hidden)throw Error('The game tab was hidden while recording');
       if(renderer.getContext().isContextLost())throw Error('The game renderer lost its WebGL context');
       const timestamp=Math.round(performance.now()-chapterStart);
@@ -124,10 +125,11 @@ export function installEvaluationPanel(panel,host){
       qa.renderFrame(null,Math.min(.05,dt));
       const submitted=performance.now();
       const sceneDrawCalls=renderer.info.render.calls;
+      renderedFrames++;
       drawCalls.push(sceneDrawCalls);
       if(capture){
        paint(row.error??'Live game and HUD');
-       if(recorder.frame(true)){
+       if(await recorder.frame(true)){
         if(lastFrame!==undefined)frameTimes.push(submitted-lastFrame);
         lastFrame=submitted;
         capturedDrawCalls+=sceneDrawCalls;measuredFrames++;
@@ -138,6 +140,7 @@ export function installEvaluationPanel(panel,host){
       }
       timings.push(submitted-previous);
       const phase=host.timing();
+      lastFrameTiming=phase;
       if(metrics&&phase)metrics.frame({...phase,frameMs:submitted-previous,
        captureMs:phase.captureMs+(capture?performance.now()-submitted:0),
        focused:document.hasFocus(),visible:!document.hidden,forced:true});
@@ -171,7 +174,7 @@ export function installEvaluationPanel(panel,host){
       try{
        if(!document.hidden){
         paint(row.passed?'Passed':row.error);
-        recorder.frame();
+        await recorder.frame();
         await wait(110);
        }
       }catch(error){row.error??=String(error);row.passed=false;}
@@ -182,7 +185,7 @@ export function installEvaluationPanel(panel,host){
         const file='videos/'+id+'.'+clip.extension;
         files[file]=new Uint8Array(await clip.blob.arrayBuffer());
         bytes+=files[file].length;
-        row.video={file,mime:clip.mime,durationMs:clip.durationMs,frames:clip.frames,
+        row.video={file,mime:clip.mime,backend:clip.backend,durationMs:clip.durationMs,frames:clip.frames,
          width:output.canvas.width,height:output.canvas.height,bytes:clip.blob.size};
        }
        if(clip.error||!clip.blob.size||clip.gameFrames<2){
@@ -203,7 +206,8 @@ export function installEvaluationPanel(panel,host){
      const timing=frameTimes.sort((a,b)=>a-b);
      row.performance={submittedFps:row.video?1000*row.gameFrames/row.video.durationMs:null,
       frameMs:{p50:quantile(timing,.5),p95:quantile(timing,.95),p99:quantile(timing,.99)},
-      meanDrawCalls:measuredFrames?capturedDrawCalls/measuredFrames:null};
+      meanDrawCalls:measuredFrames?capturedDrawCalls/measuredFrames:null,
+      renderedFrames,plannedFrames:plans,chapterBudgetMs:Math.round(maximum-chapterStart),lastFrameTiming};
      console.info('Evaluation06 '+id+' '+(row.passed?'PASS':row.error));
     }
     if(stopped||document.hidden||renderer.getContext().isContextLost()){

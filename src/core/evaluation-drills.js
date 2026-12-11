@@ -2,6 +2,8 @@ import {damageStages,evaluationSeed} from './evaluation-scenarios.js';
 import {districtSource,districtViews} from './evaluation-district-views.js';
 import {projectDefensePoint} from '../simulation/defense-zone.js';
 import {isBroadRoad} from '../simulation/road-corridors.js';
+import {verifyRescueFrame} from './evaluation-rescue-trace.js';
+import {CAMERA_MODES,CAMERA_MODE_ORDER} from '../rendering/adaptive-camera.js';
 
 const assert=(condition,message)=>{if(!condition)throw Error(message);};
 const element=id=>document.getElementById(id);
@@ -207,6 +209,53 @@ export function createEvaluationDrills(host){
    }
    return {admission,day:day.atmosphere,night:night.atmosphere,camera:qa.adaptiveCameraState(),stations,districtSource};
   },
+  async camera({show,mark,trace}){
+   reset(2);unwrap(qa.move(-16,19));
+   const initial=qa.adaptiveCameraState(),modes=[];
+   const onScreen=point=>Math.abs(point[0])<1&&Math.abs(point[1])<1&&point[2]>-1&&point[2]<1;
+   function frame(){
+    const state=qa.adaptiveCameraState(),order=qa.cameraFrameOrder(),projection=qa.cameraProjectionState();
+    const dragon=camera.position.clone().fromArray(qa.inputEvidence().dragon).project(camera).toArray();
+    const point=qa.snap().meteors.find(meteor=>!meteor.grounded);
+    const meteor=point?camera.position.clone().set(point.x,point.y,point.z).project(camera).toArray():null;
+    return {state,order,projection,atmosphere:qa.showcaseAtmosStats(),dragon,meteor};
+   }
+   try{
+    for(const mode of CAMERA_MODE_ORDER){
+     const preset=CAMERA_MODES[mode],previous=qa.cameraFrameOrder().renderPose??0;
+     qa.clearMeteors();host.stageDefenseMeteor(13,35,13);
+     qa.setAdaptiveCamera({enabled:true});qa.setAdaptiveCameraMode(mode,{immediate:true});
+     mark(preset.code+' · '+preset.label);
+     await show(1.3);
+     const sample=frame(),{state,order,projection,atmosphere}=sample;
+     trace('camera',sample);
+     assert(state.enabled&&state.mode===mode&&order.simPose===order.renderPose&&order.renderPose>previous&&
+      order.order==='pose-before-simulation'&&Math.abs(projection.fov-preset.fov)<.1,'Camera pose mismatch in '+mode);
+     assert(onScreen(sample.dragon)&&sample.meteor&&onScreen(sample.meteor),'Dragon or meteor outside '+mode);
+     assert(mode==='adaptive'?atmosphere.apertureWeight>.8&&atmosphere.visibleOutlines>0:
+      atmosphere.apertureWeight<.01&&atmosphere.visibleOutlines===0,'Aperture or outlines mismatch in '+mode);
+     modes.push(sample);
+    }
+    qa.setAdaptiveCameraMode('adaptive',{immediate:true});
+    qa.clearMeteors();host.stageDefenseMeteor(12,33,13);
+    const before=qa.inputEvidence().dragon,interceptions=telemetry().intercepts;
+    mark('Moving aim and interception');key('KeyD',true);
+    await show(1.9,{before:({index})=>{
+     const meteor=qa.snap().meteors.find(item=>!item.grounded);
+     if(index%3===0&&meteor&&aimAtMeteor(meteor))tap('Space');
+    }});
+    release();
+    assert(Math.abs(qa.inputEvidence().dragon[0]-before[0])>4&&telemetry().intercepts>interceptions,'No interception during camera tracking');
+    qa.setAdaptiveCamera({enabled:false,immediate:true});
+    mark('Legacy camera restored');await show(1.1);
+    const legacy=frame();trace('camera',legacy);
+    assert(!legacy.state.enabled&&legacy.order.order==='simulation-before-pose'&&Math.abs(legacy.projection.fov-52)<.1,'Legacy camera parity changed');
+    return {modes,legacy,interceptions:telemetry().intercepts-interceptions};
+   }finally{
+    release();qa.setAdaptiveCamera({enabled:initial.enabled,immediate:true});
+    qa.setAdaptiveCameraMode(initial.mode,{immediate:true});
+   }
+  },
   async street({show,mark}){
    reset(8);unwrap(qa.move(-20,12));unwrap(qa.labCrowd());
    unwrap(qa.spawnHelicopter(2));
@@ -261,9 +310,11 @@ export function createEvaluationDrills(host){
      if(s.phase==='idle')return;
      if(!phases.has(s.phase)){phases.add(s.phase);mark('Chinook '+s.phase);}
      crewId??=s.aircraftId;
-     if(index%2===0){samples.push({timestamp,...s});trace('aircraft',samples.at(-1));}
-     if(previous?.aircraftId===s.aircraftId&&previous.departure.visible&&s.departure.visible)
-      assert(distance(previous.chopperPos,s.chopperPos)<=4,'Chinook position jumped between frames');
+     if(index%2===0||previous?.departure.visible!==s.departure.visible){
+      samples.push({timestamp,...s});
+      trace('aircraft',samples.at(-1));
+     }
+     verifyRescueFrame(previous,s);
      if(['approach','loading','escort','safe_escaped'].includes(s.phase)&&s.inFrustum)
       assert(s.departure.visible,'Chinook disappeared inside the player view');
      previous=s;

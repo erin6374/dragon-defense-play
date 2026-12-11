@@ -81,7 +81,7 @@ jobs:
   evaluation06-video:
     if: github.ref_name == 'candidate/dd03-fc-playable'
     runs-on: ubuntu-24.04
-    timeout-minutes: 95
+    timeout-minutes: 125
     steps:
       - uses: actions/checkout@v4
         with:
@@ -105,6 +105,11 @@ jobs:
       - name: Record and decode extracted package video and failure export
         run: |
           set -euo pipefail
+          if ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffprobe -version
           npm install --prefix "$RUNNER_TEMP/evaluation06" --no-save playwright-core@1.56.1
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/evaluation06/node_modules/playwright-core/index.mjs"
           game=$(jq -r .extractedRoot "$RUNNER_TEMP/recording-package/package-report.json")

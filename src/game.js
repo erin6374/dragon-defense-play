@@ -9251,7 +9251,8 @@ window.__DD_QA={snap,
      const s=evacuationChapter.getStats(),root=evacuationChapter.foregroundRoot;
      const projected=root.position.clone().project(camera);
      return {...s,elapsed,score,activeGame:active,dragon:dragon.position.toArray(),
-      view:camera.position.toArray(),screen:projected.toArray(),inFrustum:evacuationChapter.inPlayerView()};
+      view:camera.position.toArray(),viewMatrix:camera.matrixWorldInverse.toArray(),projectionMatrix:camera.projectionMatrix.toArray(),
+      screen:projected.toArray(),inFrustum:evacuationChapter.inPlayerView()};
     },
     setDifficulty:value=>setCampaignDifficulty(value),
     leaveTraining:()=>{if(playTrainingMode)startChapterOneCombat();},

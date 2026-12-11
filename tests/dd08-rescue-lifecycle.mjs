@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import * as THREE from 'three';
 import {createEvacuationChapter} from '../src/simulation/evacuation-chapter.js';
+import {verifyRescueFrame} from '../src/core/evaluation-rescue-trace.js';
 
 test('Chinook lands, boards and remains visible in a following camera after safe credit',()=>{
  const scene=new THREE.Scene();
@@ -45,4 +46,16 @@ test('Chinook lands, boards and remains visible in a following camera after safe
  assert.equal(next.phase,'approach');
  assert.equal(next.aircraftId,arrival.aircraftId+1);
  assert.deepEqual(events,[{run:1,secondary:true}]);
+});
+
+test('the monitored retirement frame preserves aircraft identity and world continuity',()=>{
+ const last={aircraftId:7,elapsed:48,chopperPos:[150,93,18],view:[76,40,105],
+  departure:{active:true,visible:true},inFrustum:true,totalCrashed:0};
+ const retired={...last,elapsed:48+1/30,chopperPos:[151.6,93.3,18],view:[76.2,40,105],
+  departure:{active:false,visible:false},inFrustum:false,retirementReason:'outside-player-view'};
+ assert.doesNotThrow(()=>verifyRescueFrame(last,retired));
+ assert.throws(()=>verifyRescueFrame(last,{...retired,chopperPos:[350,93,18]}),/position jumped/);
+ assert.throws(()=>verifyRescueFrame(last,{...retired,view:[-124,40,105]}),/camera jumped/);
+ assert.throws(()=>verifyRescueFrame(last,{...retired,inFrustum:true}),/disappeared/);
+ assert.throws(()=>verifyRescueFrame(last,{...retired,aircraftId:8}),/identity changed/);
 });

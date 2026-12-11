@@ -196,7 +196,7 @@ export function createHelicopterRescue({scene, smokeMap, roofAt, groundBlocked, 
       g.position.copy(inside);
       scene.add(g);
       survivors.push({
-        g, id: plan.id * MAX_SURVIVORS + i, exit, exits: safeExits, heading, desired: heading + fan, fan,
+        g, id: plan.id * MAX_SURVIVORS + i, crewId: plan.id, exit, exits: safeExits, heading, desired: heading + fan, fan,
         speed: 3.9 + (i % 4) * .63, stride: i * .76, delay: .36 + i * interval,
         age: 0, life: 13 + (i % 4), distance: 0, stage: 'waiting'
       });
@@ -253,8 +253,11 @@ export function createHelicopterRescue({scene, smokeMap, roofAt, groundBlocked, 
       let score = Math.abs(offset) * 1.4 + .35 * Math.abs(Math.atan2(Math.sin(angle - p.heading), Math.cos(angle - p.heading)));
       for (const other of survivors) {
         if (other === p || !other.g.visible) continue;
-        const gap = Math.hypot(x + dx * .65 - other.g.position.x, z + dz * .65 - other.g.position.z);
-        if (gap < 1.2) score += (1.2 - gap) * 4;
+        const sameCrew=other.crewId===p.crewId&&other.stage==='running';
+        const horizon=sameCrew?1.8:.65;
+        const gap=Math.hypot(x+dx*horizon-other.g.position.x,z+dz*horizon-other.g.position.z);
+        const spacing=sameCrew?3.8:1.2;
+        if(gap<spacing)score+=(spacing-gap)*(sameCrew?3:4);
       }
       if (score < best) {
         best = score;
