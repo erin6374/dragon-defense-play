@@ -3604,7 +3604,7 @@
           "assignment_id": "P13-D03-c02-integration",
           "branch": "candidate/dd03-fc-playable",
           "last_observed": "8006044a3a23bd81bb441654b160a2c542213173",
-          "status": "owner_evaluation_pending",
+          "status": "ready_targeted_owner_activation",
           "tasks": [
             {
               "id": "DD-03-1",
@@ -3626,6 +3626,27 @@
               "objective": "Integrate verified specialist changes; validate extracted package and deliver private Evaluation06",
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "E06-AUDIO-01",
+              "priority": "P0",
+              "state": "open",
+              "objective": "Read native GPU review. Fix actual benchmark audio silence (15/17 chapters including dedicated audio; report music/SFX/taiko muted), capture/mute state and signal acceptance. Preserve owner settings, verify decoded waveform/level and cue timing. Focused real recording tests first.",
+              "acceptance": "Decoded meaningful audio in designated test windows; mute controls verified separately, no artificial substitute; real extracted-package regression and issue #8 receipt."
+            },
+            {
+              "id": "E06-VIS-01",
+              "priority": "P1",
+              "state": "open",
+              "objective": "Normal camera readability of Paulo, rescue and threats at 1773x420 and 16:9, HUD, foreground dithering/overlap, supplemental close inspection; preserve mode and aiming contracts.",
+              "acceptance": "Actual captured normal-view and supplemental visual evidence; no map or aiming regression."
+            },
+            {
+              "id": "E06-PERF-01",
+              "priority": "P1",
+              "state": "open",
+              "objective": "Native reported chapter 21–27 submitted FPS, p95 64–70ms; ordinary RAF matched capture-on/off with repeated windows; optimize measured draw hotspots; proposed >=30FPS, p95<=50ms pending owner budget.",
+              "acceptance": "Actual repeated comparable windows, preserve scene complexity; distinguish CPU/GPU times and fixed-step fixtures."
             }
           ],
           "activation_mode": "active_on_demand"
@@ -3688,6 +3709,13 @@
               "objective": "Complete health/shield/radar/campaign and runtime benchmarks",
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "E06-GP-01",
+              "priority": "P1",
+              "state": "prepared_not_activated",
+              "objective": "Use latest canonical read-only source and existing branch, unassisted W3 clearance (native clearAt null), natural campaign and atomic boss capacity rollback, preserve integrated producer shutdown. Do not duplicate DD03 audio/visual fixes.",
+              "acceptance": "Persisted executed regression tests, real unassisted progression evidence, exact receipt."
             }
           ],
           "activation_mode": "active_on_demand"
@@ -3932,7 +3960,7 @@
             {
               "id": "DD-20-1",
               "priority": "P0",
-              "objective": "GEM04 archive independently CRC-valid 118 entries, SHA256 96d9dd6f721d439ee56971608495cf649dad7a21c15a6c7577b9b7cb633ce698; executed Python tests/eval06_benchmark_suite.py 18/18 pass in Director sandbox. Source f956942d older than candidate128ae688; manifest-only validator does not decode actual video. Selective auxiliary QA intake pending actual host mapping; GEM05 requested overnight, not received. No direct writes or acceptance credit.",
+              "objective": "GEM04 archive independently CRC-valid 118 entries, SHA256 96d9dd6f721d439ee56971608495cf649dad7a21c15a6c7577b9b7cb633ce698; executed Python tests/eval06_benchmark_suite.py 18/18 pass in Director sandbox. Source f956942d older than candidate128ae688; manifest-only validator does not decode actual video. Selective auxiliary QA intake pending actual host mapping; GEM05 requested overnight, not received. No direct writes or acceptance credit. GEM05 v6.2 archive now received, CRC-verified; executable compatibility still unverified. Hold new external dispatch.",
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
@@ -4115,7 +4143,7 @@
     },
     "operating_system_v3": {
       "status": "active",
-      "revision": "v3-001",
+      "revision": "v3-002",
       "owner_approval": "Owner approved consolidation and suspension of all five scheduled tasks in successor Director conversation on 2026-12-11.",
       "precedence": "V3 controls activation and resource allocation over older instructions. V2 handbook remains standing authority and continuity reference except conflicting activation instructions. Existing branch ownership, claims, read-only restrictions, resource holds, rollback and acceptance gates unchanged. No authority transfers or merges.",
       "active_roster": [
@@ -4281,7 +4309,7 @@
       "latest_evaluation": {
         "audit_et": "2026-12-11 14:44",
         "candidate": "8006044a3a23bd81bb441654b160a2c542213173",
-        "status": "CI successful; private owner evaluation pending; not certified",
+        "status": "Native benchmark decoded and reviewed; audio content fails; targeted correction required; not certified",
         "combined_run": 48821222010,
         "combined_jobs_passed": 16,
         "host_run": 48821222038,
@@ -4303,6 +4331,39 @@
         "receipt": 7626926658,
         "limitations": "Job success and artifact metadata independently verified; full video content, exact chapter evidence, native GPU and owner visual review not independently assessed. DD04 branch unchanged 7ed4bad9; no push workflows returned. No release promotion.",
         "next": "Owner evaluate Windows-tested exact candidate and inspect rescue/video benchmark; DD03 address only observed defects and confirm full chapter coverage. Keep reserve suspended, no new blanket dispatch. Preserve new expiring evidence."
+      },
+      "action_policy": {
+        "required": true,
+        "scope": "Every Director project management response",
+        "fields": [
+          "actor",
+          "specific action or ready-to-paste prompt",
+          "timing or verified completion condition",
+          "expected deliverable",
+          "next trigger"
+        ],
+        "rule": "No implied asynchronous execution. If external CI genuinely running, identify exact job and status-check condition; otherwise give an immediately actionable next step. Distinguish completed, running, assigned but not activated, and blocked. Owner is prime mover; conserve quota with one purposeful dispatch."
+      },
+      "native_review": {
+        "path": "director/EVALUATION06-NATIVE-GPU-REVIEW-20261211.md",
+        "commit": "cc78a25c386b4d8d51272171ef27576c14624e5b",
+        "archive_sha256": "d2eda10d9276e45f96c778288d0771a2e4005c4c43dcc8416dda392353d39d42",
+        "source": "8006044a3a23bd81bb441654b160a2c542213173",
+        "decoded_frames": 8357,
+        "decoded_files": 18,
+        "reviewed_stills": 177,
+        "chapter_flags": "17/17",
+        "audio": "15/17 audio streams decode to silence at -91dB measurement floor; dedicated audio chapter music/SFX muted",
+        "rescue": "667 same-ID samples, continuous movement at last hidden frame, outside-player-view",
+        "status": "Scripted native video path verified; audio-content gate failed; visual, unassisted campaign and ordinary performance acceptance open; no promotion",
+        "next_dispatch": [
+          "DD-03"
+        ],
+        "held": [
+          "DD-04",
+          "DD-20"
+        ],
+        "artifact_retention": "Owner original archive hash recorded; permanent binary backup not established."
       }
     }
   },
