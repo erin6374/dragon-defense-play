@@ -3595,7 +3595,7 @@
         "Gemini": "external portable deliverables; no repo write grant",
         "ChatGPT": "existing authorized scope only"
       },
-      "queue_revision": "v2-001",
+      "queue_revision": "v2-002",
       "pins_note": "Last observed checkpoints, not freshly verified in this transaction; workers must verify actual remote head and own lineage once. No acceptance inferred.",
       "queues": [
         {
@@ -3608,14 +3608,14 @@
             {
               "id": "DD-03-1",
               "priority": "P0",
-              "objective": "Resolve C02 compatibility failure; review exact R02 run",
+              "objective": "On authorized Codex resume fix C02 Windows two-frame decode timeout qa/dd03-evaluation-browser.mjs:137, distinguish encoded frames via ffprobe vs callback delivery; integrate DD08 police egress fix preserving thresholds. R02 run 48726219295 pending at audit. No writes during hold.",
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
             {
               "id": "DD-03-2",
-              "priority": "P1",
-              "objective": "Complete real cumulative video benchmark and normal-view rescue",
+              "priority": "P0",
+              "objective": "Close rescue final hidden-frame continuity loophole and actual adaptive camera A/B/C/D benchmark coverage per #7612817225; real cumulative video and normal-view rescue evidence required.",
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
@@ -3662,14 +3662,14 @@
           "worker": "DD-04",
           "assignment_id": "P13-D07-GP01-GP03",
           "branch": "work/preview13-gp01-gp03",
-          "last_observed": "85550007ef18e00ec03fd66de4be1d3dd613a674",
+          "last_observed": "184b2ff9190d31c5197a2d016f445cc56f52241f",
           "status": "ready",
           "tasks": [
             {
               "id": "DD-04-1",
               "priority": "P0",
-              "objective": "Execute Wave 3 telemetry and correct evidenced pacing",
-              "state": "open",
+              "objective": "Use receipt #7612787221 fault cases: transactional admission rollback on throw/double append, pending exactly once, classify actionable threats/pickups and escort gates; persist tests; do not claim W3 cause without runtime evidence.",
+              "state": "partial",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
             {
@@ -3721,7 +3721,7 @@
             {
               "id": "DD-07-1",
               "priority": "P0",
-              "objective": "Deliver DD04-compatible atomic scene admission, ancestry and Wave 15 gates",
+              "objective": "Deliver actual host-compatible atomic admission adapter and failure-injection tests for DD04, using #7612787221 exact host findings; include final satellite live-child victory gate and retry reset.",
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
@@ -3744,7 +3744,7 @@
             {
               "id": "DD-08-1",
               "priority": "P0",
-              "objective": "Implement continuous normal-view rescue approach, escort, climb and visible exit, stable ID trace",
+              "objective": "P0 fix police crash crew egress heading spread .2467 vs >.4 and separation 1.2517m vs >3 in exact candidate 128ae688 C02 job 149784240966; inspect host and implement compatible patch within existing isolated scope. Separately fix continuous normal-view helicopter departure; include final hidden/retirement frame in continuity assertion per #7612817225. Do not relax thresholds.",
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
@@ -3798,14 +3798,14 @@
           "worker": "DD-12",
           "assignment_id": "P13-FC-EFFECTS",
           "branch": "work/preview13-feature-completion-effects",
-          "last_observed": "d93e5c93957d0f468374d3dff1295bbd6ffeaed6",
+          "last_observed": "b272ed4b341abe6fde782d0f5b21091cf87378b9",
           "status": "ready",
           "tasks": [
             {
               "id": "DD-12-1",
               "priority": "P0",
-              "objective": "Implement actual admitted breakup, fire, smoke, electrical, atmosphere and lighting",
-              "state": "open",
+              "objective": "Continue from b272ed4b; electrical arc pool API implemented, mocked tests reported. Deliver precise host hookup contract for stable admitted outage event, then lighting, breakup and remaining effects.",
+              "state": "partial",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
             {
@@ -3827,7 +3827,7 @@
             {
               "id": "DD-13-1",
               "priority": "P0",
-              "objective": "Execute benchmark-window tests; implement actual matched capture on/off measurement",
+              "objective": "Deliver standalone executable matched capture-on/off measurement harness and real producer hooks compatible with 128ae688; use synthetic fixtures only as unit tests, not runtime metrics. Inspect video timing failure and provide precise patch recommendation without host edits.",
               "state": "open",
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             },
@@ -4004,6 +4004,38 @@
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
           ]
+        },
+        {
+          "worker": "DD-30",
+          "assignment_id": null,
+          "branch": null,
+          "last_observed": null,
+          "status": "read_only",
+          "tasks": [
+            {
+              "id": "DD-30-1",
+              "priority": "P1",
+              "objective": "Read-only acceptance ledger and evidence reconciliation only; review new exact source/test evidence, avoid duplicate Director audit.",
+              "state": "open",
+              "acceptance": "Concrete novel source-level findings and exact evidence; no duplicate audit."
+            }
+          ]
+        },
+        {
+          "worker": "DD-11",
+          "assignment_id": "P13-D06-REVIEW-CAMERA",
+          "branch": null,
+          "last_observed": null,
+          "status": "read_only",
+          "tasks": [
+            {
+              "id": "DD-11-1",
+              "priority": "P1",
+              "objective": "Read-only targeted camera and rescue benchmark acceptance review; preserve prior scope; no production writes.",
+              "state": "open",
+              "acceptance": "Concrete novel source-level findings and exact evidence; no duplicate audit."
+            }
+          ]
         }
       ],
       "continuous_improvement": {
@@ -4025,7 +4057,28 @@
         ],
         "release_retrospective": true
       },
-      "universal_prompt": "Read director/assignments.json on director/preview12-assignments in erin6374/dragon-defense-play and follow director_notes.operating_system_v2 and your existing assignment. Continue highest priority unfinished authorized tasks. Verify authority and remote HEAD once, implement, test, publish successive milestones and issue #8 delivery receipts. Continue independent unblocked work. Report exact blocker if unable to proceed. Do not request redundant approval or stop at acknowledgment."
+      "universal_prompt": "Read director/assignments.json on director/preview12-assignments in erin6374/dragon-defense-play and follow director_notes.operating_system_v2 and your existing assignment. Continue highest priority unfinished authorized tasks. Verify authority and remote HEAD once, implement, test, publish successive milestones and issue #8 delivery receipts. Continue independent unblocked work. Report exact blocker if unable to proceed. Do not request redundant approval or stop at acknowledgment.",
+      "execution_recovery": {
+        "basis": "Seven new receipts after v2-001, 12 refs checked, two advanced; GitHub read/write proven. Actual session duration and reason for nonresponders unknown. No assumed platform-wide outage.",
+        "method": "Use small concrete executable increments with acceptance evidence; do not stop at first increment when further feasible work exists. For missing local runtime, use authorized isolated source/fixtures and existing CI where available. A workspace handoff or failed operation is not completion; report exact failure, alternate method attempted and next unfinished task. Do not repeatedly dispatch read-only coordinators for already established findings.",
+        "priority_activation": [
+          "DD-08",
+          "DD-04",
+          "DD-07",
+          "DD-13"
+        ],
+        "other_workers": "Existing authorized queues continue; do not activate retired or duplicate sessions. DD03 and DD-INFRA hold unchanged.",
+        "receipt_refs": [
+          7612755070,
+          7612770227,
+          7612787221,
+          7612787507,
+          7612808575,
+          7612817225,
+          7612865420
+        ],
+        "unverified": "Gemini archive validation, independent repositories, actual worker running state and R02 final result."
+      }
     }
   },
   "progress_baseline": {
