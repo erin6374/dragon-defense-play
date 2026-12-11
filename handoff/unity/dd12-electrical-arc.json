@@ -1,0 +1,26 @@
+{
+  "assignment": "P13-FC-EFFECTS",
+  "task": "DD-12-1",
+  "status": "candidate",
+  "claim": 7540524775,
+  "sourceCommit": "7448bb1d68a2667f36222018e92681f4736f04fc",
+  "sourceBlob": "0f59e53f03bb027aa6afd1eeb61c9c7d8973006a",
+  "fixtureCommit": "1eefc362cf4262585b6f121520189543f5b3c918",
+  "rollback": "d93e5c93957d0f468374d3dff1295bbd6ffeaed6",
+  "stableId": "DD12-electrical-arc",
+  "units": "metres, Y up, existing world coordinates",
+  "license": "procedural source, no external assets",
+  "owner": "canonical outage producer owns event and lighting; DD12 visual only",
+  "adapter": "onElectricalArc(x,y,z,power,eventId), existing streak pool and dedup",
+  "benchmark": {
+    "assertions": 1203,
+    "environment": "JS isolate extracted source with mocked pool and dedup",
+    "rendered": false
+  },
+  "acceptance": "brief blue-white sparks at actual outage position, no repeated recent ID, no extra draw batch, reset clears existing pool",
+  "gaps": [
+    "canonical outage producer wiring",
+    "actual pool integration and rendered benchmark",
+    "Node fixture not run"
+  ]
+}
