@@ -5385,7 +5385,12 @@ function updateWaveProgress(dt,rally=rallyLoop){
  const chapterEnd=isChapterEnd(wave);
  if(wave<15){
   updateMeteorEncounter(dt);
-  if(remaining>0){between=0;return;}
+  const pendingTrace=waveStats.at(-1)?.progression;
+  if(remaining>0){
+   const pendingGates=classifyWaveGates(meteors,secondaryEscortTimer>0||evacuationChapter?.isActive());
+   if(pendingTrace){pendingTrace.pendingWaitSeconds+=dt;if(pendingGates.threats)pendingTrace.pendingThreatSeconds+=dt;if(pendingGates.pickups)pendingTrace.pendingPickupSeconds+=dt;if(pendingGates.escort)pendingTrace.pendingEscortSeconds+=dt;}
+   between=0;return;
+  }
   if(orbitalTheater?.getBattery()>0)orbitalTheater.setBattery(0);
  }else{
   const allSatsDown=!!orbitalTheater&&orbitalTheater.allSatellitesDestroyed();
@@ -5456,7 +5461,7 @@ function newWave(){waveClearZoomBlend=0.0;const chapterIndex=(wave<=5?1:wave<=10
  if(impactMarker)impactMarker.visible=false;
  for(let i=cars.length-1;i>=0;i--)if(cars[i].frozen){recycleCar(cars[i]);cars.splice(i,1)}
  updateAtmosphere();sessionStats.highestWave=Math.max(sessionStats.highestWave,wave);
- const entry={wave,startedAt:Math.round(elapsed),scoreAtStart:score,progression:{pending:0,admitted:0,admissionFailures:0,capacityWaitSeconds:0,liveThreatWaitSeconds:0,actionableThreatWaitSeconds:0,pickupWaitSeconds:0,escortWaitSeconds:0,lastAdmissionSeconds:null,clearAt:null}};
+ const entry={wave,startedAt:Math.round(elapsed),scoreAtStart:score,progression:{pending:0,admitted:0,admissionFailures:0,pendingWaitSeconds:0,pendingThreatSeconds:0,pendingPickupSeconds:0,pendingEscortSeconds:0,capacityWaitSeconds:0,liveThreatWaitSeconds:0,actionableThreatWaitSeconds:0,pickupWaitSeconds:0,escortWaitSeconds:0,lastAdmissionSeconds:null,clearAt:null}};
  if(rallyLoop)entry.rallyStart={intercepts:sessionStats.intercepts,schoolHealth:hp,blockHealth:neighborhoodHealth()};
  waveStats.push(entry);
  if(wave>1&&(!rallyLoop||waveStats.length>1)){const saved=neighborhood.targetBuildings.filter(b=>b.damage<.05&&(!rallyLoop||!b.background)).length;
