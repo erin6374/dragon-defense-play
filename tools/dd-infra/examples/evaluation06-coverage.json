@@ -1,0 +1,388 @@
+{
+  "schema_version": 1,
+  "features": {
+    "default-launch": {
+      "description": "Default packaged launcher, reporting build and becoming ready.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": true
+    },
+    "control-input": {
+      "description": "Ordinary player controls and visible HUD response.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": true
+    },
+    "tutorial": {
+      "description": "Tutorial prompts, flow and completion.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": true
+    },
+    "dragon-anatomy": {
+      "description": "Dragon model and visible anatomical animation.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "dragon-ground-contact": {
+      "description": "Ground contact and grounded pose.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "dragon-gait": {
+      "description": "Ground movement gait.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "dragon-flight": {
+      "description": "Dragon takeoff and sustained flight.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "dragon-landing": {
+      "description": "Landing and return to grounded control.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "dragon-attack": {
+      "description": "Ordinary dragon attacks.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "dragon-gust": {
+      "description": "Gust behavior and effect.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "dragon-gas": {
+      "description": "Gas behavior and effect.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "dragon-injury": {
+      "description": "Visible injuries and response.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "dragon-defeat": {
+      "description": "Dragon defeat sequence.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "health": {
+      "description": "Player health and damage response.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "shield": {
+      "description": "Shield hit, depletion and break.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "regeneration": {
+      "description": "Health or shield recovery and its conditions.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "radar": {
+      "description": "Radar regions, meteors and warning HUD.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "meteor-trajectory": {
+      "description": "Meteor trajectory and predicted target.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "meteor-intercept": {
+      "description": "Meteor interception.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "meteor-fragmentation": {
+      "description": "Meteor fragmentation.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "meteor-impact": {
+      "description": "Meteor impact lifecycle.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "building-damage": {
+      "description": "Building damage stages and collapse.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "school-damage": {
+      "description": "School damage stages and collapse.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "debris": {
+      "description": "Rendered debris and settling.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "fire": {
+      "description": "Fire onset and progression.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "crater": {
+      "description": "Crater formation.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "repair": {
+      "description": "Visible building or school repair.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "ownership": {
+      "description": "Damage and repair attributed to the right owner.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "camera-occlusion": {
+      "description": "Camera occlusion behavior.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "mapped-neighborhood": {
+      "description": "Mapped neighborhood landmarks and traversal.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "street-architecture": {
+      "description": "Street-level geographic architecture.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "interiors": {
+      "description": "Visible interiors and transitions.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "day-night": {
+      "description": "Day and night variation.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "pedestrians": {
+      "description": "Pedestrian movement.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "civilian-traffic": {
+      "description": "Civilian traffic behavior.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "emergency-traffic": {
+      "description": "Emergency vehicle behavior.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "military-traffic": {
+      "description": "Military vehicle behavior.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false
+    },
+    "rescue-arrival": {
+      "description": "Visible helicopter approach and arrival.",
+      "evidence": "visual",
+      "new": true,
+      "ordinary": true,
+      "trace": true
+    },
+    "rescue-escort": {
+      "description": "Visible escort sequence and ordinary player camera.",
+      "evidence": "visual",
+      "new": true,
+      "ordinary": true,
+      "trace": true
+    },
+    "rescue-success": {
+      "description": "Successful rescue state.",
+      "evidence": "visual",
+      "new": true,
+      "ordinary": true,
+      "trace": true
+    },
+    "rescue-failure": {
+      "description": "Distinct rescue failure behavior.",
+      "evidence": "visual",
+      "new": true,
+      "ordinary": true,
+      "trace": true
+    },
+    "rescue-departure": {
+      "description": "Continuous climb and visible departure or distant retirement.",
+      "evidence": "visual",
+      "new": true,
+      "ordinary": true,
+      "trace": true
+    },
+    "campaign-wave-01": {
+      "description": "Wave 1 entry, objective and transition evidence.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false,
+      "trace": true
+    },
+    "campaign-wave-02": {
+      "description": "Wave 2 entry, objective and transition evidence.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false,
+      "trace": true
+    },
+    "campaign-wave-03": {
+      "description": "Wave 3 entry, objective and transition evidence.",
+      "evidence": "visual",
+      "new": true,
+      "ordinary": false,
+      "trace": true
+    },
+    "campaign-wave-04": {
+      "description": "Wave 4 entry, objective and transition evidence.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false,
+      "trace": true
+    },
+    "campaign-wave-05": {
+      "description": "Wave 5 entry, objective and transition evidence.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false,
+      "trace": true
+    },
+    "campaign-wave-06": {
+      "description": "Wave 6 entry, objective and transition evidence.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false,
+      "trace": true
+    },
+    "campaign-wave-07": {
+      "description": "Wave 7 entry, objective and transition evidence.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false,
+      "trace": true
+    },
+    "campaign-wave-08": {
+      "description": "Wave 8 entry, objective and transition evidence.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false,
+      "trace": true
+    },
+    "campaign-wave-09": {
+      "description": "Wave 9 entry, objective and transition evidence.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false,
+      "trace": true
+    },
+    "campaign-wave-10": {
+      "description": "Wave 10 entry, objective and transition evidence.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false,
+      "trace": true
+    },
+    "campaign-wave-11": {
+      "description": "Wave 11 entry, objective and transition evidence.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false,
+      "trace": true
+    },
+    "campaign-wave-12": {
+      "description": "Wave 12 entry, objective and transition evidence.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false,
+      "trace": true
+    },
+    "campaign-wave-13": {
+      "description": "Wave 13 entry, objective and transition evidence.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false,
+      "trace": true
+    },
+    "campaign-wave-14": {
+      "description": "Wave 14 entry, objective and transition evidence.",
+      "evidence": "visual",
+      "new": false,
+      "ordinary": false,
+      "trace": true
+    },
+    "campaign-wave-15": {
+      "description": "Wave 15 entry, objective and transition evidence.",
+      "evidence": "visual",
+      "new": true,
+      "ordinary": false,
+      "trace": true
+    },
+    "campaign-finale": {
+      "description": "Finale progression and actual satellite gate.",
+      "evidence": "visual",
+      "new": true,
+      "ordinary": false,
+      "trace": true
+    },
+    "audio-cues": {
+      "description": "Audio cues tied to the corresponding game events.",
+      "evidence": "nonvisual",
+      "new": false,
+      "ordinary": false,
+      "trace": true
+    },
+    "performance-load": {
+      "description": "Matched capture-off representative load with frame time and draw calls.",
+      "evidence": "nonvisual",
+      "new": true,
+      "ordinary": false,
+      "trace": true
+    }
+  }
+}

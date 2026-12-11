@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "features"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "features": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 300,
+      "propertyNames": {"pattern": "^[a-z0-9][a-z0-9-]{0,79}$"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "evidence", "new", "ordinary"],
+        "properties": {
+          "description": {"type": "string", "minLength": 1},
+          "evidence": {"enum": ["visual", "nonvisual"]},
+          "new": {"type": "boolean"},
+          "ordinary": {"type": "boolean"},
+          "trace": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}

@@ -8,35 +8,28 @@ import platform
 import re
 import sqlite3
 import sys
+from zipfile import BadZipFile
 from collections import Counter
 from pathlib import Path
 
 # A read-only report should keep a clean checkout clean.
 sys.dont_write_bytecode = True
 
-from jsonschema import Draft202012Validator, FormatChecker
-from jsonschema.exceptions import ValidationError
-
+import adapters
+import benchmark
 import checkpoint
+import director
+from artifacts import DIGEST, package_check
+from contracts import validate
 from observation import (
     ASSIGNMENT, AUTHORIZATION, BRANCH, CANDIDATE, DIRECTOR_REF, SHA, Hold,
-    capabilities, checkout, ci_runs, collect, now, probe, read_json,
+    capabilities, checkout, ci_runs, collect, now, probe, read_json, registered_comments, remote_snapshot,
 )
 from registry import FIELD, authority_draft, inspect_manifest, owner_comment, verify_task
 
-HERE = Path(__file__).resolve().parent
 MAX_TASKS = 20
 TASK_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}\Z")
 PATH_COMPONENT = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*\Z")
-
-
-def validate(kind, data):
-    schema = read_json(HERE / "schema" / f"{kind}.schema.json")
-    try:
-        Draft202012Validator(schema, format_checker=FormatChecker()).validate(data)
-    except ValidationError as exc:
-        location = ".".join(map(str, exc.absolute_path)) or "<root>"
-        raise Hold(f"Invalid {kind} at {location} ({exc.validator})") from exc
 
 
 def load_task(path):
@@ -116,6 +109,118 @@ def records(args):
     for row in result:
         validate("result", row)
     print(json.dumps(result, indent=2))
+    return 0
+
+
+def director_view(args):
+    if args.history:
+        if not args.state_dir:
+            raise Hold("Director continuity history requires --state-dir")
+        with checkpoint.open_ledger(args.state_dir, git_root(args.repo)) as db:
+            history = checkpoint.continuity_history(db)
+        print(json.dumps(history, indent=2))
+        return 0
+    snapshot = load_snapshot(args, with_receipts=True)
+    rows, findings = inspect_manifest(snapshot)
+    if snapshot["source"] == "live":
+        refs = {value for row in rows.values()
+                for value in (row["registry_receipt_ref"] or row["claim_ref"],)
+                if type(value) is int and value > 0}
+        additional, errors = registered_comments(refs, snapshot["comments"])
+        snapshot["comments"].extend(additional)
+        snapshot["receipt_lookup_errors"] = errors
+        default, current = remote_snapshot(args.repo)
+        if current[DIRECTOR_REF] != snapshot["manifest_sha"]:
+            raise Hold("Director manifest moved during receipt reconciliation; rerun the observation")
+        snapshot.update(default_branch=default, heads=current, observed_at_utc=now())
+        rows, findings = inspect_manifest(snapshot)
+    view = director.build_view(snapshot, rows, findings, read_json(args.plan) if args.plan else None)
+    if args.state_dir:
+        with checkpoint.open_ledger(args.state_dir, git_root(args.repo), snapshot["source"]) as db:
+            previous = checkpoint.continuity(db, view)
+        view["continuity"] = director.summarize_change(view, previous)
+    if args.prompt:
+        print(director.universal_prompt(snapshot, view, args.prompt))
+    elif args.summary:
+        print(f"{view['source']} Director {view['manifest_sha']} · dry-run")
+        for label, value in view["metrics"].items():
+            print(label.replace("_", " ") + ": " + json.dumps(value, sort_keys=True))
+        for identity, row in view["assignments"].items():
+            if row["holds"]:
+                print(f"{identity}: {', '.join(row['holds'])}")
+        if "continuity" in view:
+            print(f"Changed assignments: {len(view['continuity']['changed_assignments'])}")
+    else:
+        print(json.dumps(view, indent=2))
+    return 0
+
+
+def operator(args):
+    task = load_task(args.task)
+    snapshot = load_snapshot(args, with_receipts=True)
+    rows, findings = inspect_manifest(snapshot)
+    verify_task(task, snapshot, rows, findings)
+    result = new_result(task, snapshot)
+    if args.events and args.backend != "cli":
+        raise Hold("Event recovery accepts supported Codex CLI JSONL only")
+    observation = adapters.recover_events(args.events) if args.events else None
+    with checkpoint.open_ledger(args.state_dir, git_root(args.repo), snapshot["source"]) as db:
+        recovered = checkpoint.adapter_run(db, task["task_id"], result["task_sha256"], observation)
+    preview = adapters.preview(task, args.repo, args.backend, recovered)
+    preview["source"] = snapshot["source"]
+    print(json.dumps(preview, indent=2))
+    return 0 if preview["available"] else 1
+
+
+def provenance(args):
+    if not SHA.fullmatch(args.source) or any(
+        digest and not DIGEST.fullmatch(digest) for digest in (args.manifest_digest, args.zip_digest)
+    ):
+        raise Hold("Provenance requires a full source SHA and a lowercase SHA-256 digest when supplied")
+    if args.package:
+        return package_check(args.package, args.source, args.manifest_digest, args.build,
+                             args.require, args.zip_digest)
+    if args.require or args.zip_digest:
+        raise Hold("Package digest and runtime path checks require a --package to inspect")
+    if not args.build or not args.manifest_digest:
+        raise Hold("Supply the exact --package or both --build and --manifest-digest")
+    return {"source_sha": args.source, "build": args.build, "package_manifest_sha256": args.manifest_digest}
+
+
+def benchmark_review(args):
+    expected = provenance(args)
+    report = benchmark.review(args.zip, read_json(args.coverage), expected, args.mode, args.feature)
+    report["package_inventory_checked"] = bool(args.package)
+    if args.package:
+        report["package_archive_sha256"] = expected["archive_sha256"]
+    if args.chapters:
+        print("video\tstart\tend\tscenario\tstatus\ttitle")
+        for item in report["chapter_index"]:
+            print("\t".join((item["video"], benchmark.timestamp(item["start_ms"]),
+                             benchmark.timestamp(item["end_ms"]), item["scenario"], item["status"],
+                             json.dumps(item["title"], ensure_ascii=True))))
+    elif args.summary:
+        print(f"{'PASS' if report['passed'] else 'HELD'} · {report['format']} · {report['mode']}")
+        print(f"{len(report['covered'])} covered, {len(report['missing'])} missing, "
+              f"{len(report['videos'])} verified clips, {len(report['chapter_index'])} chapters")
+        for status in ("failed", "skipped"):
+            affected = [row["id"] for row in report["scenarios"] if row["status"] == status]
+            if affected:
+                print(f"{status.title()} scenarios ({len(affected)}): " + ", ".join(affected[:12]))
+        if report["missing"]:
+            print(f"Missing features ({len(report['missing'])}): " + ", ".join(report["missing"][:12]))
+        messages = report["errors"] + report["warnings"]
+        for message in messages[:20]:
+            print(message)
+        if len(messages) > 20 or len(report["missing"]) > 12 or len(report["scenarios"]) > 12:
+            print("Use JSON output for the full review.")
+    else:
+        print(json.dumps(report, indent=2))
+    return 0 if report["passed"] else 1
+
+
+def check_package(args):
+    print(json.dumps(provenance(args), indent=2))
     return 0
 
 
@@ -207,6 +312,39 @@ def parser():
     cli.add_argument("--manifest-sha", help="Require an exact live Director commit")
     cli.add_argument("--fixture", type=Path, help="Explicit offline observation JSON")
     sub = cli.add_subparsers(dest="command", required=True)
+    dashboard = sub.add_parser("director", help="Review assignments, receipts, dependencies and continuity")
+    dashboard.add_argument("--plan", type=Path, help="Optional exact-manifest dependency and maturity records")
+    dashboard.add_argument("--state-dir", type=Path, help="Persist local Director continuity")
+    display = dashboard.add_mutually_exclusive_group()
+    display.add_argument("--summary", action="store_true")
+    display.add_argument("--prompt", metavar="ASSIGNMENT", help="Draft a universal dispatch prompt")
+    display.add_argument("--history", action="store_true", help="Read saved continuity offline")
+    dashboard.set_defaults(run=director_view)
+    adapter = sub.add_parser("operator", help="Preview a supported Codex adapter for a saved dry-run task")
+    adapter.add_argument("--task", type=Path, required=True)
+    adapter.add_argument("--state-dir", type=Path, required=True)
+    adapter.add_argument("--backend", choices=("cli", "sdk"), default="cli")
+    adapter.add_argument("--events", type=Path, help="Recover the saved task from a local Codex CLI JSONL file")
+    adapter.set_defaults(run=operator)
+    for command in ("benchmark", "package-check"):
+        check = sub.add_parser(command, help="Verify evidence or a packaged game without extracting it")
+        check.add_argument("--source", required=True)
+        check.add_argument("--package", type=Path, required=command == "package-check")
+        check.add_argument("--manifest-digest", help="Expected SHA-256 of PACKAGE-MANIFEST.json")
+        check.add_argument("--zip-digest", help="Expected SHA-256 of the entire game ZIP")
+        check.add_argument("--build", help="Expected embedded build label")
+        check.add_argument("--require", action="append", default=[], help="Additional required package path")
+        if command == "package-check":
+            check.set_defaults(run=check_package)
+            continue
+        check.add_argument("zip", type=Path)
+        check.add_argument("--coverage", type=Path, required=True)
+        check.add_argument("--mode", choices=("full", "new", "individual"), default="full")
+        check.add_argument("--feature")
+        output = check.add_mutually_exclusive_group()
+        output.add_argument("--summary", action="store_true")
+        output.add_argument("--chapters", action="store_true", help="Output a timestamped tab-separated chapter index")
+        check.set_defaults(run=benchmark_review)
     for command in ("validate", "evidence"):
         report = sub.add_parser(command)
         formats = report.add_mutually_exclusive_group()
@@ -237,7 +375,7 @@ def main():
         if args.manifest_sha and not SHA.fullmatch(args.manifest_sha):
             raise Hold("Manifest pin must be a complete lowercase commit SHA")
         return args.run(args)
-    except (Hold, OSError, sqlite3.Error, ValueError, TypeError, KeyError) as exc:
+    except (Hold, OSError, sqlite3.Error, BadZipFile, ValueError, TypeError, KeyError) as exc:
         print(f"Held: {exc}", file=sys.stderr)
         return 2
 

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "manifest_sha": "3333333333333333333333333333333333333333",
+  "dependencies": {
+    "P13-DD-INFRA-CODEX": {
+      "P13-D03-c02-integration": "1111111111111111111111111111111111111111"
+    }
+  },
+  "features": {
+    "fixture-launch": {
+      "assignment": "P13-D03-c02-integration",
+      "source_sha": "1111111111111111111111111111111111111111",
+      "stage": "executed",
+      "evidence_ref": "fixture-test-only"
+    }
+  }
+}

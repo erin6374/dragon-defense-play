@@ -25,6 +25,17 @@ SCHEMA = (
     )""",
     "CREATE UNIQUE INDEX one_pending ON plans (assignment_id) WHERE stage = 'planned'",
 )
+EXTENSIONS = (
+    """CREATE TABLE continuity (
+        id INTEGER PRIMARY KEY,
+        report TEXT NOT NULL
+    )""",
+    """CREATE TABLE adapter_runs (
+        task_id TEXT PRIMARY KEY REFERENCES plans (task_id),
+        thread_id TEXT NOT NULL UNIQUE,
+        state TEXT NOT NULL
+    )""",
+)
 
 
 @contextmanager
@@ -63,11 +74,18 @@ def open_ledger(state_dir, checkout_root, source=None):
                 db.execute(f"PRAGMA application_id = {APPLICATION_ID}")
                 db.execute("PRAGMA user_version = 1")
                 db.execute("INSERT INTO metadata VALUES (?)", (source,))
-            elif app != APPLICATION_ID or db.execute("PRAGMA user_version").fetchone()[0] != 1:
+            elif app != APPLICATION_ID:
                 raise Hold("Unrecognized checkpoint database or schema version")
             ledger_source = db.execute("SELECT source FROM metadata").fetchone()[0]
             if source and ledger_source != source:
                 raise Hold("Use distinct state directories for live and fixture observations")
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            if version == 1:
+                for statement in EXTENSIONS:
+                    db.execute(statement)
+                db.execute("PRAGMA user_version = 2")
+            elif version != 2:
+                raise Hold("Unrecognized checkpoint database schema version")
         yield db
     finally:
         db.close()
@@ -107,6 +125,44 @@ def plan(db, result):
 
 def status(db):
     return [json.loads(row["result"]) for row in db.execute("SELECT result FROM plans ORDER BY rowid")]
+
+
+def continuity(db, report):
+    with transaction(db):
+        item = db.execute("SELECT report FROM continuity ORDER BY id DESC LIMIT 1").fetchone()
+        previous = json.loads(item["report"]) if item else None
+        if previous != report:
+            db.execute("INSERT INTO continuity (report) VALUES (?)", (json.dumps(report),))
+            db.execute("DELETE FROM continuity WHERE id NOT IN (SELECT id FROM continuity ORDER BY id DESC LIMIT 20)")
+        return previous
+
+
+def continuity_history(db):
+    return [json.loads(row["report"]) for row in db.execute("SELECT report FROM continuity ORDER BY id DESC")]
+
+
+def adapter_run(db, task_id, digest, observation=None):
+    with transaction(db):
+        plan = db.execute("SELECT task_sha256 FROM plans WHERE task_id = ?", (task_id,)).fetchone()
+        if plan is None or plan["task_sha256"] != digest:
+            raise Hold("Codex adapter recovery requires the exact saved task")
+        row = db.execute("SELECT thread_id, state FROM adapter_runs WHERE task_id = ?", (task_id,)).fetchone()
+        if observation is None:
+            return dict(row) if row else None
+        thread = observation["thread_id"]
+        if row and row["thread_id"] != thread:
+            raise Hold("A different Codex CLI thread is already attached to this task")
+        other = db.execute("SELECT task_id FROM adapter_runs WHERE thread_id = ?", (thread,)).fetchone()
+        if other and other["task_id"] != task_id:
+            raise Hold("This Codex CLI thread is attached to another task")
+        if row and row["state"] == "completed":
+            return dict(row)
+        db.execute(
+            """INSERT INTO adapter_runs VALUES (?, ?, ?)
+               ON CONFLICT (task_id) DO UPDATE SET state = excluded.state""",
+            (task_id, thread, observation["state"]),
+        )
+        return observation
 
 
 def review(db, task_id, executor_id):

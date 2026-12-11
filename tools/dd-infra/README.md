@@ -60,3 +60,31 @@ The installed Codex CLI reported `0.172.0-alpha.2` and documented `codex exec`, 
 The repository can show commits, receipts, workflow events, job outcomes and artifact metadata. Ordinary ChatGPT chat delivery, wake-up, availability, quota and internal session state are outside those observations. Missing receipts and CI records leave those outcomes unconfirmed. No ChatGPT conversation automation is part of the prototype.
 
 See [verification.md](verification.md) for observed authority, access, CI and test results.
+
+## Development Operating System v2
+
+```sh
+python3 tools/dd-infra/ddinfra.py director --state-dir "$DD_INFRA_STATE" --summary
+python3 tools/dd-infra/ddinfra.py director --state-dir "$DD_INFRA_STATE" --history
+python3 tools/dd-infra/ddinfra.py director --prompt P13-DD-INFRA-CODEX
+```
+
+`director` reconciles the live assignment registry and exact ref pins with issue #8. It retrieves referenced historical comments by ID when the recent issue scan lacks them. A visible legacy reference, a matching structured receipt, a conflicting executor and an unavailable lookup have distinct states. `--state-dir` keeps up to 20 changed observations in SQLite and reports changes since the previous view. Keep this directory on durable storage for Director handover. `--history` reads it offline.
+
+The optional `--plan` sidecar uses the shape in [director-plan.json](examples/director-plan.json). Its manifest SHA must match the current snapshot. Declare exact upstream pins and feature maturity records explicitly. Maturity counts reflect declared stages with matching pins. They carry no automatic acceptance or project completion percentage. The universal prompt is a copyable review draft tied to the registered chat title, authorization, receipt and branch. The Director approves dispatch separately.
+
+For an already queued task, `operator --task TASK.json --state-dir DIR` shows the supported read-only Codex CLI invocation as an argument list and an input preview. `--backend sdk` reports whether the SDK resolves and shows its interface. `--events LOG.jsonl` reconciles supported local Codex CLI events to the saved task, with one persisted thread ID per task. The command checks the live assignment and checkout again before emitting a preview. `dispatch_permitted` is always false.
+
+## Verify benchmark evidence and packages
+
+```sh
+python3 tools/dd-infra/ddinfra.py package-check --source "$SOURCE_SHA" --package "$GAME_ZIP"
+python3 tools/dd-infra/ddinfra.py benchmark "$EVIDENCE_ZIP" --source "$SOURCE_SHA" \
+  --package "$GAME_ZIP" --coverage "$COVERAGE_JSON" --summary
+```
+
+For a chapter index, replace `--summary` with `--chapters`. The default mode checks cumulative coverage. Use `--mode new` for features marked new or `--mode individual --feature ID` for a rerun. The [Evaluation06 draft feature list](examples/evaluation06-coverage.json) translates the Director's feature requirements into stable IDs. Review its scope against the release being tested and supply the coverage file independently of the benchmark ZIP.
+
+The evidence ZIP has root `evidence.json` following the [benchmark schema](schema/benchmark.schema.json). It lists every payload member with byte count and SHA-256, exact source SHA, packaged manifest digest and build label, graphics metadata, seeded scenario results, videos and chapters. Visual coverage requires a passing assertion and an indexed, decoded video with HUD declared. A feature can also require ordinary input and a trace. Nonvisual assertions require a reason and supporting file. The review reports failed, skipped and uncovered scenarios and returns a nonzero exit for held evidence. Legacy screenshot ZIPs appear as incomplete review evidence.
+
+The game ZIP check verifies all inventoried members, the manifest/build labels, and required launcher and runtime paths, including the three imports reported missing during Evaluation05 startup. Add direct file checks with `--require PATH` and compare the downloaded game ZIP with `--zip-digest`. If the game ZIP is unavailable, benchmark review accepts independently pinned `--build` and `--manifest-digest` values. The manifest digest covers the bytes of `PACKAGE-MANIFEST.json`. Video verification requires local `ffprobe` and `ffmpeg` for stream metadata and first-frame decode. Reviewers still assess gameplay continuity, HUD visibility and native playback from the actual video.

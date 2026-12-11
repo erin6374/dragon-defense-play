@@ -3,6 +3,7 @@
 import json
 import re
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError
@@ -144,6 +145,28 @@ def coordination_comments():
         if not more:
             return authorization, comments
     raise Hold("Coordination comment scan incomplete at its page limit")
+
+
+def registered_comments(identifiers, known):
+    """Resolve exact historical receipt/claim IDs omitted from the recent issue window."""
+    observed = {comment.get("id") for comment in known if isinstance(comment, dict)}
+    targets = sorted(set(identifiers) - observed)
+    if len(targets) > 60:
+        raise Hold("Too many unresolved registry references for one Director observation")
+
+    def lookup(ref):
+        try:
+            comment, _ = get_json(f"{API}/issues/comments/{ref}")
+            if not isinstance(comment, dict) or comment.get("id") != ref:
+                raise Hold("Response did not identify the requested comment")
+            return ref, comment, None
+        except Hold as exc:
+            return ref, None, str(exc)
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(lookup, targets))
+    return ([comment for _, comment, _ in results if comment is not None],
+            {ref: error for ref, _, error in results if error is not None})
 
 
 def collect(cwd, expected_manifest=None, with_receipts=False):
