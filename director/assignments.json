@@ -1565,7 +1565,7 @@
       "mode": "isolated-infrastructure-implementation",
       "branch": "work/preview13-codex-infrastructure",
       "base_commit": "71d31c7a2f4d63c3771c92a1efbd516b9475c11d",
-      "observed_head": "be6a3f2d17337b03bee001f43ec259c1350ca78b",
+      "observed_head": "0ecd9212bf5d28bbaf1b0a2ebd183ff6758f67fc",
       "execution_registry": {
         "displayed_title": "DD-INFRA | Codex | Development Infrastructure",
         "environment": "Codex Cloud Linux x86_64",
@@ -3527,6 +3527,36 @@
         "DD13": "Supply performance measurement hooks and matched capture-off evidence within existing branch."
       },
       "preserve": "Existing exclusive claims, Codex quota restrictions, staging, Evaluation04 rollback, no public promotion. User successful startup now observed; extraction root cause not proven. Rescue and benchmark acceptance open; no new completion credit."
+    },
+    "evaluation06_critical_path_20261210": {
+      "report_et": "2026-12-10 21:36 EST",
+      "DD03": {
+        "verified_head": "f956942d32ec877506fd13f8e42e7421309aa00a",
+        "combined_run": 48676326771,
+        "host_run": 48676326818,
+        "passed": 19,
+        "skipped": 1,
+        "artifact": 16470383017,
+        "artifact_bytes": 42985124,
+        "artifact_digest": "sha256:aa5a53dea86bb190c1735ed6155ee39fec21b74ea40632c651954386408f9b4c",
+        "disposition": "Startup integrity source and exact CI verified, package metadata verified; not independently run on Windows, no full automatic video benchmark. Treat as interim Evaluation05 startup correction, not Evaluation06."
+      },
+      "DD_INFRA": {
+        "verified_head": "0ecd9212bf5d28bbaf1b0a2ebd183ff6758f67fc",
+        "receipt": 7603777152,
+        "reported_tests": 24,
+        "disposition": "Source and receipt verified; tests not independently rerun; dry-run only. Structured authority draft not approved for active dispatch."
+      },
+      "release_target": "Evaluation06 next feature evaluation, mandatory full video benchmark under #7604848340, owner-reported rescue failure remains open.",
+      "critical_path": [
+        "DD03 implement real continuous game/HUD video capture, cumulative scenario registry, one-click full run and uploadable indexed evidence; verify actual extracted package recording and failure preservation. Do not substitute screenshots or a short partial scenario list.",
+        "DD08 repair normal-player-view helicopter lifecycle and deliver actual source/test trace; DD03 integrate compatible fix and capture full approach/escort/climb/exit with ordinary gameplay evidence.",
+        "DD13 provide matched uncaptured performance evidence; DD04 canonical W3/W15 and complete campaign integration; DD10 architecture intake with current live validation; all other specialist queues preserved.",
+        "DD-INFRA add benchmark coverage/artifact validation and reduce manual coordination via supported dry-run tools; no active automation or game source writes.",
+        "DD00 review actual package, video/evidence and owner RTX playtest; revise feature maturity only after evidence. Preserve Evaluation04 rollback and staging; no public promotion."
+      ],
+      "resource_policy": "Resume existing Codex tasks only if quota actually available; no new claims or replacements, no unapproved resource use. Other authorized workers continue full independent queues. No automatic chat dispatch.",
+      "progress": "72.34% historical provisional estimate dated Dec8; expanded requirements make denominator reassessment necessary after full benchmark, no artificial completion credit."
     }
   },
   "progress_baseline": {
