@@ -13,6 +13,7 @@ import {chooseMeteorTarget} from './simulation/meteor-target.js';
 import {fireballMeteorDamage,meteorSplitPlan,openingMeteorWave,getWave1SpawnConfig,MAX_PLAYABLE_METEORS} from './simulation/fireball-balance.js';
 import {selectMeteorWarning} from './simulation/meteor-warning.js';
 import {createMeteorEncounter,meteorBarrageWarning,encounterFragmentPlan} from './simulation/meteor-encounters.js';
+import {admitMeteorBatch,classifyWaveGates} from './simulation/meteor-admission.js';
 import {occupiesCrossStreet,CROSS_STREET_X,CROSS_STREETS,BROAD_LANES,BROAD_CENTER,BROAD_X,isBroadRoad} from './simulation/road-corridors.js';
 import {loadViewerGrid,containsParcel,ownsSchoolFootprint} from './simulation/viewer-parcels.js';
 import {T01_BAYS} from './rendering/t01-destruction-kit.js';
@@ -4539,9 +4540,7 @@ function updateMeteorEncounter(dt){
  if(spawnTimer>0)return;
  // Reserve a second slot per parent so every planned shard can enter play.
  if(reservedMeteorSlots()+(entry.stage==='parent'?2:1)>MAX_PLAYABLE_METEORS){if(trace)trace.capacityWaitSeconds+=dt;return;}
- const before=meteors.length;
- launchBarrageRock(entry);
- if(meteors.length!==before+1){if(trace)trace.admissionFailures++;return;}
+ if(!admitMeteorBatch(meteors,scene,1,()=>launchBarrageRock(entry))){if(trace)trace.admissionFailures++;return;}
  remaining--;
  if(trace){trace.admitted++;trace.pending=remaining;trace.lastAdmissionSeconds=encounter.clock;}
 }
@@ -5424,9 +5423,10 @@ function updateWaveProgress(dt,rally=rallyLoop){
    return;
   }
  }
- const liveThreat=meteors.some(m=>!m.grounded), escortPending=secondaryEscortTimer>0||evacuationChapter?.isActive();
+ const gates=classifyWaveGates(meteors,secondaryEscortTimer>0||evacuationChapter?.isActive());
+ const liveThreat=gates.threats+gates.pickups>0, escortPending=gates.escort;
  const trace=waveStats.at(-1)?.progression;
- if(liveThreat||escortPending){if(trace){if(liveThreat)trace.liveThreatWaitSeconds+=dt;if(escortPending)trace.escortWaitSeconds+=dt;}between=0;return;}
+ if(liveThreat||escortPending){if(trace){if(liveThreat)trace.liveThreatWaitSeconds+=dt;if(gates.threats)trace.actionableThreatWaitSeconds+=dt;if(gates.pickups)trace.pickupWaitSeconds+=dt;if(escortPending)trace.escortWaitSeconds+=dt;}between=0;return;}
  if(trace&&trace.clearAt===null)trace.clearAt=elapsed;
  const previous=between;
  if(previous===0){
@@ -5456,7 +5456,7 @@ function newWave(){waveClearZoomBlend=0.0;const chapterIndex=(wave<=5?1:wave<=10
  if(impactMarker)impactMarker.visible=false;
  for(let i=cars.length-1;i>=0;i--)if(cars[i].frozen){recycleCar(cars[i]);cars.splice(i,1)}
  updateAtmosphere();sessionStats.highestWave=Math.max(sessionStats.highestWave,wave);
- const entry={wave,startedAt:Math.round(elapsed),scoreAtStart:score,progression:{pending:0,admitted:0,admissionFailures:0,capacityWaitSeconds:0,liveThreatWaitSeconds:0,escortWaitSeconds:0,lastAdmissionSeconds:null,clearAt:null}};
+ const entry={wave,startedAt:Math.round(elapsed),scoreAtStart:score,progression:{pending:0,admitted:0,admissionFailures:0,capacityWaitSeconds:0,liveThreatWaitSeconds:0,actionableThreatWaitSeconds:0,pickupWaitSeconds:0,escortWaitSeconds:0,lastAdmissionSeconds:null,clearAt:null}};
  if(rallyLoop)entry.rallyStart={intercepts:sessionStats.intercepts,schoolHealth:hp,blockHealth:neighborhoodHealth()};
  waveStats.push(entry);
  if(wave>1&&(!rallyLoop||waveStats.length>1)){const saved=neighborhood.targetBuildings.filter(b=>b.damage<.05&&(!rallyLoop||!b.background)).length;
