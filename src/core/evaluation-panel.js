@@ -112,10 +112,11 @@ export function installEvaluationPanel(panel,host){
      const source=initial.provenance.package.sourceCommit;
      const metrics=measure&&source?createBenchmarkWindow({allowFixedStep:true,recording:()=>Boolean(recorder)}):null;
      if(capture&&!recorder){
-      const audioTrack=audio?.track;
+      // Chromium can withhold video chunks while waiting for a suspended audio track.
+      const audioTrack=audio?.state()==='running'&&audio.track?.readyState==='live'?audio.track:null;
       recordingStarted=performance.now();
       recorder=startEvidenceVideo(output.canvas,{budget:videoBudget-bytes,fps,audioTrack,preferFrameWriter:true});
-      row.audioTrack=audioTrack?.readyState==='live';
+      row.audioTrack=Boolean(audioTrack);
      }
      metrics?.start({source,scenario:id,seed:evaluationSeed,capture:capture?'on':'off',optimization:'off',
       preset:initial.graphics,backend:initial.provenance.renderer.renderer,

@@ -413,12 +413,14 @@ export function createEvaluationDrills(host){
    reset(1);await show(.5);
    assert(audio?.state()==='running','Start the benchmark from its button to allow browser audio');
    await audio.prepareCues();
-   async function mixPhase(label,musicMuted,sfxMuted){
+   async function mixPhase(label,musicMuted,sfxMuted,flight=false){
     host.setAudioPreferences({muted:false,musicMuted,sfxMuted});
     mark(label);
     const startMs=recordingMs();
     const shots=qa.inputEvidence().shots;
-    let peak=0,nextCue=0;
+    const audible=!musicMuted||!sfxMuted;
+    let peak=0,nextCue=0,frames=0;
+    if(flight){key('KeyW',true);key('KeyE',true);}
     await show(1.35,{
      before:()=>{
       const elapsed=recordingMs()-startMs;
@@ -428,10 +430,12 @@ export function createEvaluationDrills(host){
       tap('Space');
      },
      after:()=>{
+      frames++;
       if(recordingMs()-startMs>=175)peak=Math.max(peak,audio.peak());
-     }
+     },
+     until:()=>!flight&&frames>=6&&recordingMs()-startMs>=1350&&(!audible||peak>=.0056)
     });
-    const audible=!musicMuted||!sfxMuted;
+    if(flight)release();
     const fired=qa.inputEvidence().shots-shots;
     trace('audioMix',{label,musicMuted,sfxMuted,startMs,endMs:recordingMs(),peak,audible,fired});
     assert(fired>0,label+' did not fire a gameplay projectile');
@@ -440,9 +444,7 @@ export function createEvaluationDrills(host){
    await mixPhase('Music only',false,true);
    await mixPhase('Music and effects muted',true,true);
    await mixPhase('Effects only',true,false);
-   await mixPhase('Music and effects restored',false,false);
-   mark('Wingbeat and gale gameplay');key('KeyW',true);await show(1.2);release();
-   key('KeyE',true);await show(1.2);release();
+   await mixPhase('Music and effects restored · Wingbeat and gale gameplay',false,false,true);
    return {audio:qa.audioStats()};
   },
   async corridor({show,mark,uncaptured}){

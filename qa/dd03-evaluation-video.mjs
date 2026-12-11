@@ -32,17 +32,18 @@ async function evidence(page,mode,url,start){
  return unzipSync(new Uint8Array(await readFile(path)));
 }
 function decodedPeak(path,phase){
- const start=(phase.startMs+175)/1000;
- const end=(phase.endMs-60)/1000;
+ const audible=!phase.musicMuted||!phase.sfxMuted;
+ // Let queued encoder packets from the previous mix clear before testing silence.
+ const start=(phase.startMs+(audible?175:650))/1000;
+ const end=(phase.endMs-(audible?60:180))/1000;
  assert.ok(end>start,phase.label+' audio phase is too short');
  const args=['-nostdin','-hide_banner','-nostats','-i',path,'-map','0:a:0',
   '-af','atrim=start='+start+':end='+end+',volumedetect','-f','null','-'];
  const {stderr,status,error}=spawnSync('ffmpeg',args,{encoding:'utf8',timeout:120000});
  assert.equal(status,0,error?.message??stderr);
- const samples=Number(stderr?.match(/n_samples: (\d+)/)?.[1]);
+ const samples=Number([...stderr.matchAll(/n_samples: (\d+)/g)].at(-1)?.[1]);
  const peak=Number(stderr?.match(/max_volume: (-?[\d.]+) dB/)?.[1]);
  assert.ok(samples>=4800&&Number.isFinite(peak),phase.label+' has no decodable audio window');
- const audible=!phase.musicMuted||!phase.sfxMuted;
  assert.ok(audible?peak>=-45:peak<=-60,phase.label+' decoded at '+peak+' dBFS');
  return {label:phase.label,peakDbfs:peak,samples};
 }
