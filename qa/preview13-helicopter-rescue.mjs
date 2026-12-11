@@ -201,7 +201,7 @@ try {
       if (!seed.ok) throw Error(seed.error);
       const samples = [];
       let previous, atHit, atContact, atPause, afterPause, blockedAdvance, rejectedEscape;
-      for (let i = 0; i < 1800; i++) {
+      for (let i = 0; i < 3600; i++) {
         const beforeContactScore = previous?.phase === 'crashing' ? q.snap().score : null;
         q.advanceSimulation(1);
         const s = q.evacuationStats();
@@ -286,13 +286,13 @@ try {
         q.advanceSimulation(60);
         const {phase, currentRun} = q.evacuationStats();
         phases.push({phase,currentRun});
-        if (phase === 'loading' && currentRun === 2) break;
+        if (phase === 'approach' && currentRun === 2) break;
       }
       q.start(3);
       return {phases, reset: q.helicopterRescue(), mission: q.evacuationStats()};
     });
     assert.ok(phases.phases.some(s => s.phase === 'fires'));
-    assert.deepEqual(phases.phases.at(-1), {phase: 'loading', currentRun: 2});
+    assert.deepEqual(phases.phases.at(-1), {phase: 'approach', currentRun: 2});
     assert.equal(phases.reset.wrecks.length + phases.reset.survivors.length + phases.reset.smoke, 0);
     assert.equal(phases.mission.totalCrashed, 0);
     return {descentFrames: trace.samples.length, maxFrameTravel: maxStep(trace.samples),
@@ -368,8 +368,15 @@ try {
     const visible = departure.filter(s => s.departure.active && s.departure.visible);
     assert.ok(visible.length >= 5, 'same Chinook remains visible beyond the reward boundary');
     assert.ok(visible.at(-1).chopperPos[1] > visible[0].chopperPos[1] + 5);
-    assert.ok(maxStep(visible.map(s => ({ position: s.chopperPos }))) < 5);
-    assert.deepEqual(departure.at(-1).departure, { active: false, visible: false });
+    assert.ok(maxStep(visible.map(s => ({ position: s.chopperPos }))) < 24);
+    assert.equal(departure.at(-1).departure.active,true,'Timer must not hide an unobserved aircraft');
+    const cleared=await page.evaluate(()=>{
+      const q=window.__DD_QA;
+      q.renderFrame(null,0);
+      return q.evacuationStats();
+    });
+    assert.deepEqual(cleared.departure, { active: false, visible: false });
+    assert.equal(cleared.retirementReason,'outside-player-view');
     return {position: result.stats.chopperPos, credited: result.atEscape.score - result.before,
       departure: departure.map(s => ({position:s.chopperPos,...s.departure})), safeSkyRender, departureRender};
   });

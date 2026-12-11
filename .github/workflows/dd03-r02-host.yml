@@ -39,6 +39,7 @@ jobs:
             node --experimental-default-type=module tests/dd07-meteor-finale-contracts.mjs
             node --experimental-default-type=module tests/dd07-dd04-adapter.mjs
             node --experimental-default-type=module qa/perf01/corridor-draw-adapter.test.mjs
+            node qa/perf01/benchmark-window.test.mjs
             node --test tests/fc-rtx3060-suite-contract.mjs
             node tests/dd03-session-provenance.mjs
             node --experimental-default-type=module tests/dd41-paulo-presentation.mjs
@@ -76,6 +77,42 @@ jobs:
         with:
           name: r02-host-evidence
           path: qa-output/r02-host
+
+  evaluation06-video:
+    if: github.ref_name == 'candidate/dd03-fc-playable'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 34
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Record and decode extracted package video and failure export
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
+          npm install --prefix "$RUNNER_TEMP/evaluation06" --no-save playwright-core@1.56.1
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/evaluation06/node_modules/playwright-core/index.mjs"
+          python3 tools/package-integration-preview.py --output "$RUNNER_TEMP/recording-package" --extract "$RUNNER_TEMP/recording-game"
+          game=$(jq -r .extractedRoot "$RUNNER_TEMP/recording-package/package-report.json")
+          python3 "$game/tools/launch-integration-preview.py" --port 8765 --no-browser > "$RUNNER_TEMP/evaluation06-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8765/PACKAGE-MANIFEST.json >/dev/null
+          node qa/dd03-evaluation-video.mjs http://127.0.0.1:8765/ "$QA_SOURCE_SHA"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evaluation06-video-${{ github.sha }}
+          path: |
+            qa-output/evaluation06/*.zip
+            qa-output/evaluation06/video-acceptance.json
+          if-no-files-found: warn
+          retention-days: 14
 
   windows-evaluation-package:
     needs: [host-contract, isolated-browser]

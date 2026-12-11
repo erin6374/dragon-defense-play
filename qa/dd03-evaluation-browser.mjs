@@ -131,6 +131,24 @@ async function launch() {
       assert.equal(panelReport.session.provenance.package.sourceCommit,values.source);
       assert.equal(panelReport.results[0].id,'launch');
       assert.ok(files['launch.png'].length>0);
+      const clip=panelReport.results[0].video;
+      assert.ok(clip&&files[clip.file].length===clip.bytes&&panelReport.results[0].gameFrames>=2);
+      const playback=await page.evaluate(async({data,mime})=>{
+        const video=document.createElement('video');video.muted=true;
+        video.style.cssText='position:fixed;width:160px;height:90px;z-index:222;top:0;left:0';
+        const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(data),value=>value.charCodeAt(0))],{type:mime}));
+        video.src=url;document.body.append(video);
+        try{
+          await video.play();
+          return await new Promise((resolve,reject)=>{
+            const timer=setTimeout(()=>reject(Error('Recorded video did not decode two frames')),12000);
+            video.requestVideoFrameCallback(()=>video.requestVideoFrameCallback((_,frame)=>{
+              clearTimeout(timer);resolve({pts:frame.mediaTime,width:video.videoWidth,height:video.videoHeight});
+            }));
+          });
+        }finally{video.remove();URL.revokeObjectURL(url);}
+      },{data:Buffer.from(files[clip.file]).toString('base64'),mime:clip.mime});
+      assert.ok(playback.pts>0&&playback.width===clip.width&&playback.height===clip.height);
     }finally{
       await page.evaluate(()=>window.__DD_PERF_UI.close());
     }

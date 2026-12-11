@@ -1,10 +1,31 @@
 import {strToU8,zipSync} from 'three/addons/libs/fflate.module.js';
-import {damageStages,evaluationBaseline,evaluationScenarios,selectEvaluationScenarios} from './evaluation-scenarios.js';
+import {evaluationBaseline,evaluationScenarios,evaluationSeed,selectEvaluationScenarios} from './evaluation-scenarios.js';
+import {createEvidenceCanvas,startEvidenceVideo,videoBudget} from './evaluation-video.js';
+import {createEvaluationDrills} from './evaluation-drills.js';
+import {createBenchmarkWindow} from '../rendering/perf01/benchmark-window.js';
 
-const evidenceLimit=24*1024*1024;
-const pauseForUi=()=>new Promise(resolve=>setTimeout(resolve,0));
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const quantile=(values,p)=>values[Math.max(0,Math.ceil(p*values.length)-1)]??null;
+const json=value=>strToU8(JSON.stringify(value,null,2)+'\n');
+const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 
-export function installEvaluationPanel(panel,{qa,renderer,camera,telemetry,startupTrace}){
+function reviewPage(report){
+ const chapters=report.results.map(chapter=>{
+  const media=chapter.video?'<video controls preload="metadata" src="'+escape(chapter.video.file)+'"></video>':'';
+  return '<section id="'+escape(chapter.id)+'"><h2>'+escape(chapter.label)+'</h2><p>'+
+   (chapter.passed?'Passed':'Failed')+' · '+escape(chapter.error||chapter.setup)+' · '+escape(chapter.gameFrames)+' game frames</p>'+media+'</section>';
+ }).join('');
+ const links=report.results.map(chapter=>'<li><a href="#'+escape(chapter.id)+'">'+escape(chapter.label)+'</a></li>').join('');
+ const startup=report.startupVideo?'<section><h2>Startup to menu</h2><video controls preload="metadata" src="'+escape(report.startupVideo.file)+'"></video></section>':'';
+ return '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Dragon Defense Evaluation06</title>'+
+  '<style>body{background:#101b2d;color:#ecf5ff;font:16px system-ui;max-width:1000px;margin:auto;padding:24px}a{color:#8dd5ff}video{width:100%;background:#040910}section{margin:24px 0 48px}</style>'+
+  '<h1>Dragon Defense Evaluation06</h1><p>'+escape(report.passed?'Passed':'Review required')+' · '+escape(report.mode)+
+  ' · '+escape(report.session?.provenance.package.sourceCommit)+'</p><p><a href="chapter-index.json">Chapter timing</a> · <a href="report.json">Telemetry and assertions</a></p>'+startup+'<ol>'+links+'</ol>'+chapters;
+}
+
+export function installEvaluationPanel(panel,host){
+ const {qa,renderer,telemetry,startupTrace}=host;
+ const {drills,release}=createEvaluationDrills(host);
  panel.dataset.featureBenchmarks='';
  const section=document.createElement('section');
  const heading=document.createElement('h3');heading.textContent='Feature benchmarks';
@@ -14,159 +35,201 @@ export function installEvaluationPanel(panel,{qa,renderer,camera,telemetry,start
  const select=document.createElement('select');select.setAttribute('aria-label','Benchmark scenario');
  for(const {id,label} of evaluationScenarios.filter(item=>item.panel))select.add(new Option(label,id));
  const status=document.createElement('p');status.setAttribute('role','status');
- status.textContent='Runs a seeded scenario in this developer tab and downloads its local evidence.';
+ status.textContent='Record gameplay and HUD, then download the video evidence ZIP. Keep this tab visible.';
  section.append(heading,recent,full,select,individual,status);
  panel.append(section);
  const controls=[recent,full,individual,select];
+ const progress=document.createElement('output');
+ progress.id='evaluation-progress';progress.hidden=true;
+ progress.style.cssText='position:fixed;left:12px;bottom:48px;z-index:220;background:#081729;color:#edf7ff;padding:9px 12px;border:1px solid #91d3fb;border-radius:6px;font:600 14px system-ui;pointer-events:none';
+ document.body.append(progress);
+ let running=false;
 
- async function run(mode){
-  const files={};let bytes=0;
+ async function run(mode,feature){
+  const files={};
   const results=[];
-  const get=id=>document.getElementById(id);
-  const step=frames=>qa.advanceSimulation(frames);
-  function start(wave){
-   window.__DD_BENCH_RESEED(20261201);
-   const result=qa.start(wave);
-   if(!result.ok)throw Error(result.error);
-   qa.closeCinematic();
-  }
-  async function capture(name){
-   const started=performance.now();
-   qa.renderFrame(null,0);
-   const cpuMs=performance.now()-started;
-   const blob=await new Promise(resolve=>renderer.domElement.toBlob(resolve,'image/png'));
-   if(!blob||!blob.size||bytes+blob.size>evidenceLimit)throw Error('Screenshot exceeded the evidence budget');
-   const file=name+'.png';
-   files[file]=new Uint8Array(await blob.arrayBuffer());bytes+=blob.size;
-   return {file,cpuMs,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles};
-  }
-  const scenarios={
-   async launch(){
-    const data=telemetry().provenance.architecture;
-    if(data.admittedExpandedRecords!==8517||data.a04ReplacementGroups!==1007)throw Error('Default architecture admission changed');
-    return {data,startup:startupTrace(),frames:[await capture('launch')]};
-   },
-   async destruction(){
-    start(1);
-    get('start-sandbox-direct').click();
-    const owner=get('dd-t01-owner');
-    if(owner.options.length!==24)throw Error('Building inventory changed');
-    owner.value='park13-1000688';owner.dispatchEvent(new Event('change',{bubbles:true}));
-    get('dd-t01-focus').click();
-    const frames=[await capture('building-intact')],stages=[];
-    for(const damage of damageStages){
-     get(damage===5?'dd-t01-small':'dd-t01-large').click();
-     step(90);step(90);qa.stepFrame(1,0);
-     const actual=Number(get('dd-t01-status').dataset.damage);
-     if(actual!==damage)throw Error('Expected '+damage+'% damage, saw '+actual+'%');
-     stages.push(actual);
-     if([5,50,100].includes(damage))frames.push(await capture('building-damage-'+damage));
-     await pauseForUi();
-    }
-    get('dd-t01-repair').click();frames.push(await capture('building-repaired'));
-    if(get('dd-t01-status').dataset.damage!=='0')throw Error('Building did not return to 0% damage');
-    get('dd-t01-street').click();get('dd-tb-exit').click();
-    return {stages,frames};
-   },
-   async progression(){
-    start(3);
-    const samples=[];
-    for(let i=0;i<24;i++){
-     step(60);
-     const {elapsed,wave}=qa.snap();
-     samples.push({elapsed,wave,...qa.progressionGate()});
-     await pauseForUi();
-    }
-    if(!samples.some(s=>s.gate==='entries'))throw Error('No Wave 3 entries observed');
-    return {samples,frames:[await capture('wave-three')]};
-   },
-   async rescue(){
-    start(7);
-    const samples=[],frames=[];
-    const project=position=>{
-     const p=camera.position.clone().fromArray(position).project(camera);
-     return {screen:p.toArray(),inFrustum:Math.abs(p.x)<=1&&Math.abs(p.y)<=1&&Math.abs(p.z)<=1};
-    };
-    async function recordFlightFrame(name,position){
-     const {dragon,camera:previousCamera}=qa.snap();
-     const [x,y]=position;
-     qa.move(x,y-4);
-     qa.setCameraPan(x);
-     try{frames.push({...await capture(name),aircraft:project(position)});}
-     finally{
-      qa.setCameraPan(previousCamera.scroll);
-      qa.move(dragon.x,dragon.y);
-     }
-    }
-    let initialPlayerView;
-    let escaped=false;
-    for(let i=0;i<90;i++){
-     qa.clearMeteors();step(30);
-     const s=qa.evacuationStats();
-     const state=qa.snap();
-     if(!state.active)throw Error('Escort scenario ended at '+state.elapsed.toFixed(1)+' seconds');
-     if(s.phase==='escort'&&frames.length===0)await recordFlightFrame('escort-climb',s.chopperPos);
-     if(s.departure.active||escaped){
-      if(s.departure.active&&frames.length===1){
-       initialPlayerView=project(s.chopperPos);
-       await recordFlightFrame('escort-safe-sky',s.chopperPos);
-      }
-      if(s.departure.active&&samples.length===3)await recordFlightFrame('escort-departure',s.chopperPos);
-      samples.push({simulatedSeconds:state.elapsed,position:s.chopperPos,...project(s.chopperPos),...s.departure});
-      if(!s.departure.active&&escaped)break;
-      escaped=true;
-     }
-     await pauseForUi();
-    }
-    if(!escaped||samples.length<5||samples.at(-1).visible)throw Error('No complete continuous departure observed');
-    if(frames.length!==3||frames.some(frame=>!frame.aircraft.inFrustum)){
-     throw Error('The climb and departure frames must show the aircraft in the player camera');
-    }
-    return {samples,frames,initialPlayerView,assistance:'Threats cleared. Paulo repositioned only while each normal player camera frame was captured.'};
-   },
-   async flight(){
-    start(1);
-    qa.move(-20,30);
-    const frames=[await capture('paulo-start')];
-    const before=qa.snap().dragon.x;
-    const input={code:'KeyD',key:'d',bubbles:true};
-    window.dispatchEvent(new KeyboardEvent('keydown',input));
-    try{step(45);}finally{window.dispatchEvent(new KeyboardEvent('keyup',input));}
-    const after=qa.snap().dragon.x;
-    if(after<=before+2)throw Error('Paulo did not respond to scripted movement input');
-    frames.push(await capture('paulo-flight'));
-    return {before,after,frames};
-   },
-  };
+  const selected=selectEvaluationScenarios(mode,feature,'panel');
+  const started=new Date().toISOString();
+  const boot=window.__DD_EVAL_BOOT;
+  const began=boot?.started??performance.now();
+  let bytes=0,fatal=null,session=null,audio=null,audioState=null,startupVideo=null;
+  const setStatus=value=>{status.textContent=progress.textContent=value;};
   try{
    await qa.combinedReadiness();
-   for(const {id,label} of selectEvaluationScenarios(mode,select.value,'panel')){
-    status.textContent='Running '+label+'…';
-    await pauseForUi();
-    try{results.push({id,label,passed:true,...await scenarios[id]()});}
-    catch(error){results.push({id,label,passed:false,error:String(error)});}
+   await host.loadProvenance();
+   if(boot?.finish){
+    const clip=await boot.finish();
+    if(clip.blob.size){
+     const file='videos/boot.'+clip.extension;
+     files[file]=new Uint8Array(await clip.blob.arrayBuffer());bytes+=files[file].length;
+     startupVideo={file,bytes:clip.blob.size,mime:clip.mime,frames:clip.frames,durationMs:clip.durationMs,error:clip.error};
+    }
    }
-   const report={schema:1,baseline:evaluationBaseline,mode,scope:'Seeded developer scenarios, fixed-step simulation and scripted UI input',
-    passed:results.every(result=>result.passed),results,session:telemetry(),files:Object.fromEntries(
-     Object.entries(files).map(([name,data])=>[name,{bytes:data.length}]))};
-   const raw=strToU8(JSON.stringify(report,null,2));
-   if(bytes+raw.length>evidenceLimit)throw Error('Report exceeded the evidence budget');
-   files['report.json']=raw;
-   const archive=zipSync(files,{level:0});
-   const url=URL.createObjectURL(new Blob([archive],{type:'application/zip'}));
-   const link=document.createElement('a');link.href=url;link.download='dragon-defense-feature-benchmark.zip';link.click();
-   setTimeout(()=>URL.revokeObjectURL(url),10000);
-   status.textContent=(report.passed?'Passed. ':'One or more scenarios failed. ')+'Evidence ZIP downloaded.';
-  }catch(error){status.textContent=String(error);}
-  finally{for(const control of controls)control.disabled=false;}
+   const initial=telemetry(),software=initial.provenance.renderer.software===true;
+   const fps=software?12:30;
+   const output=createEvidenceCanvas({software});
+   audio=host.recordAudio();
+   panel.hidden=true;
+   for(const scenario of selected){
+    const chapterStart=performance.now();
+    const {id,label}=scenario;
+    const marks=[],traces={};
+    const frameTimes=[];
+    const row={id,label,release:scenario.release,features:scenario.features,owner:scenario.owner,
+     expected:scenario.assertions,camera:scenario.camera,plannedSeconds:scenario.seconds,
+     setup:scenario.setup??'Seeded setup and scripted gameplay commands',passed:false,gameFrames:0,marks,traces,
+     startMs:Math.round(chapterStart-began)};
+    results.push(row);
+    let recorder,marker=label,lastFrame,capturedDrawCalls=0;
+    let measuredFrames=0;
+    let pendingScreenshot;
+    function mark(value){
+     marker=value;marks.push({label:value,offsetMs:Math.round(performance.now()-chapterStart)});
+     setStatus('Recording '+label+' — '+value);
+    }
+    function trace(name,value){(traces[name]??=[]).push(value);}
+    function paint(caption){
+     output.paint({source:renderer.domElement,chapter:label,status:caption,timestamp:performance.now()-began,
+      signals:[marker]});
+    }
+    const maximum=performance.now()+Math.max(95000,scenario.seconds*9500);
+    async function render(seconds,{dt=1/fps,before,after,until,capture=true,measure=false}={}){
+     const count=Math.max(2,Math.ceil(seconds*fps));
+     const timings=[],drawCalls=[];
+     const source=initial.provenance.package.sourceCommit;
+     const metrics=measure&&source?createBenchmarkWindow({allowFixedStep:true,recording:()=>Boolean(recorder)}):null;
+     if(capture&&!recorder)recorder=startEvidenceVideo(output.canvas,{budget:videoBudget-bytes,fps,audioTrack:audio?.track});
+     metrics?.start({source,scenario:id,seed:evaluationSeed,capture:capture?'on':'off',optimization:'off',
+      preset:initial.graphics,backend:initial.provenance.renderer.renderer,
+      viewport:renderer.domElement.width+'x'+renderer.domElement.height,plannedFrames:count});
+     let previous=performance.now();
+     for(let index=0;index<count;index++){
+      if(performance.now()>maximum)throw Error('Chapter exceeded its time budget');
+      if(document.hidden)throw Error('The game tab was hidden while recording');
+      const timestamp=Math.round(performance.now()-chapterStart);
+      before?.({index,timestamp});
+      const start=performance.now();
+      const stepCount=Math.max(0,Math.round(dt*60));
+      if(stepCount>3)qa.advanceSimulation(stepCount-3);
+      qa.renderFrame(null,Math.min(.05,dt));
+      const submitted=performance.now();
+      drawCalls.push(renderer.info.render.calls);
+      if(capture){
+       paint(row.error??'Live game and HUD');
+       if(recorder.frame(true)){
+        if(lastFrame!==undefined)frameTimes.push(submitted-lastFrame);
+        lastFrame=submitted;
+        capturedDrawCalls+=renderer.info.render.calls;measuredFrames++;
+       }
+       if(id==='launch'&&!pendingScreenshot){
+        pendingScreenshot=new Promise(resolve=>output.canvas.toBlob(resolve,'image/png'));
+       }
+      }
+      timings.push(submitted-previous);
+      const phase=host.timing();
+      if(metrics&&phase)metrics.frame({...phase,frameMs:submitted-previous,
+       captureMs:phase.captureMs+(capture?performance.now()-submitted:0),
+       focused:document.hasFocus(),visible:!document.hidden,forced:true});
+      previous=submitted;
+      after?.({index,timestamp});
+      if(until?.())break;
+      await wait(Math.max(0,1000/fps-(performance.now()-start)));
+     }
+     const sorted=timings.slice(1).sort((a,b)=>a-b);
+     return {frames:timings.length,frameMs:{p50:quantile(sorted,.5),p95:quantile(sorted,.95),p99:quantile(sorted,.99)},
+      drawCalls:{mean:drawCalls.reduce((a,b)=>a+b,0)/drawCalls.length,max:Math.max(...drawCalls)},capture,workerWindow:metrics?.stop()??null};
+    }
+    host.beginAudioTrace();
+    mark('Scene start');
+    try{
+     if(!drills[id])throw Error('No executable coverage for '+id);
+     const data=await drills[id]({
+      show:render,mark,trace,
+      uncaptured:async(stage,seconds)=>{stage();return render(seconds,{capture:false,measure:true});}
+     });
+     row.data=data;
+     row.passed=true;
+    }catch(error){
+     row.error=String(error);
+    }finally{
+     release();
+     row.audioCues=host.endAudioTrace();
+     if(recorder){
+      try{
+       if(!document.hidden){
+        paint(row.passed?'Passed':row.error);
+        recorder.frame();
+        await wait(110);
+       }
+      }catch(error){row.error??=String(error);row.passed=false;}
+      try{
+       const clip=await recorder.stop();
+       row.gameFrames=clip.gameFrames;
+       if(clip.blob.size){
+        const file='videos/'+id+'.'+clip.extension;
+        files[file]=new Uint8Array(await clip.blob.arrayBuffer());
+        bytes+=files[file].length;
+        row.video={file,mime:clip.mime,durationMs:clip.durationMs,frames:clip.frames,
+         width:output.canvas.width,height:output.canvas.height,bytes:clip.blob.size};
+       }
+       if(clip.error||!clip.blob.size||clip.gameFrames<2){
+        row.passed=false;row.error??=clip.error||'No usable rendered video';
+       }
+      }catch(error){row.passed=false;row.error??=String(error);}
+     }else{
+      row.passed=false;row.error??='Recorder never received a game frame';
+     }
+     if(id==='launch'&&pendingScreenshot){
+      const image=await pendingScreenshot;
+      if(image)files['launch.png']=new Uint8Array(await image.arrayBuffer());
+     }
+     if(id==='audio'&&!row.audioCues.some(cue=>['shoot','fire','gust','wing','gas'].some(token=>cue.kind.toLowerCase().includes(token)))){
+      row.passed=false;row.error??='No matching gameplay audio dispatch observed';
+     }
+     row.endMs=Math.round(performance.now()-began);
+     const timing=frameTimes.sort((a,b)=>a-b);
+     row.performance={captureFps:row.video?1000*row.gameFrames/row.video.durationMs:null,
+      frameMs:{p50:quantile(timing,.5),p95:quantile(timing,.95),p99:quantile(timing,.99)},
+      meanDrawCalls:measuredFrames?capturedDrawCalls/measuredFrames:null};
+     console.info('Evaluation06 '+id+' '+(row.passed?'PASS':row.error));
+    }
+   }
+  }catch(error){fatal=String(error);}
+  finally{
+   release();
+   audioState=audio?.state()??'unavailable';audio?.stop();
+   try{session=telemetry();}catch(error){fatal??=String(error);}
+   const missing=selected.filter(scenario=>!results.some(row=>row.id===scenario.id)).map(scenario=>scenario.id);
+   const report={schema:2,baseline:evaluationBaseline,mode,started,seed:evaluationSeed,session,
+    scope:'Production renderer and live gameplay HUD. Chapters record continuously during simulated play; explicitly staged setups are assisted.',
+    flags:Object.fromEntries(new URLSearchParams(location.search)),startup:startupTrace(),audioContext:audioState,
+    passed:!fatal&&!missing.length&&!boot?.error&&!startupVideo?.error&&results.every(row=>row.passed),fatal,missing,results,
+    startupVideo,startupRecordingError:boot?.error??startupVideo?.error??null,
+    files:Object.fromEntries(Object.entries(files).map(([name,data])=>[name,{bytes:data.length}]))};
+   files['report.json']=json(report);
+   files['chapter-index.json']=json({startup:startupVideo,chapters:results.map(({id,label,startMs,endMs,video,marks,passed})=>({id,label,startMs,endMs,video,marks,passed}))});
+   files['index.html']=strToU8(reviewPage(report));
+   try{
+    const archive=zipSync(files,{level:0});
+    const url=URL.createObjectURL(new Blob([archive],{type:'application/zip'}));
+    const link=document.createElement('a');link.href=url;link.download='dragon-defense-evaluation06-'+mode+'.zip';link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),15000);
+    setStatus((report.passed?'Passed. ':'Review required. ')+'Evidence ZIP downloaded.');
+   }catch(error){setStatus('Could not export evidence ZIP: '+String(error));}
+   running=false;
+   for(const control of controls)control.disabled=false;
+  }
  }
- function schedule(mode){
+ function schedule(mode,feature=select.value){
+  if(running)return;
+  running=true;
   for(const control of controls)control.disabled=true;
-  status.textContent='Preparing benchmark…';
-  // Present the status and let the trusted click finish before the first GL draw.
-  setTimeout(()=>void run(mode),150);
+  progress.hidden=false;progress.textContent='Preparing benchmark…';
+  setTimeout(()=>void run(mode,feature),150);
  }
  recent.addEventListener('click',()=>schedule('new'));
  full.addEventListener('click',()=>schedule('full'));
  individual.addEventListener('click',()=>schedule('individual'));
+ const query=new URLSearchParams(location.search);
+ if(['full','new','individual'].includes(query.get('eval06')))schedule(query.get('eval06'),query.get('feature')||select.value);
 }

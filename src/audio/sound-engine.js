@@ -84,6 +84,7 @@ export function createSoundEngine() {
   let musicMuted = false;
   let sfxMuted = false;
   let masterGain = null;
+  let masterOutput = null;
   let sfxBus = null;
   let ambientBus = null;
   let percussionBus = null;
@@ -129,6 +130,7 @@ export function createSoundEngine() {
 
       // Hollywood Cinema Limiter / Dynamics Compressor on Master Bus
       const compressor = ctx.createDynamicsCompressor();
+      masterOutput = compressor;
       compressor.threshold.setValueAtTime(-14, ctx.currentTime);
       compressor.knee.setValueAtTime(8, ctx.currentTime);
       compressor.ratio.setValueAtTime(4.5, ctx.currentTime);
@@ -746,6 +748,16 @@ export function createSoundEngine() {
     return roarEngine ? roarEngine.getStats() : null;
   }
 
+  function recordOutput() {
+    if (!initContext() || !masterOutput || !ctx.createMediaStreamDestination) return null;
+    const destination = ctx.createMediaStreamDestination();
+    masterOutput.connect(destination);
+    return {track: destination.stream.getAudioTracks()[0], state: () => ctx.state, stop: () => {
+      masterOutput.disconnect(destination);
+      for (const track of destination.stream.getTracks()) track.stop();
+    }};
+  }
+
   return {
     init: initContext,
     unlockAudio: () => {
@@ -765,6 +777,7 @@ export function createSoundEngine() {
     isSfxMuted,
     getTaikoStats,
     getRoarStats,
+    recordOutput,
     dragonRoar: (variant, opts) => (roarEngine ? roarEngine.triggerRoar(variant, opts) : false)
   };
 }

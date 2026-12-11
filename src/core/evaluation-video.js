@@ -1,0 +1,105 @@
+// Composite the finished production WebGL frame and the live DOM HUD. The
+// MediaStream belongs to this canvas, so capture never asks to share a tab.
+export const videoMimeTypes = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+export const videoBudget = 144 * 1024 * 1024;
+
+const concise = node => node?.innerText.trim().replace(/\s+/g,' ') ?? '';
+const elapsed = ms => (ms/1000).toFixed(1)+'s';
+
+export function createEvidenceCanvas({software=false}={}) {
+ const canvas=document.createElement('canvas');
+ canvas.width=software?960:1280;
+ canvas.height=software?540:720;
+ const ctx=canvas.getContext('2d',{alpha:false});
+ const {width,height}=canvas;
+ function paint({source,chapter,status,timestamp,signals=[]}){
+  ctx.fillStyle='#081323';
+  ctx.fillRect(0,0,width,height);
+  if(source?.width&&source.height){
+   const scale=Math.min(width/source.width,height/source.height);
+   const w=source.width*scale,h=source.height*scale;
+   ctx.drawImage(source,(width-w)/2,(height-h)/2,w,h);
+  }
+  ctx.fillStyle='#081323ed';
+  ctx.fillRect(0,0,width,78);
+  ctx.fillRect(0,height-64,width,64);
+  ctx.fillStyle='#f7d98c';ctx.font='700 22px system-ui';
+  ctx.fillText(chapter,18,26,width-135);
+  ctx.textAlign='right';ctx.fillText(elapsed(timestamp),width-18,26);
+  ctx.textAlign='left';ctx.fillStyle='#e6f3ff';ctx.font='15px system-ui';
+  const hud=[...document.querySelectorAll('#hud > div')].map(concise).filter(Boolean).join('   •   ');
+  ctx.fillText(hud,18,53,width-36);
+  const radar=document.getElementById('incoming-radar');
+  if(radar?.width&&radar.getClientRects().length){
+   const w=Math.min(width*.56,600),h=w*radar.height/radar.width;
+   ctx.drawImage(radar,(width-w)/2,80,w,h);
+  }
+  const labels=['#toast','#dd-evac-notice','#g07-objective','#dd-t01-status','#power-status','#cinematic-chapter']
+   .map(selector=>document.querySelector(selector)).filter(node=>node?.getClientRects().length).map(concise).filter(Boolean);
+  ctx.fillText(labels.join('   •   '),18,height-41,width-36);
+  ctx.fillStyle='#a7d8fc';
+  ctx.fillText([status,...signals].filter(Boolean).join('   •   '),18,height-17,width-36);
+  const overlay=document.querySelector('#overlay'),panel=document.querySelector('#panel');
+  if(overlay?.getClientRects().length&&panel?.getClientRects().length){
+   const lines=[concise(panel.querySelector('h1')),concise(panel.querySelector('h2')),
+    concise(panel.querySelector('#start-build')),...[...panel.querySelectorAll('button')].filter(button=>button.getClientRects().length).slice(0,5).map(concise)].filter(Boolean);
+   const box=42+28*lines.length;
+   ctx.fillStyle='#091726ee';ctx.fillRect(width*.19,(height-box)/2,width*.62,box);
+   ctx.fillStyle='#f4dfa8';ctx.textAlign='center';
+   for(const [i,line] of lines.entries())ctx.fillText(line,width/2,(height-box)/2+30+i*28,width*.59);
+   ctx.textAlign='left';
+  }
+ }
+ return {canvas,paint};
+}
+
+export function startEvidenceVideo(canvas,{budget,fps=30,audioTrack}){
+ if(typeof MediaRecorder==='undefined'||!canvas.captureStream)throw Error('Video recording is unavailable in this browser');
+ const type=videoMimeTypes.find(mime=>MediaRecorder.isTypeSupported(mime));
+ if(!type)throw Error('No supported WebM or MP4 encoder');
+ const stream=canvas.captureStream(0);
+ if(audioTrack?.readyState==='live')stream.addTrack(audioTrack.clone());
+ const [track]=stream.getVideoTracks();
+ if(!track?.requestFrame){stream.getTracks().forEach(item=>item.stop());throw Error('Manual canvas video frames are unavailable');}
+ let recorder;
+ try{recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:1050000});}
+ catch(error){stream.getTracks().forEach(item=>item.stop());throw error;}
+ const chunks=[];
+ let bytes=0,frames=0,gameFrames=0,error=null;
+ const began=performance.now();
+ let finish;
+ const stopped=new Promise(resolve=>{finish=resolve;});
+ recorder.addEventListener('dataavailable',event=>{
+  if(!event.data.size)return;
+  if(bytes+event.data.size>budget){
+   error='Video evidence size limit reached';
+   if(recorder.state!=='inactive')recorder.stop();
+   return;
+  }
+  chunks.push(event.data);
+  bytes+=event.data.size;
+ });
+ recorder.addEventListener('error',event=>{error=event.error?.message||'Video recorder error';});
+ recorder.addEventListener('stop',()=>finish(),{once:true});
+ try{recorder.start(500);}catch(cause){stream.getTracks().forEach(item=>item.stop());throw cause;}
+ let lastFrame=-Infinity;
+ return {
+  frame(game=false){
+   if(error)throw Error(error);
+   if(recorder.state!=='recording')throw Error('Video recorder stopped early');
+   const now=performance.now();
+   if(now-lastFrame<1000/fps-2)return false;
+   track.requestFrame(); lastFrame=now;frames++;if(game)gameFrames++;
+   return true;
+  },
+  async stop(){
+   if(recorder.state!=='inactive')recorder.stop();
+   let timer;
+   await Promise.race([stopped,new Promise(resolve=>{timer=setTimeout(()=>{error??='Video finalization timed out';resolve();},5000);})]);
+   clearTimeout(timer);stream.getTracks().forEach(item=>item.stop());
+   const mime=recorder.mimeType||type;
+   return {blob:new Blob(chunks,{type:mime}),mime,extension:mime.startsWith('video/mp4')?'mp4':'webm',
+    frames,gameFrames,durationMs:Math.round(performance.now()-began),error};
+  }
+ };
+}

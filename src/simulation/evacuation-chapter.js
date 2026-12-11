@@ -113,8 +113,15 @@ export function createEvacuationChapter({
   let crash = null;
   let contactedAt = 0;
   let gust = { x: 0, y: 0, z: 0 };
-  const departureDuration = 3;
-  let departureTime = 0;
+  const approachSeconds = 5;
+  const viewProjection = new THREE.Matrix4();
+  const viewFrustum = new THREE.Frustum();
+  const airframe = new THREE.Sphere(new THREE.Vector3(), 10);
+  let departureTime = null;
+  let retirementReason = null;
+  let aircraftId = 0;
+  let inPlayerView = false;
+  let queuedSecondary = null;
   function applyGust(impulse) {
     if (!active || phase !== 'escort') return false;
     for (const axis of ['x','y','z']) if (Number.isFinite(impulse?.[axis])) gust[axis] = Math.max(-8, Math.min(8, gust[axis] + impulse[axis]));
@@ -150,28 +157,29 @@ export function createEvacuationChapter({
   function startLoadingRun(runNum, isSec = false) {
     currentRun = runNum;
     isSecondary = isSec;
-    phase = 'loading';
+    phase = 'approach';
     phaseTimer = 0;
     escortThreatTimer = 1.2;
     crash = null;
-    departureTime = 0;
+    departureTime = null;
+    retirementReason = null;
+    aircraftId++;
     gust = { x: 0, y: 0, z: 0 };
     dir = runNum % 2 === 1 ? 1 : -1;
 
-    // Place Chinook on street
-    chopperPos.set(dir > 0 ? -12.0 : 12.0, 1.0, 18.0);
-    chopperVel.set(0, 0, 0);
+    chopperPos.set(-dir * 49, 23, 18);
+    chopperVel.set(dir * 7.4, -4.4, 0);
     foregroundRoot.position.copy(chopperPos);
     foregroundRoot.rotation.set(0, dir > 0 ? 0 : Math.PI, 0);
     foregroundRoot.visible = true;
     foregroundChinook.rampGroup.rotation.z = 0;
     foregroundChinook.rotorFront.rotation.x = 0;
     foregroundChinook.rotorAft.rotation.z = 0;
-    foregroundChinook.rampDoor.rotation.z = -0.35; // open ramp
-    rotorSpeed = 8.0; // idling rotors
+    foregroundChinook.rampDoor.rotation.z = 0;
+    rotorSpeed = 24;
 
     // Initialize civilians streaming to board
-    civilianGroup.visible = true;
+    civilianGroup.visible = false;
     civilians.forEach((c, i) => {
       c.progress = 0;
       c.boarded = false;
@@ -181,10 +189,19 @@ export function createEvacuationChapter({
       c.mesh.visible = true;
     });
 
-    // Audio & Messages
     sound('evacuationAlert');
+    message('CIVILIAN TRANSPORT APPROACHING NORTH BROAD');
+  }
+
+  function touchdown() {
+    phase = 'loading';
+    phaseTimer = 0;
+    chopperVel.set(0, 0, 0);
+    foregroundChinook.rampDoor.rotation.z = -.35;
+    rotorSpeed = 8;
+    civilianGroup.visible = true;
     sound('evacuationCrowd');
-    if (isSec) {
+    if (isSecondary) {
       message(`⚠️ CIVILIAN TRANSPORT LOADING ON NORTH BROAD — ESCORT TO SAFETY! (SCHOOL SHIELD OFFLINE)`);
     } else {
       message(`🛡️ TECH FREIRE SHIELD ENGAGED! CHOPPER [${currentRun}/${TOTAL_RUNS}] LOADING — SECURE THE LZ!`);
@@ -193,6 +210,10 @@ export function createEvacuationChapter({
 
   function startSecondaryEscort(runNum = 1) {
     if (active) return;
+    if (departureTime !== null) {
+      queuedSecondary ??= runNum;
+      return;
+    }
     active = true;
     isSecondary = true;
     currentRun = runNum;
@@ -248,14 +269,15 @@ export function createEvacuationChapter({
   }
 
   function safeEscape(allowLoading = false) {
-    if (!active || phase !== 'escort' && !(allowLoading && phase === 'loading')) return false;
+    if (!active || phase !== 'escort' && !(allowLoading && (phase === 'loading' || phase === 'approach'))) return false;
     // Keep the existing aircraft moving past the gameplay safety gate.
     // A forced loading fixture has no flight to continue.
-    departureTime = phase === 'escort' ? departureDuration : 0;
+    departureTime = phase === 'escort' ? 0 : null;
+    if (departureTime === null) retirementReason = 'forced-escape-fixture';
     phase = 'safe_escaped';
     phaseTimer = 0;
     totalEscaped++;
-    foregroundRoot.visible = departureTime > 0;
+    foregroundRoot.visible = departureTime !== null;
     civilianGroup.visible = false;
     sound('bonus');
     sound('fanfare');
@@ -293,7 +315,7 @@ export function createEvacuationChapter({
   function completeChapter() {
     phase = 'complete';
     active = false;
-    foregroundRoot.visible = departureTime > 0;
+    foregroundRoot.visible = departureTime !== null;
     civilianGroup.visible = false;
     sound('waveWin');
     sound('dragonRoar', { variant: 'challenge' });
@@ -306,21 +328,23 @@ export function createEvacuationChapter({
       evacNoticeTimer -= dt;
       if (evacNoticeTimer <= 0 && evacNotice) evacNotice.style.display = 'none';
     }
-    if (departureTime > 0) {
-      const step = Math.min(dt, departureTime);
-      const flight = stepEscortFlight(chopperPos, dir, gust, step);
+    if (departureTime !== null) {
+      departureTime += dt;
+      const flight = stepEscortFlight(chopperPos, dir, gust, dt);
       chopperPos.set(flight.position.x, flight.position.y, flight.position.z);
+      // Increase forward speed smoothly after the gameplay gate so a chasing
+      // player can watch the transport leave without a camera cut.
+      chopperPos.x += dir * Math.min(39, departureTime * 6) * dt;
+      chopperPos.y += Math.min(9, departureTime * 1.4) * dt;
       gust = flight.gust;
       foregroundRoot.position.copy(chopperPos);
-      foregroundChinook.rotorFront.rotation.y += rotorSpeed * step;
-      foregroundChinook.rotorAft.rotation.y -= rotorSpeed * step;
-      departureTime = Math.max(0, departureTime - dt);
-      if (departureTime <= 1e-6) { departureTime = 0; foregroundRoot.visible = false; }
+      foregroundChinook.rotorFront.rotation.y += rotorSpeed * dt;
+      foregroundChinook.rotorAft.rotation.y -= rotorSpeed * dt;
     }
     if (!active) return;
 
     // 1. Animate Foreground Chinook Tandem Rotors & Aviation Lights
-    if (phase === 'loading' || phase === 'escort') {
+    if (phase === 'loading' || phase === 'escort' || phase === 'approach') {
       const spinSpeed = rotorSpeed * dt;
       foregroundChinook.rotorFront.rotation.y += spinSpeed;
       foregroundChinook.rotorAft.rotation.y -= spinSpeed;
@@ -354,7 +378,14 @@ export function createEvacuationChapter({
     phaseTimer += dt;
 
     // --- LOADING PHASE ---
-    if (phase === 'loading') {
+    if (phase === 'approach') {
+      const t = Math.min(1, phaseTimer / approachSeconds);
+      const eased = t * (2 - t);
+      chopperPos.set(-dir * (49 - 37 * eased), 1 + 22 * (1 - eased), 18);
+      foregroundRoot.position.copy(chopperPos);
+      if (t === 1) touchdown();
+    }
+    else if (phase === 'loading') {
       // Animate civilians walking to the ramp
       civilians.forEach((c, i) => {
         if (!c.boarded) {
@@ -438,7 +469,7 @@ export function createEvacuationChapter({
     }
     // --- FIRES SUPPRESSION PHASE BETWEEN CHOPPERS ---
     else if (phase === 'fires') {
-      if (phaseTimer >= 6.0) {
+      if (phaseTimer >= 6.0 && departureTime === null) {
         startLoadingRun(currentRun + 1);
       }
     }
@@ -456,7 +487,9 @@ export function createEvacuationChapter({
     totalCrashed = 0;
     crash = null;
     contactedAt = 0;
-    departureTime = 0;
+    departureTime = null;
+    retirementReason = null;
+    queuedSecondary = null;
     gust = { x: 0, y: 0, z: 0 };
     escortThreatTimer = 1.0;
     foregroundRoot.visible = false;
@@ -477,11 +510,30 @@ export function createEvacuationChapter({
       totalEscaped,
       totalCrashed,
       chopperPos: chopperPos.toArray(),
-      departure: { active: departureTime > 0, visible: foregroundRoot.visible },
+      departure: { active: departureTime !== null, visible: foregroundRoot.visible },
+      aircraftId, retirementReason,
       attitude: foregroundRoot.rotation.toArray().slice(0, 3),
       crashId: crash?.id ?? null,
       isShieldActive: active && !isSecondary && (phase === 'loading' || phase === 'escort')
     };
+  }
+
+  function observePlayerView(camera) {
+    viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    viewFrustum.setFromProjectionMatrix(viewProjection);
+    airframe.center.copy(chopperPos);
+    inPlayerView = viewFrustum.intersectsSphere(airframe);
+    if (departureTime !== null && departureTime >= 2 && !inPlayerView) {
+      departureTime = null;
+      retirementReason = 'outside-player-view';
+      foregroundRoot.visible = false;
+      if (queuedSecondary !== null) {
+        const next = queuedSecondary;
+        queuedSecondary = null;
+        startSecondaryEscort(next);
+      }
+    }
+    return inPlayerView;
   }
 
   return {
@@ -492,9 +544,11 @@ export function createEvacuationChapter({
     applyGust,
     safeEscape,
     reset,
-    isActive: () => active,
+    isActive: () => active || queuedSecondary !== null,
     isSecondaryActive: () => active && isSecondary,
     getStats,
+    observePlayerView,
+    inPlayerView: () => inPlayerView,
     foregroundRoot,
     bgFleetGroup
   };

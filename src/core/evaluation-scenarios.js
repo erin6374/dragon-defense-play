@@ -1,21 +1,34 @@
-export const evaluationBaseline = '37ad25b16c645f32d7f8ed3959bee184df75d7f6';
-
-export const evaluationScenarios = [
- {id:'launch', label:'Startup and architecture', changed:true, browser:true, panel:true},
- {id:'destruction', label:'Building damage and repair', changed:true, browser:true, panel:true},
- {id:'progression', label:'Wave 3 progression', changed:true, browser:true, panel:true},
- {id:'rescue', label:'Chinook safe departure', changed:true, panel:true},
- {id:'flight', label:'Paulo movement and pose', changed:false, panel:true},
- {id:'finale', label:'Wave 15 satellite victory', changed:false, browser:true},
- {id:'corridor', label:'PERF07 corridor comparison', changed:false, browser:true},
+export const evaluationBaseline='37ad25b16c645f32d7f8ed3959bee184df75d7f6';
+export const evaluationSeed=20261201;
+const v5='Evaluation05';
+const v6='Evaluation06';
+const feature=(id,label,owner,release,seconds,assertions,features,options={})=>({
+ id,label,owner,release,seconds,assertions,features,camera:'Normal player camera',evidence:'Video, timings and assertions',
+ changed:release===v6,browser:false,panel:true,...options
+});
+export const evaluationScenarios=[
+ feature('launch','Startup and architecture','DD03 / DD10',v6,2.5,['Packaged source and architecture admission','Playable menu'],['startup','version','controls','build-provenance','architecture-admission'],{browser:true}),
+ feature('tutorial','Flight Academy and controls','DD04',v5,6,['Academy responds to production movement'],['tutorial','movement-controls','training-hud']),
+ feature('flight','Paulo rig, ground and flight','DD41',v5,11,['Ground contact, gait and lift'],['rig','ground-contact','gait','flight','landing']),
+ feature('combat','Fire, gale, gas and meteor defense','DD04 / DD07',v5,14,['Fire released, gust and gas activated, meteors visible'],['attack','gust','gas','radar','meteor-trajectories','intercept','fragmentation']),
+ feature('vitals','Injury, shield, regeneration and defeat','DD04 / DD41',v5,14,['Health drops and recovers','Earned shield and defeat'],['injury','health','shield','regeneration','defeat']),
+ feature('destruction','Building collapse and owner repair','DD06 / DD03',v6,28,['All damage stages, adjacent-owner isolation, repair'],['building-damage','debris','owner-isolation','repair'],{browser:true,camera:'Ordinary sandbox inspection camera'}),
+ feature('disaster','School impact, crater, fire and water','DD06 / DD12',v5,15,['School damage, crater effect, fire and water activity'],['school-damage','crater','fire','water','impact-effects']),
+ feature('district','Mapped city, interiors and camera','DD10 / DD03',v6,18,['Authored geography, day/night and geographically distributed player-camera stations'],['mapped-district','street-architecture','interiors','occlusion','day-night'],{camera:'Player camera and staged corridor inspection stations'}),
+ feature('street','Pedestrians, traffic and responders','DD08',v5,11,['Civilian traffic, pedestrians and service aircraft'],['pedestrians','civilian-traffic','emergency-traffic','military-traffic']),
+ feature('progression','Wave 3 barrage and progression gate','DD07 / DD04',v5,14,['Live entries and barrage progression observed'],['wave-three','barrage','gate-diagnostics'],{browser:true}),
+ feature('rescue','Chinook approach, boarding, climb and departure','DD08 / DD03',v6,72,['Same aircraft, continuous player view, earned safe escape and offscreen retirement'],['rescue-arrival','escort','climb','departure'],{setup:'Wave 7 menu equivalent, Easy, scripted ordinary controls and live threats throughout'}),
+ feature('rescue-failure','Downed transport and crew egress','DD08',v6,16,['Crash followed by wreck and running survivors'],['rescue-failure','wreck','crew-egress']),
+ feature('campaign','Campaign wave transitions','DD04 / DD07',v5,80,['Wave 1 through 15 with actual transitions'],['all-wave-transitions','campaign-chapters'],{setup:'Wave completion and shorter settlement timers are staged. The production scheduler and recovery advance every transition.'}),
+ feature('finale','Wave 15 satellite victory','DD04 / DD07',v5,38,['Real projectile collisions clear 12 satellites and reach victory'],['satellites','finale','accountability-ending'],{browser:true,camera:'Player camera with assisted positioning',setup:'Wave 15, staged positioning and Mega Fire Breath; real projectile collisions and victory'}),
+ feature('audio','Gameplay audio cues','DD08',v5,7,['Real sound dispatch for movement and combat'],['audio-cues']),
+ feature('corridor','Matched high-load performance','DD13',v5,14,['Separate captured and capture-off performance evidence'],['startup-timing','high-load-performance','capture-overhead'],{browser:true})
 ];
-
-export const damageStages = [5,20,35,50,65,80,95,100];
-
-export function selectEvaluationScenarios(mode, feature, runner){
+export const damageStages=[5,20,35,50,65,80,95,100];
+export function selectEvaluationScenarios(mode,feature,runner){
  if(!['new','full','individual'].includes(mode))throw new RangeError('Unknown benchmark mode');
  const selected=evaluationScenarios.filter(item=>item[runner]&&
-  (mode==='full'||(mode==='new'?item.changed:item.id===feature)));
+  (mode==='full'||(mode==='new'?(item.changed||runner==='browser'&&item.id==='progression'):item.id===feature)));
  if(!selected.length)throw new RangeError('No matching benchmark scenario');
  return selected;
 }
