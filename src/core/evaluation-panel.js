@@ -257,10 +257,13 @@ export function installEvaluationPanel(panel,host){
  }
  function launch(mode){
   const address=new URL(location.href);
-  if(address.searchParams.has('eval06')){schedule(mode);return;}
   address.searchParams.set('eval06',mode);
   if(mode==='individual')address.searchParams.set('feature',select.value);
-  location.assign(address.href);
+  else address.searchParams.delete('feature');
+  // Results replace the initial menu. A new run needs the original controls,
+  // a fresh startup clip, and a gameplay session with no prior drill state.
+  if(address.href===location.href)location.reload();
+  else location.assign(address.href);
  }
  recent.addEventListener('click',()=>launch('new'));
  full.addEventListener('click',()=>launch('full'));
