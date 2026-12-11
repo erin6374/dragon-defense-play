@@ -93,7 +93,7 @@ export function createSoundEngine() {
 
   // Buffer cache: Map<string, AudioBuffer>
   const buffers = new Map();
-  let loadingInitiated = false;
+  let bufferLoads;
   let userGestureUnlocked = false;
 
   if (typeof window !== 'undefined') {
@@ -141,21 +141,23 @@ export function createSoundEngine() {
       compressor.connect(ctx.destination);
 
       sfxBus = ctx.createGain();
-      sfxBus.gain.setValueAtTime(0.9, ctx.currentTime);
+      sfxBus.gain.setValueAtTime(muted || sfxMuted ? 0 : 0.9, ctx.currentTime);
       sfxBus.connect(masterGain);
 
       ambientBus = ctx.createGain();
-      ambientBus.gain.setValueAtTime(0.85, ctx.currentTime);
+      ambientBus.gain.setValueAtTime(muted || sfxMuted ? 0 : 0.85, ctx.currentTime);
       ambientBus.connect(masterGain);
 
       percussionBus = ctx.createGain();
-      percussionBus.gain.setValueAtTime(1.28, ctx.currentTime);
+      percussionBus.gain.setValueAtTime(muted || musicMuted ? 0 : 1.28, ctx.currentTime);
       percussionBus.connect(masterGain);
 
       taikoEngine = createTaikoEngine(ctx, percussionBus, playSample);
+      taikoEngine.setMuted(muted || musicMuted);
       taikoEngine.start();
 
       roarEngine = createDragonRoarEngine(ctx, sfxBus, playSample);
+      roarEngine.setMuted(muted || sfxMuted);
 
       loadAllAudioBuffers();
 
@@ -184,12 +186,9 @@ export function createSoundEngine() {
     return ctx;
   }
 
-  async function loadAllAudioBuffers() {
-    if (loadingInitiated || !ctx) return;
-    loadingInitiated = true;
-
-    for (const [key, url] of Object.entries(AUDIO_MANIFEST)) {
-      fetch(url)
+  function loadAllAudioBuffers() {
+    bufferLoads = new Map(Object.entries(AUDIO_MANIFEST).map(([key, url]) => [
+      key, fetch(url)
         .then(res => {
           if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
           return res.arrayBuffer();
@@ -200,8 +199,8 @@ export function createSoundEngine() {
         })
         .catch(err => {
           // Keep silent fallback if individual sound fails
-        });
-    }
+        })
+    ]));
   }
 
   function playSample(key, { volume = 1.0, playbackRate = 1.0, detune = 0, delay = 0, pan = 0, bus = null } = {}) {
@@ -566,7 +565,7 @@ export function createSoundEngine() {
 
       case 'combo':
       case 'fanfare': {
-        playSample('victory_fanfare_0', { volume: 0.44 });
+        playSample('victory_fanfare_0', { volume: 0.44, bus: percussionBus });
         break;
       }
 
@@ -752,10 +751,31 @@ export function createSoundEngine() {
     if (!initContext() || !masterOutput || !ctx.createMediaStreamDestination) return null;
     const destination = ctx.createMediaStreamDestination();
     masterOutput.connect(destination);
-    return {track: destination.stream.getAudioTracks()[0], state: () => ctx.state, stop: () => {
-      masterOutput.disconnect(destination);
-      for (const track of destination.stream.getTracks()) track.stop();
-    }};
+    const meter = ctx.createAnalyser();
+    meter.fftSize = 4096;
+    const samples = new Float32Array(meter.fftSize);
+    masterOutput.connect(meter);
+    const referenceCues = ['fireball_blast', 'whoosh_launch', 'victory_fanfare_0'];
+    return {
+      track: destination.stream.getAudioTracks()[0],
+      state: () => ctx.state,
+      async prepareCues() {
+        await Promise.all(referenceCues.map(key => bufferLoads?.get(key)));
+        const missing = referenceCues.filter(key => !buffers.has(key));
+        if (missing.length) throw Error('Gameplay audio cues unavailable: ' + missing.join(', '));
+      },
+      peak() {
+        meter.getFloatTimeDomainData(samples);
+        let peak = 0;
+        for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+        return peak;
+      },
+      stop() {
+        masterOutput.disconnect(destination);
+        masterOutput.disconnect(meter);
+        for (const track of destination.stream.getTracks()) track.stop();
+      }
+    };
   }
 
   return {

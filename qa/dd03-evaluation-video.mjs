@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {execFileSync,spawnSync} from 'node:child_process';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -9,6 +9,7 @@ import {selectEvaluationScenarios} from '../src/core/evaluation-scenarios.js';
 const [address,source,out='qa-output/evaluation06',...focused]=process.argv.slice(2);
 assert.match(source??'',/^[a-f0-9]{40}$/);
 execFileSync('ffprobe',['-version'],{stdio:'ignore'});
+execFileSync('ffmpeg',['-version'],{stdio:'ignore'});
 await mkdir(out,{recursive:true});
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const browser=await chromium.launch({
@@ -17,19 +18,35 @@ const browser=await chromium.launch({
 });
 
 function parse(files,name){return JSON.parse(strFromU8(files[name]));}
-async function evidence(page,mode,url){
+async function evidence(page,mode,url,start){
  const pending=page.waitForEvent('download',{timeout:(mode==='full'?110:mode==='partial'?6:30)*60*1000});
  await page.goto(url,{waitUntil:'domcontentloaded'});
  if(mode==='full'){
   await page.waitForFunction(()=>window.__DD_COMBINED_READY===true,null,{timeout:150000});
   await page.locator('#run-full-benchmark').click({timeout:120000,noWaitAfter:true});
  }
+ if(start)await start();
  const download=await pending;
  const path=join(out,mode+'.zip');
  await download.saveAs(path);
  return unzipSync(new Uint8Array(await readFile(path)));
 }
-async function decode(files,clip,minFrames,requireAudio=false){
+function decodedPeak(path,phase){
+ const start=(phase.startMs+175)/1000;
+ const end=(phase.endMs-60)/1000;
+ assert.ok(end>start,phase.label+' audio phase is too short');
+ const args=['-nostdin','-hide_banner','-nostats','-i',path,'-map','0:a:0',
+  '-af','atrim=start='+start+':end='+end+',volumedetect','-f','null','-'];
+ const {stderr,status,error}=spawnSync('ffmpeg',args,{encoding:'utf8',timeout:120000});
+ assert.equal(status,0,error?.message??stderr);
+ const samples=Number(stderr?.match(/n_samples: (\d+)/)?.[1]);
+ const peak=Number(stderr?.match(/max_volume: (-?[\d.]+) dB/)?.[1]);
+ assert.ok(samples>=4800&&Number.isFinite(peak),phase.label+' has no decodable audio window');
+ const audible=!phase.musicMuted||!phase.sfxMuted;
+ assert.ok(audible?peak>=-45:peak<=-60,phase.label+' decoded at '+peak+' dBFS');
+ return {label:phase.label,peakDbfs:peak,samples};
+}
+async function decode(files,clip,minFrames,audioPhases){
  assert.ok(clip?.file&&files[clip.file]?.length===clip.bytes,JSON.stringify(clip));
  const path=join(out,clip.file.replaceAll('/','-'));
  await writeFile(path,files[clip.file]);
@@ -41,8 +58,11 @@ async function decode(files,clip,minFrames,requireAudio=false){
  assert.equal(video.width,clip.width??960);
  assert.equal(video.height,clip.height??540);
  assert.ok(Number(video.nb_read_frames)>=minFrames,path+' only decoded '+video.nb_read_frames+' frames');
- if(requireAudio)assert.ok(Number(audio?.nb_read_frames)>0,path+' has no decodable gameplay audio');
- return {...video,audio:audio??null};
+ if(!audioPhases)return {...video,audio:audio??null};
+ assert.ok(Number(audio?.nb_read_frames)>0,path+' has no decodable gameplay audio');
+ assert.deepEqual(audioPhases.map(({musicMuted,sfxMuted})=>[musicMuted,sfxMuted]),
+  [[false,true],[true,true],[true,false],[false,false]]);
+ return {...video,audio:{...audio,phases:audioPhases.map(phase=>decodedPeak(path,phase))}};
 }
 
 async function verifyFailureExport(){
@@ -87,7 +107,8 @@ async function verifyFullExport(){
    assert.ok(row.startMs<=row.endMs&&(!i||row.startMs>=report.results[i-1].endMs));
    assert.ok(row.gameFrames>=2,row.id+' '+row.error);
    const minimum=Math.max(2,Math.min(20,Math.ceil(row.gameFrames/10)));
-   decoded[row.id]=await decode(full,row.video,minimum,row.id==='audio');
+   if(row.id==='audio')assert.ok(row.traces.audioMix?.length,'Audio mix phases missing');
+   decoded[row.id]=await decode(full,row.video,minimum,row.traces.audioMix);
   }catch(error){errors.push(row.id+' '+error.message);}
  }
  const rescue=report.results.find(row=>row.id==='rescue');
@@ -112,14 +133,32 @@ async function verifyChapter(id){
  const selected=selectEvaluationScenarios('individual',id,'panel');
  const page=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
  const url=new URL(address);
- for(const [key,value] of Object.entries({qa:1,motion:1,benchmark:1,eval06:'individual',feature:id}))url.searchParams.set(key,value);
+ const flags={qa:1,motion:1,benchmark:1};
+ if(id!=='audio')Object.assign(flags,{eval06:'individual',feature:id});
+ for(const [key,value] of Object.entries(flags))url.searchParams.set(key,value);
  try{
-  const archive=await evidence(page,id,url.href);
+  const archive=await evidence(page,id,url.href,id==='audio'?async()=>{
+   await page.waitForFunction(()=>window.__DD_COMBINED_READY===true,null,{timeout:150000});
+   await page.evaluate(()=>{
+    window.__DD_AUDIO.setMusicMuted(true);
+    window.__DD_AUDIO.setSfxMuted(true);
+    window.__DD_PERF_UI.open();
+   });
+   await page.getByRole('combobox',{name:'Benchmark scenario'}).selectOption('audio');
+   await page.getByRole('button',{name:'Run selected scenario'}).click({noWaitAfter:true});
+  }:null);
   const report=parse(archive,'report.json'),row=report.results[0];
   assert.equal(report.session.provenance.package.sourceCommit,source);
   assert.deepEqual(report.results.map(item=>item.id),selected.map(item=>item.id));
-  const clip=await decode(archive,row.video,2);
   assert.equal(report.passed,true,JSON.stringify({id,error:row.error,performance:row.performance}));
+  if(id==='audio'){
+   assert.deepEqual(row.audioMix,{muted:false,musicMuted:false,sfxMuted:false});
+   assert.ok(row.traces.audioMix?.length,'Audio mix phases missing');
+   assert.deepEqual(await page.evaluate(()=>[
+    window.__DD_AUDIO.isMuted(),window.__DD_AUDIO.isMusicMuted(),window.__DD_AUDIO.isSfxMuted()
+   ]),[false,true,true]);
+  }
+  const clip=await decode(archive,row.video,2,row.traces.audioMix);
   return clip;
  }finally{await page.close();}
 }

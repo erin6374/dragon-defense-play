@@ -22,7 +22,7 @@ export const evaluationScenarios=[
  feature('rescue-failure','Downed transport and crew egress','DD08',v6,16,['Crash followed by wreck and running survivors'],['rescue-failure','wreck','crew-egress']),
  feature('campaign','Campaign wave transitions','DD04 / DD07',v5,80,['Wave 1 through 15 with actual transitions'],['all-wave-transitions','campaign-chapters'],{setup:'Threat and rescue completion, and shorter settlement timers, are staged. The production scheduler advances every transition.'}),
  feature('finale','Wave 15 satellite victory','DD04 / DD07',v5,38,['Real projectile collisions clear 12 satellites and reach victory'],['satellites','finale','accountability-ending'],{browser:true,camera:'Player camera with assisted positioning',setup:'Wave 15, staged positioning and Mega Fire Breath; real projectile collisions and victory'}),
- feature('audio','Gameplay audio cues','DD08',v5,7,['Real sound dispatch for movement and combat'],['audio-cues']),
+ feature('audio','Gameplay audio cues','DD08',v5,9,['Audible music and combat effects','Independent music and effects mute controls'],['audio-cues']),
  feature('corridor','Matched high-load performance','DD13',v5,14,['Separate captured and capture-off performance evidence'],['startup-timing','high-load-performance','capture-overhead'],{browser:true})
 ];
 export const damageStages=[5,20,35,50,65,80,95,100];

@@ -8,6 +8,7 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const quantile=(values,p)=>values[Math.max(0,Math.ceil(p*values.length)-1)]??null;
 const json=value=>strToU8(JSON.stringify(value,null,2)+'\n');
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const benchmarkMix={muted:false,musicMuted:false,sfxMuted:false};
 
 function reviewPage(report){
  const chapters=report.results.map(chapter=>{
@@ -59,11 +60,14 @@ export function installEvaluationPanel(panel,host){
   const started=new Date().toISOString();
   const boot=window.__DD_EVAL_BOOT;
   const began=boot?.started??performance.now();
-  let bytes=0,fatal=null,session=null,audio=null,audioState=null,startupVideo=null,output;
+  let bytes=0,fatal=null,session=null,audio=null,audioState=null,startupVideo=null,output,previousMix=null;
   const setStatus=value=>{status.textContent=progress.textContent=value;};
   try{
+   previousMix=host.takeAudioPreferences();
    await qa.combinedReadiness();
    await host.loadProvenance();
+   host.setAudioPreferences(benchmarkMix);
+   audio=host.recordAudio();
    if(boot?.finish){
     const clip=await boot.finish();
     if(clip.blob.size){
@@ -75,7 +79,6 @@ export function installEvaluationPanel(panel,host){
    const initial=telemetry(),software=initial.provenance.renderer.software===true;
    const fps=software?12:30;
    output=createEvidenceCanvas({software,renderer});
-   audio=host.recordAudio();
    panel.hidden=true;
    for(const scenario of selected){
     if(stopped){fatal='Run stopped by the player';break;}
@@ -89,6 +92,7 @@ export function installEvaluationPanel(panel,host){
      startMs:Math.round(chapterStart-began)};
     results.push(row);
     let recorder,marker=label,lastFrame,capturedDrawCalls=0;
+    let recordingStarted;
     let measuredFrames=0, renderedFrames=0, plans=0, lastFrameTiming=null;
     let pendingScreenshot;
     function mark(value){
@@ -108,9 +112,10 @@ export function installEvaluationPanel(panel,host){
      const source=initial.provenance.package.sourceCommit;
      const metrics=measure&&source?createBenchmarkWindow({allowFixedStep:true,recording:()=>Boolean(recorder)}):null;
      if(capture&&!recorder){
-      const audioTrack=audio?.state()==='running'?audio.track:null;
+      const audioTrack=audio?.track;
+      recordingStarted=performance.now();
       recorder=startEvidenceVideo(output.canvas,{budget:videoBudget-bytes,fps,audioTrack,preferFrameWriter:true});
-      row.audioTrack=Boolean(audioTrack);
+      row.audioTrack=audioTrack?.readyState==='live';
      }
      metrics?.start({source,scenario:id,seed:evaluationSeed,capture:capture?'on':'off',optimization:'off',
       preset:initial.graphics,backend:initial.provenance.renderer.renderer,
@@ -162,9 +167,11 @@ export function installEvaluationPanel(panel,host){
     host.beginAudioTrace();
     mark('Scene start');
     try{
+     host.setAudioPreferences(benchmarkMix);
+     row.audioMix=host.audioPreferences();
      if(!drills[id])throw Error('No executable coverage for '+id);
      const data=await drills[id]({
-      show:render,mark,trace,
+      show:render,mark,trace,audio,recordingMs:()=>Math.round(performance.now()-recordingStarted),
       uncaptured:async(stage,seconds)=>{stage();return render(seconds,{capture:false,measure:true});}
      });
      row.data=data;
@@ -203,8 +210,8 @@ export function installEvaluationPanel(panel,host){
       const image=await pendingScreenshot;
       if(image)files['launch.png']=new Uint8Array(await image.arrayBuffer());
      }
-     if(id==='audio'&&(!row.audioTrack||!row.audioCues.some(cue=>['shoot','fire','gust','wing','gas'].some(token=>cue.kind.toLowerCase().includes(token))))){
-      row.passed=false;row.error??=row.audioTrack?'No matching gameplay audio dispatch observed':'Browser audio was suspended during recording';
+     if(id==='audio'&&!row.audioTrack){
+      row.passed=false;row.error??='No browser audio track was attached to the recorder';
      }
      row.endMs=Math.round(performance.now()-began);
      const timing=frameTimes.sort((a,b)=>a-b);
@@ -222,7 +229,9 @@ export function installEvaluationPanel(panel,host){
   finally{
    release();
    output?.dispose();
-   audioState=audio?.state()??'unavailable';audio?.stop();
+   audioState=audio?.state()??'unavailable';
+   try{audio?.stop();}catch(error){fatal??=String(error);}
+   try{if(previousMix)host.setAudioPreferences(previousMix);}catch(error){fatal??=String(error);}
    try{session=telemetry();}catch(error){fatal??=String(error);}
    const missing=selected.filter(scenario=>!results.some(row=>row.id===scenario.id)).map(scenario=>scenario.id);
    const report={schema:2,baseline:evaluationBaseline,mode,started,seed:evaluationSeed,session,
@@ -256,6 +265,7 @@ export function installEvaluationPanel(panel,host){
   setTimeout(()=>void run(mode,feature),150);
  }
  function launch(mode){
+  host.preserveAudioPreferences();
   const address=new URL(location.href);
   address.searchParams.set('eval06',mode);
   if(mode==='individual')address.searchParams.set('feature',select.value);

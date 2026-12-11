@@ -822,6 +822,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  <p>For controlled tests: start the same wave, fly normally for 8 seconds with all systems on, then disable one system and capture again. Browser tab focus, wave intensity and scene complexity affect results.</p>
 </aside><script>
 document.getElementById('run-full-benchmark').addEventListener('click',()=>{
+ window.__DD_AUDIO?.preserveForBenchmark();
  const url=new URL(location.pathname,location.href);
  url.search=new URLSearchParams({c02:'1',a04Family:'1',park13:'1',archExp:'1',perf01:'1',showcase:'1',
   qa:'1',motion:'1',benchmark:'1',eval06:'full'});

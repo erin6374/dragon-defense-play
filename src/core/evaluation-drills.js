@@ -409,11 +409,40 @@ export function createEvaluationDrills(host){
    assert(/ACCOUNTABILITY VICTORY/i.test(element('panel')?.textContent??''),'Ending did not open');
    return {satellites:satellites.map(s=>s.destroyed),outcome:telemetry().provenance.outcome};
   },
-  async audio({show,mark}){
+  async audio({show,mark,trace,audio,recordingMs}){
    reset(1);await show(.5);
-   mark('Fire, wingbeat and gale cues');tap('Space');
-   key('KeyW',true);await show(1.2);release();
-   key('KeyE',true);await show(1.2);key('KeyE',false);await show(2);
+   assert(audio?.state()==='running','Start the benchmark from its button to allow browser audio');
+   await audio.prepareCues();
+   async function mixPhase(label,musicMuted,sfxMuted){
+    host.setAudioPreferences({muted:false,musicMuted,sfxMuted});
+    mark(label);
+    const startMs=recordingMs();
+    const shots=qa.inputEvidence().shots;
+    let peak=0,nextCue=0;
+    await show(1.35,{
+     before:()=>{
+      const elapsed=recordingMs()-startMs;
+      if(elapsed<nextCue)return;
+      nextCue=elapsed+850;
+      host.playAudioCue('fanfare');
+      tap('Space');
+     },
+     after:()=>{
+      if(recordingMs()-startMs>=175)peak=Math.max(peak,audio.peak());
+     }
+    });
+    const audible=!musicMuted||!sfxMuted;
+    const fired=qa.inputEvidence().shots-shots;
+    trace('audioMix',{label,musicMuted,sfxMuted,startMs,endMs:recordingMs(),peak,audible,fired});
+    assert(fired>0,label+' did not fire a gameplay projectile');
+    assert(audible?peak>=.0056:peak<=.001,label+' had unexpected game mix peak '+peak);
+   }
+   await mixPhase('Music only',false,true);
+   await mixPhase('Music and effects muted',true,true);
+   await mixPhase('Effects only',true,false);
+   await mixPhase('Music and effects restored',false,false);
+   mark('Wingbeat and gale gameplay');key('KeyW',true);await show(1.2);release();
+   key('KeyE',true);await show(1.2);release();
    return {audio:qa.audioStats()};
   },
   async corridor({show,mark,uncaptured}){

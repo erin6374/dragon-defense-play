@@ -1453,7 +1453,21 @@ function sound(kind,opt){
  soundEngine.sound(kind,opt);
 }
 
+const benchmarkAudioKey='dd-evaluation-audio-preferences';
+function readAudioPreferences(){
+ return {muted:soundEngine.isMuted(),musicMuted:soundEngine.isMusicMuted(),sfxMuted:soundEngine.isSfxMuted()};
+}
+function applyAudioPreferences(mix){
+ if(soundEngine.isMusicMuted()!==mix.musicMuted)soundEngine.setMusicMuted(mix.musicMuted);
+ if(soundEngine.isSfxMuted()!==mix.sfxMuted)soundEngine.setSfxMuted(mix.sfxMuted);
+ if(soundEngine.isMuted()!==mix.muted)soundEngine.setMuted(mix.muted);
+ muted=soundEngine.isMuted();
+ refreshAudioButtons();
+}
 window.__DD_AUDIO={
+ preserveForBenchmark:()=>{
+  try{sessionStorage.setItem(benchmarkAudioKey,JSON.stringify(readAudioPreferences()));}catch{}
+ },
  isMuted:()=>soundEngine.isMuted(),
  setMuted:(val)=>{soundEngine.setMuted(val);muted=soundEngine.isMuted();refreshAudioButtons();},
  isMusicMuted:()=>soundEngine.isMusicMuted(),
@@ -9264,6 +9278,17 @@ window.__DD_QA={snap,
     telemetry:telemetrySnapshot,startupTrace:()=>startupTrace.snapshot(),
     loadProvenance:()=>packageProvenance.load(),
     recordAudio:()=>soundEngine.recordOutput(),
+    audioPreferences:readAudioPreferences,setAudioPreferences:applyAudioPreferences,
+    preserveAudioPreferences:window.__DD_AUDIO.preserveForBenchmark,
+    takeAudioPreferences:()=>{
+     try{
+      const snapshot=JSON.parse(sessionStorage.getItem(benchmarkAudioKey));
+      sessionStorage.removeItem(benchmarkAudioKey);
+      if(snapshot&&Object.keys(readAudioPreferences()).every(key=>typeof snapshot[key]==='boolean'))return snapshot;
+     }catch{}
+     return readAudioPreferences();
+    },
+    playAudioCue:sound,
     breathMuzzle:()=>getBreathMouthWorld(new THREE.Vector3()),
     timing:()=>evaluationTiming,
     beginAudioTrace:()=>{evaluationAudio=[];},
