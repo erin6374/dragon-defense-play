@@ -20,7 +20,7 @@ export function syncPowerSparkBatch(batch, sparks){
   return count;
 }
 
-export function createPowerGrid(THREE, scene, {batchSparks=true}={}) {
+export function createPowerGrid(THREE, scene, {batchSparks=true,onOutage}={}) {
   const group = new THREE.Group();
   group.name = 'power-grid-infrastructure';
   scene.add(group);
@@ -229,6 +229,7 @@ export function createPowerGrid(THREE, scene, {batchSparks=true}={}) {
   let brownoutDuration = 0;
   let brownoutSeverity = 0;
   let brownoutFlicker = 1.0;
+  let outageCount = 0;
   let nextRandomSparkTime = 8 + Math.random() * 12;
 
   function spawnElectricalSparks(pos, count = 25) {
@@ -253,10 +254,14 @@ export function createPowerGrid(THREE, scene, {batchSparks=true}={}) {
     syncPowerSparkBatch(sparkBatch,sparkPool);
   }
 
-  function triggerBrownout(duration = 4.2, severity = 0.85) {
+  function triggerBrownout(duration = 4.2, severity = 0.85, origin = null) {
+    const started=brownoutTime<=0;
     brownoutTime = duration;
     brownoutDuration = duration;
     brownoutSeverity = severity;
+    if(started&&origin&&onOutage)onOutage({
+      id:'grid-outage-'+(++outageCount),x:origin.x,y:origin.y,z:origin.z,power:severity
+    });
   }
 
   function sparkTransformer(pole, flashFn = null, soundFn = null) {
@@ -269,7 +274,7 @@ export function createPowerGrid(THREE, scene, {batchSparks=true}={}) {
     if (typeof soundFn === 'function') {
       soundFn('crash');
     }
-    triggerBrownout(4.6 + Math.random() * 2.2, 0.92);
+    triggerBrownout(4.6 + Math.random() * 2.2, 0.92, pos);
   }
 
   function checkMeteorInterception(meteorPos, radius, flashFn = null, soundFn = null) {
@@ -291,7 +296,7 @@ export function createPowerGrid(THREE, scene, {batchSparks=true}={}) {
             if (typeof soundFn === 'function') {
               soundFn('car');
             }
-            triggerBrownout(4.0, 0.82);
+            triggerBrownout(4.0, 0.82, line.points[pIdx]);
             hitSomething = true;
             break;
           }

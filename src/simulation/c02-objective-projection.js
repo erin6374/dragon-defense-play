@@ -8,7 +8,12 @@ export function objectiveProjection({wave,pendingEntries=[],liveMeteors=[],escor
  const escaped=escort?.totalEscaped??0,crashed=escort?.totalCrashed??0;
  const detail=`Incoming: ${pendingParents} · Airborne: ${threats} · Fragments: ${fragments}`;
  let phase,title,description;
- if(wave===15){phase=satellitesCleared?'VICTORY':'FINALE';title=satellitesCleared?'Satellite array destroyed':'Destroy the satellite array';description=`${satellites.filter(s=>s.destroyed).length}/${satellites.length||12} satellites · Mega Fire Breath`;}
+ if(wave===15){
+  const threat=liveMeteors.filter(m=>!m.grounded&&!m.isPowerup).length;
+  phase=satellitesCleared&&!threat?'VICTORY':'FINALE';
+  title=satellitesCleared?(threat?'Defend against remaining meteors':'Satellite array destroyed'):'Destroy the satellite array';
+  description=satellitesCleared&&threat?`${threat} airborne threats`:`${satellites.filter(s=>s.destroyed).length}/${satellites.length||12} satellites · Mega Fire Breath`;
+ }
  else if(settlement){phase='RECOVERY';title='Secure the neighborhood';description='Prepare for the next chapter';}
  else if(escort?.active||escortPending){phase='ESCORT';title=escort?.active?'Protect evacuation helicopters':'Evacuation incoming';description=`${escort?.active?`Run ${escort.currentRun}/${escort.TOTAL_RUNS} · `:''}Escaped: ${escaped} · Crashed: ${crashed} · ${detail}`;}
  else if(recovery){phase='WAVE CLEAR';title='Prepare for the next wave';description='Satellite array recharging';}

@@ -184,7 +184,13 @@ export function createEvaluationDrills(host){
    assert(impact>before||qa.getDebrisCount()>0,'No physical school impact observed');
    assert(craters>0&&fires>0&&water.enabled&&water.waterOnly>0,
     'Expected active effects, saw '+JSON.stringify({craters,fires,waterEnabled:water.enabled,waterOnly:water.waterOnly}));
-   return {impact,water,fires,craters};
+   mark('Transformer outage and electrical arc');
+   const outage=unwrap(qa.powerGridSparkProbe(0));
+   await show(.35);
+   const electrical=qa.showcaseDisasterStats();
+   assert(outage.active>0&&electrical?.streaks>0,'Grid outage did not reach the visible effects pool');
+   await show(1.4);
+   return {impact,water,fires,craters,outage,electrical};
   },
   async district({show,mark}){
    reset(2);unwrap(qa.move(-36,12));await show(1.4);
@@ -273,7 +279,7 @@ export function createEvaluationDrills(host){
    await show(15,{after:({index})=>{if(index%15===0)samples.push(qa.progressionGate());}});
    assert(samples.some(s=>s.gate==='entries'),'No Wave 3 entries observed');
    assert(qa.snap().meteors.length||samples.some(s=>s.meteor),'No live barrage observed');
-   return {samples};
+   return {samples,intervals:telemetry().waves.at(-1)?.progression??null};
   },
   async rescue({show,mark,trace}){
    reset(7,'easy');
@@ -383,7 +389,8 @@ export function createEvaluationDrills(host){
      }});
     }
    }
-   await show(3);
+   mark('Airborne threat retirement and victory');
+   await show(35,{until:()=>Boolean(element('ending-block'))});
    assert(satellites.every(s=>s.destroyed)&&element('ending-block'),'Satellite victory did not trigger');
    button('ending-block');await show(1.3,{dt:0});
    assert(/ACCOUNTABILITY VICTORY/i.test(element('panel')?.textContent??''),'Ending did not open');

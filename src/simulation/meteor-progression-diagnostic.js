@@ -3,9 +3,13 @@ export function progressionGate(s){
  if(!s||!Number.isInteger(s.wave)||!Number.isInteger(s.remaining)||!Array.isArray(s.meteors))throw new RangeError('invalid snapshot');
  if(s.freeFlight||s.training||s.settlement||!s.active||s.paused)return {gate:'suspended',blockers:[]};
  if(s.trial)return {gate:'trial',blockers:[]};
- if(s.wave===15)return {gate:s.allSatellitesDestroyed?'final-recovery':'satellites',blockers:[]};
- if(s.remaining>0)return {gate:'entries',blockers:[]};
+ if(s.wave===15&&!s.allSatellitesDestroyed)return {gate:'satellites',blockers:[]};
+ if(s.wave<15&&s.remaining>0)return {gate:'entries',blockers:[]};
  const blockers=s.meteors.filter(m=>!m.grounded).map(m=>({id:m.id??null,parentId:m.parentId??null,stage:m.encounterStage??null,powerup:m.isPowerup??null,age:Number.isFinite(m.age)?m.age:null}));
+ if(s.wave===15){
+  const threats=blockers.filter(item=>!item.powerup);
+  return {gate:threats.length?'final-threat-drain':'final-recovery',blockers:threats};
+ }
  if(blockers.length||s.secondaryEscortTimer>0||s.evacuationActive)return {gate:'live-objects-or-escort',blockers,escortTimer:s.secondaryEscortTimer,evacuationActive:!!s.evacuationActive};
  return {gate:'recovery',blockers:[],threshold:s.chapterEnd?2.6:s.rally&&!s.rallyRecoveryChoice?2.4:2.8};
 }

@@ -300,11 +300,14 @@ async function finale() {
   }
   const outcome=await page.evaluate(() => {
     const q=window.__DD_QA;
-    q.advanceSimulation(120);
-    q.advanceSimulation(30);
+    const drain=[];
+    for(let step=0;step<22&&q.snap().active;step++){
+      q.advanceSimulation(120);
+      drain.push(q.progressionGate());
+    }
     const {active,hp,encounterGates}=q.snap();
     const satellites=window.__DD_ORBITAL_THEATER.satellites.map(satellite=>({hp:satellite.hp,destroyed:satellite.destroyed}));
-    return {active,schoolHealth:hp,cleared:encounterGates.satellitesCleared,satellites};
+    return {active,schoolHealth:hp,cleared:encounterGates.satellitesCleared,satellites,drain};
   });
   await writeFile(join(out,'finale-samples.json'),JSON.stringify({source:values.source,assistance,initial,samples,outcome},null,2)+'\n');
   assert.ok(outcome.satellites.every(satellite=>satellite.destroyed&&satellite.hp<=0),'All satellites must be destroyed by the attack runs');

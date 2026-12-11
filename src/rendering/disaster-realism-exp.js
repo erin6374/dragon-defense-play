@@ -760,6 +760,16 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
     }
   }
 
+  // Presentation only: caller supplies an authoritative electrical outage event ID.
+  function onElectricalArc(x, y, z, power, eventId) {
+    if (!isEnabled || isDisposed || ![x,y,z,power].every(Number.isFinite) || power <= 0 || typeof eventId !== 'string' || !eventId) return false;
+    if (isDuplicateEvent('electrical', x, y, z, eventId)) return false;
+    const strength = Math.min(2, power);
+    const count = Math.ceil((3 + strength * 5) * (profile.detail === 0 ? 0.5 : 1));
+    spawnStreaks(x, y, z, count, strength, 0xb9ddff);
+    return true;
+  }
+
   function onBlast(x, y, z, radius = 4, playerFire = false, meta = null) {
     if (!isEnabled || isDisposed) return;
     const anchorY = Number.isFinite(meta?.surfaceY) ? meta.surfaceY : Math.max(0.15, y);
@@ -1416,6 +1426,7 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
     group,
     onImpact,
     onBlast,
+    onElectricalArc,
     update,
     getAtmosphereAdjustment,
     attachMeteorRimGlow,

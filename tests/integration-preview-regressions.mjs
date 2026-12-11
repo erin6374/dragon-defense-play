@@ -1382,7 +1382,9 @@ test('Production wave progression preserves capped budgets, escorts, boundaries 
    assert.equal(api.state().wave,wave+1);
   }
   assert.equal(api.state().settlements,4);api.set({satsDown:false,between:0});api.tick(30);assert.equal(api.state().wins,0);
-  api.addHostile();api.set({satsDown:true,battery:1});api.tick(.1);assert.equal(api.state().clears,1);assert.equal(api.state().battery,0);assert.equal(api.shotCount(),0);
+  api.fill(1);api.addHostile();api.set({satsDown:true,battery:1});api.tick(.1);assert.equal(api.state().clears,1);assert.equal(api.state().battery,0);assert.equal(api.shotCount(),0);
+  api.tick(10);assert.equal(api.state().wins,0);assert.equal(api.state().between,0);
+  api.clear();
   api.tick(2.2);api.tick(10);assert.equal(api.state().wins,1);assert.equal(api.state().clears,1);
  }
  assert.ok(game.includes('if(meteors.length>=MAX_PLAYABLE_METEORS+allowance)return null;'));

@@ -241,7 +241,10 @@ const barrageBreakupPresenter=createBreakupPresenter({
 });
 if(showcaseOptIn('urbanLifeRealism'))showcaseUrban=createUrbanLifeRealism(scene,{enabled:true,quality:visualPreset});
 const finalSquadron=createFinalSquadron(scene);
-const powerGrid=createPowerGrid(THREE,scene,{batchSparks:new URLSearchParams(location.search).get('powerSparkBatch')!=='0'});
+const powerGrid=createPowerGrid(THREE,scene,{
+ batchSparks:previewOptions.get('powerSparkBatch')!=='0',
+ onOutage:({id,x,y,z,power})=>showcaseDisaster?.onElectricalArc(x,y,z,power,id)
+});
 const buildingElectricalShorts=createBuildingElectricalShorts(THREE,scene);
 const ironMeteorMaterial=new THREE.MeshStandardMaterial({
  color:0x474c52,
@@ -5508,9 +5511,18 @@ function updateWaveProgress(dt,rally=rallyLoop){
  if(freeFlightMode||trainingMissions?.isActive()||chapterSettlement.active||!active||paused)return;
  if(tacticalTrialActive){updateTacticalTrial(dt);return;}
  const chapterEnd=isChapterEnd(wave);
+ const trace=waveStats.at(-1)?.progression;
  if(wave<15){
   updateMeteorEncounter(dt);
-  if(remaining>0){between=0;return;}
+  if(remaining>0){
+   if(trace){
+    trace.pendingWaitSeconds+=dt;
+    if(meteors.some(m=>!m.grounded&&!m.isPowerup))trace.pendingThreatSeconds+=dt;
+    if(meteors.some(m=>!m.grounded&&m.isPowerup))trace.pendingPickupSeconds+=dt;
+    if(secondaryEscortTimer>0||evacuationChapter?.isActive())trace.pendingEscortSeconds+=dt;
+   }
+   between=0;return;
+  }
   if(orbitalTheater?.getBattery()>0)orbitalTheater.setBattery(0);
  }else{
   const allSatsDown=!!orbitalTheater&&orbitalTheater.allSatellitesDestroyed();
@@ -5518,19 +5530,16 @@ function updateWaveProgress(dt,rally=rallyLoop){
    if(!satellitesCleared){
     satellitesCleared=true;
     orbitalTheater.setBattery(0);finalSquadron.clear();
-    schoolShieldUntil=Math.max(schoolShieldUntil,elapsed+3);invulnerable=Math.max(invulnerable,3);
     for(let i=shots.length-1;i>=0;i--)if(shots[i].hostile)remove(shots,i);
     sound('bonus');
     sound('dragonRoar',{variant:'challenge',x:dragon.position.x});
     flashAt(dragon.position.x,dragon.position.y,dragon.position.z,6.0);
     cinematicFX.shock(dragon.position,85);
-    for(let i=meteors.length-1;i>=0;i--){
-     const m=meteors[i];
-     if(!m.isPowerup){
-      flashAt(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,3.0);
-      remove(meteors,i);
-     }
-    }
+    message('ALL SATELLITES DOWN — DEFEND AGAINST THE REMAINING METEORS!');
+   }
+   if(meteors.some(m=>!m.grounded&&!m.isPowerup)){between=0;return;}
+   if(between===0){
+    schoolShieldUntil=Math.max(schoolShieldUntil,elapsed+3);invulnerable=Math.max(invulnerable,3);
     message('🏆 ALL SATELLITES DESTROYED BY MEGA FIRE BREATH! PHILADELPHIA IS SAVED!');
    }
    between+=dt;
@@ -5549,9 +5558,13 @@ function updateWaveProgress(dt,rally=rallyLoop){
   }
  }
  const liveThreat=meteors.some(m=>!m.grounded),escortPending=secondaryEscortTimer>0||evacuationChapter?.isActive();
- const trace=waveStats.at(-1)?.progression;
  if(liveThreat||escortPending){
-  if(trace){if(liveThreat)trace.liveThreatWaitSeconds+=dt;if(escortPending)trace.escortWaitSeconds+=dt;}
+  if(trace){
+   if(liveThreat)trace.liveThreatWaitSeconds+=dt;
+   if(meteors.some(m=>!m.grounded&&!m.isPowerup))trace.actionableThreatWaitSeconds+=dt;
+   if(meteors.some(m=>!m.grounded&&m.isPowerup))trace.pickupWaitSeconds+=dt;
+   if(escortPending)trace.escortWaitSeconds+=dt;
+  }
   between=0;return;
  }
  if(trace&&trace.clearAt===null)trace.clearAt=elapsed;
@@ -5584,7 +5597,9 @@ function newWave(){waveClearZoomBlend=0.0;const chapterIndex=(wave<=5?1:wave<=10
  for(let i=cars.length-1;i>=0;i--)if(cars[i].frozen){recycleCar(cars[i]);cars.splice(i,1)}
  updateAtmosphere();sessionStats.highestWave=Math.max(sessionStats.highestWave,wave);
  const entry={wave,startedAt:Math.round(elapsed),scoreAtStart:score,
-  progression:{pending:0,admitted:0,capacityWaitSeconds:0,liveThreatWaitSeconds:0,escortWaitSeconds:0,lastAdmissionSeconds:null,clearAt:null}};
+  progression:{pending:0,admitted:0,capacityWaitSeconds:0,lastAdmissionSeconds:null,clearAt:null,
+   pendingWaitSeconds:0,pendingThreatSeconds:0,pendingPickupSeconds:0,pendingEscortSeconds:0,
+   liveThreatWaitSeconds:0,actionableThreatWaitSeconds:0,pickupWaitSeconds:0,escortWaitSeconds:0}};
  if(rallyLoop)entry.rallyStart={intercepts:sessionStats.intercepts,schoolHealth:hp,blockHealth:neighborhoodHealth()};
  waveStats.push(entry);
  if(wave>1&&(!rallyLoop||waveStats.length>1)){const saved=neighborhood.targetBuildings.filter(b=>b.damage<.05&&(!rallyLoop||!b.background)).length;
@@ -8123,7 +8138,13 @@ window.__DD_QA={snap,
   renderFrame:(cam,dt)=>renderFrame(cam,dt),
   isFreeFlight:()=>freeFlightMode,
   schoolReconstruction:()=>schoolReconstruction?.stats()||null,
-  powerGridSparkProbe:()=>run('powerGridSparkProbe',()=>{powerGrid.reset();const pole=powerGrid.poles.find(p=>p.hasTransformer);powerGrid.sparkTransformer(pole);return {position:pole.transformerPos.toArray(),...powerGrid.sparkRenderStats()};}),
+  powerGridSparkProbe:(nearX)=>run('powerGridSparkProbe',()=>{
+   powerGrid.reset();
+   const transformers=powerGrid.poles.filter(p=>p.hasTransformer);
+   if(Number.isFinite(nearX))transformers.sort((a,b)=>Math.abs(a.x-nearX)-Math.abs(b.x-nearX));
+   const pole=transformers[0];powerGrid.sparkTransformer(pole);
+   return {position:pole.transformerPos.toArray(),...powerGrid.sparkRenderStats()};
+  }),
   getSchoolPieces:()=>schoolReconstruction?.getPieces?.()||[],setSchoolDamage:(val)=>{schoolDamage=val;syncStructuralDamage?.();},damageSchool:(val)=>{schoolDamage=Math.min(1.0,schoolDamage+val);syncStructuralDamage?.();},punchSchoolBorehole:(x=0,y=14.5,z=-15,r=3.5,iron=true,massive=false)=>schoolReconstruction?.punchBorehole?.({x,y,z,radius:r,isHeavyIron:iron,isMassive:massive})||0,addCraterAt:(x,z,r=4.5,opts={})=>addCrater(x,z,r,opts),hasStationMezzanine:()=>craters.some(c=>c.subwayGroup?.getObjectByName('subway-station-mezzanine')),hasTurnstiles:()=>craters.some(c=>c.subwayGroup?.getObjectByName('station-turnstile')),hasFallenSeptaSign:()=>craters.some(c=>c.subwayGroup?.getObjectByName('fallen-septa-station-sign')),getEvadingCarsCount:()=>cars.filter(c=>c.evadingCrater).length,hasRadioDispatchTriggered:()=>(elapsed-lastRadioDispatchTime)<30.0,spawnFurnitureBurst:(x=0,y=12,z=22,count=6)=>spawnFurnitureBurst(x,y,z,count),getSchoolFurnitureCount:()=>(schoolReconstruction?.getPieces?.()||[]).filter(p=>p.isFurniture).length,getImplosionPiecesCount:()=>(schoolReconstruction?.getPieces?.()||[]).filter(p=>p.isImploded).length,hasSubwaySteamGeyser:()=>craters.some(c=>c.isSubway&&c.subwayGroup),
   getCars:()=>cars,
  toggleFreeFlight:(on)=>run('toggleFreeFlight',()=>{toggleFreeFlight(on);return {freeFlightMode,snapshot:snap()};}),
