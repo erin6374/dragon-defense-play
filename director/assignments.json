@@ -10,14 +10,14 @@
   "authority": "Director-authored",
   "dispatch_policy": {
     "eligible_status": "ready",
-    "manual_approval_required": true,
+    "manual_approval_required": false,
     "verify_branch_head_before_dispatch": true,
-    "head_changed": "hold for Director refresh; never fall back silently",
+    "head_changed": "Allow verified self-authored successor within existing exclusive scope; unexpected or competing changes hold affected writes and report; continue independent read-only tasks.",
     "dedup_key": "assignment_id",
     "on_fetch_error": "hold; show error, do not generate static replacement",
     "completion": "Goal workers iterate across substantive implementation/test milestones within one claimed scope; publish useful playable checkpoints and final exact SHA/evidence/blockers to issue #8. Director accepts distinct next goals or integration; do not repeat completed work.",
     "no_automatic_merge": true,
-    "scheduled_workers": "Existing coordinators read this canonical live manifest; use ready status plus issue #8 unique claim and exact head before surfacing work. No automatic worker launch. Primary implementation via explicitly started Codex Goals or approved local/Antigravity; explicitly claimed capable connector execution permitted. Preserve claims and scope; no repeated audits or duplicate branch editors.",
+    "scheduled_workers": "Read v2 queue; existing scheduled coordinators retain read-only scope; no automatic launch or merge; report evidence, not assumed activity.",
     "receipt_protocol": {
       "version": 1,
       "required": true,
@@ -58,8 +58,8 @@
         "Mandatory identity and authorization check embedded at beginning of complete copyable prompt",
         "Full assignment, exact branch or source pin, existing claim and acceptance criteria"
       ],
-      "required_prompt_prefix": "SESSION VERIFICATION — BEFORE BEGINNING\nIs this the right session for this prompt?\nVerify your actual session identity, environment, assigned workstream, exclusive execution authority, target branch and current remote HEAD or detached source pin against the live Director manifest and coordination issue #8. Do not infer identity merely from this prompt or its intended title.\nIf this is the correct authorized session and all existing dispatch gates pass, confirm your identity and proceed immediately with the assignment below without asking for another user approval. If identity, authority, scope, environment or branch cannot be verified, stop before edits or execution and explain the mismatch or blocker; identify the correct execution session and its verified direct link if available. Do not create competing claims, duplicate work, or change files before verification.",
-      "rules": "This gate supplements, never bypasses, the existing manual dispatch approval, ready status, exact HEAD verification, receipt protocol and exclusive claims. No automatic worker launch or merge. Changed HEAD follows existing Director refresh rule. Reporting sessions are not implementation destinations. Do not publish private conversation URLs in public GitHub records; use verified links only in authorized user-facing dispatches. If direct execution link is unavailable, clearly state that and provide the exact verified session title; tracker may reconcile actual identity and links without guessing.\n2026-12-08 23:30 EST: For approved regular ChatGPT connector executors, verified owner designation plus own issue receipt lineage and exclusive claim/exact pin is sufficient where platform UUID unavailable. Native test environment is not required for scoped source/CI work; report native gaps, never claim unexecuted tests. No bypass of exclusive authority or real environment capability.\n2026-12-10 DD04 specific owner succession: director_notes.dd04_exclusive_authority_succession_20261210 controls over conflicting historical identity restrictions for this assignment only. Preserve DD03/DD10 succession and all other claims.\nLatest targeted Codex restoration: director_notes.codex_reactivation_20261210 controls for DD03 and DD-INFRA only; owner-dispatched actual Codex task identity, exclusive scope, exact ref and first receipt required. Prior DD03 chat identity gate superseded.",
+      "required_prompt_prefix": "Verify existing assignment, exclusive claim and actual branch once; owner designation and own receipt lineage suffice where internal ID unavailable. Follow active v2 queue; no duplicate claims or redundant approvals.",
+      "rules": "Current v2 procedure controls; preserve exclusive scope, existing owner designations, environment restrictions, and protected refs. No competing writers. Hold affected writes on unresolved identity or branch conflict; continue separately permitted read-only work.",
       "tracker": "DD-01 maintains verified execution identity and link availability separately from reporting sessions. Receiving worker verifies own identity before work and posts required receipt or blocker; Director reconciles against manifest and remote evidence."
     },
     "unity_portability": {
@@ -89,7 +89,8 @@
       "focus": "Substantive implementation first; functional and ownership safety gates retained, defer final polish. Each worker deliver multiple incremental tested checkpoints under verified exclusive scope; no endless audits.",
       "unity_portability": "Required sidecars remain in force."
     },
-    "resource_override_20261209": "Owner Antigravity exhaustion: all Antigravity hardware sessions and original AG assignments held; no dispatch even if historical queue exists. Read director_notes.antigravity_resource_suspension_20261209. Route portable work only to existing authorized owners and available existing CI/Gemini. Physical hardware gates remain open.\nLatest owner override: Codex restored ONLY for DD03 and DD-INFRA per director_notes.codex_reactivation_20261210. Antigravity remains suspended. Other ownership unchanged."
+    "resource_override_20261209": "Current v2 resource policy controls: Codex on hold per owner December 11 01:20 EST; Antigravity suspended; preserve existing assignments.",
+    "v2_current": "director_notes.operating_system_v2 and director/OPERATING-SYSTEM-V2.md supersede conflicting historical procedural dispatch instructions. Manual owner activation still required where applicable; new scope/authority/cost requires approval."
   },
   "assignments": [
     {
@@ -3580,6 +3581,451 @@
         "DD10": "Continue independent architecture backlog, reusable assets and actual benchmark scenes."
       },
       "preserve": "No changes to exclusive claims, staging, rollback, Codex authority, no AG activation or paid resources; no active automation. No additional runtime acceptance credit."
+    },
+    "operating_system_v2": {
+      "status": "active",
+      "owner_approval": "Owner approved v2 and standing continuation in successor Director conversation; owner subsequently reported Codex exhausted again",
+      "handbook": "director/OPERATING-SYSTEM-V2.md",
+      "handbook_commit": "d275a115eab40eb29402086226b1805245d6a2a5",
+      "succession_receipt": 7609022233,
+      "precedence": "Current v2 procedure supersedes historical procedural dispatch gates; all existing exclusive claims, branch scope, production-write restrictions, resource holds and release safety remain. Current queue overrides stale prompt priorities; never infer new write authority.",
+      "resource_policy": {
+        "Codex": "hold: owner reported exhausted December 11 01:20 EST; existing DD03 and DD-INFRA only on explicit owner resume",
+        "Antigravity": "suspended",
+        "Gemini": "external portable deliverables; no repo write grant",
+        "ChatGPT": "existing authorized scope only"
+      },
+      "queue_revision": "v2-001",
+      "pins_note": "Last observed checkpoints, not freshly verified in this transaction; workers must verify actual remote head and own lineage once. No acceptance inferred.",
+      "queues": [
+        {
+          "worker": "DD-03",
+          "assignment_id": "P13-D03-c02-integration",
+          "branch": "candidate/dd03-fc-playable",
+          "last_observed": "128ae688904751e763c20a1de22f09de71add180",
+          "status": "hold_codex",
+          "tasks": [
+            {
+              "id": "DD-03-1",
+              "priority": "P0",
+              "objective": "Resolve C02 compatibility failure; review exact R02 run",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "DD-03-2",
+              "priority": "P1",
+              "objective": "Complete real cumulative video benchmark and normal-view rescue",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "DD-03-3",
+              "priority": "P1",
+              "objective": "Integrate verified specialist changes; validate extracted package and deliver private Evaluation06",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            }
+          ]
+        },
+        {
+          "worker": "DD-INFRA",
+          "assignment_id": "P13-DD-INFRA-CODEX",
+          "branch": "work/preview13-codex-infrastructure",
+          "last_observed": "1dc2be0cab841f7f8b3d97378abf62fcc68faee0",
+          "status": "hold_codex",
+          "tasks": [
+            {
+              "id": "DD-INFRA-1",
+              "priority": "P0",
+              "objective": "Adapt deterministic operator to v2 registry and test",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "DD-INFRA-2",
+              "priority": "P1",
+              "objective": "Automate receipt/ref/CI reconciliation, dependency and maturity reports",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "DD-INFRA-3",
+              "priority": "P1",
+              "objective": "Validate benchmark artifacts and operational metrics; dry-run only",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            }
+          ]
+        },
+        {
+          "worker": "DD-04",
+          "assignment_id": "P13-D07-GP01-GP03",
+          "branch": "work/preview13-gp01-gp03",
+          "last_observed": "85550007ef18e00ec03fd66de4be1d3dd613a674",
+          "status": "ready",
+          "tasks": [
+            {
+              "id": "DD-04-1",
+              "priority": "P0",
+              "objective": "Execute Wave 3 telemetry and correct evidenced pacing",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "DD-04-2",
+              "priority": "P1",
+              "objective": "Consume DD07 atomic fragmentation and victory gates",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "DD-04-3",
+              "priority": "P1",
+              "objective": "Complete health/shield/radar/campaign and runtime benchmarks",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            }
+          ]
+        },
+        {
+          "worker": "DD-06",
+          "assignment_id": "P13-FC-DESTRUCTION",
+          "branch": "work/preview13-feature-completion-destruction",
+          "last_observed": "4a846d1b93a459359b51e67b69d51b06497159d5",
+          "status": "ready",
+          "tasks": [
+            {
+              "id": "DD-06-1",
+              "priority": "P0",
+              "objective": "Implement staged destruction, support/collision ownership, debris and repair/reset",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "DD-06-2",
+              "priority": "P1",
+              "objective": "Deliver host-compatible tests and visual scenarios",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            }
+          ]
+        },
+        {
+          "worker": "DD-07",
+          "assignment_id": "P13-D03-meteor-encounters",
+          "branch": "work/preview13-dd07-meteor-helpers",
+          "last_observed": "847da109dd7b485467af07445b9d418b9721c5aa",
+          "status": "ready",
+          "tasks": [
+            {
+              "id": "DD-07-1",
+              "priority": "P0",
+              "objective": "Deliver DD04-compatible atomic scene admission, ancestry and Wave 15 gates",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "DD-07-2",
+              "priority": "P1",
+              "objective": "Complete trajectories, collision dedup, radar and retry tests",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            }
+          ]
+        },
+        {
+          "worker": "DD-08",
+          "assignment_id": "P13-FC-STREET-LIFE",
+          "branch": "work/preview13-feature-completion-street-life",
+          "last_observed": "d97d1e32bc02fe0238d1a2a6960c3116ce7a2883",
+          "status": "ready",
+          "tasks": [
+            {
+              "id": "DD-08-1",
+              "priority": "P0",
+              "objective": "Implement continuous normal-view rescue approach, escort, climb and visible exit, stable ID trace",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "DD-08-2",
+              "priority": "P1",
+              "objective": "Execute lifecycle tests; deliver DD03-compatible repair",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "DD-08-3",
+              "priority": "P1",
+              "objective": "Continue traffic, parking, emergency response and pedestrians",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            }
+          ]
+        },
+        {
+          "worker": "DD-10",
+          "assignment_id": "P13-D06-ARCH-EXP",
+          "branch": "work/preview13-expanded-architecture",
+          "last_observed": "aef5b51dcf0ffc2cca46526b60d16acf1f09b1af",
+          "status": "ready",
+          "tasks": [
+            {
+              "id": "DD-10-1",
+              "priority": "P0",
+              "objective": "Complete host-compatible terrain and footprint admission, held roads",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "DD-10-2",
+              "priority": "P1",
+              "objective": "Expand landmarks, public realm, interiors and portable geometry",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "DD-10-3",
+              "priority": "P1",
+              "objective": "Persist executable fixtures and deterministic rendered inspection routes",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            }
+          ]
+        },
+        {
+          "worker": "DD-12",
+          "assignment_id": "P13-FC-EFFECTS",
+          "branch": "work/preview13-feature-completion-effects",
+          "last_observed": "d93e5c93957d0f468374d3dff1295bbd6ffeaed6",
+          "status": "ready",
+          "tasks": [
+            {
+              "id": "DD-12-1",
+              "priority": "P0",
+              "objective": "Implement actual admitted breakup, fire, smoke, electrical, atmosphere and lighting",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "DD-12-2",
+              "priority": "P1",
+              "objective": "Deliver compatible tests, performance bounds and video scenarios",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            }
+          ]
+        },
+        {
+          "worker": "DD-13",
+          "assignment_id": "P13-D06-PERF01",
+          "branch": "work/preview13-performance",
+          "last_observed": "2a9cda51206c343abc0b1a3f8bcf90f6596c1772",
+          "status": "ready",
+          "tasks": [
+            {
+              "id": "DD-13-1",
+              "priority": "P0",
+              "objective": "Execute benchmark-window tests; implement actual matched capture on/off measurement",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "DD-13-2",
+              "priority": "P1",
+              "objective": "Integrate PERF08 producers and measured draw-call/startup/high-load improvements",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "DD-13-3",
+              "priority": "P1",
+              "objective": "Deliver DD03-compatible source and evidence",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            }
+          ]
+        },
+        {
+          "worker": "DD-41",
+          "assignment_id": "P13-D03-dragon",
+          "branch": "work/preview13-dd41-dragon-continuation",
+          "last_observed": "0b1d546c860466d3764f3412e59939ed43fd1eba",
+          "status": "ready",
+          "tasks": [
+            {
+              "id": "DD-41-1",
+              "priority": "P0",
+              "objective": "Improve Paulo anatomy, ground IK, gait, takeoff, landing, banking, combat and defeat",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "DD-41-2",
+              "priority": "P1",
+              "objective": "Deliver continuous deterministic clips, executable tests and Unity exports",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            }
+          ]
+        },
+        {
+          "worker": "DD-40",
+          "assignment_id": "P12-D07-unity-preparation",
+          "branch": "work/preview12-unity-preparation",
+          "last_observed": "a892112322c3fb6821a1dac227114fd9bc056f69",
+          "status": "reconcile_scope",
+          "tasks": [
+            {
+              "id": "DD-40-1",
+              "priority": "P0",
+              "objective": "Resolve actual authorized delivery ref; read-only until confirmed",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            },
+            {
+              "id": "DD-40-2",
+              "priority": "P1",
+              "objective": "Produce portable exports and validation without full migration",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            }
+          ]
+        },
+        {
+          "worker": "DD-09",
+          "assignment_id": "P13-D08-REVIEW-GEOGRAPHY",
+          "branch": null,
+          "last_observed": null,
+          "status": "read_only",
+          "tasks": [
+            {
+              "id": "DD-09-1",
+              "priority": "P0",
+              "objective": "Audit mapped geography and canonical source compatibility; report exact gaps",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            }
+          ]
+        },
+        {
+          "worker": "DD-20",
+          "assignment_id": null,
+          "branch": null,
+          "last_observed": null,
+          "status": "external",
+          "tasks": [
+            {
+              "id": "DD-20-1",
+              "priority": "P0",
+              "objective": "GEM04 v6 archive received; validate provenance, executable tests and coverage before further overlapping assignment",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            }
+          ]
+        },
+        {
+          "worker": "Explorer",
+          "assignment_id": null,
+          "branch": "experiment/live-street-explorer",
+          "last_observed": "473f00e8a3202168c23efb72eeb49611f8dc3e79",
+          "status": "existing_scope",
+          "tasks": [
+            {
+              "id": "Explorer-1",
+              "priority": "P0",
+              "objective": "Continue independent vehicle handling, traffic, camera, mobile controls, mapped compatibility and playable packages",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            }
+          ]
+        },
+        {
+          "worker": "Asset Acquisition",
+          "assignment_id": null,
+          "branch": null,
+          "last_observed": null,
+          "status": "existing_scope",
+          "tasks": [
+            {
+              "id": "Asset Acquisition-1",
+              "priority": "P0",
+              "objective": "Continue existing licensed asset acquisition, validation and actual retrievable bundles",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            }
+          ]
+        },
+        {
+          "worker": "Broad Street Autonomous Development",
+          "assignment_id": null,
+          "branch": null,
+          "last_observed": null,
+          "status": "existing_scope",
+          "tasks": [
+            {
+              "id": "Broad Street Autonomous Development-1",
+              "priority": "P0",
+              "objective": "Continue independent mapped geometry, public realm, interiors, placement exports and visual benchmarks",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            }
+          ]
+        },
+        {
+          "worker": "Physics & Effects Coordination",
+          "assignment_id": null,
+          "branch": null,
+          "last_observed": null,
+          "status": "read_only",
+          "tasks": [
+            {
+              "id": "Physics & Effects Coordination-1",
+              "priority": "P0",
+              "objective": "Compare actual DD06/DD12/DD13/DD03 changes; audit interfaces, CI and benchmark coverage; issue concrete intake findings",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            }
+          ]
+        },
+        {
+          "worker": "Gameplay Coordination",
+          "assignment_id": null,
+          "branch": null,
+          "last_observed": null,
+          "status": "read_only",
+          "tasks": [
+            {
+              "id": "Gameplay Coordination-1",
+              "priority": "P0",
+              "objective": "Audit gameplay integration, progression and benchmark coverage; issue concrete findings",
+              "state": "open",
+              "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
+            }
+          ]
+        }
+      ],
+      "continuous_improvement": {
+        "required_each_cycle": true,
+        "metrics": [
+          "owner administrative interactions",
+          "assignment to useful commit latency",
+          "zero-output executions",
+          "delivery to integration latency",
+          "verified playable changes",
+          "benchmark coverage"
+        ],
+        "baseline": "not yet measured",
+        "improvement_backlog": [
+          "deterministic incremental reconciliation",
+          "feature maturity registry",
+          "supported activation investigation",
+          "reduce redundant coordinator work"
+        ],
+        "release_retrospective": true
+      },
+      "universal_prompt": "Read director/assignments.json on director/preview12-assignments in erin6374/dragon-defense-play and follow director_notes.operating_system_v2 and your existing assignment. Continue highest priority unfinished authorized tasks. Verify authority and remote HEAD once, implement, test, publish successive milestones and issue #8 delivery receipts. Continue independent unblocked work. Report exact blocker if unable to proceed. Do not request redundant approval or stop at acknowledgment."
     }
   },
   "progress_baseline": {
