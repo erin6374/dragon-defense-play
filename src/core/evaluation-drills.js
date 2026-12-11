@@ -419,24 +419,27 @@ export function createEvaluationDrills(host){
     const startMs=recordingMs();
     const shots=qa.inputEvidence().shots;
     const audible=!musicMuted||!sfxMuted;
-    let peak=0,nextCue=0,frames=0;
+    let peak=0,nextCue=0,frames=0,fired=0;
     if(flight){key('KeyW',true);key('KeyE',true);}
     await show(1.35,{
      before:()=>{
       const elapsed=recordingMs()-startMs;
-      if(elapsed<nextCue)return;
-      nextCue=elapsed+850;
-      host.playAudioCue('fanfare');
-      tap('Space');
+      if(flight&&elapsed>=800)key('KeyE',false);
+      const cueDue=elapsed>=nextCue;
+      if(cueDue){
+       nextCue=elapsed+850;
+       host.playAudioCue('fanfare');
+      }
+      if(cueDue||!fired)tap('Space');
      },
      after:()=>{
       frames++;
+      fired=qa.inputEvidence().shots-shots;
       if(recordingMs()-startMs>=175)peak=Math.max(peak,audio.peak());
      },
-     until:()=>!flight&&frames>=6&&recordingMs()-startMs>=1350&&(!audible||peak>=.0056)
+     until:()=>!flight&&frames>=6&&fired>0&&recordingMs()-startMs>=1350&&(!audible||peak>=.0056)
     });
     if(flight)release();
-    const fired=qa.inputEvidence().shots-shots;
     trace('audioMix',{label,musicMuted,sfxMuted,startMs,endMs:recordingMs(),peak,audible,fired});
     assert(fired>0,label+' did not fire a gameplay projectile');
     assert(audible?peak>=.0056:peak<=.001,label+' had unexpected game mix peak '+peak);
