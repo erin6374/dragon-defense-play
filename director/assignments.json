@@ -4253,7 +4253,31 @@
         "rules": "Record reset events separately; no attribution of account-wide usage to specific worker without evidence. Compare observed output and usage, not commit counts alone. No automatic reactivation at 24 hours; assess on owner return."
       },
       "release_target": "Evaluation06: full real automatic cumulative video benchmark, verified decoder and playback, scenario timeouts resolved, continuous normal-view rescue plus police egress correction, package/startup integrity and compatible specialist intake. Preserve Evaluation04 rollback and protected staging.",
-      "continuity": "Successor Directors must read director/OPERATING-SYSTEM-V2.md and this v3 note before dispatch. Do not reactivate reserve by reading legacy ready flags alone; activation_mode is controlling."
+      "continuity": "Successor Directors must read director/OPERATING-SYSTEM-V2.md and this v3 note before dispatch. Do not reactivate reserve by reading legacy ready flags alone; activation_mode is controlling.",
+      "preservation": {
+        "inventory": "director/PRESERVED-WORK-INVENTORY.md",
+        "inventory_commit": "82a80d4f5d5957c43504d46ed7159e608e1f5cd2",
+        "audit": "2026-12-11",
+        "status": "verified source and artifact metadata inventory; not complete backup",
+        "priority": "DD03 selective intake and preserve non-reproducible evidence before expiry; no routine reserve activation",
+        "urgent_artifact_ids": [
+          16496760076,
+          16491853395
+        ],
+        "urgent_expiry": "2026-12-25 UTC",
+        "gaps": [
+          "Unpublished local work and chat-only outputs not accessible from GitHub",
+          "DD40 source branch baseline only",
+          "Asset atlas run lists no artifacts; binary release assets unverified",
+          "Gemini ZIPs verified locally but not backed up to permanent repository storage"
+        ],
+        "viewer_resolved": {
+          "repository": "erin6374/dragon-defense-play",
+          "branch": "work/preview13-viewer-neighborhood-expansion",
+          "sha": "491d13baef1a8d68cc0e12c4fe7c06f767e24e15"
+        },
+        "dd03_observed_head": "8006044a3a23bd81bb441654b160a2c542213173"
+      }
     }
   },
   "progress_baseline": {
