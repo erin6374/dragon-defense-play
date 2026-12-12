@@ -198,12 +198,19 @@ body {
   #mobile-actions { flex-direction: row; }
 }
 :is(body, body.cinematic-hud) #hud-controls #meteor-zone-key {
-  position: static;
+  position: static !important;
   width: auto;
   text-align: left;
+  white-space: normal;
   color: #bde0e8;
   font: 600 10px/1.2 system-ui, sans-serif;
 }
 @media (max-width: 850px) and (max-height: 520px) {
   :is(body, body.cinematic-hud) #hud-controls #meteor-zone-key { display: none; }
 }
+
+:is(body, body.cinematic-hud) #hud-controls #developer-lab-link {
+  position: static !important;
+  align-self: flex-start;
+}
+body #model-status, body #game-build { display: none; }

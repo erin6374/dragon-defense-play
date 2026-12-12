@@ -16,6 +16,7 @@ try {
     const page = await browser.newPage({ viewport: {width,height}, hasTouch:touch, isMobile:touch, serviceWorkers:'block' });
     const errors = [];
     page.on('pageerror', error => errors.push(String(error)));
+    page.on('console', message=>{if(message.text().includes('Shader Error'))errors.push(message.text());});
     try {
       const url = new URL(address);
       url.searchParams.set('hud', 'full');
@@ -60,6 +61,11 @@ try {
         assert.equal(await page.evaluate(() => window.__DD_CINEMA_HUD.snapshot().enabled),true);
         await page.keyboard.press('KeyH');
       }
+      await page.evaluate(()=>{
+        window.__DD_QA.advanceSimulation(108);
+        window.__DD_QA.renderFrame(null,.05);
+        if(!window.__DD_RENDERER.info.render.calls)throw Error('Production scene did not draw');
+      });
       await page.screenshot({ path:join(out,label+'.png'), timeout:45000 });
       if (label==='desktop') {
         const storm = await page.evaluate(() => {

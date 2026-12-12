@@ -2588,12 +2588,14 @@ function updateDistantMeteors(dt){
   const flaming=allowFlaming&&Math.random()<(health<20?.91:health<50?.67:.42);
   const sprite=new THREE.Sprite(flaming?flamingDistantMeteorMaterial:distantVisual.material);
   const x=(Math.random()-.5)*220;
-  const from=skyline.localToWorld(new THREE.Vector3(x,0,15));from.y=meteorWorldTop;
+  const from=new THREE.Vector3(skylineAnchor+x*skyline.scale.x,meteorWorldTop,skyline.position.z+15*skyline.scale.z);
   sprite.position.copy(from);const size=2.1+Math.random()*1.4;
   sprite.scale.set(size*skyline.scale.x,(7.5+Math.random()*5.5)*skyline.scale.y,1);scene.add(sprite);
   const target=skylineBackdrop.targetPoint(x);
   const travel=2.0+Math.random()*.8;
   const to=target??skyline.localToWorld(new THREE.Vector3(x+20,-10,15));
+  to.x+=skylineAnchor-skyline.position.x;
+  to.y+=-18-skyline.position.y;
   distantStreaks.push({sprite,life:travel,travel,from,to,targetX:x,v:(16+Math.random()*14+waveProgress*5)*(flaming?skylineCrisis===2?2.6:1.9:1),impact:flaming||Math.random()<(.58+waveProgress*.25),flaming,waveProgress});
  }
  for(let i=distantStreaks.length-1;i>=0;i--){const s=distantStreaks[i];s.life-=dt;
@@ -7347,7 +7349,7 @@ if(m.grounded){
  }else if(m.fragment){m.fragmentAge+=dt;m.ttl-=dt;m.vel.y-=1.25*dt;
   m.vel.x*=Math.max(.0,1-.10*dt);m.vel.z*=Math.max(.0,1-.10*dt);
   if(m.ttl<=0){remove(meteors,i);continue;}}
- if(orbitalTheater&&m.mesh.position.y>290&&m.mesh.position.y<370){
+ if(wave===15&&orbitalTheater&&m.mesh.position.y>290&&m.mesh.position.y<370){
   for(const sat of (orbitalTheater.satellites||[])){
    if(!sat.destroyed&&m.mesh.position.distanceTo(sat.root.position)<10.5){
     orbitalTheater.triggerShieldDeflection(sat);
