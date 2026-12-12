@@ -4425,6 +4425,25 @@
         "tests": "24 Python checks pass; Node module suite pass; negative actual decoder and empty chapters reproduce false pass; older suite interrupted",
         "canonical": "8b32b5f2a146e1f565ad3332d91362ec19b04dd3",
         "priority": "unchanged v3-004; no duplicate decoder work or blanket integration; hold DD20 and DD04 unless targeted need"
+      },
+      "temporary_dd03_regular_chat_handoff": {
+        "date_et": "2026-12-12 02:12",
+        "owner_authorization": "Owner reports Codex resources exhausted and requests existing DD03 regular ChatGPT session take over Codex work.",
+        "status": "authorized_pending_session_activation_and_exclusive_writer_confirmation",
+        "scope": "Temporary sequential DD03 canonical integration continuation; existing claim #7370358579 and authorizations preserved. No second simultaneous writer, no new competing claim. Codex held until explicit owner handback. Regular DD03 may publish normal fast-forward increments on candidate/dd03-fc-playable only after confirming Codex source-writing execution stopped and reconciling live remote HEAD; otherwise prepare independent read-only patch/test deliverables.",
+        "observed_head": "2ab58988a342c94616d178daf16a568519c9066a",
+        "observed_ci": [
+          {
+            "run": 48945492653,
+            "status": "in_progress"
+          },
+          {
+            "run": 48945492610,
+            "status": "in_progress"
+          }
+        ],
+        "priority": "v3-004 owner priorities, inspect existing HUD/meteor/storm implementation and ongoing CI before choosing first missing acceptance item; preserve verified audio/rescue and rollback, no redundant implementation.",
+        "execution": "Use actually available GitHub source tools and CI, no Codex or paid resource escalation; if source edits or test execution unavailable, report exact failed operation and continue feasible independent review/test fixtures. Publish exact SHA, executed tests and limitations to issue #8. Reserve remains held. No automatic handback."
       }
     }
   },
