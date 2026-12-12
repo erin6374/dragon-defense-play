@@ -228,3 +228,16 @@ body #model-status, body #game-build { display: none; }
 @media (min-width: 851px) and (max-height: 480px) {
   :is(body, body.cinematic-hud) #hud-controls #bottom button { min-height: 25px; }
 }
+
+/* The academy banner is informational except for its explicit skip control. */
+#dd-training-banner { pointer-events: none !important; }
+#dd-training-banner #dd-skip-train-btn { pointer-events: auto; }
+@media (max-width: 850px) {
+  #dd-training-banner { top: 8px !important; width: calc(100vw - 2 * (var(--hud-rail) + var(--hud-edge) + 6px)) !important; min-width: 0; padding: 6px 8px !important; max-height: calc(75vh - 16px); overflow-y: auto; }
+  #dd-training-banner #dd-train-title { font-size: 12px !important; }
+  #dd-training-banner #dd-train-desc { font-size: 11px !important; }
+  #dd-training-banner #dd-skip-train-btn { padding: 3px 5px !important; }
+}
+@media (max-width: 480px) {
+  #dd-training-banner { width: calc(100vw - 2 * var(--hud-edge)) !important; top: auto !important; bottom: calc(var(--radar-height) + var(--hud-foot) + 8px); max-height: 30vh; }
+}
