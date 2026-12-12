@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import * as Three from '../vendor/three/build/three.module.js';
-import {crossEntryHeight, meteorWorldTop, pendingStorm, stormCloudHeights, stormRegion, upperEntrySeconds, worldEntryVelocity} from '../src/simulation/meteor-storm-plan.js';
+import {constantStormLaunch, crossEntryHeight, meteorWorldTop, pendingStorm, stormCloudHeights, stormRegion, upperEntrySeconds, worldEntryVelocity} from '../src/simulation/meteor-storm-plan.js';
 import {createMeteorEncounter} from '../src/simulation/meteor-encounters.js';
 import {barrageLaunchArguments} from '../src/simulation/meteor-dd04-adapter.js';
 import {createWorldStorm,stormSurfaceWetness} from '../src/rendering/world-storm.js';
@@ -1854,3 +1854,14 @@ test('Ambient skyline spatial batching preserves geometry and landmark groups',(
  assert.equal(root.children.filter(o=>o.isMesh).reduce((n,o)=>n+o.geometry.attributes.position.count,0),144);
 });
 console.log(count+' integration regression groups passed. Browser/GPU validation is separate.');
+
+test('Constant world-ceiling primary speed and target arrival across all storm regions',()=>{
+ for(const difficulty of ['easy','normal','hard'])for(let wave=1;wave<=14;wave++)for(const entry of createMeteorEncounter(wave,difficulty).entries){
+  const target={x:stormRegion(wave,entry).offset,y:entry.lane==='school'?20:.7,z:8};
+  const launch=constantStormLaunch(entry,target,difficulty==='easy');
+  assert.equal(launch.position.y,meteorWorldTop);
+  assert.ok(Math.abs(Math.hypot(...Object.values(launch.velocity))-launch.speed)<1e-9);
+  for(const axis of ['x','y','z'])assert.ok(Math.abs(launch.position[axis]+launch.velocity[axis]*launch.seconds-target[axis])<1e-8);
+  assert.ok(launch.seconds<20);
+ }
+});

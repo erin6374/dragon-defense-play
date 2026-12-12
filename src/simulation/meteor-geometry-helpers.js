@@ -18,14 +18,14 @@ export function fragmentTransforms(parent,event){
  return plan.spread.map((side,index)=>({id:JSON.stringify([parent.runId,parent.id,event.id,index]),runId:parent.runId,parentId:parent.id,rootId:parent.rootId??parent.id,eventId:event.id,stage:plan.stage,size:plan.size,hp:plan.hp,position:{...event.position,x:event.position.x+side*parent.size*.63},velocity:{x:parent.velocity.x*.45+side*2.7,y:-plan.speed,z:parent.velocity.z*.45}}));
 }
 // Caller supplies canonical swept contact query. No world mutation or RNG.
-export function forecastImpact({position,velocity,stage,easy=false,dt=1/60,maxSeconds=120,trace,entry=null}){
+export function forecastImpact({position,velocity,stage,easy=false,dt=1/60,maxSeconds=120,trace,entry=null,constantFlight=false}){
  requireValue(vec(position)&&vec(velocity)&&finite(dt,maxSeconds)&&dt>0&&maxSeconds>0&&maxSeconds/dt<=100000&&typeof trace==='function'&&['parent','shard','fireball','supply'].includes(stage),'invalid forecast');
  let p={...position},v={...velocity};
  const terminal=stage==='parent'?(easy?12:16):34,gravity=stage==='parent'?1.35:8;
  for(let i=0;i<Math.floor(maxSeconds/dt);i++){
   const transition=crossEntryHeight(p.y,v.y,dt,entry);
   if(transition){v.y=transition.velocity;entry=null;}
-  else if(v.y>-terminal)v.y=Math.max(-terminal,v.y-gravity*dt);
+  else if(!constantFlight&&v.y>-terminal)v.y=Math.max(-terminal,v.y-gravity*dt);
   const next={x:p.x+v.x*dt,y:transition?.y??p.y+v.y*dt,z:p.z+v.z*dt};
   const hit=trace(p,next);
   if(hit){requireValue(finite(hit.fraction)&&hit.fraction>=0&&hit.fraction<=1&&typeof hit.regionId==='string'&&hit.regionId,'invalid contact');
