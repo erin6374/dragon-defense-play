@@ -4444,6 +4444,14 @@
         ],
         "priority": "v3-004 owner priorities, inspect existing HUD/meteor/storm implementation and ongoing CI before choosing first missing acceptance item; preserve verified audio/rescue and rollback, no redundant implementation.",
         "execution": "Use actually available GitHub source tools and CI, no Codex or paid resource escalation; if source edits or test execution unavailable, report exact failed operation and continue feasible independent review/test fixtures. Publish exact SHA, executed tests and limitations to issue #8. Reserve remains held. No automatic handback."
+      },
+      "dd21_recovery_toolkit": {
+        "date_et": "2026-12-12 03:23",
+        "status": "external reported delivery; archive not received or independently validated",
+        "reported_tests": "4/4 synthetic tests; 1 archived fixture, 3 inventoried files, 3 conversation records, 2 exact checkpoint matches",
+        "scope": "Independent local/private recovery utilities only; no canonical branch edits or production acceptance",
+        "next": "Add read-only authenticated GitHub inventory and artifact download via existing local gh authentication or explicit owner-approved access, safe dry-run defaults, verified checksums and atomic local storage, pagination and expiry handling; test against mocked failures and actual authorized repo if available. Export parser expansion remains fixture-only until owner supplies export. Provide original ZIP, exact executed tests, manifest and limitations. Do not expose private exports or credentials.",
+        "priority": "Preserve expiring non-reproducible artifacts first; no need to wait for conversation export; no paid resource escalation."
       }
     }
   },
