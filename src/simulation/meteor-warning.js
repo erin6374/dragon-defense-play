@@ -2,8 +2,9 @@
 export function selectMeteorWarning(meteors,school,buildings,containsParcel=null){
  let warning=null,priority=Infinity;
  for(const meteor of meteors){
-  // A penetrating rock has already made contact; it is no longer incoming.
-  if(!meteor||meteor.grounded||meteor.crunching||meteor.harmless||meteor.fragment||meteor.dragonHunter||meteor.testMeteor||!meteor.mesh?.position||!meteor.target||!Number.isFinite(meteor.vel?.y)||meteor.vel.y>=-.1)continue;
+  // Upper descent uses the radar's piecewise prediction. Its entry speed
+  // alone cannot give a reliable estimate for this local warning.
+  if(!meteor||meteor.grounded||meteor.crunching||meteor.harmless||meteor.fragment||meteor.dragonHunter||meteor.testMeteor||meteor.entryTransit||!meteor.mesh?.position||!meteor.target||!Number.isFinite(meteor.vel?.y)||meteor.vel.y>=-.1)continue;
   const target=meteor.target;
   if(!Number.isFinite(target.x)||!Number.isFinite(target.y)||!Number.isFinite(target.z)||!Number.isFinite(meteor.mesh.position.y))continue;
   const street=target.y<3&&target.z>13&&target.z<36;

@@ -78,15 +78,22 @@ async function fireAt(page,stage){
   // Estimate travel time on the same view plane used by the normal aim ray.
   for(let iteration=0;iteration<4;iteration++){
    projectDefensePoint(target,camera.position,projected);
-   target.y=meteor.y+meteor.vy*muzzle.distanceTo(projected)/64;
+   const seconds=muzzle.distanceTo(projected)/64;
+   target.set(meteor.x+(meteor.vx??0)*seconds,meteor.y+meteor.vy*seconds,meteor.z+(meteor.vz??0)*seconds);
   }
   target.project(camera);
-  return {x:(target.x+1)*innerWidth/2,y:(1-target.y)*innerHeight/2};
+  return {id:meteor.id,hp:meteor.hp,x:(target.x+1)*innerWidth/2,y:(1-target.y)*innerHeight/2};
  },stage);
  assert.ok(p&&p.x>0&&p.x<960&&p.y>0&&p.y<600,`${stage} aim should be inside the gameplay viewport`);
  await page.mouse.move(p.x,p.y);
  await page.keyboard.press('Space');
- return step(page,22);
+ let state;
+ for(let attempt=0;attempt<20;attempt++){
+  state=await step(page,4);
+  const original=state.meteors.find(meteor=>meteor.id===p.id);
+  if(!original||original.hp<p.hp)return state;
+ }
+ return state;
 }
 
 function sizes(meteors){return meteors.map(m=>({stage:m.stage,barrage:m.barrage,size:round(m.size),speed:round(-m.vy),height:round(m.y)}));}
@@ -94,7 +101,7 @@ function sizes(meteors){return meteors.map(m=>({stage:m.stage,barrage:m.barrage,
 async function runWave(page,wave,{captureLive=false,seconds=90}={}){
  const spawns=new Map();
  let snapshot,queuedUntil=0,drainedAt=null,firstClear=null,peak=0,shown=false;
- let previousPending=0,hadEscort=false,escortHoldingAfterBarrage=false;
+ let previousPending=0,hadEscort=false,escortHoldingAfterBarrage=false,admittedParents=null;
  let steeringKey;
  try{
   for(let tick=0;tick<seconds*2;tick++){
@@ -107,6 +114,7 @@ async function runWave(page,wave,{captureLive=false,seconds=90}={}){
    snapshot=await step(page);
    if(snapshot.wave!==wave)break;
    const {elapsed,campaign,meteors,encounterGates,chapterTransition}=snapshot;
+   admittedParents=snapshot.meteorEncounter?.admittedParents??admittedParents;
    assert.ok(Number.isFinite(elapsed));
    if(campaign.remaining>0)queuedUntil=elapsed;
    if(drainedAt===null&&previousPending>0&&campaign.remaining===0)drainedAt=elapsed;
@@ -131,7 +139,7 @@ async function runWave(page,wave,{captureLive=false,seconds=90}={}){
  }
  return {wave,peak,queuedUntil:round(queuedUntil),drainedAt:drainedAt===null?null:round(drainedAt),
   cleanup:firstClear&&drainedAt!==null?round(firstClear.time-drainedAt):null,firstClear,
-  spawns:sizes([...spawns.values()]),hadEscort,escortHoldingAfterBarrage,final:{wave:snapshot.wave,
+  spawns:sizes([...spawns.values()]),admittedParents,hadEscort,escortHoldingAfterBarrage,final:{wave:snapshot.wave,
    time:round(snapshot.elapsed),active:snapshot.active,hp:snapshot.hp,lives:snapshot.dragon.lives,
    settlement:snapshot.chapterTransition.active,gates:snapshot.encounterGates}};
 }
@@ -200,7 +208,7 @@ try{
     assert.ok(result.firstClear&&result.cleanup<15&&result.peak<24,JSON.stringify({
      wave,cleanup:result.cleanup,peak:result.peak,drainedAt:result.drainedAt,final:result.final
     }));
-    assert.equal(result.spawns.filter(m=>m.stage==='parent').length,3*barrages);
+    assert.equal(result.admittedParents,3*barrages);
     assert.deepEqual([...new Set(result.spawns.filter(m=>m.stage==='parent').map(m=>m.barrage))],Array.from({length:barrages},(_,i)=>i+1));
     assert.ok(result.firstClear.impacts.some(impact=>impact.crater&&impact.schoolDelta===0));
     assert.ok(result.firstClear.impacts.some(impact=>impact.owner==='building'&&impact.buildingDelta>0&&impact.schoolDelta===0));

@@ -362,13 +362,15 @@ const evacuationChapter=createEvacuationChapter({
   const mesh=createPlayableRock(size);
   mesh.material=moltenMaterial;
   const startX=targetX+(Math.random()-0.5)*6;
-  const startY=meteorWorldTop;
-  const startZ=targetZ;
-  mesh.position.set(startX,startY,startZ);
+  const entryY=Math.max(targetY+2,Math.min(130,targetY+38+Math.random()*15));
+  const speed=11.5+Math.random()*3.5;
+  const lowerVelocity=new THREE.Vector3(targetX-startX,targetY-entryY,0).normalize().multiplyScalar(speed);
+  mesh.position.set(startX-lowerVelocity.x*upperEntrySeconds,meteorWorldTop,targetZ);
   scene.add(mesh);
-  const speed=(11.5+Math.random()*3.5)*(startY-targetY)/Math.max(24,Math.min(53,130-targetY));
-  const vel=new THREE.Vector3(targetX-startX,targetY-startY,targetZ-startZ).normalize().multiplyScalar(speed);
-  meteors.push({kind:'molten',isPowerup:null,opening:false,burning:true,mesh,target:new THREE.Vector3(targetX,targetY,targetZ),vel,trail:0,hp:Math.max(2,Math.ceil(size*1.2)),size,damage:1.5,baseScale:mesh.scale.clone(),hitFlash:0});
+  const vel=new THREE.Vector3(lowerVelocity.x,worldEntryVelocity(entryY),0);
+  meteors.push({kind:'molten',isPowerup:null,opening:false,burning:true,mesh,
+   target:new THREE.Vector3(targetX,targetY,targetZ),vel,entryTransit:{height:entryY,speed:-lowerVelocity.y},
+   trail:0,hp:Math.max(2,Math.ceil(size*1.2)),size,damage:1.5,baseScale:mesh.scale.clone(),hitFlash:0});
  }
 });
 const satWarning=document.createElement('div');satWarning.id='sat-contact-warning';
@@ -4650,6 +4652,7 @@ function launchBarrageRock(entry){
  meteor.entryTransit={height:entry.height,speed:entry.speed};
  meteor.forecastRegion=region.label;
  meteor.originY=meteorWorldTop;
+ if(entry.stage==='parent')meteorEncounter.admittedParents=(meteorEncounter.admittedParents??0)+1;
  return true;
 }
 
@@ -7343,14 +7346,13 @@ if(m.grounded){
    }
   }
  }
- let entryPositionY;
- if(m.encounterStage){
+ const entryCrossing=crossEntryHeight(m.mesh.position.y,m.vel.y,dt,m.entryTransit);
+ if(entryCrossing){m.vel.y=entryCrossing.velocity;m.entryTransit=null;}
+ else if(m.encounterStage){
   // Wind may change the trajectory. Gravity returns displaced rocks to the
   // street, and the contact sweep resolves each remaining fragment.
   const terminalSpeed=m.encounterStage==='parent'?(m.encounterEasy?12:16):34;
-  const entryCrossing=crossEntryHeight(m.mesh.position.y,m.vel.y,dt,m.entryTransit);
-  if(entryCrossing){entryPositionY=entryCrossing.y;m.vel.y=entryCrossing.velocity;m.entryTransit=null;}
-  else if(m.vel.y>-terminalSpeed)m.vel.y=Math.max(-terminalSpeed,m.vel.y-(m.encounterStage==='parent'?1.35:8)*dt);
+  if(m.vel.y>-terminalSpeed)m.vel.y=Math.max(-terminalSpeed,m.vel.y-(m.encounterStage==='parent'?1.35:8)*dt);
  }else if(m.fragment){m.fragmentAge+=dt;m.ttl-=dt;m.vel.y-=1.25*dt;
   m.vel.x*=Math.max(.0,1-.10*dt);m.vel.z*=Math.max(.0,1-.10*dt);
   if(m.ttl<=0){remove(meteors,i);continue;}}
@@ -7396,7 +7398,7 @@ if(m.grounded){
   if(m.dragonHunter){m.ttl-=dt;if(m.ttl<=0){remove(meteors,i);continue;}}// Swept meteor/helicopter collision: prevents fast meteors passing through a rotorcraft between frames.
   const meteorStart=shotScratchPrevious.copy(m.mesh.position);
   m.mesh.position.addScaledVector(m.vel,dt);
-  if(entryPositionY!==undefined)m.mesh.position.y=entryPositionY;
+  if(entryCrossing)m.mesh.position.y=entryCrossing.y;
   if(!m.fragment&&!m.testMeteor)worldStorm.cross(meteorStart,m.mesh.position,m.size);
   powerGrid.checkMeteorInterception(m.mesh.position,m.size,flashAt,sound);
   if(m.mesh.position.y>115&&m.vel.y>2.0&&!m.boss){
@@ -8159,8 +8161,8 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
   lighting:{explosionSlots:explosionLightPool.lights.length,activeExplosions:explosionLightPool.activeCount,helicopterSlots:helicopterLightPool.lights.length,activeHelicopters:helicopterLightPool.activeCount},
   finalSquadron:finalSquadron.stats(),counts:{meteors:meteors.length,fragmentMeteors:meteors.filter(m=>m.fragment).length,bossMeteors:meteors.filter(m=>m.boss).length,shots:shots.length,blasts:blasts.length,debris:debris.length,cars:cars.length,helicopters:helicopters.length,skylineFires:skylineBackdrop.towers.filter(t=>skylineBackdrop.fireState(t).active).length},
   meteors:meteors.slice(0,60).map(m=>({x:m.mesh.position.x,y:m.mesh.position.y,z:m.mesh.position.z,size:m.size,hp:m.hp,kind:m.kind,testMeteor:!!m.testMeteor,fragment:!!m.fragment,boss:!!m.boss,generation:m.generation||0,grace:m.fragmentGrace||0,
-   id:m.mesh.id,stage:m.encounterStage??null,barrage:m.barrage??null,grounded:!!m.grounded,vy:m.vel?.y,powerup:m.isPowerup??null})),
-  meteorEncounter:meteorEncounter?{clock:meteorEncounter.clock,announced:meteorEncounter.announced,barrages:meteorEncounter.barrages.length,pending:remaining,
+   id:m.mesh.id,stage:m.encounterStage??null,barrage:m.barrage??null,grounded:!!m.grounded,vx:m.vel?.x,vy:m.vel?.y,vz:m.vel?.z,powerup:m.isPowerup??null})),
+  meteorEncounter:meteorEncounter?{clock:meteorEncounter.clock,announced:meteorEncounter.announced,barrages:meteorEncounter.barrages.length,pending:remaining,admittedParents:meteorEncounter.admittedParents??0,
    impacts:meteorEncounterImpacts.slice()}:null,
   encounterGates:{escort:evacuationChapter?.isActive()??false,scheduledEscort:secondaryEscortTimer>0,bossSpawned,bossDefeated,satellitesCleared},
   campaign:{remaining,spawnTimer,stormTimer,between,freeFlightMode,dragonEnabled},
