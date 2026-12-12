@@ -3596,16 +3596,23 @@
         "Gemini": "DD20 external on demand, non-overlapping portable development and QA, no direct repository writes.",
         "ChatGPT": "DD00 on demand, DD04 selectively on demand within existing authority. All other specialists reserve; do not routinely activate. No expansion of existing scope."
       },
-      "queue_revision": "v3-001",
+      "queue_revision": "v3-005",
       "pins_note": "Last observed checkpoints, not freshly verified in this transaction; workers must verify actual remote head and own lineage once. No acceptance inferred.",
       "queues": [
         {
           "worker": "DD-03",
           "assignment_id": "P13-D03-c02-integration",
           "branch": "candidate/dd03-fc-playable",
-          "last_observed": "8b32b5f2a146e1f565ad3332d91362ec19b04dd3",
+          "last_observed": "605912d77e536ca5ebcf22947e1a67a3e95805e7",
           "status": "ready_targeted_owner_activation",
           "tasks": [
+            {
+              "id": "E06-METEOR-03",
+              "priority": "P0",
+              "state": "open",
+              "objective": "Owner playtest Dec12 12:46 EST: primary meteors originate at world top but appear to traverse upper altitude rapidly then slow near screen/ground. Diagnose actual simulation velocity versus camera projection, time scaling and interpolation. Use consistent world-space speed per meteor from world ceiling to impact; distinct class speeds and genuine physical deflections allowed, no camera-dependent changes. Tune flight duration against Paulo climb and pursuit capabilities so above-cloud interception and downward pursuit are meaningful, retaining regional horizontal objectives. Use canonical scheduler and predictor; recompute radar ETA, escort lead and progression timing consistently. Preserve natural Wave3 rescue lifecycle, fixed world origins, cloud crossings, physical fragment births, finale, tutorial and retry. No gate bypass or weakened tests.",
+              "acceptance": "Instrument same-ID world positions, velocity and elapsed simulation time from birth to impact at multiple heights, camera modes, zooms and frame rates; test uninterrupted speed consistency (proposed tolerance 5% outside genuine interactions), camera independence, radar ETA, natural escort completion and fair upper/mid/lower altitude interception with actual Paulo movement. Real normal-camera video of high-altitude interception and downward chase; combined/host regressions. Tune absolute class speeds empirically. Publish exact source, traces, video and receipt."
+            },
             {
               "id": "DD-03-1",
               "priority": "P0",
@@ -4165,7 +4172,7 @@
     },
     "operating_system_v3": {
       "status": "active",
-      "revision": "v3-004",
+      "revision": "v3-005",
       "owner_approval": "Owner approved consolidation and suspension of all five scheduled tasks in successor Director conversation on 2026-12-11.",
       "precedence": "V3 controls activation and resource allocation over older instructions. V2 handbook remains standing authority and continuity reference except conflicting activation instructions. Existing branch ownership, claims, read-only restrictions, resource holds, rollback and acceptance gates unchanged. No authority transfers or merges.",
       "active_roster": [
@@ -4452,6 +4459,15 @@
         "scope": "Independent local/private recovery utilities only; no canonical branch edits or production acceptance",
         "next": "Add read-only authenticated GitHub inventory and artifact download via existing local gh authentication or explicit owner-approved access, safe dry-run defaults, verified checksums and atomic local storage, pagination and expiry handling; test against mocked failures and actual authorized repo if available. Export parser expansion remains fixture-only until owner supplies export. Provide original ZIP, exact executed tests, manifest and limitations. Do not expose private exports or credentials.",
         "priority": "Preserve expiring non-reproducible artifacts first; no need to wait for conversation export; no paid resource escalation."
+      },
+      "owner_playtest_20261212_meteor_velocity": {
+        "date_et": "2026-12-12 12:46 EST",
+        "source": "Owner reports incorporated features look successful; rapid initial meteor transit then slower approach. Not blanket visual acceptance.",
+        "tested_candidate": "605912d77e536ca5ebcf22947e1a67a3e95805e7",
+        "observed_remote_head": "605912d77e536ca5ebcf22947e1a67a3e95805e7",
+        "priority": "E06-METEOR-03",
+        "activation": "Existing exclusive DD03 only; respect temporary sequential handoff and current resource holds. No new claim or concurrent writer.",
+        "interpretation": "Constant per-class world-space speed on uninterrupted primary trajectories; absolute speeds and tolerance proposed, not owner-set numerical requirements."
       }
     }
   },
