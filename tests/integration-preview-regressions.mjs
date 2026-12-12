@@ -5,6 +5,10 @@ import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import * as Three from '../vendor/three/build/three.module.js';
+import {meteorWorldTop, pendingStorm, stormCloudHeights, stormRegion, worldEntryVelocity} from '../src/simulation/meteor-storm-plan.js';
+import {createMeteorEncounter} from '../src/simulation/meteor-encounters.js';
+import {barrageLaunchArguments} from '../src/simulation/meteor-dd04-adapter.js';
+import {createWorldStorm} from '../src/rendering/world-storm.js';
 import {createCrowdRenderer} from '../src/rendering/crowd-renderer.js';
 import {buildPerson,animatePerson} from '../src/rendering/realistic-vehicles.js';
 const root=new URL('../',import.meta.url);
@@ -20,6 +24,38 @@ const grid=load('broad-street/broad-street-grid-data.mjs',{},['JUNCTIONS','curbA
 const parcels=load('src/simulation/viewer-parcels.js',{buildings:district.buildings},['viewerParcels','containsParcel','touchesParcel','ownsSchoolFootprint','schoolGameEnvelope','VIEWER_TO_GAME_X','VIEWER_TO_GAME_Z']);
 const roads=load('src/simulation/road-corridors.js',{...grid,...parcels},['CROSS_STREETS','CROSS_STREET_X','BROAD_LANES','BROAD_X','isBroadRoad']);
 const list=parcels.viewerParcels(JSON.parse(read('broad-street/mapped-data.json')).rows);
+test('World-ceiling storm keeps school slots, changes regions and retains entry time',()=>{
+ let prior=null;
+ for(let wave=1;wave<15;wave++){
+  const encounter=createMeteorEncounter(wave,'normal');
+  const next=pendingStorm(encounter,wave);
+  assert.equal(next.eta,2.8);
+  assert.equal(next.regions[0].label,'Tech Freire');
+  if(prior)assert.notEqual(next.regions[1].label,prior);
+  prior=next.regions[1].label;
+  const entry=encounter.entries[1],region=stormRegion(wave,entry);
+  assert.deepEqual(next.regions[1],region);
+  const target={x:region.offset,y:.7,z:8};
+  const initial=barrageLaunchArguments({entry,target,worldTop:entry.height});
+  assert.ok(Math.abs(meteorWorldTop+worldEntryVelocity(initial.seconds,target.y)*initial.seconds-target.y)<1e-9);
+  encounter.clock=3.1;
+  assert.notEqual(pendingStorm(encounter,wave).regions[1].label,region.label);
+ }
+});
+test('Nearby cloud crossings open bounded wakes that recover without moving the world layers',()=>{
+ const scene=new Three.Scene(),storm=createWorldStorm(Three,scene);
+ storm.update(1,true,'balanced');
+ assert.deepEqual(storm.snapshot().layers.map(layer=>layer.height),stormCloudHeights);
+ for(let i=0;i<9;i++)storm.cross({x:i,y:310,z:-20},{x:i,y:280,z:-10},5);
+ const open=storm.snapshot();
+ assert.equal(open.crossings,9);
+ assert.deepEqual(open.layers.map(layer=>layer.wakes),[0,0,4]);
+ assert.equal(open.last.y,stormCloudHeights[2]);
+ storm.update(9,true,'balanced');
+ assert.deepEqual(storm.snapshot().layers.map(layer=>layer.wakes),[0,0,0]);
+ storm.update(2,false,'balanced');
+ assert.ok(storm.snapshot().layers.every(layer=>!layer.visible));
+});
 test('Unique valid parcel inventory',()=>{assert.equal(new Set(list.map(p=>p.id)).size,list.length);assert.ok(list.length>=122);assert.ok(list.every(p=>p.w>0&&p.d>0&&p.h>0));});
 const route=load('src/simulation/responder-routing.js',{roads:district.roads,...roads,...parcels},['planResponderRoute','hoseReach','forcedVehicleRole']);
 test('Explicit responder roles',()=>{for(const type of ['fireTruck','police','ambulance','bus'])assert.equal(route.forcedVehicleRole(type),type);});
@@ -135,6 +171,7 @@ test('Background meteor barrage escalates with health, reserves distinct targets
  class V{constructor(x,y,z){Object.assign(this,{x,y,z});}copy(p){Object.assign(this,p);return this;}add(p){this.x+=p.x;this.y+=p.y;this.z+=p.z;return this;}}
  class Sprite{constructor(){this.position=new V(0,0,0);this.scale={set(){}};}}
  const run=new Function('THREE','health','targets','expansion','initial',game.slice(a,b)+`
+ const meteorWorldTop=375;
  let freeFlightMode=false,backgroundDamageTimer=0,cameraScrollX=0;
  const distantStreaks=initial.slice(),scene={add(){}},distantVisual={material:{}},containsParcel=()=>true;
  const neighborhood={targetBuildings:targets,park13:expansion,longRange:{root:{localToWorld:p=>p},targetAt:(x,z,excluded)=>[0,1,2,3,4].filter(id=>!excluded.has(id)).map(id=>({id,x:id,y:8,z:-80}))[0]}};
@@ -1276,10 +1313,11 @@ test('Normal campaign radar shows impact warnings and distinct pickup/hunter sym
  assert.ok(a>=0&&b>a);
  const fixture=`
  const calls=[];let radarTick=0,freeFlightMode=false,training=false,warned=0,selected=0;
- const trainingMissions={isActive:()=>training},impactMarker=null,rallyLoop=false,between=0,waveStats=[];
+ const trainingMissions={isActive:()=>training},impactMarker=null,rallyLoop=false,rallyRecoveryChoice=false,between=0,wave=1,waveStats=[];
  const active=true,paused=false,tacticalTrialActive=false,chapterSettlement={active:false};
- const meteorAlert={},meteorEncounter=null,meteorBarrageWarning=()=>null;
- const flightCeiling=330,schoolBounds={},schoolDamage=0;const traceMeteorCollision=()=>null;const forecastImpact=()=>({regionId:'school',seconds:2.2,position:{x:0,y:20,z:0}});const dragon={position:{x:0,y:10}},neighborhood={school:{},targetBuildings:[]},containsParcel=()=>false;
+ const meteorAlert={},meteorAlertTitle={},meteorAlertTiming={},meteorEncounter=null,meteorBarrageWarning=()=>null,isChapterEnd=()=>false;
+ const radarCanvas={width:720,height:112};
+ const flightCeiling=330,schoolBounds={min:{x:-13},max:{x:13,y:22}},schoolDamage=0;const traceMeteorCollision=()=>null;const forecastImpact=()=>({regionId:'school',seconds:2.2,position:{x:0,y:20,z:0}});const dragon={position:{x:0,y:10}},neighborhood={school:{},targetBuildings:[],inspectionBounds:{minX:-220,maxX:220}},containsParcel=()=>false;
  const THREE={MathUtils:{clamp:(v,a,b)=>Math.min(b,Math.max(a,v))}};
  const radarCtx=new Proxy({},{get(target,k){if(k in target)return target[k];return (...args)=>calls.push([k,...args]);},set(target,k,v){target[k]=v;calls.push([k,v]);return true;}});
  const meteors=[{size:2,burning:true,vel:{x:0,y:-10,z:0},mesh:{position:{x:1,y:20,z:0}}},{size:3,isPowerup:'blue_fireball',mesh:{position:{x:2,y:25,z:0}}},{size:2,dragonHunter:true,mesh:{position:{x:-2,y:26,z:0}}}];
@@ -1288,7 +1326,7 @@ test('Normal campaign radar shows impact warnings and distinct pickup/hunter sym
  `+game.slice(a,b)+`
  return {run(mode){freeFlightMode=mode==='sandbox';training=mode==='training';calls.length=0;updateMeteorRadar(.2);return {calls:[...calls],warned,selected};}};
  `;
- const api=new Function(fixture)();
+ const api=new Function('meteorWorldTop','pendingStorm',fixture)(meteorWorldTop,pendingStorm);
  const normal=api.run('normal');
  assert.ok(normal.calls.some(x=>x[0]==='fillText'&&x[1]==='EST. SCHOOL IMPACT 3s'));
  assert.ok(normal.calls.some(x=>x[0]==='fillText'&&x[1]==='TECH FREIRE'));

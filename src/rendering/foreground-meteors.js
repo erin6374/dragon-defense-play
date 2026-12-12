@@ -1,3 +1,4 @@
+import {meteorWorldTop} from '../simulation/meteor-storm-plan.js';
 import * as THREE from 'three';
 
 // Atmospheric Foreground Meteors:
@@ -137,8 +138,7 @@ export function createForegroundMeteors(THREE, scene) {
     if (!b) return null;
 
     const startX = targetX !== null ? targetX : (Math.random() - 0.5) * 110;
-    // Bolides spawn from the orbital ceiling (Y >= 330) plunging down through the entire map
-    const startY = 330.0 + Math.random() * 35.0;
+    const startY = meteorWorldTop;
     const startZ = targetZ !== null ? targetZ : 45.0 + Math.random() * 16.0;
 
     b.pos.set(startX, startY, startZ);

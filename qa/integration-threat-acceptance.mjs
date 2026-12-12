@@ -55,7 +55,7 @@ try{
   return v.foreground;
  });
  check('Actual distant sprite is separate from combat list and has cool palette',()=>{
-  assert.equal(v.distant.sprite,true);assert.equal(v.distant.parentIsSkyline,true);assert.equal(v.distant.inCombatList,false);
+  assert.equal(v.distant.sprite,true);assert.equal(v.distant.worldAnchored,true);assert.equal(v.distant.originY,375);assert.equal(v.distant.inCombatList,false);
   assert.equal(v.distant.normal.color,'b8d0e8');assert.equal(v.distant.escalated.color,'e0edff');
   const [r,g,b,a]=v.distant.corePixel;assert.ok(b>g&&g>r&&a>0,'Distant texture core is not cool blue-gray');
   return v.distant;

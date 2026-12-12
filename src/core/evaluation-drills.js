@@ -123,6 +123,38 @@ export function createEvaluationDrills(host){
    return {shots:fired.shots-initial.shots,interceptions:newInterceptions,fragments:breakup.fragments,
     gusts:actions.gustId-initial.gustId,gasCooldown:actions.gasCooldown,meteorSamples:qa.progressionGate()};
   },
+  async 'storm-hud'({show,mark,trace}){
+   reset(2);
+   const start=qa.stormState(),region=start.forecast?.regions.find(sector=>sector.offset);
+   assert(region&&start.forecast.eta>0,'First forecast did not name an incoming region');
+   trace('forecast',start.forecast);
+   mark('Wave 2 forecast · '+region.label);
+   await show(.65,{dt:1/60});
+   const origin=qa.inputEvidence().dragon;
+   key(region.offset<0?'KeyA':'KeyD',true);
+   key('KeyW',true);
+   let root;
+   mark('Normal flight towards '+region.label);
+   await show(3.6,{dt:.15,after:()=>{
+    const state=qa.stormState();
+    root??=state.roots.find(meteor=>meteor.region===region.label);
+    if(root)trace('entries',{clock:state.clock,roots:state.roots,weather:state.weather});
+   },until:()=>Boolean(root)&&qa.stormState().weather.crossings>=3});
+   release();
+   const traveled=Math.abs(qa.inputEvidence().dragon[0]-origin[0]);
+   assert(root?.originY===start.worldTop&&traveled>10,'Regional launch or horizontal flight was missing');
+   const performance=qa.compareStormRadar();
+   assert(performance.roots>0&&performance.windows.every(({baseline,optimized})=>
+    JSON.stringify(baseline.forecasts)===JSON.stringify(optimized.forecasts)&&baseline.probes>optimized.probes),
+    'Radar forecast optimization changed impact estimates or failed to skip empty sky');
+   mark('Upper sky · isolated cloud wakes');
+   unwrap(qa.move(Math.sign(region.offset)*44,178));
+   await show(.9,{dt:1/35});
+   const final=qa.stormState();
+   assert(final.weather.crossings>=3&&final.weather.layers.some(layer=>layer.wakes>0)&&final.wetness>0,
+    'World-space cloud crossings or wet pavement conditions were missing');
+   return {forecast:start.forecast,root,traveled,weather:final.weather,wetness:final.wetness,radarProfile:performance};
+  },
   async vitals({show,mark}){
    reset(2);unwrap(qa.move(0,35));await show(.7);
    const starting=qa.snap().dragon;

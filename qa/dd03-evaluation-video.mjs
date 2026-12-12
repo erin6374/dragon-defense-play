@@ -8,6 +8,10 @@ import {selectEvaluationScenarios} from '../src/core/evaluation-scenarios.js';
 
 const [address,source,out='qa-output/evaluation06',...focused]=process.argv.slice(2);
 assert.match(source??'',/^[a-f0-9]{40}$/);
+const viewportSize=process.env.DD03_VIDEO_VIEWPORT??'960x540';
+assert.match(viewportSize,/^[1-9]\d{2,3}x[1-9]\d{2,3}$/);
+const [width,height]=viewportSize.split('x').map(Number);
+const viewport={width,height};
 execFileSync('ffprobe',['-version'],{stdio:'ignore'});
 execFileSync('ffmpeg',['-version'],{stdio:'ignore'});
 await mkdir(out,{recursive:true});
@@ -89,7 +93,7 @@ async function verifyFailureExport(){
 }
 
 async function verifyFullExport(){
- const page=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
+ const page=await browser.newPage({viewport,serviceWorkers:'block'});
  const failures=[];
  page.on('pageerror',error=>failures.push(String(error)));
  page.on('console',message=>{
@@ -132,7 +136,7 @@ async function verifyFullExport(){
 
 async function verifyChapter(id){
  const selected=selectEvaluationScenarios('individual',id,'panel');
- const page=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
+ const page=await browser.newPage({viewport,serviceWorkers:'block'});
  const url=new URL(address);
  const flags={qa:1,motion:1,benchmark:1};
  if(id!=='audio')Object.assign(flags,{eval06:'individual',feature:id});

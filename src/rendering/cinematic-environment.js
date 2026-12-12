@@ -1,5 +1,7 @@
 import {craterHolesUniform} from './crater-holes.js';
 
+export const stormSurfaceWetness={value:0};
+
 // Distant catastrophe atmosphere is a screen-space shader treatment, not a
 // new light, draw call or collision effect. Damage remains a separate system.
 export function disasterSkyIntensity(wave=1,skylineDamage=0){
@@ -10,10 +12,10 @@ export function disasterSkyIntensity(wave=1,skylineDamage=0){
 
 // v4.2 cinematic sky and street surface treatment.
 export function createCinematicSky(THREE,scene){
- const uniforms={phase:{value:0},darkness:{value:0},aspect:{value:1.78},time:{value:0},disaster:{value:.12},altitude:{value:0}};
+ const uniforms={phase:{value:0},darkness:{value:0},aspect:{value:1.78},time:{value:0},disaster:{value:.12},altitude:{value:0},storm:{value:0}};
  const material=new THREE.ShaderMaterial({depthWrite:false,depthTest:false,uniforms,
  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.9999,1.0);}`,
- fragmentShader:`uniform float phase,darkness,aspect,time,disaster,altitude;varying vec2 vUv;
+ fragmentShader:`uniform float phase,darkness,aspect,time,disaster,altitude,storm;varying vec2 vUv;
  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
  void main(){float night=darkness;float dusk=exp(-pow((phase-.34)*12.,2.))+exp(-pow((phase-.84)*12.,2.));
@@ -40,6 +42,7 @@ export function createCinematicSky(THREE,scene){
  vec3 cloudColor=mix(vec3(.82,.85,.88),vec3(.09,.12,.19),night);
  cloudColor=mix(cloudColor,vec3(1.0,.62,.48),dusk*rim*.75);
  col=mix(col,cloudColor,sheet*(.38+.25*dusk));
+ col=mix(col,mix(vec3(.38,.45,.53),vec3(.58,.65,.71),1.-vUv.y),storm*.62*(1.-altFactor*.65));
  vec2 moonUV=(vUv-vec2(.82,.86))*vec2(aspect,1.);float md=length(moonUV);float disc=1.-smoothstep(.025,.026,md);
  if(night>0.){
   col+=vec3(.42,.49,.68)*exp(-md*55.)*night*.3;
@@ -71,13 +74,14 @@ export function createCinematicSky(THREE,scene){
  col+=vec3(.90,.24,.08)*distantFire+vec3(.85,.34,.10)*horizonHaze;
  gl_FragColor=vec4(col,1.);}`});
  const plane=new THREE.Mesh(new THREE.PlaneGeometry(2,2),material);plane.frustumCulled=false;plane.renderOrder=-1000;scene.add(plane);
- return {mesh:plane,setPhase(p,d=0,dt=0,disasterLevel=.12,alt=0){uniforms.phase.value=p;uniforms.darkness.value=d;uniforms.disaster.value=Math.max(0,Math.min(1,disasterLevel));uniforms.aspect.value=globalThis.innerWidth/Math.max(1,globalThis.innerHeight);uniforms.time.value+=dt;uniforms.altitude.value=THREE.MathUtils.lerp(uniforms.altitude.value,alt,0.12);}};
+ return {mesh:plane,setPhase(p,d=0,dt=0,disasterLevel=.12,alt=0,storm=0){uniforms.storm.value=storm;uniforms.phase.value=p;uniforms.darkness.value=d;uniforms.disaster.value=Math.max(0,Math.min(1,disasterLevel));uniforms.aspect.value=globalThis.innerWidth/Math.max(1,globalThis.innerHeight);uniforms.time.value+=dt;uniforms.altitude.value=THREE.MathUtils.lerp(uniforms.altitude.value,alt,0.12);}};
 }
 
 function pavementMaterial(THREE,color,kind){
  const mat=new THREE.MeshStandardMaterial({color,roughness:kind==='road'?.38:.84,metalness:kind==='road'?.18:0});
  mat.onBeforeCompile=(shader)=>{
   shader.uniforms.uCraterHoles=craterHolesUniform;
+  shader.uniforms.uStormWetness=stormSurfaceWetness;
   shader.vertexShader='varying vec3 vRoadPos;\n'+shader.vertexShader;
   shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
  vec4 roadLocal=vec4(transformed,1.0);
@@ -85,7 +89,7 @@ function pavementMaterial(THREE,color,kind){
  roadLocal=instanceMatrix*roadLocal;
  #endif
  vRoadPos=(modelMatrix*roadLocal).xyz;`);
-  shader.fragmentShader='uniform vec4 uCraterHoles[8];\nvarying vec3 vRoadPos;\n'+shader.fragmentShader;
+  shader.fragmentShader='uniform float uStormWetness;\nuniform vec4 uCraterHoles[8];\nvarying vec3 vRoadPos;\n'+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
  for(int i=0;i<8;i++){
   if(uCraterHoles[i].z>0.01){
@@ -102,7 +106,11 @@ function pavementMaterial(THREE,color,kind){
  diffuseColor.rgb*=mix(.82,1.12,grain)*mix(.88,1.10,grain2);
  ${kind==='road'?
  `float patch=step(.94,fract(vRoadPos.x*.17+floor(vRoadPos.z*.22)*.07)); diffuseColor.rgb*=1.-patch*.14;
-  float oil=step(.985,fract(sin(dot(floor(vRoadPos.xz*1.3),vec2(2.3,7.1)))*418.2)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.17,.18),oil*.10);`:
+  float oil=step(.985,fract(sin(dot(floor(vRoadPos.xz*1.3),vec2(2.3,7.1)))*418.2)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.17,.18),oil*.10);
+  vec2 dampCell=fract(vRoadPos.xz*vec2(.29,.51))-.5;
+  float puddle=(1.-smoothstep(.11,.24,length(dampCell*vec2(.75,1.35)+(grain2-.5)*.055)))*uStormWetness;
+  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.70+vec3(.055,.071,.09),puddle*.55);
+  diffuseColor.rgb*=1.-uStormWetness*.13;`:
  `float joint=max(step(fract(vRoadPos.x*.58),.012),step(fract(vRoadPos.z*.55),.012)); diffuseColor.rgb*=1.-joint*.20;`}
  `);
  };

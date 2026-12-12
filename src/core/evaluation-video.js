@@ -10,8 +10,10 @@ const elapsed = ms => (ms/1000).toFixed(1)+'s';
 
 export function createEvidenceCanvas({software=false,renderer}={}) {
  const canvas=document.createElement('canvas');
- canvas.width=software?960:1280;
- canvas.height=software?540:720;
+ const screen=renderer?.domElement.getBoundingClientRect();
+ const scale=screen?Math.min(1,(software?960:1280)/screen.width,(software?540:720)/screen.height):1;
+ canvas.width=screen?Math.round(screen.width*scale):960;
+ canvas.height=screen?Math.round(screen.height*scale):540;
  const ctx=canvas.getContext('2d',{alpha:Boolean(renderer),willReadFrequently:software});
  const {width,height}=canvas;
  let scene,camera,texture,geometry,material;
@@ -26,26 +28,35 @@ export function createEvidenceCanvas({software=false,renderer}={}) {
  function paint({chapter,status,timestamp,signals=[]}){
   if(renderer)ctx.clearRect(0,0,width,height);
   else{ctx.fillStyle='#081323';ctx.fillRect(0,0,width,height);}
-  ctx.fillStyle='#081323ed';
-  ctx.fillRect(0,0,width,78);
-  ctx.fillRect(0,height-70,width,70);
-  ctx.fillStyle='#f7d98c';ctx.font='700 22px system-ui';
-  ctx.fillText(chapter,18,26,width-135);
-  ctx.textAlign='right';ctx.fillText(elapsed(timestamp),width-18,26);
-  ctx.textAlign='left';ctx.fillStyle='#e6f3ff';ctx.font='600 21px system-ui';
-  const hud=[['Wave','wave'],['Score','score'],['Lives','lives'],['School','hp'],['Block','blockhp']]
-   .map(([label,id])=>label+' '+concise(document.getElementById(id))).join('   ·   ');
-  ctx.fillText(hud,18,56,width-36);
-  const radar=document.getElementById('incoming-radar');
-  if(radar?.width&&radar.getClientRects().length){
-   const w=Math.min(width*.56,600),h=w*radar.height/radar.width;
-   ctx.drawImage(radar,(width-w)/2,80,w,h);
+  const paintLines=(lines,x,y,w)=>{
+   ctx.fillStyle='#081323ed';ctx.fillRect(x,y,w,10+17*lines.length);
+   ctx.fillStyle='#e6f3ff';ctx.font='600 13px system-ui';
+   lines.forEach((line,i)=>ctx.fillText(line,x+6,y+16+i*17,w-12));
+  };
+  const left=renderer?Math.max(104,width*.17):12;
+  const right=width-left;
+  paintLines([chapter+'  ·  '+elapsed(timestamp),[status,...signals].filter(Boolean).join('  ·  ')],
+   left,6,right-left);
+  if(renderer){
+   const hud=[['Wave','wave'],['Score','score'],['Lives','lives'],['Paulo','dd-paulo-percent'],
+    ['Shield','dd-shield-percent'],['School','hp'],['Block','blockhp']]
+    .map(([label,id])=>label+' '+concise(document.getElementById(id)));
+   paintLines(hud,6,6,left-12);
+   const instruments=['#power-status','#wind-meter','#call-block']
+    .map(selector=>concise(document.querySelector(selector))).filter(Boolean);
+   if(instruments.length)paintLines(instruments,right+6,6,left-12);
   }
-  const labels=['#dd-evac-notice','#toast','#dd-t01-status','#power-status','#g07-objective','#cinematic-chapter']
+  const radar=document.getElementById('incoming-radar');
+  if(screen&&radar?.width&&radar.getClientRects().length){
+   const rect=radar.getBoundingClientRect();
+   const x=(rect.left-screen.left)*scale,y=(rect.top-screen.top)*scale,w=rect.width*scale,h=rect.height*scale;
+   ctx.fillStyle='#051824e8';ctx.fillRect(x,y,w,h);
+   ctx.drawImage(radar,x,y,w,h);
+  }
+  const labels=['#dd-evac-notice','#toast','#dd-t01-status','#cinematic-chapter']
    .map(selector=>document.querySelector(selector)).filter(node=>node?.getClientRects().length).map(concise);
-  ctx.fillText(labels.find(Boolean)??'',18,height-43,width-36);
-  ctx.fillStyle='#a7d8fc';
-  ctx.fillText([status,...signals].filter(Boolean).join('   ·   '),18,height-15,width-36);
+  const alert=labels.find(Boolean);
+  if(alert)paintLines([alert],left,54,right-left);
   const overlay=document.querySelector('#overlay'),panel=document.querySelector('#panel');
   if(overlay?.getClientRects().length&&panel?.getClientRects().length){
    const lines=[concise(panel.querySelector('h1')),concise(panel.querySelector('h2')),
