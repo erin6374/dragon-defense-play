@@ -11,9 +11,12 @@ const browser = await chromium.launch({
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 });
 const results = {};
+const devices = [['desktop',1280,720,false],['wide',1773,420,false],
+  ['touch',390,844,true],['touch-landscape',844,390,true]];
+const requested = process.env.DD03_LAYOUT_CASES?.split(',') ?? devices.map(([name])=>name);
+assert.ok(requested.length>0&&requested.every(name=>devices.some(([id])=>id===name)), 'Unknown HUD layout test');
 try {
-  for (const [label, width, height, touch] of [['desktop',1280,720,false],['wide',1773,420,false],
-    ['touch',390,844,true],['touch-landscape',844,390,true]]) {
+  for (const [label, width, height, touch] of devices.filter(([name])=>requested.includes(name))) {
     const page = await browser.newPage({ viewport: {width,height}, hasTouch:touch, isMobile:touch, serviceWorkers:'block' });
     const errors = [];
     page.on('pageerror', error => errors.push(String(error)));
