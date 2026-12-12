@@ -3648,6 +3648,27 @@
               "state": "open",
               "objective": "Native reported chapter 21–27 submitted FPS, p95 64–70ms; ordinary RAF matched capture-on/off with repeated windows; optimize measured draw hotspots; proposed >=30FPS, p95<=50ms pending owner budget.",
               "acceptance": "Actual repeated comparable windows, preserve scene complexity; distinguish CPU/GPU times and fixed-step fixtures."
+            },
+            {
+              "id": "E06-HUD-02",
+              "priority": "P0",
+              "state": "open",
+              "objective": "Owner-directed HUD overhaul: radar is the only persistent bottom HUD, confined to lower quarter of screen (at most 25% viewport height), full useful map-corridor span; all other persistent HUD including dragon health, school shield, energy, wave/score/objectives and controls in compact left/right side regions. Clear central gameplay view; no duplicate status blocks. Preserve information and input access, keyboard/touch, legibility at 16:9 and native 1773x420; menus/modal defeat/tutorial overlays may remain transient and purposeful. Radar should not obscure more than its allocated region.",
+              "acceptance": "Captured normal gameplay at both aspect ratios plus mobile check; no overlap/clipping/aim interference; distinct health/shield and accessible controls; actual radar usable."
+            },
+            {
+              "id": "E06-STORM-01",
+              "priority": "P0",
+              "state": "open",
+              "objective": "Owner-directed early-wave cinematic weather: experiment with cloudy overcast dramatic daylight for first chapters, proposed waves 1–5 before existing wave-6 night transition. Persistent world-space upper-sky cloud layer with depth from foreground through midground to background, parallax and camera-consistent geometry. Incoming meteors illuminate nearby cloud volumes, visibly pierce/part cloud layers with localized holes and displaced wisps/trails that dissipate/reform. Couple flash to meteor position, altitude and actual cloud crossing, not random screen effect. Experiment with post-rain wet pavement/roofs, puddles, restrained reflections and diffuse overcast lighting; keep configurable wet/dry comparison and preserve scene readability; no forced traction changes or expensive full-scene ray tracing. Use efficient layered procedural/instanced effects, LOD and quality controls; no full-screen blanket or all-cloud permanent destruction.",
+              "acceptance": "Actual gameplay video from ground to upper sky and camera motion shows foreground/background layers, meteor entry with cloud illumination, local puncture/disruption and recovery; paired wet/dry scenes and measured performance at same seed/load; preserve existing night transition and architecture."
+            },
+            {
+              "id": "E06-METEOR-02",
+              "priority": "P0",
+              "state": "open",
+              "objective": "Owner reiterates primary meteor origins from fixed world/map top above upper cloud layer, never camera/screen top; audit every primary spawn producer including normal, special, escort, finale and distant background meteors, maintain proper threat classes. Fragments remain physically parent-impact/breakup sourced (proposed clarification). World trajectories should target changing north/south sections of Broad Street between and within waves, forcing Paulo to travel horizontally along the corridor rather than camping at school; preserve meaningful school defense, fair transit time/interception opportunities, avoid unreachable targets, use deterministic seeded regional plan, no camera-dependent trajectory. Reuse existing canonical scheduler rather than parallel producer. Before each wave the bottom radar highlights general incoming storm region(s), map anchored with north/south orientation, visual countdown/forecast and transition into live predicted impact indicators. Forecast must derive from same actual wave plan, show uncertainty not false precise guarantees, readable in moving camera; include tutorial and retry/reset parity.",
+              "acceptance": "Deterministic tests verify primary births at fixed world ceiling across camera zoom/position/modes; cloud crossing and travel continuity; seeded region variation, feasible interceptions and warning-to-actual-impact correspondence; normal gameplay video shows prewave radar and Paulo traveling to multiple separated corridor regions. Preserve fragmentation, progression, rescue and finale contracts."
             }
           ],
           "activation_mode": "active_on_demand"
@@ -4144,7 +4165,7 @@
     },
     "operating_system_v3": {
       "status": "active",
-      "revision": "v3-003",
+      "revision": "v3-004",
       "owner_approval": "Owner approved consolidation and suspension of all five scheduled tasks in successor Director conversation on 2026-12-11.",
       "precedence": "V3 controls activation and resource allocation over older instructions. V2 handbook remains standing authority and continuity reference except conflicting activation instructions. Existing branch ownership, claims, read-only restrictions, resource holds, rollback and acceptance gates unchanged. No authority transfers or merges.",
       "active_roster": [
@@ -4381,7 +4402,21 @@
         "video_artifact": 16589700985,
         "video_expiry_utc": "2026-12-26T01:26:14Z",
         "audio": "Worker reported real encoded phase peaks -0.5/-91/-3.4/0 dBFS and restoration of owner preferences. CI job success independently checked; native confirmation open. Owner previously intentionally muted audio. Do not treat previous silence as proven normal gameplay failure.",
-        "next": "DD03 focus E06-VIS-01 then E06-PERF-01; do not require another full native benchmark solely for audio. Keep reserve, DD04 and Gemini held pending concrete need."
+        "next": "DD03 owner priority v3-004 HUD, world-top meteor regional storm/forecast, layered overcast wet weather, then visual and performance improvements. Preserve audio, rescue, existing acceptance gates and rollback. Hold reserve."
+      },
+      "owner_priority_changes": {
+        "status": "owner_directed_priority",
+        "date": "2026-12-11",
+        "ordered": [
+          "E06-HUD-02",
+          "E06-METEOR-02",
+          "E06-STORM-01",
+          "E06-VIS-01",
+          "E06-PERF-01"
+        ],
+        "scope": "DD03 canonical integration only, preserve reserve hold and DD04 independent authority; coordinate existing gameplay source before modifying host; no duplicate scheduler. Supersedes generic visual polish priority but performance measured throughout. Existing audio CI pass and rescue regressions preserved. First implement HUD and world-space spawn/region forecast, then layered storm/wet environment; small tested increments, private candidate and focused benchmark chapters.",
+        "interpretations": "Proposed early waves 1–5; radar bottom quarter is maximum allocated area not necessarily opaque panel; wet conditions experimental visuals, not handling; secondary fragments originate at physical breakup, not world ceiling. Owner may revise these choices.",
+        "acceptance": "Actual source, executable regressions, real-game video with normal camera, matched performance measurements, exact source and issue #8 receipt. No claim of owner visual acceptance until review."
       }
     }
   },
