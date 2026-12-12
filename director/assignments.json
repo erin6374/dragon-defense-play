@@ -4417,6 +4417,14 @@
         "scope": "DD03 canonical integration only, preserve reserve hold and DD04 independent authority; coordinate existing gameplay source before modifying host; no duplicate scheduler. Supersedes generic visual polish priority but performance measured throughout. Existing audio CI pass and rescue regressions preserved. First implement HUD and world-space spawn/region forecast, then layered storm/wet environment; small tested increments, private candidate and focused benchmark chapters.",
         "interpretations": "Proposed early waves 1–5; radar bottom quarter is maximum allocated area not necessarily opaque panel; wet conditions experimental visuals, not handling; secondary fragments originate at physical breakup, not world ceiling. Owner may revise these choices.",
         "acceptance": "Actual source, executable regressions, real-game video with normal camera, matched performance measurements, exact source and issue #8 receipt. No claim of owner visual acceptance until review."
+      },
+      "gem05_intake": {
+        "path": "director/GEM05-INDEPENDENT-INTAKE-20261212.md",
+        "commit": "df7d3ae27c4af4c9735201b35fefc4fe197a2b12",
+        "status": "auxiliary fixtures only; acceptance validator rejected",
+        "tests": "24 Python checks pass; Node module suite pass; negative actual decoder and empty chapters reproduce false pass; older suite interrupted",
+        "canonical": "8b32b5f2a146e1f565ad3332d91362ec19b04dd3",
+        "priority": "unchanged v3-004; no duplicate decoder work or blanket integration; hold DD20 and DD04 unless targeted need"
       }
     }
   },
