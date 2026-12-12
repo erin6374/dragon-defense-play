@@ -3603,7 +3603,7 @@
           "worker": "DD-03",
           "assignment_id": "P13-D03-c02-integration",
           "branch": "candidate/dd03-fc-playable",
-          "last_observed": "8006044a3a23bd81bb441654b160a2c542213173",
+          "last_observed": "8b32b5f2a146e1f565ad3332d91362ec19b04dd3",
           "status": "ready_targeted_owner_activation",
           "tasks": [
             {
@@ -3630,9 +3630,10 @@
             {
               "id": "E06-AUDIO-01",
               "priority": "P0",
-              "state": "open",
+              "state": "ci_pass_native_confirmation_pending",
               "objective": "Read native GPU review. Fix actual benchmark audio silence (15/17 chapters including dedicated audio; report music/SFX/taiko muted), capture/mute state and signal acceptance. Preserve owner settings, verify decoded waveform/level and cue timing. Focused real recording tests first.",
-              "acceptance": "Decoded meaningful audio in designated test windows; mute controls verified separately, no artificial substitute; real extracted-package regression and issue #8 receipt."
+              "acceptance": "Decoded meaningful audio in designated test windows; mute controls verified separately, no artificial substitute; real extracted-package regression and issue #8 receipt.",
+              "evidence": "Receipt #7638968457; exact host and combined workflows green; owner mute preferences restored per worker tests."
             },
             {
               "id": "E06-VIS-01",
@@ -4143,7 +4144,7 @@
     },
     "operating_system_v3": {
       "status": "active",
-      "revision": "v3-002",
+      "revision": "v3-003",
       "owner_approval": "Owner approved consolidation and suspension of all five scheduled tasks in successor Director conversation on 2026-12-11.",
       "precedence": "V3 controls activation and resource allocation over older instructions. V2 handbook remains standing authority and continuity reference except conflicting activation instructions. Existing branch ownership, claims, read-only restrictions, resource holds, rollback and acceptance gates unchanged. No authority transfers or merges.",
       "active_roster": [
@@ -4364,6 +4365,23 @@
           "DD-20"
         ],
         "artifact_retention": "Owner original archive hash recorded; permanent binary backup not established."
+      },
+      "latest_evaluation_successor": {
+        "audit_et": "2026-12-11 22:35 EST",
+        "candidate": "8b32b5f2a146e1f565ad3332d91362ec19b04dd3",
+        "receipt": 7638968457,
+        "combined_run": 48901406231,
+        "combined_jobs_passed": 16,
+        "host_run": 48901406236,
+        "host_jobs_passed": 4,
+        "host_jobs_skipped": 1,
+        "video_job": 150393215131,
+        "video_job_status": "success",
+        "windows_package_artifact": 16583493418,
+        "video_artifact": 16589700985,
+        "video_expiry_utc": "2026-12-26T01:26:14Z",
+        "audio": "Worker reported real encoded phase peaks -0.5/-91/-3.4/0 dBFS and restoration of owner preferences. CI job success independently checked; native confirmation open. Owner previously intentionally muted audio. Do not treat previous silence as proven normal gameplay failure.",
+        "next": "DD03 focus E06-VIS-01 then E06-PERF-01; do not require another full native benchmark solely for audio. Keep reserve, DD04 and Gemini held pending concrete need."
       }
     }
   },
