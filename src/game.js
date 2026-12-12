@@ -3905,7 +3905,7 @@ function updateMeteorRadar(dt){
    c.fillRect(start,30,end-start,53);
   }
  }
- c.fillText('NORTH',12,15);
+ c.fillStyle='#9be8f0';c.fillText('NORTH',12,15);
  c.textAlign='center';c.fillText('TECH FREIRE',px((schoolBounds.min.x+schoolBounds.max.x)/2),15);
  c.textAlign='right';c.fillText('SOUTH',W-12,15);c.textAlign='left';
  c.strokeStyle='#3b777a';c.beginPath();c.moveTo(12,82);c.lineTo(W-12,82);c.stroke();

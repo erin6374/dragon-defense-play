@@ -12,7 +12,8 @@ const browser = await chromium.launch({
 });
 const results = {};
 try {
-  for (const [label, width, height, touch] of [['desktop',1280,720,false],['wide',1773,420,false],['touch',390,844,true]]) {
+  for (const [label, width, height, touch] of [['desktop',1280,720,false],['wide',1773,420,false],
+    ['touch',390,844,true],['touch-landscape',844,390,true]]) {
     const page = await browser.newPage({ viewport: {width,height}, hasTouch:touch, isMobile:touch, serviceWorkers:'block' });
     const errors = [];
     page.on('pageerror', error => errors.push(String(error)));
@@ -32,7 +33,7 @@ try {
           const {left,top,right,bottom,width,height} = el.getBoundingClientRect();
           return {left,top,right,bottom,width,height,visible:!!el.getClientRects().length};
         };
-        const rects = Object.fromEntries(['hud','hud-controls','incoming-radar','settings-btn','pause','restart',
+        const rects = Object.fromEntries(['hud','hud-controls','incoming-radar','wind-meter','settings-btn','pause','restart',
           'dd04-dragon-hp','dd04-school-shield','mobile-pad','mobile-actions'].map(id=>[id,bounds('#'+id)]));
         const target = document.elementFromPoint(innerWidth / 2,innerHeight / 2);
         return {...rects, aimClear:target?.tagName==='CANVAS'&&target?.id!=='incoming-radar'};
@@ -40,7 +41,8 @@ try {
       assert.ok(layout.hud.right < width*.34 && layout['hud-controls'].left > width*.66, JSON.stringify(layout));
       const radar = layout['incoming-radar'];
       assert.ok(radar.top >= height*.75 && radar.bottom <= height && radar.width >= width*.8, JSON.stringify(radar));
-      for (const id of ['settings-btn','pause','restart','dd04-dragon-hp','dd04-school-shield',
+      assert.ok(layout['wind-meter'].left >= layout['hud-controls'].left && layout['wind-meter'].right <= width);
+      for (const id of ['wind-meter','settings-btn','pause','restart','dd04-dragon-hp','dd04-school-shield',
         ...(touch ? ['mobile-pad','mobile-actions'] : [])]) {
         const r = layout[id];
         assert.ok(r.visible && r.left >= 0 && r.right <= width && r.top >= 0 && r.bottom < radar.top, id+' '+JSON.stringify(r));

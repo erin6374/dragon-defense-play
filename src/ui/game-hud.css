@@ -74,7 +74,7 @@ body {
 #g07-objective { color: #d0e7ef; line-height: 1.25; }
 :is(body, body.cinematic-hud) #hud #power-status { color: #c1e3ed; }
 :is(body, body.cinematic-hud) #hud-controls #wind-meter {
-  position: static;
+  position: static !important;
   order: -1;
   min-width: 0 !important;
   font: inherit !important;
@@ -161,10 +161,10 @@ body {
 :is(body, body.cinematic-hud) #notice { bottom: calc(25vh + 38px); max-width: var(--hud-rail); }
 :is(body, body.cinematic-hud) #developer-lab-link { top: auto; bottom: calc(25vh + 22px) !important; }
 :is(body, body.cinematic-hud) #meteor-barrage-alert, body.cinematic-hud #meteor-barrage-alert {
-  top: auto;
+  top: auto !important;
   right: var(--hud-edge);
   left: auto;
-  bottom: calc(25vh + 8px);
+  bottom: calc(var(--radar-height) + var(--hud-foot) + 8px);
   max-width: var(--hud-rail);
 }
 :is(body, body.cinematic-hud) #toast { top: 5.5vh !important; max-width: 54vw; text-align: center; }
@@ -184,10 +184,10 @@ body {
   #mobile-actions { flex-direction: column-reverse; align-items: center; gap: 4px; }
   #mobile-controls #mobile-pad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(2, 42px); }
   #mobile-controls #mobile-pad button, #mobile-controls #mobile-actions button {
-    min-width: 42px;
-    min-height: 42px;
-    width: 42px;
-    height: 42px;
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
     font-size: 11px;
   }
 }
