@@ -1,5 +1,6 @@
 export const meteorWorldTop = 375;
 export const stormCloudHeights = Object.freeze([138, 211, 292]);
+export const upperEntrySeconds = 1.3;
 
 // Use the scheduler's wave and barrage numbers as the seed. Every barrage
 // keeps its school slot and changes the section approached by its other roots.
@@ -24,6 +25,14 @@ export function pendingStorm(encounter, wave, extraSeconds = 0) {
   return { wave, eta, regions: [...regions.values()] };
 }
 
-export function worldEntryVelocity(legacySeconds, targetHeight) {
-  return -(meteorWorldTop - targetHeight) / legacySeconds;
+export function worldEntryVelocity(entryHeight) {
+  return -(meteorWorldTop - entryHeight) / upperEntrySeconds;
+}
+
+// The upper segment ends at the old encounter entry height. Keep its precise
+// crossing time so simulation and radar can both enter the slower combat leg.
+export function crossEntryHeight(y, vy, dt, entry) {
+  if (!entry || y + vy * dt > entry.height || vy >= 0) return null;
+  const lowerTime = dt - Math.max(0, (entry.height - y) / vy);
+  return {y:entry.height - entry.speed * lowerTime, velocity:-entry.speed};
 }

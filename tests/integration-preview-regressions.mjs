@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import * as Three from '../vendor/three/build/three.module.js';
-import {meteorWorldTop, pendingStorm, stormCloudHeights, stormRegion, worldEntryVelocity} from '../src/simulation/meteor-storm-plan.js';
+import {crossEntryHeight, meteorWorldTop, pendingStorm, stormCloudHeights, stormRegion, upperEntrySeconds, worldEntryVelocity} from '../src/simulation/meteor-storm-plan.js';
 import {createMeteorEncounter} from '../src/simulation/meteor-encounters.js';
 import {barrageLaunchArguments} from '../src/simulation/meteor-dd04-adapter.js';
 import {createWorldStorm} from '../src/rendering/world-storm.js';
@@ -37,7 +37,10 @@ test('World-ceiling storm keeps school slots, changes regions and retains entry 
   assert.deepEqual(next.regions[1],region);
   const target={x:region.offset,y:.7,z:8};
   const initial=barrageLaunchArguments({entry,target,worldTop:entry.height});
-  assert.ok(Math.abs(meteorWorldTop+worldEntryVelocity(initial.seconds,target.y)*initial.seconds-target.y)<1e-9);
+  assert.ok(initial.seconds>0);
+  assert.ok(Math.abs(meteorWorldTop+worldEntryVelocity(entry.height)*upperEntrySeconds-entry.height)<1e-9);
+  const crossing=crossEntryHeight(entry.height+1,-50,.05,entry);
+  assert.deepEqual(crossing,{y:entry.height-entry.speed*.03,velocity:-entry.speed});
   encounter.clock=3.1;
   assert.notEqual(pendingStorm(encounter,wave).regions[1].label,region.label);
  }

@@ -129,13 +129,14 @@ export function createEvaluationDrills(host){
    assert(region&&start.forecast.eta>0,'First forecast did not name an incoming region');
    trace('forecast',start.forecast);
    mark('Wave 2 forecast · '+region.label);
-   await show(.65,{dt:1/60});
+   const software=telemetry().provenance.renderer.software===true;
+   await show(software?.35:.65,{dt:1/60});
    const origin=qa.inputEvidence().dragon;
    key(region.offset<0?'KeyA':'KeyD',true);
    key('KeyW',true);
    let root;
    mark('Normal flight towards '+region.label);
-   await show(3.6,{dt:.15,after:()=>{
+   await show(software?2.25:3.6,{dt:software?.22:.15,after:()=>{
     const state=qa.stormState();
     root??=state.roots.find(meteor=>meteor.region===region.label);
     if(root)trace('entries',{clock:state.clock,roots:state.roots,weather:state.weather});
@@ -149,7 +150,7 @@ export function createEvaluationDrills(host){
     'Radar forecast optimization changed impact estimates or failed to skip empty sky');
    mark('Upper sky · isolated cloud wakes');
    unwrap(qa.move(Math.sign(region.offset)*44,178));
-   await show(.9,{dt:1/35});
+   await show(software?.4:.9,{dt:1/35});
    const final=qa.stormState();
    assert(final.weather.crossings>=3&&final.weather.layers.some(layer=>layer.wakes>0)&&final.wetness>0,
     'World-space cloud crossings or wet pavement conditions were missing');

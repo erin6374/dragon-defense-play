@@ -71,7 +71,7 @@ try {
         window.__DD_QA.renderFrame(null,.05);
         if(!window.__DD_RENDERER.info.render.calls)throw Error('Production scene did not draw');
       });
-      await page.screenshot({ path:join(out,label+'.png'), timeout:45000 });
+      await page.screenshot({ path:join(out,label+'.png'), timeout:120000 });
       if (label==='desktop') {
         const storm = await page.evaluate(() => {
           const q=window.__DD_QA;

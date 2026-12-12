@@ -10,7 +10,7 @@ import {impactProfile,openingMoltenHeat,structuralImpactProfile,shockDamage,CAR_
 import {updatePedestrianPose} from './simulation/pedestrian-motion.js';
 import {DEFENSE_REAR_Z,projectDefensePoint,createDefenseProjectionCache,projectedMeteorHit} from './simulation/defense-zone.js';
 import {createWorldStorm} from './rendering/world-storm.js';
-import {meteorWorldTop,pendingStorm,stormRegion,worldEntryVelocity} from './simulation/meteor-storm-plan.js';
+import {crossEntryHeight,meteorWorldTop,pendingStorm,stormRegion,upperEntrySeconds,worldEntryVelocity} from './simulation/meteor-storm-plan.js';
 import {chooseMeteorTarget} from './simulation/meteor-target.js';
 import {fireballMeteorDamage,meteorSplitPlan,openingMeteorWave,getWave1SpawnConfig,MAX_PLAYABLE_METEORS} from './simulation/fireball-balance.js';
 import {selectMeteorWarning} from './simulation/meteor-warning.js';
@@ -3855,7 +3855,7 @@ function radarRoofCeiling(expansion){
 }
 function forecastRadarImpact(m,expansion,maxRoof=Infinity,stats=null){
  return forecastImpact({position:m.mesh.position,velocity:m.vel,stage:m.encounterStage==='parent'?'parent':'fireball',
-  easy:!!m.encounterEasy,dt:1/15,maxSeconds:12,trace:(a,b)=>{
+  easy:!!m.encounterEasy,dt:1/15,maxSeconds:15,entry:m.entryTransit,trace:(a,b)=>{
    if(b.y>maxRoof)return null;
    if(stats)stats.probes++;
    const hit=traceMeteorCollision(a,b,neighborhood.targetBuildings,schoolBounds,schoolDamage<1,expansion);
@@ -4644,8 +4644,10 @@ function launchBarrageRock(entry){
  const launch=barrageLaunchArguments({entry,target,worldTop:entry.height,easy:easyMode()});
  if(!launch)return false;
  const position=new THREE.Vector3(launch.position.x,meteorWorldTop,launch.position.z);
- const vel=new THREE.Vector3(launch.velocity.x,worldEntryVelocity(launch.seconds,target.y),launch.velocity.z);
+ const lateralScale=launch.seconds/(launch.seconds+upperEntrySeconds);
+ const vel=new THREE.Vector3(launch.velocity.x*lateralScale,worldEntryVelocity(entry.height),launch.velocity.z*lateralScale);
  const meteor=addBarrageRock(entry,position,vel,target);
+ meteor.entryTransit={height:entry.height,speed:entry.speed};
  meteor.forecastRegion=region.label;
  meteor.originY=meteorWorldTop;
  return true;
@@ -7341,11 +7343,14 @@ if(m.grounded){
    }
   }
  }
+ let entryPositionY;
  if(m.encounterStage){
   // Wind may change the trajectory. Gravity returns displaced rocks to the
   // street, and the contact sweep resolves each remaining fragment.
   const terminalSpeed=m.encounterStage==='parent'?(m.encounterEasy?12:16):34;
-  if(m.vel.y>-terminalSpeed)m.vel.y=Math.max(-terminalSpeed,m.vel.y-(m.encounterStage==='parent'?1.35:8)*dt);
+  const entryCrossing=crossEntryHeight(m.mesh.position.y,m.vel.y,dt,m.entryTransit);
+  if(entryCrossing){entryPositionY=entryCrossing.y;m.vel.y=entryCrossing.velocity;m.entryTransit=null;}
+  else if(m.vel.y>-terminalSpeed)m.vel.y=Math.max(-terminalSpeed,m.vel.y-(m.encounterStage==='parent'?1.35:8)*dt);
  }else if(m.fragment){m.fragmentAge+=dt;m.ttl-=dt;m.vel.y-=1.25*dt;
   m.vel.x*=Math.max(.0,1-.10*dt);m.vel.z*=Math.max(.0,1-.10*dt);
   if(m.ttl<=0){remove(meteors,i);continue;}}
@@ -7391,6 +7396,7 @@ if(m.grounded){
   if(m.dragonHunter){m.ttl-=dt;if(m.ttl<=0){remove(meteors,i);continue;}}// Swept meteor/helicopter collision: prevents fast meteors passing through a rotorcraft between frames.
   const meteorStart=shotScratchPrevious.copy(m.mesh.position);
   m.mesh.position.addScaledVector(m.vel,dt);
+  if(entryPositionY!==undefined)m.mesh.position.y=entryPositionY;
   if(!m.fragment&&!m.testMeteor)worldStorm.cross(meteorStart,m.mesh.position,m.size);
   powerGrid.checkMeteorInterception(m.mesh.position,m.size,flashAt,sound);
   if(m.mesh.position.y>115&&m.vel.y>2.0&&!m.boss){
