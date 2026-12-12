@@ -103,6 +103,8 @@ async function runWave(page,wave,{captureLive=false,seconds=90}={}){
  let snapshot,queuedUntil=0,drainedAt=null,firstClear=null,peak=0,shown=false;
  let previousPending=0,hadEscort=false,escortHoldingAfterBarrage=false,admittedParents=null;
  let steeringKey;
+ const escortTransitions=[];
+ let lastEscortKey='';
  try{
   for(let tick=0;tick<seconds*2;tick++){
    // Use ordinary flight to evade the late-wave hunter while letting the barrages land.
@@ -121,6 +123,11 @@ async function runWave(page,wave,{captureLive=false,seconds=90}={}){
      // Give that view a real frame while this fixture advances simulation by hand.
      if(qa.evacuationStats?.().departure.active)qa.renderFrame(null,0);
     });
+   }
+   if(encounterGates?.escort&&tick%6===0){
+    const escort=await page.evaluate(()=>window.__DD_QA.evacuationStats());
+    const key=[escort.aircraftId,escort.phase,escort.departure.active,escort.retirementReason].join(':');
+    if(key!==lastEscortKey){escortTransitions.push({elapsed,...escort});lastEscortKey=key;}
    }
    admittedParents=snapshot.meteorEncounter?.admittedParents??admittedParents;
    assert.ok(Number.isFinite(elapsed));
@@ -147,7 +154,7 @@ async function runWave(page,wave,{captureLive=false,seconds=90}={}){
  }
  return {wave,peak,queuedUntil:round(queuedUntil),drainedAt:drainedAt===null?null:round(drainedAt),
   cleanup:firstClear&&drainedAt!==null?round(firstClear.time-drainedAt):null,firstClear,
-  spawns:sizes([...spawns.values()]),admittedParents,hadEscort,escortHoldingAfterBarrage,final:{wave:snapshot.wave,
+  spawns:sizes([...spawns.values()]),admittedParents,hadEscort,escortHoldingAfterBarrage,escortTransitions,final:{wave:snapshot.wave,
    time:round(snapshot.elapsed),active:snapshot.active,hp:snapshot.hp,lives:snapshot.dragon.lives,
    settlement:snapshot.chapterTransition.active,gates:snapshot.encounterGates}};
 }

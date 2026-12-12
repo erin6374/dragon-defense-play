@@ -356,15 +356,19 @@ const evacuationChapter=createEvacuationChapter({
   shieldMesh.visible=false;
   between=remaining===0&&!meteors.some(m=>!m.grounded)?1:0;
  },
- spawnEscortThreat:(targetX,targetY,targetZ)=>{
+ spawnEscortThreat:(targetX,targetY,targetZ,leadTime)=>{
   if(!active||paused||reservedMeteorSlots()>=MAX_PLAYABLE_METEORS)return;
   const size=2.2+Math.random()*1.4;
   const mesh=createPlayableRock(size);
   mesh.material=moltenMaterial;
   const startX=targetX+(Math.random()-0.5)*6;
+  // Preserve the complete predicted arrival time, including upper-atmosphere transit.
   const entryY=Math.max(targetY+2,Math.min(130,targetY+38+Math.random()*15));
   const speed=11.5+Math.random()*3.5;
-  const lowerVelocity=new THREE.Vector3(targetX-startX,targetY-entryY,0).normalize().multiplyScalar(speed);
+  const lowerSeconds=Math.max(.25,leadTime-upperEntrySeconds);
+  const lowerVelocity=new THREE.Vector3((targetX-startX)/lowerSeconds,(targetY-entryY)/lowerSeconds,0);
+  // Keep the existing random draw so unrelated simulation randomness is unchanged.
+  void speed;
   mesh.position.set(startX-lowerVelocity.x*upperEntrySeconds,meteorWorldTop,targetZ);
   scene.add(mesh);
   const vel=new THREE.Vector3(lowerVelocity.x,worldEntryVelocity(entryY),0);

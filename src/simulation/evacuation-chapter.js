@@ -423,7 +423,7 @@ export function createEvacuationChapter({
         const leadTime = 2.4 + Math.random() * 1.0;
         const interceptX = chopperPos.x + chopperVel.x * leadTime;
         const interceptY = chopperPos.y + chopperVel.y * leadTime;
-        spawnEscortThreat(interceptX, Math.max(10, interceptY), chopperPos.z);
+        spawnEscortThreat(interceptX, Math.max(10, interceptY), chopperPos.z, leadTime);
       }
 
       // Check Meteor Collisions vs Escort Chinook
