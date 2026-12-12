@@ -1,7 +1,5 @@
 import {craterHolesUniform} from './crater-holes.js';
 
-export const stormSurfaceWetness={value:0};
-
 // Distant catastrophe atmosphere is a screen-space shader treatment, not a
 // new light, draw call or collision effect. Damage remains a separate system.
 export function disasterSkyIntensity(wave=1,skylineDamage=0){
@@ -81,7 +79,6 @@ function pavementMaterial(THREE,color,kind){
  const mat=new THREE.MeshStandardMaterial({color,roughness:kind==='road'?.38:.84,metalness:kind==='road'?.18:0});
  mat.onBeforeCompile=(shader)=>{
   shader.uniforms.uCraterHoles=craterHolesUniform;
-  shader.uniforms.uStormWetness=stormSurfaceWetness;
   shader.vertexShader='varying vec3 vRoadPos;\n'+shader.vertexShader;
   shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
  vec4 roadLocal=vec4(transformed,1.0);
@@ -89,7 +86,7 @@ function pavementMaterial(THREE,color,kind){
  roadLocal=instanceMatrix*roadLocal;
  #endif
  vRoadPos=(modelMatrix*roadLocal).xyz;`);
-  shader.fragmentShader='uniform float uStormWetness;\nuniform vec4 uCraterHoles[8];\nvarying vec3 vRoadPos;\n'+shader.fragmentShader;
+  shader.fragmentShader='uniform vec4 uCraterHoles[8];\nvarying vec3 vRoadPos;\n'+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
  for(int i=0;i<8;i++){
   if(uCraterHoles[i].z>0.01){
@@ -106,11 +103,7 @@ function pavementMaterial(THREE,color,kind){
  diffuseColor.rgb*=mix(.82,1.12,grain)*mix(.88,1.10,grain2);
  ${kind==='road'?
  `float patch=step(.94,fract(vRoadPos.x*.17+floor(vRoadPos.z*.22)*.07)); diffuseColor.rgb*=1.-patch*.14;
-  float oil=step(.985,fract(sin(dot(floor(vRoadPos.xz*1.3),vec2(2.3,7.1)))*418.2)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.17,.18),oil*.10);
-  vec2 dampCell=fract(vRoadPos.xz*vec2(.29,.51))-.5;
-  float puddle=(1.-smoothstep(.11,.24,length(dampCell*vec2(.75,1.35)+(grain2-.5)*.055)))*uStormWetness;
-  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.70+vec3(.055,.071,.09),puddle*.55);
-  diffuseColor.rgb*=1.-uStormWetness*.13;`:
+  float oil=step(.985,fract(sin(dot(floor(vRoadPos.xz*1.3),vec2(2.3,7.1)))*418.2)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.17,.18),oil*.10);`:
  `float joint=max(step(fract(vRoadPos.x*.58),.012),step(fract(vRoadPos.z*.55),.012)); diffuseColor.rgb*=1.-joint*.20;`}
  `);
  };

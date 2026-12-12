@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {stormSurfaceWetness} from './world-storm.js';
 
 export const craterHolesUniform = {
   value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0))
@@ -6,9 +7,9 @@ export const craterHolesUniform = {
 
 export const craterAspectsUniform={value:new Float32Array(8).fill(1)};
 
-export function patchCraterDiscardShader(mat, id = 'crater-discard') {
+export function patchCraterDiscardShader(mat, id = 'crater-discard', {wetRoad=false} = {}) {
   if (!mat) return mat;
-  mat.customProgramCacheKey = () => id;
+  mat.customProgramCacheKey = () => wetRoad ? id+'-wet' : id;
   const prevCompile = mat.onBeforeCompile;
   mat.onBeforeCompile = (shader) => {
     if (prevCompile) prevCompile(shader);
@@ -38,6 +39,22 @@ export function patchCraterDiscardShader(mat, id = 'crater-discard') {
         }
       }`
     );
+    if (wetRoad) {
+      shader.uniforms.uStormWetness = stormSurfaceWetness;
+      shader.fragmentShader = 'uniform float uStormWetness;\n' + shader.fragmentShader;
+      shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>',
+        `#include <color_fragment>
+        float puddle = 0.0;
+        if (uStormWetness > .005) {
+          vec2 cell = fract(vCraterWorldPos.xz * vec2(.31,.49)) - .5;
+          float fleck = fract(dot(floor(vCraterWorldPos.xz * 7.), vec2(.131,.327))) - .5;
+          puddle = (1. - smoothstep(.11,.28,length(cell*vec2(.79,1.28)+fleck*.07))) * uStormWetness;
+          diffuseColor.rgb *= 1. - .19*uStormWetness - .24*puddle;
+          diffuseColor.rgb += vec3(.025,.041,.057)*puddle;
+        }`);
+      shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>',
+        '#include <roughnessmap_fragment>\n roughnessFactor *= 1. - .22*uStormWetness - .42*puddle;');
+    }
   };
   return mat;
 }

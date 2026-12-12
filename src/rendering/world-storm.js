@@ -1,5 +1,7 @@
 import {stormCloudHeights} from '../simulation/meteor-storm-plan.js';
 
+export const stormSurfaceWetness = {value:0};
+
 const wakeCount = 4;
 const wakeLifetime = 8.5;
 

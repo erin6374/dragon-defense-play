@@ -10,7 +10,7 @@ function isStaticMesh(T, mesh, allowCraterMaterial) {
     material.opacity === 1 && material.depthWrite && material.depthTest && !material.transmission &&
     !mesh.customDepthMaterial && !mesh.customDistanceMaterial && !material.displacementMap &&
     (material.onBeforeCompile === T.Material.prototype.onBeforeCompile ||
-      (allowCraterMaterial && material.customProgramCacheKey() === 'viewer-road-crater')) &&
+      (allowCraterMaterial && ['viewer-road-crater','viewer-road-crater-wet'].includes(material.customProgramCacheKey()))) &&
     mesh.onBeforeRender === T.Object3D.prototype.onBeforeRender &&
     mesh.onAfterRender === T.Object3D.prototype.onAfterRender &&
     mesh.onBeforeShadow === T.Object3D.prototype.onBeforeShadow &&

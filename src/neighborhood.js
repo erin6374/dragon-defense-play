@@ -68,7 +68,10 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
  nearStatic.traverse(o=>{
   if(o.isMesh)for(const mat of [o.material].flat())if(!patched.has(mat)){
    patched.add(mat);
-   patchCraterDiscardShader(mat,'viewer-road-crater');
+   // These are the asphalt batches imported by Broad Street and its approaches.
+   const color=mat.color?.getHex();
+   const wetRoad=mat===asphalt||color===0x5a5b58;
+   patchCraterDiscardShader(mat,'viewer-road-crater',{wetRoad});
   }
  });
  const landscape=createPublicLandscape(),publicRealm=createPublicRealm();

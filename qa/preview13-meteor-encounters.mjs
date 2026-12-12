@@ -114,6 +114,14 @@ async function runWave(page,wave,{captureLive=false,seconds=90}={}){
    snapshot=await step(page);
    if(snapshot.wave!==wave)break;
    const {elapsed,campaign,meteors,encounterGates,chapterTransition}=snapshot;
+   if(encounterGates?.escort&&tick%6===0){
+    await page.evaluate(()=>{
+     const qa=window.__DD_QA;
+     // A departing transport retires according to the production player view.
+     // Give that view a real frame while this fixture advances simulation by hand.
+     if(qa.evacuationStats?.().departure.active)qa.renderFrame(null,0);
+    });
+   }
    admittedParents=snapshot.meteorEncounter?.admittedParents??admittedParents;
    assert.ok(Number.isFinite(elapsed));
    if(campaign.remaining>0)queuedUntil=elapsed;

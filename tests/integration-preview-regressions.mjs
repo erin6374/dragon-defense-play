@@ -8,7 +8,7 @@ import * as Three from '../vendor/three/build/three.module.js';
 import {crossEntryHeight, meteorWorldTop, pendingStorm, stormCloudHeights, stormRegion, upperEntrySeconds, worldEntryVelocity} from '../src/simulation/meteor-storm-plan.js';
 import {createMeteorEncounter} from '../src/simulation/meteor-encounters.js';
 import {barrageLaunchArguments} from '../src/simulation/meteor-dd04-adapter.js';
-import {createWorldStorm} from '../src/rendering/world-storm.js';
+import {createWorldStorm,stormSurfaceWetness} from '../src/rendering/world-storm.js';
 import {createCrowdRenderer} from '../src/rendering/crowd-renderer.js';
 import {buildPerson,animatePerson} from '../src/rendering/realistic-vehicles.js';
 const root=new URL('../',import.meta.url);
@@ -58,6 +58,20 @@ test('Nearby cloud crossings open bounded wakes that recover without moving the 
  assert.deepEqual(storm.snapshot().layers.map(layer=>layer.wakes),[0,0,0]);
  storm.update(2,false,'balanced');
  assert.ok(storm.snapshot().layers.every(layer=>!layer.visible));
+});
+test('Wet asphalt uses the live crater-compatible shader and shares its weather uniform',()=>{
+ const {patchCraterDiscardShader}=load('src/rendering/crater-holes.js',{THREE:Three,stormSurfaceWetness},['patchCraterDiscardShader']);
+ const road=patchCraterDiscardShader(new Three.MeshStandardMaterial(),'viewer-road-crater',{wetRoad:true});
+ const dry=patchCraterDiscardShader(new Three.MeshStandardMaterial(),'viewer-road-crater');
+ assert.equal(road.customProgramCacheKey(),'viewer-road-crater-wet');
+ assert.equal(dry.customProgramCacheKey(),'viewer-road-crater');
+ const materialShader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:[
+  '#include <clipping_planes_fragment>','#include <color_fragment>','#include <roughnessmap_fragment>'
+ ].join('\n')};
+ road.onBeforeCompile(materialShader);
+ assert.equal(materialShader.uniforms.uStormWetness,stormSurfaceWetness);
+ assert.match(materialShader.fragmentShader,/uCraterHoles.*uCraterAspects/s);
+ assert.match(materialShader.fragmentShader,/roughnessFactor \*=.*puddle/);
 });
 test('Unique valid parcel inventory',()=>{assert.equal(new Set(list.map(p=>p.id)).size,list.length);assert.ok(list.length>=122);assert.ok(list.every(p=>p.w>0&&p.d>0&&p.h>0));});
 const route=load('src/simulation/responder-routing.js',{roads:district.roads,...roads,...parcels},['planResponderRoute','hoseReach','forcedVehicleRole']);
