@@ -3596,29 +3596,29 @@
         "Gemini": "DD20 external on demand, non-overlapping portable development and QA, no direct repository writes.",
         "ChatGPT": "DD00 on demand, DD04 selectively on demand within existing authority. All other specialists reserve; do not routinely activate. No expansion of existing scope."
       },
-      "queue_revision": "v3-008",
+      "queue_revision": "v3-009",
       "pins_note": "Last observed checkpoints, not freshly verified in this transaction; workers must verify actual remote head and own lineage once. No acceptance inferred.",
       "queues": [
         {
           "worker": "DD-03",
           "assignment_id": "P13-D03-c02-integration",
           "branch": "candidate/dd03-fc-playable",
-          "last_observed": "68c8c690e630288c98ac0f8d367b031c81d3047e",
+          "last_observed": "273350ad8911ec051c9479b142c614175cbf34e4",
           "status": "ready_targeted_owner_activation",
           "tasks": [
+            {
+              "id": "E06-PATROL-01",
+              "priority": "P0",
+              "state": "open",
+              "objective": "SUPERSEDES previous zero-health-per-wave target. Owner native playtest Dec13 13:42 EST: horizontal play good start, block damage excessive. Calibrate a fully undefended ordinary wave starting at 100 integrity to approximately 30 remaining (70 percentage points maximum planned meteor damage on Normal), actual collision-driven weighted damage spread across threats, no single ordinary impact destroys block from full health. Carry accumulated damage across waves within each chapter, no automatic wave refill. Two fully missed waves should cause block defeat under additive damage absent repairs. Preserve corridor patrol, school and dragon independent health, physical destruction and existing chapter reconstruction semantics; explicitly verify chapter boundary behavior, do not silently change it. Easy/Hard proposed tuning pending native playtest; reduce difficulty and ensure realistic player transit/interception opportunities. No artificial timer damage, no duplicate damage, no forced hits. Review owner native seven session exports at 9c479da1: all block defeats on Normal classic, 1–2 damaged buildings, school 70–100, dragon lives 3, 6–53 intercepts. Reconcile damage owner weighting and budget with actual geometry; do not simply scale old aggregate by 0.7 without calibrating entire wave.",
+              "acceptance": "At fresh full integrity, unattended waves target 30% remaining on Normal (proposed tolerance 5 points), no early block defeat; continuous consecutive waves demonstrate actual carryover and defeat at zero, including chapter transition/reset and retry behavior. Real physical damage and per-impact attribution, same seed stationary/mobile/human-realistic controls, partial interception proportional benefit, no one/two ordinary impacts causing catastrophic full block loss. Test Easy/Normal/Hard, appropriate finale, feasible warning/transit/reach; preserve 16 compatibility groups and fix Wave3 video evacuation hold without weakened tests. Export per-wave starting/ending health, damage by meteor/owner, repair, outcome and video. Native owner acceptance required."
+            },
             {
               "id": "E06-ESCORT-04",
               "priority": "P0",
               "state": "open",
               "objective": "Correct remaining inconsistent escort meteor speed across entire world-ceiling trajectory; audit all escort/special producers, solve moving-aircraft lead with constant per-class speed, preserve radar and natural rescue. Introduce helicopters from outside actual gameplay view via continuous world-space approach, same aircraft identity through arrival, rescue and departure; no visible spawn/pop or forced retirement.",
               "acceptance": "Track same-ID position/time/speed across escort flight, camera-independent; normal view video of ingress through departure and actual escort interception; preserve 16 compatibility groups."
-            },
-            {
-              "id": "E06-PATROL-01",
-              "priority": "P0",
-              "state": "open",
-              "objective": "Expand meaningful horizontal defense to both ends of the existing Broad Street corridor, not only school vicinity. Seed staggered north/central/south threats, radar lead and feasible transit; calibrate neighborhood impact budget so no-intervention run loses block to zero in every combat wave on supported difficulty, without artificial timer damage. Keep school damage distinct, actual collision-driven damage, no double count, preserve repair/shield rules; active mobile play must remain winnable.",
-              "acceptance": "Run deterministic no-input, stationary firing and mobile intervention scenarios for every wave; record block health, impact locations, actual damage, travel distances and clearance; verify no-input block depletion even if school defeat occurs earlier using diagnostic-only continuation; normal campaign defeat unchanged. Demonstrate end-to-end corridor patrol and feasible warning times."
             },
             {
               "id": "E06-FLIGHT-02",
@@ -4207,7 +4207,7 @@
     },
     "operating_system_v3": {
       "status": "active",
-      "revision": "v3-008",
+      "revision": "v3-009",
       "owner_approval": "Owner approved consolidation and suspension of all five scheduled tasks in successor Director conversation on 2026-12-11.",
       "precedence": "V3 controls activation and resource allocation over older instructions. V2 handbook remains standing authority and continuity reference except conflicting activation instructions. Existing branch ownership, claims, read-only restrictions, resource holds, rollback and acceptance gates unchanged. No authority transfers or merges.",
       "active_roster": [
@@ -4540,6 +4540,13 @@
         "status": "sequential regular DD03 handback authorized only after Codex source-writing has stopped; no competing writer",
         "evidence": "Four canonical commits, 23 changed files, +525/-148 lines since cfda1077; worker receipt 7669254709 covers first checkpoint; latest CI 49090675392 and 49090675398 running. Infra acknowledgment 7669144526; no new remote checkpoint since activation.",
         "priority": "Reconcile actual latest implementation and CI; complete remaining v3-006 acceptance and v3-007 native video failure, do not redo existing features. Regular DD-INFRA read-only evidence review/isolated tooling only within existing verified authority; no production writes, no Codex activation, other reserves held."
+      },
+      "owner_playtest_20261213_balance": {
+        "source": "9c479da1c725a2f9428a29f9d84583487f175df4",
+        "head": "273350ad8911ec051c9479b142c614175cbf34e4",
+        "feedback": "Horizontal good start; difficulty too high; revise unattended wave target to 30% remaining and cumulative damage across chapter waves.",
+        "interpretation": "70 percentage point full-health Normal wave budget, additive carryover, proposed tolerance and difficulty variants not owner-final; preserve existing chapter reconstruction pending explicit review.",
+        "evidence": "Seven native exports all Normal classic block defeats after 18–130s active play, 1–2 damaged buildings, school 70–100, lives 3, 6–53 intercepts. Two video ZIPs supplied, not yet reviewed."
       }
     }
   },
