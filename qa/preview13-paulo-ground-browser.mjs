@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {BROAD_LANES} from '../src/simulation/road-corridors.js';
+import {ACTIONS} from '../src/input/actions.js';
 
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const browser=await chromium.launch({
@@ -109,10 +110,14 @@ try{
  await stage();
  const cdp=await page.context().newCDPSession(page);
  async function touch(id,frames,cancel=false){
+  const action={down:ACTIONS.DOWN,right:ACTIONS.RIGHT,up:ACTIONS.UP}[id];
+  const observe=held=>page.waitForFunction(([name,active])=>window.__DD_QA.inputEvidence().actions.includes(name)===active,[action,held]);
   const rect=await page.locator('#mobile-'+id).boundingBox();
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x:rect.x+rect.width/2,y:rect.y+rect.height/2}]});
+  await observe(true);
   await step(frames);
   await cdp.send('Input.dispatchTouchEvent',{type:cancel?'touchCancel':'touchEnd',touchPoints:[]});
+  await observe(false);
  }
  await touch('down',86);
  assert.ok((await read()).paved);

@@ -8124,7 +8124,9 @@ async function prepareCombinedStartup(){
   startupMark('viewport','end');
   const layers=[
    {name:'T04.4',ready:t044Architecture.ready,objects:t044Architecture.warmupObjects,discard:t044Architecture.dispose},
-   {name:'Expanded architecture',ready:expandedArchitecture.ready,objects:expandedArchitecture.warmupObjects,discard:expandedArchitecture.dispose},
+   // Expanded models take longer to decode on a contended software renderer.
+   {name:'Expanded architecture',ready:expandedArchitecture.ready,objects:expandedArchitecture.warmupObjects,
+    discard:expandedArchitecture.dispose,timeoutMs:startupRenderer.software===true?30000:undefined},
    {name:'School overlay',ready:schoolRenderReady},
    {name:'Showcase urban halos',ready:Promise.resolve(),objects:()=>showcaseUrban?.warmupObjects()??[],discard:()=>{showcaseUrban?.dispose();showcaseUrban=null;}},
    {name:'Showcase disaster visuals',ready:Promise.resolve(),objects:()=>showcaseDisaster?.warmupObjects()??[],discard:()=>{showcaseDisaster?.dispose();showcaseDisaster=null;}},

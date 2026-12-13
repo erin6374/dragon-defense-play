@@ -6,7 +6,7 @@ export async function collectStartupInputs(sources, timeoutMs = 15000, mark=()=>
     mark('asset:'+source.name,'begin');
     try {
       await Promise.race([source.ready, new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new Error('readiness timed out')), timeoutMs);
+        timer = setTimeout(() => reject(new Error('readiness timed out')), source.timeoutMs??timeoutMs);
       })]);
       const result={objects:source.objects?.()??[],textures:source.textures?.()??[]};
       mark('asset:'+source.name,'end',{objects:result.objects.length,textures:result.textures.length});return result;
