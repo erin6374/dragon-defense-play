@@ -16,7 +16,8 @@ const browser=await chromium.launch({
  ...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{channel:'chrome'}),
  args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']
 });
-const report={source,profile,rendered:draw,renderer:'Chromium SwiftShader',arms:[]};
+const diagnostic=process.env.DD03_PATROL_DIAGNOSTIC==='ignore-school';
+const report={source,profile,rendered:draw,renderer:'Chromium SwiftShader',diagnostic:diagnostic?'ignore-school in every arm':'ordinary defeat rules',seed:20261213,arms:[]};
 try{
  const page=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
  const url=new URL(address);
@@ -26,7 +27,7 @@ try{
  await page.goto(url.href,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_COMBINED_READY&&window.__DD_QA?.combatEvidence,null,{timeout:180000});
  for(const difficulty of difficulties)for(const wave of waves)for(const mode of modes){
-  const result=await page.evaluate(async({wave,difficulty,mode,draw})=>{
+  const result=await page.evaluate(async({wave,difficulty,mode,draw,diagnostic})=>{
    const q=window.__DD_QA,renderer=window.__DD_RENDERER,camera=window.__DD_CAMERA,T=window.__DD_THREE;
    const {leadDefenseTarget}=await import('./src/simulation/defense-zone.js');
    const {campaignBreathReach}=await import('./src/simulation/patrol-defense.js');
@@ -55,24 +56,25 @@ try{
     return true;
    }
    window.__DD_BENCH_RESEED(20261213);
-   q.start(wave);q.closeCinematic();
-   if(mode==='unattended')q.patrolDiagnostic('school');
+   const started=q.start(wave);if(started?.ok===false)throw Error(started.error);
+   q.closeCinematic();
+   q.patrolDiagnostic(diagnostic?'school':false);
    q.renderFrame(null,.05);
    const step=mode==='unattended'?60:12,limit=120*60/step;
    const targets=new Map(),samples=[];
-   let travel=0,lastX=0,peakX=0,schoolMinimum=100;
+   let travel=0,lastX=q.snap().dragon.x,peakX=0,minX=lastX,maxX=lastX,schoolMinimum=100,termination=null;
    for(let tick=0;tick<=limit;tick++){
     const state=q.snap(),storm=q.stormState(),{x,y}=state.dragon;
     for(const root of storm.roots)if(!targets.has(root.id))targets.set(root.id,{
      region:root.region,target:root.target,initial:root.position,speed:Math.hypot(...root.velocity),clock:storm.clock
     });
-    travel+=Math.abs(x-lastX);lastX=x;peakX=Math.max(peakX,Math.abs(x));schoolMinimum=Math.min(schoolMinimum,state.hp);
+    travel+=Math.abs(x-lastX);lastX=x;peakX=Math.max(peakX,Math.abs(x));minX=Math.min(minX,x);maxX=Math.max(maxX,x);schoolMinimum=Math.min(schoolMinimum,state.hp);
     const threats=state.meteors.filter(m=>!m.grounded&&m.hp>0&&m.stage&&m.stage!=='supply');
     const drained=tick>12&&state.meteorEncounter?.pending===0&&threats.length===0;
     const done=!state.active||drained||state.wave!==wave||tick===limit;
     if(done||tick%(60/step)===0)samples.push({elapsed:state.elapsed,block:storm.patrol,school:state.hp,
      position:[x,y],intercepts:q.combatEvidence().intercepts,reason:state.defeatAftermath.reason,active:state.active});
-    if(done)break;
+    if(done){termination=!state.active?'defeat':state.wave!==wave?'next-wave':drained?'barrages-drained':'time-limit';break;}
     if(mode==='unattended'){q.advanceSimulation(step);continue;}
     threats.sort((a,b)=>(b.patrolRegion?40:0)-(a.patrolRegion?40:0)+.22*(Math.abs(a.x-x)-Math.abs(b.x-x))+.08*(a.y-b.y));
     const regional=threats.find(m=>m.patrolRegion);
@@ -86,9 +88,12 @@ try{
    }
    for(const key of [...keys])press(key,false);
    q.patrolDiagnostic(false);
-   return {wave,difficulty,mode,profile:q.flightProfile(),travel,peakX,schoolMinimum,
+   return {wave,difficulty,mode,profile:q.flightProfile(),travel,peakX,minX,maxX,schoolMinimum,termination,
     shots:q.inputEvidence().shots,targets:[...targets.values()],samples,projectileContacts:q.combatEvidence().contacts};
-  },{wave,difficulty,mode,draw});
+  },{wave,difficulty,mode,draw,diagnostic});
+  assert.ok(result.samples.length&&result.termination,'Incomplete calibration arm');
+  assert.ok(result.samples.every(sample=>Number.isFinite(sample.block.physicalDamage)&&sample.block.health>=0&&sample.block.health<=100),'Invalid physical damage telemetry');
+  if(mode==='unattended')assert.equal(result.shots,0,'Unattended arm fired a shot');
   report.arms.push(result);
   await writeFile(output,JSON.stringify(report,null,2)+'\n');
   const last=result.samples.at(-1);

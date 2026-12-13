@@ -1,0 +1,55 @@
+name: DD03 v3-008 patrol calibration
+on:
+  push:
+    branches: [candidate/dd03-fc-playable]
+    paths:
+      - 'qa/dd03-patrol-calibration.mjs'
+      - '.github/workflows/dd03-patrol-calibration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  calibrate:
+    if: github.ref == 'refs/heads/candidate/dd03-fc-playable'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        waves: ['1,2','3,4','5,6','7,8','9,10','11,12','13,14']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare exact source runtime for calibration
+        run: |
+          npm install --prefix "$RUNNER_TEMP/dd03" --no-save playwright-core@1.56.1
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/dd03/node_modules/playwright-core/index.mjs" >> "$GITHUB_ENV"
+          python tools/package-integration-preview.py --output "$RUNNER_TEMP/package" --extract "$RUNNER_TEMP/game"
+          mkdir -p calibration
+      - name: Compare actual gameplay under identical defeat rules
+        env:
+          DD03_DIFFICULTIES: normal
+          DD03_FLIGHT: assisted
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/game" > calibration/server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in {1..40}; do
+            if curl -fsS http://127.0.0.1:8765/PACKAGE-MANIFEST.json >/dev/null; then break; fi
+            sleep 1
+          done
+          node qa/dd03-patrol-calibration.mjs 'http://127.0.0.1:8765/?c02=1' "$GITHUB_SHA" calibration/normal.json '${{ matrix.waves }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dd03-patrol-${{ matrix.waves }}-${{ github.sha }}
+          path: calibration/
+          if-no-files-found: warn
