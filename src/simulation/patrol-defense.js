@@ -1,7 +1,7 @@
 // Percentage-point budget per fully undefended wave, not a damage multiplier.
 const BLOCK_BUDGET={easy:50,normal:70,hard:85};
 const BREATH_REACH={easy:155,normal:125,hard:110};
-const PATROL_SHIELD_SECONDS={easy:22,normal:20,hard:17};
+const PATROL_SHIELD_SECONDS={easy:25,normal:24,hard:17};
 
 export function campaignBreathReach(difficulty){
  return BREATH_REACH[difficulty]??BREATH_REACH.normal;

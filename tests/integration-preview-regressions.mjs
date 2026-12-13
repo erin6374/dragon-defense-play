@@ -73,11 +73,23 @@ test('Broad Street patrol covers both corridor ends beyond a single firing posit
  assert.ok(parcels.containsParcel(second,second.x,second.z));
 });
 test('A close early regional interception earns a difficulty-scaled school shield',()=>{
- assert.equal(patrolShieldAward('normal',3,105),20);
+ assert.equal(patrolShieldAward('normal',3,105),24);
  assert.equal(patrolShieldAward('normal',2.99,50),0);
  assert.equal(patrolShieldAward('normal',8,105.1),0);
  assert.equal(patrolShieldAward('hard',3,80),0);
  assert.ok(patrolShieldAward('easy',4,80)>patrolShieldAward('hard',4,80));
+});
+test('Longer patrol waves retain a school strike while giving Normal and Easy a return window',()=>{
+ for(const difficulty of ['easy','normal','hard'])for(let wave=1;wave<15;wave++){
+  const encounter=createMeteorEncounter(wave,difficulty);
+  const first=encounter.entries[0];
+  const final=encounter.entries.filter(entry=>entry.barrage===encounter.barrages.length);
+  assert.equal(first.lane,'school');
+  assert.equal(final.filter(entry=>entry.lane==='block').length,1);
+  const regroup=difficulty!=='hard'&&encounter.barrages.length>2;
+  assert.equal(final[0].lane,regroup?'street':'school');
+  if(regroup)assert.notEqual(final[0].side,final[1].side);
+ }
 });
 test('Patrol integrity budgets actual impacts per root and owner, with chapter carryover and repair',()=>{
  for(const difficulty of ['easy','normal','hard']){

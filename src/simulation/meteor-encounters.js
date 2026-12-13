@@ -18,14 +18,17 @@ export function createMeteorEncounter(wave, difficulty) {
     const size = 10.8 + Math.min(2.4, (wave - 1) * .19) + index * .35;
     const parents = easy && wave === 1 ? 2 : hard && wave >= 5 ? 4 : 3;
     const side = (wave + index) % 2 === 1 ? 1 : -1;
+    // The last regional barrage leaves a lane for interceptors returning to school.
+    const regionalFinale=!hard&&count>2&&index===count-1;
+    const lanes=parents===2?['school','block']:[regionalFinale?'street':'school','street','block','street'];
     barrages.push({time, parents});
     for (let slot = 0; slot < parents; slot++) {
       entries.push({
         time: time + slot * ENTRY_SPACING,
         barrage: index + 1,
         stage: 'parent',
-        lane: (parents===2?['school','block']:['school','street','block','street'])[slot],
-        side: slot >= 2 ? -side : side,
+        lane: lanes[slot],
+        side: slot >= 2 || regionalFinale&&slot===0 ? -side : side,
         size: size - slot * .65,
         height: 106 + slot * 4,
         speed: (easy ? 6.3 : hard ? 10.7 : 8.2) + (wave - 1) * .1,
