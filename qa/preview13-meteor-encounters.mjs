@@ -68,20 +68,12 @@ async function capture(page,name,realtime=false){
 async function fireAt(page,stage,id=null){
  await page.evaluate(()=>window.__DD_QA.renderFrame(null,0));
  const p=await page.evaluate(async ({stage,id})=>{
-  const {projectDefensePoint}=await import('/src/simulation/defense-zone.js');
+  const {leadDefenseTarget}=await import('/src/simulation/defense-zone.js');
   const q=window.__DD_QA,s=q.snap(),camera=window.__DD_CAMERA,T=window.__DD_THREE;
   const meteor=s.meteors.filter(m=>m.stage===stage&&(id===null||m.id===id)).sort((a,b)=>Math.abs(a.x)-Math.abs(b.x))[0];
   if(!meteor)return null;
-  const muzzle=new T.Vector3(s.dragon.x,s.dragon.y,s.dragon.z);
-  projectDefensePoint(muzzle,camera.position,muzzle);
-  const target=new T.Vector3(meteor.x,meteor.y,meteor.z);
-  const projected=new T.Vector3();
-  // Estimate travel time on the same view plane used by the normal aim ray.
-  for(let iteration=0;iteration<12;iteration++){
-   projectDefensePoint(target,camera.position,projected);
-   const seconds=muzzle.distanceTo(projected)/64;
-   target.set(meteor.x+(meteor.vx??0)*seconds,meteor.y+meteor.vy*seconds,meteor.z+(meteor.vz??0)*seconds);
-  }
+  const muzzle=new T.Vector3(...q.combatEvidence().muzzle),target=new T.Vector3();
+  if(!leadDefenseTarget(meteor,muzzle,camera.position,target,64,125/64))return null;
   target.project(camera);
   return {id:meteor.id,hp:meteor.hp,x:(target.x+1)*innerWidth/2,y:(1-target.y)*innerHeight/2};
  },{stage,id});
@@ -99,7 +91,7 @@ async function fireAt(page,stage,id=null){
 
 function sizes(meteors){return meteors.map(m=>({stage:m.stage,barrage:m.barrage,size:round(m.size),speed:round(-m.vy),height:round(m.y)}));}
 
-async function runWave(page,wave,{captureLive=false,seconds=90}={}){
+async function runWave(page,wave,{captureLive=false,seconds=90,continueAfterBlock=false}={}){
  const spawns=new Map();
  let snapshot,queuedUntil=0,drainedAt=null,firstClear=null,peak=0,shown=false;
  let previousPending=0,hadEscort=false,escortHoldingAfterBarrage=false,admittedParents=null;
@@ -107,6 +99,7 @@ async function runWave(page,wave,{captureLive=false,seconds=90}={}){
  const escortTransitions=[];
  let lastEscortKey='';
  try{
+  if(continueAfterBlock)await page.evaluate(()=>window.__DD_QA.patrolDiagnostic('block'));
   for(let tick=0;tick<seconds*2;tick++){
    // Use ordinary flight to evade the late-wave hunter while letting the barrages land.
    if(wave===14&&tick%12===0){
@@ -152,6 +145,7 @@ async function runWave(page,wave,{captureLive=false,seconds=90}={}){
   }
  }finally{
   if(steeringKey)await page.keyboard.up(steeringKey);
+  if(continueAfterBlock)await page.evaluate(()=>window.__DD_QA.patrolDiagnostic(null));
  }
  return {wave,peak,queuedUntil:round(queuedUntil),drainedAt:drainedAt===null?null:round(drainedAt),
   cleanup:firstClear&&drainedAt!==null?round(firstClear.time-drainedAt):null,firstClear,
@@ -224,7 +218,7 @@ try{
   await check(`Wave ${wave} resolves ${barrages} barrages through real impacts and progression`,async()=>{
    const page=await start(candidate,wave);
    try{
-    const result=await runWave(page,wave,{captureLive:true});
+    const result=await runWave(page,wave,{captureLive:true,continueAfterBlock:true});
     assert.ok(result.firstClear&&result.cleanup<15&&result.peak<24,JSON.stringify({
      wave,cleanup:result.cleanup,peak:result.peak,drainedAt:result.drainedAt,final:result.final
     }));
@@ -242,7 +236,7 @@ try{
  await check('Evacuation keeps its completion gate',async()=>{
   const page=await start(candidate,3);
   try{
-   const result=await runWave(page,3,{seconds:220});
+   const result=await runWave(page,3,{seconds:300,continueAfterBlock:true});
    assert.ok(result.hadEscort&&result.escortHoldingAfterBarrage&&result.final.wave===4,JSON.stringify(result));
    return result;
   }finally{await page.close();}
@@ -256,13 +250,16 @@ try{
     if(!state.active)break;
    }
    assert.equal(state.active,false);
-   assert.ok(state.hp===0||state.dragon.lives===0);
+   assert.equal(state.defeatAftermath.reason,'block');
+   assert.equal(await page.evaluate(()=>window.__DD_QA.stormState().patrol.health),0);
+   assert.ok(state.hp>0&&state.dragon.lives>0);
    await awaitDefeatResults(page);
    assert.match(await page.locator('#panel h1').innerText(),/GAME OVER/);
    await capture(page,'defeat');
    await page.click('#again');
    const retry=await step(page,61);
    assert.equal(retry.wave,14);assert.equal(retry.hp,100);assert.equal(retry.dragon.lives,3);
+   assert.equal(await page.evaluate(()=>window.__DD_QA.stormState().patrol.health),100);
    assert.equal(retry.meteorEncounter.pending,21);assert.equal(retry.meteorEncounter.announced,1);
    return {defeat:{wave:state.wave,hp:state.hp,lives:state.dragon.lives,time:round(state.elapsed)},retry:{wave:retry.wave,hp:retry.hp,lives:retry.dragon.lives,pending:retry.meteorEncounter.pending}};
   }finally{await page.close();}

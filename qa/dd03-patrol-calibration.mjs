@@ -56,7 +56,7 @@ try{
    }
    window.__DD_BENCH_RESEED(20261213);
    q.start(wave);q.closeCinematic();
-   if(mode==='unattended')q.patrolDiagnostic(true);
+   if(mode==='unattended')q.patrolDiagnostic('school');
    q.renderFrame(null,.05);
    const step=mode==='unattended'?60:12,limit=120*60/step;
    const targets=new Map(),samples=[];

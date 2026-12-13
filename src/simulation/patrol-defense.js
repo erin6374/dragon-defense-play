@@ -5,6 +5,23 @@ export function campaignBreathReach(difficulty){
  return BREATH_REACH[difficulty]??BREATH_REACH.normal;
 }
 
+export function selectPatrolRoof(buildings,expansion,center,radius,containsParcel){
+ function closest(collection,viewersOnly){
+  let roof=null,minimum=Infinity;
+  for(const building of collection){
+   const {x,z,damage=0}=building;
+   const dx=Math.abs(x-center);
+   if(damage>.5||dx>=radius||z<=-62||z>46||viewersOnly&&building.background||!containsParcel(building,x,z))continue;
+   const score=dx+Math.abs(z-8)*.65+damage*40;
+   if(score<minimum){roof=building;minimum=score;}
+  }
+  return roof;
+ }
+ // Prefer authored foreground parcels, then detailed expansion facades.
+ // Surveyed district parcels cover corridor segments beyond those footprints.
+ return closest(buildings,true)??closest(expansion,true)??closest(buildings,false);
+}
+
 export function createPatrolDefense(){
  const owners=new Map();
  function record(building,before,region){

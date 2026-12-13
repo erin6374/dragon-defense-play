@@ -11,7 +11,7 @@ import {barrageLaunchArguments} from '../src/simulation/meteor-dd04-adapter.js';
 import {createWorldStorm,stormSurfaceWetness} from '../src/rendering/world-storm.js';
 import {createCrowdRenderer} from '../src/rendering/crowd-renderer.js';
 import {buildPerson,animatePerson} from '../src/rendering/realistic-vehicles.js';
-import {campaignBreathReach,createPatrolDefense} from '../src/simulation/patrol-defense.js';
+import {campaignBreathReach,createPatrolDefense,selectPatrolRoof} from '../src/simulation/patrol-defense.js';
 import {resolveFlightProfile,stepAirFlight} from '../src/dragon/paulo-flight.js';
 const root=new URL('../',import.meta.url);
 const read=path=>readFileSync(new URL(path,root),'utf8');
@@ -60,6 +60,11 @@ test('Broad Street patrol covers both corridor ends beyond a single firing posit
  assert.ok(Math.min(...offsets)-roads.BROAD_X[0]<35);
  assert.ok(roads.BROAD_X[1]-Math.max(...offsets)<42);
  assert.ok(Math.max(...offsets)-Math.min(...offsets)>2*campaignBreathReach('normal'));
+ for(const [name,x] of sectors){
+  const roof=selectPatrolRoof(list,[],x,43,parcels.containsParcel);
+  assert.ok(roof&&Math.abs(roof.x-x)<43,'No owned roof in '+name);
+  assert.ok(parcels.containsParcel(roof,roof.x,roof.z));
+ }
 });
 test('Patrol integrity only loses actual physical building damage and respects repairs',()=>{
  const patrol=createPatrolDefense();
