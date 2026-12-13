@@ -50,14 +50,20 @@ export function createEvaluationDrills(host){
  }
  function aimAtMeteor(meteor,speed=64){
   const muzzle=host.breathMuzzle();
-  projectDefensePoint(muzzle,camera.position,muzzle);
-  const target=camera.position.clone().set(meteor.x,meteor.y,meteor.z);
-  const projected=target.clone();
-  for(let iteration=0;iteration<4;iteration++){
+  const target=camera.position.clone(),projected=target.clone();
+  let first=0,last=3.8;
+  function distanceAt(seconds){
+   target.set(meteor.x+(meteor.vx??0)*seconds,meteor.y+(meteor.vy??0)*seconds,meteor.z+(meteor.vz??0)*seconds);
    projectDefensePoint(target,camera.position,projected);
-   target.y=meteor.y+(meteor.vy??0)*muzzle.distanceTo(projected)/speed;
+   return muzzle.distanceTo(projected);
   }
-  return aim(target.toArray());
+  if(distanceAt(last)>speed*last)return false;
+  for(let i=0;i<20;i++){
+   const middle=(first+last)/2;
+   if(distanceAt(middle)>speed*middle)first=middle;else last=middle;
+  }
+  distanceAt(last);
+  return aim(projected.toArray());
  }
 
  const drills={
@@ -174,27 +180,22 @@ export function createEvaluationDrills(host){
    await show(software?1.7:1.1,{dt:.18,until:()=>qa.snap().meteors.some(m=>m.stage==='parent')});
    const high=qa.snap().meteors.find(m=>m.stage==='parent');
    assert(high&&high.y>292,'No naturally admitted upper-sky core');
+   assert(qa.inputEvidence().dragon[1]>292&&qa.inputEvidence().stun===0,'Paulo could not remain in the upper storm combat lane');
    const initialHits=telemetry().intercepts,initialShots=qa.inputEvidence().shots;
-   const liveAim=m=>{
-    const muzzle=host.breathMuzzle();projectDefensePoint(muzzle,camera.position,muzzle);
-    const target=camera.position.clone().set(m.x,m.y,m.z),projected=target.clone();
-    for(let i=0;i<12;i++){
-     projectDefensePoint(target,camera.position,projected);
-     const t=muzzle.distanceTo(projected)/64;
-     target.set(m.x+(m.vx??0)*t,m.y+m.vy*t,m.z+(m.vz??0)*t);
-    }
-    return aim(target.toArray());
-   };
    let highLast=high,highChildren=[];
    await show(software?2.8:1.8,{dt:.10,before:()=>{
     const m=qa.snap().meteors.find(m=>m.id===high.id);
-    if(m){highLast=m;if(liveAim(m))tap('Space');}
+    if(m){highLast=m;if(aimAtMeteor(m))tap('Space');}
    },after:()=>{
     const state=qa.snap();
     highChildren=state.meteors.filter(m=>m.parentId===high.encounterId&&m.stage==='shard');
-    trace('upper-interception',{elapsed:state.elapsed,dragon:state.dragon,core:state.meteors.find(m=>m.id===high.id)??null,children:highChildren,shots:qa.inputEvidence().shots,intercepts:telemetry().intercepts});
+    const input=qa.inputEvidence();
+    trace('upper-interception',{elapsed:state.elapsed,dragon:state.dragon,stun:input.stun,aim:state.aim,core:state.meteors.find(m=>m.id===high.id)??null,children:highChildren,shots:input.shots,intercepts:telemetry().intercepts});
    },until:()=>highChildren.length>0});
+   const upperContacts=qa.combatEvidence().contacts.filter(contact=>contact.id===high.id&&contact.ordinary&&contact.altitude>292);
+   trace('upper-projectile-contacts',upperContacts);
    assert(highLast.y>292&&highChildren.some(m=>m.y>292)&&!qa.snap().meteors.some(m=>m.id===high.id)&&telemetry().intercepts>initialHits&&qa.inputEvidence().shots>initialShots,'No real projectile interception above the top cloud layer');
+   assert(upperContacts.some(contact=>contact.hp<=0),'No ordinary fireball delivered the upper-sky final hit');
    const shard=highChildren.sort((a,b)=>Math.abs(a.x-qa.snap().dragon.x)-Math.abs(b.x-qa.snap().dragon.x))[0];
    mark('Track descending shard before dive');
    await show(software?1.8:1.1,{dt:.12,until:()=>{
@@ -209,7 +210,7 @@ export function createEvaluationDrills(host){
    const beforeDiveHits=telemetry().intercepts,beforeDiveShots=qa.inputEvidence().shots;
    await show(software?3.3:2.1,{dt:.12,before:()=>{
     const state=qa.snap(),m=state.meteors.find(m=>m.id===shard.id);
-    if(m){diveLast=m;if(diveStart.dragon.y-state.dragon.y>15&&liveAim(m))tap('Space');}
+    if(m){diveLast=m;if(diveStart.dragon.y-state.dragon.y>15&&aimAtMeteor(m))tap('Space');}
    },after:()=>{
     const state=qa.snap(),m=state.meteors.find(m=>m.id===shard.id),flight=qa.inputEvidence();
     if(m&&flight.velocity[1]<-15)pursuitFrames++;
@@ -217,8 +218,10 @@ export function createEvaluationDrills(host){
    },until:()=>!qa.snap().meteors.some(m=>m.id===shard.id)});
    release();
    const diveEnd=qa.snap();
+   const diveContacts=qa.combatEvidence().contacts.filter(contact=>contact.id===shard.id&&contact.ordinary&&contact.elapsed>diveStart.elapsed);
+   trace('dive-projectile-contacts',diveContacts);
    assert(diveStart.dragon.y-diveEnd.dragon.y>15&&descending.y-diveLast.y>15&&pursuitFrames>=2&&
-    !diveEnd.meteors.some(m=>m.id===shard.id)&&telemetry().intercepts>beforeDiveHits&&qa.inputEvidence().shots>beforeDiveShots,
+    !diveEnd.meteors.some(m=>m.id===shard.id)&&telemetry().intercepts>beforeDiveHits&&qa.inputEvidence().shots>beforeDiveShots&&diveContacts.some(contact=>contact.hp<=0),
     'No actual downward pursuit and shard interception');
    return {forecast:start.forecast,root,traveled,weather:final.weather,wetness:final.wetness,radarProfile:performance,
     measuredSpeeds,aboveCloud:{core:high.id,altitude:highLast.y,children:highChildren.map(m=>m.id)},downwardPursuit:{shard:shard.id,start:diveStart.dragon.y,end:diveEnd.dragon.y,pursuitFrames}};
@@ -397,7 +400,7 @@ export function createEvaluationDrills(host){
   },
   async rescue({show,mark,trace}){
    reset(7,'easy');
-   const samples=[],phases=new Set();
+   const samples=[],phases=new Set(),escortSpeeds=new Map();
    let crewId=null,previous=null,nextPower=0;
    await show(71,{
     before:({index})=>{
@@ -416,7 +419,7 @@ export function createEvaluationDrills(host){
        const threats=qa.snap().meteors.filter(m=>!m.grounded&&m.hp>0);
        const threatened=phase==='escort'&&previous?
         chopperPos.map((position,axis)=>position+Math.sign(position-previous.chopperPos[axis])*[10.8,4.8,0][axis]):chopperPos;
-       const risk=m=>distance([m.x,m.y+(m.vy??0)*1.5,m.z],threatened);
+       const risk=m=>distance(m.escortIntercept?Object.values(m.escortIntercept):[m.x,m.y+(m.vy??0)*1.5,m.z],threatened);
        threats.sort((a,b)=>risk(a)-risk(b));
        for(const m of threats){
         if(m.y<chopperPos[1]-2)continue;
@@ -433,6 +436,11 @@ export function createEvaluationDrills(host){
      if(index%2===0||previous?.departure.visible!==s.departure.visible){
       samples.push({timestamp,...s});
       trace('aircraft',samples.at(-1));
+      for(const m of qa.snap().meteors.filter(m=>m.escortThreat)){
+       const speed=Math.hypot(m.vx,m.vy,m.vz);
+       assert(Math.abs(speed-38)<.01,'Escort meteor lost its authored speed');
+       escortSpeeds.set(m.id,speed);
+      }
      }
      verifyRescueFrame(previous,s);
      if(['approach','loading','escort','safe_escaped'].includes(s.phase)&&s.inFrustum)
@@ -444,14 +452,16 @@ export function createEvaluationDrills(host){
    release();
    assert(previous?.totalEscaped===1&&previous.retirementReason==='outside-player-view','Safe departure incomplete, last phase '+previous?.phase);
    assert(samples.every(s=>s.aircraftId===crewId),'Foreground aircraft identity changed');
+   assert(samples.some(s=>s.phase==='approach'&&!s.inFrustum&&s.departure.visible)&&escortSpeeds.size>0,
+    'Missing off-screen arrival or escort meteor evidence');
    for(const phase of ['approach','loading','escort'])
     assert(samples.some(s=>s.phase===phase&&s.inFrustum&&s.departure.visible),'Phase missing in normal player view: '+phase);
    assert(samples.some(s=>s.departure.active&&s.inFrustum&&s.departure.visible),'No visible post-reward departure');
-   return {aircraftId:crewId,samples,outcome:previous.retirementReason};
+   return {aircraftId:crewId,samples,escortMeteorSpeeds:[...escortSpeeds.values()],outcome:previous.retirementReason};
   },
   async 'rescue-failure'({show,mark}){
    reset(7);qa.startSecondaryEscort();
-   await show(10.5);
+   await show(25,{until:()=>qa.evacuationStats().phase==='escort'});
    assert(qa.triggerChopperCrash(),'The transport did not reach escort for the crash fixture');
    mark('Crash trajectory, contact and evacuation');await show(6.5);
    const scene=qa.helicopterRescue();

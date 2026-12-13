@@ -18,3 +18,18 @@ export function stepEscortFlight(position, direction, gust, dt) {
 export function reachedSafeSky(p, direction, zone) {
   return p.y >= zone.altitude || (p.y >= 20 && (direction < 0 ? p.x <= zone.minX : p.x >= zone.maxX));
 }
+
+export function planEscortMeteor(position, direction, gust, origin, speed) {
+  let first = 0;
+  let last = 30;
+  const predict = seconds => stepEscortFlight(position, direction, gust, seconds).position;
+  const distance = target => Math.hypot(target.x-origin.x, target.y-origin.y, target.z-origin.z);
+  if (distance(predict(last)) > speed * last) throw new RangeError('escort intercept exceeds forecast horizon');
+  for (let i = 0; i < 30; i++) {
+    const middle = (first + last) / 2;
+    if (distance(predict(middle)) > speed * middle) first = middle;
+    else last = middle;
+  }
+  const target = predict(last);
+  return {target, seconds:last, velocity:{x:(target.x-origin.x)/last, y:(target.y-origin.y)/last, z:(target.z-origin.z)/last}};
+}

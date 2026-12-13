@@ -11,6 +11,7 @@ import {updatePedestrianPose} from './simulation/pedestrian-motion.js';
 import {DEFENSE_REAR_Z,projectDefensePoint,createDefenseProjectionCache,projectedMeteorHit} from './simulation/defense-zone.js';
 import {createWorldStorm,stormSurfaceWetness} from './rendering/world-storm.js';
 import {constantStormLaunch,crossEntryHeight,meteorWorldTop,pendingStorm,stormRegion,upperEntrySeconds,worldEntryVelocity} from './simulation/meteor-storm-plan.js';
+import {planEscortMeteor} from './simulation/escort-flight.js';
 import {chooseMeteorTarget} from './simulation/meteor-target.js';
 import {fireballMeteorDamage,meteorSplitPlan,openingMeteorWave,getWave1SpawnConfig,MAX_PLAYABLE_METEORS} from './simulation/fireball-balance.js';
 import {selectMeteorWarning} from './simulation/meteor-warning.js';
@@ -328,6 +329,7 @@ const trainingMissions=createTrainingMissions({
 let secondaryEscortTimer=0;busterRamCollided=false;
 const evacuationChapter=createEvacuationChapter({
  scene,
+ playerCamera:()=>camera,
  beginCrash:(root,velocity)=>helicopterRescue.begin(root,velocity,{escort:true,role:'escort-chinook'}),
  flyCrash:(...args)=>helicopterRescue.fly(...args),
  landCrash:(plan,wreck,exits)=>{
@@ -356,24 +358,19 @@ const evacuationChapter=createEvacuationChapter({
   shieldMesh.visible=false;
   between=remaining===0&&!meteors.some(m=>!m.grounded)?1:0;
  },
- spawnEscortThreat:(targetX,targetY,targetZ,leadTime)=>{
+ spawnEscortThreat:(aircraft,direction,gust)=>{
   if(!active||paused||reservedMeteorSlots()>=MAX_PLAYABLE_METEORS)return;
+  const origin=new THREE.Vector3(aircraft.x+(Math.random()-.5)*14,meteorWorldTop,aircraft.z);
+  const {target,velocity}=planEscortMeteor(aircraft,direction,gust,origin,38);
   const size=2.2+Math.random()*1.4;
   const mesh=createPlayableRock(size);
   mesh.material=moltenMaterial;
-  const startX=targetX+(Math.random()-0.5)*6;
-  // Preserve the complete predicted arrival time, including upper-atmosphere transit.
-  const entryY=Math.max(targetY+2,Math.min(130,targetY+38+Math.random()*15));
-  const speed=11.5+Math.random()*3.5;
-  const lowerSeconds=Math.max(.25,leadTime-upperEntrySeconds);
-  const lowerVelocity=new THREE.Vector3((targetX-startX)/lowerSeconds,(targetY-entryY)/lowerSeconds,0);
-  // Keep the existing random draw so unrelated simulation randomness is unchanged.
-  void speed;
-  mesh.position.set(startX-lowerVelocity.x*upperEntrySeconds,meteorWorldTop,targetZ);
+  mesh.position.copy(origin);
   scene.add(mesh);
-  const vel=new THREE.Vector3(lowerVelocity.x,worldEntryVelocity(entryY),0);
+  const vel=new THREE.Vector3(velocity.x,velocity.y,velocity.z);
   meteors.push({kind:'molten',isPowerup:null,opening:false,burning:true,mesh,
-   target:new THREE.Vector3(targetX,targetY,targetZ),vel,entryTransit:{height:entryY,speed:-lowerVelocity.y},
+   target:origin.clone().addScaledVector(vel,(.7-origin.y)/vel.y),vel,
+   constantFlight:true,escortThreat:true,escortIntercept:target,
    trail:0,hp:Math.max(2,Math.ceil(size*1.2)),size,damage:1.5,baseScale:mesh.scale.clone(),hitFlash:0});
  }
 });
@@ -6743,6 +6740,7 @@ document.getElementById('start')?.addEventListener('click',()=>{playTrainingMode
 window.addEventListener('keydown',e=>{if(e.key==='Tab'&&trainingMissions?.isActive()){e.preventDefault();trainingMissions.skip();}});document.getElementById('restart').onclick=safelyStart;document.getElementById('pause').onclick=togglePause;
 const defensePrevious=new THREE.Vector3(),defenseCurrent=new THREE.Vector3();
 const defenseProjectionCache=createDefenseProjectionCache();
+const benchmarkProjectileContacts=[];
 const shotScratchPrevious=new THREE.Vector3(),shotScratchPath=new THREE.Vector3(),shotScratchClosest=new THREE.Vector3(),shotScratchDelta=new THREE.Vector3();
 function update(dt){if(defeatAftermath.pending){if(paused)return;pauloPoseDriver?.update(dt,{...canonicalPauloSignals({dragonHealth,dragonLives,dragonRegenDelay,defeatReason:defeatAftermath.snapshot.reason}),active:false,facing});const done=defeatAftermath.step();const p=defeatAftermath.progress;if(defeatAftermath.snapshot.reason==='dragon'){const t=Math.min(1,p*2.5);dragon.position.y=defeatPose.y+(Math.min(defeatPose.y,PAVEMENT_HEIGHT+0.8)-defeatPose.y)*t*t;dragon.rotation.z=defeatPose.z+(1.1-defeatPose.z)*t;}if(done)showDefeatResults();return;}if(freeFlightMode){spawnTimer=999999;stormTimer=999999;remaining=0;dragonLives=999;}if(!paused&&active){cinematicFX.begin(dt);if(!trainingMissions?.isActive()){schoolReconstruction?.update(dt);chapterStaging.update(dt,elapsed);neighborhood.update(dt);neighborhood.park13?.update(dt);powerGrid.update(dt,flashAt,sound);buildingElectricalShorts.update(dt,cinematicFX,sound,schoolDamage,neighborhood.targetBuildings,craters.some(c=>c.isSubway&&c.subwayGroup),craters.some(c=>c.geyserGroup));if(!chapterSettlement.active)orbitalTheater?.update(dt,elapsed,wave,dragon.position,elapsed<megaFireBreathUntil,(kind,x,y,z)=>{if(freeFlightMode||satellitesCleared)return false;
  if(kind==='mega_fire_breath'&&meteors.some(m=>m.isPowerup===kind&&!m.grounded))return false;
@@ -7138,7 +7136,7 @@ for(let i=shots.length-1;i>=0;i--){if(!active)return;const s=shots[i];shotPrevio
   trailEmberPool.add(s.mesh.position,emberScale);
   if(Math.random()<0.40)trailSmokePool.add(s.mesh.position,emberScale*1.15);
  }
- if(!s.hostile&&orbitalTheater){
+ if(wave===15&&!s.hostile&&orbitalTheater){
   for(const sat of (orbitalTheater.satellites||[])){
    if(!sat.destroyed&&s.mesh.position.distanceTo(sat.root.position)<(s.mega?11.5:9.0)){
     orbitalTheater.hitSatellite(sat,s.mega?60:10,s.mega);
@@ -7176,6 +7174,10 @@ for(let i=shots.length-1;i>=0;i--){if(!active)return;const s=shots[i];shotPrevio
    const m=meteors[hitIndex];
    const dmgMult=s.damageMult||1.0;
    m.hp-=fireballMeteorDamage(m)*dmgMult;
+   if(motionQA){
+    if(benchmarkProjectileContacts.length===160)benchmarkProjectileContacts.shift();
+    benchmarkProjectileContacts.push({id:m.mesh.id,elapsed,altitude:m.mesh.position.y,hp:m.hp,ordinary:!s.blue&&!s.mega&&!s.isStream&&!s.wet});
+   }
    m.hitFlash=0.12;
    if(m.baseScale)m.mesh.scale.copy(m.baseScale).multiplyScalar(1.08);
    if(s.mega){
@@ -8163,7 +8165,8 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
   lighting:{explosionSlots:explosionLightPool.lights.length,activeExplosions:explosionLightPool.activeCount,helicopterSlots:helicopterLightPool.lights.length,activeHelicopters:helicopterLightPool.activeCount},
   finalSquadron:finalSquadron.stats(),counts:{meteors:meteors.length,fragmentMeteors:meteors.filter(m=>m.fragment).length,bossMeteors:meteors.filter(m=>m.boss).length,shots:shots.length,blasts:blasts.length,debris:debris.length,cars:cars.length,helicopters:helicopters.length,skylineFires:skylineBackdrop.towers.filter(t=>skylineBackdrop.fireState(t).active).length},
   meteors:meteors.slice(0,60).map(m=>({x:m.mesh.position.x,y:m.mesh.position.y,z:m.mesh.position.z,size:m.size,hp:m.hp,kind:m.kind,testMeteor:!!m.testMeteor,fragment:!!m.fragment,boss:!!m.boss,generation:m.generation||0,grace:m.fragmentGrace||0,
-   id:m.mesh.id,encounterId:m.id??null,parentId:m.parentId??null,stage:m.encounterStage??null,barrage:m.barrage??null,grounded:!!m.grounded,vx:m.vel?.x,vy:m.vel?.y,vz:m.vel?.z,powerup:m.isPowerup??null})),
+   id:m.mesh.id,encounterId:m.id??null,parentId:m.parentId??null,stage:m.encounterStage??null,barrage:m.barrage??null,grounded:!!m.grounded,vx:m.vel?.x,vy:m.vel?.y,vz:m.vel?.z,powerup:m.isPowerup??null,
+   escortThreat:!!m.escortThreat,escortIntercept:m.escortIntercept??null})),
   meteorEncounter:meteorEncounter?{clock:meteorEncounter.clock,announced:meteorEncounter.announced,barrages:meteorEncounter.barrages.length,pending:remaining,admittedParents:meteorEncounter.admittedParents??0,
    impacts:meteorEncounterImpacts.slice()}:null,
   encounterGates:{escort:evacuationChapter?.isActive()??false,scheduledEscort:secondaryEscortTimer>0,bossSpawned,bossDefeated,satellitesCleared},
@@ -9051,7 +9054,7 @@ window.__DD_QA={snap,
    return {role:h.role,position:h.root.position.toArray()};
   }),
   stageFirefighter:()=>run('stageFirefighter',()=>{ignite(0,3,3);spawnHelicopter(2);const h=helicopters[helicopters.length-1];h.root.position.set(0,16,3);return snap()}),
-  start:(at=1)=>run('start',()=>{setCampaignStartWave(at);reset();if(cinematicActive)closeChapterTransition();return snap()}),
+  start:(at=1)=>run('start',()=>{benchmarkProjectileContacts.length=0;setCampaignStartWave(at);reset();if(cinematicActive)closeChapterTransition();return snap()}),
   move:(x,y=10)=>run('move',()=>{paved=false;pavementBlend=0;dragon.position.set(clampDragonX(x),THREE.MathUtils.clamp(y,1.35,flightCeiling),15);dragonVelX=0;dragonVelY=0;diveEnergy=0;dragonLeavingRoof=true;return snap()}),
   campaignBoundaries:()=>CAMPAIGN_CHAPTERS.map(c=>({start:c.start,title:c.title,previousIsChapterEnd:c.start>1&&isChapterEnd(c.start-1)})),
   advanceOrdinaryWave:()=>run('advanceOrdinaryWave',()=>{if(!active||wave>=15||isChapterEnd(wave))throw Error('QA ordinary-wave transition requires active non-chapter boundary wave');const before=snap();wave++;between=0;updateHud();newWave();return {before,after:snap()}}),
@@ -9257,6 +9260,7 @@ window.__DD_QA={snap,
     responders:cars.filter(c=>c.police).map(c=>({x:c.root.position.x,frozen:!!c.frozen})),
     score,label:gasLabel.textContent
    }),
+   combatEvidence:()=>({intercepts:sessionStats.intercepts,muzzle:getBreathMouthWorld(new THREE.Vector3()).toArray(),contacts:benchmarkProjectileContacts.slice()}),
    inputEvidence:()=>({actions:[...Object.values(ACTIONS)].filter(action=>input.isDown(action)),holdOwner,gasHolding,activeMouseButtons,boosting:isBoosting,burst:flightBurst.direction,burstCooldown:flightBurst.cooldown,burstRecovery:flightBurst.recovering,galeStreet:[windDustPool.count,windLitterPool.count],flightBounds:[neighborhood.inspectionBounds.minX,neighborhood.inspectionBounds.maxX],practice:meteors.filter(m=>m.flightPractice).map(m=>({position:m.mesh.position.toArray(),velocity:m.vel.toArray(),deflected:m.windPushedTime!==undefined})),shots:sessionStats.shots,gustId,gustTime,windCooldown,cooldown,gasCooldown,active,paused,dragon:dragon.position.toArray(),velocity:[dragonVelX,dragonVelY],stun:dragonStun}),
    trainingStats:()=>trainingMissions.getStats(),
    // Read-only target telemetry for browser input acceptance. No state mutation.

@@ -533,10 +533,10 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
 
         // ===================================================================
         // HELICOPTER-STYLE ELECTRICAL SHOCK BEAM TARGETING PAULO
-        // Activates when dragon enters top orbital sector (altitude > 280, dist < 48)
+        // The satellites are scenery during earlier storm and evacuation waves.
         // ===================================================================
         const distToDragon = s.root.position.distanceTo(dragonPos);
-        const inShockRange = dragonPos.y > 280 && distToDragon < 48 && s.shockCooldown <= 0;
+        const inShockRange = wave === 15 && dragonPos.y > 280 && distToDragon < 48 && s.shockCooldown <= 0;
 
         if (inShockRange) {
           anySatShocking = true;

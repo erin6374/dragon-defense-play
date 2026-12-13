@@ -12,6 +12,7 @@ import { buildChinookHelicopter, buildPerson, animatePerson } from '../rendering
 
 export function createEvacuationChapter({
   scene,
+  playerCamera,
   beginCrash,
   flyCrash,
   landCrash,
@@ -113,7 +114,9 @@ export function createEvacuationChapter({
   let crash = null;
   let contactedAt = 0;
   let gust = { x: 0, y: 0, z: 0 };
-  const approachSeconds = 5;
+  const approachOrigin = new THREE.Vector3();
+  const landingPoint = new THREE.Vector3();
+  let approachSeconds = 5;
   const viewProjection = new THREE.Matrix4();
   const viewFrustum = new THREE.Frustum();
   const airframe = new THREE.Sphere(new THREE.Vector3(), 10);
@@ -167,8 +170,17 @@ export function createEvacuationChapter({
     gust = { x: 0, y: 0, z: 0 };
     dir = runNum % 2 === 1 ? 1 : -1;
 
-    chopperPos.set(-dir * 49, 23, 18);
-    chopperVel.set(dir * 7.4, -4.4, 0);
+    landingPoint.set(-dir * 12, 1, 18);
+    approachOrigin.set(-dir * 65, 27, 18);
+    const camera = playerCamera?.();
+    if (camera) {
+      updateViewFrustum(camera);
+      while (intersectsView(approachOrigin)) approachOrigin.x -= dir * 24;
+    }
+    inPlayerView = false;
+    approachSeconds = Math.max(5, 1.5 * approachOrigin.distanceTo(landingPoint) / 23);
+    chopperPos.copy(approachOrigin);
+    chopperVel.set(0, 0, 0);
     foregroundRoot.position.copy(chopperPos);
     foregroundRoot.rotation.set(0, dir > 0 ? 0 : Math.PI, 0);
     foregroundRoot.visible = true;
@@ -219,7 +231,7 @@ export function createEvacuationChapter({
     currentRun = runNum;
     sound('warning');
     sound('evacuationAlert');
-    message(`⚠️ EVACUATION CHOPPER AIRBORNE ON NORTH BROAD — SECURE ASCENT CORRIDOR!`);
+    message('⚠️ EVACUATION CHOPPER INBOUND ON NORTH BROAD — SECURE ASCENT CORRIDOR!');
     showEvacNotice('🚁 <b style="color:#fde047">NOTICE:</b> EVACUATION HELICOPTER PREPARING FOR TAKEOFF ON BROAD ST!', 4.5);
     startLoadingRun(runNum, true);
   }
@@ -380,8 +392,9 @@ export function createEvacuationChapter({
     // --- LOADING PHASE ---
     if (phase === 'approach') {
       const t = Math.min(1, phaseTimer / approachSeconds);
-      const eased = t * (2 - t);
-      chopperPos.set(-dir * (49 - 37 * eased), 1 + 22 * (1 - eased), 18);
+      const eased = t * t * (3 - 2 * t);
+      chopperPos.lerpVectors(approachOrigin, landingPoint, eased);
+      chopperVel.subVectors(landingPoint, approachOrigin).multiplyScalar(6 * t * (1 - t) / approachSeconds);
       foregroundRoot.position.copy(chopperPos);
       if (t === 1) touchdown();
     }
@@ -420,10 +433,7 @@ export function createEvacuationChapter({
       escortThreatTimer -= dt;
       if (escortThreatTimer <= 0 && spawnEscortThreat) {
         escortThreatTimer = 1.6 + Math.random() * 0.9;
-        const leadTime = 2.4 + Math.random() * 1.0;
-        const interceptX = chopperPos.x + chopperVel.x * leadTime;
-        const interceptY = chopperPos.y + chopperVel.y * leadTime;
-        spawnEscortThreat(interceptX, Math.max(10, interceptY), chopperPos.z, leadTime);
+        spawnEscortThreat(chopperPos, dir, gust);
       }
 
       // Check Meteor Collisions vs Escort Chinook
@@ -518,11 +528,20 @@ export function createEvacuationChapter({
     };
   }
 
-  function observePlayerView(camera) {
+  function updateViewFrustum(camera) {
+    camera.updateMatrixWorld();
     viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     viewFrustum.setFromProjectionMatrix(viewProjection);
-    airframe.center.copy(chopperPos);
-    inPlayerView = viewFrustum.intersectsSphere(airframe);
+  }
+
+  function intersectsView(position) {
+    airframe.center.copy(position);
+    return viewFrustum.intersectsSphere(airframe);
+  }
+
+  function observePlayerView(camera) {
+    updateViewFrustum(camera);
+    inPlayerView = intersectsView(chopperPos);
     if (departureTime !== null && departureTime >= 2 && !inPlayerView) {
       departureTime = null;
       retirementReason = 'outside-player-view';
