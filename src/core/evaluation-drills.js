@@ -384,11 +384,12 @@ export function createEvaluationDrills(host){
     await show(software?23:17,{dt:software?.30:.18,after:({index})=>{
      const state=qa.progressionGate(),snap=qa.snap();
      observedMeteor||=snap.meteors.some(m=>!m.grounded);
-     if(index%3===0||last!==state.gate){
+     const genuineHold=snap.active&&snap.wave===3&&state.gate==='live-objects-or-escort'&&state.evacuationActive&&snap.campaign.remaining===0&&snap.campaign.between===0;
+     if(index%3===0||last!==state.gate||genuineHold&&!hold){
       samples.push({...state,elapsed:snap.elapsed,between:snap.campaign.between,block:qa.stormState().patrol.health});
       trace('progression',samples.at(-1));
      }
-     if(snap.wave===3&&state.gate==='live-objects-or-escort'&&state.evacuationActive&&snap.campaign.remaining===0&&snap.campaign.between===0){
+     if(genuineHold){
       if(!hold)mark('Live barrage and genuine evacuation hold');
       hold=true;
      }
