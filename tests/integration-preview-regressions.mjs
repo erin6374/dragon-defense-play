@@ -1481,6 +1481,9 @@ test('Production wave progression preserves capped budgets, escorts, boundaries 
  const meteorEncounter=createMeteorEncounter(1,difficulty);
  meteorEncounter.clock=meteorEncounter.entries.at(-1).time-.05;
  const meteors=[],shots=[],dragon={position:{x:0,y:0,z:0}};
+ const patrolCampaign=()=>!freeFlightMode&&!tacticalTrialActive&&!training;
+ const patrolDefense=createPatrolDefense();
+ patrolDefense.beginWave(1,difficulty,2,[0,0]);
  const waveStats=[{progression:{pending:0,admitted:0,capacityWaitSeconds:0,liveThreatWaitSeconds:0,escortWaitSeconds:0,lastAdmissionSeconds:null,clearAt:null}}];
  const orbitalTheater={getBattery:()=>battery,setBattery:v=>{battery=v},allSatellitesDestroyed:()=>satsDown};
  const trainingMissions={isActive:()=>training},evacuationChapter={isActive:()=>escort};
@@ -1492,9 +1495,9 @@ test('Production wave progression preserves capped budgets, escorts, boundaries 
  `+game.slice(scheduleStart,scheduleEnd)+game.slice(a,b)+`
  return {tick:updateWaveProgress,set(v){({wave,remaining,between,battery,satsDown,escort,training,secondaryEscortTimer}=Object.assign({wave,remaining,between,battery,satsDown,escort,training,secondaryEscortTimer},v));},fill(count){meteors.splice(0,meteors.length,...Array.from({length:count},()=>({})));},clear(){meteors.length=0;},state:()=>({wave,remaining,spawned,settlements,wins,clears,battery,between,satellitesCleared,progression:waveStats.at(-1).progression}),finishSettlement(){chapterSettlement.active=false;wave++;between=0;},addHostile(){shots.push({hostile:true})},shotCount:()=>shots.length};
  `;
- const create=new Function('createMeteorEncounter','meteorBarrageWarning','MAX_PLAYABLE_METEORS','difficulty',fixture);
+ const create=new Function('createMeteorEncounter','meteorBarrageWarning','MAX_PLAYABLE_METEORS','difficulty','createPatrolDefense',fixture);
  for(const mode of ['easy','normal','hard']){
-  const api=create(createMeteorEncounter,meteorBarrageWarning,MAX_PLAYABLE_METEORS,mode);
+  const api=create(createMeteorEncounter,meteorBarrageWarning,MAX_PLAYABLE_METEORS,mode,createPatrolDefense);
   api.set({battery:0});api.fill(MAX_PLAYABLE_METEORS-1);api.tick(.1);assert.equal(api.state().remaining,1);
   assert.ok(api.state().progression.capacityWaitSeconds>0);
   api.fill(MAX_PLAYABLE_METEORS-2);api.tick(.3);assert.equal(api.state().remaining,0);assert.equal(api.state().spawned,1);
