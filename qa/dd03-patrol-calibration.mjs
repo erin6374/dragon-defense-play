@@ -18,7 +18,6 @@ const browser=await chromium.launch({
 });
 const diagnostic=process.env.DD03_PATROL_DIAGNOSTIC==='ignore-school';
 const sequence=process.env.DD03_PATROL_SEQUENCE==='chapter';
-assert.ok(!sequence||waves.every(w=>[1,6,11].includes(w)),'Sequence must begin at a chapter start');
 const report={source,profile,rendered:draw,renderer:'Chromium SwiftShader',diagnostic:diagnostic?'ignore-school in every arm':'ordinary defeat rules',assistance:{flight:profile,aim:'estimated lead through normal input; 0.35s acquisition, 0.4s shot cadence, seeded 6px aim error; partial 0.7s cadence/50% engagement duty cycle',position:'normal spawn',powerups:'earned only',finale:'unassisted survival and orbital engagement, not staged victory'},seed:20261213,sequence,arms:[]};
 try{
  const page=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
@@ -69,7 +68,9 @@ try{
    q.patrolDiagnostic(diagnostic?'school':false);
    q.renderFrame(null,.05);
    const step=mode==='unattended'?60:12,limit=(sequence?600:wave===3?300:wave===15?180:180)*60/step;
-   const endWave=sequence?(wave===1?5:wave===6?10:14):wave;
+   const boundaries=q.campaignBoundaries().map(chapter=>chapter.start);
+   if(sequence&&(!boundaries.includes(wave)||wave===15))throw Error('Sequence must begin at a multi-wave chapter start');
+   const endWave=sequence?boundaries.find(start=>start>wave)-1:wave;
    const targets=new Map(),samples=[];
    let travel=0,lastX=q.snap().dragon.x,peakX=0,minX=lastX,maxX=lastX,schoolMinimum=100,termination=null;
    for(let tick=0;tick<=limit;tick++){

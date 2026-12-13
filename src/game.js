@@ -12,7 +12,7 @@ import {DEFENSE_REAR_Z,projectDefensePoint,createDefenseProjectionCache,projecte
 import {createWorldStorm,stormSurfaceWetness} from './rendering/world-storm.js';
 import {constantStormLaunch,crossEntryHeight,meteorWorldTop,pendingStorm,stormRegion} from './simulation/meteor-storm-plan.js';
 import {planEscortMeteor} from './simulation/escort-flight.js';
-import {campaignBreathReach,createPatrolDefense,selectPatrolRoof} from './simulation/patrol-defense.js';
+import {campaignBreathReach,createPatrolDefense,patrolShieldAward,selectPatrolRoof} from './simulation/patrol-defense.js';
 import {chooseMeteorTarget} from './simulation/meteor-target.js';
 import {fireballMeteorDamage,meteorSplitPlan,openingMeteorWave,getWave1SpawnConfig,MAX_PLAYABLE_METEORS} from './simulation/fireball-balance.js';
 import {selectMeteorWarning} from './simulation/meteor-warning.js';
@@ -3915,7 +3915,8 @@ function updateMeteorRadar(dt){
  const finitePoint=p=>p&&[p.x,p.y,p.z].every(Number.isFinite);
  c.fillStyle='#9be8f0';c.font='bold 12px sans-serif';
  const schoolX=(schoolBounds.min.x+schoolBounds.max.x)/2;
- if(forecast&&forecast.eta<=5.5){
+ const regionalWarning=forecast&&forecast.eta<=10;
+ if(regionalWarning){
   c.fillStyle='#ffb65b48';
   for(const region of forecast.regions){
    const start=px(schoolX+region.offset-region.radius),end=px(schoolX+region.offset+region.radius);
@@ -3956,7 +3957,7 @@ function updateMeteorRadar(dt){
  if(priorityMark){c.strokeStyle='#fff2ce';c.beginPath();c.arc(priorityMark.x,priorityMark.y,priorityMark.radius+5,0,Math.PI*2);c.stroke();}
  c.fillStyle='#e5f4ff';c.font='12px sans-serif';
  if(warning){c.fillText(warning.label+' IMPACT',12,25);c.fillText(Math.ceil(warning.eta)+'s',135,25);}
- if(forecast&&forecast.eta<=5.5){
+ if(regionalWarning){
   const sector=forecast.regions.find(region=>region.offset);
   const label=sector?sector.label.toUpperCase():'WAVE '+forecast.wave;
   c.textAlign='center';c.fillText(label+' · STORM IN '+Math.ceil(forecast.eta)+'s',W/2,27);c.textAlign='left';
@@ -4383,6 +4384,15 @@ function registerIntercept(m,rally=rallyLoop){
   score+=100;
   message('EARLY '+m.patrolRegion.toUpperCase()+' INTERCEPT +100 PTS');
  }
+ const progress=waveStats.at(-1);
+ if(patrolCampaign()&&progress&&!progress.patrolShieldEarned&&m.patrolRegion&&m.encounterStage==='parent'&&m.mesh){
+  const seconds=patrolShieldAward(readCampaignDifficulty(),timeToImpact,Math.abs(dragon.position.x-m.mesh.position.x));
+  if(seconds){
+   progress.patrolShieldEarned=true;
+   schoolShieldUntil=Math.max(schoolShieldUntil,elapsed+seconds);
+   message('PATROL INTERCEPT — TECH FREIRE SHIELD ACTIVE');
+  }
+ }
  if(interceptionStreak>=5){sessionStats.powerups++;interceptionStreak=0;rapidFireUntil=elapsed+4;message('5 INTERCEPTIONS — MACHINE-GUN FLAME 4s');sound('bonus');}
  updatePowerHud();
 }
@@ -4647,6 +4657,7 @@ function addBarrageRock({stage,size,hp,powerup,barrage},position,vel,target,pare
  return meteor;
 }
 
+const patrolRoofsClaimed=new Set();
 function launchBarrageRock(entry){
  const region=stormRegion(wave,entry);
  const schoolX=(schoolBounds.min.x+schoolBounds.max.x)/2;
@@ -4657,8 +4668,11 @@ function launchBarrageRock(entry){
   target.x+=entry.side*(entry.barrage+1);
   target.y=schoolBounds.max.y;
  }else if(entry.lane==='block'){
-  const building=selectPatrolRoof(neighborhood.targetBuildings,neighborhood.park13?.collisionParcels??[],centerX,region.radius,containsParcel);
-  if(building)target.set(building.x,building.h,building.z);
+  const building=selectPatrolRoof(neighborhood.targetBuildings,neighborhood.park13?.collisionParcels??[],centerX,region.radius,containsParcel,patrolRoofsClaimed);
+  if(building){
+   patrolRoofsClaimed.add(building.id);
+   target.set(building.x,building.h,building.z);
+  }
  }
  const launch=constantStormLaunch(entry,target,easyMode());
  const position=new THREE.Vector3(launch.position.x,launch.position.y,launch.position.z);
@@ -4698,6 +4712,7 @@ function splitBarrageRock(m){
 function beginMeteorEncounter(){
  meteorAlert.hidden=true;
  wave1SpawnIndex=0;
+ patrolRoofsClaimed.clear();
  if(meteorEncounterImpacts)meteorEncounterImpacts.length=0;
  meteorEncounter=createMeteorEncounter(wave,readCampaignDifficulty());
  patrolDefense.beginWave(wave,readCampaignDifficulty(),meteorEncounter?.entries.filter(entry=>entry.lane==='block').length??0,[dragon.position.x,dragon.position.y]);

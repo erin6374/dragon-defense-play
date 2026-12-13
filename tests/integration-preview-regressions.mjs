@@ -11,7 +11,7 @@ import {barrageLaunchArguments} from '../src/simulation/meteor-dd04-adapter.js';
 import {createWorldStorm,stormSurfaceWetness} from '../src/rendering/world-storm.js';
 import {createCrowdRenderer} from '../src/rendering/crowd-renderer.js';
 import {buildPerson,animatePerson} from '../src/rendering/realistic-vehicles.js';
-import {campaignBreathReach,createPatrolDefense,selectPatrolRoof} from '../src/simulation/patrol-defense.js';
+import {campaignBreathReach,createPatrolDefense,patrolShieldAward,selectPatrolRoof} from '../src/simulation/patrol-defense.js';
 import {resolveFlightProfile,stepAirFlight} from '../src/dragon/paulo-flight.js';
 const root=new URL('../',import.meta.url);
 const read=path=>readFileSync(new URL(path,root),'utf8');
@@ -65,6 +65,19 @@ test('Broad Street patrol covers both corridor ends beyond a single firing posit
   assert.ok(roof&&Math.abs(roof.x-x)<43,'No owned roof in '+name);
   assert.ok(parcels.containsParcel(roof,roof.x,roof.z));
  }
+ const repeated=stormRegion(6,{barrage:3,lane:'block'});
+ const select=claimed=>selectPatrolRoof(list,[],repeated.offset,repeated.radius,parcels.containsParcel,claimed);
+ const first=select(new Set()),second=select(new Set([first.id]));
+ assert.notEqual(second.id,first.id);
+ assert.ok(Math.abs(second.x-repeated.offset)<repeated.radius);
+ assert.ok(parcels.containsParcel(second,second.x,second.z));
+});
+test('A close early regional interception earns a difficulty-scaled school shield',()=>{
+ assert.equal(patrolShieldAward('normal',3,105),20);
+ assert.equal(patrolShieldAward('normal',2.99,50),0);
+ assert.equal(patrolShieldAward('normal',8,105.1),0);
+ assert.equal(patrolShieldAward('hard',3,80),0);
+ assert.ok(patrolShieldAward('easy',4,80)>patrolShieldAward('hard',4,80));
 });
 test('Patrol integrity budgets actual impacts per root and owner, with chapter carryover and repair',()=>{
  for(const difficulty of ['easy','normal','hard']){

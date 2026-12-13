@@ -1,11 +1,5 @@
-name: DD03 v3-009 patrol calibration
+name: DD03 patrol calibration
 on:
-  push:
-    branches: [candidate/dd03-fc-playable]
-    paths:
-      - 'qa/dd03-patrol-calibration.mjs'
-      - 'src/simulation/patrol-defense.js'
-      - '.github/workflows/dd03-patrol-calibration.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +20,9 @@ jobs:
             waves: '1'
             sequence: chapter
           - difficulty: easy
+            waves: '3'
+            sequence: chapter
+          - difficulty: easy
             waves: '6'
             sequence: chapter
           - difficulty: easy
@@ -35,6 +32,9 @@ jobs:
             waves: '1'
             sequence: chapter
           - difficulty: normal
+            waves: '3'
+            sequence: chapter
+          - difficulty: normal
             waves: '6'
             sequence: chapter
           - difficulty: normal
@@ -42,6 +42,9 @@ jobs:
             sequence: chapter
           - difficulty: hard
             waves: '1'
+            sequence: chapter
+          - difficulty: hard
+            waves: '3'
             sequence: chapter
           - difficulty: hard
             waves: '6'

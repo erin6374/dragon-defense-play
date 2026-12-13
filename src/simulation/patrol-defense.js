@@ -1,18 +1,25 @@
 // Percentage-point budget per fully undefended wave, not a damage multiplier.
 const BLOCK_BUDGET={easy:50,normal:70,hard:85};
 const BREATH_REACH={easy:155,normal:125,hard:110};
+const PATROL_SHIELD_SECONDS={easy:22,normal:20,hard:17};
 
 export function campaignBreathReach(difficulty){
  return BREATH_REACH[difficulty]??BREATH_REACH.normal;
 }
 
-export function selectPatrolRoof(buildings,expansion,center,radius,containsParcel){
- function closest(collection,viewersOnly){
+export function patrolShieldAward(difficulty,secondsToImpact,horizontalDistance){
+ if(secondsToImpact<(difficulty==='hard'?4:3)||horizontalDistance>105)return 0;
+ return PATROL_SHIELD_SECONDS[difficulty]??PATROL_SHIELD_SECONDS.normal;
+}
+
+export function selectPatrolRoof(buildings,expansion,center,radius,containsParcel,claimed){
+ function closest(collection,viewersOnly,reach,unclaimed){
   let roof=null,minimum=Infinity;
   for(const building of collection){
    const {x,z,damage=0}=building;
    const dx=Math.abs(x-center);
-   if(damage>.5||dx>=radius||z<=-62||z>46||viewersOnly&&building.background||!containsParcel(building,x,z))continue;
+   if(damage>.5||building.fullCollapseReconciled||dx>=reach||z<=-86||z>46||viewersOnly&&building.background||
+      unclaimed&&claimed?.has(building.id)||!containsParcel(building,x,z))continue;
    const score=dx+Math.abs(z-8)*.65+damage*40;
    if(score<minimum){roof=building;minimum=score;}
   }
@@ -20,7 +27,10 @@ export function selectPatrolRoof(buildings,expansion,center,radius,containsParce
  }
  // Prefer authored foreground parcels, then detailed expansion facades.
  // Surveyed district parcels cover corridor segments beyond those footprints.
- return closest(buildings,true)??closest(expansion,true)??closest(buildings,false);
+ const near=Math.min(43,radius);
+ return closest(buildings,true,near,true)??closest(expansion,true,near,true)??closest(buildings,false,near,true)??
+  closest(buildings,false,radius,true)??closest(expansion,true,radius,true)??
+  closest(buildings,false,radius,false)??closest(expansion,true,radius,false);
 }
 
 // A scheduled block root owns one share of the wave budget. All its
