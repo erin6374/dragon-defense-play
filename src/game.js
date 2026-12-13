@@ -2520,7 +2520,7 @@ function patrolCampaign(){
 }
 function recordPatrolDamage(meteor,building,before){
  if(!meteor?.patrolRegion||!patrolCampaign())return;
- patrolDefense.record(building,before,meteor.patrolRegion);
+ patrolDefense.record(building,before,meteor.patrolRegion,{id:meteor.id,rootId:meteor.patrolRootId??meteor.id,size:meteor.size,rootSize:meteor.patrolRootSize??meteor.size,stage:meteor.encounterStage});
  const {health}=patrolDefense.snapshot(readCampaignDifficulty());
  updateNeighborhoodGauge(shownPhysicalHealth??100,health);
  if(health===0)gameOver('block');
@@ -3699,7 +3699,7 @@ const waveStats=[];
 // Rolling frame-time samples for actual playtest comparisons; samples are bounded.
 const playtestFrameMs=[];let peakDrawCalls=0;const stallEvents=[];
 function playtestPercentile(p){if(!playtestFrameMs.length)return null;const sorted=[...playtestFrameMs].sort((a,b)=>a-b);return +(sorted[Math.min(sorted.length-1,Math.floor((sorted.length-1)*p))]).toFixed(1);}
-function telemetrySnapshot(){const arch=expandedArchitecture.snapshot(),r02=expandedArchitecture.authoredStats().r02,exported=Date.now();return {version:GAME_VERSION,build:BUILD_ID,provenance:{schemaVersion:1,package:packageProvenance.snapshot(),client:clientProvenance(navigator.userAgent),renderer:{...startupRenderer,software:startupRenderer.status==='unmasked'||startupRenderer.software===true?startupRenderer.software:null},launchFlags:launchProvenance(previewOptions),architecture:{state:arch.state,expandedActive:arch.state==='ready',admittedExpandedRecords:arch.state==='ready'?arch.renderedIds.length:0,legacyMappedDamageOwners:northBroadModels.entries.length,a04Active:arch.state==='ready'&&r02.enabled===true,a04ReplacementGroups:arch.state==='ready'?(r02.replaced??0):0,visibleSectors:arch.visibleSectors,runtimeExclusions:arch.runtimeExclusions},features:{perf01:!!perf01,perf07Corridor:!!corridorDraw,visualWorld:visualWorldEnabled},outcome:sessionOutcome??{kind:active?'in-progress':'not-started-or-ended-without-result',wave},timing:sessionTiming({start:sessionStats.start,exported,elapsed,frames:sessionStats.frames,frameSeconds:sessionStats.frameTimeTotal,samples:playtestFrameMs.length,stalls:stallEvents.length})},loop:rallyRecoveryChoice?'rally-recovery':rallyLoop?'rally':'standard',difficulty:readCampaignDifficulty()||'normal',flightProfile,blockIntegrity:patrolDefense.snapshot(readCampaignDifficulty()),graphics:visualPreset,durationSeconds:Math.round(elapsed),wave,score,schoolHealth:hp,dragonLives,...sessionStats,accuracy:sessionStats.shots?+(sessionStats.intercepts/sessionStats.shots).toFixed(3):0,waves:waveStats,performance:{bimBatch:window.__DD_BIM_BATCH||null,averageFPS:sessionStats.frameTimeTotal?+(sessionStats.frames/sessionStats.frameTimeTotal).toFixed(1):null,p95FrameMs:playtestPercentile(.95),p99FrameMs:playtestPercentile(.99),peakDrawCalls,sampleCount:playtestFrameMs.length,
+function telemetrySnapshot(){const arch=expandedArchitecture.snapshot(),r02=expandedArchitecture.authoredStats().r02,exported=Date.now();return {version:GAME_VERSION,build:BUILD_ID,provenance:{schemaVersion:1,package:packageProvenance.snapshot(),client:clientProvenance(navigator.userAgent),renderer:{...startupRenderer,software:startupRenderer.status==='unmasked'||startupRenderer.software===true?startupRenderer.software:null},launchFlags:launchProvenance(previewOptions),architecture:{state:arch.state,expandedActive:arch.state==='ready',admittedExpandedRecords:arch.state==='ready'?arch.renderedIds.length:0,legacyMappedDamageOwners:northBroadModels.entries.length,a04Active:arch.state==='ready'&&r02.enabled===true,a04ReplacementGroups:arch.state==='ready'?(r02.replaced??0):0,visibleSectors:arch.visibleSectors,runtimeExclusions:arch.runtimeExclusions},features:{perf01:!!perf01,perf07Corridor:!!corridorDraw,visualWorld:visualWorldEnabled},outcome:sessionOutcome??{kind:active?'in-progress':'not-started-or-ended-without-result',wave},timing:sessionTiming({start:sessionStats.start,exported,elapsed,frames:sessionStats.frames,frameSeconds:sessionStats.frameTimeTotal,samples:playtestFrameMs.length,stalls:stallEvents.length})},loop:rallyRecoveryChoice?'rally-recovery':rallyLoop?'rally':'standard',difficulty:readCampaignDifficulty()||'normal',flightProfile,blockIntegrity:patrolDefense.snapshot(readCampaignDifficulty()),neighborhoodDamageWaves:patrolDefense.report(),graphics:visualPreset,durationSeconds:Math.round(elapsed),wave,score,schoolHealth:hp,dragonLives,...sessionStats,accuracy:sessionStats.shots?+(sessionStats.intercepts/sessionStats.shots).toFixed(3):0,waves:waveStats,performance:{bimBatch:window.__DD_BIM_BATCH||null,averageFPS:sessionStats.frameTimeTotal?+(sessionStats.frames/sessionStats.frameTimeTotal).toFixed(1):null,p95FrameMs:playtestPercentile(.95),p99FrameMs:playtestPercentile(.99),peakDrawCalls,sampleCount:playtestFrameMs.length,
   staticStreetBatch:streetBatchStats,cityExtensionProps:cityExtensions.propsEstimate,parkedCars:parkedCars.length,neighborhoodBatches:neighborhood.batchStats,skyline:skylineBackdrop.getStats(),vehiclePool:vehiclePoolStats,meteorAssets:rockStats,blastPool:blastStats,
   adaptiveResolution:+adaptiveResolution.toFixed(2),adaptiveAdjustments,maxRenderFPS,
   performanceLab:performanceLab.export(),captureLab: {history:captureLab.history()},frameHealth:frameHealth.summary(),
@@ -4666,7 +4666,7 @@ function launchBarrageRock(entry){
  const meteor=addBarrageRock(entry,position,vel,target);
  meteor.constantFlight=true;
  meteor.forecastRegion=region.label;
- if(entry.lane==='block')meteor.patrolRegion=region.label;
+ if(entry.lane==='block'){meteor.patrolRegion=region.label;meteor.patrolRootId=meteor.id;meteor.patrolRootSize=meteor.size;}
  meteor.originY=meteorWorldTop;
  if(entry.stage==='parent')meteorEncounter.admittedParents=(meteorEncounter.admittedParents??0)+1;
  return true;
@@ -4683,7 +4683,7 @@ function splitBarrageRock(m){
   const vel=new THREE.Vector3(m.vel.x*.45+side*2.7,-plan.speed,m.vel.z*.45);
   const target=origin.clone().addScaledVector(vel,Math.max(0,origin.y-.7)/plan.speed);
   const child=addBarrageRock({...plan,barrage:m.barrage},origin,vel,target,m.id);
-  child.patrolRegion=m.patrolRegion;
+  child.patrolRegion=m.patrolRegion;child.patrolRootId=m.patrolRootId;child.patrolRootSize=m.patrolRootSize;
   childIds.push(child.id);
  }
  if(showcaseDisaster&&performanceLab.isEnabled('particles'))barrageBreakupPresenter.present({
@@ -4700,6 +4700,7 @@ function beginMeteorEncounter(){
  wave1SpawnIndex=0;
  if(meteorEncounterImpacts)meteorEncounterImpacts.length=0;
  meteorEncounter=createMeteorEncounter(wave,readCampaignDifficulty());
+ patrolDefense.beginWave(wave,readCampaignDifficulty(),meteorEncounter?.entries.filter(entry=>entry.lane==='block').length??0,[dragon.position.x,dragon.position.y]);
  remaining=meteorEncounter?.entries.length??26;
  spawnTimer=meteorEncounter?.entries[0].time??.95;
 }
@@ -5409,7 +5410,7 @@ document.getElementById('campaign-continue')?.addEventListener('click',closeChap
 function resetChapterTrafficAndCrowd(immediate=false){for(let i=helicopters.length-1;i>=0;i--){if(helicopters[i].crashing)continue;retireHelicopter(helicopters[i]);helicopters.splice(i,1);}helicopterLightPool.reset();if(immediate){for(const c of cars)recycleCar(c);cars.length=0;}else{for(const c of cars){c.exiting=true;c.speed=Math.max(c.speed,22);}}for(const p of crowd)scene.remove(p.g);crowd.length=0;carTimer=.2;crowdTimer=1.0;helicopterTimer=7;seedChapterTrafficAndCrowd(wave<=5?1:wave<=10?2:wave<=14?3:4);}
 function applyResidualChapterDamage(){
  // Rebuild the block only AFTER the cinematic. Leave a few visibly damaged facades.
- clearFires(); neighborhood.restore();patrolDefense.reset();northBroadModels?.restore?.();schoolReconstruction?.reset?.();setInspectionCamera('street');
+ patrolDefense.reconstruct();clearFires(); neighborhood.restore();northBroadModels?.restore?.();schoolReconstruction?.reset?.();setInspectionCamera('street');
  for(const b of [...neighborhood.targetBuildings].filter(b=>!b.school).slice(3,6))
   neighborhood.city.forceDamage?.(b,.07+Math.random()*.045);
  schoolDamage=0;hp=100;schoolRubblePlaced=false;settledRubble.length=0;rubbleDirty=false;rubblePool.clear();
@@ -5603,6 +5604,7 @@ function observeProgressionGate(){
 }
 
 function updateWaveProgress(dt,rally=rallyLoop){
+ if(active&&!paused&&patrolCampaign()&&!chapterSettlement.active)patrolDefense.travel(dragon.position.x,dragon.position.y);
  if(freeFlightMode||trainingMissions?.isActive()||chapterSettlement.active||!active||paused)return;
  if(tacticalTrialActive){updateTacticalTrial(dt);return;}
  const chapterEnd=isChapterEnd(wave);
@@ -5719,6 +5721,7 @@ function reset(){worldStorm.reset();patrolDefense.reset();patrolDiagnosticDefeat
 function gameOver(reason=hp<=0?'school':dragonLives<=0?'dragon':'defense'){
  if(freeFlightMode||!active)return;
  if(reason===patrolDiagnosticDefeat)return;
+ patrolDefense.closeWave('defeat:'+reason);
  meteorAlert.hidden=true;
  if(reason==='school'&&schoolDamage<1){schoolDamage=1;syncStructuralDamage();}
  active=false;
@@ -9204,6 +9207,7 @@ window.__DD_QA={snap,
     const baseline=measure(Infinity);return {baseline,optimized:measure(roof)};
    })};
   },
+  patrolEvidence:()=>patrolDefense.report(),
   stormState:()=>({wave,clock:meteorEncounter?.clock??null,worldTop:meteorWorldTop,forecast:pendingStorm(meteorEncounter,wave),patrol:patrolDefense.snapshot(readCampaignDifficulty()),
    weather:worldStorm.snapshot(),wetness:stormSurfaceWetness.value,
    roots:meteors.filter(m=>m.forecastRegion).map(m=>({id:m.id,region:m.forecastRegion,originY:m.originY,position:m.mesh.position.toArray(),velocity:m.vel.toArray(),target:m.target.toArray()})),

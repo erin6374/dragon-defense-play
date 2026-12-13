@@ -1,4 +1,5 @@
-const BLOCK_BUDGET={easy:1.98,normal:1.9,hard:1.75};
+// Percentage-point budget per fully undefended wave, not a damage multiplier.
+const BLOCK_BUDGET={easy:50,normal:70,hard:85};
 const BREATH_REACH={easy:155,normal:125,hard:110};
 
 export function campaignBreathReach(difficulty){
@@ -22,27 +23,85 @@ export function selectPatrolRoof(buildings,expansion,center,radius,containsParce
  return closest(buildings,true)??closest(expansion,true)??closest(buildings,false);
 }
 
+// A scheduled block root owns one share of the wave budget. All its
+// descendants share that cap; smaller fragments contribute by relative volume.
+// An owner is weighted equally across legacy and expansion representations,
+// using the actual authored damage fraction expected for that representation.
+// No owner may consume more than half a wave's budget (except a one-root wave).
 export function createPatrolDefense(){
- const owners=new Map();
- function record(building,before,region){
-  const loss=Math.max(0,building.damage-before);
-  if(!loss)return;
-  const entry=owners.get(building)??{region,building,loss:0,referenceDamage:building.expansion?.15:.5};
-  entry.loss=Math.min(entry.loss,before)+loss;
-  owners.set(building,entry);
+ const owners=new Map(),history=[];
+ let current=null;
+ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ function reconcile(entry,actual=entry.building.damage){
+  if(actual<entry.lastDamage-1e-9){
+   const removed=entry.lastDamage-actual;
+   const ratio=entry.lastDamage>0?clamp(actual/entry.lastDamage,0,1):0;
+   const restored=entry.points*(1-ratio);
+   entry.points*=ratio;entry.physical*=ratio;
+   if(current)current.repairs.push({owner:entry.id,physical:removed,points:restored});
+  }
+  entry.lastDamage=actual;
+ }
+ function integrity(){
+  let points=0,physicalDamage=0;
+  const regions={};
+  for(const entry of owners.values()){
+   reconcile(entry);points+=entry.points;physicalDamage+=entry.physical;
+   regions[entry.region]=(regions[entry.region]??0)+entry.physical;
+  }
+  return {health:clamp(Math.round(100-points),0,100),integrity:clamp(100-points,0,100),loss:points,physicalDamage,regions,
+   damagedBuildings:[...owners.values()].filter(e=>e.physical>1e-9).length};
+ }
+ function closeWave(reason='next-wave'){
+  if(!current)return;
+  current.end=integrity().integrity;current.termination=reason;
+  history.push(current);current=null;
+ }
+ function beginWave(wave,difficulty,scheduledRoots,position){
+  closeWave();
+  const budget=BLOCK_BUDGET[difficulty]??BLOCK_BUDGET.normal;
+  current={wave,difficulty,budget,scheduledRoots,start:integrity().integrity,end:null,spent:0,travel:0,verticalTravel:0,
+   lastPosition:position??null,roots:new Map(),ownerSpent:new Map(),impacts:new Map(),repairs:[],termination:null};
+ }
+ function record(building,before,region,meteor){
+  if(!current||!meteor||!Number.isFinite(before)||!Number.isFinite(building.damage))return;
+  const delta=Math.max(0,building.damage-before);
+  let owner=owners.get(building);
+  if(owner)reconcile(owner,before);
+  if(delta<=0){if(owner)reconcile(owner);return;}
+  if(!owner){
+   owner={building,id:String(building.id??building.name??'owner-'+owners.size),region,points:0,physical:0,lastDamage:before};
+   owners.set(building,owner);
+  }
+  owner.physical+=delta;owner.lastDamage=building.damage;
+  const root=meteor.rootId??meteor.id, id=meteor.id;
+  const key=JSON.stringify([id,owner.id]);
+  const impact=current.impacts.get(key)??{meteor:id,root,owner:owner.id,region,stage:meteor.stage,size:meteor.size,physical:0,points:0,before,after:before};
+  const share=current.budget/Math.max(1,current.scheduledRoots);
+  const rootSpent=current.roots.get(root)??0,ownerSpent=current.ownerSpent.get(owner.id)??0;
+  const reference=building.expansion?.15:.5;
+  const fraction=clamp((meteor.size/Math.max(meteor.size,meteor.rootSize))**3,0,1);
+  const charge=Math.max(0,Math.min(share*delta/reference*fraction,share*fraction-impact.points,
+   share-rootSpent,current.budget/Math.min(2,Math.max(1,current.scheduledRoots))-ownerSpent,current.budget-current.spent));
+  current.spent+=charge;current.roots.set(root,rootSpent+charge);current.ownerSpent.set(owner.id,ownerSpent+charge);
+  owner.points+=charge;impact.physical+=delta;impact.points+=charge;impact.after=building.damage;
+  current.impacts.set(key,impact);
+ }
+ function travel(x,y){
+  if(!current||![x,y].every(Number.isFinite))return;
+  if(current.lastPosition){current.travel+=Math.abs(x-current.lastPosition[0]);current.verticalTravel+=Math.abs(y-current.lastPosition[1]);}
+  current.lastPosition=[x,y];
  }
  function snapshot(difficulty){
-  const regions={};
-  let physicalDamage=0,loss=0;
-  for(const entry of owners.values()){
-   const survivingLoss=Math.min(entry.building.damage,entry.loss);
-   physicalDamage+=survivingLoss;
-   loss+=survivingLoss/entry.referenceDamage;
-   regions[entry.region]=(regions[entry.region]??0)+survivingLoss;
-  }
-  const budget=BLOCK_BUDGET[difficulty]??BLOCK_BUDGET.normal;
-  const health=Math.max(0,Math.ceil((1-loss/budget)*100-1e-8));
-  return {health,loss,physicalDamage,budget,regions,damagedBuildings:[...owners.values()].filter(entry=>entry.building.damage>0).length};
+  return {...integrity(),budget:current?.budget??BLOCK_BUDGET[difficulty]??BLOCK_BUDGET.normal,
+   wave:current?{wave:current.wave,start:current.start,spent:current.spent,scheduledRoots:current.scheduledRoots}:null};
  }
- return {record,snapshot,reset:()=>owners.clear()};
+ function exportWave(w){
+  const {roots,ownerSpent,impacts,lastPosition,...data}=w;
+  return {...data,end:w.end??integrity().integrity,impacts:[...impacts.values()],rootPoints:Object.fromEntries(roots),buildingPoints:Object.fromEntries(ownerSpent)};
+ }
+ function report(){return [...history.map(exportWave),...(current?[exportWave(current)]:[])];}
+ function reconstruct(){closeWave('chapter-reconstruction');owners.clear();}
+ function reset(){owners.clear();history.length=0;current=null;}
+ return {record,snapshot,beginWave,closeWave,travel,report,reconstruct,reset};
 }

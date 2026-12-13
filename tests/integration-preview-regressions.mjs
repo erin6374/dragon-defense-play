@@ -66,19 +66,40 @@ test('Broad Street patrol covers both corridor ends beyond a single firing posit
   assert.ok(parcels.containsParcel(roof,roof.x,roof.z));
  }
 });
-test('Patrol integrity only loses actual physical building damage and respects repairs',()=>{
- const patrol=createPatrolDefense();
- const first={damage:.2},second={damage:.2};
- patrol.record(first,.2,'York');
+test('Patrol integrity budgets actual impacts per root and owner, with chapter carryover and repair',()=>{
+ for(const difficulty of ['easy','normal','hard']){
+  for(let wave=1;wave<=14;wave++){
+   const patrol=createPatrolDefense(),roots=createMeteorEncounter(wave,difficulty).entries.filter(e=>e.lane==='block');
+   const budget={easy:50,normal:70,hard:85}[difficulty];
+   patrol.beginWave(wave,difficulty,roots.length,[0,0]);
+   roots.forEach((root,i)=>{
+    const building={id:'owner-'+i,damage:0,expansion:i%2===1};
+    const m={id:i+1,rootId:i+1,size:root.size,rootSize:root.size,stage:'parent'};
+    const fraction=building.expansion?.15:.5;
+    for(let step=0;step<10;step++){const before=building.damage;building.damage+=fraction/10;patrol.record(building,before,'region',m);}
+   });
+   assert.ok(Math.abs(patrol.snapshot(difficulty).integrity-(100-budget))<1e-7);
+   assert.equal(patrol.report()[0].impacts.length,roots.length);
+  }
+ }
+ const patrol=createPatrolDefense(),b={id:'one',damage:0},other={id:'two',damage:0};
+ const root={id:1,rootId:1,size:12,rootSize:12,stage:'parent'};
+ patrol.beginWave(1,'normal',2,[0,0]);patrol.record(b,0,'York',root);
  assert.equal(patrol.snapshot('normal').health,100);
- first.damage=.7;patrol.record(first,.2,'York');
- second.damage=.7;patrol.record(second,.2,'Diamond');
- assert.equal(patrol.snapshot('normal').health,0);
- assert.equal(patrol.snapshot('hard').health,0);
- assert.ok(Math.abs(patrol.snapshot('normal').physicalDamage-1)<1e-8);
- first.damage=0;patrol.record(first,.7,'York');
- assert.equal(patrol.snapshot('normal').health,48);
- patrol.reset();assert.equal(patrol.snapshot('normal').health,100);
+ b.damage=.5;patrol.record(b,0,'York',root);assert.equal(patrol.snapshot('normal').health,65);
+ b.damage=1;patrol.record(b,.5,'York',{...root,id:2,rootId:2});assert.equal(patrol.snapshot('normal').health,65);
+ b.damage=.5;assert.ok(Math.abs(patrol.snapshot('normal').integrity-82.5)<1e-8);
+ patrol.travel(20,15);patrol.beginWave(2,'normal',2,[20,15]);
+ other.damage=.5;patrol.record(other,0,'Diamond',{...root,id:3,rootId:3});
+ assert.ok(Math.abs(patrol.snapshot('normal').integrity-47.5)<1e-8);
+ assert.equal(patrol.report()[0].travel,20);assert.equal(patrol.report()[0].repairs.length,1);
+ patrol.reconstruct();assert.equal(patrol.snapshot('normal').health,100);assert.equal(patrol.report().length,2);
+ patrol.reset();assert.equal(patrol.report().length,0);
+ const fragments=createPatrolDefense();fragments.beginWave(1,'normal',2,[0,0]);
+ const shard={id:11,rootId:10,size:4.2,rootSize:12,stage:'shard'};
+ const a={id:'a',damage:.5},c={id:'c',damage:.5};
+ fragments.record(a,0,'York',shard);fragments.record(c,0,'York',{...shard,id:12});
+ assert.ok(fragments.snapshot('normal').integrity>95);
 });
 test('Classic, assisted and momentum respond differently to release, dive and braking',()=>{
  assert.equal(resolveFlightProfile('other'),'classic');

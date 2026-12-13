@@ -242,15 +242,17 @@ try{
   }finally{await page.close();}
  });
  await check('Unopposed defeat reaches Play Again and resets the real encounter',async()=>{
-  const page=await start(candidate,14,'hard');
+  const page=await start(candidate,1,'normal');
   try{
-   let state;
+   let state,firstEnd=null;
    for(let tick=0;tick<100;tick++){
     state=await step(page,120);
+    if(state.wave===2&&firstEnd===null)firstEnd=await page.evaluate(()=>window.__DD_QA.patrolEvidence()[0]);
     if(!state.active)break;
    }
    assert.equal(state.active,false);
    assert.equal(state.defeatAftermath.reason,'block');
+   assert.ok(firstEnd&&firstEnd.end>=20&&firstEnd.end<=45,'First undefended Normal wave should survive around 30%: '+JSON.stringify(firstEnd));
    assert.equal(await page.evaluate(()=>window.__DD_QA.stormState().patrol.health),0);
    assert.ok(state.hp>0&&state.dragon.lives>0);
    await awaitDefeatResults(page);
@@ -258,9 +260,9 @@ try{
    await capture(page,'defeat');
    await page.click('#again');
    const retry=await step(page,61);
-   assert.equal(retry.wave,14);assert.equal(retry.hp,100);assert.equal(retry.dragon.lives,3);
+   assert.equal(retry.wave,1);assert.equal(retry.hp,100);assert.equal(retry.dragon.lives,3);
    assert.equal(await page.evaluate(()=>window.__DD_QA.stormState().patrol.health),100);
-   assert.equal(retry.meteorEncounter.pending,21);assert.equal(retry.meteorEncounter.announced,1);
+   assert.equal(retry.meteorEncounter.pending,6);assert.equal(retry.meteorEncounter.announced,1);
    return {defeat:{wave:state.wave,hp:state.hp,lives:state.dragon.lives,time:round(state.elapsed)},retry:{wave:retry.wave,hp:retry.hp,lives:retry.dragon.lives,pending:retry.meteorEncounter.pending}};
   }finally{await page.close();}
  });
