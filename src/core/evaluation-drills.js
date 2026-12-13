@@ -1,6 +1,6 @@
 import {damageStages,evaluationSeed} from './evaluation-scenarios.js';
 import {districtSource,districtViews} from './evaluation-district-views.js';
-import {projectDefensePoint} from '../simulation/defense-zone.js';
+import {leadDefenseTarget} from '../simulation/defense-zone.js';
 import {isBroadRoad} from '../simulation/road-corridors.js';
 import {verifyRescueFrame} from './evaluation-rescue-trace.js';
 import {CAMERA_MODES,CAMERA_MODE_ORDER} from '../rendering/adaptive-camera.js';
@@ -49,21 +49,8 @@ export function createEvaluationDrills(host){
   return true;
  }
  function aimAtMeteor(meteor,speed=64){
-  const muzzle=host.breathMuzzle();
-  const target=camera.position.clone(),projected=target.clone();
-  let first=0,last=3.8;
-  function distanceAt(seconds){
-   target.set(meteor.x+(meteor.vx??0)*seconds,meteor.y+(meteor.vy??0)*seconds,meteor.z+(meteor.vz??0)*seconds);
-   projectDefensePoint(target,camera.position,projected);
-   return muzzle.distanceTo(projected);
-  }
-  if(distanceAt(last)>speed*last)return false;
-  for(let i=0;i<20;i++){
-   const middle=(first+last)/2;
-   if(distanceAt(middle)>speed*middle)first=middle;else last=middle;
-  }
-  distanceAt(last);
-  return aim(projected.toArray());
+  const point=camera.position.clone();
+  return leadDefenseTarget(meteor,host.breathMuzzle(),camera.position,point,speed,speed===120?1.2:3.8)&&aim(point.toArray());
  }
 
  const drills={
@@ -403,6 +390,7 @@ export function createEvaluationDrills(host){
    const samples=[],phases=new Set(),escortSpeeds=new Map();
    let crewId=null,previous=null,nextPower=0;
    await show(71,{
+    dt:telemetry().provenance.renderer.software===true?.12:undefined,
     before:({index})=>{
      const s=host.rescueFrame();
      if(!s.activeGame)return;
@@ -452,12 +440,15 @@ export function createEvaluationDrills(host){
    release();
    assert(previous?.totalEscaped===1&&previous.retirementReason==='outside-player-view','Safe departure incomplete, last phase '+previous?.phase);
    assert(samples.every(s=>s.aircraftId===crewId),'Foreground aircraft identity changed');
+   const escortInterceptions=qa.combatEvidence().contacts.filter(contact=>contact.escort&&contact.hp<=0);
+   trace('escort-projectile-contacts',escortInterceptions);
    assert(samples.some(s=>s.phase==='approach'&&!s.inFrustum&&s.departure.visible)&&escortSpeeds.size>0,
     'Missing off-screen arrival or escort meteor evidence');
+   assert(escortInterceptions.length>0,'No escort meteor was intercepted by player fire');
    for(const phase of ['approach','loading','escort'])
     assert(samples.some(s=>s.phase===phase&&s.inFrustum&&s.departure.visible),'Phase missing in normal player view: '+phase);
    assert(samples.some(s=>s.departure.active&&s.inFrustum&&s.departure.visible),'No visible post-reward departure');
-   return {aircraftId:crewId,samples,escortMeteorSpeeds:[...escortSpeeds.values()],outcome:previous.retirementReason};
+   return {aircraftId:crewId,samples,escortMeteorSpeeds:[...escortSpeeds.values()],escortInterceptions,outcome:previous.retirementReason};
   },
   async 'rescue-failure'({show,mark}){
    reset(7);qa.startSecondaryEscort();

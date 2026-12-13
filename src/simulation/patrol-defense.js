@@ -11,7 +11,7 @@ export function createPatrolDefense(){
   const loss=Math.max(0,building.damage-before);
   if(!loss)return;
   const entry=owners.get(building)??{region,building,loss:0,referenceDamage:building.expansion?.15:.5};
-  entry.loss+=loss;
+  entry.loss=Math.min(entry.loss,before)+loss;
   owners.set(building,entry);
  }
  function snapshot(difficulty){

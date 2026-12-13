@@ -9,6 +9,24 @@ export function projectDefensePoint(point,camera,out){
  return scale;
 }
 
+export function leadDefenseTarget(meteor,muzzle,eye,projected,speed,maxSeconds){
+ const target=projected.clone();
+ function distanceAt(seconds){
+  target.set(meteor.x+(meteor.vx??0)*seconds,meteor.y+(meteor.vy??0)*seconds,meteor.z+(meteor.vz??0)*seconds);
+  projectDefensePoint(target,eye,projected);
+  return muzzle.distanceTo(projected);
+ }
+ let first=0,last=maxSeconds;
+ if(distanceAt(last)>speed*last)return false;
+ for(let i=0;i<20;i++){
+  const middle=(first+last)/2;
+  if(distanceAt(middle)>speed*middle)first=middle;
+  else last=middle;
+ }
+ distanceAt(last);
+ return true;
+}
+
 // Project each unchanged meteor once per projectile phase. New fragments
 // and any position/size changes are observed immediately, never by stale index.
 export function createDefenseProjectionCache(){

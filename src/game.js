@@ -7200,7 +7200,7 @@ for(let i=shots.length-1;i>=0;i--){if(!active)return;const s=shots[i];shotPrevio
    m.hp-=fireballMeteorDamage(m)*dmgMult;
    if(motionQA){
     if(benchmarkProjectileContacts.length===160)benchmarkProjectileContacts.shift();
-    benchmarkProjectileContacts.push({id:m.mesh.id,elapsed,altitude:m.mesh.position.y,hp:m.hp,ordinary:!s.blue&&!s.mega&&!s.isStream&&!s.wet});
+    benchmarkProjectileContacts.push({id:m.mesh.id,elapsed,altitude:m.mesh.position.y,hp:m.hp,escort:!!m.escortThreat,ordinary:!s.blue&&!s.mega&&!s.isStream&&!s.wet});
    }
    m.hitFlash=0.12;
    if(m.baseScale)m.mesh.scale.copy(m.baseScale).multiplyScalar(1.08);

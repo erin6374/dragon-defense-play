@@ -11,7 +11,8 @@ Antigravity visual corrections await a separate intake decision.
 ## Run a staging checkout on Windows
 
 1. Install Python 3 if it is missing.
-2. Double-click **PLAY-DRAGON-DEFENSE.cmd**. The evaluation archive opens
+2. Extract the playable artifact once and double-click **PLAY-DRAGON-DEFENSE.cmd**
+   at the extracted root. The launcher opens
    the combined campaign and Director Sandbox with Park-to-13th, expanded
    architecture, the 1,007 R02 replacements, showcase visuals and PERF01.
    Run the same command with `--r02-off` to inspect the original architectural
@@ -19,6 +20,8 @@ Antigravity visual corrections await a separate intake decision.
    `--showcase-c02` options are available for compatibility checks.
 3. Keep the launcher window open. It serves the game on a private loopback
    address and opens your default browser. Copy the printed URL if needed.
+
+Benchmark video and launcher diagnostics are separate artifacts.
 
 **Defend Philadelphia** starts the campaign. Move with WASD or the arrow keys.
 Press **Shift** or tap **Burst** for a short dash and steer against it to brake.
