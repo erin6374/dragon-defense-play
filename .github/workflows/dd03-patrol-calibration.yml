@@ -17,7 +17,11 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        waves: ['1,2','3,4','5,6','7,8','9,10','11,12','13,14']
+        difficulty: [easy, hard]
+        waves: ['1,2','3,4','5,6','7,8','9,10','11,12','13,14','15']
+        include:
+          - difficulty: normal
+            waves: '15'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,7 +40,7 @@ jobs:
           mkdir -p calibration
       - name: Compare actual gameplay under identical defeat rules
         env:
-          DD03_DIFFICULTIES: normal
+          DD03_DIFFICULTIES: ${{ matrix.difficulty }}
           DD03_FLIGHT: assisted
         run: |
           python -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/game" > calibration/server.log 2>&1 &
@@ -46,10 +50,10 @@ jobs:
             if curl -fsS http://127.0.0.1:8765/PACKAGE-MANIFEST.json >/dev/null; then break; fi
             sleep 1
           done
-          node qa/dd03-patrol-calibration.mjs 'http://127.0.0.1:8765/?c02=1' "$GITHUB_SHA" calibration/normal.json '${{ matrix.waves }}'
+          node qa/dd03-patrol-calibration.mjs 'http://127.0.0.1:8765/?c02=1' "$GITHUB_SHA" calibration/${{ matrix.difficulty }}.json '${{ matrix.waves }}'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: dd03-patrol-${{ matrix.waves }}-${{ github.sha }}
+          name: dd03-patrol-${{ matrix.difficulty }}-${{ matrix.waves }}-${{ github.sha }}
           path: calibration/
           if-no-files-found: warn

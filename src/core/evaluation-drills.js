@@ -368,22 +368,37 @@ export function createEvaluationDrills(host){
    assert(before.cars.length>0&&before.pedestrians.length>0&&before.helicopters.length>0,'Street population incomplete');
    return {civilian:before,military:after};
   },
-  async progression({show,mark}){
+  async progression({show,mark,trace}){
    reset(3);
    const samples=[];
-   let last=null;
-   mark('Wave 3 warning and incoming entries');
-   await show(17,{after:({index})=>{
-    if(index%6!==0)return;
-    const state=qa.progressionGate();
-    samples.push(state);
-    if(last!==state.gate&&state.gate==='live-objects-or-escort')mark('Live barrage and evacuation hold');
-    last=state.gate;
-   }});
-   assert(samples.some(s=>s.gate==='entries'),'No Wave 3 entries observed');
-   assert(samples.some(s=>s.gate==='live-objects-or-escort'&&s.evacuationActive),'No real Wave 3 evacuation hold observed');
-   assert(qa.snap().meteors.length||samples.some(s=>s.meteor),'No live barrage observed');
-   return {samples,intervals:telemetry().waves.at(-1)?.progression??null};
+   let last=null,hold=false,observedMeteor=false;
+   const wave3=()=>telemetry().waves.find(w=>w.wave===3)?.progression??telemetry().waves.at(-1)?.progression??null;
+   // Match the existing independent Wave 3 lifecycle regression: suppress only
+   // block defeat for this diagnostic, not damage, scheduling, or escort gates.
+   // Ordinary no-assistance defeat is exercised by the separate balance matrix.
+   qa.patrolDiagnostic('block');
+   trace('assistance',{suppressedDefeat:'block',meteorDamage:true,escortCompletion:'production only'});
+   try{
+    mark('Wave 3 warning and incoming entries · block defeat diagnostic');
+    const software=telemetry().provenance.renderer.software===true;
+    await show(software?23:17,{dt:software?.30:.18,after:({index})=>{
+     const state=qa.progressionGate(),snap=qa.snap();
+     observedMeteor||=snap.meteors.some(m=>!m.grounded);
+     if(index%3===0||last!==state.gate){
+      samples.push({...state,elapsed:snap.elapsed,between:snap.campaign.between,block:qa.stormState().patrol.health});
+      trace('progression',samples.at(-1));
+     }
+     if(snap.wave===3&&state.gate==='live-objects-or-escort'&&state.evacuationActive&&snap.campaign.remaining===0&&snap.campaign.between===0){
+      if(!hold)mark('Live barrage and genuine evacuation hold');
+      hold=true;
+     }
+     last=state.gate;
+    },until:()=>hold||!qa.snap().active||qa.snap().wave!==3});
+    assert(samples.some(s=>s.gate==='entries'),'No Wave 3 entries observed');
+    assert(hold&&samples.some(s=>s.gate==='live-objects-or-escort'&&s.evacuationActive&&s.between===0),'No real Wave 3 evacuation hold observed');
+    assert(observedMeteor,'No live barrage observed');
+    return {samples,intervals:wave3(),assistance:'block defeat suppressed only; damage and escort gates live'};
+   }finally{qa.patrolDiagnostic(false);}
   },
   async rescue({show,mark,trace}){
    reset(7,'easy');
