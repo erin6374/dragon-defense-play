@@ -134,12 +134,23 @@ export function createEvaluationDrills(host){
    const origin=qa.inputEvidence().dragon;
    key(region.offset<0?'KeyA':'KeyD',true);
    key('KeyW',true);
-   let root;
+   let root,previousStorm;
+   const measuredSpeeds=[];
    mark('Normal flight towards '+region.label);
-   await show(software?2.25:3.6,{dt:software?.22:.15,after:()=>{
+   await show(software?5.2:4.2,{dt:software?.22:.15,after:()=>{
     const state=qa.stormState();
     root??=state.roots.find(meteor=>meteor.region===region.label);
     if(root)trace('entries',{clock:state.clock,roots:state.roots,weather:state.weather});
+    const delta=state.clock-(previousStorm?.clock??state.clock);
+    if(delta>0)for(const current of state.roots){
+     const prior=previousStorm.roots.find(meteor=>meteor.id===current.id);
+     if(!prior)continue;
+     const speed=distance(current.position,prior.position)/delta;
+     const expected=Math.hypot(...current.velocity);
+     assert(Math.abs(speed-expected)<.05,'World-space meteor speed changed: '+JSON.stringify({id:current.id,speed,expected}));
+     measuredSpeeds.push({id:current.id,altitude:current.position[1],speed,expected});
+    }
+    previousStorm=state;
    },until:()=>Boolean(root)&&qa.stormState().weather.crossings>=3});
    release();
    const traveled=Math.abs(qa.inputEvidence().dragon[0]-origin[0]);
@@ -154,7 +165,64 @@ export function createEvaluationDrills(host){
    const final=qa.stormState();
    assert(final.weather.crossings>=3&&final.weather.layers.some(layer=>layer.wakes>0)&&final.wetness>0,
     'World-space cloud crossings or wet pavement conditions were missing');
-   return {forecast:start.forecast,root,traveled,weather:final.weather,wetness:final.wetness,radarProfile:performance};
+   assert(measuredSpeeds.length>3&&measuredSpeeds.some(sample=>sample.altitude>292)&&measuredSpeeds.some(sample=>sample.altitude<292),'Missing measured upper and lower cloud-band velocities');
+   trace('velocity-samples',measuredSpeeds);
+   // Restart the ordinary scheduler. Assist only Paulo's initial altitude;
+   // do not spawn, slow, reposition or damage a meteor through QA.
+   reset(2);unwrap(qa.move(0,330));
+   mark('Above-cloud defense · normal player camera');
+   await show(software?1.7:1.1,{dt:.18,until:()=>qa.snap().meteors.some(m=>m.stage==='parent')});
+   const high=qa.snap().meteors.find(m=>m.stage==='parent');
+   assert(high&&high.y>292,'No naturally admitted upper-sky core');
+   const initialHits=telemetry().intercepts,initialShots=qa.inputEvidence().shots;
+   const liveAim=m=>{
+    const muzzle=host.breathMuzzle();projectDefensePoint(muzzle,camera.position,muzzle);
+    const target=camera.position.clone().set(m.x,m.y,m.z),projected=target.clone();
+    for(let i=0;i<12;i++){
+     projectDefensePoint(target,camera.position,projected);
+     const t=muzzle.distanceTo(projected)/64;
+     target.set(m.x+(m.vx??0)*t,m.y+m.vy*t,m.z+(m.vz??0)*t);
+    }
+    return aim(target.toArray());
+   };
+   let highLast=high,highChildren=[];
+   await show(software?2.8:1.8,{dt:.10,before:()=>{
+    const m=qa.snap().meteors.find(m=>m.id===high.id);
+    if(m){highLast=m;if(liveAim(m))tap('Space');}
+   },after:()=>{
+    const state=qa.snap();
+    highChildren=state.meteors.filter(m=>m.parentId===high.encounterId&&m.stage==='shard');
+    trace('upper-interception',{elapsed:state.elapsed,dragon:state.dragon,core:state.meteors.find(m=>m.id===high.id)??null,children:highChildren,shots:qa.inputEvidence().shots,intercepts:telemetry().intercepts});
+   },until:()=>highChildren.length>0});
+   assert(highLast.y>292&&highChildren.some(m=>m.y>292)&&!qa.snap().meteors.some(m=>m.id===high.id)&&telemetry().intercepts>initialHits&&qa.inputEvidence().shots>initialShots,'No real projectile interception above the top cloud layer');
+   const shard=highChildren.sort((a,b)=>Math.abs(a.x-qa.snap().dragon.x)-Math.abs(b.x-qa.snap().dragon.x))[0];
+   mark('Track descending shard before dive');
+   await show(software?1.8:1.1,{dt:.12,until:()=>{
+    const state=qa.snap(),m=state.meteors.find(m=>m.id===shard.id);
+    return !m||m.y<state.dragon.y-14;
+   }});
+   const diveStart=qa.snap(),descending=diveStart.meteors.find(m=>m.id===shard.id);
+   assert(descending&&descending.y<diveStart.dragon.y-10,'Descending shard was not acquired below Paulo');
+   mark('Downward pursuit · flight and ordinary fire');
+   key('KeyS',true);
+   let diveLast=descending,pursuitFrames=0;
+   const beforeDiveHits=telemetry().intercepts,beforeDiveShots=qa.inputEvidence().shots;
+   await show(software?3.3:2.1,{dt:.12,before:()=>{
+    const state=qa.snap(),m=state.meteors.find(m=>m.id===shard.id);
+    if(m){diveLast=m;if(diveStart.dragon.y-state.dragon.y>15&&liveAim(m))tap('Space');}
+   },after:()=>{
+    const state=qa.snap(),m=state.meteors.find(m=>m.id===shard.id),flight=qa.inputEvidence();
+    if(m&&flight.velocity[1]<-15)pursuitFrames++;
+    trace('downward-pursuit',{elapsed:state.elapsed,dragon:state.dragon,velocity:flight.velocity,meteor:m??null,shots:flight.shots,intercepts:telemetry().intercepts});
+   },until:()=>!qa.snap().meteors.some(m=>m.id===shard.id)});
+   release();
+   const diveEnd=qa.snap();
+   assert(diveStart.dragon.y-diveEnd.dragon.y>15&&descending.y-diveLast.y>15&&pursuitFrames>=2&&
+    !diveEnd.meteors.some(m=>m.id===shard.id)&&telemetry().intercepts>beforeDiveHits&&qa.inputEvidence().shots>beforeDiveShots,
+    'No actual downward pursuit and shard interception');
+   return {forecast:start.forecast,root,traveled,weather:final.weather,wetness:final.wetness,radarProfile:performance,
+    measuredSpeeds,aboveCloud:{core:high.id,altitude:highLast.y,children:highChildren.map(m=>m.id)},downwardPursuit:{shard:shard.id,start:diveStart.dragon.y,end:diveEnd.dragon.y,pursuitFrames}};
+
   },
   async vitals({show,mark}){
    reset(2);unwrap(qa.move(0,35));await show(.7);

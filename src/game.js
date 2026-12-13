@@ -8163,7 +8163,7 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
   lighting:{explosionSlots:explosionLightPool.lights.length,activeExplosions:explosionLightPool.activeCount,helicopterSlots:helicopterLightPool.lights.length,activeHelicopters:helicopterLightPool.activeCount},
   finalSquadron:finalSquadron.stats(),counts:{meteors:meteors.length,fragmentMeteors:meteors.filter(m=>m.fragment).length,bossMeteors:meteors.filter(m=>m.boss).length,shots:shots.length,blasts:blasts.length,debris:debris.length,cars:cars.length,helicopters:helicopters.length,skylineFires:skylineBackdrop.towers.filter(t=>skylineBackdrop.fireState(t).active).length},
   meteors:meteors.slice(0,60).map(m=>({x:m.mesh.position.x,y:m.mesh.position.y,z:m.mesh.position.z,size:m.size,hp:m.hp,kind:m.kind,testMeteor:!!m.testMeteor,fragment:!!m.fragment,boss:!!m.boss,generation:m.generation||0,grace:m.fragmentGrace||0,
-   id:m.mesh.id,stage:m.encounterStage??null,barrage:m.barrage??null,grounded:!!m.grounded,vx:m.vel?.x,vy:m.vel?.y,vz:m.vel?.z,powerup:m.isPowerup??null})),
+   id:m.mesh.id,encounterId:m.id??null,parentId:m.parentId??null,stage:m.encounterStage??null,barrage:m.barrage??null,grounded:!!m.grounded,vx:m.vel?.x,vy:m.vel?.y,vz:m.vel?.z,powerup:m.isPowerup??null})),
   meteorEncounter:meteorEncounter?{clock:meteorEncounter.clock,announced:meteorEncounter.announced,barrages:meteorEncounter.barrages.length,pending:remaining,admittedParents:meteorEncounter.admittedParents??0,
    impacts:meteorEncounterImpacts.slice()}:null,
   encounterGates:{escort:evacuationChapter?.isActive()??false,scheduledEscort:secondaryEscortTimer>0,bossSpawned,bossDefeated,satellitesCleared},
@@ -9172,7 +9172,7 @@ window.__DD_QA={snap,
   },
   stormState:()=>({wave,clock:meteorEncounter?.clock??null,worldTop:meteorWorldTop,forecast:pendingStorm(meteorEncounter,wave),
    weather:worldStorm.snapshot(),wetness:stormSurfaceWetness.value,
-   roots:meteors.filter(m=>m.forecastRegion).map(m=>({id:m.id,region:m.forecastRegion,originY:m.originY,position:m.mesh.position.toArray(),target:m.target.toArray()})),
+   roots:meteors.filter(m=>m.forecastRegion).map(m=>({id:m.id,region:m.forecastRegion,originY:m.originY,position:m.mesh.position.toArray(),velocity:m.vel.toArray(),target:m.target.toArray()})),
    fragments:meteors.filter(m=>m.fragment).map(m=>m.mesh.position.toArray())}),
   cinematicStage:(mode)=>run('cinematicStage',()=>{remaining=0;between=-600;helicopterTimer=600;
    if(mode==='fire'){for(const x of [-22,0,27])ignite(x,5,.5);}

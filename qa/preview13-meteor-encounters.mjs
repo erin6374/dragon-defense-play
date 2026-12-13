@@ -65,26 +65,27 @@ async function capture(page,name,realtime=false){
  await page.screenshot({path:resolve(out,name+'.png'),timeout:60000});
 }
 
-async function fireAt(page,stage){
- const p=await page.evaluate(async stage=>{
+async function fireAt(page,stage,id=null){
+ await page.evaluate(()=>window.__DD_QA.renderFrame(null,0));
+ const p=await page.evaluate(async ({stage,id})=>{
   const {projectDefensePoint}=await import('/src/simulation/defense-zone.js');
   const q=window.__DD_QA,s=q.snap(),camera=window.__DD_CAMERA,T=window.__DD_THREE;
-  const meteor=s.meteors.filter(m=>m.stage===stage).sort((a,b)=>Math.abs(a.x)-Math.abs(b.x))[0];
+  const meteor=s.meteors.filter(m=>m.stage===stage&&(id===null||m.id===id)).sort((a,b)=>Math.abs(a.x)-Math.abs(b.x))[0];
   if(!meteor)return null;
   const muzzle=new T.Vector3(s.dragon.x,s.dragon.y,s.dragon.z);
   projectDefensePoint(muzzle,camera.position,muzzle);
   const target=new T.Vector3(meteor.x,meteor.y,meteor.z);
   const projected=new T.Vector3();
   // Estimate travel time on the same view plane used by the normal aim ray.
-  for(let iteration=0;iteration<4;iteration++){
+  for(let iteration=0;iteration<12;iteration++){
    projectDefensePoint(target,camera.position,projected);
    const seconds=muzzle.distanceTo(projected)/64;
    target.set(meteor.x+(meteor.vx??0)*seconds,meteor.y+meteor.vy*seconds,meteor.z+(meteor.vz??0)*seconds);
   }
   target.project(camera);
   return {id:meteor.id,hp:meteor.hp,x:(target.x+1)*innerWidth/2,y:(1-target.y)*innerHeight/2};
- },stage);
- assert.ok(p&&p.x>0&&p.x<960&&p.y>0&&p.y<600,`${stage} aim should be inside the gameplay viewport`);
+ },{stage,id});
+ assert.ok(p&&p.x>0&&p.x<960&&p.y>0&&p.y<600,`${stage} aim should be inside the gameplay viewport: ${JSON.stringify(p)}`);
  await page.mouse.move(p.x,p.y);
  await page.keyboard.press('Space');
  let state;
@@ -196,11 +197,15 @@ try{
    const entry=await step(page,120);
    assert.equal(entry.meteors.filter(m=>m.stage==='parent'&&m.y>90).length,1);
    await step(page,120);const ready=await step(page,101);
-   const core=ready.meteors.find(m=>m.stage==='parent');
+   const core=ready.meteors.filter(m=>m.stage==='parent').sort((a,b)=>Math.abs(a.x)-Math.abs(b.x))[0];
+   assert.ok(core&&core.y>200,'World-ceiling parent must remain in the upper sky at the original entry time');
+   // Only initial player positioning is assisted: all meteor movement and attacks remain production-driven.
+   const positioned=await page.evaluate(({x,y})=>window.__DD_QA.move(x-18,y-30),core);
+   assert.equal(positioned.ok,true);
    await capture(page,'wave-01-core');
-   const hit=await fireAt(page,'parent');
+   const hit=await fireAt(page,'parent',core.id);
    assert.equal(hit.meteors.find(m=>m.id===core.id)?.hp,2.5);
-   const split=await fireAt(page,'parent'),shards=split.meteors.filter(m=>m.stage==='shard');
+   const split=await fireAt(page,'parent',core.id),shards=split.meteors.filter(m=>m.stage==='shard');
    assert.equal(shards.length,2);
    assert.ok(shards.every(shard=>shard.size<core.size&&shard.vy<core.vy));
    await capture(page,'wave-01-shards');
