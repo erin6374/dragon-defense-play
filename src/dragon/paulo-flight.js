@@ -3,6 +3,47 @@ export const GALE = Object.freeze({readyMs:700,duration:.85,settle:.28,recharge:
 
 export const GAS_WAKE = Object.freeze({minSpeed:10,maxHeight:9,cloudCount:24,recharge:2.5});
 
+const FLIGHT_PROFILES={
+  assisted:{cruise:30,accel:74,reverse:112,coast:1.45,sink:2.1,dive:32,climb:19.5},
+  momentum:{cruise:34,accel:44,reverse:77,coast:.62,sink:2.8,dive:36,climb:18}
+};
+
+export function resolveFlightProfile(value){
+  return Object.hasOwn(FLIGHT_PROFILES,value)?value:'classic';
+}
+
+const approach=(from,target,amount)=>from+Math.sign(target-from)*Math.min(Math.abs(target-from),amount);
+
+export function stepVerticalFlight(velocity,energy,rise,gasBoost,height,dt){
+  if(rise<0)return {velocity:approach(velocity,gasBoost?-36:-28,95*dt),energy:Math.min(24,energy+dt*15)};
+  if(rise>0){
+    const speed=gasBoost?28:height>60?17.5:19.5;
+    return {velocity:approach(velocity,speed+energy*.85,110*dt),energy:Math.max(0,energy-dt*20)};
+  }
+  const next=velocity*Math.exp(-(height>280?1.6:4.6)*dt);
+  return {velocity:Math.abs(next)<.06?0:next,energy:Math.max(0,energy-dt*8)};
+}
+
+export function stepAirFlight(profile,vx,vy,energy,move,rise,boost,burst,height,dt){
+  const model=FLIGHT_PROFILES[profile];
+  if(!model){
+    const vertical=stepVerticalFlight(vy,energy,rise,boost,height,dt);
+    return {x:stepLateralFlight(vx,move,boost,burst,height>280,dt),y:vertical.velocity,energy:vertical.energy};
+  }
+  const dive=rise<0;
+  const braking=move*vx<0;
+  const cruise=model.cruise+(dive?7:0);
+  const speed=burst?DASH.speed:boost?Math.max(38,cruise):cruise;
+  const rate=burst?300:braking?model.reverse:model.accel;
+  const x=move||burst?approach(vx,(burst||move)*speed,rate*dt):vx*Math.exp(-model.coast*dt);
+  const glide=Math.min(1,Math.abs(x)/model.cruise);
+  const targetY=dive?-(model.dive+(boost?5:0)):rise>0?(boost?28:model.climb)+energy*.62:-model.sink+glide*1.1;
+  const verticalResponse=rise?Math.min(1,dt*(rise>0?7:5)):1-Math.exp(-dt*2.3);
+  const y=vy+(targetY-vy)*verticalResponse;
+  const nextEnergy=dive?Math.min(24,energy+dt*14):Math.max(0,energy-dt*(rise>0?19:7));
+  return {x,y,energy:nextEnergy};
+}
+
 export function canLayGasWake(velocity, height, training) {
   return !training && height <= GAS_WAKE.maxHeight && Math.abs(velocity) >= GAS_WAKE.minSpeed;
 }

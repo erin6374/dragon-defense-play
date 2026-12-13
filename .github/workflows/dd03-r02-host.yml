@@ -99,7 +99,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: evaluation06-playable-candidate-${{ github.sha }}
-          path: ${{ runner.temp }}/recording-package/
+          path: ${{ runner.temp }}/recording-game/
           if-no-files-found: error
           retention-days: 14
       - name: Record and decode extracted package video and failure export
@@ -125,6 +125,7 @@ jobs:
           path: |
             qa-output/evaluation06/*.zip
             qa-output/evaluation06/video-acceptance.json
+            ${{ runner.temp }}/recording-package/package-report.json
           if-no-files-found: warn
           retention-days: 14
 
@@ -159,7 +160,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: r02-evaluation-package-${{ github.sha }}
-          path: ${{ runner.temp }}/r02-package/
+          path: |
+            ${{ runner.temp }}/R02 extracted/
+            !${{ runner.temp }}/R02 extracted/**/__pycache__/**
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
@@ -167,6 +170,7 @@ jobs:
         with:
           name: r02-evaluation-diagnostics-${{ github.sha }}
           path: |
+            ${{ runner.temp }}/r02-package/package-report.json
             ${{ runner.temp }}/r02-package/*.log
             ${{ runner.temp }}/r02-package/c01-output/
             ${{ runner.temp }}/r02-package/c01-served-output/

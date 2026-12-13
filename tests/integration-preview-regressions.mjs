@@ -11,6 +11,8 @@ import {barrageLaunchArguments} from '../src/simulation/meteor-dd04-adapter.js';
 import {createWorldStorm,stormSurfaceWetness} from '../src/rendering/world-storm.js';
 import {createCrowdRenderer} from '../src/rendering/crowd-renderer.js';
 import {buildPerson,animatePerson} from '../src/rendering/realistic-vehicles.js';
+import {campaignBreathReach,createPatrolDefense} from '../src/simulation/patrol-defense.js';
+import {resolveFlightProfile,stepAirFlight} from '../src/dragon/paulo-flight.js';
 const root=new URL('../',import.meta.url);
 const read=path=>readFileSync(new URL(path,root),'utf8');
 const load=(path,params={},exports=[])=>{
@@ -44,6 +46,51 @@ test('World-ceiling storm keeps school slots, changes regions and retains entry 
   encounter.clock=3.1;
   assert.notEqual(pendingStorm(encounter,wave).regions[1].label,region.label);
  }
+});
+test('Broad Street patrol covers both corridor ends beyond a single firing position',()=>{
+ const sectors=new Map();
+ for(let wave=1;wave<15;wave++){
+  const encounter=createMeteorEncounter(wave,'normal');
+  const regional=encounter.entries.filter(entry=>entry.lane==='block').map(entry=>stormRegion(wave,entry));
+  assert.ok(regional[0].label!==regional[1].label);
+  for(const region of regional)sectors.set(region.label,region.offset);
+ }
+ const offsets=[...sectors.values()];
+ assert.equal(sectors.size,7);
+ assert.ok(Math.min(...offsets)-roads.BROAD_X[0]<35);
+ assert.ok(roads.BROAD_X[1]-Math.max(...offsets)<42);
+ assert.ok(Math.max(...offsets)-Math.min(...offsets)>2*campaignBreathReach('normal'));
+});
+test('Patrol integrity only loses actual physical building damage and respects repairs',()=>{
+ const patrol=createPatrolDefense();
+ const first={damage:.2},second={damage:.2};
+ patrol.record(first,.2,'York');
+ assert.equal(patrol.snapshot('normal').health,100);
+ first.damage=.7;patrol.record(first,.2,'York');
+ second.damage=.7;patrol.record(second,.2,'Diamond');
+ assert.equal(patrol.snapshot('normal').health,0);
+ assert.equal(patrol.snapshot('hard').health,0);
+ assert.ok(Math.abs(patrol.snapshot('normal').physicalDamage-1)<1e-8);
+ first.damage=0;patrol.record(first,.7,'York');
+ assert.equal(patrol.snapshot('normal').health,48);
+ patrol.reset();assert.equal(patrol.snapshot('normal').health,100);
+});
+test('Classic, assisted and momentum respond differently to release, dive and braking',()=>{
+ assert.equal(resolveFlightProfile('other'),'classic');
+ const simulate=(profile,start,move,rise,seconds)=>{
+  let next=start;
+  for(let i=0;i<60*seconds;i++)next=stepAirFlight(profile,next.x,next.y,next.energy,move,rise,false,0,180,1/60);
+  return next;
+ };
+ const neutral={x:0,y:0,energy:0};
+ const [classic,assisted,momentum]=['classic','assisted','momentum'].map(profile=>simulate(profile,simulate(profile,neutral,1,0,3),0,0,1));
+ assert.equal(classic.y,0);
+ assert.ok(assisted.y<0&&assisted.y>-3&&momentum.y<0&&momentum.y>-3);
+ assert.ok(momentum.x>assisted.x&&assisted.x>classic.x);
+ const dive=simulate('assisted',assisted,1,-1,2);
+ assert.ok(dive.y<-28&&dive.x>assisted.x&&dive.energy>20);
+ const braking=simulate('assisted',dive,-1,1,2);
+ assert.ok(braking.x<0&&braking.y>16&&braking.energy===0);
 });
 test('Nearby cloud crossings open bounded wakes that recover without moving the world layers',()=>{
  const scene=new Three.Scene(),storm=createWorldStorm(Three,scene);
@@ -311,8 +358,8 @@ test('Penetration budget does not double-charge measured structural damage',()=>
  const end=game.indexOf('   // Sectional floor-by-floor',start);
  assert.ok(start>=0&&end>start);
  const city={commitViewerDamage(b,value){b.damage=Math.min(1,value);}};
- const apply=new Function('penetrationDamageStep','neighborhood','b','m','meteorStart','currY','stopY','isSchool',
-  game.slice(start,end)).bind(null,damage.penetrationDamageStep,{city});
+ const apply=new Function('penetrationDamageStep','neighborhood','recordPatrolDamage','b','m','meteorStart','currY','stopY','isSchool',
+  game.slice(start,end)).bind(null,damage.penetrationDamageStep,{city},()=>{});
  const b={damage:.3},makeMeteor=()=>({crunchMaxBudget:.4,crunchDamageBudget:.4,crunchStartY:10});
  const first=makeMeteor(),second=makeMeteor();
  const descend=(m,previousY,currentY)=>apply(b,m,{y:previousY},currentY,0,false);

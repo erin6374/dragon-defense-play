@@ -10,7 +10,7 @@ export function createMeteorEncounter(wave, difficulty) {
   const easy = difficulty === 'easy';
   const hard = difficulty === 'hard';
   const count = wave <= 4 ? 2 : wave <= 9 ? 3 : hard ? 5 : 4;
-  const interval = easy ? 11.2 : hard ? 9 : 10.2;
+  const interval = easy ? 16 : hard ? 12.5 : 14.5;
   const barrages = [];
   const entries = [];
   for (let index = 0; index < count; index++) {
@@ -24,7 +24,7 @@ export function createMeteorEncounter(wave, difficulty) {
         time: time + slot * ENTRY_SPACING,
         barrage: index + 1,
         stage: 'parent',
-        lane: ['school', 'street', 'block', 'street'][slot],
+        lane: (parents===2?['school','block']:['school','street','block','street'])[slot],
         side: slot >= 2 ? -side : side,
         size: size - slot * .65,
         height: 106 + slot * 4,

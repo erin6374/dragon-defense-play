@@ -2,13 +2,19 @@ export const meteorWorldTop = 375;
 export const stormCloudHeights = Object.freeze([138, 211, 292]);
 export const upperEntrySeconds = 1.3;
 
-// Use the scheduler's wave and barrage numbers as the seed. Every barrage
-// keeps its school slot and changes the section approached by its other roots.
+// World X follows North Broad from Cumberland to Polett/Berks.
+const NORTH = [['Dauphin', -104], ['York', -268], ['Cumberland', -428]];
+const SOUTH = [['Susquehanna', 104], ['Diamond', 264], ['Norris', 426], ['Polett / Berks', 604]];
+const NORTH_ROUTES = [[0,1],[1,2],[2,1,0],[0,1,2],[2,1,0],[1,2,1,0],[0,1,2,1]];
+const SOUTH_ROUTES = [[0,1],[1,2],[2,3,2],[3,2,1],[1,2,3],[2,3,2,1],[3,2,1,0]];
+
 export function stormRegion(wave, entry) {
   if (entry.lane === 'school') return { label: 'Tech Freire', offset: 0, radius: 20 };
-  const reach = [64, 94, 122][(wave + entry.barrage - 2) % 3];
-  const side = (wave + entry.barrage) % 2 === 0 ? -1 : 1;
-  return { label: side < 0 ? 'North Broad' : 'South Broad', offset: side * reach, radius: 27 };
+  const north=wave%2===1;
+  const routes=north?NORTH_ROUTES:SOUTH_ROUTES;
+  const route=routes[Math.floor((wave-1)/2)%routes.length];
+  const [label,offset]=(north?NORTH:SOUTH)[route[(entry.barrage-1)%route.length]];
+  return {label,offset,radius:43};
 }
 
 export function pendingStorm(encounter, wave, extraSeconds = 0) {

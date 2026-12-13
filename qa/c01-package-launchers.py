@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 import time
 from urllib.parse import parse_qs, quote, urlsplit
 from urllib.request import urlopen
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
@@ -27,6 +28,10 @@ preview_query = "c02" if manifest["build"].startswith("preview13-c02-") else "c0
 print("Runtime manifest SHA-256:", hashlib.sha256(manifest_bytes).hexdigest(), flush=True)
 
 launcher = "PLAY-DRAGON-DEFENSE.cmd"
+assert report["primaryLauncher"] == manifest["primaryLauncher"] == launcher
+with ZipFile(Path(sys.argv[1]).with_name(report["archive"])) as archive:
+    assert set(archive.namelist()) == set(manifest["files"]) | {"PACKAGE-MANIFEST.json"}
+    assert launcher in archive.namelist()
 assert sorted(p.name for p in game.glob("*.cmd")) == [launcher]
 entry = (["cmd.exe", "/d", "/c", launcher] if os.name == "nt"
          else [sys.executable, "tools/launch-integration-preview.py"])

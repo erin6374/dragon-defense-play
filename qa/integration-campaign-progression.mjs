@@ -84,7 +84,8 @@ try{
     for(let i=0;i<escort.TOTAL_RUNS+1&&q.evacuationStats().active;i++){
      const approach=q.evacuationStats();
      if(approach.phase==='approach'){
-      for(let j=0;j<3&&q.evacuationStats().phase==='approach';j++)q.advanceSimulation(120);
+      // Real aircraft start beyond the current camera, so run until touchdown.
+      for(let j=0;j<180&&q.evacuationStats().phase==='approach';j++)q.advanceSimulation(15);
       const landed=q.evacuationStats();
       if(landed.phase!=='loading'||landed.aircraftId!==approach.aircraftId||landed.chopperPos[1]>=approach.chopperPos[1]){
        throw Error('Approaching transport did not land with a stable aircraft ID '+JSON.stringify({approach,landed}));

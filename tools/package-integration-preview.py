@@ -125,12 +125,12 @@ def main():
     if any(extract.iterdir()):
         raise SystemExit("Extraction directory must be empty")
     archive = output / f"Dragon-Defense-{version}-{commit[:12]}.zip"
-    prefix = f"Dragon-Defense-{version}/"
     manifest = {"version": version, "build": info["build"], "commit": commit,
+                "primaryLauncher": "PLAY-DRAGON-DEFENSE.cmd",
                 "status": "candidate packaging evidence; not release certification",
                 "staticModules": static_module_graph(files), "files": {}}
     def put(z, name, data):
-        entry = zipfile.ZipInfo(prefix + name, date_time=(2026, 1, 1, 0, 0, 0))
+        entry = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
         entry.compress_type = zipfile.ZIP_DEFLATED
         entry.external_attr = 0o100644 << 16
         z.writestr(entry, data, compresslevel=6)
@@ -149,15 +149,16 @@ def main():
     with zipfile.ZipFile(archive) as z:
         if z.testzip() is not None:
             raise SystemExit("ZIP integrity failure")
-        if set(z.namelist()) != {prefix + n for n in files + [MANIFEST]}:
+        if set(z.namelist()) != set(files + [MANIFEST]):
             raise SystemExit("ZIP inventory differs from manifest")
         z.extractall(extract)
-    game = extract / prefix
+    game = extract
     if verify_runtime(game) != manifest:
         raise SystemExit("Extracted manifest differs from the package inventory")
     result = {"archive": archive.name, "sha256": sha(archive.read_bytes()),
               "bytes": archive.stat().st_size, "files": len(files), "version": version,
               "build": info["build"], "commit": commit, "extractedRoot": str(game),
+              "primaryLauncher": manifest["primaryLauncher"],
               "integrityPassed": True, "releaseCertified": False}
     (output / "package-report.json").write_text(json.dumps(result, indent=2)+"\n", encoding="utf-8")
     print(json.dumps(result))
