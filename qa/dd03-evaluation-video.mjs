@@ -119,8 +119,12 @@ async function verifyFullExport(){
  const rescue=report.results.find(row=>row.id==='rescue');
  assert.equal(rescue.camera,'Normal player camera');
  assert.ok(rescue.traces.aircraft?.length>50);
+ assert.equal(rescue.traces.aircraft[0].phase,'approach');
+ assert.equal(rescue.traces.aircraft[0].inFrustum,false);
  assert.equal(rescue.data?.outcome,'outside-player-view');
  assert.equal(new Set(rescue.traces.aircraft.map(frame=>frame.aircraftId)).size,1);
+ assert.ok(rescue.traces['escort-trajectories']?.some(frame=>Math.abs(frame.measuredSpeed-38)<.05));
+ assert.ok(rescue.data?.escortInterceptions?.some(contact=>contact.escort&&contact.hp<=0));
  const retired=rescue.traces.aircraft.at(-1);
  assert.equal(retired.retirementReason,'outside-player-view');
  assert.equal(retired.departure.visible,false);

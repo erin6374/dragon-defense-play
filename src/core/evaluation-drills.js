@@ -403,7 +403,8 @@ export function createEvaluationDrills(host){
   },
   async rescue({show,mark,trace}){
    reset(7,'easy');
-   const samples=[],phases=new Set(),escortSpeeds=new Map();
+   const samples=[],phases=new Set(),escortTracks=new Map();
+   let measuredEscortSteps=0;
    let crewId=null,previous=null,nextPower=0;
    await show(71,{
     dt:telemetry().provenance.renderer.software===true?.12:undefined,
@@ -440,10 +441,18 @@ export function createEvaluationDrills(host){
      if(index%2===0||previous?.departure.visible!==s.departure.visible){
       samples.push({timestamp,...s});
       trace('aircraft',samples.at(-1));
-      for(const m of qa.snap().meteors.filter(m=>m.escortThreat)){
+      for(const m of qa.snap().meteors.filter(m=>m.escortThreat&&!m.grounded&&!m.crunching)){
        const speed=Math.hypot(m.vx,m.vy,m.vz);
        assert(Math.abs(speed-38)<.01,'Escort meteor lost its authored speed');
-       escortSpeeds.set(m.id,speed);
+       const position=[m.x,m.y,m.z],prior=escortTracks.get(m.id);
+       const sampled={id:m.id,elapsed:s.elapsed,position,speed};
+       if(prior){
+        sampled.measuredSpeed=distance(position,prior.position)/(s.elapsed-prior.elapsed);
+        assert(Math.abs(sampled.measuredSpeed-speed)<.05,'Escort meteor displacement did not match its velocity');
+        measuredEscortSteps++;
+       }
+       escortTracks.set(m.id,sampled);
+       trace('escort-trajectories',sampled);
       }
      }
      verifyRescueFrame(previous,s);
@@ -458,13 +467,14 @@ export function createEvaluationDrills(host){
    assert(samples.every(s=>s.aircraftId===crewId),'Foreground aircraft identity changed');
    const escortInterceptions=qa.combatEvidence().contacts.filter(contact=>contact.escort&&contact.hp<=0);
    trace('escort-projectile-contacts',escortInterceptions);
-   assert(samples.some(s=>s.phase==='approach'&&!s.inFrustum&&s.departure.visible)&&escortSpeeds.size>0,
+   const arrival=samples[0];
+   assert(arrival?.phase==='approach'&&!arrival.inFrustum&&arrival.departure.visible&&measuredEscortSteps>0,
     'Missing off-screen arrival or escort meteor evidence');
    assert(escortInterceptions.length>0,'No escort meteor was intercepted by player fire');
    for(const phase of ['approach','loading','escort'])
     assert(samples.some(s=>s.phase===phase&&s.inFrustum&&s.departure.visible),'Phase missing in normal player view: '+phase);
    assert(samples.some(s=>s.departure.active&&s.inFrustum&&s.departure.visible),'No visible post-reward departure');
-   return {aircraftId:crewId,samples,escortMeteorSpeeds:[...escortSpeeds.values()],escortInterceptions,outcome:previous.retirementReason};
+   return {aircraftId:crewId,samples,escortMeteorSpeeds:[...escortTracks.values()].map(track=>track.speed),measuredEscortSteps,escortInterceptions,outcome:previous.retirementReason};
   },
   async 'rescue-failure'({show,mark}){
    reset(7);qa.startSecondaryEscort();

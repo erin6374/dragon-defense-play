@@ -1295,6 +1295,7 @@ dragon.scale.setScalar(1.20);
 const legacyMouthAnchor=new THREE.Object3D();legacyMouthAnchor.position.set(2.98,.94,0);dragon.add(legacyMouthAnchor);
 let dragonLeavingRoof=false,flightPitch=0,dragonVelX=0,dragonVelY=0,flightRoll=0,flightYaw=0,diveEnergy=0,restBlend=1.0,isBoosting=false,lastIntenseRoarElapsed=0,rearUpBlend=0.0,introZoomProgress=1.0,waveClearZoomBlend=0.0;
 let flightProfile=resolveFlightProfile(new URLSearchParams(location.search).get('flight'));
+let wingPhase=0,wingAmplitude=.32,wingDihedral=0;
 // Both campaign and Sandbox must reach the entire imported street grid.
 function clampDragonX(x){
  const {minX,maxX}=neighborhood.inspectionBounds;
@@ -1313,6 +1314,7 @@ function perchDragon(rest=false){
  flightBurst.brake();
  dragonLeavingRoof=false;
  dragonVelX=0;dragonVelY=0;flightRoll=0;flightYaw=0;diveEnergy=0;
+ wingPhase=0;wingAmplitude=.32;wingDihedral=0;
  facing=1;turnTime=0;gasPose=0;dragonGroundImpact=false;recoveryLift=0;windActive=false;gustTime=0;pauloFirePoseUntil=0;flightPitch=0;
  dragon.position.set(0,schoolBounds.max.y+2.4,schoolBounds.max.z-1.8);
  dragon.rotation.x=-0.12;dragon.rotation.y=1.52;dragon.rotation.z=0.22;
@@ -6857,6 +6859,7 @@ if(targetingReticle){targetingReticle.rotation.z+=dt*1.2;const pulse=1+Math.sin(
  dragonMeteorTimer-=dt;if(!freeFlightMode&&!settling&&wave>4&&wave<15&&dragonMeteorTimer<=0&&remaining>0){spawnDragonMeteor();dragonMeteorTimer=waveBudget(wave,readCampaignDifficulty()).hunterMinInterval+Math.random()*3;}
  cooldown=Math.max(0,cooldown-dt);const move=dragonStun>0?0:Number(input.isDown(ACTIONS.RIGHT))-Number(input.isDown(ACTIONS.LEFT));const rise=dragonStun>0?0:Number(input.isDown(ACTIONS.UP))-Number(input.isDown(ACTIONS.DOWN));
 if(!canUsePauloManeuvers())flightBurst.brake();
+const previousFlightX=dragonVelX;
 const dashDirection=flightBurst.tick(dt,move);
 const wasOnRoof=!dragonLeavingRoof;
 if(move||rise||dashDirection||dragonStun>0)dragonLeavingRoof=true;
@@ -6953,10 +6956,15 @@ dragon.scale.x=THREE.MathUtils.lerp(dragon.scale.x,facing*BASE_DRAGON_SCALE,Math
 dragon.scale.y=THREE.MathUtils.lerp(dragon.scale.y,BASE_DRAGON_SCALE,Math.min(1,dt*8));
 dragon.scale.z=BASE_DRAGON_SCALE;
 if(paved)dragon.scale.x=facing*BASE_DRAGON_SCALE;
-const targetRoll=THREE.MathUtils.clamp(-dragonVelX*.022-move*.21,-.92,.92);
+const assistedFlight=flightProfile!=='classic';
+const acceleration=dt>0?THREE.MathUtils.clamp((dragonVelX-previousFlightX)/(dt*95),-1,1):0;
+const targetRoll=assistedFlight
+ ?THREE.MathUtils.clamp(-acceleration*.63-dragonVelX*.004-move*.12,-.85,.85)
+ :THREE.MathUtils.clamp(-dragonVelX*.022-move*.21,-.92,.92);
 flightRoll=THREE.MathUtils.lerp(flightRoll,targetRoll,Math.min(1,dt*8.5));
 const atBoardEdge=isDragonAtBoardEdge(dragon.position.x);
-const isStaticFlight=dragonLeavingRoof&&Math.abs(move)<0.1&&Math.abs(rise)<0.1&&Math.abs(dragonVelX)<1.2&&Math.abs(dragonVelY)<1.2;
+const hoverSink=assistedFlight?2.5:1.2;
+const isStaticFlight=dragonLeavingRoof&&!move&&!rise&&Math.abs(dragonVelX)<1.2&&Math.abs(dragonVelY)<hoverSink;
 const shouldRearUp=atBoardEdge||isStaticFlight||!dragonLeavingRoof;
 rearUpBlend=THREE.MathUtils.lerp(rearUpBlend,shouldRearUp?1.0:0.0,Math.min(1,dt*5.0));
 
@@ -7033,6 +7041,9 @@ const isSoaring=isBoosting||isCoasting||aeroGlide;
 const flapFreq=recoveryLift>0?20:(isClimbing?7.5:(isDiving?2.2:(isSoaring?3.4:5.2)));
 const flapAmp=isDiving?0.08:(isSoaring?0.16:(isClimbing?0.42:0.32));
 const soarDihedral=isDiving?0.26:(isSoaring?-0.18:0);
+wingPhase=(wingPhase+flapFreq*dt)%(2*Math.PI);
+wingAmplitude=THREE.MathUtils.lerp(wingAmplitude,flapAmp,Math.min(1,dt*8));
+wingDihedral=THREE.MathUtils.lerp(wingDihedral,soarDihedral,Math.min(1,dt*8));
 const isOnPavement=paved;
 if(isOnPavement){
  dragon.rotation.set(0,0,0);
@@ -7073,8 +7084,9 @@ if(isOnPavement){
  if(Math.abs(dragonVelX)>1.5)panicCrowdAt(dragon.position.x,dragon.position.z,24);
 }else{
  for(const w of wings){
-  w.pivot.rotation.x=w.sign*(Math.sin(elapsed*flapFreq)*flapAmp+soarDihedral+(shocked?Math.sin(elapsed*25)*.35:0)+turning*.28+(gasPose>0?-.22:0));
-  w.pivot.rotation.z=isDiving?(w.sign*0.42):(w.sign*(0.05+Math.cos(elapsed*flapFreq)*0.08));
+  w.pivot.rotation.x=w.sign*(Math.sin(wingPhase)*wingAmplitude+wingDihedral+(shocked?Math.sin(elapsed*25)*.35:0)+turning*.28+(gasPose>0?-.22:0));
+  const sweep=isDiving?.42:.05+Math.cos(wingPhase)*.08;
+  w.pivot.rotation.z=THREE.MathUtils.lerp(w.pivot.rotation.z,w.sign*sweep,Math.min(1,dt*12));
  }
  if(pauloPreviewRig){
   const rearFactor=Math.max(restBlend,rearUpBlend);
@@ -7094,7 +7106,7 @@ if(isOnPavement){
 const isHighSpeed=isDiving||isSoaring||Math.abs(dragonVelX)>15.0;
 if(isHighSpeed&&quality.allowTrail(trailParticles.length)&&Math.random()<dt*36){
  for(const sign of [-1,1]){
-  const tipY=isDiving?-0.32:Math.sin(elapsed*flapFreq)*0.6;
+  const tipY=isDiving?-0.32:Math.sin(wingPhase)*0.6;
   const tipPos=dragon.position.clone().add(new THREE.Vector3(-facing*1.5,tipY,sign*3.6));
   emitTrail(tipPos,true);
  }
@@ -8215,7 +8227,7 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
   finalSquadron:finalSquadron.stats(),counts:{meteors:meteors.length,fragmentMeteors:meteors.filter(m=>m.fragment).length,bossMeteors:meteors.filter(m=>m.boss).length,shots:shots.length,blasts:blasts.length,debris:debris.length,cars:cars.length,helicopters:helicopters.length,skylineFires:skylineBackdrop.towers.filter(t=>skylineBackdrop.fireState(t).active).length},
   meteors:meteors.slice(0,60).map(m=>({x:m.mesh.position.x,y:m.mesh.position.y,z:m.mesh.position.z,size:m.size,hp:m.hp,kind:m.kind,testMeteor:!!m.testMeteor,fragment:!!m.fragment,boss:!!m.boss,generation:m.generation||0,grace:m.fragmentGrace||0,
    id:m.mesh.id,encounterId:m.id??null,parentId:m.parentId??null,stage:m.encounterStage??null,barrage:m.barrage??null,grounded:!!m.grounded,vx:m.vel?.x,vy:m.vel?.y,vz:m.vel?.z,powerup:m.isPowerup??null,patrolRegion:m.patrolRegion??null,
-   escortThreat:!!m.escortThreat,escortIntercept:m.escortIntercept??null})),
+   escortThreat:!!m.escortThreat,escortIntercept:m.escortIntercept??null,crunching:!!m.crunching})),
   meteorEncounter:meteorEncounter?{clock:meteorEncounter.clock,announced:meteorEncounter.announced,barrages:meteorEncounter.barrages.length,pending:remaining,admittedParents:meteorEncounter.admittedParents??0,
    impacts:meteorEncounterImpacts.slice()}:null,
   encounterGates:{escort:evacuationChapter?.isActive()??false,scheduledEscort:secondaryEscortTimer>0,bossSpawned,bossDefeated,satellitesCleared},

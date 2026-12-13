@@ -128,6 +128,10 @@ test('Classic, assisted and momentum respond differently to release, dive and br
  assert.ok(momentum.x>assisted.x&&assisted.x>classic.x);
  const dive=simulate('assisted',assisted,1,-1,2);
  assert.ok(dive.y<-28&&dive.x>assisted.x&&dive.energy>20);
+ const glideDive=simulate('assisted',{x:20,y:0,energy:0},0,-1,1);
+ assert.ok(glideDive.x>20&&glideDive.y<-25);
+ const released=simulate('assisted',glideDive,0,0,.5);
+ assert.ok(released.y>-6&&released.y<0&&released.x<glideDive.x);
  const braking=simulate('assisted',dive,-1,1,2);
  assert.ok(braking.x<0&&braking.y>16&&braking.energy===0);
 });

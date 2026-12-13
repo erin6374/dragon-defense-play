@@ -4,8 +4,8 @@ export const GALE = Object.freeze({readyMs:700,duration:.85,settle:.28,recharge:
 export const GAS_WAKE = Object.freeze({minSpeed:10,maxHeight:9,cloudCount:24,recharge:2.5});
 
 const FLIGHT_PROFILES={
-  assisted:{cruise:30,accel:74,reverse:112,coast:1.45,sink:2.1,dive:32,climb:19.5},
-  momentum:{cruise:34,accel:44,reverse:77,coast:.62,sink:2.8,dive:36,climb:18}
+  assisted:{cruise:30,accel:84,reverse:128,coast:1.65,sink:1.45,dive:32,climb:20.5,pullout:4.8},
+  momentum:{cruise:34,accel:48,reverse:86,coast:.74,sink:2.35,dive:36,climb:19,pullout:3.5}
 };
 
 export function resolveFlightProfile(value){
@@ -35,10 +35,16 @@ export function stepAirFlight(profile,vx,vy,energy,move,rise,boost,burst,height,
   const cruise=model.cruise+(dive?7:0);
   const speed=burst?DASH.speed:boost?Math.max(38,cruise):cruise;
   const rate=burst?300:braking?model.reverse:model.accel;
-  const x=move||burst?approach(vx,(burst||move)*speed,rate*dt):vx*Math.exp(-model.coast*dt);
+  // A dive converts forward motion into glide speed even after steering is released.
+  const diveHeading=dive&&Math.abs(vx)>9?Math.sign(vx):0;
+  const heading=burst||move||diveHeading;
+  const glideRate=burst||move?rate:12;
+  const nextX=heading?approach(vx,heading*speed,glideRate*dt):vx*Math.exp(-model.coast*dt);
+  const x=Math.abs(nextX)<.06?0:nextX;
   const glide=Math.min(1,Math.abs(x)/model.cruise);
   const targetY=dive?-(model.dive+(boost?5:0)):rise>0?(boost?28:model.climb)+energy*.62:-model.sink+glide*1.1;
-  const verticalResponse=rise?Math.min(1,dt*(rise>0?7:5)):1-Math.exp(-dt*2.3);
+  const response=dive?5:rise>0?7:vy< -5?model.pullout:2.3;
+  const verticalResponse=1-Math.exp(-dt*response);
   const y=vy+(targetY-vy)*verticalResponse;
   const nextEnergy=dive?Math.min(24,energy+dt*14):Math.max(0,energy-dt*(rise>0?19:7));
   return {x,y,energy:nextEnergy};
