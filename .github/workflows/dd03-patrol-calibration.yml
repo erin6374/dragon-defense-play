@@ -1,9 +1,10 @@
-name: DD03 v3-008 patrol calibration
+name: DD03 v3-009 patrol calibration
 on:
   push:
     branches: [candidate/dd03-fc-playable]
     paths:
       - 'qa/dd03-patrol-calibration.mjs'
+      - 'src/simulation/patrol-defense.js'
       - '.github/workflows/dd03-patrol-calibration.yml'
   workflow_dispatch:
 permissions:
@@ -12,16 +13,42 @@ jobs:
   calibrate:
     if: github.ref == 'refs/heads/candidate/dd03-fc-playable'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       max-parallel: 4
       matrix:
-        difficulty: [easy, hard]
+        difficulty: [easy, normal, hard]
         waves: ['1,2','3,4','5,6','7,8','9,10','11,12','13,14','15']
+        sequence: [single]
         include:
+          - difficulty: easy
+            waves: '1'
+            sequence: chapter
+          - difficulty: easy
+            waves: '6'
+            sequence: chapter
+          - difficulty: easy
+            waves: '11'
+            sequence: chapter
           - difficulty: normal
-            waves: '15'
+            waves: '1'
+            sequence: chapter
+          - difficulty: normal
+            waves: '6'
+            sequence: chapter
+          - difficulty: normal
+            waves: '11'
+            sequence: chapter
+          - difficulty: hard
+            waves: '1'
+            sequence: chapter
+          - difficulty: hard
+            waves: '6'
+            sequence: chapter
+          - difficulty: hard
+            waves: '11'
+            sequence: chapter
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,6 +69,7 @@ jobs:
         env:
           DD03_DIFFICULTIES: ${{ matrix.difficulty }}
           DD03_FLIGHT: assisted
+          DD03_PATROL_SEQUENCE: ${{ matrix.sequence }}
         run: |
           python -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/game" > calibration/server.log 2>&1 &
           server=$!
@@ -54,6 +82,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: dd03-patrol-${{ matrix.difficulty }}-${{ matrix.waves }}-${{ github.sha }}
+          name: dd03-patrol-${{ matrix.sequence }}-${{ matrix.difficulty }}-${{ matrix.waves }}-${{ github.sha }}
           path: calibration/
           if-no-files-found: warn
