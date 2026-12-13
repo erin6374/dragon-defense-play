@@ -3591,12 +3591,12 @@
       "succession_receipt": 7609022233,
       "precedence": "Current v2 procedure supersedes historical procedural dispatch gates; all existing exclusive claims, branch scope, production-write restrictions, resource holds and release safety remain. Current queue overrides stale prompt priorities; never infer new write authority.",
       "resource_policy": {
-        "Codex": "Conservation mode: DD03 existing exclusive Codex assignment is the sole routine Codex activation, only when owner confirms availability. DD-INFRA reserve, no automatic activation or transfer.",
+        "Codex": "Owner confirms availability Dec13; sequential DD03 Codex handback conditional on stopping regular writer; targeted DD-INFRA isolated QA tooling activation only; other Codex reserve held.",
         "Antigravity": "suspended",
         "Gemini": "DD20 external on demand, non-overlapping portable development and QA, no direct repository writes.",
         "ChatGPT": "DD00 on demand, DD04 selectively on demand within existing authority. All other specialists reserve; do not routinely activate. No expansion of existing scope."
       },
-      "queue_revision": "v3-006",
+      "queue_revision": "v3-007",
       "pins_note": "Last observed checkpoints, not freshly verified in this transaction; workers must verify actual remote head and own lineage once. No acceptance inferred.",
       "queues": [
         {
@@ -3716,6 +3716,13 @@
           "status": "hold_codex",
           "tasks": [
             {
+              "id": "E06-QA-07",
+              "priority": "P0",
+              "state": "open",
+              "objective": "Build independent read-only acceptance harness/report for all-wave no-input vs stationary shooting vs mobile patrol, speed traces and same-ID ingress, genuine above-cloud hit credit, single-extraction root launcher validation. Use exact canonical source as read-only input; isolated infra branch only; coordinate schema with DD03, no game source or production CI edits. Reuse existing harnesses; distinguish synthetic from actual browser runs.",
+              "acceptance": "Executable tested tooling, sample actual browser evidence when feasible, negative cases and exact source pins, issue #8 receipt; DD03 selectively consumes."
+            },
+            {
               "id": "DD-INFRA-1",
               "priority": "P0",
               "objective": "Adapt deterministic operator to v2 registry and test",
@@ -3737,7 +3744,7 @@
               "acceptance": "Exact published source or artifact, relevant executed tests or explicit gap, issue #8 receipt; integration and visual acceptance separate"
             }
           ],
-          "activation_mode": "reserve_hold"
+          "activation_mode": "active_on_demand"
         },
         {
           "worker": "DD-04",
@@ -4200,7 +4207,7 @@
     },
     "operating_system_v3": {
       "status": "active",
-      "revision": "v3-006",
+      "revision": "v3-007",
       "owner_approval": "Owner approved consolidation and suspension of all five scheduled tasks in successor Director conversation on 2026-12-11.",
       "precedence": "V3 controls activation and resource allocation over older instructions. V2 handbook remains standing authority and continuity reference except conflicting activation instructions. Existing branch ownership, claims, read-only restrictions, resource holds, rollback and acceptance gates unchanged. No authority transfers or merges.",
       "active_roster": [
@@ -4508,6 +4515,22 @@
           "E06-PACK-01"
         ],
         "scope": "DD03 existing exclusive authority; no reserve activation or concurrent writer. Prototype tuning not final owner acceptance."
+      },
+      "codex_resource_restoration_20261213": {
+        "owner": "Owner confirms additional Codex resources and requests DD03 Codex variant and appropriate other prompts.",
+        "status": "sequential handback authorized conditional on regular DD03 writer stopping; not yet activated",
+        "canonical": "cfda1077bc6afe67dd11a476f1fb90f32104007b",
+        "claim": 7370358579,
+        "scope": "DD03 Codex sole canonical writer. Regular ChatGPT DD03 holds all canonical writes after handback. One targeted DD-INFRA isolated QA tooling activation permitted on existing branch; no production workflow edits or duplicate game implementation. Other reserves held.",
+        "native_evidence": {
+          "sha256": "fae807fe4e4e829feb2579d6560efc8ffaf4f9e50791492bff493c72ae7c3690",
+          "source": "cfda1077bc6afe67dd11a476f1fb90f32104007b",
+          "renderer": "RTX 3060 Windows Chrome159",
+          "chapters": "17/18 reported pass",
+          "failure": "storm-hud: No real projectile interception above the top cloud layer",
+          "status": "CRC and report inspected; video contents not decoded independently"
+        },
+        "priorities": "DD03 v3-006 plus native storm-hud failure; DD-INFRA independent deterministic balance/flight evidence tooling and package layout validator, consume exact candidate read-only. No weakened tests."
       }
     }
   },
