@@ -12,7 +12,7 @@ try{
  const page=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
  const url=new URL(address);
  for(const [k,v] of Object.entries({qa:1,motion:1,benchmark:1,c02:1}))url.searchParams.set(k,v);
- const manifest=await (await page.request.get(new URL('PACKAGE-MANIFEST.json',url))).json();
+ const manifest=await (await page.request.get(new URL('PACKAGE-MANIFEST.json',url).href)).json();
  assert.equal(manifest.commit,source);
  page.on('pageerror',e=>report.errors.push(String(e)));
  await page.goto(url.href,{waitUntil:'domcontentloaded'});

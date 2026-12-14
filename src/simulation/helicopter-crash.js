@@ -225,9 +225,9 @@ export function createHelicopterRescue({scene, smokeMap, roofAt, groundBlocked, 
       Math.abs(dx * sin + dz * cos) < (escort ? 1.48 : 1.22);
   }
 
-  function survivorStepOpen(x, z, dx, dz) {
+  function survivorStepOpen(x, z, dx, dz, lookahead=.72) {
     return !wrecks.some(w => hullBlocks(w, x, z)) && !groundBlocked(x, z, .28) &&
-      !groundBlocked(x + dx * .72, z + dz * .72, .28) && !trafficBlocked(x, z, .25);
+      !groundBlocked(x + dx * lookahead, z + dz * lookahead, .28) && !trafficBlocked(x, z, .25);
   }
 
   function canUseExit({inside, outside}, person, dt) {
@@ -266,7 +266,23 @@ export function createHelicopterRescue({scene, smokeMap, roofAt, groundBlocked, 
         if (score < .025) break;
       }
     }
-    if (!direction) return 0;
+    if (!direction) {
+      // The long lookahead can reject every heading beside a wreck or curb
+      // even when an immediate safe step would move the person out of a corner.
+      // Search shorter horizons without relaxing hull, ground or traffic contact.
+      for(const lookahead of [.24,0]){
+        for(const offset of TURN_OPTIONS){
+          const angle=p.heading+offset,dx=Math.sin(angle),dz=Math.cos(angle);
+          const x=g.position.x+dx*step,z=g.position.z+dz*step;
+          if(survivorStepOpen(x,z,dx,dz,lookahead)){
+            direction={angle,x,z};p.desired=angle;break;
+          }
+        }
+        if(direction)break;
+      }
+    }
+    if (!direction){p.blockedTime=(p.blockedTime??0)+dt;return 0;}
+    p.blockedTime=0;
     g.position.x = direction.x;
     g.position.z = direction.z;
     const turn = Math.atan2(Math.sin(direction.angle - p.heading), Math.cos(direction.angle - p.heading));
@@ -410,7 +426,7 @@ export function createHelicopterRescue({scene, smokeMap, roofAt, groundBlocked, 
       wrecks: wrecks.map(w => ({id: w.id, role: w.role, surfaceY: w.surfaceY, position: w.root.position.toArray()})),
       survivors: survivors.map(p => ({
         id: p.id, stage: p.stage, position: p.g.position.toArray(), visible: p.g.visible,
-        heading: p.heading, distance: p.distance, stride: p.stride
+        heading: p.heading, distance: p.distance, stride: p.stride, blockedTime:p.blockedTime??0
       }))
     })
   };
