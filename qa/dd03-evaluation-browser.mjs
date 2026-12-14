@@ -123,10 +123,14 @@ async function onboarding(){
   const cdp=await page.context().newCDPSession(page);
   const {x,y,width,height}=dimensions;
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x+width/2,y:y+height/2}]});
-  try{await step(54);}
+  try{
+    await page.waitForFunction(()=>window.__DD_QA.inputEvidence().actions.includes('moveUp'));
+    await step(54);
+  }
   finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
   assert.ok((await input()).dragon[1]>before.dragon[1]+3,'Paulo did not respond to touch movement after the cut');
   await page.locator('#restart').tap();
+  await page.waitForFunction(()=>window.__DD_QA.campaignLesson().history.length===0);
   assert.deepEqual((await lesson()).history,[]);
   await step(120);await step(80);
   assert.equal((await lesson()).current?.id,'meteor');

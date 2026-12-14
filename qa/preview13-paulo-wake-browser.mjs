@@ -14,6 +14,7 @@ try{
   const destination=new URL(url);
   destination.searchParams.set('qa','1');
   destination.searchParams.set('motion','1');
+  destination.searchParams.set('campaignFixture','reference');
   await page.goto(destination.href);
   await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:120000});
   return page;

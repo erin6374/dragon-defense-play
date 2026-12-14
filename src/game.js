@@ -3996,6 +3996,7 @@ scene.add(targetingReticle);
 
 const lessonPanel=document.getElementById('campaign-lesson');
 const lessonPause=document.getElementById('campaign-lesson-pause');
+const lessonSkip=document.getElementById('campaign-lesson-skip');
 const lessonCamera=new THREE.PerspectiveCamera(48,1,.5,camera.far);
 const lessonProjection=new THREE.Vector3();
 let referenceCampaignFixture=previewOptions.get('qa')==='1'&&previewOptions.get('campaignFixture')==='reference';
@@ -4013,8 +4014,11 @@ const campaignOnboarding=createCampaignOnboarding(lesson=>{
  lessonPause.textContent='Pause';
  radarTick=0;updateMeteorRadar(0);
 });
-lessonPause.onclick=()=>togglePause();
-document.getElementById('campaign-lesson-skip').onclick=()=>campaignOnboarding.skip();
+lessonPause.onclick=event=>{
+ togglePause();
+ if(event.detail>0)lessonPause.blur();
+};
+lessonSkip.onclick=()=>campaignOnboarding.skip();
 
 function pollCampaignLesson(){
  if(elapsed<nextCampaignLessonAt||referenceCampaignFixture||freeFlightMode||tacticalTrialActive||rallyLoop||playTrainingMode||
@@ -4251,13 +4255,19 @@ window.addEventListener('pointercancel',e=>{
 },{capture:true});
 window.addEventListener('keydown',e=>{
  if(campaignOnboarding.current){
+  if(e.code==='Enter'&&e.target?.closest?.('.campaign-lesson-controls button'))return;
   if(e.code==='Enter'||KEY_BINDINGS[e.code])e.preventDefault();
   if(!e.repeat&&e.code==='Enter')campaignOnboarding.skip();
   if(!e.repeat&&KEY_BINDINGS[e.code]===ACTIONS.PAUSE)togglePause();
   return;
  }
  const action=input.keyDown(e.code);if(action)e.preventDefault();if(e.repeat)return;if(dragonStun>0){dragonStun=Math.max(0,dragonStun-0.22);flashAt(dragon.position.x,dragon.position.y,dragon.position.z,0.9);sound('warning');if(dragonStun<=0){recoveryLift=2.5;dragonGroundImpact=false;message('PAULO BREAKS FREE FROM SHOCK!');}else message(`ELECTRICAL SHOCK — TAP KEYS TO BREAK FREE (${dragonStun.toFixed(1)}s)`);}if(action===ACTIONS.FIRE)shoot();if(action===ACTIONS.DASH)startFlightBurst();if(action===ACTIONS.WIND&&canUsePauloManeuvers())startBreathHold('keyboard-wind');if(action===ACTIONS.PAUSE)togglePause();if(action===ACTIONS.GAS&&!t01InspectId){gasHolding=true;gasAttack();}if(action===ACTIONS.DEBUG)profiler.toggle();});
-window.addEventListener('keyup',e=>{const action=input.keyUp(e.code);if(action===ACTIONS.WIND&&holdOwner==='keyboard-wind')releaseWind();if(action===ACTIONS.GAS&&(activeMouseButtons&2)===0)cancelGasHold();});
+window.addEventListener('keyup',e=>{
+ const action=input.keyUp(e.code);
+ if(campaignOnboarding.current&&action)e.preventDefault();
+ if(action===ACTIONS.WIND&&holdOwner==='keyboard-wind')releaseWind();
+ if(action===ACTIONS.GAS&&(activeMouseButtons&2)===0)cancelGasHold();
+});
 window.addEventListener('blur',()=>{activeMouseButtons=0;cancelGasHold();input.clear();cancelBreathHold();flightBurst.brake();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){activeMouseButtons=0;cancelGasHold();input.clear();cancelBreathHold();flightBurst.brake();}});
 window.addEventListener('pagehide',()=>{activeMouseButtons=0;cancelGasHold();input.clear();cancelBreathHold();flightBurst.brake();});
@@ -8402,7 +8412,13 @@ window.__DD_QA={snap,
   visualWorld:()=>({enabled:visualWorldEnabled,fogDensity:scene.fog.density,fogColor:scene.fog.color.getHex(),skylineOpacity:skylineAirUniforms.opacity.value}),
   inspectSchool:()=>getBuildingInspectorInfo(neighborhood.school),
   campaignLesson:campaignLessonEvidence,
-  useReferenceCampaign:(enabled)=>{referenceCampaignFixture=Boolean(enabled);if(enabled)campaignOnboarding.reset();},
+  useReferenceCampaign:(enabled)=>{
+   if(typeof enabled==='boolean'){
+    referenceCampaignFixture=enabled;
+    if(enabled)campaignOnboarding.reset();
+   }
+   return referenceCampaignFixture;
+  },
   advanceSimulation:(frames=1)=>{for(let i=0;i<Math.min(120,frames);i++)update(1/60);},
   verifyMeteorImpact:(x,y,z,size)=>{damage(x,z,y,{size,kind:'iron'});return snap();},
   inspectBuilding:(id)=>run('inspectBuilding',()=>{const b=id==='school'?neighborhood.school:neighborhood.targetBuildings.find(b=>String(b.id)===String(id));if(!b)throw Error('Unknown building');currentHoveredBuilding=b;refreshBuildingInspector();return currentHoveredBuildingInfo;}),

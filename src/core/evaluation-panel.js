@@ -57,6 +57,7 @@ export function installEvaluationPanel(panel,host){
   const files={};
   const results=[];
   const selected=selectEvaluationScenarios(mode,feature,'panel');
+  const referenceCampaign=qa.useReferenceCampaign();
   const started=new Date().toISOString();
   const boot=window.__DD_EVAL_BOOT;
   const began=boot?.started??performance.now();
@@ -229,6 +230,7 @@ export function installEvaluationPanel(panel,host){
   }catch(error){fatal=String(error);}
   finally{
    release();
+   qa.useReferenceCampaign(referenceCampaign);
    output?.dispose();
    audioState=audio?.state()??'unavailable';
    try{audio?.stop();}catch(error){fatal??=String(error);}

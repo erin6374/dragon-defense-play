@@ -46,6 +46,9 @@ function runTests(inputSource,gameSource){
   f.window.emit('keydown',{code:'KeyW'});f.window.emit('keydown',{code:'Space'});f.window.emit('keydown',{code:'KeyF'});
   f.canvas.emit('pointerdown',{buttons:1});f.buttons['mobile-up'].emit('pointerdown',{pointerType:'touch'});
   check(!f.input.isDown(ACTIONS.UP)&&f.snapshot().holdOwner===null&&!f.snapshot().shots&&!f.snapshot().gas,'control ran during cut');
+  let prevented=false;
+  f.window.emit('keyup',{code:'Space',preventDefault(){prevented=true;}});
+  check(prevented,'Space release can activate a focused button during the cut');
   f.window.emit('keydown',{code:'KeyP'});check(f.snapshot().pauses===1,'pause binding unavailable');
   f.window.emit('keydown',{code:'Enter'});check(!f.campaignOnboarding.current,'skip binding unavailable');
   f.window.emit('keydown',{code:'KeyW'});check(f.input.isDown(ACTIONS.UP),'flight did not resume');
