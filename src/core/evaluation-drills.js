@@ -3,6 +3,7 @@ import {districtSource,districtViews} from './evaluation-district-views.js';
 import {leadDefenseTarget} from '../simulation/defense-zone.js';
 import {isBroadRoad} from '../simulation/road-corridors.js';
 import {verifyRescueFrame} from './evaluation-rescue-trace.js';
+import {createFleetDefenseDriver} from './evaluation-fleet-defense.js';
 import {CAMERA_MODES,CAMERA_MODE_ORDER} from '../rendering/adaptive-camera.js';
 
 const assert=(condition,message)=>{if(!condition)throw Error(message);};
@@ -676,6 +677,35 @@ export function createEvaluationDrills(host){
     }finally{qa.patrolDiagnostic(false);release();}
    }
    return {results,assistance:'Easy, block defeat suppressed for observation; player inspection positions and two moving-rock fixtures disclosed; production aircraft flight, contacts and wrecks unchanged'};
+  },
+  async 'rescue-success'({show,mark,trace}){
+   reset(7,'easy',false);
+   qa.patrolDiagnostic('block');
+   const software=telemetry().provenance.renderer.software===true,fps=software?12:30;
+   const driver=createFleetDefenseDriver({qa,camera,renderer,onAction:action=>trace('assistance',action)});
+   let fleet=null,peak=0;
+   const samples=[];
+   try{
+    mark('Wave 7 · two real passenger transports · assisted defense');
+    await show(110/(.18*fps),{dt:.18,before:()=>driver.step(),after:()=>{
+     const s=qa.snap();fleet=qa.evacuationStats().fleet;
+     if(!fleet)return;
+     peak=Math.max(peak,fleet.aircraft.filter(a=>a.role==='evacuation'&&a.state==='live').length);
+     const prior=driver.evidence().visibleDepartures.length;
+     driver.observe(fleet,s.elapsed);
+     const e=driver.evidence();
+     if(e.visibleDepartures.length>prior)mark('Visible safe passenger departure '+e.visibleDepartures.length+'/2');
+     samples.push({elapsed:s.elapsed,gate:s.encounterGates.escort,fleet});
+     trace('successful-fleet',samples.at(-1));
+    },until:()=>fleet?.completed||!qa.snap().active});
+    const evidence=driver.evidence();
+    const interceptions=qa.combatEvidence().contacts.filter(c=>c.escort&&c.hp<=0);
+    assert(fleet?.completed&&fleet.escaped===2&&fleet.crashed===0,'Two genuine successful passenger evacuations not completed');
+    assert(peak>=2&&evidence.pickups.length===2&&evidence.visibleDepartures.length===2,'Missing concurrent pickups or continuous visible departures');
+    assert(interceptions.length>0,'No actual escort projectile interception');
+    assert(!qa.snap().encounterGates.escort,'Required fleet completion did not release gate');
+    return {fleet,peak,...evidence,interceptions,assistance:'Explicit player positioning and staged Mega Fire; block defeat diagnostic only; ordinary projectile collisions, passenger boarding and retirement required'};
+   }finally{qa.patrolDiagnostic(false);release();}
   },
   async 'rescue-failure'({show,mark}){
    reset(7);qa.startSecondaryEscort();

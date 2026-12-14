@@ -7,7 +7,7 @@ assert.match(source??'',/^[a-f0-9]{40}$/);
 await mkdir(out,{recursive:true});
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const report={source,assistance:'Ordinary campaign, block-defeat-only diagnostic, objective cuts explicitly skipped, assisted observation positions; W9 stages two moving rocks; no forced aircraft outcomes',checks:[],errors:[]};
+const report={source,assistance:'Ordinary campaign; block defeat diagnostic only; W7/W13 defended with scripted player positioning, staged Mega Fire and actual normal input projectiles; W9 moving-rock fixtures; no forced aircraft outcomes or suppressed school/dragon defeat',checks:[],errors:[]};
 try{
  const page=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
  const url=new URL(address);
@@ -26,15 +26,20 @@ try{
     const start=q.start(wave);if(!start.ok)throw Error(start.error);
     q.closeCinematic();q.patrolDiagnostic('block');
     const realRender=renderer.render;
-    let latest=null,peak=0,redSeen=false,contacts=[],staged=[],speeds=new Map(),samples=[],frames=[],finished=false;
+    const defended=wave===7||wave===13;
+    const {createFleetDefenseDriver}=await import(new URL('src/core/evaluation-fleet-defense.js',location.href).href);
+    const driver=createFleetDefenseDriver({qa:q,camera:window.__DD_CAMERA,renderer});
+    let latest=null,peak=0,redSeen=false,contacts=[],staged=[],speeds=new Map(),samples=[],frames=[],finished=false,terminal=null;
     const skip=()=>{if(q.campaignLesson().current)window.dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',key:'Enter',bubbles:true}));};
     try{
      renderer.render=()=>{};
-     for(let i=0;i<720;i++){
-      skip();q.advanceSimulation(27);q.renderFrame(null,.05);
+     for(let i=0;i<(defended?2000:720);i++){
+      skip();if(defended)driver.step();
+      q.advanceSimulation(defended?9:27);q.renderFrame(null,.05);
       const state=q.snap(),fleet=q.evacuationStats().fleet;
       if(!fleet){if(!state.active)break;continue;}
       latest=fleet;const live=fleet.aircraft.filter(a=>a.state==='live');
+      driver.observe(fleet,state.elapsed);terminal={wave:state.wave,active:state.active,school:state.hp,dragon:state.dragon,defeat:state.defeatAftermath,elapsed:state.elapsed};
       peak=Math.max(peak,live.filter(a=>a.role==='evacuation').length);
       redSeen||=live.some(a=>a.role==='support'&&a.flight.departure.visible);
       const lz=live.map(a=>a.flight.landingPoint);
@@ -54,6 +59,9 @@ try{
        if(target){q.move(target.flight.chopperPos[0],Math.max(18,target.flight.chopperPos[1]+8));
         renderer.render=realRender;q.renderFrame(null,0);frames.push({name:'active-fleet',png:renderer.domElement.toDataURL()});renderer.render=()=>{};}
       }
+      if(defended&&driver.evidence().visibleDepartures.length>frames.filter(f=>f.name.startsWith('departure')).length){
+       renderer.render=realRender;q.renderFrame(null,0);frames.push({name:'departure-'+driver.evidence().visibleDepartures.length,png:renderer.domElement.toDataURL()});renderer.render=()=>{};
+      }
       if(fleet.completed){
        finished=true;
        if(state.encounterGates.escort)throw Error('Completed required fleet still blocks progression');
@@ -62,7 +70,7 @@ try{
       }
       if(!state.active||state.wave!==wave)break;
      }
-     return {wave,required,support,latest,peak,redSeen,contacts,staged,speeds:[...speeds.values()],samples,finished,frames};
+     return {wave,required,support,latest,peak,redSeen,contacts,staged,speeds:[...speeds.values()],samples,finished,frames,terminal,defense:driver.evidence(),interceptions:q.combatEvidence().contacts.filter(c=>c.escort&&c.hp<=0)};
     }finally{renderer.render=realRender;q.patrolDiagnostic(false);}
    },{wave,required,support});
    for(const frame of result.frames??[])await writeFile(join(out,'wave-'+wave+'-'+frame.name+'.png'),Buffer.from(frame.png.split(',')[1],'base64'));
@@ -72,7 +80,13 @@ try{
    assert.ok(result.peak>=Math.min(required,wave>=12?3:2),'Missing concurrent live evacuation aircraft');
    assert.ok(result.speeds.length,'No actual escort meteor');
    if(support)assert.ok(result.redSeen,'No live red support actor');
-   assert.ok(result.finished,'Required aircraft never completed genuine retirement gate');
+   assert.ok(result.finished,'Required aircraft never completed genuine retirement gate: '+JSON.stringify(result.terminal));
+   if(wave===7||wave===13){
+    assert.ok(result.latest.escaped>=2,'Fewer than two actual successful passenger evacuations');
+    assert.ok(result.defense.pickups.length>=2&&result.defense.visibleDepartures.length>=2,'Missing actual boarding or continuous visible departures');
+    assert.ok(result.interceptions.length>0,'No projectile interception of an escort meteor');
+    assert.ok(result.latest.aircraft.filter(a=>a.outcome==='escaped'&&a.role==='evacuation').every(a=>a.flight.pickupCompleted&&a.flight.boardedCount===a.flight.boardingCapacity),'Escape credited without actual boarding');
+   }
    if(wave===9){
     assert.equal(result.staged.length,2);
     const outcomes=result.staged.map(staged=>result.latest.aircraft.find(a=>a.id===staged.id));

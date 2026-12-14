@@ -9545,6 +9545,13 @@ window.__DD_QA={snap,
    rescueFleetActors:()=>evacuationChapter.activeAircraft(),
    packageProvenance:()=>packageProvenance.load(),
    rescueDefenseMuzzle:()=>getBreathMouthWorld(new THREE.Vector3()).toArray(),
+   rescueDefenseView:(x,y)=>run('rescueDefenseView',()=>{
+    if(!motionQA||!active||referenceCampaignFixture)throw Error('Assisted rescue observation requires ordinary motion QA');
+    paved=false;pavementBlend=0;dragon.position.set(clampDragonX(x),THREE.MathUtils.clamp(y,1.35,flightCeiling),15);
+    dragonVelX=0;dragonVelY=0;diveEnergy=0;dragonLeavingRoof=true;
+    qaCameraScrollX=dragon.position.x;cameraScrollX=qaCameraScrollX;cameraFollowY=skyCameraLift(dragon.position.y);
+    renderFrame(null,0);return dragon.position.toArray();
+   }),
    stageFleetContact:(id,kind='rotor')=>run('stageFleetContact',()=>{
     // Evidence fixture: only stage a moving rock. The production swept
     // contact, damage classifier, crash path, wreck and crew own the outcome.

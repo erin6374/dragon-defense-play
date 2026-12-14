@@ -38,6 +38,7 @@ jobs:
           ffprobe -version
       - name: Prepare exact source
         run: |
+          node tests/manifest-retry.test.mjs
           node tests/rescue-fleet.test.mjs
           npm install --prefix "$RUNNER_TEMP/dd03" --no-save playwright-core@1.56.1
           echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/dd03/node_modules/playwright-core/index.mjs" >> "$GITHUB_ENV"
@@ -55,7 +56,7 @@ jobs:
           if [ "${{ matrix.evidence }}" = browser ]; then
             node qa/dd03-rescue-fleet.mjs 'http://127.0.0.1:8765/?c02=1' "$GITHUB_SHA" qa-output/rescue
           else
-            node qa/dd03-evaluation-video.mjs 'http://127.0.0.1:8765/?c02=1' "$GITHUB_SHA" qa-output/rescue rescue-fleet
+            node qa/dd03-evaluation-video.mjs 'http://127.0.0.1:8765/?c02=1' "$GITHUB_SHA" qa-output/rescue rescue-fleet rescue-success
           fi
       - uses: actions/upload-artifact@v4
         if: always()
