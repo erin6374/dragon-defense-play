@@ -102,13 +102,26 @@ async function onboarding(){
   const lesson=()=>page.evaluate(()=>window.__DD_QA.campaignLesson());
   const step=frames=>page.evaluate(frames=>window.__DD_QA.advanceSimulation(frames),frames);
   const input=()=>page.evaluate(()=>window.__DD_QA.inputEvidence());
+  async function activate(selector,mouse=false){
+    const target=page.locator(selector);
+    await target.waitFor({state:'visible',timeout:90000});
+    await target.evaluate(button=>button.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+    const box=await target.boundingBox({timeout:90000});
+    assert.ok(box&&box.width>0&&box.height>0,'Instruction control is outside the rendered viewport');
+    const pointer=mouse?page.mouse:page.touchscreen;
+    const x=box.x+box.width/2,y=box.y+box.height/2;
+    const size=page.viewportSize();
+    assert.ok(x>=0&&x<size.width&&y>=0&&y<size.height,selector+' is outside the rendered viewport');
+    if(mouse)await pointer.click(x,y);else await pointer.tap(x,y);
+  }
   await page.selectOption('#graphics','mobile');
-  await page.locator('#start').tap();
+  await activate('#start');
+  await page.waitForFunction(()=>window.__DD_QA.campaignLesson().current?.id==='meteor',null,{timeout:90000});
   const began=await lesson();
   assert.equal(began.current?.id,'meteor');
   assert.match(await page.locator('#campaign-lesson-text').innerText(),/before it hits the school/i);
   const before=await input();
-  await page.locator('#campaign-lesson-pause').tap();
+  await activate('#campaign-lesson-pause');
   await page.waitForFunction(()=>window.__DD_QA.campaignLesson().paused);
   await page.keyboard.down('KeyW');await page.keyboard.press('Space');
   await step(120);await page.keyboard.up('KeyW');
@@ -118,7 +131,7 @@ async function onboarding(){
   assert.equal(frozen.elapsed,began.elapsed);
   assert.deepEqual((await input()).dragon,before.dragon);
   assert.equal((await input()).shots,before.shots);
-  await page.locator('#campaign-lesson-pause').tap();
+  await activate('#campaign-lesson-pause');
   await page.waitForFunction(()=>!window.__DD_QA.campaignLesson().paused);
   await step(30);
   const moving=await lesson();
@@ -128,11 +141,12 @@ async function onboarding(){
   for(let i=0;i<4;i++)await step(120);
   assert.equal((await lesson()).current.id,'meteor','The opening card expired without Continue');
   assert.equal((await lesson()).elapsed,0);
-  for(const id of CAMPAIGN_LESSONS){
+  for(const [index,id] of CAMPAIGN_LESSONS.entries()){
     assert.equal((await lesson()).current?.id,id);
     if(id==='radar')await page.keyboard.press('Enter');
-    else if(id==='finale')await page.locator('#campaign-lesson-skip').click();
-    else await page.locator('#campaign-lesson-skip').tap();
+    else await activate('#campaign-lesson-skip',id==='finale');
+    await page.waitForFunction(next=>(window.__DD_QA.campaignLesson().current?.id??null)===next,
+      CAMPAIGN_LESSONS[index+1]??null,{timeout:90000});
   }
   const restored=await lesson();
   assert.equal(restored.camera,'player');
@@ -149,7 +163,7 @@ async function onboarding(){
   }
   finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
   assert.ok((await input()).dragon[1]>before.dragon[1]+3,'Paulo did not respond to touch movement after the cut');
-  await page.locator('#restart').tap();
+  await activate('#restart');
   await page.waitForFunction(()=>window.__DD_QA.campaignLesson().history.length===0);
   assert.deepEqual((await lesson()).history,[]);
   assert.equal((await lesson()).current?.id,'meteor');

@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        evidence: [browser, video]
+        evidence: [browser, video, wide-video]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install real video decoder
-        if: matrix.evidence == 'video'
+        if: matrix.evidence != 'browser'
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
@@ -58,6 +58,8 @@ jobs:
           done
           if [ "${{ matrix.evidence }}" = browser ]; then
             node qa/dd03-rescue-fleet.mjs 'http://127.0.0.1:8765/?c02=1' "$GITHUB_SHA" qa-output/rescue
+          elif [ "${{ matrix.evidence }}" = wide-video ]; then
+            node qa/dd03-evaluation-video.mjs 'http://127.0.0.1:8765/?c02=1' "$GITHUB_SHA" qa-output/rescue rescue-wide
           else
             node qa/dd03-evaluation-video.mjs 'http://127.0.0.1:8765/?c02=1' "$GITHUB_SHA" qa-output/rescue rescue-fleet rescue-success
           fi

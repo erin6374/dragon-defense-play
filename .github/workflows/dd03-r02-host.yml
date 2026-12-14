@@ -6,7 +6,7 @@ permissions:
   contents: read
 concurrency:
   group: dd03-r02-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref_name != 'candidate/dd03-fc-playable' }}
 env:
   QA_SOURCE_SHA: ${{ github.sha }}
 jobs:

@@ -2017,3 +2017,20 @@ test('Instruction cuts record completed and skipped objectives and can be retrie
  assert.deepEqual(lessons.history(),[]);
  assert.ok(lessons.start('meteor',{subject:44}));
 });
+
+test('Persistent instructions hold after their presentation motion and release on Continue',()=>{
+ let motion=0,disposals=0;
+ const lessons=createCampaignOnboarding(()=>{});
+ assert.ok(lessons.start('meteor',{persistent:true,advance:dt=>{motion+=dt;},dispose:()=>{disposals++;}}));
+ lessons.step(9);lessons.step(900);
+ assert.equal(lessons.current.id,'meteor');
+ assert.equal(lessons.current.elapsed,909);
+ assert.equal(motion,2.9);
+ assert.deepEqual(lessons.history(),[]);
+ lessons.continue();
+ assert.equal(lessons.current,null);
+ assert.equal(lessons.history()[0].reason,'continued');
+ assert.equal(disposals,1);
+ lessons.reset();
+ assert.ok(lessons.start('meteor',{persistent:true}));
+});

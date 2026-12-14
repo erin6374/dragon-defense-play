@@ -5952,7 +5952,11 @@ function observeProgressionGate(){
 function updateWaveProgress(dt,rally=rallyLoop){
  if(active&&!paused&&patrolCampaign()&&!chapterSettlement.active)patrolDefense.travel(dragon.position.x,dragon.position.y);
  if(freeFlightMode||trainingMissions?.isActive()||chapterSettlement.active||!active||paused)return;
- if(patrolDefense.isDestroyed?.()){gameOver('block');return;}
+ if(patrolDefense.isDestroyed){
+  const {health}=patrolDefense.snapshot();
+  updateNeighborhoodGauge(health,health);
+  if(health===0&&patrolDiagnosticDefeat!=='block'){gameOver('block');return;}
+ }
  if(tacticalTrialActive){updateTacticalTrial(dt);return;}
  const chapterEnd=isChapterEnd(wave);
  const trace=waveStats.at(-1)?.progression;
