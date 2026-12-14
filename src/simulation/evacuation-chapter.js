@@ -361,7 +361,7 @@ export function createEvacuationChapter({
     sound('bonus');
     sound('fanfare');
 
-    if (onChopperEscaped) onChopperEscaped(currentRun, isSecondary);
+    if (onChopperEscaped) onChopperEscaped(currentRun, isSecondary, {id:fleetSpec?.id,passengers:boardedCount});
     if(support){active=false;message("FIREFIGHTING SUPPORT DEPARTED SAFELY");return true;}
 
     if (isSecondary) {

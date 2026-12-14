@@ -20,7 +20,7 @@ export function createFleetEvacuationChapter(options) {
    makeActor:(spec,cb)=>createSingle({...options,
     fleetSpec:spec, fleetRelocate:cb.relocate, onComplete:()=>{},
     onChopperAborted:cb.aborted,
-    onChopperEscaped:(run,secondary)=>{cb.escaped();if(spec.role==='evacuation')options.onChopperEscaped?.(run,secondary);else options.onSupportEscaped?.(spec);},
+    onChopperEscaped:(run,secondary,rescue)=>{cb.escaped();if(spec.role==='evacuation')options.onChopperEscaped?.(run,secondary,rescue);else options.onSupportEscaped?.(spec);},
     onChopperCrashed:(run,secondary)=>{cb.crashed();if(spec.role==='evacuation')options.onChopperCrashed?.(run,secondary);else options.onSupportCrashed?.(spec);},
     spawnEscortThreat:spec.role==='support'?undefined:options.spawnEscortThreat
    })});
@@ -28,7 +28,7 @@ export function createFleetEvacuationChapter(options) {
  }
  return {
   start:()=>{const wave=options.fleetWave?.();if(wave===3)return startFleet(wave);return legacy.start();},
-  startSecondaryEscort:(run=1)=>{const wave=options.fleetWave?.();if([7,9,12,13].includes(wave))return startFleet(wave);return legacy.startSecondaryEscort(run);},
+  startSecondaryEscort:(run=1)=>{const wave=options.fleetWave?.();if([5,7,9,11,12,13].includes(wave))return startFleet(wave);return legacy.startSecondaryEscort(run);},
   update(dt,elapsed,meteors){legacy.update(dt,elapsed,meteors);fleet?.update(dt,elapsed,meteors);for(const f of retained)f.update(dt,elapsed,meteors);},
   observePlayerView(camera){legacy.observePlayerView(camera);fleet?.observePlayerView(camera);for(const f of retained)f.observePlayerView(camera);return view().inPlayerView();},
   getStats(){const s=view().getStats(),f=fleet?.snapshot();if(!f)return s;return {...s,active:fleet.isActive(),TOTAL_RUNS:f.required,totalEscaped:f.escaped,totalCrashed:f.crashed,fleet:f,events:events.slice()};},

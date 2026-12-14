@@ -1515,6 +1515,7 @@ test('Production wave progression preserves capped budgets, escorts, boundaries 
  meteorEncounter.clock=meteorEncounter.entries.at(-1).time-.05;
  const meteors=[],shots=[],dragon={position:{x:0,y:0,z:0}};
  const patrolCampaign=()=>!freeFlightMode&&!tacticalTrialActive&&!training;
+ const guardianActive=()=>false;
  const patrolDefense=createPatrolDefense();
  patrolDefense.beginWave(1,difficulty,2,[0,0]);
  const waveStats=[{progression:{pending:0,admitted:0,capacityWaitSeconds:0,liveThreatWaitSeconds:0,escortWaitSeconds:0,lastAdmissionSeconds:null,clearAt:null}}];
@@ -1568,6 +1569,7 @@ test('Actual chapter settlement phases complete exactly once at every boundary, 
  const e=game.indexOf('function beginChapterSettlement()'),f=game.indexOf('function updateHud()',e);
  const pre=`
  let wave=2,active=true,paused=false,cinematicActive=false,cinematicGeneration=0,cinematicTimeout=null,postCutsceneWave=null,skipChapterIntroCinematic=false,chapterSettlement={active:false},stormTimer=0,remaining=8,between=2,secondaryEscortTimer=9;
+ const guardianActive=()=>false;
  let battery=1,repairs=0,cleanup=0,spawns=0,plays=0,traffic=[],departures=[],fade=false,fires=0;
  const nodes=new Map(),document={getElementById(id){if(!nodes.has(id))nodes.set(id,{hidden:false,classList:{remove(){}},src:'',textContent:''});return nodes.get(id);}};
  const chapterFade={},setChapterFade=v=>{fade=v;},message=()=>{},updateHud=()=>{},clearTimeout=()=>{};
@@ -1886,7 +1888,7 @@ test('Primary HUD skips unchanged DOM writes while reflecting training and healt
  const nodes=Object.fromEntries(['score','wave','campaign-chapter-label','hp','healthbar','lives','school-wire'].map(id=>[id,Object.assign(tracked(),{style:tracked()})]));
  const document={getElementById:id=>nodes[id]};
  const run=new Function('document','updateNeighborhoodGauge',game.slice(a,b)+game.slice(c,d)+
- 'let score=0,wave=1,hp=100,dragonLives=3,freeFlightMode=false,training=false;const trainingMissions={isActive:()=>training},CAMPAIGN_CHAPTERS=[{title:"Defense"}],currentChapter=()=>CAMPAIGN_CHAPTERS[0];return {updateHud,set:(h,t)=>{hp=h;training=t;}};')(document,()=>gauges++);
+ 'let score=0,wave=1,hp=100,dragonLives=3,freeFlightMode=false,training=false;const guardianActive=()=>false,trainingMissions={isActive:()=>training},CAMPAIGN_CHAPTERS=[{title:"Defense"}],currentChapter=()=>CAMPAIGN_CHAPTERS[0];return {updateHud,set:(h,t)=>{hp=h;training=t;}};')(document,()=>gauges++);
  run.updateHud();const initial=writes;
  for(let i=0;i<100;i++)run.updateHud();
  assert.equal(writes,initial);assert.equal(gauges,101);

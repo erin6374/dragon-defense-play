@@ -145,6 +145,55 @@ export function createEvaluationDrills(host){
    assert(qa.snap().active,'Campaign did not start from its normal menu');
    return {architecture,version:telemetry().version};
   },
+  async 'guardian-opening'({show,mark,trace}){
+   reset(1,'normal',false);
+   unwrap(qa.start(1,{guardian:true,seed:evaluationSeed}));
+   const driver=createFleetDefenseDriver({qa,camera,renderer,onAction:event=>trace('assistance',event)});
+   const fps=telemetry().provenance.renderer.software?12:30,dt=.18;
+   let fleet=null,latestTarget=null,lastPhase=null,choice=false,choiceFrames=0;
+   mark('First Contact · defend Tech Freire');
+   try{
+    await show(245/(fps*dt),{dt,before:()=>{
+     const state=qa.snap();
+     if(!state.active)return;
+     const selector=element('guardian-results');
+     if(!selector.hidden){
+      if(choiceFrames++===0)mark('First Contact complete · choose an enhancement');
+      if(choiceFrames<fps*1.5)return;
+      selector.querySelector('[data-specialty="flight"]').click();choice=true;
+      mark('Chapter results · flight and precision selected');
+      return;
+     }
+     if(state.wave>=3){driver.step();return;}
+     const target=state.meteors.find(m=>!m.grounded&&!m.powerup&&m.y>10&&m.hp>0);
+     if(!target)return;
+     if(latestTarget!==target.id||Math.abs(target.y-state.dragon.y)>37){
+      unwrap(qa.rescueDefenseView(target.x-15,Math.max(12,target.y-23)));
+      latestTarget=target.id;
+     }
+     if(aimAtMeteor(target))tap('Space');
+    },after:({index})=>{
+     const state=qa.snap(),mission=qa.guardianEvidence();
+     if(lastPhase!==mission.phase){lastPhase=mission.phase;mark(mission.mission.objective+' · '+mission.phase);}
+     if(index%12===0)trace('guardian',{elapsed:state.elapsed,wave:state.wave,charge:mission.charge,phase:mission.phase,school:state.hp});
+     if(state.wave>=3){
+      fleet=qa.evacuationStats().fleet;
+      if(fleet)driver.observe(fleet,state.elapsed);
+     }
+    },until:()=>Boolean(fleet?.completed||!qa.snap().active)});
+    const flight=element('guardian-controls').querySelector('[data-guardian-ability="flight"]');
+    if(!flight.disabled){
+     mark('Spend earned Guardian charge on extended flight');
+     flight.click();await show(1.3);
+    }
+    const result=qa.guardianEvidence();
+    assert(choice&&result.chapters[0]?.chapter===1&&result.specialty==='flight','First Contact did not resolve through ordinary campaign progression');
+    assert(result.events.some(event=>event.event==='earned'&&event.kind.includes('intercept')),'No verified beneficial interception');
+    assert(fleet?.completed&&fleet.escaped===1&&driver.evidence().pickups.length===1,'Evacuation did not achieve a genuine passenger escape');
+    assert(result.events.some(event=>event.event==='spent'),'No Guardian ability was used');
+    return {elapsed:qa.snap().elapsed,guardian:result,fleet,defense:driver.evidence()};
+   }finally{release();}
+  },
   async tutorial({show,mark}){
    button('start-training');
    await show(1);
@@ -845,7 +894,11 @@ export function createEvaluationDrills(host){
     assert(satellite.destroyed,'Satellite '+(index+1)+' survived all aimed attack runs with '+satellite.hp+' HP');
    }
    mark('Airborne threat retirement and victory');
-   await show(10,{dt:.22,until:()=>Boolean(element('ending-block'))||!qa.snap().active});
+   const fps=telemetry().provenance.renderer.software===true?12:30;
+   // Titan ejecta enter at the world ceiling. Some have a real flight time
+   // around thirty seconds, so a capture frame rate must not set the clock.
+   await show(48/(fps*.32),{dt:.32,until:()=>Boolean(element('ending-block'))||!qa.snap().active,
+    after:()=>trace('finale-drain',qa.progressionGate())});
    const gate=qa.progressionGate();
    trace('finale-gate',gate);
    assert(satellites.every(s=>s.destroyed)&&element('ending-block'),'Satellite victory did not trigger: '+JSON.stringify(gate));

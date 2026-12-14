@@ -50,8 +50,9 @@ function assertClear(l, a, b) {
 
 try {
   await test('Full desktop HUD separates chapter, model status and footer controls', async () => {
-    const page = await open({ width: 1280, height: 720 }, { hud: 'full' });
+    const page = await open({ width: 1280, height: 720 }, { hud: 'full', qa: '1' });
     try {
+      await page.waitForFunction(()=>typeof window.__DD_QA?.campaignLesson==='function');
       await page.click('#start');
       await completeOpeningLessons(page);
       await page.screenshot({ path: join(out, 'full.png') });

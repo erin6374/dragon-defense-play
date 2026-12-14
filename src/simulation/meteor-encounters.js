@@ -94,7 +94,7 @@ export function meteorBarrageWarning(encounter) {
   for (let index = encounter.barrages.length - 1; index >= 0; index--) {
     const {time, parents} = encounter.barrages[index];
     const eta = time - encounter.clock;
-    if (eta <= WARNING_LEAD && eta >= -WARNING_TAIL) {
+    if (eta <= (encounter.warningLead??WARNING_LEAD) && eta >= -WARNING_TAIL) {
       return {number: index + 1, total: encounter.barrages.length, parents, eta};
     }
   }

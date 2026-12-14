@@ -2,12 +2,17 @@ export const evaluationBaseline='37ad25b16c645f32d7f8ed3959bee184df75d7f6';
 export const evaluationSeed=20261201;
 const v5='Evaluation05';
 const v6='Evaluation06';
+const v7='Evaluation07';
 const feature=(id,label,owner,release,seconds,assertions,features,options={})=>({
  id,label,owner,release,seconds,assertions,features,camera:'Normal player camera',evidence:'Video, timings and assertions',
- changed:release===v6,browser:false,panel:true,...options
+ changed:release!==v5,browser:false,panel:true,...options
 });
 export const evaluationScenarios=[
  feature('launch','Startup and architecture','DD03 / DD10',v6,2.5,['Packaged source and architecture admission','Playable menu'],['startup','version','controls','build-provenance','architecture-admission'],{browser:true}),
+ feature('guardian-opening','Aerial Guardian · First Contact into live rescue','DD03',v7,62,
+  ['Resolve First Contact through actual impacts and interventions','Choose a campaign specialty, earn and spend charge, and protect a boarded transport to genuine escape'],
+  ['guardian-chapter','guardian-charge','stage-recovery','guardian-evacuation'],
+  {setup:'Seeded Normal Aerial Guardian. Scripted flight positioning and normal projectile input; rescue defense uses staged Mega Fire. All objectives and passenger outcomes use production rules.'}),
  feature('tutorial','Flight Academy and controls','DD04',v5,6,['Academy responds to production movement'],['tutorial','movement-controls','training-hud']),
  feature('tutorial-frontload','Persistent campaign lessons before Wave 1','DD03',v6,26,
   ['All 11 hard cuts hold until Continue','Game clock, school, and Paulo stay fixed','Ordinary Wave 1 resumes only after the last Continue'],

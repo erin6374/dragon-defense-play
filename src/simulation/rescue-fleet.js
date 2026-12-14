@@ -1,6 +1,6 @@
 // E06-RESCUE-05: fleet scheduling, independent lifecycle accounting and contact response.
 // Rendering and flight remain the responsibility of the existing production actor.
-const CONFIG = Object.freeze({3:[1,0],7:[2,1],9:[3,1],12:[4,2],13:[6,3]});
+const CONFIG = Object.freeze({3:[1,0],5:[2,0],7:[2,1],9:[3,1],11:[3,1],12:[4,2],13:[6,3]});
 const SITES = [0,-104,104,-268,264,-428];
 export function rescueFleetPlan(wave, difficulty='normal') {
  const counts=CONFIG[wave]; if(!counts) return [];

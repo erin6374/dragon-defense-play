@@ -1,12 +1,12 @@
 name: DD03 R02 isolated host acceptance
 on:
   push:
-    branches: ['candidate/dd03-r02-on-r01','candidate/dd03-fc-playable']
+    branches: ['candidate/dd03-r02-on-r01','candidate/dd03-fc-playable','candidate/dd03-evaluation07-aerial-guardian']
 permissions:
   contents: read
 concurrency:
   group: dd03-r02-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref_name != 'candidate/dd03-fc-playable' }}
+  cancel-in-progress: ${{ github.ref_name != 'candidate/dd03-fc-playable' && github.ref_name != 'candidate/dd03-evaluation07-aerial-guardian' }}
 env:
   QA_SOURCE_SHA: ${{ github.sha }}
 jobs:
@@ -31,10 +31,11 @@ jobs:
           node tests/expanded-architecture-intake.mjs
           node tests/preview13-c02-startup.mjs
           node tests/dd03-startup-trace.mjs
-          if [ "$GITHUB_REF_NAME" = 'candidate/dd03-fc-playable' ]; then
+          if [ "$GITHUB_REF_NAME" = 'candidate/dd03-fc-playable' ] || [ "$GITHUB_REF_NAME" = 'candidate/dd03-evaluation07-aerial-guardian' ]; then
             node --experimental-default-type=module tests/gp01-defeat-aftermath.mjs
             node tests/integration-preview-regressions.mjs
             node --import ./tests/three-vendor-hook.mjs --test tests/physical-block.test.mjs
+            node --test tests/guardian-campaign.test.mjs
             node --experimental-default-type=module tests/dd07-meteor-geometry.mjs
             node --experimental-default-type=module tests/dd07-meteor-trajectory-v2.mjs
             node --experimental-default-type=module tests/dd07-meteor-finale-contracts.mjs
@@ -80,7 +81,7 @@ jobs:
           path: qa-output/r02-host
 
   evaluation06-video:
-    if: github.ref_name == 'candidate/dd03-fc-playable'
+    if: github.ref_name == 'candidate/dd03-fc-playable' || github.ref_name == 'candidate/dd03-evaluation07-aerial-guardian'
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
@@ -179,7 +180,7 @@ jobs:
           if-no-files-found: warn
 
   windows-r01-baseline-package:
-    if: github.ref_name != 'candidate/dd03-fc-playable'
+    if: github.ref_name != 'candidate/dd03-fc-playable' && github.ref_name != 'candidate/dd03-evaluation07-aerial-guardian'
     # Exact accepted-CI R01 source, not the optional R02 port.
     runs-on: windows-2025
     timeout-minutes: 18

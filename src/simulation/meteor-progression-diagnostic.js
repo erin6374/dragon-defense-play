@@ -7,7 +7,11 @@ export function progressionGate(s){
  if(s.wave<15&&s.remaining>0)return {gate:'entries',blockers:[]};
  const blockers=s.meteors.filter(m=>!m.grounded).map(m=>({id:m.id??null,parentId:m.parentId??null,stage:m.encounterStage??null,powerup:m.isPowerup??null,age:Number.isFinite(m.age)?m.age:null}));
  if(s.wave===15){
-  const threats=blockers.filter(item=>!item.powerup);
+  const diagnostic=new Map(s.meteors.map(m=>[m.id,m]));
+  const threats=blockers.filter(item=>!item.powerup).map(item=>{
+   const m=diagnostic.get(item.id);
+   return m?.origin?{...item,origin:m.origin,position:m.position,velocity:m.velocity,hp:m.hp,crunching:m.crunching}:item;
+  });
   return {gate:threats.length?'final-threat-drain':'final-recovery',blockers:threats};
  }
  if(blockers.length||s.secondaryEscortTimer>0||s.evacuationActive)return {gate:'live-objects-or-escort',blockers,escortTimer:s.secondaryEscortTimer,evacuationActive:!!s.evacuationActive};

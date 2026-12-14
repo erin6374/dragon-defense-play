@@ -1,7 +1,7 @@
 name: DD03 E06-RESCUE-05 focused browser and video
 on:
   push:
-    branches: [candidate/dd03-fc-playable]
+    branches: [candidate/dd03-fc-playable, candidate/dd03-evaluation07-aerial-guardian]
     paths:
       - 'src/simulation/rescue-fleet*.js'
       - 'src/simulation/evacuation-chapter.js'
@@ -15,7 +15,7 @@ permissions:
   contents: read
 jobs:
   rescue:
-    if: github.ref == 'refs/heads/candidate/dd03-fc-playable'
+    if: github.ref_name == 'candidate/dd03-fc-playable' || github.ref_name == 'candidate/dd03-evaluation07-aerial-guardian'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:

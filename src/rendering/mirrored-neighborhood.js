@@ -61,6 +61,22 @@ export function createMirroredNeighborhood(THREE){
   active.value=false;
   damage=reserved=impacts=0;
  }
+ function save(){
+  return {impacts,cells:[...cells.values()].filter(cell=>cell.damage>0).map(cell=>[cell.id,cell.damage])};
+ }
+ function restore(saved){
+  reset();
+  impacts=saved.impacts;
+  for(const [id,value] of saved.cells){
+   const cell=cells.get(id);
+   if(!cell)continue;
+   cell.damage=cell.shown=value;
+   pixels[id]=Math.round(255*value);
+   damage+=value*cell.count;
+  }
+  active.value=damage>0;
+  texture.needsUpdate=true;
+ }
  function patch(material){
   const compile=material.onBeforeCompile;
   const cacheKey=material.customProgramCacheKey();
@@ -94,7 +110,7 @@ export function createMirroredNeighborhood(THREE){
   };
   return material;
  }
- return {register,reserve,land,step,reset,patch,dispose:()=>texture.dispose(),
+ return {register,reserve,land,step,reset,save,restore,patch,dispose:()=>texture.dispose(),
   snapshot:()=>({owners:total,damagedShare:total?damage/total:0,reservedShare:total?reserved/total:0,
    impacts,collapsedCells:[...cells.values()].filter(cell=>cell.shown===1).length})};
 }

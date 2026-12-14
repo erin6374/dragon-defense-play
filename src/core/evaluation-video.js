@@ -57,6 +57,14 @@ export function createEvidenceCanvas({software=false,renderer}={}) {
    .map(selector=>document.querySelector(selector)).filter(node=>node?.getClientRects().length&&getComputedStyle(node).visibility!=='hidden').map(concise);
   const alert=labels.find(Boolean);
   if(alert)paintLines([alert],left,54,right-left);
+  const guardian=document.getElementById('guardian-controls');
+  if(guardian&&!guardian.hidden){
+   const lines=['guardian-objective','guardian-charge','guardian-benefit']
+    .map(id=>concise(document.getElementById(id))).filter(Boolean);
+   const controls=[...guardian.querySelectorAll('button')].map(concise).join('  ·  ');
+   if(controls)lines.push(controls);
+   paintLines(lines,left,alert?84:54,right-left);
+  }
   const lesson=document.getElementById('campaign-lesson');
   if(lesson&&!lesson.hidden){
    const title=concise(document.getElementById('campaign-lesson-title'));
@@ -75,6 +83,13 @@ export function createEvidenceCanvas({software=false,renderer}={}) {
    paintLines(lines,(width-box)/2,bottom-10-17*lines.length,box);
   }
   const overlay=document.querySelector('#overlay'),panel=document.querySelector('#panel');
+  const chapterResult=document.getElementById('guardian-results');
+  if(chapterResult&&!chapterResult.hidden){
+   const lines=[concise(chapterResult.querySelector('h2')),concise(chapterResult.querySelector('p')),
+    ...[...chapterResult.querySelectorAll('button')].map(concise)].filter(Boolean);
+   const box=Math.min(500,width-24);
+   paintLines(lines,(width-box)/2,(height-10-17*lines.length)/2,box);
+  }
   if(overlay?.getClientRects().length&&panel?.getClientRects().length){
    const lines=[concise(panel.querySelector('h1')),concise(panel.querySelector('h2')),
     concise(panel.querySelector('#start-build')),...[...panel.querySelectorAll('button')].filter(button=>button.getClientRects().length).slice(0,5).map(concise)].filter(Boolean);

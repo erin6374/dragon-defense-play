@@ -5,7 +5,7 @@ permissions:
   contents: read
 jobs:
   calibrate:
-    if: github.ref == 'refs/heads/candidate/dd03-fc-playable'
+    if: github.ref_name == 'candidate/dd03-fc-playable' || github.ref_name == 'candidate/dd03-evaluation07-aerial-guardian'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:

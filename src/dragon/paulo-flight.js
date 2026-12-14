@@ -75,10 +75,10 @@ export function createFlightBurst() {
     remaining = 0;
   }
   return {
-    launch(heading) {
+    launch(heading, durationScale=1) {
       if (cooldown > 0) return false;
       direction = heading < 0 ? -1 : 1;
-      remaining = DASH.duration;
+      remaining = DASH.duration * durationScale;
       cooldown = DASH.recharge;
       return true;
     },
