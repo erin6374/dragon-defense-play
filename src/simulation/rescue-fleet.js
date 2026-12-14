@@ -5,11 +5,11 @@ const SITES = [0,-104,104,-268,264,-428];
 export function rescueFleetPlan(wave, difficulty='normal') {
  const counts=CONFIG[wave]; if(!counts) return [];
  const [required,support]=counts;
- const spacing=difficulty==='easy'?14:difficulty==='hard'?7:10;
+ const spacing=wave===7?6:difficulty==='easy'?14:difficulty==='hard'?7:10;
  const launch=(role,index)=>({id:`w${wave}-${role}-${index+1}`,role,index,
-  landingX:SITES[index]+(role==='support'?32:0),delay:index*spacing+(role==='support'?4:0),
+  landingX:(wave===7&&role==='evacuation'&&index===1?-48:SITES[index])+(role==='support'?32:0),delay:index*spacing+(role==='support'?4:0),
   threatInterval:difficulty==='easy'?8:difficulty==='hard'?4.5:6,
-  direction:index%2? -1:1});
+  direction:wave===7&&role==='evacuation'?1:index%2? -1:1});
  return [...Array.from({length:required},(_,i)=>launch('evacuation',i)),
   ...Array.from({length:support},(_,i)=>launch('support',i+1))].sort((a,b)=>a.delay-b.delay);
 }

@@ -20,10 +20,11 @@ export function validatePackageManifest(data,{version,build}){
  if(data.version!==version||data.build!==build)return unknown('build-mismatch');
  return {...unknown('manifest-validated'),sourceCommit:data.commit,payloadCount:Object.keys(data.files).length};
 }
-export function createPackageProvenance({version,build,fetcher=globalThis.fetch?.bind(globalThis),digest=async bytes=>globalThis.crypto?.subtle?new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',bytes)):null,timeoutMs=2500}){
+export function createPackageProvenance({version,build,fetcher=globalThis.fetch?.bind(globalThis),digest=async bytes=>globalThis.crypto?.subtle?new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',bytes)):null,timeoutMs=15000}){
  let cached=unknown('not-loaded'),pending=null;
  function load(){
   if(pending)return pending;
+  if(['manifest-validated','missing','malformed','build-mismatch'].includes(cached.status))return Promise.resolve({...cached});
   pending=(async()=>{const controller=new AbortController();let timer;
    try{
     const bytes=await Promise.race([(async()=>{
@@ -41,7 +42,7 @@ export function createPackageProvenance({version,build,fetcher=globalThis.fetch?
     return cached=result;
    }catch{return cached=unknown('unavailable');}
    finally{clearTimeout(timer);}
-  })();return pending;
+  })().finally(()=>{pending=null;});return pending;
  }
  return {load,snapshot:()=>({...cached})};
 }

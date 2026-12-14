@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+const source=await readFile(new URL('../src/core/session-provenance.js',import.meta.url),'utf8');
+const {createPackageProvenance}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const commit='a'.repeat(40),version='5.5',build='fixture';
+const bytes=new TextEncoder().encode(JSON.stringify({commit,version,build,files:{'src/game.js':{sha256:'b'.repeat(64)}}}));
+const response={status:200,ok:true,arrayBuffer:async()=>bytes.buffer};
+let calls=0;
+const p=createPackageProvenance({version,build,timeoutMs:20,fetcher:async(_,options)=>{
+ calls++;if(calls===1)return new Promise((_,reject)=>options.signal.addEventListener('abort',()=>reject(Error('aborted')),{once:true}));return response;
+},digest:async b=>new Uint8Array(createHash('sha256').update(new Uint8Array(b)).digest())});
+assert.equal((await p.load()).status,'unavailable');
+const retry=await Promise.all([p.load(),p.load()]);
+assert.equal(calls,2);assert.deepEqual(retry[0],retry[1]);assert.equal(retry[0].sourceCommit,commit);
+assert.equal(retry[0].manifestSha256,createHash('sha256').update(bytes).digest('hex'));
+await p.load();assert.equal(calls,2);
+const missing=createPackageProvenance({version,build,fetcher:async()=>({status:404})});
+assert.equal((await missing.load()).status,'missing');
+console.log('7/7 manifest timeout, retry, coalescing, identity, digest and cache assertions passed');

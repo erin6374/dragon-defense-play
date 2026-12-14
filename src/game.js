@@ -382,10 +382,12 @@ const evacuationChapter=createFleetEvacuationChapter({
   shieldMesh.visible=false;
   between=remaining===0&&!meteors.some(m=>!m.grounded)?1:0;
  },
- spawnEscortThreat:(aircraft,direction,gust)=>{
+ spawnEscortThreat:(aircraft,direction,gust,aircraftId=null)=>{
   if(!active||paused||reservedMeteorSlots()>=MAX_PLAYABLE_METEORS)return;
   const introductoryEscort=!referenceCampaignFixture&&!rallyLoop&&wave===3&&evacuationChapter.getStats().currentRun===1;
   if(introductoryEscort&&meteors.some(m=>m.escortThreat&&!m.grounded))return;
+  // Each fleet actor has at most one committed intercept course at a time.
+  if(aircraftId&&meteors.some(m=>m.escortAircraftId===aircraftId&&!m.grounded&&!m.crunching))return;
   const origin=new THREE.Vector3(aircraft.x+(Math.random()-.5)*14,meteorWorldTop,aircraft.z);
   const {target,velocity}=planEscortMeteor(aircraft,direction,gust,origin,38);
   const size=2.2+Math.random()*1.4;
@@ -396,7 +398,7 @@ const evacuationChapter=createFleetEvacuationChapter({
   const vel=new THREE.Vector3(velocity.x,velocity.y,velocity.z);
   meteors.push({kind:'molten',isPowerup:null,opening:false,burning:true,mesh,
    target:origin.clone().addScaledVector(vel,(.7-origin.y)/vel.y),vel,
-   constantFlight:true,escortThreat:true,escortIntercept:target,
+   constantFlight:true,escortThreat:true,escortAircraftId:aircraftId,escortIntercept:target,
    trail:0,hp:introductoryEscort?2:Math.max(2,Math.ceil(size*1.2)),size,damage:1.5,baseScale:mesh.scale.clone(),hitFlash:0});
  }
 });
@@ -3739,7 +3741,7 @@ function telemetrySnapshot(){const arch=expandedArchitecture.snapshot(),r02=expa
   framePhaseCpuMs:Object.fromEntries(Object.entries(detailedTimings).map(([key,values])=>[key,percentiles(values)])),
   stalls:stallEvents.slice(-45),
   warning:'renderSubmissionCpuMs is CPU submission time, not a GPU timestamp. Large RAF gaps may arise outside instrumented game code; see frameHealth.'}};}
-function exportTelemetry(){const snapshot=telemetrySnapshot();const deliver=pack=>{snapshot.provenance.package=pack;const blob=new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dragon-defense-session-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};if(snapshot.provenance.package.status==='not-loaded')packageProvenance.load().then(deliver);else deliver(snapshot.provenance.package);}
+function exportTelemetry(){const snapshot=telemetrySnapshot();const deliver=pack=>{snapshot.provenance.package=pack;const blob=new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dragon-defense-session-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};if(['not-loaded','unavailable'].includes(snapshot.provenance.package.status))packageProvenance.load().then(deliver);else deliver(snapshot.provenance.package);}
 document.getElementById('export-stats')?.addEventListener('click',exportTelemetry);
 function updatePowerHud(){const e=document.getElementById('power-status');if(!e)return;
  const rapid=Math.max(0,rapidFireUntil-elapsed),shield=Math.max(0,schoolShieldUntil-elapsed),blue=Math.max(0,blueFireballUntil-elapsed),green=Math.max(0,greenBreathUntil-elapsed);
@@ -8414,7 +8416,7 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
   finalSquadron:finalSquadron.stats(),counts:{meteors:meteors.length,fragmentMeteors:meteors.filter(m=>m.fragment).length,bossMeteors:meteors.filter(m=>m.boss).length,shots:shots.length,blasts:blasts.length,debris:debris.length,cars:cars.length,helicopters:helicopters.length,skylineFires:skylineBackdrop.towers.filter(t=>skylineBackdrop.fireState(t).active).length},
   meteors:meteors.slice(0,60).map(m=>({x:m.mesh.position.x,y:m.mesh.position.y,z:m.mesh.position.z,size:m.size,hp:m.hp,kind:m.kind,testMeteor:!!m.testMeteor,fragment:!!m.fragment,boss:!!m.boss,generation:m.generation||0,grace:m.fragmentGrace||0,
    id:m.mesh.id,encounterId:m.id??null,parentId:m.parentId??null,stage:m.encounterStage??null,barrage:m.barrage??null,grounded:!!m.grounded,vx:m.vel?.x,vy:m.vel?.y,vz:m.vel?.z,powerup:m.isPowerup??null,patrolRegion:m.patrolRegion??null,
-   escortThreat:!!m.escortThreat,escortIntercept:m.escortIntercept??null,crunching:!!m.crunching})),
+   escortThreat:!!m.escortThreat,escortAircraftId:m.escortAircraftId??null,escortIntercept:m.escortIntercept??null,crunching:!!m.crunching})),
   meteorEncounter:meteorEncounter?{clock:meteorEncounter.clock,announced:meteorEncounter.announced,barrages:meteorEncounter.barrages.length,pending:remaining,admittedParents:meteorEncounter.admittedParents??0,
    impacts:meteorEncounterImpacts.slice()}:null,
   encounterGates:{escort:evacuationChapter?.isActive()??false,scheduledEscort:secondaryEscortTimer>0,bossSpawned,bossDefeated,satellitesCleared},
@@ -9541,6 +9543,8 @@ window.__DD_QA={snap,
   startChapter1:()=>startChapterOneCombat(),
    evacuationStats:()=>evacuationChapter.getStats(),
    rescueFleetActors:()=>evacuationChapter.activeAircraft(),
+   packageProvenance:()=>packageProvenance.load(),
+   rescueDefenseMuzzle:()=>getBreathMouthWorld(new THREE.Vector3()).toArray(),
    stageFleetContact:(id,kind='rotor')=>run('stageFleetContact',()=>{
     // Evidence fixture: only stage a moving rock. The production swept
     // contact, damage classifier, crash path, wreck and crew own the outcome.

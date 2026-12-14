@@ -41,10 +41,10 @@ async function openScenario(url=address, touch=false) {
   page = await browser.newPage({viewport:touch?{width:640,height:400}:viewport,hasTouch:touch,serviceWorkers:'block'});
   page.on('pageerror',error=>report.errors.push(String(error)));
   await installStartupDiagnostics(page,report);
-  const packageRequest = page.waitForResponse(response =>
-    response.url() === new URL('./PACKAGE-MANIFEST.json',url).href && response.status() === 200,
-    {timeout:150000});
-  const [response] = await Promise.all([packageRequest, page.goto(url.href,{waitUntil:'domcontentloaded'})]);
+  // Boot can contend with the initial nonblocking manifest request. Verify
+  // served bytes separately and require the actual runtime's matching digest.
+  const manifestURL=new URL('./PACKAGE-MANIFEST.json',url).href;
+  await page.goto(url.href,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(() => window.__DD_BOOT_OK && window.__DD_COMBINED_READY === true &&
     window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady, null,{polling:250,timeout:150000});
   const renderer = await page.evaluate(() => window.__DD_STARTUP_TRACE()
@@ -52,12 +52,22 @@ async function openScenario(url=address, touch=false) {
   assert.equal(renderer.software,true,'Software run must report the observed backend');
   report.renderer??=renderer;
   assert.equal(renderer.renderer,report.renderer.renderer);
+  const response=await page.request.get(manifestURL,{timeout:30000});
+  assert.equal(response.status(),200,'Manifest HTTP response');
   const manifestBytes = await response.body();
   const manifest = JSON.parse(manifestBytes);
   assert.equal(manifest.commit,values.source);
   const digest=createHash('sha256').update(manifestBytes).digest('hex');
   report.manifestSha256??=digest;
   assert.equal(digest,report.manifestSha256);
+  const runtime=await page.evaluate(async()=>{
+    let result=await window.__DD_QA.packageProvenance();
+    if(result.status==='unavailable')result=await window.__DD_QA.packageProvenance();
+    return result;
+  });
+  assert.equal(runtime.status,'manifest-validated');
+  assert.equal(runtime.sourceCommit,values.source);
+  assert.equal(runtime.manifestSha256,digest,'Runtime independently loaded the exact served manifest');
   await page.evaluate(seed=>window.__DD_BENCH_RESEED(seed),seed);
 }
 

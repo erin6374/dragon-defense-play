@@ -52,7 +52,7 @@ export function createEvacuationChapter({
   let currentRun = 1; // 1 to 6
   const TOTAL_RUNS = fleetSpec ? 1 : 6;
   const support = fleetSpec?.role === 'support';
-  let damage = 0, lastImpact = null;
+  let damage = 0, lastImpact = null, pickupCompleted=false, boardedCount=0;
   let contacts = new WeakSet();
   let phase = 'idle'; // idle, loading, escort, crashing, crashed, fires, complete
   let phaseTimer = 0;
@@ -173,14 +173,14 @@ export function createEvacuationChapter({
     isSecondary = isSec;
     phase = 'approach';
     phaseTimer = 0;
-    escortThreatTimer = 1.2;
+    escortThreatTimer = fleetSpec&&!fleetSpec.id.startsWith('w3-')?2.8:1.2;
     crash = null;
     departureTime = null;
     retirementReason = null;
     aircraftId++;
     gust = { x: 0, y: 0, z: 0 };
     dir = fleetSpec?.direction ?? (runNum % 2 === 1 ? 1 : -1);
-    damage=0;lastImpact=null;contacts=new WeakSet();landingRetry=0;
+    damage=0;lastImpact=null;contacts=new WeakSet();landingRetry=0;pickupCompleted=false;boardedCount=0;
     const center=fleetSpec?.landingX??0, lz=fleetSpec?.landingZ??18;
     landingPoint.set(center-dir*12, support?1.5:1, lz);
     approachOrigin.set(center-dir*65, 27, lz);
@@ -280,6 +280,9 @@ export function createEvacuationChapter({
   }
 
   function startTakeoff() {
+    if(fleetSpec&&!support&&!civilians.every(c=>c.boarded))return;
+    boardedCount=civilians.filter(c=>c.boarded).length;
+    pickupCompleted=!support&&boardedCount===civilians.length;
     phase = 'escort';
     phaseTimer = 0;
     foregroundChinook.rampDoor.rotation.z = 0; // close ramp
@@ -327,6 +330,7 @@ export function createEvacuationChapter({
 
   function safeEscape(allowLoading = false) {
     if (!active || phase !== 'escort' && !(allowLoading && (phase === 'loading' || phase === 'approach'))) return false;
+    if(fleetSpec&&!support&&!pickupCompleted)return false;
     // Keep the existing aircraft moving past the gameplay safety gate.
     // A forced loading fixture has no flight to continue.
     departureTime = phase === 'escort' ? 0 : null;
@@ -477,7 +481,7 @@ export function createEvacuationChapter({
       escortThreatTimer -= dt;
       if (escortThreatTimer <= 0 && spawnEscortThreat) {
         escortThreatTimer = fleetSpec?.threatInterval ?? (1.6 + Math.random() * 0.9);
-        spawnEscortThreat(chopperPos, dir, gust);
+        spawnEscortThreat(chopperPos, dir, gust, fleetSpec?.id??null);
       }
 
       // Check Meteor Collisions vs Escort Chinook
@@ -581,6 +585,7 @@ export function createEvacuationChapter({
       departure: { active: departureTime !== null, visible: foregroundRoot.visible },
       aircraftId: fleetSpec?.id??aircraftId, retirementReason,
       role:fleetSpec?.role??'evacuation',damage,lastImpact,inPlayerView,
+      pickupCompleted,boardedCount,boardingCapacity:civilians.length,
       attitude: foregroundRoot.rotation.toArray().slice(0, 3),
       crashId: crash?.id ?? null,
       isShieldActive: active && !isSecondary && (phase === 'loading' || phase === 'escort')
