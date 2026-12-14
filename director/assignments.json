@@ -3596,7 +3596,7 @@
         "Gemini": "DD20 external on demand, non-overlapping portable development and QA, no direct repository writes.",
         "ChatGPT": "DD00 on demand, DD04 selectively on demand within existing authority. All other specialists reserve; do not routinely activate. No expansion of existing scope."
       },
-      "queue_revision": "v3-011",
+      "queue_revision": "v3-012",
       "pins_note": "Last observed checkpoints, not freshly verified in this transaction; workers must verify actual remote head and own lineage once. No acceptance inferred.",
       "queues": [
         {
@@ -3619,6 +3619,13 @@
               "state": "open",
               "objective": "Introduce every new gameplay mechanic at first relevant campaign encounter using short hard-cut objective vignettes, not fades, pans or long cinematic transitions. Cut from Paulo to live actual mechanic, show brief readable action-oriented text, hard-cut back to Paulo and immediately restore control. Meteor example: world-ceiling view of main source and descending meteors, 'Intercept the meteors before they hit the ground.' Rescue example: actual helicopter approaching/landing on Broad Street in closer view, 'Protect the helicopters until they fly off-screen.' Reuse existing camera/intro systems, no duplicate lifecycle actors or fabricated impacts. Inventory first introductions for regional radar/patrol, fragmentation, pickups, health/shield, weather/night, escort, hostile aircraft/missiles, orbital/finale and other actual unlocks; sequence only at relevant first introduction, concise and context-appropriate. Proposed 2–4 seconds per cut, allow skip/replay, no repeat spam, freeze damaging combat during loss of control or schedule safe staging, preserve actor identity and return camera/aim/control state. No forced gates or weakened benchmarks.",
               "acceptance": "Deterministic actual rendered video of first meteor and helicopter introductions and representative later mechanics, hard cuts with no fade/pan, readable text, actual same-ID actor, no surprise damage or lost input, return control at correct camera; verify skip, retry, pause, mobile, wave selection, no repeated mandatory vignette, actual escort and progression gates. Extend cumulative benchmark chapter coverage with existing harness, preserve 18/18 baseline."
+            },
+            {
+              "id": "E06-RESCUE-05",
+              "priority": "P0",
+              "state": "open",
+              "objective": "Owner additional instructions before dispatch of v3-011: progressively increase evacuation helicopters from one to two to three to fleet across successive rescue encounters; proposed W3/7/9/12/13 counts 1/2/3/4/6, optional fire support 0/1/1/2/3 subject to actual campaign and playability. Stagger actual offscreen ingress, landing, boarding, ascent and departure, distribute viable landing/flight routes and warnings for increasing defensive coverage. Introduce red firefighting support helicopters escorting evacuation flights, optional player protection, vulnerable to actual meteor impacts, optional fire suppression using existing systems where feasible. Distinct role/identity and scoring; support loss alone must not gate evacuation or trigger automatic defeat. Replace canned crashes with bounded physically motivated variation driven by impact location/direction/severity, aircraft velocity/altitude and rotor/engine damage; smoke, loss of lift/control, emergency landing or crash/debris/fire as appropriate, no duplicate actors, forced collisions or gratuitous random crashes. Preserve constant escort meteor velocity, continuous same-ID offscreen arrival/departure, collision ownership, rescue gates and cumulative block damage. Integrate hard-cut objective introductions and gentle first rescue; subsequent fleet difficulty escalates gradually. Use existing helicopter/effects systems and tested specialist assets first.",
+              "acceptance": "Actual normal-camera rendered benchmarks of single, multiple and fleet rescue, distinct same-ID aircraft, spatial coverage and warning feasibility, normal completion gates, optional support survival/loss branches, actual meteor collisions and at least three distinct crash outcomes with reproducible seed/impact telemetry; no forced hits or duplicate scoring, verify retry/pause/mobile, finite lifecycle cleanup, performance under fleet load and all existing 16 compatibility/18 video chapters. Human playtest finalizes count and difficulty."
             },
             {
               "id": "E06-PATROL-01",
@@ -4221,7 +4228,7 @@
     },
     "operating_system_v3": {
       "status": "active",
-      "revision": "v3-011",
+      "revision": "v3-012",
       "owner_approval": "Owner approved consolidation and suspension of all five scheduled tasks in successor Director conversation on 2026-12-11.",
       "precedence": "V3 controls activation and resource allocation over older instructions. V2 handbook remains standing authority and continuity reference except conflicting activation instructions. Existing branch ownership, claims, read-only restrictions, resource holds, rollback and acceptance gates unchanged. No authority transfers or merges.",
       "active_roster": [
@@ -4573,6 +4580,11 @@
         "observed_head": "a69354020a9c8859766a20f3d7c64ea7050c371f",
         "feedback": "Opening too stressful; start with one giant meteor then two and ramp. Introduce each new gameplay element with quick hard cuts, simple objective text, return control to Paulo; examples world-top descending meteors and helicopter approach/landing/escort.",
         "scope": "DD03 existing sole canonical writer; no additional workers or quota assumptions. Preserve accepted automated baseline; native tuning pending. Intro exceptions and timing/skip are proposed implementation decisions."
+      },
+      "owner_playtest_20261213_rescue": {
+        "feedback": "Progressive evacuation fleet sizes, supporting red firefighter helicopters vulnerable to meteors, varied physically responsive crashes; combine with unsubmitted v3-011 onboarding prompt.",
+        "proposed_counts": "W3/7/9/12/13 evacuation 1/2/3/4/6, support 0/1/1/2/3; adjust to actual mission schedule and owner testing.",
+        "authority": "Existing DD03 sole canonical writer; no additional activation or source edits."
       }
     }
   },
