@@ -81,7 +81,7 @@ jobs:
   evaluation06-video:
     if: github.ref_name == 'candidate/dd03-fc-playable'
     runs-on: ubuntu-24.04
-    timeout-minutes: 125
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
         with:

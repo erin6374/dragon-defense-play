@@ -362,6 +362,8 @@ const evacuationChapter=createEvacuationChapter({
  },
  spawnEscortThreat:(aircraft,direction,gust)=>{
   if(!active||paused||reservedMeteorSlots()>=MAX_PLAYABLE_METEORS)return;
+  const introductoryEscort=!referenceCampaignFixture&&!rallyLoop&&wave===3&&evacuationChapter.getStats().currentRun===1;
+  if(introductoryEscort&&meteors.some(m=>m.escortThreat&&!m.grounded))return;
   const origin=new THREE.Vector3(aircraft.x+(Math.random()-.5)*14,meteorWorldTop,aircraft.z);
   const {target,velocity}=planEscortMeteor(aircraft,direction,gust,origin,38);
   const size=2.2+Math.random()*1.4;
@@ -373,7 +375,7 @@ const evacuationChapter=createEvacuationChapter({
   meteors.push({kind:'molten',isPowerup:null,opening:false,burning:true,mesh,
    target:origin.clone().addScaledVector(vel,(.7-origin.y)/vel.y),vel,
    constantFlight:true,escortThreat:true,escortIntercept:target,
-   trail:0,hp:Math.max(2,Math.ceil(size*1.2)),size,damage:1.5,baseScale:mesh.scale.clone(),hitFlash:0});
+   trail:0,hp:introductoryEscort?2:Math.max(2,Math.ceil(size*1.2)),size,damage:1.5,baseScale:mesh.scale.clone(),hitFlash:0});
  }
 });
 const satWarning=document.createElement('div');satWarning.id='sat-contact-warning';
@@ -4051,14 +4053,15 @@ function pollCampaignLesson(){
  }
  if(wave>=3&&(unseen('rescue-arrival')||unseen('rescue-landing'))){
   const aircraft=evacuationChapter.foregroundRoot;
-  const {phase,aircraftId}=evacuationChapter.getStats();
+  const {phase,aircraftId,secondsToTouchdown,landingPoint}=evacuationChapter.getStats();
   if(phase==='approach'&&unseen('rescue-arrival')){
    const direction=Math.cos(aircraft.rotation.y);
    const center=aircraft.position.clone().add(new THREE.Vector3(direction*19,-7,0));
    return cut('rescue-arrival',center,[0,7,78],aircraft,aircraftId,dt=>evacuationChapter.presentApproach(dt));
   }
-  if(phase==='loading'&&unseen('rescue-landing')){
-   return cut('rescue-landing',aircraft.position.clone().add(new THREE.Vector3(0,4,0)),[12,9,33],aircraft,aircraftId);
+  if(unseen('rescue-landing')&&(phase==='loading'||phase==='approach'&&secondsToTouchdown<=1.4)){
+   const center=new THREE.Vector3(...landingPoint).add(new THREE.Vector3(0,4,0));
+   return cut('rescue-landing',center,[12,9,36],aircraft,aircraftId,dt=>evacuationChapter.presentApproach(dt));
   }
  }
  if(unseen('supply')){

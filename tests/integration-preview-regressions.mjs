@@ -50,10 +50,10 @@ test('Established world-ceiling storm keeps school slots, changes regions and re
 });
 test('Broad Street patrol covers both corridor ends beyond a single firing position',()=>{
  const sectors=new Map();
- for(let wave=1;wave<15;wave++){
+ for(let wave=6;wave<15;wave++){
   const encounter=createMeteorEncounter(wave,'normal');
   const regional=encounter.entries.filter(entry=>entry.lane==='block').map(entry=>stormRegion(wave,entry));
-  if(wave>=6)assert.ok(regional[0].label!==regional[1].label);
+  assert.ok(regional[0].label!==regional[1].label);
   for(const region of regional)sectors.set(region.label,region.offset);
  }
  const offsets=[...sectors.values()];
@@ -1983,6 +1983,7 @@ test('The campaign starts with one forgiving core, then builds threats, travel a
   const landing=constantStormLaunch(first,{x:0,y:20,z:0}).seconds+first.time;
   assert.ok(landing+2<second.time,'Leave room for the first threat to land and resolve');
   assert.equal(stormRegion(2,second).label,'Susquehanna');
+  assert.deepEqual(waves.map(({entries},index)=>Math.max(...entries.map(entry=>Math.abs(stormRegion(index+1,entry).offset)))),[0,68,104,188,268]);
   assert.ok(waves.every((current,index)=>index===0||current.entries[0].flightSpeed>waves[index-1].entries[0].flightSpeed));
   assert.ok(waves.every((current,index)=>index===0||current.entries[0].drift>waves[index-1].entries[0].drift));
   assert.ok(waves.every((current,index)=>index===0||current.blockBudget>waves[index-1].blockBudget));

@@ -15,6 +15,7 @@ try{
  const url=new URL(process.env.WATER_URL||'http://127.0.0.1:8765/');
  url.searchParams.set('qa','1');
  url.searchParams.set('motion','1');
+ url.searchParams.set('campaignFixture','reference');
  await page.goto(url.href,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:180000});
  const run=async(name,fn,validate)=>{const s=await page.evaluate(fn);validate(s);report.checks.push({name,result:s});console.log('T043 '+name+' '+JSON.stringify(s));};

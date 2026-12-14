@@ -7,10 +7,20 @@ const NORTH = [['Dauphin', -104], ['York', -268], ['Cumberland', -428]];
 const SOUTH = [['Susquehanna', 104], ['Diamond', 264], ['Norris', 426], ['Polett / Berks', 604]];
 const NORTH_ROUTES = [[0,1],[1,2],[2,1,0],[0,1,2],[2,1,0],[1,2,1,0],[0,1,2,1]];
 const SOUTH_ROUTES = [[0,1],[1,2],[2,3,2],[3,2,1],[1,2,3],[2,3,2,1],[3,2,1,0]];
+const OPENING_REGIONS = {
+  2: [['Susquehanna', 68, 30]],
+  3: [['Dauphin', -104, 43]],
+  4: [['Susquehanna', 104, 43], ['Susquehanna / Diamond', 188, 60]],
+  5: [['Dauphin', -104, 43], ['Dauphin / York', -200, 52], ['York', -268, 43]]
+};
 
 export function stormRegion(wave, entry) {
   if (entry.lane === 'school') return { label: 'Tech Freire', offset: 0, radius: 20 };
-  if (entry.openingWave === 2) return {label: 'Susquehanna', offset: 68, radius: 30};
+  const opening=OPENING_REGIONS[entry.openingWave];
+  if(opening){
+    const [label,offset,radius]=opening[Math.min(entry.barrage,opening.length)-1];
+    return {label,offset,radius};
+  }
   const north=wave%2===1;
   const routes=north?NORTH_ROUTES:SOUTH_ROUTES;
   const route=routes[Math.floor((wave-1)/2)%routes.length];

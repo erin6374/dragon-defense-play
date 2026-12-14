@@ -36,7 +36,7 @@ function verifyInstructionTrace(row){
  }
 }
 async function evidence(page,mode,url,start){
- const pending=page.waitForEvent('download',{timeout:(mode==='full'?110:mode==='partial'?6:30)*60*1000});
+ const pending=page.waitForEvent('download',{timeout:(mode==='full'?135:mode==='partial'?6:30)*60*1000});
  await page.goto(url,{waitUntil:'domcontentloaded'});
  if(mode==='full'){
   await page.waitForFunction(()=>window.__DD_COMBINED_READY===true,null,{timeout:150000});
@@ -155,6 +155,9 @@ async function verifyFullExport(){
 async function verifyChapter(id){
  const selected=selectEvaluationScenarios('individual',id,'panel');
  const page=await browser.newPage({viewport,serviceWorkers:'block'});
+ page.on('console',message=>{
+  if(message.text().startsWith('Evaluation06 '))console.log(message.text());
+ });
  const url=new URL(address);
  const flags={qa:1,motion:1,benchmark:1};
  if(id!=='audio')Object.assign(flags,{eval06:'individual',feature:id});

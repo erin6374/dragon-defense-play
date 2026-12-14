@@ -231,10 +231,10 @@ export function createEvacuationChapter({
   }
 
   function presentApproach(dt) {
-    if (phase !== 'approach') return;
+    if (phase !== 'approach' && phase !== 'loading') return;
     foregroundChinook.rotorFront.rotation.y += rotorSpeed * dt;
     foregroundChinook.rotorAft.rotation.y -= rotorSpeed * dt;
-    advanceApproach(dt);
+    if(phase === 'approach') advanceApproach(dt);
   }
 
   function startSecondaryEscort(runNum = 1) {
@@ -532,6 +532,8 @@ export function createEvacuationChapter({
       totalEscaped,
       totalCrashed,
       chopperPos: chopperPos.toArray(),
+      landingPoint: landingPoint.toArray(),
+      secondsToTouchdown: phase === 'approach' ? approachSeconds - phaseTimer : null,
       departure: { active: departureTime !== null, visible: foregroundRoot.visible },
       aircraftId, retirementReason,
       attitude: foregroundRoot.rotation.toArray().slice(0, 3),

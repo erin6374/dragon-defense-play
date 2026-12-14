@@ -99,6 +99,7 @@ async function onboarding(){
   assert.match(await page.locator('#campaign-lesson-text').innerText(),/before it hits the school/i);
   const before=await input();
   await page.locator('#campaign-lesson-pause').tap();
+  await page.waitForFunction(()=>window.__DD_QA.campaignLesson().paused);
   await page.keyboard.down('KeyW');await page.keyboard.press('Space');
   await step(120);await page.keyboard.up('KeyW');
   const frozen=await lesson();
@@ -108,12 +109,14 @@ async function onboarding(){
   assert.deepEqual((await input()).dragon,before.dragon);
   assert.equal((await input()).shots,before.shots);
   await page.locator('#campaign-lesson-pause').tap();
+  await page.waitForFunction(()=>!window.__DD_QA.campaignLesson().paused);
   await step(30);
   const moving=await lesson();
   assert.equal(moving.elapsed,began.elapsed);
   assert.ok(moving.current.position[1]<began.current.position[1]-5);
   assert.deepEqual(moving.view,began.view);
   await page.locator('#campaign-lesson-skip').tap();
+  await page.waitForFunction(()=>!window.__DD_QA.campaignLesson().current);
   assert.equal((await lesson()).history.at(-1).reason,'skipped');
   const dimensions=await page.locator('#mobile-up').boundingBox();
   assert.ok(dimensions);

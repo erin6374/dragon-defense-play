@@ -2,7 +2,7 @@
 import {readFileSync} from 'node:fs';
 function runTests(inputSource,gameSource){
  const check=(condition,msg)=>{if(!condition)throw Error(msg);};
- const {ACTIONS,createInputState}=new Function(inputSource.replaceAll('export ','')+'\nreturn {ACTIONS,createInputState};')();
+ const {ACTIONS,KEY_BINDINGS,createInputState}=new Function(inputSource.replaceAll('export ','')+'\nreturn {ACTIONS,KEY_BINDINGS,createInputState};')();
  const input=createInputState(),results=[];
  function test(name,fn){fn();results.push(name);}
  test('WASD and arrow aliases release independently',()=>{
@@ -21,14 +21,15 @@ function runTests(inputSource,gameSource){
   const win=makeTarget(),doc=makeTarget(),canvas=makeTarget(),buttons={};
   doc.getElementById=id=>buttons[id]??=makeTarget();
   const state=createInputState();
-  const get=new Function('window','document','renderer','input','ACTIONS','performance',hold+`
+  const get=new Function('window','document','renderer','input','ACTIONS','KEY_BINDINGS','performance',hold+`
    let dragonEnabled=true,freeFlightMode=false,sandboxTool='',t01InspectId=null,dragonStun=0,elapsed=0,fireStreamUntil=0,megaFireBreathUntil=0,rapidFireUntil=0;
-   let attacks=0,shots=0,gas=0;
+   let attacks=0,shots=0,gas=0,pauses=0;
+   const campaignOnboarding={current:null,skip(){this.current=null;}};
    function aim(){} const flightBurst={brake(){}};
    function releaseWind(){if(holdOwner!==null){attacks++;cancelBreathHold();}}
-   function shoot(){shots++;} function gasAttack(){gas++;} function togglePause(){} const profiler={toggle(){}};
+   function shoot(){shots++;} function gasAttack(){gas++;} function togglePause(){pauses++;} const profiler={toggle(){}};
    `+events+`
-   return {snapshot:()=>({holdOwner,holdStart,gasHolding,activeMouseButtons,attacks,shots,gas}),input,window,document,canvas:renderer.domElement};`)(win,doc,{domElement:canvas},state,ACTIONS,{now:()=>1000});
+   return {snapshot:()=>({holdOwner,holdStart,gasHolding,activeMouseButtons,attacks,shots,gas,pauses}),campaignOnboarding,input,window,document,canvas:renderer.domElement};`)(win,doc,{domElement:canvas},state,ACTIONS,KEY_BINDINGS,{now:()=>1000});
   return {...get,buttons};
  }
  test('keyboard flight alias through actual listeners',()=>{const f=fixture();f.window.emit('keydown',{code:'KeyD'});f.window.emit('keydown',{code:'ArrowRight'});f.window.emit('keyup',{code:'KeyD'});check(f.input.isDown(ACTIONS.RIGHT),'flight lost');f.window.emit('keyup',{code:'ArrowRight'});check(!f.input.isDown(ACTIONS.RIGHT),'stuck');});
@@ -40,6 +41,15 @@ function runTests(inputSource,gameSource){
  test('unrelated touch cancel and Space release preserve mouse breath',()=>{const f=fixture();f.canvas.emit('pointerdown',{buttons:1});f.window.emit('pointercancel',{pointerType:'touch'});f.window.emit('keyup',{code:'Space'});check(f.snapshot().holdOwner==='mouse','breath lost');f.window.emit('pointerup');check(f.snapshot().attacks===1,'mouse release lost');});
  test('keyboard and right mouse gas holds survive release of either source',()=>{for(const first of ['mouse','key']){const f=fixture();f.window.emit('keydown',{code:'KeyF'});f.canvas.emit('pointerdown',{button:2,buttons:2});if(first==='mouse'){f.window.emit('pointerup',{button:2,buttons:0});check(f.snapshot().gasHolding,'key gas lost');f.window.emit('keyup',{code:'KeyF'});}else{f.window.emit('keyup',{code:'KeyF'});check(f.snapshot().gasHolding,'mouse gas lost');f.window.emit('mouseup',{button:2,buttons:0});}check(!f.snapshot().gasHolding,'gas stuck');}});
  test('blur, hide and pagehide clear all input without firing',()=>{for(const event of ['blur','visibilitychange','pagehide']){const f=fixture();f.window.emit('keydown',{code:'KeyW'});f.canvas.emit('pointerdown',{buttons:1});if(event==='visibilitychange'){f.document.hidden=true;f.document.emit(event);}else f.window.emit(event);check(!f.input.isDown(ACTIONS.UP)&&f.snapshot().holdOwner===null&&f.snapshot().attacks===0,'cleanup '+event);}});
+ test('Objective instruction suspends combat controls and keeps pause and skip bindings',()=>{
+  const f=fixture();f.campaignOnboarding.current={id:'meteor'};
+  f.window.emit('keydown',{code:'KeyW'});f.window.emit('keydown',{code:'Space'});f.window.emit('keydown',{code:'KeyF'});
+  f.canvas.emit('pointerdown',{buttons:1});f.buttons['mobile-up'].emit('pointerdown',{pointerType:'touch'});
+  check(!f.input.isDown(ACTIONS.UP)&&f.snapshot().holdOwner===null&&!f.snapshot().shots&&!f.snapshot().gas,'control ran during cut');
+  f.window.emit('keydown',{code:'KeyP'});check(f.snapshot().pauses===1,'pause binding unavailable');
+  f.window.emit('keydown',{code:'Enter'});check(!f.campaignOnboarding.current,'skip binding unavailable');
+  f.window.emit('keydown',{code:'KeyW'});check(f.input.isDown(ACTIONS.UP),'flight did not resume');
+ });
  return results;
 }
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');

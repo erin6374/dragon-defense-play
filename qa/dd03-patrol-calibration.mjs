@@ -18,7 +18,7 @@ const browser=await chromium.launch({
 });
 const diagnostic=process.env.DD03_PATROL_DIAGNOSTIC==='ignore-school';
 const sequence=process.env.DD03_PATROL_SEQUENCE==='chapter';
-const report={source,profile,rendered:draw,renderer:'Chromium SwiftShader',diagnostic:diagnostic?'ignore-school in every arm':'ordinary defeat rules',assistance:{flight:profile,aim:'estimated lead through normal input; 0.35s acquisition, 0.4s shot cadence, seeded 6px aim error; partial 0.7s cadence/50% engagement duty cycle',position:'normal spawn',powerups:'earned only',finale:'unassisted survival and orbital engagement, not staged victory'},seed:20261213,sequence,arms:[]};
+const report={source,profile,rendered:draw,renderer:'Chromium SwiftShader',diagnostic:diagnostic?'ignore-school in every arm':'ordinary defeat rules',assistance:{flight:profile,aim:'estimated lead through normal input; 0.35s acquisition, 0.4s shot cadence, seeded 6px aim error; partial 0.7s cadence/50% engagement duty cycle',position:'normal spawn',powerups:'earned only',onboarding:'skips instructions in each arm while retaining the production campaign schedule',finale:'unassisted survival and orbital engagement, not staged victory'},seed:20261213,sequence,arms:[]};
 try{
  const page=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
  const url=new URL(address);
@@ -74,6 +74,10 @@ try{
    const targets=new Map(),samples=[];
    let travel=0,lastX=q.snap().dragon.x,peakX=0,minX=lastX,maxX=lastX,schoolMinimum=100,termination=null;
    for(let tick=0;tick<=limit;tick++){
+    if(q.campaignLesson?.().current){
+     for(const code of [...keys])press(code,false);
+     press('Enter',true);press('Enter',false);
+    }
     const state=q.snap(),storm=q.stormState(),{x,y}=state.dragon;
     for(const root of storm.roots)if(!targets.has(root.id))targets.set(root.id,{
      region:root.region,target:root.target,initial:root.position,speed:Math.hypot(...root.velocity),clock:storm.clock
@@ -113,7 +117,8 @@ try{
    for(const key of [...keys])press(key,false);
    q.patrolDiagnostic(false);
    return {wave,endWave,difficulty,mode,profile:q.flightProfile(),travel,peakX,minX,maxX,schoolMinimum,termination,lateralCommands,neighborhoodWaves:q.patrolEvidence(),
-    shots:q.inputEvidence().shots,targets:[...targets.values()],samples,projectileContacts:q.combatEvidence().contacts};
+    shots:q.inputEvidence().shots,targets:[...targets.values()],samples,projectileContacts:q.combatEvidence().contacts,
+    instructions:q.campaignLesson?.().history??[]};
   },{wave,difficulty,mode,draw,diagnostic,sequence});
   assert.ok(result.samples.length&&result.termination,'Incomplete calibration arm');
   assert.ok(result.samples.every(sample=>Number.isFinite(sample.block.physicalDamage)&&sample.block.health>=0&&sample.block.health<=100),'Invalid physical damage telemetry');

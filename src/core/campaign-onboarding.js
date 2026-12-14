@@ -1,5 +1,5 @@
 const LESSONS = {
-  meteor: ['Intercept the meteor', 'Watch the meteor descend from the top of the sky. Aim and breathe fire before it hits the school.', 2.9],
+  meteor: ['Intercept the meteor', 'This meteor starts at the top of the sky. Aim and use Space or Fire before it hits the school.', 2.9],
   radar: ['Read the storm radar', 'The forecast shows where the next threat will arrive. Follow its radar marker before it reaches the ground.', 2.8],
   patrol: ['Defend North Broad', 'Fly along Broad Street to the forecast district. Protect its buildings before returning to the school.', 2.7],
   fragments: ['Follow the fragments', 'A core can break into faster pieces. Aim ahead of the fragments and destroy them before they land.', 2.6],

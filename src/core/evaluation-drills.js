@@ -168,7 +168,7 @@ export function createEvaluationDrills(host){
    const approach=await cut('rescue-arrival',2);
    const landing=await cut('rescue-landing',20);
    assert(approach.first.subject===landing.first.subject&&distance(approach.first.position,approach.last.position)>10&&
-    landing.first.position[1]<2&&qa.evacuationStats().phase==='loading',
+    landing.first.position[1]>2&&landing.last.position[1]<1.1&&qa.evacuationStats().phase==='loading',
     'No continuous approach and actual Broad Street touchdown by the same Chinook');
    await show(.55);
    return {lead,interception,firstThreatEnd,secondEntry:second.meteorEncounter.clock,regionalTarget:patrol.first.subject,regionalTravel,approach,landing};
@@ -183,6 +183,13 @@ export function createEvaluationDrills(host){
    button('call-block');
    await show(.45);
    assert(qa.snap().schoolShield.energy>0,'Charged neighborhood support did not deploy the shield');
+   reset(5,'normal',false);
+   mark('Wave 5 · overlapping threats at higher speed');
+   const concurrent=()=>qa.snap().meteors.filter(m=>m.stage==='parent'&&!m.grounded);
+   await advance(11,()=>concurrent().length>=2,{dt:.26});
+   const overlap=concurrent();
+   assert(overlap.length>=2&&overlap.every(m=>Math.hypot(m.vx,m.vy,m.vz)>=24.9)&&
+    qa.snap().meteorEncounter.barrages===3,'Wave 5 did not demonstrate the later opening difficulty');
    reset(6,'normal',false);
    const pursuer=await cut('pursuer',35,{dt:.45});
    reset(11,'normal',false);
@@ -190,7 +197,7 @@ export function createEvaluationDrills(host){
    reset(15,'normal',false);
    const finale=await cut('finale',6);
    await advance(1,()=>false,{dt:1/12});
-   return {supply,shield,pursuer,military,finale};
+   return {supply,shield,overlap,pursuer,military,finale};
   },
   async flight({show,mark}){
    reset();unwrap(qa.move(3,2.5));
