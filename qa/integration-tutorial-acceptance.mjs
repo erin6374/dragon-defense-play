@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
+import {completeOpeningLessons} from './campaign-lesson-input.mjs';
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const out='integration-tutorial-output';await mkdir(out,{recursive:true});
 const report={commit:process.env.GITHUB_SHA||null,scope:'Real keyboard and mouse input; accelerated simulation; QA positioning for proximity objectives, no forced training success',checks:[],errors:[]};
@@ -53,6 +54,7 @@ try{
   const graduated=await waitStep(6);assert.equal(graduated.training.mockCruiserDisabled,true);
   for(let i=0;i<8&&(await evidence()).training.active;i++)await advance(30);
   const end=await evidence();
+  const briefing=await completeOpeningLessons(page);
   const s=await page.evaluate(()=>{
    const q=window.__DD_QA,graduation=q.snap();
    if(!graduation.meteorEncounter)return graduation;
@@ -64,7 +66,7 @@ try{
   });
   assert.equal(end.training.active,false);assert.equal(s.wave,1);assert.ok(s.active&&!s.paused&&s.counts.meteors>0);
   const png=await page.evaluate(()=>{window.__DD_QA.renderFrame(null,0);return window.__DD_RENDERER.domElement.toDataURL('image/png').split(',')[1];});
-  assert.ok(png.length>1000);await writeFile(out+'/graduated-campaign.png',Buffer.from(png,'base64'));return {graduated,end,wave:s.wave,meteors:s.counts.meteors};
+  assert.ok(png.length>1000);await writeFile(out+'/graduated-campaign.png',Buffer.from(png,'base64'));return {graduated,end,briefing,wave:s.wave,meteors:s.counts.meteors};
  });
 }catch(e){report.errors.push(String(e));if(page)try{report.failureEvidence=await evidence();}catch{}console.error(e);}
 finally{report.passed=report.errors.length===0&&report.checks.length===5;await writeFile(out+'/report.json',JSON.stringify(report,null,2));console.log('TUTORIAL_SUMMARY '+JSON.stringify(report));if(browser)await browser.close().catch(()=>{});process.exitCode=report.passed?0:1;}

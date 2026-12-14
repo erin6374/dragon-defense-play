@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {completeOpeningLessons} from './campaign-lesson-input.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -103,6 +104,7 @@ try {
   await active.click('#start', {timeout: 60000});
   await active.waitForFunction(() => window.__DD_QA.snap().active && document.hasFocus() &&
     !document.hidden, undefined, {timeout: 60000, polling: 250});
+  report.checks.openingBriefing=await completeOpeningLessons(active);
   const inputSample = () => active.evaluate(() => ({
     x: window.__DD_QA.snap().dragon.x, input: window.__DD_QA.inputEvidence(),
     focus: document.hasFocus(), visibility: document.visibilityState,

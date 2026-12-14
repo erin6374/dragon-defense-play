@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
+import {completeOpeningLessons} from './campaign-lesson-input.mjs';
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE));
 const browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{
@@ -11,6 +12,7 @@ try{
   const initial=await page.evaluate(async()=>{const q=window.__DD_QA;await q.combinedReadiness();return {arch:q.expandedArchitectureStats(),auth:q.showcaseAuthoredStats(),startup:q.combinedStartup(),water:q.waterVisualAudit().enabled};});
   assert.equal(initial.arch.renderedIds.length,8517);assert.ok(initial.arch.renderedIds.includes('li-1000272')&&initial.arch.renderedIds.includes('li-1000797'));assert.equal(initial.arch.autoAssignDamageOwner,false);assert.equal(initial.auth.facadeIds.length,23);assert.equal(initial.auth.a02.detailIds.length,71);assert.equal(initial.auth.a02.signIds.length,23);assert.equal(initial.startup.gameStarts,1);assert.equal(initial.startup.preparations,1);assert.equal(initial.water,false);
   await page.locator('#start').click();await page.waitForFunction(()=>window.__DD_QA.snap().active,null,{timeout:30000});
+  await completeOpeningLessons(page);
   if(!enabled){
    const x=await page.evaluate(()=>({state:window.__DD_QA.adaptiveCameraState(),frame:window.__DD_QA.cameraFrameOrder(),projection:window.__DD_QA.cameraProjectionState()}));
    assert.equal(x.state.enabled,false);assert.equal(x.frame.order,'simulation-before-pose');assert.equal(x.projection.fov,52);

@@ -16,6 +16,7 @@ function runTests(inputSource,gameSource){
  const slice=(from,to)=>{const i=gameSource.indexOf(from),j=gameSource.indexOf(to,i);check(i>=0&&j>i,'missing source region '+from);return gameSource.slice(i,j);};
  const hold=slice('let holdStart=0;','let windActive');
  const events=slice('let gasHolding=false;','const sharedShotGeometry');
+ const continueLesson=slice('function continueCampaignLesson()', 'function pollCampaignLesson(');
  function makeTarget(){const handlers=new Map();return {addEventListener(name,fn){if(!handlers.has(name))handlers.set(name,[]);handlers.get(name).push(fn);},emit(name,props={}){for(const fn of handlers.get(name)||[])fn({preventDefault(){},buttons:0,pointerId:1,button:0,pointerType:'mouse',...props});},setPointerCapture(){},releasePointerCapture(){}};}
  function fixture(){
   const win=makeTarget(),doc=makeTarget(),canvas=makeTarget(),buttons={};
@@ -24,11 +25,13 @@ function runTests(inputSource,gameSource){
   const get=new Function('window','document','renderer','input','ACTIONS','KEY_BINDINGS','performance',hold+`
    let dragonEnabled=true,freeFlightMode=false,sandboxTool='',t01InspectId=null,dragonStun=0,elapsed=0,fireStreamUntil=0,megaFireBreathUntil=0,rapidFireUntil=0;
    let attacks=0,shots=0,gas=0,pauses=0;
-   const campaignOnboarding={current:null,skip(){this.current=null;}};
+   const campaignOnboarding={current:null,skip(){this.current=null;},continue(){this.current=null;}};
+   const CAMPAIGN_LESSONS=['meteor'];
+   let paused=false,frontLessonIndex=0;
    function aim(){} const flightBurst={brake(){}};
    function releaseWind(){if(holdOwner!==null){attacks++;cancelBreathHold();}}
    function shoot(){shots++;} function gasAttack(){gas++;} function togglePause(){pauses++;} const profiler={toggle(){}};
-   `+events+`
+   `+continueLesson+events+`
    return {snapshot:()=>({holdOwner,holdStart,gasHolding,activeMouseButtons,attacks,shots,gas,pauses}),campaignOnboarding,input,window,document,canvas:renderer.domElement};`)(win,doc,{domElement:canvas},state,ACTIONS,KEY_BINDINGS,{now:()=>1000});
   return {...get,buttons};
  }
@@ -41,8 +44,8 @@ function runTests(inputSource,gameSource){
  test('unrelated touch cancel and Space release preserve mouse breath',()=>{const f=fixture();f.canvas.emit('pointerdown',{buttons:1});f.window.emit('pointercancel',{pointerType:'touch'});f.window.emit('keyup',{code:'Space'});check(f.snapshot().holdOwner==='mouse','breath lost');f.window.emit('pointerup');check(f.snapshot().attacks===1,'mouse release lost');});
  test('keyboard and right mouse gas holds survive release of either source',()=>{for(const first of ['mouse','key']){const f=fixture();f.window.emit('keydown',{code:'KeyF'});f.canvas.emit('pointerdown',{button:2,buttons:2});if(first==='mouse'){f.window.emit('pointerup',{button:2,buttons:0});check(f.snapshot().gasHolding,'key gas lost');f.window.emit('keyup',{code:'KeyF'});}else{f.window.emit('keyup',{code:'KeyF'});check(f.snapshot().gasHolding,'mouse gas lost');f.window.emit('mouseup',{button:2,buttons:0});}check(!f.snapshot().gasHolding,'gas stuck');}});
  test('blur, hide and pagehide clear all input without firing',()=>{for(const event of ['blur','visibilitychange','pagehide']){const f=fixture();f.window.emit('keydown',{code:'KeyW'});f.canvas.emit('pointerdown',{buttons:1});if(event==='visibilitychange'){f.document.hidden=true;f.document.emit(event);}else f.window.emit(event);check(!f.input.isDown(ACTIONS.UP)&&f.snapshot().holdOwner===null&&f.snapshot().attacks===0,'cleanup '+event);}});
- test('Objective instruction suspends combat controls and keeps pause and skip bindings',()=>{
-  const f=fixture();f.campaignOnboarding.current={id:'meteor'};
+ test('Objective instruction suspends combat controls and keeps pause and Continue bindings',()=>{
+  const f=fixture();f.campaignOnboarding.current={id:'meteor',persistent:true};
   f.window.emit('keydown',{code:'KeyW'});f.window.emit('keydown',{code:'Space'});f.window.emit('keydown',{code:'KeyF'});
   f.canvas.emit('pointerdown',{buttons:1});f.buttons['mobile-up'].emit('pointerdown',{pointerType:'touch'});
   check(!f.input.isDown(ACTIONS.UP)&&f.snapshot().holdOwner===null&&!f.snapshot().shots&&!f.snapshot().gas,'control ran during cut');
@@ -50,7 +53,7 @@ function runTests(inputSource,gameSource){
   f.window.emit('keyup',{code:'Space',preventDefault(){prevented=true;}});
   check(prevented,'Space release can activate a focused button during the cut');
   f.window.emit('keydown',{code:'KeyP'});check(f.snapshot().pauses===1,'pause binding unavailable');
-  f.window.emit('keydown',{code:'Enter'});check(!f.campaignOnboarding.current,'skip binding unavailable');
+  f.window.emit('keydown',{code:'Enter'});check(!f.campaignOnboarding.current,'Continue binding unavailable');
   f.window.emit('keydown',{code:'KeyW'});check(f.input.isDown(ACTIONS.UP),'flight did not resume');
  });
  return results;

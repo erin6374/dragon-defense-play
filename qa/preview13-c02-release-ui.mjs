@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {completeOpeningLessons} from './campaign-lesson-input.mjs';
 import {awaitDefeatResults} from './defeat-aftermath-acceptance.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -52,6 +53,7 @@ try {
     const page = await open({ width: 1280, height: 720 }, { hud: 'full' });
     try {
       await page.click('#start');
+      await completeOpeningLessons(page);
       await page.screenshot({ path: join(out, 'full.png') });
       const l = await layout(page);
       for (const pair of [['model-status', 'campaign-chapter-label'], ['meteor-zone-key', 'bottom'],
