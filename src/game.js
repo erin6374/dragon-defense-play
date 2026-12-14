@@ -5850,7 +5850,13 @@ function newWave(){waveClearZoomBlend=0.0;const chapterIndex=(wave<=5?1:wave<=10
  waveStats.push(entry);
  if(wave>1&&(!rallyLoop||waveStats.length>1)){const saved=neighborhood.targetBuildings.filter(b=>b.damage<.05&&(!rallyLoop||!b.background)).length;
   const bonus=saved*75;score+=bonus;message('BLOCK SAVED BONUS +'+bonus.toLocaleString());sound('bonus');updateHud();}
- stormTimer=0;waveBlueMeteorsRemaining=wave===15?6:2;waveGreenMeteorRemaining=wave===15?3:1;waveFireStreamRemaining=wave===15?4:2;wavePurpleRemaining=wave>=4?2:0;orbitalTheater?.setBattery(1.0);beginMeteorEncounter();if(wave===15){spawnFinalBoss();if(easyMode())spawnTimer=2;}if(wave===1){
+ stormTimer=0;waveBlueMeteorsRemaining=wave===15?6:2;waveGreenMeteorRemaining=wave===15?3:1;waveFireStreamRemaining=wave===15?4:2;wavePurpleRemaining=wave>=4?2:0;orbitalTheater?.setBattery(1.0);beginMeteorEncounter();
+ if(wave===15){
+  if(orbitalTheater)orbitalTheater.group.visible=true;
+  spawnFinalBoss();
+  if(easyMode())spawnTimer=2;
+ }
+ if(wave===1){
   perchDragon(true);
   introZoomProgress=0.0;
   skipChapterIntroCinematic=true;

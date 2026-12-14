@@ -135,9 +135,18 @@ async function onboarding(){
   await step(120);await step(80);
   assert.equal((await lesson()).current?.id,'meteor');
   await page.keyboard.press('Enter');
-  assert.equal((await lesson()).camera,'player');
-  assert.equal((await lesson()).history.at(-1).reason,'skipped');
-  return {began,frozen,moving,retry:await lesson()};
+  const retry=await lesson();
+  assert.equal(retry.camera,'player');
+  assert.equal(retry.history.at(-1).reason,'skipped');
+  const finale=await page.evaluate(()=>{
+    const qa=window.__DD_QA,start=qa.start(15);
+    if(!start.ok)throw Error(start.error);
+    qa.advanceSimulation(1);
+    return qa.campaignLesson();
+  });
+  assert.equal(finale.current?.id,'finale','The finale must introduce the actual array before Paulo takes off');
+  assert.equal(finale.current.position[1],320);
+  return {began,frozen,moving,retry,finale};
 }
 
 async function capture(name) {
