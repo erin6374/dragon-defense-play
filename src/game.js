@@ -75,7 +75,7 @@ import {installWebGLResourceAudit} from './core/webgl-resource-audit.js';
 import {createDistantMeteorVisual} from './rendering/distant-meteors.js';
 import {createForegroundMeteors} from './rendering/foreground-meteors.js';
 import {createTrainingMissions} from './simulation/training-missions.js';
-import {createEvacuationChapter} from './simulation/evacuation-chapter.js';
+import {createFleetEvacuationChapter} from './simulation/rescue-fleet-adapter.js';
 import {createHelicopterRescue,releaseHelicopterWreck} from './simulation/helicopter-crash.js';
 import {createPerformanceLab} from './core/performance-lab.js';
 import {createPerf01} from './rendering/perf01/startup.js';
@@ -329,16 +329,37 @@ const trainingMissions=createTrainingMissions({
  }
 });
 let secondaryEscortTimer=0;busterRamCollided=false;
-const evacuationChapter=createEvacuationChapter({
+const evacuationChapter=createFleetEvacuationChapter({
  scene,
+ fleetWave:()=>referenceCampaignFixture||rallyLoop?null:wave,
+ difficulty:()=>readCampaignDifficulty(),
+ resolveSite:(spec,reserved)=>{
+  for(const dx of [0,16,-16,32,-32,48,-48,64,-64,80,-80,96,-96]){
+   for(const z of [18,14,22,10]){
+    const x=spec.landingX+dx-spec.direction*12;
+    if(reserved.some(other=>Math.hypot(x-(other.landingX-other.direction*12),z-(other.landingZ??18))<22))continue;
+    if(![0,-7,7].every(offset=>isBroadRoad(x+offset,z)&&!helicopterGroundBlocked(x+offset,z,3)))continue;
+    if(helicopterTrafficBlocked(x,z,3))continue;
+    return {...spec,landingX:spec.landingX+dx,landingZ:z};
+   }
+  }
+  return null;
+ },
+ supportFire:(position,dt)=>{
+  const fire=schoolFire.filter(f=>position.y>f.root.position.y+4&&position.y<f.root.position.y+35&&Math.abs(position.x-f.root.position.x)<8&&Math.abs(position.z-f.root.position.z)<16).sort((a,b)=>a.root.position.distanceTo(position)-b.root.position.distanceTo(position))[0];
+  if(fire){cinematicFX.water(position.clone().add(new THREE.Vector3(0,-1,0)),fire.root.position,.32);fire.suppression+=dt*.52;}
+ },
+ onSupportEscaped:()=>{score+=150;updateHud();},
+ onSupportCrashed:()=>{message('OPTIONAL FIREFIGHTING SUPPORT LOST');updateHud();},
  playerCamera:()=>camera,
- beginCrash:(root,velocity)=>helicopterRescue.begin(root,velocity,{escort:true,role:'escort-chinook'}),
+ beginCrash:(root,velocity,damage,support)=>helicopterRescue.begin(root,velocity,{escort:!support,role:support?'fire-support':'escort-chinook',variant:support?2:0,damage}),
  flyCrash:(...args)=>helicopterRescue.fly(...args),
- landCrash:(plan,wreck,exits)=>{
-  helicopterRescue.land(plan,wreck,{exits,people:9});
+ landCrash:(plan,wreck,exits,support)=>{
+  helicopterRescue.land(plan,wreck,{exits:support?[{inside:[0,0,0],outside:[0,0,2]}]:exits,people:support?3:9});
   const {x,y,z}=wreck.position;
   flashAt(x,y+1,z,2.5);emitImpact(x,y+.4,z,90,1.12);
   cinematicFX.shock(wreck.position,5.5);shake=Math.max(shake,.5);
+  if(plan.damage){emitMeteorShrapnel(wreck.position,2);if(plan.damage.mode==='structural'||plan.damage.mode==='engine')ignite(x,y+.5,z);}
   sound('impact',{x});panicCrowdAt(x,z,24);
  },
  message:(m)=>message(m),
@@ -3937,6 +3958,15 @@ function updateMeteorRadar(dt){
  c.textAlign='right';c.fillText('SOUTH',W-12,15);c.textAlign='left';
  c.strokeStyle='#3b777a';c.beginPath();c.moveTo(12,82);c.lineTo(W-12,82);c.stroke();
  c.fillStyle='#4ff5b3';c.fillRect(px(dragon.position.x)-3,py(dragon.position.y)-3,6,6);
+ const fleetStats=evacuationChapter.getStats().fleet;
+ for(const actor of evacuationChapter.activeAircraft()){
+  if(!actor.departure.visible)continue;
+  const [ax,ay]=actor.chopperPos;
+  c.fillStyle=actor.role==='support'?'#ef4444':'#93c5fd';
+  c.fillRect(px(ax)-4,py(ay)-2,8,4);
+  c.fillRect(px(ax)-1,py(ay)-5,2,10);
+ }
+ if(fleetStats){c.fillStyle='#93c5fd';c.textAlign='right';c.fillText('EVAC '+(fleetStats.escaped+fleetStats.crashed)+'/'+fleetStats.required+' · SAFE '+fleetStats.escaped,W-12,92);c.textAlign='left';}
  let earliest=null,forecastCount=0,priorityMark=null;
  const suppress=freeFlightMode||trainingMissions?.isActive();
  const expansion=neighborhood.park13?.collisionParcels??[];
@@ -9507,6 +9537,7 @@ window.__DD_QA={snap,
    freezeTrainingCop:()=>run('freezeTrainingCop',()=>{trainingMissions.disableCruiser();cars.forEach(c=>{if(c.trainingCop||c.police)freezeResponder(c);});return trainingMissions.getStats();}),
   startChapter1:()=>startChapterOneCombat(),
    evacuationStats:()=>evacuationChapter.getStats(),
+   rescueFleetActors:()=>evacuationChapter.activeAircraft(),
    startEvacuation:()=>evacuationChapter.start(),
    triggerChopperCrash:()=>evacuationChapter.crashChopper(),
    triggerChopperEscape:()=>evacuationChapter.safeEscape(true),

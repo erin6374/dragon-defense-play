@@ -1,0 +1,99 @@
+// E06-RESCUE-05: fleet scheduling, independent lifecycle accounting and contact response.
+// Rendering and flight remain the responsibility of the existing production actor.
+const CONFIG = Object.freeze({3:[1,0],7:[2,1],9:[3,1],12:[4,2],13:[6,3]});
+const SITES = [0,-104,104,-268,264,-428];
+export function rescueFleetPlan(wave, difficulty='normal') {
+ const counts=CONFIG[wave]; if(!counts) return [];
+ const [required,support]=counts;
+ const spacing=difficulty==='easy'?14:difficulty==='hard'?7:10;
+ const launch=(role,index)=>({id:`w${wave}-${role}-${index+1}`,role,index,
+  landingX:SITES[index]+(role==='support'?32:0),delay:index*spacing+(role==='support'?4:0),
+  threatInterval:difficulty==='easy'?8:difficulty==='hard'?4.5:6,
+  direction:index%2? -1:1});
+ return [...Array.from({length:required},(_,i)=>launch('evacuation',i)),
+  ...Array.from({length:support},(_,i)=>launch('support',i+1))].sort((a,b)=>a.delay-b.delay);
+}
+
+// Continuous relative swept-sphere contact. Both bodies may move in the same tick.
+export function sweptAircraftContact(rockFrom,rockTo,airFrom,airTo,radius) {
+ const p=rockFrom.map((v,i)=>v-airFrom[i]);
+ const d=rockTo.map((v,i)=>v-rockFrom[i]-(airTo[i]-airFrom[i]));
+ const a=d.reduce((s,v)=>s+v*v,0),b=p.reduce((s,v,i)=>s+v*d[i],0);
+ const c=p.reduce((s,v)=>s+v*v,0)-radius*radius;
+ if(c<=0)return 0;
+ if(a<1e-12)return null;
+ const discriminant=b*b-a*c;
+ if(discriminant<0)return null;
+ const t=(-b-Math.sqrt(discriminant))/a;
+ return t>=0&&t<=1?t:null;
+}
+
+// Deterministic response from relative impact velocity, local contact position,
+// meteor size and existing airframe damage. No random crash selection.
+export function aircraftImpact({local,meteorVelocity,aircraftVelocity,size,damage=0,role='evacuation'}) {
+ const relative=meteorVelocity.map((v,i)=>v-aircraftVelocity[i]);
+ const speed=Math.hypot(...relative);
+ const severity=Math.min(1.25,Math.max(0.05,(size/4)**1.35*(speed/38)**2*.48));
+ const total=Math.min(2,damage+severity);
+ const [x,y,z]=local;
+ let mode=total>=1.25?'structural':y>1.1&&x<-1.6?(role==='support'?'tail-rotor':'aft-rotor'):
+  y>1.1?'main-rotor':Math.abs(z)>1.2?'asymmetric-bank':'engine';
+ const side=Math.sign(z||relative[2]||relative[0]||x)||1;
+ const impulse=relative.map(v=>v*Math.min(.28,severity*.16));
+ return {mode,severity,total,side,impulse,speed,local:[...local],fatal:total>=.76||mode==='main-rotor'||mode==='aft-rotor'||mode==='tail-rotor',
+  yawRate:side*(mode==='tail-rotor'||mode==='aft-rotor'?2.4:mode==='asymmetric-bank'?.85:.28),
+  lift:mode==='main-rotor'?.18:mode==='structural'?.08:mode==='engine'?.48:.66,
+  bank:side*(mode==='asymmetric-bank'?.9:mode==='structural'?.75:.3)};
+}
+
+// Factory is injected to reuse existing production actor and effect systems.
+export function createRescueFleet({makeActor,plan,onComplete=()=>{},onEvent=()=>{},resolveSite=spec=>spec}) {
+ let clock=0,completed=false,started=false; const records=plan.map(spec=>({spec,state:'queued',actor:null,outcome:null}));
+ let peak=0,departurePeak=0;
+ const emit=(event,r,more={})=>onEvent({event,clock,id:r.spec.id,role:r.spec.role,...more});
+ function settle(r,outcome) {
+  if(r.outcome)return false; r.outcome=outcome; emit(outcome,r);return true;
+ }
+ function launch(r) {
+  const resolved=resolveSite(r.spec,records.filter(other=>other.state==='live').map(other=>other.spec));
+  if(!resolved)return false;
+  r.spec=resolved;
+  r.actor=makeActor(r.spec,{escaped:()=>settle(r,'escaped'),crashed:()=>settle(r,'crashed')});
+  r.state='live';r.actor.start();emit('ingress',r);return true;
+ }
+ function stats(r){return r.actor?.getStats()??null;}
+ function checkComplete(){
+  if(!started||completed)return;
+  const required=records.filter(r=>r.spec.role==='evacuation');
+  if(required.length&&required.every(r=>r.state==='retired'&&r.outcome)) {
+   completed=true;onComplete({escaped:required.filter(r=>r.outcome==='escaped').length,crashed:required.filter(r=>r.outcome==='crashed').length});
+  }
+ }
+ function start(){if(started)return;started=true;for(const r of records)if(r.spec.delay===0)launch(r);}
+ function update(dt,elapsed,meteors){
+  if(!started)return;clock+=dt;
+  for(const r of records){
+   if(r.state==='queued'&&clock>=r.spec.delay)launch(r);
+   if(r.state!=='live')continue;
+   r.actor.update(dt,elapsed,meteors);
+   const s=stats(r);
+   // Retirement requires a genuine outcome AND completion of visible departure/crash lifecycle.
+   if(r.outcome&&!s.active&&!s.departure?.active){r.state='retired';emit('retired',r,{outcome:r.outcome});}
+  }
+  const live=records.filter(r=>r.state==='live');peak=Math.max(peak,live.filter(r=>r.spec.role==='evacuation').length);
+  departurePeak=Math.max(departurePeak,live.filter(r=>stats(r)?.departure?.active).length);
+  checkComplete();
+ }
+ function observePlayerView(camera){for(const r of records)if(r.state==='live')r.actor.observePlayerView(camera);}
+ function reset(){for(const r of records){r.actor?.reset();r.actor?.dispose?.();r.actor=null;r.state='queued';r.outcome=null;}clock=0;completed=false;started=false;peak=0;departurePeak=0;}
+ function snapshot(){return {clock,started,completed,peak,departurePeak,aircraft:records.map(r=>({...r.spec,state:r.state,outcome:r.outcome,flight:stats(r)})),
+  required:records.filter(r=>r.spec.role==='evacuation').length,
+  escaped:records.filter(r=>r.spec.role==='evacuation'&&r.outcome==='escaped').length,
+  crashed:records.filter(r=>r.spec.role==='evacuation'&&r.outcome==='crashed').length,
+  supportEscaped:records.filter(r=>r.spec.role==='support'&&r.outcome==='escaped').length,
+  supportCrashed:records.filter(r=>r.spec.role==='support'&&r.outcome==='crashed').length};}
+ return {start,update,observePlayerView,reset,snapshot,isActive:()=>started&&!completed,
+  actorFor:id=>records.find(r=>r.spec.id===id)?.actor??null,
+  activeActors:()=>records.filter(r=>r.state==='live').map(r=>({spec:r.spec,actor:r.actor})),
+  focus:()=>records.find(r=>r.state==='live'&&r.spec.role==='evacuation')?.actor??records.find(r=>r.actor&&r.spec.role==='evacuation')?.actor??null};
+}

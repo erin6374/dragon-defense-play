@@ -30,7 +30,7 @@ export function createHelicopterRescue({scene, smokeMap, roofAt, groundBlocked, 
   const drift = new THREE.Vector3();
   let nextCrashId = 0;
 
-  function begin(root, velocity, {escort = false, gas = false, role = 'news', variant = 0} = {}) {
+  function begin(root, velocity, {escort = false, gas = false, role = 'news', variant = 0, damage = null} = {}) {
     const start = root.position.clone();
     const momentum = velocity.clone();
     momentum.y = 0;
@@ -39,7 +39,8 @@ export function createHelicopterRescue({scene, smokeMap, roofAt, groundBlocked, 
     const rotation = root.rotation.clone();
     const yaw = rotation.y;
     const side = momentum.x < -.2 ? -1 : momentum.x > .2 ? 1 : Math.cos(yaw) < 0 ? -1 : 1;
-    const finalYaw = yaw + side * (escort ? 1.15 : 4.7);
+    const yawTravel=damage?damage.yawRate*1.6:side*(escort?1.15:4.7);
+    const finalYaw = yaw + yawTravel;
     const contactPose = new THREE.Euler(side * .23, finalYaw, -.045, 'YXZ');
     const gear = escort ? [[-3.2, 2.8], 0, 1.35] : variant === 0 ?
       [[-1.7, 1.8], -1.06, .95] : [[-1.25, 1.15], -1.28, .86];
@@ -52,7 +53,7 @@ export function createHelicopterRescue({scene, smokeMap, roofAt, groundBlocked, 
     const duration = clamp((escort ? 1.1 : .92) + Math.sqrt(drop) * .33, 1.05, 4.25);
     const plan = {
       id: ++nextCrashId, start, end: start.clone(), momentum, duration, clearance: 0,
-      escort, gas, role, variant, rotation, side, height, age: 0, contact: false, smokeTimer: 0, checkSite: 0, reroutes: 0
+      escort, gas, role, variant, damage, yawTravel, rotation, side, height, age: 0, contact: false, smokeTimer: 0, checkSite: 0, reroutes: 0
     };
     const desiredX = start.x + (Math.abs(momentum.x) > 1 ? momentum.x : side * 3) * duration * .6;
     const desiredZ = start.z + momentum.z * duration * .55;
@@ -135,14 +136,14 @@ export function createHelicopterRescue({scene, smokeMap, roofAt, groundBlocked, 
     flightPoint(plan, t, root.position);
     const upset = Math.sin(Math.PI * t);
     const {rotation: pose, side, escort} = plan;
-    const yaw = side * (escort ? 1.15 : 4.7) * t * (2 - t);
+    const yaw = (plan.yawTravel??side*(escort?1.15:4.7))*t*(2-t);
     root.rotation.set(
       lerp(pose.x, side * .23, t) + upset * Math.sin(t * 12) * (escort ? .31 : .52),
       pose.y + yaw,
-      lerp(pose.z, -.045, t) - upset * (escort ? .27 : .57),
+      lerp(pose.z, -.045, t) - upset * (plan.damage?.bank??(escort ? .27 : .57)),
       'YXZ'
     );
-    const spin = lerp(escort ? 24 : 28, 3, t);
+    const spin = lerp(escort ? 24 : 28, 3, t)*(plan.damage?.lift??1);
     for (const [part, axis, direction] of rotors) part.rotation[axis] += dt * spin * direction;
     plan.smokeTimer -= dt;
     if (plan.smokeTimer <= 0) {

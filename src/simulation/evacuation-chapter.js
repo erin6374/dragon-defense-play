@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { stepEscortFlight, reachedSafeSky } from './escort-flight.js';
-import { buildChinookHelicopter, buildPerson, animatePerson } from '../rendering/realistic-vehicles.js';
+import {aircraftImpact,sweptAircraftContact} from './rescue-fleet.js';
+import { buildChinookHelicopter, buildHelicopter, buildPerson, animatePerson } from '../rendering/realistic-vehicles.js';
 
 // Evacuation Chapter: Operation Skyfall
 // 1. Far background: fleet of Chinook helicopters lifting off into the distance and escaping off-screen.
@@ -25,6 +26,8 @@ export function createEvacuationChapter({
   onChopperEscaped,
   onChopperCrashed,
   spawnEscortThreat,
+  fleetSpec = null,
+  supportFire = null,
   safeZone = { minX: -275, maxX: 275, altitude: 95 }
 }) {
   // Dedicated Tactical Alert Notice Box
@@ -45,7 +48,10 @@ export function createEvacuationChapter({
   let active = false;
   let isSecondary = false;
   let currentRun = 1; // 1 to 6
-  const TOTAL_RUNS = 6;
+  const TOTAL_RUNS = fleetSpec ? 1 : 6;
+  const support = fleetSpec?.role === 'support';
+  let damage = 0, lastImpact = null;
+  let contacts = new WeakSet();
   let phase = 'idle'; // idle, loading, escort, crashing, crashed, fires, complete
   let phaseTimer = 0;
   let totalEscaped = 0;
@@ -57,8 +63,11 @@ export function createEvacuationChapter({
   foregroundRoot.visible = false;
   foregroundRoot.name = 'helicopter-escort-chinook';
   scene.add(foregroundRoot);
-  const foregroundChinook = buildChinookHelicopter(THREE, foregroundRoot);
-  const crashRotors = [[foregroundChinook.rotorFront, 'y', 1], [foregroundChinook.rotorAft, 'y', -1]];
+  const firefighter = support ? buildHelicopter(THREE,foregroundRoot,2) : null;
+  const dummy = () => new THREE.Group();
+  const foregroundChinook = support ? {rotorFront:firefighter.rotor,rotorAft:dummy(),rampGroup:dummy(),rampDoor:dummy(),cockpitGlow:firefighter.cockpitGlow} : buildChinookHelicopter(THREE, foregroundRoot);
+  const crashRotors = support ? [[firefighter.rotor,'y',1],[firefighter.tail,'z',1]] : [[foregroundChinook.rotorFront, 'y', 1], [foregroundChinook.rotorAft, 'y', -1]];
+  if(support)foregroundRoot.name='helicopter-firefighting-support';
   const rearExit = [
     {inside: [-4.65, .48, -.20], outside: [-6.8, 0, -.30]},
     {inside: [-4.78, .48, .24], outside: [-6.9, 0, .43]},
@@ -71,7 +80,7 @@ export function createEvacuationChapter({
   civilianGroup.visible = false;
   scene.add(civilianGroup);
   const civilians = [];
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < (support?0:14); i++) {
     const person = buildPerson(THREE, i);
     civilianGroup.add(person);
     civilians.push({
@@ -90,7 +99,7 @@ export function createEvacuationChapter({
   scene.add(bgFleetGroup);
   const bgChinooks = [];
 
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < (fleetSpec?0:4); i++) {
     const bgRoot = new THREE.Group();
     bgFleetGroup.add(bgRoot);
     const bgData = buildChinookHelicopter(THREE, bgRoot);
@@ -136,8 +145,8 @@ export function createEvacuationChapter({
     currentRun = 1;
     totalEscaped = 0;
     totalCrashed = 0;
-    startLoadingRun(1);
-    spawnBackgroundFleet();
+    startLoadingRun(1,Boolean(fleetSpec&&!fleetSpec.id.startsWith('w3-')));
+    if(!fleetSpec)spawnBackgroundFleet();
   }
 
   function spawnBackgroundFleet() {
@@ -168,10 +177,11 @@ export function createEvacuationChapter({
     retirementReason = null;
     aircraftId++;
     gust = { x: 0, y: 0, z: 0 };
-    dir = runNum % 2 === 1 ? 1 : -1;
-
-    landingPoint.set(-dir * 12, 1, 18);
-    approachOrigin.set(-dir * 65, 27, 18);
+    dir = fleetSpec?.direction ?? (runNum % 2 === 1 ? 1 : -1);
+    damage=0;lastImpact=null;contacts=new WeakSet();
+    const center=fleetSpec?.landingX??0, lz=fleetSpec?.landingZ??18;
+    landingPoint.set(center-dir*12, support?1.5:1, lz);
+    approachOrigin.set(center-dir*65, 27, lz);
     const camera = playerCamera?.();
     if (camera) {
       updateViewFrustum(camera);
@@ -195,14 +205,14 @@ export function createEvacuationChapter({
     civilians.forEach((c, i) => {
       c.progress = 0;
       c.boarded = false;
-      c.startX = (dir > 0 ? -1 : 1) * (14 + i * 2.2);
+      c.startX = (fleetSpec?.landingX??0)+(dir > 0 ? -1 : 1) * (14 + i * 2.2);
       c.startZ = 22 + (i % 3) * 3;
       c.mesh.position.set(c.startX, 0.2, c.startZ);
       c.mesh.visible = true;
     });
 
     sound('evacuationAlert');
-    message('CIVILIAN TRANSPORT APPROACHING NORTH BROAD');
+    message(support?'FIREFIGHTING HELICOPTER APPROACHING NORTH BROAD':'CIVILIAN TRANSPORT APPROACHING NORTH BROAD');
   }
 
   function touchdown() {
@@ -211,7 +221,8 @@ export function createEvacuationChapter({
     chopperVel.set(0, 0, 0);
     foregroundChinook.rampDoor.rotation.z = -.35;
     rotorSpeed = 8;
-    civilianGroup.visible = true;
+    civilianGroup.visible = !support;
+    if(support){message("RED FIREFIGHTING SUPPORT REFILLING");return;}
     sound('evacuationCrowd');
     if (isSecondary) {
       message(`⚠️ CIVILIAN TRANSPORT LOADING ON NORTH BROAD — ESCORT TO SAFETY! (SCHOOL SHIELD OFFLINE)`);
@@ -263,17 +274,18 @@ export function createEvacuationChapter({
     civilianGroup.visible = false; // boarded inside
 
     sound('helicopter');
+    if(support){message('RED FIREFIGHTING SUPPORT AIRBORNE');return;}
     sound('bonus');
     message(`🚁 ESCORT CHOPPER [${currentRun}/${TOTAL_RUNS}]! INTERCEPT INCOMING METEORS IN ITS CLIMB PATH!`);
     showEvacNotice(`🚁 <b style="color:#38bdf8">TAKEOFF:</b> EVACUATION HELICOPTER AIRBORNE! ESCORT INTO THE SKY!`, 4.5);
   }
 
-  function crashChopper() {
+  function crashChopper(impact=null) {
     if (!active || phase !== 'escort') return false;
     phase = 'crashing';
     phaseTimer = 0;
     totalCrashed++;
-    crash = beginCrash(foregroundRoot, chopperVel);
+    crash = beginCrash(foregroundRoot, chopperVel,impact,support);
     sound('crash');
     sound('evacuationCrowd');
     return true;
@@ -289,9 +301,10 @@ export function createEvacuationChapter({
     foregroundChinook.rotorAft.rotation.z = -.37;
     const wreck = foregroundRoot.clone();
     foregroundRoot.visible = false;
-    landCrash(crash, wreck, rearExit);
+    landCrash(crash, wreck, rearExit,support);
 
     onChopperCrashed?.(currentRun, isSecondary);
+    if(support){message("OPTIONAL FIREFIGHTING AIRCRAFT DOWN");return;}
     message(isSecondary ? 'SECONDARY TRANSPORT DOWNED — CREW EVACUATING (-300 PTS)' :
       'CHINOOK HARD LANDING — PASSENGERS EVACUATING (-300 PTS)');
     showEvacNotice('<b style="color:#f87171">TRANSPORT DOWN:</b> EMERGENCY EVACUATION (-300 PTS)', 4.0);
@@ -312,6 +325,7 @@ export function createEvacuationChapter({
     sound('fanfare');
 
     if (onChopperEscaped) onChopperEscaped(currentRun, isSecondary);
+    if(support){active=false;message("FIREFIGHTING SUPPORT DEPARTED SAFELY");return true;}
 
     if (isSecondary) {
       active = false;
@@ -431,20 +445,23 @@ export function createEvacuationChapter({
     }
     // --- ESCORT FLIGHT PHASE ---
     else if (phase === 'escort') {
+      const previous=chopperPos.clone();
       const flight = stepEscortFlight(chopperPos, dir, gust, dt);
       chopperPos.set(flight.position.x, flight.position.y, flight.position.z);
       chopperVel.set(flight.velocity.x, flight.velocity.y, flight.velocity.z);
+      if(lastImpact){chopperPos.y-=flight.velocity.y*(1-lastImpact.lift)*dt;chopperVel.y*=lastImpact.lift;}
       gust = flight.gust;
       foregroundRoot.position.copy(chopperPos);
 
       // Bank forward into flight direction (pitch nose down gently, upright rotors)
       foregroundRoot.rotation.order = 'YXZ';
-      foregroundRoot.rotation.set(0, dir > 0 ? 0 : Math.PI, -dir * 0.05);
+      foregroundRoot.rotation.set(0, dir > 0 ? 0 : Math.PI, -dir * 0.05+(lastImpact?.bank??0));
 
+      if(support)supportFire?.(chopperPos,dt);
       // Active threat spawning on intercept course in flight path
       escortThreatTimer -= dt;
       if (escortThreatTimer <= 0 && spawnEscortThreat) {
-        escortThreatTimer = 1.6 + Math.random() * 0.9;
+        escortThreatTimer = fleetSpec?.threatInterval ?? (1.6 + Math.random() * 0.9);
         spawnEscortThreat(chopperPos, dir, gust);
       }
 
@@ -453,19 +470,31 @@ export function createEvacuationChapter({
         for (let i = meteors.length - 1; i >= 0; i--) {
           const m = meteors[i];
           if (m.grounded || m.background || m.visualOnly || !m.mesh) continue;
-          const dist = m.mesh.position.distanceTo(chopperPos);
-          if (dist < 5.2) {
-            // Chinook hit by meteor!
-            emitImpact(chopperPos.x, chopperPos.y, chopperPos.z, 85, 1.2);
-            flashAt(chopperPos.x, chopperPos.y, chopperPos.z, 4.0);
-            crashChopper();
-            break;
+          if(!fleetSpec){
+            if(m.mesh.position.distanceTo(chopperPos)<5.2){emitImpact(chopperPos.x,chopperPos.y,chopperPos.z,85,1.2);flashAt(chopperPos.x,chopperPos.y,chopperPos.z,4);crashChopper();break;}
+            continue;
           }
+          if(contacts.has(m)||!m.vel||m.isPowerup)continue;
+          // This actor is updated before meteor integration: sweep the same next tick.
+          const rock=m.mesh.position, next=rock.clone().addScaledVector(m.vel,dt);
+          const hit=sweptAircraftContact(rock.toArray(),next.toArray(),previous.toArray(),chopperPos.toArray(),support?3.4:5.2);
+          if(hit===null)continue;
+          contacts.add(m);
+          const point=rock.clone().lerp(next,hit);
+          foregroundRoot.updateMatrixWorld(true);
+          lastImpact=aircraftImpact({local:foregroundRoot.worldToLocal(point.clone()).toArray(),meteorVelocity:m.vel.toArray(),aircraftVelocity:chopperVel.toArray(),size:m.size??2,damage,role:fleetSpec.role});
+          damage=lastImpact.total;
+          lastImpact.world=point.toArray();
+          chopperVel.add(new THREE.Vector3(...lastImpact.impulse));
+          for(const [axis,i] of ['x','y','z'].map((axis,i)=>[axis,i]))gust[axis]=THREE.MathUtils.clamp(gust[axis]+lastImpact.impulse[i],-8,8);
+          emitImpact(point.x,point.y,point.z,85,1.2);flashAt(point.x,point.y,point.z,4);
+          if(lastImpact.fatal){crashChopper(lastImpact);break;}
         }
       }
 
       // Check safe escape past board edge or into upper stratosphere.
-      if (phase === 'escort' && reachedSafeSky(chopperPos, dir, safeZone)) {
+      const exitZone=fleetSpec?{...safeZone,minX:safeZone.minX+fleetSpec.landingX,maxX:safeZone.maxX+fleetSpec.landingX}:safeZone;
+      if (phase === 'escort' && reachedSafeSky(chopperPos, dir, exitZone)) {
         safeEscape();
       }
     }
@@ -535,7 +564,8 @@ export function createEvacuationChapter({
       landingPoint: landingPoint.toArray(),
       secondsToTouchdown: phase === 'approach' ? approachSeconds - phaseTimer : null,
       departure: { active: departureTime !== null, visible: foregroundRoot.visible },
-      aircraftId, retirementReason,
+      aircraftId: fleetSpec?.id??aircraftId, retirementReason,
+      role:fleetSpec?.role??'evacuation',damage,lastImpact,
       attitude: foregroundRoot.rotation.toArray().slice(0, 3),
       crashId: crash?.id ?? null,
       isShieldActive: active && !isSecondary && (phase === 'loading' || phase === 'escort')
@@ -584,6 +614,7 @@ export function createEvacuationChapter({
     observePlayerView,
     inPlayerView: () => inPlayerView,
     foregroundRoot,
-    bgFleetGroup
+    bgFleetGroup,
+    dispose:()=>{foregroundRoot.removeFromParent();civilianGroup.removeFromParent();bgFleetGroup.removeFromParent();}
   };
 }
