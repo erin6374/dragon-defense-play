@@ -2172,7 +2172,9 @@ const heliTargetScratch=new THREE.Vector3(),heliMountScratch=new THREE.Vector3()
 function spawnHelicopter(forcedVariant=null){if(helicopters.length>=3)return;
  // Only one ICE pursuer can deploy an electrical stream at a time.
  if(wave>=6&&wave<=10&&helicopters.some(h=>h.role==='ice'&&!h.crashing))return;
- const variant=forcedVariant??(
+ // Chapter two introduces pursuit before the ordinary mix of aircraft resumes.
+ const introducePursuit=wave===6&&!referenceCampaignFixture&&!rallyLoop&&campaignOnboarding.unseen('pursuer');
+ const variant=forcedVariant??(introducePursuit?1:
   (helicopters.filter(h=>h.firefighting&&!h.crashing).length<2&&(schoolFire.length>0||wave<=3||Math.random()<0.45))?2:
   (wave>=6&&wave<=10?(schoolFire.length&&Math.random()<.5?2:1):
   (schoolFire.length&&!helicopters.some(h=>h.firefighting)?2:Math.floor(Math.random()*3)))
