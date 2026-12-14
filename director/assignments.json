@@ -4585,6 +4585,21 @@
         "feedback": "Progressive evacuation fleet sizes, supporting red firefighter helicopters vulnerable to meteors, varied physically responsive crashes; combine with unsubmitted v3-011 onboarding prompt.",
         "proposed_counts": "W3/7/9/12/13 evacuation 1/2/3/4/6, support 0/1/1/2/3; adjust to actual mission schedule and owner testing.",
         "authority": "Existing DD03 sole canonical writer; no additional activation or source edits."
+      },
+      "codex_exhaustion_after_v3_012": {
+        "date_et": "2026-12-13 22:41 EST",
+        "owner_report": "Codex resources exhausted",
+        "status": "conditional sequential handback; regular DD03 activation pending; confirm Codex source-writing stopped before edits",
+        "canonical": "d7a20b0259d576cb3784c248e81e7c2839bd60ef",
+        "branch": "candidate/dd03-fc-playable",
+        "claim": 7370358579,
+        "authorization_receipts": [
+          7686749687,
+          7686852539
+        ],
+        "priority": "E06-RESCUE-05 v3-012; progressive concurrent evacuation fleets, distributed landing, vulnerable optional red firefighting aircraft, impact-responsive differentiated crashes, actual rendered benchmark chapters; preserve onboarding and successful prior work.",
+        "scope": "Existing regular DD-03 integration worker only; sole canonical writer after cessation confirmation, no duplicate claim, Codex suspended until explicit owner handback. All other reserve holds remain. No paid resource escalation or public promotion.",
+        "activation": "Owner manually submits continuation to existing regular DD03. If cessation unconfirmed, read-only source review and separately applicable patches/tests only. Publish exact checkpoint and executed tests/CI and artifacts to issue #8."
       }
     }
   },
