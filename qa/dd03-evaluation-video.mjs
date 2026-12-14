@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {strFromU8,unzipSync} from '../vendor/three/examples/jsm/libs/fflate.module.js';
 import {selectEvaluationScenarios} from '../src/core/evaluation-scenarios.js';
+import {verifyInstructionTrace} from './evaluation-instruction-trace.mjs';
 
 const [address,source,out='qa-output/evaluation06',...focused]=process.argv.slice(2);
 assert.match(source??'',/^[a-f0-9]{40}$/);
@@ -22,19 +23,6 @@ const browser=await chromium.launch({
 });
 
 function parse(files,name){return JSON.parse(strFromU8(files[name]));}
-function verifyInstructionTrace(row){
- const ids=row.id==='onboarding'
-  ?['meteor','radar','fragments','patrol','rescue-arrival','rescue-landing']
-  :['supply','shield','pursuer','military','finale'];
- const cuts=row.traces['objective-cuts'],returns=row.traces['player-camera-restored'];
- assert.ok(cuts?.length&&returns?.length,'Instruction footage has no live camera trace');
- for(const id of ids){
-  const frames=cuts.filter(frame=>frame.id===id);
-  assert.ok(frames.length>=5,id+' must be recorded across multiple actual game frames');
-  assert.ok(frames.every(frame=>frame.elapsed===frames[0].elapsed&&frame.school===frames[0].school),id+' advanced game time or damage');
-  assert.ok(returns.some(frame=>frame.after===id&&frame.camera==='player'),id+' did not return to the player camera');
- }
-}
 async function evidence(page,mode,url,start){
  const pending=page.waitForEvent('download',{timeout:(mode==='full'?135:mode==='partial'?6:30)*60*1000});
  await page.goto(url,{waitUntil:'domcontentloaded'});
