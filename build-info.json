@@ -1,8 +1,8 @@
 {
   "project": "Dragon Defense — Integration Preview",
   "version": "5.5.0-integration.11",
-  "build": "preview13-c02-combined01-rc174-e06-onboarding06",
-  "timestamp": "2026-12-14T03:10:08Z",
+  "build": "preview13-c02-combined01-rc174-e06-v313",
+  "timestamp": "2026-12-14T08:44:46Z",
   "sources": {
     "gameplay": {
       "version": "5.5.0-rc.174",

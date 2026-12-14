@@ -5,6 +5,8 @@ on:
     paths:
       - 'src/simulation/rescue-fleet*.js'
       - 'src/simulation/evacuation-chapter.js'
+      - 'src/simulation/escort-flight.js'
+      - 'src/core/evaluation-fleet-defense.js'
       - 'src/core/evaluation-drills.js'
       - 'qa/dd03-rescue-fleet.mjs'
       - '.github/workflows/dd03-rescue-fleet.yml'

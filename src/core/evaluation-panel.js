@@ -58,6 +58,7 @@ export function installEvaluationPanel(panel,host){
   const results=[];
   const selected=selectEvaluationScenarios(mode,feature,'panel');
   const referenceCampaign=qa.useReferenceCampaign();
+  const timedLessons=qa.useTimedCampaignLessons();
   const started=new Date().toISOString();
   const boot=window.__DD_EVAL_BOOT;
   const began=boot?.started??performance.now();
@@ -169,6 +170,7 @@ export function installEvaluationPanel(panel,host){
     host.beginAudioTrace();
     mark('Scene start');
     try{
+     qa.useTimedCampaignLessons(false);
      host.setAudioPreferences(benchmarkMix);
      row.audioMix=host.audioPreferences();
      if(!drills[id])throw Error('No executable coverage for '+id);
@@ -231,6 +233,7 @@ export function installEvaluationPanel(panel,host){
   finally{
    release();
    qa.useReferenceCampaign(referenceCampaign);
+   qa.useTimedCampaignLessons(timedLessons);
    output?.dispose();
    audioState=audio?.state()??'unavailable';
    try{audio?.stop();}catch(error){fatal??=String(error);}

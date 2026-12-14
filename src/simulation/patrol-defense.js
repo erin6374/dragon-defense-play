@@ -12,15 +12,15 @@ export function patrolShieldAward(difficulty,secondsToImpact,horizontalDistance)
  return PATROL_SHIELD_SECONDS[difficulty]??PATROL_SHIELD_SECONDS.normal;
 }
 
-export function selectPatrolRoof(buildings,expansion,center,radius,containsParcel,claimed){
+export function selectPatrolRoof(buildings,expansion,center,radius,containsParcel,claimed,physical=false){
  function closest(collection,viewersOnly,reach,unclaimed){
   let roof=null,minimum=Infinity;
   for(const building of collection){
    const {x,z,damage=0}=building;
    const dx=Math.abs(x-center);
-   if(damage>.5||building.fullCollapseReconciled||dx>=reach||z<=-86||z>46||viewersOnly&&building.background||
+   if((physical?damage>=1:damage>.5)||building.fullCollapseReconciled||dx>=reach||z<=-86||z>46||viewersOnly&&building.background||
       unclaimed&&claimed?.has(building.id)||!containsParcel(building,x,z))continue;
-   const score=dx+Math.abs(z-8)*.65+damage*40;
+   const score=dx+Math.abs(z-8)*.65+damage*(physical?8:40);
    if(score<minimum){roof=building;minimum=score;}
   }
   return roof;

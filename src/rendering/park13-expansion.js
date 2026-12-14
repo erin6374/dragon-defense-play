@@ -524,8 +524,9 @@ export function createPark13Expansion(T,data,{onOwnerCommitted=null,t01Destructi
  function repairOwner(id){return setDamage(id,0);}
  function inside(r,x,z){let hit=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [a,b]=r[i],[c,e]=r[j];if((b>z)!==(e>z)&&x<(c-a)*(z-b)/(e-b)+a)hit=!hit;}return hit;}
  function targetAt(x,z){if(!Number.isFinite(x)||!Number.isFinite(z))return null;const lx=x-VIEWER_TO_GAME_X,lz=z-VIEWER_TO_GAME_Z;for(const o of owners.values()){if(o.damage>=1)continue;const r=o.record;if(r.polys.some(p=>inside(p[0],lx,lz)&&!p.slice(1).some(h=>inside(h,lx,lz))))return {id:o.id,x,z,y:o.collision.h,damage:o.damage};}return null;}
- function strikeTarget(id,strength,point=null){const o=owners.get(id);if(!o||!Number.isFinite(strength)||strength<=0||o.damage>=1)return false;
-  const budget=Math.min(1-o.damage,.15,strength*.15);
+ function strikeTarget(id,strength,point=null,physicalBudget=null){const o=owners.get(id);if(!o||!Number.isFinite(strength)||strength<=0||o.damage>=1)return false;
+  const budget=Math.min(1-o.damage,physicalBudget??Math.min(.15,strength*.15));
+  if(budget<=0)return false;
   if(point&&[point.x,point.y,point.z].every(Number.isFinite)){
    o.impacts.push({x:point.x-VIEWER_TO_GAME_X,y:Math.max(0,Math.min(o.record.height,point.y)),z:point.z-VIEWER_TO_GAME_Z,radius:Math.max(2.5,Math.min(9,Math.max(o.collision.w,o.collision.d)*.32)),budget});
    if(o.impacts.length>32)o.impacts.shift();

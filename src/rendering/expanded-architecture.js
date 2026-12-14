@@ -17,6 +17,7 @@ import {
 import { roads as districtRoads } from '../../broad-street/district.js';
 import { streetPlan } from '../../broad-street/broad-street-surface-review35.mjs';
 import { GROUND_ZONES } from '../../broad-street/block-ground-review37.mjs';
+import { createMirroredNeighborhood } from './mirrored-neighborhood.js';
 
 const DATASET_PACK = new URL('../../broad-street/expanded-neighborhood-data.json', import.meta.url);
 const T044_PACK = new URL('../../assets/models/t044/placements.json', import.meta.url);
@@ -137,6 +138,7 @@ export function createExpandedArchitecture(parent, {
   const root = new T.Group();
   root.name = 'DD-10 expanded architecture';
   root.position.fromArray(EXPANDED_OFFSET);
+  const mirrored = createMirroredNeighborhood(T);
   root.updateMatrix();
   root.matrixAutoUpdate = false;
 
@@ -244,6 +246,7 @@ export function createExpandedArchitecture(parent, {
       atmosphere.patch(ironRailingMat, 'masonry', false);
       atmosphere.patch(awningMat, 'masonry', false);
     }
+    for (const mat of [...baseBank, ...Object.values(corridorBank ?? {})]) mirrored.patch(mat);
 
     const placement = selected.reserve;
     const solidBoxes = [];
@@ -397,7 +400,10 @@ export function createExpandedArchitecture(parent, {
             }
           }
         }
-        if (finalShell) wallGeos.push(finalShell);
+        if (finalShell) {
+          wallGeos.push(finalShell);
+          mirrored.register(b.cx+EXPANDED_OFFSET[0],b.cz+EXPANDED_OFFSET[2],b.h);
+        }
         ids.push(b.id);
         if (!isAuthored) {
           const res = populateBuildingTemplates(b, sector, { pushTr, ringSignedArea, pointInRing, isEdgeAbuttingNeighbor });
@@ -609,9 +615,11 @@ export function createExpandedArchitecture(parent, {
 
   return {
     ready,
+    isReady: () => state === 'ready',
     activate,
     update,
     queryWestRoofTop,
+    mirrored,
     warmupObjects: () => objects.filter(Boolean).filter(o => o.isObject3D),
     atmosphereStats: () => atmosphere ? { ...atmosphere.snapshot(), outlineBatches: outlineBatches.length, visibleOutlines: outlineBatches.filter(o => o.mesh.visible).length, westRoofs: westRoofs.length } : null,
     authoredStats: () => ({
@@ -626,7 +634,7 @@ export function createExpandedArchitecture(parent, {
       batches: authoredBatches.length,
       r02: r02 ? r02.stats() : { enabled: false, requested: authoredR02, error: r02Error }
     }),
-    dispose() { state = 'disposed'; release(); },
+    dispose() { state = 'disposed'; release(); mirrored.dispose(); },
     snapshot: () => ({
       state,
       error,

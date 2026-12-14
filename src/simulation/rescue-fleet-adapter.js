@@ -13,9 +13,13 @@ export function createFleetEvacuationChapter(options) {
   if(!plan.length||fleet?.isActive())return false;
   retire();events=[];
   fleet=createRescueFleet({plan,resolveSite:options.resolveSite,onEvent:e=>{events.push(e);if(events.length>256)events.shift();},
-   onComplete:()=>{if(wave===3)options.onComplete?.();},
+   onComplete:result=>{
+    options.message(`EVACUATION ENDED · ${result.escaped} SAFE · ${result.crashed} DOWN · ${result.aborted} DIVERTED`);
+    if(wave===3)options.onComplete?.();
+   },
    makeActor:(spec,cb)=>createSingle({...options,
     fleetSpec:spec, fleetRelocate:cb.relocate, onComplete:()=>{},
+    onChopperAborted:cb.aborted,
     onChopperEscaped:(run,secondary)=>{cb.escaped();if(spec.role==='evacuation')options.onChopperEscaped?.(run,secondary);else options.onSupportEscaped?.(spec);},
     onChopperCrashed:(run,secondary)=>{cb.crashed();if(spec.role==='evacuation')options.onChopperCrashed?.(run,secondary);else options.onSupportCrashed?.(spec);},
     spawnEscortThreat:spec.role==='support'?undefined:options.spawnEscortThreat

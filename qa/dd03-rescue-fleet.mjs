@@ -81,6 +81,13 @@ try{
    assert.ok(result.speeds.length,'No actual escort meteor');
    if(support)assert.ok(result.redSeen,'No live red support actor');
    assert.ok(result.finished,'Required aircraft never completed genuine retirement gate: '+JSON.stringify(result.terminal));
+   const launch=result.latest.release;
+   if(launch){
+    const formation=result.latest.aircraft.filter(row=>launch.ids.includes(row.id));
+    assert.equal(new Set(formation.map(row=>row.flight.takeoffAt)).size,1,'Surviving transports did not take off on one tick');
+    assert.ok(formation.every(row=>row.flight.pickupCompleted&&row.flight.direction===launch.direction),'Shared release preceded boarding or diverged in direction');
+    assert.equal(new Set(formation.map(row=>row.flight.departureZ)).size,formation.length,'Formation has overlapping planned flight lanes');
+   }
    if(wave===7||wave===13){
     assert.ok(result.latest.escaped>=2,'Fewer than two actual successful passenger evacuations');
     assert.ok(result.defense.pickups.length>=2&&result.defense.visibleDepartures.length>=2,'Missing actual boarding or continuous visible departures');

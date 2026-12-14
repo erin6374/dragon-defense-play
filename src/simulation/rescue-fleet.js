@@ -5,11 +5,13 @@ const SITES = [0,-104,104,-268,264,-428];
 export function rescueFleetPlan(wave, difficulty='normal') {
  const counts=CONFIG[wave]; if(!counts) return [];
  const [required,support]=counts;
- const spacing=wave===7?6:difficulty==='easy'?14:difficulty==='hard'?7:10;
+ const spacing=difficulty==='easy'?7:difficulty==='hard'?4:5;
+ const direction=wave===9||wave===13?-1:1;
  const launch=(role,index)=>({id:`w${wave}-${role}-${index+1}`,role,index,
   landingX:(wave===7&&role==='evacuation'&&index===1?-48:SITES[index])+(role==='support'?32:0),delay:index*spacing+(role==='support'?4:0),
   threatInterval:difficulty==='easy'?8:difficulty==='hard'?4.5:6,
-  direction:wave===7&&role==='evacuation'?1:index%2? -1:1});
+  direction:role==='evacuation'?direction:index%2?-1:1,
+  departureZ:role==='evacuation'&&required>1?18+(index-(required-1)/2)*12:null});
  return [...Array.from({length:required},(_,i)=>launch('evacuation',i)),
   ...Array.from({length:support},(_,i)=>launch('support',i+1))].sort((a,b)=>a.delay-b.delay);
 }
@@ -49,7 +51,8 @@ export function aircraftImpact({local,meteorVelocity,aircraftVelocity,size,damag
 // Factory is injected to reuse existing production actor and effect systems.
 export function createRescueFleet({makeActor,plan,onComplete=()=>{},onEvent=()=>{},resolveSite=spec=>spec}) {
  let clock=0,completed=false,started=false; const records=plan.map(spec=>({spec,state:'queued',actor:null,outcome:null}));
- let peak=0,departurePeak=0;
+ let peak=0,departurePeak=0,release=null;
+ const transports=records.filter(r=>r.spec.role==='evacuation');
  const emit=(event,r,more={})=>onEvent({event,clock,id:r.spec.id,role:r.spec.role,...more});
  function settle(r,outcome) {
   if(r.outcome)return false; r.outcome=outcome; emit(outcome,r);return true;
@@ -58,7 +61,7 @@ export function createRescueFleet({makeActor,plan,onComplete=()=>{},onEvent=()=>
   const resolved=resolveSite(r.spec,records.filter(other=>other.state==='live').map(other=>other.spec));
   if(!resolved)return false;
   r.spec=resolved;
-  r.actor=makeActor(r.spec,{escaped:()=>settle(r,'escaped'),crashed:()=>settle(r,'crashed'),
+  r.actor=makeActor(r.spec,{escaped:()=>settle(r,'escaped'),crashed:()=>settle(r,'crashed'),aborted:()=>settle(r,'aborted'),
    relocate:()=>{
     const next=resolveSite(r.spec,records.filter(other=>other!==r&&other.state==='live').map(other=>other.spec));
     if(!next)return null;
@@ -67,34 +70,47 @@ export function createRescueFleet({makeActor,plan,onComplete=()=>{},onEvent=()=>
   r.state='live';r.actor.start();emit('ingress',r);return true;
  }
  function stats(r){return r.actor?.getStats()??null;}
+ function releaseFormation(elapsed){
+  if(release||!transports.every(r=>r.outcome||['ready','crashing'].includes(stats(r)?.phase)))return;
+  const ready=transports.filter(r=>!r.outcome&&stats(r)?.phase==='ready');
+  const ids=ready.filter(r=>r.actor.releaseTakeoff(elapsed)).map(r=>r.spec.id);
+  if(!ids.length)return;
+  const sites=ready.map(r=>stats(r).landingPoint[0]);
+  release={clock,ids,direction:ready[0].spec.direction,span:Math.max(...sites)-Math.min(...sites)};
+  onEvent({event:'formation-takeoff',...release});
+ }
  function checkComplete(){
   if(!started||completed)return;
   const required=records.filter(r=>r.spec.role==='evacuation');
   if(required.length&&required.every(r=>r.state==='retired'&&r.outcome)) {
-   completed=true;onComplete({escaped:required.filter(r=>r.outcome==='escaped').length,crashed:required.filter(r=>r.outcome==='crashed').length});
+   completed=true;onComplete({escaped:required.filter(r=>r.outcome==='escaped').length,crashed:required.filter(r=>r.outcome==='crashed').length,aborted:required.filter(r=>r.outcome==='aborted').length});
   }
  }
  function start(){if(started)return;started=true;for(const r of records)if(r.spec.delay===0)launch(r);}
  function update(dt,elapsed,meteors){
   if(!started)return;clock+=dt;
   for(const r of records){
-   if(r.state==='queued'&&clock>=r.spec.delay)launch(r);
+   if(r.state==='queued'&&clock>=r.spec.delay&&!launch(r)&&clock-r.spec.delay>=22){
+    settle(r,'aborted');r.state='retired';emit('retired',r,{outcome:r.outcome});
+   }
    if(r.state!=='live')continue;
    r.actor.update(dt,elapsed,meteors);
    const s=stats(r);
    // Retirement requires a genuine outcome AND completion of visible departure/crash lifecycle.
    if(r.outcome&&!s.active&&!s.departure?.active){r.state='retired';emit('retired',r,{outcome:r.outcome});}
   }
+  releaseFormation(elapsed);
   const live=records.filter(r=>r.state==='live');peak=Math.max(peak,live.filter(r=>r.spec.role==='evacuation').length);
   departurePeak=Math.max(departurePeak,live.filter(r=>stats(r)?.departure?.active).length);
   checkComplete();
  }
  function observePlayerView(camera){for(const r of records)if(r.state==='live')r.actor.observePlayerView(camera);}
- function reset(){for(const r of records){r.actor?.reset();r.actor?.dispose?.();r.actor=null;r.state='queued';r.outcome=null;}clock=0;completed=false;started=false;peak=0;departurePeak=0;}
- function snapshot(){return {clock,started,completed,peak,departurePeak,aircraft:records.map(r=>({...r.spec,state:r.state,outcome:r.outcome,flight:stats(r)})),
+ function reset(){for(const r of records){r.actor?.reset();r.actor?.dispose?.();r.actor=null;r.state='queued';r.outcome=null;}clock=0;completed=false;started=false;peak=0;departurePeak=0;release=null;}
+ function snapshot(){return {clock,started,completed,peak,departurePeak,release,aircraft:records.map(r=>({...r.spec,state:r.state,outcome:r.outcome,flight:stats(r)})),
   required:records.filter(r=>r.spec.role==='evacuation').length,
   escaped:records.filter(r=>r.spec.role==='evacuation'&&r.outcome==='escaped').length,
   crashed:records.filter(r=>r.spec.role==='evacuation'&&r.outcome==='crashed').length,
+  aborted:transports.filter(r=>r.outcome==='aborted').length,
   supportEscaped:records.filter(r=>r.spec.role==='support'&&r.outcome==='escaped').length,
   supportCrashed:records.filter(r=>r.spec.role==='support'&&r.outcome==='crashed').length};}
  return {start,update,observePlayerView,reset,snapshot,isActive:()=>started&&!completed,

@@ -5,6 +5,7 @@ import {isBroadRoad} from '../simulation/road-corridors.js';
 import {verifyRescueFrame} from './evaluation-rescue-trace.js';
 import {createFleetDefenseDriver} from './evaluation-fleet-defense.js';
 import {CAMERA_MODES,CAMERA_MODE_ORDER} from '../rendering/adaptive-camera.js';
+import {CAMPAIGN_LESSONS} from './campaign-onboarding.js';
 
 const assert=(condition,message)=>{if(!condition)throw Error(message);};
 const element=id=>document.getElementById(id);
@@ -119,7 +120,35 @@ export function createEvaluationDrills(host){
    qa.skipTraining();
    return {before,after,moved};
   },
+  async 'tutorial-frontload'({show,mark,trace}){
+   reset(1,'normal',false);
+   const before=qa.snap(),views=[];
+   mark('Paulo at Tech Freire');
+   await show(.35,{dt:0});
+   button('restart');
+   for(const id of CAMPAIGN_LESSONS){
+    const start=qa.campaignLesson();
+    assert(start.current?.id===id&&start.current.persistent,'Missing persistent card '+id);
+    mark(element('campaign-lesson-title').textContent);
+    await show(id==='meteor'?2.1:.95,{dt:.42,after:()=>trace('instruction',qa.campaignLesson())});
+    const held=qa.campaignLesson();
+    const state=qa.snap();
+    assert(held.current?.id===id&&held.elapsed===0&&state.hp===before.hp&&
+     state.dragon.x===before.dragon.x&&state.dragon.y===before.dragon.y,'Gameplay ran during '+id);
+    if(id==='meteor')assert(held.current.seconds>3&&held.current.position[1]<start.current.position[1]-25,'Persistent world-ceiling cut did not animate and wait');
+    views.push(held);
+    button('campaign-lesson-skip');
+   }
+   const restored=qa.campaignLesson();
+   assert(restored.camera==='player'&&restored.history.every(card=>card.reason==='continued'),'Player camera did not return on Continue');
+   mark('Ordinary Wave 1 · control returned');
+   await show(2,{dt:.2});
+   const live=qa.snap();
+   assert(live.wave===1&&live.elapsed>0&&qa.campaignLesson().current===null,'Wave 1 remained suspended');
+   return {views,history:restored.history,elapsedAfter:live.elapsed};
+  },
   async onboarding({show,mark,trace}){
+   qa.useTimedCampaignLessons(true);
    const {advance,cut}=lessonRecorder(show,mark,trace);
    reset(1,'normal',false);
    mark('Paulo at Tech Freire · a single threat');
@@ -176,6 +205,7 @@ export function createEvaluationDrills(host){
    return {lead,interception,firstThreatEnd,secondEntry:second.meteorEncounter.clock,regionalTarget:patrol.first.subject,regionalTravel,approach,landing};
   },
   async 'onboarding-later'({show,mark,trace}){
+   qa.useTimedCampaignLessons(true);
    const {advance,cut}=lessonRecorder(show,mark,trace);
    reset(4,'normal',false);
    const supply=await cut('supply',12);
@@ -411,6 +441,32 @@ export function createEvaluationDrills(host){
    assert(outage.active>0&&electrical?.streaks>0,'Grid outage did not reach the visible effects pool');
    await show(1.4);
    return {impact,water,fires,craters,outage,electrical};
+  },
+  async 'block-disaster'({show,mark,trace}){
+   reset(8,'normal',false);
+   qa.patrolDiagnostic('school');
+   const software=telemetry().provenance.renderer.software===true,fps=software?12:30;
+   unwrap(qa.rescueDefenseView(-64,54));
+   const before=qa.patrolEvidence().at(-1);
+   let mapped,peakFires=0,observedFlight=false;
+   try{
+    mark('Intact foreground and distant neighborhoods');
+    await show(.45,{dt:0});
+    mark('Unattended production meteors reach district roofs');
+    await show(75/(.82*fps),{dt:.82,after:()=>{
+     mapped=qa.backgroundDestruction();
+     peakFires=Math.max(peakFires,mapped.fires);
+     observedFlight||=mapped.incoming>0;
+     if(mapped.incoming||mapped.impacts)trace('rendered-district',mapped);
+    },until:()=>mapped?.foregroundLoss>=.055&&mapped.collapsedCells>0&&peakFires>0});
+    mark('Distant impacts leave collapsed buildings, fire and smoke');
+    await show(3,{dt:.25,after:()=>{mapped=qa.backgroundDestruction();trace('rendered-district',mapped);}});
+    const row=qa.patrolEvidence().find(wave=>wave.wave===8);
+    assert(before.start===100&&row.end<100&&row.changedOwners.length>1&&row.impacts.length>1,'No physical foreground damage ledger');
+    assert(observedFlight&&mapped.impacts>0&&mapped.collapsedCells>0&&peakFires>0,'No completed distant collapse and fire sequence');
+    assert(Math.abs(mapped.damagedShare-mapped.foregroundLoss)<.10&&mapped.damagedShare>0,'Distant destruction diverges from the foreground');
+    return {before:before.startStats,end:row.endStats,impacts:row.impacts,changedOwners:row.changedOwners,mapped,peakFires};
+   }finally{qa.patrolDiagnostic(false);}
   },
   async district({show,mark}){
    reset(2);unwrap(qa.move(-36,12));await show(1.4);
@@ -736,37 +792,51 @@ export function createEvaluationDrills(host){
    }
    return {waves};
   },
-  async finale({show,mark}){
+  async finale({show,mark,trace}){
    reset(15);qa.clearMeteors();unwrap(qa.activatePowerup('mega_fire_breath'));
    const satellites=window.__DD_ORBITAL_THEATER.satellites;
    assert(satellites.length===12,'Unexpected satellite array');
+   const impacts=[];
    for(const [index,satellite] of satellites.entries()){
     if(satellite.destroyed)continue;
     mark('Satellite '+(index+1)+' / 12');
     for(let attempt=0;attempt<8&&!satellite.destroyed;attempt++){
      const p=satellite.root.position;
-     unwrap(qa.move(p.x,275));await show(.1);
-     const offset=p.z<0?(attempt%2===0?-25:25):-14;
-     qa.setCameraPan(p.x);unwrap(qa.move(p.x+offset,p.y-1));
+     unwrap(qa.move(p.x,275));await show(.1,{dt:.05});
+     const offset=(attempt%2===0?-1:1)*(p.z<0?24:16);
+     qa.setCameraPan(p.x);unwrap(qa.move(p.x+offset,p.y-2));
      unwrap(qa.activatePowerup('mega_fire_breath'));
-     await show(.55,{before:()=>{
-      const future=p.clone(),{dragon,elapsed}=qa.snap();
-      if(p.z<0){
-       const travel=Math.hypot(p.x-dragon.x,p.y-dragon.y,p.z-dragon.z)/120+.08;
-       const t=elapsed+travel,dodge=-Math.sign(offset)*32+Math.sin(t*4+satellite.baseX)*20;
-       future.x=satellite.baseX+dodge+(satellite.dodgeX-dodge)*Math.exp(-2.5*travel);
-       future.y=satellite.baseY+Math.cos(t*3.5+satellite.baseX)*14;
+     const hp=satellite.hp;
+     await show(.45,{dt:.075,until:()=>satellite.destroyed,before:()=>{
+      const future=p.clone(),{dragon,elapsed}=qa.snap(),muzzle=host.breathMuzzle();
+      let travel=muzzle.distanceTo(p)/120;
+      for(let iteration=0;iteration<3;iteration++){
+       let dodge=satellite.dodgeX;
+       for(let frame=1;frame<=Math.ceil(travel*60);frame++){
+        const t=elapsed+frame/60;
+        const side=Math.sign(satellite.baseX+dodge-dragon.x)||1;
+        dodge+=(side*32+Math.sin(t*4+satellite.baseX)*20-dodge)*(2.5/60);
+       }
+       future.x=satellite.baseX+dodge;
+       future.y=satellite.baseY+Math.cos((elapsed+travel)*3.5+satellite.baseX)*14;
+       travel=muzzle.distanceTo(future)/120;
       }
       host.fireAt(future.x,future.y,future.z);
      }});
+     const attemptResult={index,attempt,start:hp,end:satellite.hp,elapsed:qa.snap().elapsed};
+     if(satellite.hp<hp)impacts.push(attemptResult);
+     trace('satellite-attack',attemptResult);
     }
+    assert(satellite.destroyed,'Satellite '+(index+1)+' survived all aimed attack runs with '+satellite.hp+' HP');
    }
    mark('Airborne threat retirement and victory');
-   await show(35,{until:()=>Boolean(element('ending-block'))});
-   assert(satellites.every(s=>s.destroyed)&&element('ending-block'),'Satellite victory did not trigger');
+   await show(10,{dt:.22,until:()=>Boolean(element('ending-block'))||!qa.snap().active});
+   const gate=qa.progressionGate();
+   trace('finale-gate',gate);
+   assert(satellites.every(s=>s.destroyed)&&element('ending-block'),'Satellite victory did not trigger: '+JSON.stringify(gate));
    button('ending-block');await show(1.3,{dt:0});
    assert(/ACCOUNTABILITY VICTORY/i.test(element('panel')?.textContent??''),'Ending did not open');
-   return {satellites:satellites.map(s=>s.destroyed),outcome:telemetry().provenance.outcome};
+   return {satellites:satellites.map(s=>s.destroyed),impacts,gate,outcome:telemetry().provenance.outcome};
   },
   async audio({show,mark,trace,audio,recordingMs}){
    reset(1);await show(.5);

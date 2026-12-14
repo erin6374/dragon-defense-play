@@ -35,7 +35,7 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
  const searchlightUp=new THREE.Vector3(0,1,0);
  let spawnClock=0,enabled=false,collateralNotice=0;
  function box(root,mat,x,y,z,w,h,d){const mesh=new THREE.Mesh(cube,mat);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);root.add(mesh);return mesh;}
- function deploy(x,advanced=false){
+ function deploy(x,advanced=false,presentation=false){
   const root=new THREE.Group();root.position.set(x,-.36,24);
   // Realistic M1 Abrams Main Battle Tank chassis
   const hull=box(root,hullMat,0,1.0,0,advanced?7.2:6.4,1.15,2.8);
@@ -66,6 +66,7 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
   searchlight.scale.set(1,12,1);turret.add(searchlight);
   const searchLens=new THREE.Mesh(ball,searchlightLensMat);
   searchLens.scale.setScalar(.20);searchLens.position.set(.5,1.15,-.65);turret.add(searchLens);
+  if(presentation){searchlight.visible=false;return root;}
   scene.add(root);
   vehicles.push({root,hull,turret,cannonGroup,beacon,advanced,hp:advanced?7:5,cooldown:advanced?2.8:2.1,flash:0,
    patrolDir:Math.random()<.5?1:-1,speed:4.2+Math.random()*2.8,
@@ -179,7 +180,7 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
   }
   return affected;
  }
- return {update,reset,suppress,applyGas,firstVehicle:()=>vehicles[0]?.root,gasStates:()=>vehicles.map(v=>({x:v.root.position.x,z:v.root.position.z,gasTime:v.gasTime,cooldown:v.cooldown})),deflectWind,stageWindRocket,windRocketStates,counts:()=>({batteries:vehicles.length,homingBatteries:vehicles.filter(v=>v.advanced).length,missiles:missiles.length,searchlights:vehicles.filter(v=>v.searchlight.visible).length}),
+ return {update,reset,suppress,applyGas,presentVehicle:()=>deploy(0,true,true),firstVehicle:()=>vehicles[0]?.root,gasStates:()=>vehicles.map(v=>({x:v.root.position.x,z:v.root.position.z,gasTime:v.gasTime,cooldown:v.cooldown})),deflectWind,stageWindRocket,windRocketStates,counts:()=>({batteries:vehicles.length,homingBatteries:vehicles.filter(v=>v.advanced).length,missiles:missiles.length,searchlights:vehicles.filter(v=>v.searchlight.visible).length}),
   footprints:()=>vehicles.map(({root,hull})=>{
    root.updateWorldMatrix(true,false);
    const {min,max}=new THREE.Box3().setFromObject(hull);

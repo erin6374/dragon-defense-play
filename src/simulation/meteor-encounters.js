@@ -19,23 +19,25 @@ const OPENING_DRIFT = [0, 5, 12, 22, 34];
 const OPENING_SCHOOL_IMPACT = [.25, .45, .65, .85, 1];
 const OPENING_BLOCK_BUDGET = [0, 14, 21, 31, 44];
 
-export function createMeteorEncounter(wave, difficulty, {opening = true} = {}) {
+export function createMeteorEncounter(wave, difficulty, {opening = true, physical = false} = {}) {
   if (wave < 1 || wave >= 15) return null;
   if (opening && OPENING[wave - 1]) return createOpeningEncounter(wave, difficulty);
   const easy = difficulty === 'easy';
   const hard = difficulty === 'hard';
   const count = wave <= 4 ? 2 : wave <= 9 ? 3 : hard ? 5 : 4;
-  const interval = easy ? 16 : hard ? 12.5 : 14.5;
+  const interval = (easy ? 16 : hard ? 12.5 : 14.5)-(physical?Math.min(1.5,(wave-6)*.18):0);
   const barrages = [];
   const entries = [];
   for (let index = 0; index < count; index++) {
     const time = FIRST_ENTRY + index * interval;
     const size = 10.8 + Math.min(2.4, (wave - 1) * .19) + index * .35;
-    const parents = easy && wave === 1 ? 2 : hard && wave >= 5 ? 4 : 3;
+    const originalParents = easy && wave === 1 ? 2 : hard && wave >= 5 ? 4 : 3;
+    const parents=originalParents+(physical&&wave>=8&&index<(wave>=11?2:1)?1:0);
     const side = (wave + index) % 2 === 1 ? 1 : -1;
     // The last regional barrage leaves a lane for interceptors returning to school.
     const regionalFinale=!hard&&count>2&&index===count-1;
-    const lanes=parents===2?['school','block']:[regionalFinale?'street':'school','street','block','street'];
+    const lanes=originalParents===2?['school','block']:[regionalFinale?'street':'school','street','block','street'];
+    if(parents>originalParents)lanes[originalParents]='block';
     barrages.push({time, parents});
     for (let slot = 0; slot < parents; slot++) {
       entries.push({
@@ -44,7 +46,7 @@ export function createMeteorEncounter(wave, difficulty, {opening = true} = {}) {
         stage: 'parent',
         lane: lanes[slot],
         side: slot >= 2 || regionalFinale&&slot===0 ? -side : side,
-        size: size - slot * .65,
+        size: size - slot * .65+(physical&&lanes[slot]==='block'?Math.max(0,(wave-6)*.24):0),
         height: 106 + slot * 4,
         speed: (easy ? 6.3 : hard ? 10.7 : 8.2) + (wave - 1) * .1,
         hp: hard ? 7.5 : 5

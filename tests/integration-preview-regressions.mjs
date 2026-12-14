@@ -292,6 +292,7 @@ test('Background meteor barrage escalates with health, reserves distinct targets
  class Sprite{constructor(){this.position=new V(0,0,0);this.scale={set(){}};}}
  const run=new Function('THREE','health','targets','expansion','initial',game.slice(a,b)+`
  const meteorWorldTop=375;
+ const patrolDefense={},physicalBlock={};
  let freeFlightMode=false,backgroundDamageTimer=0,cameraScrollX=0;
  const distantStreaks=initial.slice(),scene={add(){}},distantVisual={material:{}},containsParcel=()=>true;
  const neighborhood={targetBuildings:targets,park13:expansion,longRange:{root:{localToWorld:p=>p},targetAt:(x,z,excluded)=>[0,1,2,3,4].filter(id=>!excluded.has(id)).map(id=>({id,x:id,y:8,z:-80}))[0]}};

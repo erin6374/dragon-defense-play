@@ -129,8 +129,9 @@ try{
   if(mode==='stationary')assert.equal(result.lateralCommands,0,'Stationary arm commanded lateral movement');
   assert.ok(result.neighborhoodWaves.length,'Missing per-wave physical damage ledger');
   for(const row of result.neighborhoodWaves){
-   assert.ok(row.start>=0&&row.start<=100&&row.end>=0&&row.end<=100&&row.spent<=row.budget+1e-7,'Invalid wave budget');
-   assert.ok(row.impacts.every(i=>i.physical>=0&&i.points>=0),'Invalid physical impact attribution');
+   assert.ok(row.start>=0&&row.start<=100&&row.end>=0&&row.end<=100,'Invalid physical integrity');
+   assert.ok(row.impacts.every(i=>i.physical>=0&&i.after>=i.before),'Invalid physical impact attribution');
+   if(row.endStats)assert.equal(row.end===0,row.endStats.total>0&&row.endStats.destroyed===row.endStats.total,'Structural defeat preceded actual destruction');
   }
   if(sequence)for(let i=1;i<result.neighborhoodWaves.length;i++){
    const prev=result.neighborhoodWaves[i-1],next=result.neighborhoodWaves[i];

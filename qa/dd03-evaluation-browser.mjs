@@ -1,3 +1,4 @@
+import {CAMPAIGN_LESSONS} from '../src/core/campaign-onboarding.js';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
@@ -103,7 +104,6 @@ async function onboarding(){
   const input=()=>page.evaluate(()=>window.__DD_QA.inputEvidence());
   await page.selectOption('#graphics','mobile');
   await page.locator('#start').tap();
-  await step(120);await step(80);
   const began=await lesson();
   assert.equal(began.current?.id,'meteor');
   assert.match(await page.locator('#campaign-lesson-text').innerText(),/before it hits the school/i);
@@ -125,9 +125,19 @@ async function onboarding(){
   assert.equal(moving.elapsed,began.elapsed);
   assert.ok(moving.current.position[1]<began.current.position[1]-5);
   assert.deepEqual(moving.view,began.view);
-  await page.locator('#campaign-lesson-skip').tap();
-  await page.waitForFunction(()=>!window.__DD_QA.campaignLesson().current);
-  assert.equal((await lesson()).history.at(-1).reason,'skipped');
+  for(let i=0;i<4;i++)await step(120);
+  assert.equal((await lesson()).current.id,'meteor','The opening card expired without Continue');
+  assert.equal((await lesson()).elapsed,0);
+  for(const id of CAMPAIGN_LESSONS){
+    assert.equal((await lesson()).current?.id,id);
+    if(id==='radar')await page.keyboard.press('Enter');
+    else if(id==='finale')await page.locator('#campaign-lesson-skip').click();
+    else await page.locator('#campaign-lesson-skip').tap();
+  }
+  const restored=await lesson();
+  assert.equal(restored.camera,'player');
+  assert.deepEqual(restored.history.map(card=>card.id),CAMPAIGN_LESSONS);
+  assert.ok(restored.history.every(card=>card.reason==='continued'));
   const dimensions=await page.locator('#mobile-up').boundingBox();
   assert.ok(dimensions);
   const cdp=await page.context().newCDPSession(page);
@@ -142,21 +152,19 @@ async function onboarding(){
   await page.locator('#restart').tap();
   await page.waitForFunction(()=>window.__DD_QA.campaignLesson().history.length===0);
   assert.deepEqual((await lesson()).history,[]);
-  await step(120);await step(80);
   assert.equal((await lesson()).current?.id,'meteor');
   await page.keyboard.press('Enter');
   const retry=await lesson();
-  assert.equal(retry.camera,'player');
-  assert.equal(retry.history.at(-1).reason,'skipped');
+  assert.equal(retry.current?.id,'radar');
+  assert.equal(retry.history.at(-1).reason,'continued');
   const finale=await page.evaluate(()=>{
     const qa=window.__DD_QA,start=qa.start(15);
     if(!start.ok)throw Error(start.error);
     qa.advanceSimulation(1);
     return qa.campaignLesson();
   });
-  assert.equal(finale.current?.id,'finale','The finale must introduce the actual array before Paulo takes off');
-  assert.equal(finale.current.position[1],320);
-  return {began,frozen,moving,retry,finale};
+  assert.equal(finale.current,null,'A later wave interrupted ordinary gameplay');
+  return {began,frozen,moving,restored,retry,finale};
 }
 
 async function capture(name) {
