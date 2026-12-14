@@ -48,7 +48,7 @@ export function createFleetDefenseDriver({qa,camera,renderer,onAction=()=>{}}){
   departurePeak=Math.max(departurePeak,departing.length);
   // Prioritize at least one actual camera observation of every safe departure.
   const unfilmed=departing.find(a=>!visibleDepartures.has(a.id));
-  if(unfilmed&&(now-lastView>.22||lastFrames.get(unfilmed.id)?.inView)){
+  if(unfilmed){
    const nearby=departing.filter(a=>Math.abs(a.chopperPos[0]-unfilmed.chopperPos[0])<95);
    const x=nearby.reduce((sum,a)=>sum+a.chopperPos[0],0)/nearby.length;
    position(x,unfilmed.chopperPos[1]+4);

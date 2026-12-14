@@ -31,7 +31,17 @@ async function evidence(page,mode,url,start){
   await page.locator('#run-full-benchmark').click({timeout:120000,noWaitAfter:true});
  }
  if(start)await start();
- const download=await pending;
+ let download;
+ try{download=await pending;}catch(error){
+  const stop=page.getByRole('button',{name:'Stop and export partial evidence'});
+  if(!await stop.isVisible())throw error;
+  // A slow renderer can exceed the automation's download deadline while the
+  // recorder still holds usable footage. Let the production export finish.
+  [download]=await Promise.all([
+   page.waitForEvent('download',{timeout:120000}),
+   stop.click({timeout:30000,noWaitAfter:true})
+  ]);
+ }
  const path=join(out,mode+'.zip');
  await download.saveAs(path);
  return unzipSync(new Uint8Array(await readFile(path)));

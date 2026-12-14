@@ -6,7 +6,10 @@ const [address,source,out='qa-output/rescue-fleet']=process.argv.slice(2);
 assert.match(source??'',/^[a-f0-9]{40}$/);
 await mkdir(out,{recursive:true});
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
-const browser=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const browser=await chromium.launch({
+ ...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{channel:'chrome'}),
+ args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']
+});
 const report={source,assistance:'Ordinary campaign; block defeat diagnostic only; W7/W13 defended with scripted player positioning, staged Mega Fire and actual normal input projectiles; W9 moving-rock fixtures; no forced aircraft outcomes or suppressed school/dragon defeat',checks:[],errors:[]};
 try{
  const page=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
@@ -35,7 +38,7 @@ try{
      renderer.render=()=>{};
      for(let i=0;i<(defended?2000:720);i++){
       skip();if(defended)driver.step();
-      q.advanceSimulation(defended?9:27);q.renderFrame(null,.05);
+      q.advanceSimulation(wave===13?6:defended?9:27);q.renderFrame(null,.05);
       const state=q.snap(),fleet=q.evacuationStats().fleet;
       if(!fleet){if(!state.active)break;continue;}
       latest=fleet;const live=fleet.aircraft.filter(a=>a.state==='live');
@@ -56,8 +59,13 @@ try{
       if(i%4===0||fleet.completed)samples.push({elapsed:state.elapsed,gate:state.encounterGates.escort,active:state.active,fleet});
       if(!frames.length&&peak>=Math.min(2,required)){
        const target=live.find(a=>a.role==='evacuation');
-       if(target){q.move(target.flight.chopperPos[0],Math.max(18,target.flight.chopperPos[1]+8));
-        renderer.render=realRender;q.renderFrame(null,0);frames.push({name:'active-fleet',png:renderer.domElement.toDataURL()});renderer.render=()=>{};}
+       if(target){
+        q.move(target.flight.chopperPos[0],Math.max(18,target.flight.chopperPos[1]+8));
+        renderer.render=realRender;q.renderFrame(null,0);
+        frames.push({name:'active-fleet',png:renderer.domElement.toDataURL()});
+        renderer.render=()=>{};
+        q.move(state.dragon.x,state.dragon.y);
+       }
       }
       if(defended&&driver.evidence().visibleDepartures.length>frames.filter(f=>f.name.startsWith('departure')).length){
        renderer.render=realRender;q.renderFrame(null,0);frames.push({name:'departure-'+driver.evidence().visibleDepartures.length,png:renderer.domElement.toDataURL()});renderer.render=()=>{};

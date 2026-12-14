@@ -53,7 +53,7 @@ try {
     const page = await open({ width: 1280, height: 720 }, { hud: 'full', qa: '1' });
     try {
       await page.waitForFunction(()=>typeof window.__DD_QA?.campaignLesson==='function');
-      await page.click('#start');
+      await page.locator('#start').click({noWaitAfter:true});
       await completeOpeningLessons(page);
       await page.screenshot({ path: join(out, 'full.png') });
       const l = await layout(page);
@@ -114,7 +114,7 @@ try {
     try {
       await page.waitForFunction(()=>typeof window.__DD_QA?.guardianEvidence==='function');
       await page.locator('#start-wave').fill('6');
-      await page.locator('#start').click();
+      await page.locator('#start').click({noWaitAfter:true});
       await page.evaluate(()=>window.__DD_QA.renderFrame(null,0));
       await page.waitForFunction(()=>window.__DD_QA.snap().active&&!document.querySelector('#guardian-controls').hidden);
       const checkpoint=await page.evaluate(()=>window.__DD_QA.guardianEvidence());

@@ -4106,7 +4106,12 @@ const campaignOnboarding=createCampaignOnboarding(lesson=>{
  input.clear();cancelGasHold();cancelBreathHold();activeMouseButtons=0;
  targetingReticle.visible=false;
  document.getElementById('campaign-lesson-title').textContent=lesson.title;
- document.getElementById('campaign-lesson-text').textContent=lesson.instruction;
+ let instruction=lesson.instruction;
+ if(lesson.persistent&&guardianActive()){
+  if(lesson.id==='meteor')instruction='Meteors fall from the top of the sky. Intercept with Fire, or hold and release Gale to push an incoming rock back up.';
+  if(lesson.id==='shield')instruction='Intercept threats and rescue passengers to earn Guardian Charge. Spend it on sustained fire, a school shield, or an extended flight burst.';
+ }
+ document.getElementById('campaign-lesson-text').textContent=instruction;
  lessonSkip.textContent=lesson.persistent?'Continue':'Skip';
  lessonPause.textContent='Pause';
  radarTick=0;updateMeteorRadar(0);
