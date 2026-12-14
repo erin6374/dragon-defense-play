@@ -14,7 +14,7 @@ export function objectiveProjection({wave,pendingEntries=[],liveMeteors=[],escor
   description=satellitesCleared&&threats?`${threats} airborne threats`:`${satellites.filter(s=>s.destroyed).length}/${satellites.length||12} satellites · Mega Fire Breath`;
  }
  else if(settlement){phase='RECOVERY';title='Secure the neighborhood';description='Prepare for the next chapter';}
- else if(escort?.active||escortPending){phase='ESCORT';title=escort?.active?'Protect evacuation helicopters':'Evacuation incoming';description=`${escort?.active?`Run ${escort.currentRun}/${escort.TOTAL_RUNS} · `:''}Escaped: ${escaped} · Crashed: ${crashed} · ${detail}`;}
+ else if(escort?.active||escortPending){phase='ESCORT';title=escort?.active?'Protect evacuation helicopters':'Evacuation incoming';description=escort?.fleet?`Evacuation ${escaped+crashed}/${escort.fleet.required} resolved · Safe: ${escaped} · Lost: ${crashed} · Support: ${escort.fleet.aircraft.filter(a=>a.role==='support'&&a.state==='live').length} airborne · ${detail}`:`${escort?.active?`Run ${escort.currentRun}/${escort.TOTAL_RUNS} · `:''}Escaped: ${escaped} · Crashed: ${crashed} · ${detail}`;}
  else if(recovery){phase='WAVE CLEAR';title='Prepare for the next wave';description='Satellite array recharging';}
  else{phase='DEFEND';title='Protect Tech Freire and the block';description=detail+(pendingSupplies?` · Supply: ${pendingSupplies}`:'');}
  return {phase,title,detail:description,pendingParents,pendingSupplies,threats,fragments,escaped,crashed};

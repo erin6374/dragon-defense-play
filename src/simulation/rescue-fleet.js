@@ -58,7 +58,12 @@ export function createRescueFleet({makeActor,plan,onComplete=()=>{},onEvent=()=>
   const resolved=resolveSite(r.spec,records.filter(other=>other.state==='live').map(other=>other.spec));
   if(!resolved)return false;
   r.spec=resolved;
-  r.actor=makeActor(r.spec,{escaped:()=>settle(r,'escaped'),crashed:()=>settle(r,'crashed')});
+  r.actor=makeActor(r.spec,{escaped:()=>settle(r,'escaped'),crashed:()=>settle(r,'crashed'),
+   relocate:()=>{
+    const next=resolveSite(r.spec,records.filter(other=>other!==r&&other.state==='live').map(other=>other.spec));
+    if(!next)return null;
+    Object.assign(r.spec,next);emit('landing-reroute',r,{landingX:r.spec.landingX,landingZ:r.spec.landingZ});return r.spec;
+   }});
   r.state='live';r.actor.start();emit('ingress',r);return true;
  }
  function stats(r){return r.actor?.getStats()??null;}

@@ -600,6 +600,77 @@ export function createEvaluationDrills(host){
    assert(samples.some(s=>s.departure.active&&s.inFrustum&&s.departure.visible),'No visible post-reward departure');
    return {aircraftId:crewId,samples,escortMeteorSpeeds:[...escortTracks.values()].map(track=>track.speed),measuredEscortSteps,escortInterceptions,outcome:previous.retirementReason};
   },
+  async 'rescue-fleet'({show,mark,trace}){
+   const software=telemetry().provenance.renderer.software===true, fps=software?12:30;
+   const results=[];
+   const advance=(seconds,options={})=>show(seconds/(.40*fps),{dt:.40,...options});
+   const skipLesson=()=>{if(qa.campaignLesson().current)tap('Enter');};
+   for(const [wave,required,supportCount] of [[7,2,1],[9,3,1],[13,6,3]]){
+    reset(wave,'easy',false);
+    // This is an explicit lifecycle diagnostic, not an unassisted survival
+    // claim. Neither physical impact damage nor escort progression is bypassed.
+    qa.patrolDiagnostic('block');
+    let latest=null,activePeak=0,redSeen=false,targets=new Set(),staged=[],contacts=[];
+    const snapshots=[];
+    const capture=()=>{
+     const stats=qa.evacuationStats().fleet;
+     if(!stats)return;
+     latest=stats;
+     const live=stats.aircraft.filter(a=>a.state==='live');
+     activePeak=Math.max(activePeak,live.filter(a=>a.role==='evacuation').length);
+     redSeen||=live.some(a=>a.role==='support'&&a.flight?.departure.visible);
+     const pads=live.map(a=>a.flight.landingPoint);
+     for(let i=0;i<pads.length;i++)for(let j=i+1;j<pads.length;j++)
+      assert(distance(pads[i],pads[j])>=21.9,'Overlapping reserved landing sites');
+     for(const m of qa.snap().meteors.filter(m=>m.escortThreat)){
+      assert(Math.abs(Math.hypot(m.vx,m.vy,m.vz)-38)<.05,'Escort meteor speed changed');
+      targets.add(m.id);
+     }
+     for(const a of stats.aircraft)if(a.flight?.lastImpact&&!contacts.some(c=>c.id===a.id&&c.impact.mode===a.flight.lastImpact.mode)){
+      contacts.push({id:a.id,role:a.role,impact:a.flight.lastImpact});
+      trace('aircraft-contacts',contacts.at(-1));
+     }
+     snapshots.push({clock:stats.clock,active:qa.evacuationStats().active,peak:stats.peak,departurePeak:stats.departurePeak,aircraft:stats.aircraft});
+     trace('fleet',snapshots.at(-1));
+    };
+    try{
+     mark('Wave '+wave+' · '+required+' evacuation aircraft / '+supportCount+' red support');
+     await advance(28,{before:skipLesson,after:capture,until:()=>latest?.aircraft.filter(a=>a.state==='live'&&a.role==='evacuation').length>=Math.min(required,2)});
+     assert(latest?.required===required&&latest.aircraft.filter(a=>a.role==='support').length===supportCount,'Fleet plan not admitted');
+     // Reposition the inspection viewpoint only; aircraft continue ordinary
+     // movement and are never teleported, forced to escape or crashed by code.
+     const view=latest.aircraft.find(a=>a.state==='live'&&a.role==='evacuation');
+     if(view)unwrap(qa.move(view.flight.chopperPos[0],Math.max(14,view.flight.chopperPos[1]+12)));
+     mark('Production boarding and simultaneous departures');
+     await advance(40,{before:()=>{
+      skipLesson();
+      if(wave!==9)return;
+      const actors=qa.rescueFleetActors();
+      for(const role of ['evacuation','support']){
+       if(staged.some(a=>a.role===role))continue;
+       const actor=actors.find(a=>a.role===role&&a.phase==='escort');
+       if(actor){
+        unwrap(qa.move(actor.chopperPos[0]-12,actor.chopperPos[1]+10));
+        staged.push({role,id:actor.id,fixture:unwrap(qa.stageFleetContact(actor.id,role==='support'?'structural':'rotor'))});
+        trace('staged-moving-rock',staged.at(-1));
+        mark(role==='support'?'Red support · structural contact':'Chinook · rotor contact');
+        break;
+       }
+      }
+     },after:capture,until:()=>activePeak>=Math.min(required,3)&&redSeen&&(wave!==9||contacts.some(c=>c.role==='support')&&contacts.some(c=>c.role==='evacuation'))&&targets.size>0});
+     assert(activePeak>=Math.min(required,3)&&redSeen&&targets.size>0,'Missing actual fleet concurrency, red support or escort speed evidence');
+     if(wave===9){
+      assert(contacts.some(c=>c.role==='evacuation'&&c.impact.fatal)&&contacts.some(c=>c.role==='support'&&c.impact.fatal),'Missing two fatal physical contact outcomes');
+      assert(new Set(contacts.filter(c=>c.impact.fatal).map(c=>c.impact.mode)).size>=2,'Crash outcomes not differentiated');
+      mark('Actual damaged descent and wreck contact');
+      await advance(12,{before:skipLesson,after:capture,until:()=>staged.every(row=>latest.aircraft.find(a=>a.id===row.id)?.outcome==='crashed')});
+      assert(staged.length===2&&staged.every(row=>latest.aircraft.find(a=>a.id===row.id)?.outcome==='crashed'),'Staged meteor contact did not produce real crash outcomes');
+     }
+     results.push({wave,required,supportCount,activePeak,redSeen,escortThreats:targets.size,contacts,staged,latest});
+    }finally{qa.patrolDiagnostic(false);release();}
+   }
+   return {results,assistance:'Easy, block defeat suppressed for observation; player inspection positions and two moving-rock fixtures disclosed; production aircraft flight, contacts and wrecks unchanged'};
+  },
   async 'rescue-failure'({show,mark}){
    reset(7);qa.startSecondaryEscort();
    await show(25,{until:()=>qa.evacuationStats().phase==='escort'});

@@ -15,7 +15,7 @@ export function createFleetEvacuationChapter(options) {
   fleet=createRescueFleet({plan,resolveSite:options.resolveSite,onEvent:e=>{events.push(e);if(events.length>256)events.shift();},
    onComplete:()=>{if(wave===3)options.onComplete?.();},
    makeActor:(spec,cb)=>createSingle({...options,
-    fleetSpec:spec, onComplete:()=>{},
+    fleetSpec:spec, fleetRelocate:cb.relocate, onComplete:()=>{},
     onChopperEscaped:(run,secondary)=>{cb.escaped();if(spec.role==='evacuation')options.onChopperEscaped?.(run,secondary);else options.onSupportEscaped?.(spec);},
     onChopperCrashed:(run,secondary)=>{cb.crashed();if(spec.role==='evacuation')options.onChopperCrashed?.(run,secondary);else options.onSupportCrashed?.(spec);},
     spawnEscortThreat:spec.role==='support'?undefined:options.spawnEscortThreat
@@ -28,6 +28,7 @@ export function createFleetEvacuationChapter(options) {
   update(dt,elapsed,meteors){legacy.update(dt,elapsed,meteors);fleet?.update(dt,elapsed,meteors);for(const f of retained)f.update(dt,elapsed,meteors);},
   observePlayerView(camera){legacy.observePlayerView(camera);fleet?.observePlayerView(camera);for(const f of retained)f.observePlayerView(camera);return view().inPlayerView();},
   getStats(){const s=view().getStats(),f=fleet?.snapshot();if(!f)return s;return {...s,active:fleet.isActive(),TOTAL_RUNS:f.required,totalEscaped:f.escaped,totalCrashed:f.crashed,fleet:f,events:events.slice()};},
+  actorFor:id=>[fleet,...retained].filter(Boolean).map(f=>f.actorFor(id)).find(Boolean)??null,
   activeAircraft(){return [fleet,...retained].filter(Boolean).flatMap(f=>f.activeActors().map(({spec,actor})=>({...actor.getStats(),role:spec.role,id:spec.id})));},
   isActive:()=>legacy.isActive()||!!fleet?.isActive(),
   isSecondaryActive:()=>legacy.isSecondaryActive()||!!(fleet?.isActive()&&options.fleetWave?.()!==3),

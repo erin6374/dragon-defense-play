@@ -27,6 +27,8 @@ export function createEvacuationChapter({
   onChopperCrashed,
   spawnEscortThreat,
   fleetSpec = null,
+  fleetRelocate = null,
+  landingClear = null,
   supportFire = null,
   safeZone = { minX: -275, maxX: 275, altitude: 95 }
 }) {
@@ -232,6 +234,17 @@ export function createEvacuationChapter({
   }
 
   function advanceApproach(dt) {
+    // Recheck the actual road/traffic/crater footprint before committing the
+    // descent. A new obstacle causes a continuous alternate approach, not a cut.
+    if(fleetSpec&&phaseTimer+dt>=approachSeconds*.82&&landingClear&&!landingClear(landingPoint.x,landingPoint.z)){
+      const next=fleetRelocate?.();
+      if(next){
+        approachOrigin.copy(chopperPos);
+        landingPoint.set(next.landingX-dir*12,support?1.5:1,next.landingZ??18);
+        approachSeconds=Math.max(3,1.5*approachOrigin.distanceTo(landingPoint)/23);
+        phaseTimer=0;
+      }else{chopperVel.set(0,0,0);return;}
+    }
     phaseTimer += dt;
     const t = Math.min(1, phaseTimer / approachSeconds);
     const eased = t * t * (3 - 2 * t);

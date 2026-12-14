@@ -1437,6 +1437,7 @@ test('Normal campaign radar shows impact warnings and distinct pickup/hunter sym
  const active=true,paused=false,tacticalTrialActive=false,chapterSettlement={active:false};
  const meteorAlert={},meteorAlertTitle={},meteorAlertTiming={},meteorEncounter=null,meteorBarrageWarning=()=>null,isChapterEnd=()=>false;
  const radarCanvas={width:720,height:112};
+ const evacuationChapter={getStats:()=>({fleet:{escaped:0,crashed:0,required:2}}),activeAircraft:()=>[{role:'evacuation',departure:{visible:true},chopperPos:[-25,35,18]},{role:'support',departure:{visible:true},chopperPos:[25,35,18]}]};
  const flightCeiling=330,schoolBounds={min:{x:-13},max:{x:13,y:22}},schoolDamage=0;const traceMeteorCollision=()=>null;const forecastImpact=()=>({regionId:'school',seconds:2.2,position:{x:0,y:20,z:0}});const dragon={position:{x:0,y:10}},neighborhood={school:{},targetBuildings:[],inspectionBounds:{minX:-220,maxX:220}},containsParcel=()=>false;
  const THREE={MathUtils:{clamp:(v,a,b)=>Math.min(b,Math.max(a,v))}};
  const radarCtx=new Proxy({},{get(target,k){if(k in target)return target[k];return (...args)=>calls.push([k,...args]);},set(target,k,v){target[k]=v;calls.push([k,v]);return true;}});
@@ -1450,6 +1451,8 @@ test('Normal campaign radar shows impact warnings and distinct pickup/hunter sym
  const normal=api.run('normal');
  assert.ok(normal.calls.some(x=>x[0]==='fillText'&&x[1]==='EST. SCHOOL IMPACT 3s'));
  assert.ok(normal.calls.some(x=>x[0]==='fillText'&&x[1]==='TECH FREIRE'));
+ assert.ok(normal.calls.some(x=>x[0]==='fillText'&&x[1]==='EVAC 0/2 · SAFE 0'));
+ assert.ok(normal.calls.some(x=>x[0]==='fillStyle'&&x[1]==='#ef4444'));
  assert.ok(normal.calls.some(x=>x[0]==='fillStyle'&&x[1]==='#60a5fa'));
  assert.ok(normal.calls.some(x=>x[0]==='fillStyle'&&x[1]==='#ff5252'));
  assert.equal(normal.calls.filter(x=>x[0]==='closePath').length,2);

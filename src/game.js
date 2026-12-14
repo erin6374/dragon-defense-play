@@ -333,6 +333,7 @@ const evacuationChapter=createFleetEvacuationChapter({
  scene,
  fleetWave:()=>referenceCampaignFixture||rallyLoop?null:wave,
  difficulty:()=>readCampaignDifficulty(),
+ landingClear:(x,z)=>[0,-7,7].every(offset=>isBroadRoad(x+offset,z)&&!helicopterGroundBlocked(x+offset,z,3))&&!helicopterTrafficBlocked(x,z,3),
  resolveSite:(spec,reserved)=>{
   for(const dx of [0,16,-16,32,-32,48,-48,64,-64,80,-80,96,-96]){
    for(const z of [18,14,22,10]){
@@ -9538,6 +9539,21 @@ window.__DD_QA={snap,
   startChapter1:()=>startChapterOneCombat(),
    evacuationStats:()=>evacuationChapter.getStats(),
    rescueFleetActors:()=>evacuationChapter.activeAircraft(),
+   stageFleetContact:(id,kind='rotor')=>run('stageFleetContact',()=>{
+    // Evidence fixture: only stage a moving rock. The production swept
+    // contact, damage classifier, crash path, wreck and crew own the outcome.
+    if(!motionQA||referenceCampaignFixture)throw Error('Fleet collision fixture requires ordinary QA campaign');
+    const actor=evacuationChapter.actorFor(id);
+    if(!actor||actor.getStats().phase!=='escort')throw Error('Aircraft not in active escort');
+    const support=actor.getStats().role==='support';
+    const point=actor.foregroundRoot.localToWorld(new THREE.Vector3(0,support?3.65:5.45,0));
+    const meteor=spawnMeteor(()=>.78,{kind:'stone',size:kind==='structural'?8:2.4});
+    if(!meteor)throw Error('Meteor slot unavailable');
+    meteor.mesh.position.copy(point);meteor.vel.set(0,-38,0);
+    meteor.target.set(point.x,.7,point.z);
+    meteor.constantFlight=true;meteor.isPowerup=null;meteor.dragonHunter=false;
+    return {aircraft:id,position:point.toArray(),size:meteor.size,velocity:meteor.vel.toArray()};
+   }),
    startEvacuation:()=>evacuationChapter.start(),
    triggerChopperCrash:()=>evacuationChapter.crashChopper(),
    triggerChopperEscape:()=>evacuationChapter.safeEscape(true),
