@@ -4228,7 +4228,7 @@
     },
     "operating_system_v3": {
       "status": "active",
-      "revision": "v3-012",
+      "revision": "v3-013",
       "owner_approval": "Owner approved consolidation and suspension of all five scheduled tasks in successor Director conversation on 2026-12-11.",
       "precedence": "V3 controls activation and resource allocation over older instructions. V2 handbook remains standing authority and continuity reference except conflicting activation instructions. Existing branch ownership, claims, read-only restrictions, resource holds, rollback and acceptance gates unchanged. No authority transfers or merges.",
       "active_roster": [
@@ -4600,6 +4600,27 @@
         "priority": "E06-RESCUE-05 v3-012; progressive concurrent evacuation fleets, distributed landing, vulnerable optional red firefighting aircraft, impact-responsive differentiated crashes, actual rendered benchmark chapters; preserve onboarding and successful prior work.",
         "scope": "Existing regular DD-03 integration worker only; sole canonical writer after cessation confirmation, no duplicate claim, Codex suspended until explicit owner handback. All other reserve holds remain. No paid resource escalation or public promotion.",
         "activation": "Owner manually submits continuation to existing regular DD03. If cessation unconfirmed, read-only source review and separately applicable patches/tests only. Publish exact checkpoint and executed tests/CI and artifacts to issue #8."
+      },
+      "owner_playtest_20261214_synchronized_rescue_destruction_tutorials": {
+        "status": "owner-directed next implementation; sole existing regular DD03, manual activation; Codex and reserves held",
+        "base": "2a50ba96031723c5b354c24c0e29801940ccad71",
+        "claim": 7370358579,
+        "previous_acceptance_receipt": 7691709613,
+        "priority": [
+          "E06-RESCUE-06",
+          "E06-DAMAGE-05",
+          "E06-BACKGROUND-01",
+          "E06-TUTORIAL-03",
+          "remaining finale and acceptance"
+        ],
+        "requirements": {
+          "rescue": "All surviving evacuation transports in each mission land at distinct safe locations, complete physical boarding, wait for shared release, then lift off together and fly in the same direction on spatially separated parallel lanes. Increase defended width with fleet size, not merely threat count. Preserve continuous arrival/departure, actual boarding/exit, individual vulnerability and differentiated crashes. Resolve lost aircraft without softlock or false success; optional support excluded from transport barrier. Generate concurrent constant-speed escort threats distributed over formation. Do not reuse staggered departure as acceptance.",
+          "damage": "Block integrity must represent actual unique destructible foreground building owners; 100 intact, 0 only when all eligible buildings physically destroyed. Proposed equal per-building normalized remaining structural integrity, separately expose count and partial damage; reconcile canonical owner set at chapter start, exclude decorative duplicates/nonbuildings/terrain; no arbitrary score subtraction or double counting, no zero rounding before last destruction. Carry physical damage across waves. Recalibrate difficulty from actual impact/fragmentation/structural damage, not independent wave penalty; previous 30% unattended per-wave target superseded where inconsistent with owner request. Preserve school separate damage/defeat and dragon vulnerability; no premature block defeat. Compare unattended, stationary, mobile human-realistic arms; report per-wave integrity/counts and hit distributions.",
+          "background": "Distant blocks mirror actual foreground destruction severity near one-to-one across campaign. Independent render-only distant meteors with visible trajectories, collisions against background building proxies, fireballs, smoke, persistent fires and visible cumulative destruction. Match normalized damage ratio, not literal duplicated foreground hit timing or building count; propose deterministic bounded lag and <=10 percentage-point mismatch at settled checkpoints, near-total destruction at foreground zero. Distant meteors cannot be intercepted, cannot hurt Paulo, foreground school or affect authoritative block meter/score. Budget pooling/LOD and preserve geographic coverage.",
+          "tutorials": "All gameplay instructional cards front-loaded before ordinary Wave 1 play, including late mechanics, with clear concise demonstrations or hard-cut objective previews where available. Every card persists indefinitely until explicit Continue button activation (accessible keyboard/touch), no auto-timeout/auto-dismiss; no uncontrolled damage/time/input while instructions active. Restore ordinary start state after previews, preserve actual later gameplay and avoid mandatory mid-wave instruction interruptions. Replay option can remain separate, no skip that silently bypasses mandatory cards; no forced preview state changes in real campaign.",
+          "acceptance": "Actual browser and rendered normal-camera evidence of 1/2/3+ simultaneous takeoffs, shared direction and widening defended span, independently vulnerable aircraft, physical pickups/escapes and crash/blocked pad cases; exact per-owner damage ledger and zero gate tests including 1 surviving building, partial damage and duplicate prevention; early/mid/late background severity checkpoints and non-interceptable distant impacts; tutorial persistent waiting, explicit Continue, mobile/restart and no late automatic cards. Retain prior finale diagnosis and Windows/full-video acceptance. No new public release until reviewed."
+        },
+        "interpretations": "Equal weights and fractional structural integrity, synchronized takeoff tolerance, background lag/tolerance and tutorial preview format are Director proposals, not owner-set numbers; test and adjust with owner. 'Zero block destruction' interpreted as zero remaining block integrity (100% destruction)."
       }
     }
   },
