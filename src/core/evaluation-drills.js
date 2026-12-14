@@ -99,7 +99,7 @@ export function createEvaluationDrills(host){
 
  async function defendedFleet(wave,required,{show,mark,trace}){
   const seed=wave===13?20261213:evaluationSeed;
-  reset(wave,wave===7?'easy':'normal',false,seed);
+  reset(wave,wave===7?'easy':'normal',false,seed,true);
   qa.patrolDiagnostic('block');
   const software=telemetry().provenance.renderer.software===true,fps=software?12:30;
   const driver=createFleetDefenseDriver({qa,camera,renderer,onAction:action=>trace('assistance',action)});
@@ -129,7 +129,7 @@ export function createEvaluationDrills(host){
     'Missing simultaneous actors, passenger pickups or continuous visible departures');
    assert(interceptions.length>0,'No actual escort projectile interception');
    assert(!qa.snap().encounterGates.escort,'Required fleet completion did not release gate');
-   return {fleet,peak,seed,...evidence,interceptions,
+   return {fleet,peak,seed,...evidence,interceptions,guardian:qa.guardianEvidence(),
     assistance:'Scripted player positioning, staged Mega Fire, and block defeat diagnostic; ordinary projectile collisions, passenger boarding and retirement required'};
   }finally{qa.patrolDiagnostic(false);release();}
  }
@@ -153,6 +153,23 @@ export function createEvaluationDrills(host){
    const rescues=new Map();
    mark('First Contact · defend Tech Freire');
    try{
+    const openingRock=()=>qa.snap().meteors.find(meteor=>meteor.stage==='parent'&&!meteor.grounded);
+    await show(4/(fps*dt),{dt,until:()=>Boolean(openingRock())});
+    const lead=openingRock();
+    assert(lead,'The production opening meteor never entered play');
+    unwrap(qa.rescueDefenseView(lead.x,lead.y-25));
+    await show(.12,{dt:0});
+    assert(aim([lead.x,lead.y,lead.z]),'The opening meteor was outside the normal player camera');
+    mark('Gale pushes the incoming core clear of the world ceiling');
+    key('KeyE',true);
+    await show(.92,{dt:0});
+    release();
+    const redirected=()=>qa.guardianEvidence().events.find(event=>event.event==='earned'&&event.kind==='redirect');
+    await show(5/(fps*dt),{dt,until:()=>Boolean(redirected())});
+    const redirection=redirected();
+    assert(redirection?.details.exit==='world-ceiling'&&redirection.details.position[1]>qa.stormState().worldTop&&redirection.details.velocity[1]>2,
+     'The player gale did not drive the actual falling core through the world ceiling');
+    trace('safe-redirection',redirection);
     await show(340/(fps*dt),{dt,before:()=>{
      const state=qa.snap();
      if(!state.active)return;
@@ -542,7 +559,7 @@ export function createEvaluationDrills(host){
    return {impact,water,fires,craters,outage,electrical};
   },
   async 'block-disaster'({show,mark,trace}){
-   reset(8,'normal',false);
+   reset(8,'normal',false,evaluationSeed,true);
    qa.patrolDiagnostic('school');
    const software=telemetry().provenance.renderer.software===true,fps=software?12:30;
    unwrap(qa.rescueDefenseView(-64,54));

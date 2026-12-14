@@ -129,9 +129,9 @@ test('Patrol integrity budgets actual impacts per root and owner, with chapter c
 });
 test('Classic, assisted and momentum respond differently to release, dive and braking',()=>{
  assert.equal(resolveFlightProfile('other'),'classic');
- const simulate=(profile,start,move,rise,seconds)=>{
+ const simulate=(profile,start,move,rise,seconds,guardian=false)=>{
   let next=start;
-  for(let i=0;i<60*seconds;i++)next=stepAirFlight(profile,next.x,next.y,next.energy,move,rise,false,0,180,1/60);
+  for(let i=0;i<60*seconds;i++)next=stepAirFlight(profile,next.x,next.y,next.energy,move,rise,false,0,180,1/60,guardian);
   return next;
  };
  const neutral={x:0,y:0,energy:0};
@@ -147,6 +147,11 @@ test('Classic, assisted and momentum respond differently to release, dive and br
  assert.ok(released.y>-6&&released.y<0&&released.x<glideDive.x);
  const braking=simulate('assisted',dive,-1,1,2);
  assert.ok(braking.x<0&&braking.y>16&&braking.energy===0);
+ const openFlight=simulate('assisted',neutral,1,0,2,true);
+ const guardianDive=simulate('assisted',openFlight,1,-1,1,true);
+ assert.ok(openFlight.x>simulate('assisted',neutral,1,0,2).x&&guardianDive.y< -34);
+ const guardianGlide=simulate('assisted',guardianDive,0,0,1,true);
+ assert.ok(guardianGlide.y<0&&guardianGlide.y> -3&&guardianGlide.x>0);
 });
 test('Nearby cloud crossings open bounded wakes that recover without moving the world layers',()=>{
  const scene=new Three.Scene(),storm=createWorldStorm(Three,scene);

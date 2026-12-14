@@ -5,8 +5,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: preview13-c02-${{ github.ref }}
-  cancel-in-progress: true
+  group: preview13-c02-${{ github.ref }}-${{ github.ref_name == 'candidate/dd03-evaluation07-aerial-guardian' && github.sha || 'continuous' }}
+  cancel-in-progress: ${{ github.ref_name != 'candidate/dd03-evaluation07-aerial-guardian' }}
 env:
   QA_SOURCE_SHA: ${{ github.sha }}
 jobs:

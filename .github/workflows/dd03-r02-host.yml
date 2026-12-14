@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: dd03-r02-${{ github.ref }}
+  group: dd03-r02-${{ github.ref }}-${{ github.ref_name == 'candidate/dd03-evaluation07-aerial-guardian' && github.sha || 'continuous' }}
   cancel-in-progress: ${{ github.ref_name != 'candidate/dd03-fc-playable' && github.ref_name != 'candidate/dd03-evaluation07-aerial-guardian' }}
 env:
   QA_SOURCE_SHA: ${{ github.sha }}
@@ -84,6 +84,10 @@ jobs:
     if: github.ref_name == 'candidate/dd03-fc-playable' || github.ref_name == 'candidate/dd03-evaluation07-aerial-guardian'
     runs-on: ubuntu-24.04
     timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: ${{ fromJSON(github.ref_name == 'candidate/dd03-evaluation07-aerial-guardian' && '["full","guardian-critical"]' || '["full"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -99,12 +103,15 @@ jobs:
           test "$(git rev-parse HEAD)" = "$QA_SOURCE_SHA"
           python3 tools/package-integration-preview.py --output "$RUNNER_TEMP/recording-package" --extract "$RUNNER_TEMP/recording-game"
       - uses: actions/upload-artifact@v4
+        if: matrix.scope == 'full'
         with:
-          name: evaluation06-playable-candidate-${{ github.sha }}
+          name: ${{ github.ref_name == 'candidate/dd03-evaluation07-aerial-guardian' && 'evaluation07' || 'evaluation06' }}-playable-candidate-${{ github.sha }}
           path: ${{ runner.temp }}/recording-game/
           if-no-files-found: error
           retention-days: 14
       - name: Record and decode extracted package video and failure export
+        env:
+          EVIDENCE_SCOPE: ${{ matrix.scope }}
         run: |
           set -euo pipefail
           if ! command -v ffprobe >/dev/null || ! command -v ffmpeg >/dev/null; then
@@ -119,11 +126,15 @@ jobs:
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8765/PACKAGE-MANIFEST.json >/dev/null
-          node qa/dd03-evaluation-video.mjs http://127.0.0.1:8765/ "$QA_SOURCE_SHA"
+          chapters=()
+          if [ "$EVIDENCE_SCOPE" = 'guardian-critical' ]; then
+            chapters=(finale guardian-opening partial)
+          fi
+          node qa/dd03-evaluation-video.mjs http://127.0.0.1:8765/ "$QA_SOURCE_SHA" qa-output/evaluation06 "${chapters[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: evaluation06-video-${{ github.sha }}
+          name: ${{ github.ref_name == 'candidate/dd03-evaluation07-aerial-guardian' && 'evaluation07' || 'evaluation06' }}-video-${{ matrix.scope }}-${{ github.sha }}
           path: |
             qa-output/evaluation06/*.zip
             qa-output/evaluation06/video-acceptance.json

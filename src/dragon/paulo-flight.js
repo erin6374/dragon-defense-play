@@ -1,5 +1,5 @@
 export const DASH = Object.freeze({speed:52,duration:.28,recharge:2.4,recovery:.24});
-export const GALE = Object.freeze({readyMs:700,duration:.85,settle:.28,recharge:4});
+export const GALE = Object.freeze({readyMs:700,duration:.85,settle:.28,recharge:4,range:43,guardianRange:52,enhancedRange:75});
 
 export const GAS_WAKE = Object.freeze({minSpeed:10,maxHeight:9,cloudCount:24,recharge:2.5});
 
@@ -7,6 +7,7 @@ const FLIGHT_PROFILES={
   assisted:{cruise:30,accel:84,reverse:128,coast:1.65,sink:1.45,dive:32,climb:20.5,pullout:4.8},
   momentum:{cruise:34,accel:48,reverse:86,coast:.74,sink:2.35,dive:36,climb:19,pullout:3.5}
 };
+const GUARDIAN_ASSISTED={cruise:34,accel:94,reverse:142,coast:1.55,sink:1.3,dive:36,climb:22,pullout:5.4};
 
 export function resolveFlightProfile(value){
   return Object.hasOwn(FLIGHT_PROFILES,value)?value:'classic';
@@ -24,8 +25,8 @@ export function stepVerticalFlight(velocity,energy,rise,gasBoost,height,dt){
   return {velocity:Math.abs(next)<.06?0:next,energy:Math.max(0,energy-dt*8)};
 }
 
-export function stepAirFlight(profile,vx,vy,energy,move,rise,boost,burst,height,dt){
-  const model=FLIGHT_PROFILES[profile];
+export function stepAirFlight(profile,vx,vy,energy,move,rise,boost,burst,height,dt,guardian=false){
+  const model=guardian&&profile==='assisted'?GUARDIAN_ASSISTED:FLIGHT_PROFILES[profile];
   if(!model){
     const vertical=stepVerticalFlight(vy,energy,rise,boost,height,dt);
     return {x:stepLateralFlight(vx,move,boost,burst,height>280,dt),y:vertical.velocity,energy:vertical.energy};

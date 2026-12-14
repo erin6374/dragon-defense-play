@@ -4363,6 +4363,21 @@ function syncWindMouth(){
 }
 const galeAimPlane=new THREE.Plane(new THREE.Vector3(0,0,1),0);
 const galeAimPoint=new THREE.Vector3();
+function galeRange(){return elapsed<greenBreathUntil?GALE.enhancedRange:guardianActive()?GALE.guardianRange:GALE.range;}
+function galeAimDepth(origin){
+ const range=galeRange();
+ let depth=dragon.position.z,best=Infinity;
+ for(const meteor of meteors){
+  if(meteor.grounded||meteor.crunching||meteor.isPowerup||meteor.hp<=0)continue;
+  const position=meteor.mesh.position;
+  if(position.distanceToSquared(origin)>range*range)continue;
+  const miss=ray.ray.distanceSqToPoint(position);
+  const hitRadius=2.5+meteor.size*.7;
+  if(miss>hitRadius*hitRadius||miss>=best)continue;
+  best=miss;depth=position.z;
+ }
+ return depth;
+}
 function gustCooldownReset(){windCooldown=GALE.recharge;gustId++;}
 function releaseWind(){
  if(!holdStart)return;
@@ -4372,10 +4387,11 @@ function releaseWind(){
  if(tapFires&&heldMs<270){shoot();return;}
  if(heldMs<GALE.readyMs||windCooldown>0){message(windCooldown>0?'WIND RECHARGING':'HOLD LONGER TO INHALE');return;}
  ray.setFromCamera(aimNdc,camera);
- galeAimPlane.constant=-dragon.position.z;
+ const mouth=getBreathMouthWorld();
+ galeAimPlane.constant=-(guardianActive()?galeAimDepth(mouth):dragon.position.z);
  // Use the flight lane for aerial aim and retain the world aim plane for dives at the street.
  const laneAim=pointer.y>=dragon.position.y-8?ray.ray.intersectPlane(galeAimPlane,galeAimPoint):null;
- gustDirection.copy(laneAim??pointer).sub(getBreathMouthWorld());
+ gustDirection.copy(laneAim??pointer).sub(mouth);
  if(gustDirection.lengthSq()<.01)gustDirection.set(facing,0,0);
  else gustDirection.normalize();
  syncWindMouth();
@@ -4511,7 +4527,16 @@ function updateDragonWind(dt){
  }
  const rocketsDeflected=militaryOccupation.deflectWind(origin,direction,dt);
  if(rocketsDeflected.affected&&!gustMissileNotified){gustMissileNotified=true;message('PAULO DEFLECTS MILITARY ROCKETS!');}
- for(const m of meteors){if((m.testMeteor&&!m.flightPractice)||m.grounded||!m.mesh)continue;const delta=m.mesh.position.clone().sub(origin),along=delta.dot(direction),across=delta.clone().addScaledVector(direction,-along).length();if(along>0&&along<(isGreenGale?75:43)&&across<(isGreenGale?12:5)+along*(isGreenGale?.35:.22)){m.vel.addScaledVector(direction,dt*36*galePowerMult/(1+(m.size||1)*.16));m.vel.y+=dt*(isGreenGale?65.0:8.0);m.windPushedTime=elapsed;}}
+ const range=galeRange();
+ const lift=isGreenGale?65:guardianActive()?8+14*Math.max(0,direction.y):8;
+ for(const m of meteors){
+  if((m.testMeteor&&!m.flightPractice)||m.grounded||!m.mesh)continue;
+  const delta=m.mesh.position.clone().sub(origin),along=delta.dot(direction),across=delta.clone().addScaledVector(direction,-along).length();
+  if(along<=0||along>=range||across>=(isGreenGale?12:5)+along*(isGreenGale?.35:.22))continue;
+  m.vel.addScaledVector(direction,dt*36*galePowerMult/(1+(m.size||1)*.16));
+  m.vel.y+=dt*lift;
+  m.windPushedTime=elapsed;
+ }
  for(const h of helicopters){if(h.crashing||!h.root)continue;const delta=h.root.position.clone().sub(origin),along=delta.dot(direction),across=delta.clone().addScaledVector(direction,-along).length();if(along>0&&along<48&&across<7+along*.35){h.root.position.addScaledVector(direction,dt*29);h.root.position.y+=dt*5;if(h.disorientTime<=0){h.disorientTime=5;h.contactTime=0;message('HELICOPTER CAUGHT IN WIND — LOSING CONTROL!');}h.evasion=Math.max(h.evasion,1);h.dodgeSide=direction.x>0?1:-1;}}
  // The same world-space gust cone drives the existing escort owner, not a second flight loop.
  if(evacuationChapter){
@@ -5367,7 +5392,7 @@ function remove(arr,i){
   root.live.delete(o);
   root.failed||=!o.guardianOutcome;
   if(o.guardianOutcome==='redirect'||!root.kind)root.kind=o.guardianOutcome;
-  if(!root.failed&&!root.live.size&&root.kind)guardianAward(root.id,root.kind);
+  if(!root.failed&&!root.live.size&&root.kind)guardianAward(root.id,root.kind,root.redirection??null);
  }
  scene.remove(o.mesh);
  if(o.plume)scene.remove(o.plume);
@@ -5742,6 +5767,13 @@ const guardianPanel=document.getElementById('guardian-controls');
 const guardianChargeText=document.getElementById('guardian-charge');
 const guardianButtons=[...document.querySelectorAll('[data-guardian-ability]')];
 function guardianActive(){return guardianRun&&!referenceCampaignFixture&&!freeFlightMode&&!rallyLoop&&!tacticalTrialActive;}
+function startGuardianRun(enabled,seed){
+ guardianRun=enabled;
+ if(!flightProfileChosen&&!previewOptions.has('flight'))flightProfile=enabled?'assisted':'classic';
+ guardian.reset(seed);
+ guardianCheckpoint=null;guardianBriefing=null;
+ document.getElementById('guardian-results').hidden=true;
+}
 function plannedMeteorEncounter(at){
  const difficulty=readCampaignDifficulty();
  const encounter=createMeteorEncounter(at,difficulty,{opening:!referenceCampaignFixture&&!rallyLoop,physical:patrolDefense===physicalBlock});
@@ -5998,6 +6030,7 @@ function currentObjectiveProjection(){
  return objectiveProjection({wave,pendingEntries:meteorEncounter?.entries.slice(Math.max(0,meteorEncounter.entries.length-remaining))??[],liveMeteors:meteors,escortPending:secondaryEscortTimer>0,escort:evacuationChapter?.getStats(),recovery:between>0,settlement:chapterSettlement.active,satellites:orbitalTheater?.satellites??[],satellitesCleared});
 }
 function updateShowcaseObjective(dt=0,force=false){
+ if(!active||!showcaseOptIn('g07'))updateGuardianHud();
  if(!showcaseOptIn('g07'))return;
  const node=document.getElementById('g07-objective');if(!node)return;
  const show=active&&!freeFlightMode&&!trainingMissions?.isActive()&&!tacticalTrialActive&&!cinematicActive;
@@ -7316,14 +7349,11 @@ function showSettings(){
 }
 function safelyStart(){
  try{
-  guardianRun=previewOptions.get('campaign')!=='classic';
-  if(guardianRun&&!flightProfileChosen&&!previewOptions.has('flight'))flightProfile='assisted';
-  guardian.reset(crypto.getRandomValues(new Uint32Array(1))[0]);
-  guardianCheckpoint=null;guardianBriefing=null;
-  document.getElementById('guardian-results').hidden=true;
+  startGuardianRun(previewOptions.get('campaign')!=='classic',crypto.getRandomValues(new Uint32Array(1))[0]);
   reset();
   if(guardianActive()&&!playTrainingMode)saveGuardianCheckpoint();
   startFrontLoadedTutorial();
+  updateShowcaseObjective(0,true);
  }
  catch(err){
   console.error('Dragon Defense startup/reset failed:',err);
@@ -7455,7 +7485,7 @@ if(paved){
  pavementPhase=advanceGroundPhase(pavementPhase,distance);
  dragonVelY=0;dragon.position.y=PAVEMENT_HEIGHT;
 }else if(dragonLeavingRoof&&dragonStun<=0){
- const next=stepAirFlight(flightProfile,dragonVelX,dragonVelY,diveEnergy,move,rise,isBoosting,dashDirection,dragon.position.y,dt);
+ const next=stepAirFlight(flightProfile,dragonVelX,dragonVelY,diveEnergy,move,rise,isBoosting,dashDirection,dragon.position.y,dt,guardianActive());
  dragonVelX=next.x;dragonVelY=next.y;diveEnergy=next.energy;
  // Shed burst speed on recovery without locking steering or imposing a stun.
  if(flightBurst.recovering)dragonVelX=THREE.MathUtils.clamp(dragonVelX,-38,38);
@@ -8031,9 +8061,10 @@ if(m.grounded){
   powerGrid.checkMeteorInterception(m.mesh.position,m.size,flashAt,sound);
   if(m.mesh.position.y>(guardianActive()?meteorWorldTop:115)&&m.vel.y>2.0&&!m.boss){
    if(Number.isFinite(m.windPushedTime)){
-    if(m.guardianRoot)m.guardianOutcome='redirect';
-    else if(!m.isPowerup&&!m.fragment&&(m.escortThreat||guardianEndangersBlock(m.target.x,m.target.z)))
-     guardianAward('meteor:'+(m.id??m.mesh.id),'redirect');
+    const redirection={exit:'world-ceiling',position:m.mesh.position.toArray(),velocity:m.vel.toArray()};
+    if(m.guardianRoot){m.guardianOutcome='redirect';m.guardianRoot.redirection=redirection;}
+    else if(!m.guardianCollateral&&!m.isPowerup&&!m.fragment&&(m.escortThreat||guardianEndangersBlock(m.target.x,m.target.z)))
+     guardianAward('meteor:'+(m.id??m.mesh.id),'redirect',redirection);
    }
    score+=250;sessionStats.intercepts++;sound('bonus');
    cinematicFX.shock(m.mesh.position,6.0);
@@ -8049,6 +8080,8 @@ if(m.grounded){
     const t=THREE.MathUtils.clamp(shotScratchDelta.copy(h.root.position).sub(meteorStart).dot(travel)/travelSq,0,1);
     const closestPoint=shotScratchClosest.copy(meteorStart).addScaledVector(travel,t);
     if(closestPoint.distanceToSquared(h.root.position)<Math.pow(Math.max(2.5,(m.size||1)*.8+1.7),2)){
+     m.guardianCollateral=true;
+     if(m.guardianRoot)m.guardianRoot.failed=true;
      crashHelicopter(h);
      emitMeteorShrapnel(h.root.position,Math.min(3,m.size||1));
      message('METEOR STRUCK HELICOPTER!');
@@ -9716,8 +9749,7 @@ window.__DD_QA={snap,
   }),
   stageFirefighter:()=>run('stageFirefighter',()=>{ignite(0,3,3);spawnHelicopter(2);const h=helicopters[helicopters.length-1];h.root.position.set(0,16,3);return snap()}),
   start:(at=1,options={})=>run('start',()=>{
-   guardianRun=options.guardian===true;guardian.reset(options.seed??20261214);
-   guardianCheckpoint=null;guardianBriefing=null;document.getElementById('guardian-results').hidden=true;
+   startGuardianRun(options.guardian===true,options.seed??20261214);
    benchmarkProjectileContacts.length=0;setCampaignStartWave(at);reset();
    if(cinematicActive)closeChapterTransition();
    if(guardianActive())saveGuardianCheckpoint();
