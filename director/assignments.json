@@ -4228,7 +4228,7 @@
     },
     "operating_system_v3": {
       "status": "active",
-      "revision": "v3-013",
+      "revision": "v3-014",
       "owner_approval": "Owner approved consolidation and suspension of all five scheduled tasks in successor Director conversation on 2026-12-11.",
       "precedence": "V3 controls activation and resource allocation over older instructions. V2 handbook remains standing authority and continuity reference except conflicting activation instructions. Existing branch ownership, claims, read-only restrictions, resource holds, rollback and acceptance gates unchanged. No authority transfers or merges.",
       "active_roster": [
@@ -4632,6 +4632,90 @@
         "scope": "Existing DD-03 Codex session only; regular DD03 holds canonical writes upon handback, no duplicate claim, all reserves remain held. Preserve all previous regular ChatGPT and Codex contributions. No reset, force push, public promotion or automatic reactivation of other workers.",
         "priority": "All v3-013 owner requirements in registered order; use native Codex checkout, local executable tests and focused rendered evidence before CI; preserve existing rollback and successful gates; reconcile outstanding finale and workflow trigger gap; package exact-source Windows candidate and full benchmark.",
         "activation": "Owner manually submits Codex-specific prompt; confirm existing regular DD03 has ceased source-writing before editing. If unconfirmed, restrict to read-only recovery and testing until resolved."
+      },
+      "aerial_guardian_evaluation07": {
+        "status": "owner-approved full gameplay redesign; sole existing DD03 Codex implementation after stopping prior-branch writes and recovering in-flight work; owner manual activation pending",
+        "frozen_classic": {
+          "branch": "candidate/dd03-fc-playable",
+          "sha": "35a6bdf942e8f17d86c71763924caa20ff262145",
+          "package": {
+            "run": 49251728782,
+            "artifact": 16740660520
+          },
+          "video": {
+            "run": 49251728782,
+            "artifact": 16748233288
+          },
+          "acceptance": "15/16 compatibility, 24/25 video; preserved development baseline, not certified release; no further gameplay commits to classic without owner authorization",
+          "known_open": [
+            "finale final-threat-drain unresolved mesh registrations",
+            "desktop HUD/tutorial QA initialization",
+            "full campaign balance and foreground/background destruction correspondence",
+            "exact-source full video acceptance"
+          ]
+        },
+        "target": {
+          "branch": "candidate/dd03-evaluation07-aerial-guardian",
+          "base": "35a6bdf942e8f17d86c71763924caa20ff262145",
+          "claim": 7370358579,
+          "authority": "same DD03 exclusive writer sequentially retargeted; no duplicate writer or claim; no automatic merges or promotion; preserve unpublished work on recovery ref/patch before branch switch; no destructive reset; confirm actual local state and live HEAD"
+        },
+        "goal": "Deliver one cohesive, feature-complete private playable redesigned campaign in one development operation if feasible; internal short vertical slice and tests first, not a separate game or owner-facing alternative. Prioritize fun, readable agency, movement mastery, spectacular rescue, recovery and consequences; reuse existing production map, simulation, renderers, actors, assets and benchmark. No new engine or duplicate asset/map/scheduler ownership.",
+        "design": {
+          "loop": "Read telegraphed emergency -> choose priority/route and intervention -> fly/intercept/redirect/rescue -> see tangible positive outcome and earn bounded Guardian charge -> choose next response or recovery -> chapter climax and resolution. Make each decision consequential and readable; avoid compulsory busywork, repeated empty travel, stationary fire dominance and overlapping urgent tasks without fair warning.",
+          "campaign": {
+            "target_active_minutes": "20–30, tunable; five chapters rather than 15 equal survival levels; preserve internal encounter IDs/adapters where helpful but player sees missions and chapters; chapter transition after genuine objectives, not fixed elapsed time alone",
+            "chapters": [
+              {
+                "id": 1,
+                "name": "First Contact",
+                "minutes": "3–4",
+                "beats": "safe flight and single spectacular intervention, two spatially distinct threats, safe meteor redirection or fragmentation, brief recovery, school-saving climax"
+              },
+              {
+                "id": 2,
+                "name": "The Evacuation",
+                "minutes": "4–5",
+                "beats": "telegraphed landing areas, one then paired synchronized evacuation, meaningful fire/landing clearance choice, coordinated departure climax, visible saved passengers and recovery"
+              },
+              {
+                "id": 3,
+                "name": "City Under Siege",
+                "minutes": "4–6",
+                "beats": "dusk/night, fires and regional emergencies, rescue or fire suppression choice, distributed meteor threats and support aircraft, citywide impact and respite"
+              },
+              {
+                "id": 4,
+                "name": "Against All Odds",
+                "minutes": "4–6",
+                "beats": "hostile aircraft/military pressure, larger synchronized 3/4/6-ship formations, broad defended span, combined movement and abilities, heroic climax; escalation bounded and achievable"
+              },
+              {
+                "id": 5,
+                "name": "The Final Storm",
+                "minutes": "4–6",
+                "beats": "giant meteor splits, real satellite destruction and final threat drain, final rescue or school defense if compatible with existing objectives, genuine victory and city outcome epilogue"
+              }
+            ],
+            "pacing": "Use one authoritative seeded encounter director layered into/replacing existing schedule, with explicit setup/telegraph, build, complication, peak, resolution, recovery phases. Bound live urgent objectives and threat pressure by difficulty and travel time; allow tactical recovery, 5–15 seconds provisional, after real resolution; no endless waits, secretly forced damage or threat deletion. Preserve constant meteor velocities and actual lifecycle gates. Expose deterministic event trace; no mandatory midcampaign tutorial interruptions."
+          },
+          "flight": "Prioritize responsive flight, satisfying acceleration, dive speed from altitude, banking, glide, powered climb and recoverable close calls using familiar controls; tune existing flight model, do not add competing controller or force movement by arbitrary damage. Ensure camera and aim remain aligned and mobile/touch accessible. Measure purposeful travel and interception opportunities; avoid speed reward exploit.",
+          "combat": "Give existing fire, sustained breath, wind redirection, shield, gas, ram and Mega Fire distinct roles. Prefer combinations, avoid universal dominant button. Verify safe redirection by actual trajectory/impact and no collateral damage; dangerous fragments remain physical. Communicate impact forecast, priority and available options without excessive HUD clutter.",
+          "guardian_charge": "One bounded positive resource, 0–100 proposed, earned only on verified beneficial events (intercepts preventing actual threats, safe redirection, meaningful fire suppression, actual passenger escape, high-skill interception), stable IDs exactly-once, no reward for movement alone, no repeated fragment/repair farming, no double-counting, no automatic drain that punishes recovery. Spend on existing enhanced fire/area shield/flight burst with readable costs and cooldowns; base controls always usable without charge. Tune with tests and preserve separate dragon health and school support/shield semantics.",
+          "rewards": "Brief positive audiovisual cues for verified saved building/aircraft, safe redirection, rescue completion; no fake claims. Chapter results show passengers saved, physical school/block integrity, interventions and optional objectives; simple meaningful between-chapter choice of one existing enhancement (e.g. flight/precision, fire/wind, shield/rescue), no elaborate inventory or permanent grind. Persist choice during campaign, reset/retry deterministic.",
+          "consequences": "Preserve physical block integrity zero iff all eligible foreground buildings destroyed and near-one-to-one distant damage. Damage persists between chapters. Treat ordinary collateral loss or optional rescue failures as graded outcomes, not instant fail; retain clear essential school/dragon defeat and total block-loss rule until verified design decision; failed essential mission can restart from chapter checkpoint without replaying full campaign. Do not restore buildings or erase consequences silently; explicitly label replay/retry.",
+          "tutorial": "All essential cards before campaign, persistent explicit Continue, no expiry. Reuse Academy with safe interactive demonstrations and full instruction coverage, no damage/time advance while reading; no later mandatory card. Keep normal controls simple, optional reference/replay.",
+          "hud": "Prioritize current objective, urgent danger with forecast and region, available ability/charge; keep health/school/block visible and detailed telemetry secondary. Objective progress based on actual world events.",
+          "scope": "Existing architecture/urban life/meteor, synchronized rescue fleets, optional red support, continuous exits, physical damage, mirrored background, flight, military, audio, effects and finale must remain. Carry over all unfulfilled registered requirements and defects that remain relevant; map old wave contracts to new chapter contracts rather than silently drop them. No unrelated new assets or expansion until loop is playable."
+        },
+        "acceptance": {
+          "order": "1) Snapshot/verify old baseline, inspect local work, branch switch, reconcile exact outstanding tests. 2) Implement and exercise a 3–5 minute live Aerial Guardian slice internally (first contact into coordinated rescue, complete loop). 3) Extend to all five chapters and integrate remaining authorized elements in same operation. 4) Targeted local unit/browser tests and actual normal-camera gameplay inspection; then publish useful fast-forward checkpoints, exact playable package and cumulative benchmark. Do not halt at planning or slice if full implementation feasible.",
+          "functional": "All five chapters reachable and genuinely completable; no scheduler duplication, forced completion, invulnerability or test weakening. Test checkpoint/retry, accessibility, pause/reset, synchronized aircraft, distinct impacts, truthful building ledger and background ratio, finale actual threat retirement and victory, tutorial HUD initialization. Verify legacy equivalent capabilities under new campaign and preserve original branch. Add new branch to existing CI filters narrowly, no permissions/gate weakening.",
+          "experience": "Measure same-seed unattended/stationary/mobile arms across campaign, threat warning/travel feasibility, purposeful travel, ability variety, charge earned/spent, positive outcome events, objective wait times, intensity/rest distribution, actual failure reasons, completion and replay behavior. No single scripted input arm as proof of fun; human native playtest needed. Target active campaign 20–30 minutes, meaningful varied objectives and no dead air; report measured duration and deviations, not artificial timer padding.",
+          "evidence": "Reuse one in-game benchmark registry/export and hosted runner. Include normal-camera 3–5 minute continuous slice and representative/full five-chapter evidence, successful formation rescue, movement/combos/charge, recovery, physical foreground/background devastation and genuine finale. Include unassisted input arm when feasible, explicitly label staged/assisted fixtures. Run actual decoder and existing regression gates, exact source/manifest, measured renderer performance and single-extraction Windows package root PLAY-DRAGON-DEFENSE.cmd. Native owner enjoyment/visual acceptance not inferred from CI.",
+          "constraints": "One existing DD03 Codex only, all reserves held, no public promotion; use local focused validation before expensive matrices, preserve useful existing jobs and baseline artifacts; if quota or technical blocker prevents complete push, publish runnable tested increment with exact missing items and next checkpoint, never fake completion."
+        },
+        "decisions": "Five chapters, timing, Guardian charge values, recovery timing and enhancement choices are delegated Director design hypotheses, tunable from playtests. Total block-loss remains a fail rule provisionally; partial loss is graded. User has approved structural redesign, not removal of prior explicit requirements."
       }
     }
   },
