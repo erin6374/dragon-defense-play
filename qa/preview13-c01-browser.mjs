@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {completeOpeningLessons} from './campaign-lesson-input.mjs';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {installStartupDiagnostics} from './startup-diagnostics.mjs';
@@ -82,6 +83,7 @@ try{
   await page.selectOption('#graphics','mobile');
   await check('Campaign keyboard flight, Burst and aimed Gale with all three slices enabled',async()=>{
    await action('start');
+   await completeOpeningLessons(page);
    await page.keyboard.down('KeyD');await step(18);await page.keyboard.up('KeyD');
    const moved=await state();assert.ok(moved.active&&moved.velocity[0]>10);
    await page.keyboard.press('Shift');await step(5);

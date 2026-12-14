@@ -59,7 +59,7 @@ try{
    const q=window.__DD_QA,graduation=q.snap();
    if(!graduation.meteorEncounter)return graduation;
    q.advanceSimulation(120);
-   q.advanceSimulation(60);
+   q.advanceSimulation(72);
    const campaign=q.snap();
    if(!campaign.meteors.some(m=>m.stage==='parent'))throw Error('First scheduled meteor did not launch after graduation');
    return campaign;
