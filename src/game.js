@@ -4372,11 +4372,13 @@ function updateDragonWind(dt){
  for(const m of meteors){if((m.testMeteor&&!m.flightPractice)||m.grounded||!m.mesh)continue;const delta=m.mesh.position.clone().sub(origin),along=delta.dot(direction),across=delta.clone().addScaledVector(direction,-along).length();if(along>0&&along<(isGreenGale?75:43)&&across<(isGreenGale?12:5)+along*(isGreenGale?.35:.22)){m.vel.addScaledVector(direction,dt*36*galePowerMult/(1+(m.size||1)*.16));m.vel.y+=dt*(isGreenGale?65.0:8.0);m.windPushedTime=elapsed;}}
  for(const h of helicopters){if(h.crashing||!h.root)continue;const delta=h.root.position.clone().sub(origin),along=delta.dot(direction),across=delta.clone().addScaledVector(direction,-along).length();if(along>0&&along<48&&across<7+along*.35){h.root.position.addScaledVector(direction,dt*29);h.root.position.y+=dt*5;if(h.disorientTime<=0){h.disorientTime=5;h.contactTime=0;message('HELICOPTER CAUGHT IN WIND — LOSING CONTROL!');}h.evasion=Math.max(h.evasion,1);h.dodgeSide=direction.x>0?1:-1;}}
  // The same world-space gust cone drives the existing escort owner, not a second flight loop.
- if(evacuationChapter?.isActive()){
-  const escort=evacuationChapter.getStats();
-  if(escort.phase==='escort'&&escort.chopperPos?.length===3){
+ if(evacuationChapter){
+  const fleet=evacuationChapter.activeAircraft();
+  const escorts=fleet.length?fleet:evacuationChapter.isActive()?[evacuationChapter.getStats()]:[];
+  for(const escort of escorts){
+   if(escort.phase!=='escort'||escort.chopperPos?.length!==3)continue;
    const delta=new THREE.Vector3(...escort.chopperPos).sub(origin),along=delta.dot(direction),across=delta.clone().addScaledVector(direction,-along).length();
-   if(along>0&&along<48&&across<7+along*.35)evacuationChapter.applyGust({x:direction.x*dt*29,y:direction.y*dt*29+dt*5,z:direction.z*dt*29});
+   if(along>0&&along<48&&across<7+along*.35)evacuationChapter.applyGust({x:direction.x*dt*29,y:direction.y*dt*29+dt*5,z:direction.z*dt*29},escort.id);
   }
  }
  // Project the gust onto street level, independent of the dragon’s altitude.

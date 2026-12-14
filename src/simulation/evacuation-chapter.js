@@ -127,7 +127,7 @@ export function createEvacuationChapter({
   let gust = { x: 0, y: 0, z: 0 };
   const approachOrigin = new THREE.Vector3();
   const landingPoint = new THREE.Vector3();
-  let approachSeconds = 5;
+  let approachSeconds = 5, landingRetry = 0;
   const viewProjection = new THREE.Matrix4();
   const viewFrustum = new THREE.Frustum();
   const airframe = new THREE.Sphere(new THREE.Vector3(), 10);
@@ -180,7 +180,7 @@ export function createEvacuationChapter({
     aircraftId++;
     gust = { x: 0, y: 0, z: 0 };
     dir = fleetSpec?.direction ?? (runNum % 2 === 1 ? 1 : -1);
-    damage=0;lastImpact=null;contacts=new WeakSet();
+    damage=0;lastImpact=null;contacts=new WeakSet();landingRetry=0;
     const center=fleetSpec?.landingX??0, lz=fleetSpec?.landingZ??18;
     landingPoint.set(center-dir*12, support?1.5:1, lz);
     approachOrigin.set(center-dir*65, 27, lz);
@@ -236,8 +236,10 @@ export function createEvacuationChapter({
   function advanceApproach(dt) {
     // Recheck the actual road/traffic/crater footprint before committing the
     // descent. A new obstacle causes a continuous alternate approach, not a cut.
-    if(fleetSpec&&phaseTimer+dt>=approachSeconds*.82&&landingClear&&!landingClear(landingPoint.x,landingPoint.z)){
-      const next=fleetRelocate?.();
+    landingRetry=Math.max(0,landingRetry-dt);
+    if(fleetSpec&&phaseTimer+dt>=approachSeconds*.68&&landingClear&&!landingClear(landingPoint.x,landingPoint.z)){
+      const next=landingRetry===0?fleetRelocate?.():null;
+      if(landingRetry===0)landingRetry=.5;
       if(next){
         approachOrigin.copy(chopperPos);
         landingPoint.set(next.landingX-dir*12,support?1.5:1,next.landingZ??18);
@@ -578,7 +580,7 @@ export function createEvacuationChapter({
       secondsToTouchdown: phase === 'approach' ? approachSeconds - phaseTimer : null,
       departure: { active: departureTime !== null, visible: foregroundRoot.visible },
       aircraftId: fleetSpec?.id??aircraftId, retirementReason,
-      role:fleetSpec?.role??'evacuation',damage,lastImpact,
+      role:fleetSpec?.role??'evacuation',damage,lastImpact,inPlayerView,
       attitude: foregroundRoot.rotation.toArray().slice(0, 3),
       crashId: crash?.id ?? null,
       isShieldActive: active && !isSecondary && (phase === 'loading' || phase === 'escort')

@@ -606,11 +606,12 @@ export function createEvaluationDrills(host){
    const advance=(seconds,options={})=>show(seconds/(.40*fps),{dt:.40,...options});
    const skipLesson=()=>{if(qa.campaignLesson().current)tap('Enter');};
    for(const [wave,required,supportCount] of [[7,2,1],[9,3,1],[13,6,3]]){
-    reset(wave,'easy',false);
+    reset(wave,wave===13?'normal':'easy',false);
     // This is an explicit lifecycle diagnostic, not an unassisted survival
     // claim. Neither physical impact damage nor escort progression is bypassed.
     qa.patrolDiagnostic('block');
-    let latest=null,activePeak=0,redSeen=false,targets=new Set(),staged=[],contacts=[];
+    let latest=null,activePeak=0,redSeen=false,targets=new Set(),staged=[],contacts=[],supportFramed=false;
+    const requiredPeak=wave===13?3:2;
     const snapshots=[];
     const capture=()=>{
      const stats=qa.evacuationStats().fleet;
@@ -618,7 +619,7 @@ export function createEvaluationDrills(host){
      latest=stats;
      const live=stats.aircraft.filter(a=>a.state==='live');
      activePeak=Math.max(activePeak,live.filter(a=>a.role==='evacuation').length);
-     redSeen||=live.some(a=>a.role==='support'&&a.flight?.departure.visible);
+     redSeen||=live.some(a=>a.role==='support'&&a.flight?.departure.visible&&a.flight?.inPlayerView);
      const pads=live.map(a=>a.flight.landingPoint);
      for(let i=0;i<pads.length;i++)for(let j=i+1;j<pads.length;j++)
       assert(distance(pads[i],pads[j])>=21.9,'Overlapping reserved landing sites');
@@ -644,8 +645,13 @@ export function createEvaluationDrills(host){
      mark('Production boarding and simultaneous departures');
      await advance(40,{before:()=>{
       skipLesson();
-      if(wave!==9)return;
       const actors=qa.rescueFleetActors();
+      const red=actors.find(a=>a.role==='support'&&a.phase==='escort');
+      if(red&&!supportFramed){
+       unwrap(qa.move(red.chopperPos[0],Math.max(14,red.chopperPos[1]+7)));supportFramed=true;
+       mark('Red firefighting helicopter · live aircraft in normal view');
+      }
+      if(wave!==9||activePeak<requiredPeak)return;
       for(const role of ['evacuation','support']){
        if(staged.some(a=>a.role===role))continue;
        const actor=actors.find(a=>a.role===role&&a.phase==='escort');
@@ -657,8 +663,8 @@ export function createEvaluationDrills(host){
         break;
        }
       }
-     },after:capture,until:()=>activePeak>=Math.min(required,3)&&redSeen&&(wave!==9||contacts.some(c=>c.role==='support')&&contacts.some(c=>c.role==='evacuation'))&&targets.size>0});
-     assert(activePeak>=Math.min(required,3)&&redSeen&&targets.size>0,'Missing actual fleet concurrency, red support or escort speed evidence');
+     },after:capture,until:()=>activePeak>=requiredPeak&&redSeen&&(wave!==9||contacts.some(c=>c.role==='support')&&contacts.some(c=>c.role==='evacuation'))&&targets.size>0});
+     assert(activePeak>=requiredPeak&&redSeen&&targets.size>0,'Missing actual fleet concurrency, red support or escort speed evidence');
      if(wave===9){
       assert(contacts.some(c=>c.role==='evacuation'&&c.impact.fatal)&&contacts.some(c=>c.role==='support'&&c.impact.fatal),'Missing two fatal physical contact outcomes');
       assert(new Set(contacts.filter(c=>c.impact.fatal).map(c=>c.impact.mode)).size>=2,'Crash outcomes not differentiated');

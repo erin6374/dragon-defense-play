@@ -1,0 +1,59 @@
+name: DD03 E06-RESCUE-05 focused browser and video
+on:
+  push:
+    branches: [candidate/dd03-fc-playable]
+    paths:
+      - 'src/simulation/rescue-fleet*.js'
+      - 'src/simulation/evacuation-chapter.js'
+      - 'src/core/evaluation-drills.js'
+      - 'qa/dd03-rescue-fleet.mjs'
+      - '.github/workflows/dd03-rescue-fleet.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rescue:
+    if: github.ref == 'refs/heads/candidate/dd03-fc-playable'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        evidence: [browser, video]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare exact source
+        run: |
+          node tests/rescue-fleet.test.mjs
+          npm install --prefix "$RUNNER_TEMP/dd03" --no-save playwright-core@1.56.1
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/dd03/node_modules/playwright-core/index.mjs" >> "$GITHUB_ENV"
+          python tools/package-integration-preview.py --output "$RUNNER_TEMP/package" --extract "$RUNNER_TEMP/game"
+          mkdir -p qa-output/rescue
+      - name: Execute actual game and render evidence
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/game" > qa-output/rescue/server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in {1..40}; do
+            if curl -fsS http://127.0.0.1:8765/PACKAGE-MANIFEST.json >/dev/null; then break; fi
+            sleep 1
+          done
+          if [ "${{ matrix.evidence }}" = browser ]; then
+            node qa/dd03-rescue-fleet.mjs 'http://127.0.0.1:8765/?c02=1' "$GITHUB_SHA" qa-output/rescue
+          else
+            node qa/dd03-evaluation-video.mjs 'http://127.0.0.1:8765/?c02=1' "$GITHUB_SHA" qa-output/rescue rescue-fleet
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rescue-fleet-${{ matrix.evidence }}-${{ github.sha }}
+          path: qa-output/rescue/
+          if-no-files-found: warn

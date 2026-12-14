@@ -32,7 +32,7 @@ export function createFleetEvacuationChapter(options) {
   activeAircraft(){return [fleet,...retained].filter(Boolean).flatMap(f=>f.activeActors().map(({spec,actor})=>({...actor.getStats(),role:spec.role,id:spec.id})));},
   isActive:()=>legacy.isActive()||!!fleet?.isActive(),
   isSecondaryActive:()=>legacy.isSecondaryActive()||!!(fleet?.isActive()&&options.fleetWave?.()!==3),
-  applyGust:impulse=>view().applyGust(impulse),
+  applyGust:(impulse,id)=>id?(fleet?.actorFor(id)??retained.map(f=>f.actorFor(id)).find(Boolean))?.applyGust(impulse):view().applyGust(impulse),
   presentApproach:dt=>view().presentApproach(dt),
   crashChopper:()=>view().crashChopper(),safeEscape:allow=>view().safeEscape(allow),
   inPlayerView:()=>view().inPlayerView(),

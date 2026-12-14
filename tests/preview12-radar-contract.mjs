@@ -17,6 +17,7 @@ function runRadarTests(warningSource,gameSource){
  const active=true,paused=false,tacticalTrialActive=false,chapterSettlement={active:false};
  const meteorAlert={},meteorAlertTitle={},meteorAlertTiming={},meteorEncounter={clock:0,barrages:[]},isChapterEnd=()=>false;
  const radarCanvas={width:720,height:112};
+ const evacuationChapter={getStats:()=>({}),activeAircraft:()=>[]};
  let incoming=null;const meteorBarrageWarning=()=>incoming;
  const setHudText=(node,text)=>{node.textContent=text;};
  const trainingMissions={isActive:()=>training},impactMarker=null,dragon={position:{x:0,y:10}},neighborhood={school,targetBuildings:[],inspectionBounds:{minX:-220,maxX:220},park13:{collisionParcels:[]}};
