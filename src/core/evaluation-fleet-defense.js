@@ -5,7 +5,7 @@ import {leadDefenseTarget} from '../simulation/defense-zone.js';
 // passenger, life, shield or completion state. No use in ordinary gameplay.
 export function createFleetDefenseDriver({qa,camera,renderer,onAction=()=>{}}){
  let targetId=null,nextPower=0,nextShot=0,lastView=-Infinity;
- const framed=new Set(),lastFrames=new Map(),visibleDepartures=new Set(),pickups=new Set();
+ const lastFrames=new Map(),visibleDepartures=new Set(),pickups=new Set();
  let shots=0,positionAssists=0,departurePeak=0;
  const vec=()=>camera.position.clone();
  function position(x,y){
@@ -23,11 +23,11 @@ export function createFleetDefenseDriver({qa,camera,renderer,onAction=()=>{}}){
   for(const type of ['keydown','keyup'])window.dispatchEvent(new KeyboardEvent(type,{code:'Space',key:' ',bubbles:true}));
   shots++;nextShot=now+.12;return true;
  }
- function step(){
+ function step({excludedAircraft=[]}={}){
   const state=qa.snap();if(!state.active)return;
   if(qa.campaignLesson().current){document.getElementById('campaign-lesson-skip')?.click();return;}
   const now=state.elapsed,actors=qa.rescueFleetActors();
-  const airborne=state.meteors.filter(m=>!m.grounded&&!m.crunching&&!m.powerup&&m.hp>0&&m.y>3);
+  const airborne=state.meteors.filter(m=>!m.grounded&&!m.crunching&&!m.powerup&&m.hp>0&&m.y>3&&!excludedAircraft.includes(m.escortAircraftId));
   const required=actors.filter(a=>a.role==='evacuation'&&a.phase==='escort');
   const risk=m=>{
    const actor=required.find(a=>a.id===m.escortAircraftId);
@@ -39,12 +39,12 @@ export function createFleetDefenseDriver({qa,camera,renderer,onAction=()=>{}}){
   const departing=actors.filter(a=>a.role==='evacuation'&&a.departure.active&&a.departure.visible);
   departurePeak=Math.max(departurePeak,departing.length);
   // Prioritize at least one actual camera observation of every safe departure.
-  const unfilmed=departing.find(a=>!framed.has(a.id));
-  if(unfilmed&&now-lastView>.22){
+  const unfilmed=departing.find(a=>!visibleDepartures.has(a.id));
+  if(unfilmed&&(now-lastView>.22||lastFrames.get(unfilmed.id)?.inView)){
    const nearby=departing.filter(a=>Math.abs(a.chopperPos[0]-unfilmed.chopperPos[0])<95);
    const x=nearby.reduce((sum,a)=>sum+a.chopperPos[0],0)/nearby.length;
    position(x,unfilmed.chopperPos[1]+4);
-   framed.add(unfilmed.id);onAction({kind:'departure-camera',aircraft:unfilmed.id,elapsed:now});return;
+   onAction({kind:'departure-camera',aircraft:unfilmed.id,elapsed:now});return;
   }
   let target=airborne.find(m=>m.id===targetId);
   if(!target||risk(target)>risk(airborne[0]??target)+2)target=airborne[0];
