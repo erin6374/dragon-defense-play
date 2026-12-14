@@ -262,7 +262,7 @@ body #model-status, body #game-build { display: none; }
 #campaign-lesson-text { margin: .2rem 0 .5rem; }
 .campaign-lesson-controls { display: flex; justify-content: flex-end; gap: .5rem; }
 .campaign-lesson-controls button { min-height: 2.4rem; padding-inline: .75rem; }
-body.campaign-lesson-active #mobile-controls { visibility: hidden; }
+body.campaign-lesson-active :is(#mobile-controls, #dd-evac-notice, #toast) { visibility: hidden; }
 @media (pointer: coarse), (max-width: 600px) {
   #campaign-lesson { bottom: max(.5rem, env(safe-area-inset-bottom)); font-size: .875rem; }
   .campaign-lesson-controls button { min-height: 44px; }

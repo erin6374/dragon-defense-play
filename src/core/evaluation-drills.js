@@ -167,6 +167,7 @@ export function createEvaluationDrills(host){
    mark('Wave 3 · Broad Street evacuation');
    const approach=await cut('rescue-arrival',2);
    const landing=await cut('rescue-landing',20);
+   assert(approach.first.view[1]>=40&&approach.first.view[2]<=65,'The Chinook approach camera is behind the foreground buildings');
    assert(approach.first.subject===landing.first.subject&&distance(approach.first.position,approach.last.position)>10&&
     landing.first.position[1]>2&&landing.last.position[1]<1.1&&qa.evacuationStats().phase==='loading',
     'No continuous approach and actual Broad Street touchdown by the same Chinook');

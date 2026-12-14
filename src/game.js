@@ -3997,7 +3997,8 @@ scene.add(targetingReticle);
 const lessonPanel=document.getElementById('campaign-lesson');
 const lessonPause=document.getElementById('campaign-lesson-pause');
 const lessonSkip=document.getElementById('campaign-lesson-skip');
-const lessonCamera=new THREE.PerspectiveCamera(48,1,.5,camera.far);
+const lessonFov=48;
+const lessonCamera=new THREE.PerspectiveCamera(lessonFov,1,.5,camera.far);
 const lessonProjection=new THREE.Vector3();
 let referenceCampaignFixture=previewOptions.get('qa')==='1'&&previewOptions.get('campaignFixture')==='reference';
 let nextCampaignLessonAt=0;
@@ -4061,11 +4062,11 @@ function pollCampaignLesson(){
   if(phase==='approach'&&unseen('rescue-arrival')){
    const direction=Math.cos(aircraft.rotation.y);
    const center=aircraft.position.clone().add(new THREE.Vector3(direction*19,-7,0));
-   return cut('rescue-arrival',center,[0,7,78],aircraft,aircraftId,dt=>evacuationChapter.presentApproach(dt));
+   return cut('rescue-arrival',center,[8,26,42],aircraft,aircraftId,dt=>evacuationChapter.presentApproach(dt));
   }
   if(unseen('rescue-landing')&&(phase==='loading'||phase==='approach'&&secondsToTouchdown<=1.4)){
-   const center=new THREE.Vector3(...landingPoint).add(new THREE.Vector3(0,4,0));
-   return cut('rescue-landing',center,[12,9,36],aircraft,aircraftId,dt=>evacuationChapter.presentApproach(dt));
+   const center=new THREE.Vector3(...landingPoint).add(new THREE.Vector3(0,2,0));
+   return cut('rescue-landing',center,[24,20,35],aircraft,aircraftId,dt=>evacuationChapter.presentApproach(dt));
   }
  }
  if(unseen('supply')){
@@ -8180,6 +8181,9 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  const lesson=campaignOnboarding.current;
  if(lesson&&lessonCamera.aspect!==camera.aspect){
   lessonCamera.aspect=camera.aspect;
+  const halfAngle=THREE.MathUtils.degToRad(lessonFov/2);
+  const horizontalFit=Math.max(1,.88/camera.aspect);
+  lessonCamera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(halfAngle)*horizontalFit));
   lessonCamera.updateProjectionMatrix();
  }
  const renderCamera=captureCamera||(lesson?lessonCamera:camera);
@@ -8196,7 +8200,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
   if(visible)showcaseDisaster.update(active&&!paused?cameraDt:0,{camera:renderCamera,darkness:displayedDarkness,meteors,fires:schoolFire,craters,buildings:neighborhood.targetBuildings,northBroadEntries:northBroadModels.entries,schoolDamage,wave});
  }
  t044Architecture.update(renderCamera);
- expandedArchitecture.update(renderCamera,performanceLab.isEnabled('backgroundBuildings'),{darkness:displayedDarkness,brownout:powerGrid?powerGrid.getBrownoutFactor():1,visualPreset,t04Weight:worldLook.weight,hazeColor:scene.fog.color,forceWestCorridor:previewOptions.get('westCorridor')==='1',...(adaptiveFrame?{apertureEnabled:adaptivePose.apertureEnabled,minAlpha:adaptivePose.minAlpha,apertureWeight:adaptivePose.apertureWeight,outlinesVisible:adaptivePose.outlinesVisible,allowProtectSideView:adaptivePose.allowProtectSideView}:{apertureEnabled:true,minAlpha:0,apertureWeight:1,outlinesVisible:false})});
+ expandedArchitecture.update(renderCamera,performanceLab.isEnabled('backgroundBuildings'),{darkness:displayedDarkness,brownout:powerGrid?powerGrid.getBrownoutFactor():1,visualPreset,t04Weight:worldLook.weight,hazeColor:scene.fog.color,forceWestCorridor:previewOptions.get('westCorridor')==='1',...(adaptiveFrame&&!lesson?{apertureEnabled:adaptivePose.apertureEnabled,minAlpha:adaptivePose.minAlpha,apertureWeight:adaptivePose.apertureWeight,outlinesVisible:adaptivePose.outlinesVisible,allowProtectSideView:adaptivePose.allowProtectSideView}:{apertureEnabled:true,minAlpha:0,apertureWeight:1,outlinesVisible:false})});
  if(showcaseUrban){
   const visible=!trainingMissions?.isActive()&&!subwayCamActive&&!basementCamActive&&performanceLab.isEnabled('traffic');
   showcaseUrban.setEnabled(visible);

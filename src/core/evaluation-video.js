@@ -54,7 +54,7 @@ export function createEvidenceCanvas({software=false,renderer}={}) {
    ctx.drawImage(radar,x,y,w,h);
   }
   const labels=['#dd-evac-notice','#toast','#dd-t01-status','#cinematic-chapter']
-   .map(selector=>document.querySelector(selector)).filter(node=>node?.getClientRects().length).map(concise);
+   .map(selector=>document.querySelector(selector)).filter(node=>node?.getClientRects().length&&getComputedStyle(node).visibility!=='hidden').map(concise);
   const alert=labels.find(Boolean);
   if(alert)paintLines([alert],left,54,right-left);
   const lesson=document.getElementById('campaign-lesson');
