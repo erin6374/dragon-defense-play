@@ -4602,7 +4602,7 @@
         "activation": "Owner manually submits continuation to existing regular DD03. If cessation unconfirmed, read-only source review and separately applicable patches/tests only. Publish exact checkpoint and executed tests/CI and artifacts to issue #8."
       },
       "owner_playtest_20261214_synchronized_rescue_destruction_tutorials": {
-        "status": "owner-directed next implementation; sole existing regular DD03, manual activation; Codex and reserves held",
+        "status": "owner-directed next implementation; existing DD03 Codex sole writer after conditional sequential handback and manual activation; regular DD03 and reserves held from canonical writes",
         "base": "2a50ba96031723c5b354c24c0e29801940ccad71",
         "claim": 7370358579,
         "previous_acceptance_receipt": 7691709613,
@@ -4621,6 +4621,17 @@
           "acceptance": "Actual browser and rendered normal-camera evidence of 1/2/3+ simultaneous takeoffs, shared direction and widening defended span, independently vulnerable aircraft, physical pickups/escapes and crash/blocked pad cases; exact per-owner damage ledger and zero gate tests including 1 surviving building, partial damage and duplicate prevention; early/mid/late background severity checkpoints and non-interceptable distant impacts; tutorial persistent waiting, explicit Continue, mobile/restart and no late automatic cards. Retain prior finale diagnosis and Windows/full-video acceptance. No new public release until reviewed."
         },
         "interpretations": "Equal weights and fractional structural integrity, synchronized takeoff tolerance, background lag/tolerance and tutorial preview format are Director proposals, not owner-set numbers; test and adjust with owner. 'Zero block destruction' interpreted as zero remaining block integrity (100% destruction)."
+      },
+      "codex_restoration_v3_013": {
+        "owner_report": "New Codex resources available; v3-013 regular ChatGPT prompt not submitted; owner requests conversion to Codex operation.",
+        "status": "conditional sequential handback authorized; activation pending; verify regular DD03 source-writing stopped and preserve unpublished contributions before canonical writes",
+        "canonical": "2a50ba96031723c5b354c24c0e29801940ccad71",
+        "branch": "candidate/dd03-fc-playable",
+        "claim": 7370358579,
+        "requirements_receipt": 7692190307,
+        "scope": "Existing DD-03 Codex session only; regular DD03 holds canonical writes upon handback, no duplicate claim, all reserves remain held. Preserve all previous regular ChatGPT and Codex contributions. No reset, force push, public promotion or automatic reactivation of other workers.",
+        "priority": "All v3-013 owner requirements in registered order; use native Codex checkout, local executable tests and focused rendered evidence before CI; preserve existing rollback and successful gates; reconcile outstanding finale and workflow trigger gap; package exact-source Windows candidate and full benchmark.",
+        "activation": "Owner manually submits Codex-specific prompt; confirm existing regular DD03 has ceased source-writing before editing. If unconfirmed, restrict to read-only recovery and testing until resolved."
       }
     }
   },
