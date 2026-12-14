@@ -82,6 +82,7 @@ try{
    if(support)assert.ok(result.redSeen,'No live red support actor');
    assert.ok(result.finished,'Required aircraft never completed genuine retirement gate: '+JSON.stringify(result.terminal));
    const launch=result.latest.release;
+   assert.ok(launch,'No shared takeoff release observed');
    if(launch){
     const formation=result.latest.aircraft.filter(row=>launch.ids.includes(row.id));
     assert.equal(new Set(formation.map(row=>row.flight.takeoffAt)).size,1,'Surviving transports did not take off on one tick');
@@ -91,6 +92,7 @@ try{
    if(wave===7||wave===13){
     assert.ok(result.latest.escaped>=2,'Fewer than two actual successful passenger evacuations');
     assert.ok(result.defense.pickups.length>=2&&result.defense.visibleDepartures.length>=2,'Missing actual boarding or continuous visible departures');
+    assert.ok(result.defense.visibleTakeoffs.length>=2,'Missing player-camera evidence of synchronized takeoff');
     assert.ok(result.interceptions.length>0,'No projectile interception of an escort meteor');
     assert.ok(result.latest.aircraft.filter(a=>a.outcome==='escaped'&&a.role==='evacuation').every(a=>a.flight.pickupCompleted&&a.flight.boardedCount===a.flight.boardingCapacity),'Escape credited without actual boarding');
    }

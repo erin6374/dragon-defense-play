@@ -720,8 +720,12 @@ export function createEvaluationDrills(host){
         break;
        }
       }
-     },after:capture,until:()=>activePeak>=requiredPeak&&redSeen&&(wave!==9||contacts.some(c=>c.role==='support')&&contacts.some(c=>c.role==='evacuation'))&&targets.size>0});
+     },after:capture,until:()=>latest?.release&&activePeak>=requiredPeak&&redSeen&&(wave!==9||contacts.some(c=>c.role==='support')&&contacts.some(c=>c.role==='evacuation'))&&targets.size>0});
      assert(activePeak>=requiredPeak&&redSeen&&targets.size>0,'Missing actual fleet concurrency, red support or escort speed evidence');
+     const launched=latest?.release,formation=latest?.aircraft.filter(a=>launched?.ids.includes(a.id));
+     assert(launched&&formation.length>=2&&new Set(formation.map(a=>a.flight.takeoffAt)).size===1&&
+      formation.every(a=>a.flight.pickupCompleted&&a.flight.direction===launched.direction),'No synchronized passenger fleet');
+     assert(new Set(formation.map(a=>a.flight.departureZ)).size===formation.length,'Departure lanes overlap');
      if(wave===9){
       assert(contacts.some(c=>c.role==='evacuation'&&c.impact.fatal)&&contacts.some(c=>c.role==='support'&&c.impact.fatal),'Missing two fatal physical contact outcomes');
       assert(new Set(contacts.filter(c=>c.impact.fatal).map(c=>c.impact.mode)).size>=2,'Crash outcomes not differentiated');
@@ -732,7 +736,8 @@ export function createEvaluationDrills(host){
      results.push({wave,required,supportCount,activePeak,redSeen,escortThreats:targets.size,contacts,staged,latest});
     }finally{qa.patrolDiagnostic(false);release();}
    }
-   return {results,assistance:'Easy, block defeat suppressed for observation; player inspection positions and two moving-rock fixtures disclosed; production aircraft flight, contacts and wrecks unchanged'};
+   assert(results.every((row,index)=>index===0||row.latest.release.span>results[index-1].latest.release.span),'The defended area did not widen');
+   return {results,assistance:'Easy W7 and W9, Normal W13; block defeat suppressed for observation; player inspection positions and two moving-rock fixtures disclosed; production aircraft flight, contacts and wrecks unchanged'};
   },
   async 'rescue-success'({show,mark,trace}){
    reset(7,'easy',false);
@@ -757,6 +762,7 @@ export function createEvaluationDrills(host){
     const evidence=driver.evidence();
     const interceptions=qa.combatEvidence().contacts.filter(c=>c.escort&&c.hp<=0);
     assert(fleet?.completed&&fleet.escaped===2&&fleet.crashed===0,'Two genuine successful passenger evacuations not completed');
+    assert(fleet.release?.ids.length===2&&evidence.visibleTakeoffs.length===2,'The synchronized launch was not observed through the player camera');
     assert(peak>=2&&evidence.pickups.length===2&&evidence.visibleDepartures.length===2,'Missing concurrent pickups or continuous visible departures');
     assert(interceptions.length>0,'No actual escort projectile interception');
     assert(!qa.snap().encounterGates.escort,'Required fleet completion did not release gate');

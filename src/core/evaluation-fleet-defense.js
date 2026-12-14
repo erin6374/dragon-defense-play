@@ -5,7 +5,7 @@ import {leadDefenseTarget} from '../simulation/defense-zone.js';
 // passenger, life, shield or completion state. No use in ordinary gameplay.
 export function createFleetDefenseDriver({qa,camera,renderer,onAction=()=>{}}){
  let targetId=null,nextPower=0,nextShot=0,lastView=-Infinity;
- const lastFrames=new Map(),visibleDepartures=new Set(),pickups=new Set();
+ const lastFrames=new Map(),visibleDepartures=new Set(),visibleTakeoffs=new Set(),pickups=new Set();
  let shots=0,positionAssists=0,departurePeak=0;
  const vec=()=>camera.position.clone();
  function position(x,y){
@@ -29,6 +29,14 @@ export function createFleetDefenseDriver({qa,camera,renderer,onAction=()=>{}}){
   const now=state.elapsed,actors=qa.rescueFleetActors();
   const airborne=state.meteors.filter(m=>!m.grounded&&!m.crunching&&!m.powerup&&m.hp>0&&m.y>3&&!excludedAircraft.includes(m.escortAircraftId));
   const required=actors.filter(a=>a.role==='evacuation'&&a.phase==='escort');
+  const lifting=required.find(a=>a.takeoffAt!=null&&now-a.takeoffAt<5&&!visibleTakeoffs.has(a.id));
+  if(lifting){
+   if(now-lastView>.16||lastFrames.get(lifting.id)?.inView){
+    position(lifting.chopperPos[0],Math.max(14,lifting.chopperPos[1]+7));
+    onAction({kind:'formation-camera',aircraft:lifting.id,elapsed:now});
+   }
+   return;
+  }
   const risk=m=>{
    const actor=required.find(a=>a.id===m.escortAircraftId);
    if(actor)return Math.max(0,(m.y-actor.chopperPos[1])/Math.max(1,-m.vy))*0.6;
@@ -74,13 +82,16 @@ export function createFleetDefenseDriver({qa,camera,renderer,onAction=()=>{}}){
    const s=row.flight;if(!s||row.role!=='evacuation')continue;
    if(s.pickupCompleted&&s.boardedCount===s.boardingCapacity&&s.boardedCount>0)pickups.add(row.id);
    const prior=lastFrames.get(row.id);
+   const moving=prior&&elapsed>prior.elapsed&&Math.hypot(...s.chopperPos.map((v,i)=>v-prior.position[i]))>.01;
+   const lifting=s.phase==='escort'&&s.takeoffAt!=null&&elapsed-s.takeoffAt<5;
+   if(lifting&&s.inPlayerView&&prior?.inView&&prior.lifting&&moving)visibleTakeoffs.add(row.id);
    if(s.departure.active&&s.departure.visible&&s.inPlayerView){
-    if(prior?.visible&&prior.inView&&prior.departing&&elapsed>prior.elapsed&&Math.hypot(...s.chopperPos.map((v,i)=>v-prior.position[i]))>.01)visibleDepartures.add(row.id);
+    if(prior?.visible&&prior.inView&&prior.departing&&moving)visibleDepartures.add(row.id);
    }
    if(prior?.departing&&s.departure.active&&!s.departure.visible)throw Error('Aircraft vanished during active departure '+row.id);
    if(row.outcome==='escaped'&&row.state==='retired'&&s.retirementReason!=='outside-player-view')throw Error('Escaped aircraft retired without frustum exit '+row.id);
-   lastFrames.set(row.id,{position:s.chopperPos,elapsed,visible:s.departure.visible,inView:s.inPlayerView,departing:s.departure.active});
+   lastFrames.set(row.id,{position:s.chopperPos,elapsed,visible:s.departure.visible,inView:s.inPlayerView,departing:s.departure.active,lifting});
   }
  }
- return {step,observe,evidence:()=>({shots,positionAssists,pickups:[...pickups],visibleDepartures:[...visibleDepartures],departurePeak})};
+ return {step,observe,evidence:()=>({shots,positionAssists,pickups:[...pickups],visibleTakeoffs:[...visibleTakeoffs],visibleDepartures:[...visibleDepartures],departurePeak})};
 }

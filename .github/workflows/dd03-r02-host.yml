@@ -34,6 +34,7 @@ jobs:
           if [ "$GITHUB_REF_NAME" = 'candidate/dd03-fc-playable' ]; then
             node --experimental-default-type=module tests/gp01-defeat-aftermath.mjs
             node tests/integration-preview-regressions.mjs
+            node --import ./tests/three-vendor-hook.mjs --test tests/physical-block.test.mjs
             node --experimental-default-type=module tests/dd07-meteor-geometry.mjs
             node --experimental-default-type=module tests/dd07-meteor-trajectory-v2.mjs
             node --experimental-default-type=module tests/dd07-meteor-finale-contracts.mjs

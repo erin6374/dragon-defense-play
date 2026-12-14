@@ -99,6 +99,11 @@ def main():
         raise SystemExit("Tracked checkout must be clean")
     commit = git("rev-parse", "HEAD").decode().strip()
     info = json.loads((ROOT / "build-info.json").read_text(encoding="utf-8"))
+    runtime_info = (ROOT / "src/core/build-info.js").read_text(encoding="utf-8")
+    for field in ("version", "build"):
+        value = re.search(rf'"{field}"\s*:\s*("[^"]+")', runtime_info)
+        if not value or json.loads(value[1]) != info[field]:
+            raise SystemExit(f"Runtime {field} must match build-info.json")
     version = info["version"]
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+-integration\.[0-9]+", version):
         raise SystemExit("Unexpected integration version")

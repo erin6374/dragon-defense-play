@@ -42,6 +42,7 @@ jobs:
         run: |
           node tests/manifest-retry.test.mjs
           node tests/rescue-fleet.test.mjs
+          node --import ./tests/three-vendor-hook.mjs --test tests/synchronized-evacuation.test.mjs
           npm install --prefix "$RUNNER_TEMP/dd03" --no-save playwright-core@1.56.1
           echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/dd03/node_modules/playwright-core/index.mjs" >> "$GITHUB_ENV"
           python tools/package-integration-preview.py --output "$RUNNER_TEMP/package" --extract "$RUNNER_TEMP/game"

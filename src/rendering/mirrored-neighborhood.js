@@ -8,6 +8,7 @@ export function createMirroredNeighborhood(THREE){
  const texture=new THREE.DataTexture(pixels,SIZE,SIZE,THREE.RedFormat);
  texture.minFilter=texture.magFilter=THREE.NearestFilter;
  texture.needsUpdate=true;
+ const active={value:false};
  let total=0,damage=0,reserved=0,impacts=0;
 
  function register(x,z,height){
@@ -43,7 +44,7 @@ export function createMirroredNeighborhood(THREE){
   reserved=Math.max(0,reserved-cell.flight*cell.count);
   damage+=cell.flight*cell.count;
   cell.damage=Math.min(1,cell.damage+cell.flight);
-  cell.flight=0;impacts++;animating.add(cell);
+  cell.flight=0;impacts++;active.value=true;animating.add(cell);
   return true;
  }
  function step(dt){
@@ -57,6 +58,7 @@ export function createMirroredNeighborhood(THREE){
  function reset(){
   for(const cell of cells.values())cell.damage=cell.shown=cell.flight=0;
   animating.clear();pixels.fill(0);texture.needsUpdate=true;
+  active.value=false;
   damage=reserved=impacts=0;
  }
  function patch(material){
@@ -66,22 +68,25 @@ export function createMirroredNeighborhood(THREE){
   material.onBeforeCompile=function(shader,renderer){
    compile.call(this,shader,renderer);
    shader.uniforms.ddNeighborhood={value:texture};
-   shader.vertexShader='uniform sampler2D ddNeighborhood;\nvarying float ddDistrictDamage;\n'+shader.vertexShader
+   shader.uniforms.ddMirroredActive=active;
+   shader.vertexShader='uniform sampler2D ddNeighborhood;\nuniform bool ddMirroredActive;\nvarying float ddDistrictDamage;\n'+shader.vertexShader
     .replace('#include <project_vertex>',`#include <project_vertex>
-     vec4 ddDistrictLocal = vec4(transformed, 1.0);
-     #ifdef USE_INSTANCING
-      ddDistrictLocal = instanceMatrix * ddDistrictLocal;
-     #endif
-     vec4 ddDistrictWorld = modelMatrix * ddDistrictLocal;
-     vec2 ddCell = floor((ddDistrictWorld.xz - vec2(${MIN_X}.0,${MIN_Z}.0)) / ${CELL}.0);
-     vec2 ddUV = (ddCell + 0.5) / ${SIZE}.0;
      ddDistrictDamage = 0.0;
-     if (ddDistrictWorld.z < ${REAR}.0 && all(greaterThan(ddUV, vec2(0.0))) && all(lessThan(ddUV, vec2(1.0)))) {
-      ddDistrictDamage = texture2D(ddNeighborhood, ddUV).r;
-      float ddHeight = max(0.0, ddDistrictWorld.y + 0.58);
-      float ddDrop = ddHeight * ddDistrictDamage * (0.91 + 0.075 * sin(ddDistrictWorld.x * 0.43 + ddDistrictWorld.z * 0.22));
-      mvPosition += viewMatrix * vec4(0.0, -ddDrop, 0.0, 0.0);
-      gl_Position = projectionMatrix * mvPosition;
+     if (ddMirroredActive) {
+      vec4 ddDistrictLocal = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+       ddDistrictLocal = instanceMatrix * ddDistrictLocal;
+      #endif
+      vec4 ddDistrictWorld = modelMatrix * ddDistrictLocal;
+      vec2 ddCell = floor((ddDistrictWorld.xz - vec2(${MIN_X}.0,${MIN_Z}.0)) / ${CELL}.0);
+      vec2 ddUV = (ddCell + 0.5) / ${SIZE}.0;
+      if (ddDistrictWorld.z < ${REAR}.0 && all(greaterThan(ddUV, vec2(0.0))) && all(lessThan(ddUV, vec2(1.0)))) {
+       ddDistrictDamage = texture2D(ddNeighborhood, ddUV).r;
+       float ddHeight = max(0.0, ddDistrictWorld.y + 0.58);
+       float ddDrop = ddHeight * ddDistrictDamage * (0.91 + 0.075 * sin(ddDistrictWorld.x * 0.43 + ddDistrictWorld.z * 0.22));
+       mvPosition += viewMatrix * vec4(0.0, -ddDrop, 0.0, 0.0);
+       gl_Position = projectionMatrix * mvPosition;
+      }
      }`);
    shader.fragmentShader='varying float ddDistrictDamage;\n'+shader.fragmentShader
     .replace('#include <color_fragment>',`#include <color_fragment>

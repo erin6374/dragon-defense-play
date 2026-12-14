@@ -173,7 +173,8 @@ async function verifyChapter(id){
     window.__DD_AUDIO.isMuted(),window.__DD_AUDIO.isMusicMuted(),window.__DD_AUDIO.isSfxMuted()
    ]),[false,true,true]);
   }
-  const clip=await decode(archive,row.video,id.startsWith('onboarding')?20:2,row.traces.audioMix);
+  const minimumFrames=id.startsWith('onboarding')||['tutorial-frontload','block-disaster','finale','rescue-success'].includes(id)?20:2;
+  const clip=await decode(archive,row.video,minimumFrames,row.traces.audioMix);
   return clip;
  }finally{await page.close();}
 }

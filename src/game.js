@@ -6450,6 +6450,7 @@ function toggleFreeFlight(enable){
   // clean defense session instead of resuming stale/empty wave state.
   toggleDragon(true);
   reset();
+  startFrontLoadedTutorial();
   message('⚔️ STANDARD DEFENSE — NEW CAMPAIGN SESSION');
  }
 }
@@ -9427,6 +9428,9 @@ window.__DD_QA={snap,
    return result;
   }),
   stageZeroBlockMeteorDamage:()=>run('stageZeroBlockMeteorDamage',()=>{
+   const previousPatrol=patrolDefense;
+   patrolDefense=legacyPatrolDefense;
+   try{
    for(const building of neighborhood.targetBuildings)building.damage=1;
    const near=neighborhood.targetBuildings.find(building=>building.background&&building.z<DEFENSE_REAR_Z&&containsParcel(building,building.x,building.z));
    if(!near)throw Error('No valid near background parcel for zero-block test');
@@ -9449,6 +9453,7 @@ window.__DD_QA={snap,
    renderer.render(scene,camera);
    return {health:neighborhoodHealth(),incoming:incoming.length,nearDamage:near.damage,beforeImpact,afterImpact,settled:district.stats(),
     png:renderer.domElement.toDataURL('image/png')};
+   }finally{patrolDefense=previousPatrol;}
   }),
   qaSettleAtmosphere:()=>run('qaSettleAtmosphere',()=>{
    // QA-only: jump to the exact established wave day/night state so staged
