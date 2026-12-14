@@ -98,7 +98,7 @@ async function verifyFullExport(){
  const failures=[];
  page.on('pageerror',error=>failures.push(String(error)));
  page.on('console',message=>{
-  if(message.text().startsWith('Evaluation06 '))console.log(message.text());
+  if(/^Evaluation0[67] /.test(message.text()))console.log(message.text());
  });
  const full=await evidence(page,'full',address);
  const report=parse(full,'report.json'),index=parse(full,'chapter-index.json');
@@ -144,7 +144,7 @@ async function verifyChapter(id){
  const selected=selectEvaluationScenarios('individual',id,'panel');
  const page=await browser.newPage({viewport,serviceWorkers:'block'});
  page.on('console',message=>{
-  if(message.text().startsWith('Evaluation06 '))console.log(message.text());
+  if(/^Evaluation0[67] /.test(message.text()))console.log(message.text());
  });
  const url=new URL(address);
  const flags={qa:1,motion:1,benchmark:1};

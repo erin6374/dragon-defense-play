@@ -79,7 +79,8 @@ export function createGuardianCampaign(){
  }
  function observe(wave,at,state){
   const next=state.recovery?'recovery':state.finale&&state.finalThreats?'resolution':state.finale?'peak':
-   state.escort?'complication':state.pending&&!state.live?'telegraph':state.pending?'build':state.live?'peak':'resolution';
+   state.escort?'complication':state.pending&&!state.live?(state.warning===false?'setup':'telegraph'):
+   state.pending?'build':state.live?'peak':'resolution';
   if(next!==phase||wave!==lastWave){
    phase=next;lastWave=wave;events.push({event:'phase',wave,at,phase,pending:state.pending,live:state.live});
   }

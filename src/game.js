@@ -376,7 +376,7 @@ const evacuationChapter=createFleetEvacuationChapter({
  onChopperEscaped:(runNum,isSec,rescue)=>{
   score+=500;
   sessionStats.intercepts+=2;
-  if(rescue?.passengers>0)guardianAward('rescue:'+rescue.id,'rescue',{passengers:rescue.passengers});
+  if(rescue?.id&&rescue.passengers>0)guardianAward('rescue:'+rescue.id,'rescue',{passengers:rescue.passengers});
   updateHud();
  },
  onChopperCrashed:(runNum,isSec)=>{
@@ -5319,7 +5319,29 @@ function spawnFinalBoss(){if(bossSpawned)return;bossSpawned=true;finalSquadron.s
  spawnFinalePowerup('green_plasma',0,350,10,0,1,10);
  message('CHAPTER 4: COLOSSUS ARMADA! SHOOT BLUE FOR MEGA-FIREBALLS / GREEN FOR SPACE GALE!');
 }
-function winGame(){if(!active||defeatAftermath.pending)return;if(hp<=0||dragonLives<=0){gameOver();return;}if(guardianActive())guardian.finish(wave,elapsed,{school:hp,block:neighborhoodHealth()});active=false;sessionOutcome={kind:'victory',wave,atUTC:new Date().toISOString()};updateShowcaseObjective(0,true);finalSquadron.clear();if(new URLSearchParams(location.search).get('benchmark')!=='1')exportTelemetry();sound('bonus');const panel=document.getElementById('panel');document.getElementById('overlay').style.display='grid';const saved=neighborhood.targetBuildings.filter(b=>b.damage<.05&&!b.background).length;panel.innerHTML=`<h1>🏆 PHILADELPHIA SAVED!</h1><p style="font-size:16px;line-height:1.6;margin:12px 0">Paulo and the North Broad community have ${showcaseOptIn('g07')?'destroyed the satellite array':'destroyed the Colossus Meteor'}!<br>Final Score: <strong style="color:#ffd358">${score.toLocaleString()}</strong> · School Health: <strong style="color:#6be285">${hp}%</strong> · Buildings Saved: <strong style="color:#80dcff">${saved}</strong></p><p style="color:#d2e5f5;margin:10px 0">The administration denies culpability for the disaster. The block demands justice.</p><div style="display:flex;gap:12px;justify-content:center;margin-top:14px"><button id="ending-block" style="background:#228844;color:#fff;font-weight:bold;padding:10px 18px;border-radius:6px;cursor:pointer">📣 CALL THE BLOCK — ACCOUNTABILITY</button><button id="ending-wait" style="background:#445566;color:#ddd;padding:10px 18px;border-radius:6px;cursor:pointer">DO NOT CALL — ESCAPE ENDING</button></div>`;document.getElementById('ending-block').onclick=()=>showFinalEnding(true);document.getElementById('ending-wait').onclick=()=>showFinalEnding(false);}
+function winGame(){
+ if(!active||defeatAftermath.pending)return;
+ if(hp<=0||dragonLives<=0){gameOver();return;}
+ let campaignSummary='';
+ if(guardianActive()){
+  const last=guardian.finish(wave,elapsed,{school:hp,block:neighborhoodHealth()});
+  const results=guardian.snapshot().chapters;
+  const passengers=results.reduce((sum,chapter)=>sum+chapter.passengers,0);
+  campaignSummary=`<p>${last.title} complete · Broad Street ${last.block}% intact · ${passengers} passengers reached safety.</p>`;
+ }
+ active=false;
+ sessionOutcome={kind:'victory',wave,atUTC:new Date().toISOString()};
+ updateShowcaseObjective(0,true);
+ finalSquadron.clear();
+ if(new URLSearchParams(location.search).get('benchmark')!=='1')exportTelemetry();
+ sound('bonus');
+ const panel=document.getElementById('panel');
+ document.getElementById('overlay').style.display='grid';
+ const saved=neighborhood.targetBuildings.filter(b=>b.damage<.05&&!b.background).length;
+ panel.innerHTML=`<h1>🏆 PHILADELPHIA SAVED!</h1><p style="font-size:16px;line-height:1.6;margin:12px 0">Paulo and the North Broad community have ${showcaseOptIn('g07')?'destroyed the satellite array':'destroyed the Colossus Meteor'}!<br>Final Score: <strong style="color:#ffd358">${score.toLocaleString()}</strong> · School Health: <strong style="color:#6be285">${hp}%</strong> · Buildings Saved: <strong style="color:#80dcff">${saved}</strong></p>${campaignSummary}<p style="color:#d2e5f5;margin:10px 0">The administration denies culpability for the disaster. The block demands justice.</p><div style="display:flex;gap:12px;justify-content:center;margin-top:14px"><button id="ending-block" style="background:#228844;color:#fff;font-weight:bold;padding:10px 18px;border-radius:6px;cursor:pointer">📣 CALL THE BLOCK — ACCOUNTABILITY</button><button id="ending-wait" style="background:#445566;color:#ddd;padding:10px 18px;border-radius:6px;cursor:pointer">DO NOT CALL — ESCAPE ENDING</button></div>`;
+ document.getElementById('ending-block').onclick=()=>showFinalEnding(true);
+ document.getElementById('ending-wait').onclick=()=>showFinalEnding(false);
+}
 function showFinalEnding(accountability){
  const panel=document.getElementById('panel');sound(accountability?'bonus':'impact');
  panel.innerHTML=accountability?`<h1>📣 THE BLOCK ANSWERS!</h1><p style="font-size:15px;line-height:1.6;margin:12px 0">Neighbors, students, and first responders march together to the White House. The administration is held fully accountable before a jury of citizens. Paulo circles high above North Broad into a golden Philadelphia sunset.</p><h2 style="color:#78f090;margin:10px 0">THE END — ACCOUNTABILITY VICTORY</h2><button id="again" style="padding:10px 24px;font-weight:bold;cursor:pointer">PLAY AGAIN</button>`:`<h1>THE ESCAPE</h1><p style="font-size:15px;line-height:1.6;margin:12px 0">Supporters spirit the president away under cover of darkness into exile. Paulo and the students remain on North Broad to rebuild the city.</p><h2 style="color:#e0b060;margin:10px 0">THE END — ESCAPE ENDING</h2><button id="again" style="padding:10px 24px;font-weight:bold;cursor:pointer">PLAY AGAIN</button>`;
@@ -5737,9 +5759,9 @@ function guardianAward(id,kind,details){
  guardianBriefing={text:outcome,until:elapsed+3.25};
 }
 function saveGuardianCheckpoint(){
- guardianCheckpoint={wave,elapsed,schoolDamage,score,guardian:guardian.snapshot(),
+ guardianCheckpoint={wave,elapsed,schoolDamage,score,dragonHealth,dragonLives,blockCharge,guardian:guardian.snapshot(),
   owners:physicalBlock.targetOwners().filter(owner=>owner.damage>0).map(owner=>[owner.id,owner.damage]),
-  distant:expandedArchitecture.mirrored.save(),
+  ledger:physicalBlock.saveHistory(),schoolMask:sourceDamage.save(),distant:expandedArchitecture.mirrored.save(),
   fires:schoolFire.map(fire=>({position:fire.root.position.toArray(),age:fire.age,suppression:fire.suppression,initialSize:fire.initialSize}))};
 }
 function retryGuardianChapter(){
@@ -5750,6 +5772,7 @@ function retryGuardianChapter(){
  try{reset();}finally{setCampaignStartWave(configuredWave);}
  guardian.restore(checkpoint.guardian);
  elapsed=checkpoint.elapsed;schoolDamage=checkpoint.schoolDamage;score=checkpoint.score;
+ dragonHealth=checkpoint.dragonHealth;dragonLives=checkpoint.dragonLives;blockCharge=checkpoint.blockCharge;
  hp=Math.max(1,Math.round((1-schoolDamage)*100));
  const damage=new Map(checkpoint.owners);
  const expansion=neighborhood.park13;
@@ -5762,7 +5785,7 @@ function retryGuardianChapter(){
   }
  };
  if(expansion)expansion.batchDamage(applyDamage);else applyDamage();
- neighborhood.city.forceDamage(neighborhood.school,schoolDamage);
+ sourceDamage.restore(checkpoint.schoolMask);
  expandedArchitecture.mirrored.restore(checkpoint.distant);
  clearFires();
  for(const fire of checkpoint.fires){
@@ -5770,7 +5793,7 @@ function retryGuardianChapter(){
   const restored=schoolFire.at(-1);
   if(restored)Object.assign(restored,{age:fire.age,suppression:fire.suppression,initialSize:fire.initialSize});
  }
- physicalBlock.reset();beginMeteorEncounter();
+ physicalBlock.reset();physicalBlock.restoreHistory(checkpoint.ledger);beginMeteorEncounter();
  syncStructuralDamage();updateHud();
  if(wave===1)startFrontLoadedTutorial();
 }
@@ -5780,7 +5803,7 @@ function showGuardianChapterChoice(){
  paused=true;input.clear();cancelGasHold();cancelBreathHold();activeMouseButtons=0;
  setHudText(document.getElementById('guardian-result-title'),result.title+' completed');
  setHudText(document.getElementById('guardian-result-summary'),
-  result.passengers+' passengers saved · School '+result.school+'% · Block '+result.block+'% · '+result.interventions+' interventions');
+  result.passengers+' passengers saved · School '+result.school+'% · Block '+result.block+'% · '+result.interventions+' interventions · Score '+score.toLocaleString());
  const controls=document.getElementById('guardian-choices');
  controls.replaceChildren();
  for(const [key,option] of Object.entries(GUARDIAN_SPECIALTIES)){
@@ -5917,6 +5940,7 @@ function beginChapterSettlement(){
  if(guardianActive()){
   const result=guardian.finish(wave,elapsed,{school:hp,block:neighborhoodHealth()});
   chapterSettlement={active:true,phase:'guardian-recovery',timer:8,nextWave:wave+1,fromChapter:wave};
+  guardian.observe(wave,elapsed,{pending:0,live:0,recovery:true});
   orbitalTheater?.setBattery(0);
   message((result?.title??'Chapter')+' complete · take a moment to recover');
   return;
@@ -6130,6 +6154,7 @@ function updateWaveProgress(dt,rally=rallyLoop){
  const isGuardian=guardianActive();
  if(isGuardian)guardian.observe(wave,elapsed,{pending:remaining,
   live:meteors.filter(m=>!m.grounded&&!m.isPowerup).length,escort:evacuationChapter?.isActive(),
+  warning:Boolean(meteorBarrageWarning(meteorEncounter)),
   finale:wave===15,finalThreats:satellitesCleared,recovery:between>0});
  const chapterEnd=isChapterEnd(wave);
  const trace=waveStats.at(-1)?.progression;
@@ -6192,7 +6217,7 @@ function updateWaveProgress(dt,rally=rallyLoop){
  const previous=between;
  if(previous===0){
   sound('waveWin');
-  message('⚡ SATELLITE ARRAY RECHARGING — WAVE CLEAR!');
+  message(isGuardian?'OBJECTIVE SECURED · TAKE A MOMENT TO RECOVER':'⚡ SATELLITE ARRAY RECHARGING — WAVE CLEAR!');
   if(rally)recordRallyClear();
  }
  between+=dt;
@@ -6210,7 +6235,7 @@ function updateWaveProgress(dt,rally=rallyLoop){
    message('SCHOOL SHIELD ACTIVE — 9s');
   }
  }else if(previous===0||Math.floor(between)>Math.floor(previous)){
-  message('WAVE CLEAR — NEXT WAVE IN '+Math.max(1,Math.ceil(recovery-between))+'s');
+  message((isGuardian?'NEXT OBJECTIVE IN ':'WAVE CLEAR — NEXT WAVE IN ')+Math.max(1,Math.ceil(recovery-between))+'s');
  }
 }
 function newWave(){waveClearZoomBlend=0.0;const chapterIndex=(wave<=5?1:wave<=10?2:wave<=14?3:4);if(chapterStaging.mode!=='leaving'&&chapterStaging.mode!=='settlement'&&chapterStaging.chapter!==chapterIndex)chapterStaging.setChapter(chapterIndex);if(CAMPAIGN_CHAPTERS.some(c=>c.start===wave)&&wave>1&&!skipChapterIntroCinematic)resetChapterTrafficAndCrowd();

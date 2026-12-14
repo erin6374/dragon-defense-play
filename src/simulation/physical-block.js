@@ -76,6 +76,8 @@ export function createPhysicalBlock(readOwners){
   targetOwners:()=>[...ownerSet().values()],
   snapshot:()=>({...totals(),wave:current?{wave:current.wave,start:current.start,scheduledRoots:current.scheduledRoots}:null}),
   report:()=>[...waves,...(current?[waveState(current)]:[])],
+  saveHistory:()=>structuredClone(waves),
+  restoreHistory:history=>{waves.length=0;waves.push(...structuredClone(history));},
   reconstruct:()=>{closeWave('chapter-reconstruction');owners=null;},
   reset:()=>{owners=null;current=null;waves.length=0;}};
 }

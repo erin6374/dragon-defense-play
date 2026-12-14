@@ -27,14 +27,14 @@ export function createEvaluationDrills(host){
  }
  function release(){for(const code of [...held])key(code,false);}
  function tap(code){key(code,true);key(code,false);}
- function reset(wave=1,difficulty='normal',reference=true,seed=evaluationSeed){
+ function reset(wave=1,difficulty='normal',reference=true,seed=evaluationSeed,guardian=false){
   release();
   qa.useReferenceCampaign(reference);
   if(qa.isFreeFlight())unwrap(qa.toggleFreeFlight(false));
   host.leaveTraining();
   host.setDifficulty(difficulty);
   window.__DD_BENCH_RESEED(seed);
-  unwrap(qa.start(wave));
+  unwrap(qa.start(wave,{guardian,seed}));
   unwrap(qa.closeCinematic());
  }
  function aim(position,origin){
@@ -146,16 +146,17 @@ export function createEvaluationDrills(host){
    return {architecture,version:telemetry().version};
   },
   async 'guardian-opening'({show,mark,trace}){
-   reset(1,'normal',false);
-   unwrap(qa.start(1,{guardian:true,seed:evaluationSeed}));
-   const driver=createFleetDefenseDriver({qa,camera,renderer,onAction:event=>trace('assistance',event)});
+   reset(1,'normal',false,evaluationSeed,true);
+   const makeDriver=()=>createFleetDefenseDriver({qa,camera,renderer,onAction:event=>trace('assistance',event)});
    const fps=telemetry().provenance.renderer.software?12:30,dt=.18;
-   let fleet=null,latestTarget=null,lastPhase=null,choice=false,choiceFrames=0;
+   let driver=makeDriver(),latestTarget=null,lastPhase=null,lastWave=1,choice=false,choiceFrames=0,spent=false;
+   const rescues=new Map();
    mark('First Contact · defend Tech Freire');
    try{
-    await show(245/(fps*dt),{dt,before:()=>{
+    await show(340/(fps*dt),{dt,before:()=>{
      const state=qa.snap();
      if(!state.active)return;
+     if(state.wave!==lastWave){lastWave=state.wave;driver=makeDriver();}
      const selector=element('guardian-results');
      if(!selector.hidden){
       if(choiceFrames++===0)mark('First Contact complete · choose an enhancement');
@@ -163,6 +164,13 @@ export function createEvaluationDrills(host){
       selector.querySelector('[data-specialty="flight"]').click();choice=true;
       mark('Chapter results · flight and precision selected');
       return;
+     }
+     if(!spent&&rescues.get(3)?.fleet.completed){
+      const flight=element('guardian-controls').querySelector('[data-guardian-ability="flight"]');
+      if(!flight.disabled){
+       mark('Spend earned Guardian charge on extended flight');
+       flight.click();spent=qa.guardianEvidence().events.some(event=>event.event==='spent');
+      }
      }
      if(state.wave>=3){driver.step();return;}
      const target=state.meteors.find(m=>!m.grounded&&!m.powerup&&m.y>10&&m.hp>0);
@@ -176,22 +184,27 @@ export function createEvaluationDrills(host){
      const state=qa.snap(),mission=qa.guardianEvidence();
      if(lastPhase!==mission.phase){lastPhase=mission.phase;mark(mission.mission.objective+' · '+mission.phase);}
      if(index%12===0)trace('guardian',{elapsed:state.elapsed,wave:state.wave,charge:mission.charge,phase:mission.phase,school:state.hp});
-     if(state.wave>=3){
-      fleet=qa.evacuationStats().fleet;
-      if(fleet)driver.observe(fleet,state.elapsed);
+     if(state.wave===lastWave&&(state.wave===3||state.wave===5)){
+      const fleet=qa.evacuationStats().fleet;
+      if(fleet?.aircraft.some(aircraft=>aircraft.id.startsWith('w'+state.wave+'-'))){
+       if(fleet.release&&!rescues.get(state.wave)?.fleet.release)mark('Synchronized rescue takeoff · '+fleet.required+' transports');
+       driver.observe(fleet,state.elapsed);
+       rescues.set(state.wave,{fleet,defense:driver.evidence()});
+      }
      }
-    },until:()=>Boolean(fleet?.completed||!qa.snap().active)});
-    const flight=element('guardian-controls').querySelector('[data-guardian-ability="flight"]');
-    if(!flight.disabled){
-     mark('Spend earned Guardian charge on extended flight');
-     flight.click();await show(1.3);
-    }
+    },until:()=>Boolean(rescues.get(5)?.fleet.completed||!qa.snap().active)});
     const result=qa.guardianEvidence();
     assert(choice&&result.chapters[0]?.chapter===1&&result.specialty==='flight','First Contact did not resolve through ordinary campaign progression');
     assert(result.events.some(event=>event.event==='earned'&&event.kind.includes('intercept')),'No verified beneficial interception');
-    assert(fleet?.completed&&fleet.escaped===1&&driver.evidence().pickups.length===1,'Evacuation did not achieve a genuine passenger escape');
-    assert(result.events.some(event=>event.event==='spent'),'No Guardian ability was used');
-    return {elapsed:qa.snap().elapsed,guardian:result,fleet,defense:driver.evidence()};
+    for(const [wave,count] of [[3,1],[5,2]]){
+     const rescue=rescues.get(wave);
+     assert(rescue?.fleet.completed&&rescue.fleet.escaped===count&&rescue.defense.pickups.length===count,
+      'Wave '+wave+' did not complete '+count+' genuine passenger escapes');
+     assert(rescue.fleet.release?.ids.length===count&&rescue.defense.visibleTakeoffs.length===count&&rescue.defense.visibleDepartures.length===count,
+      'Wave '+wave+' did not film every coordinated takeoff and departure through the player camera');
+    }
+    assert(spent,'No Guardian ability was used');
+    return {elapsed:qa.snap().elapsed,guardian:result,rescues:Object.fromEntries(rescues)};
    }finally{release();}
   },
   async tutorial({show,mark}){
@@ -857,7 +870,8 @@ export function createEvaluationDrills(host){
    return {waves};
   },
   async finale({show,mark,trace}){
-   reset(15);qa.clearMeteors();unwrap(qa.activatePowerup('mega_fire_breath'));
+   reset(15,'normal',false,evaluationSeed,true);
+   qa.clearMeteors();unwrap(qa.activatePowerup('mega_fire_breath'));
    const satellites=window.__DD_ORBITAL_THEATER.satellites;
    assert(satellites.length===12,'Unexpected satellite array');
    const impacts=[];
@@ -902,9 +916,11 @@ export function createEvaluationDrills(host){
    const gate=qa.progressionGate();
    trace('finale-gate',gate);
    assert(satellites.every(s=>s.destroyed)&&element('ending-block'),'Satellite victory did not trigger: '+JSON.stringify(gate));
+   const chapter=qa.guardianEvidence().chapters.at(-1);
+   assert(chapter?.chapter===5,'Guardian campaign did not record The Final Storm as complete');
    button('ending-block');await show(1.3,{dt:0});
    assert(/ACCOUNTABILITY VICTORY/i.test(element('panel')?.textContent??''),'Ending did not open');
-   return {satellites:satellites.map(s=>s.destroyed),impacts,gate,outcome:telemetry().provenance.outcome};
+   return {satellites:satellites.map(s=>s.destroyed),impacts,gate,chapter,outcome:telemetry().provenance.outcome};
   },
   async audio({show,mark,trace,audio,recordingMs}){
    reset(1);await show(.5);

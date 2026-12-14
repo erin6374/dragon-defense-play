@@ -9,10 +9,12 @@ the address shown in the launcher window into your browser.
 If verification reports missing or changed files, extract the playable
 ZIP into a new folder. The launcher shows the folder it checked.
 
-Defend Philadelphia starts the campaign. Flight Academy teaches the
-controls. Director Sandbox opens the city and its destruction tools.
+Defend Philadelphia starts the Aerial Guardian campaign. Flight Academy
+teaches the controls. Director Sandbox opens the city and its destruction
+tools. Intercept threats and protect evacuation transports to earn Guardian
+charge for sustained fire, a school shield, or a longer flight burst.
 
-Run Full Benchmark on the main menu records the Evaluation06 chapters
+Run Full Benchmark on the main menu records the Evaluation07 chapters
 and downloads a ZIP with video, chapter timing, and results. Keep that tab
 visible while it runs. Stop and export partial evidence saves footage
 already collected when you need to interrupt a run. Open index.html from

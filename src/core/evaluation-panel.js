@@ -1,5 +1,5 @@
 import {strToU8,zipSync} from 'three/addons/libs/fflate.module.js';
-import {evaluationBaseline,evaluationScenarios,evaluationSeed,selectEvaluationScenarios} from './evaluation-scenarios.js';
+import {evaluationBaseline,evaluationName,evaluationScenarios,evaluationSeed,selectEvaluationScenarios} from './evaluation-scenarios.js';
 import {createEvidenceCanvas,startEvidenceVideo,videoBudget} from './evaluation-video.js';
 import {createEvaluationDrills} from './evaluation-drills.js';
 import {createBenchmarkWindow} from '../rendering/perf01/benchmark-window.js';
@@ -18,9 +18,9 @@ function reviewPage(report){
  }).join('');
  const links=report.results.map(chapter=>'<li><a href="#'+escape(chapter.id)+'">'+escape(chapter.label)+'</a></li>').join('');
  const startup=report.startupVideo?'<section><h2>Startup to menu</h2><video controls preload="metadata" src="'+escape(report.startupVideo.file)+'"></video></section>':'';
- return '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Dragon Defense Evaluation06</title>'+
+ return '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Dragon Defense '+evaluationName+'</title>'+
   '<style>body{background:#101b2d;color:#ecf5ff;font:16px system-ui;max-width:1000px;margin:auto;padding:24px}a{color:#8dd5ff}video{width:100%;background:#040910}section{margin:24px 0 48px}</style>'+
-  '<h1>Dragon Defense Evaluation06</h1><p>'+escape(report.passed?'Passed':'Review required')+' · '+escape(report.mode)+
+  '<h1>Dragon Defense '+evaluationName+'</h1><p>'+escape(report.passed?'Passed':'Review required')+' · '+escape(report.mode)+
   ' · '+escape(report.session?.provenance.package.sourceCommit)+'</p><p><a href="chapter-index.json">Chapter timing</a> · <a href="report.json">Telemetry and assertions</a></p>'+startup+'<ol>'+links+'</ol>'+chapters;
 }
 
@@ -223,7 +223,7 @@ export function installEvaluationPanel(panel,host){
       frameMs:{p50:quantile(timing,.5),p95:quantile(timing,.95),p99:quantile(timing,.99)},
       meanDrawCalls:measuredFrames?capturedDrawCalls/measuredFrames:null,
       renderedFrames,plannedFrames:plans,chapterBudgetMs:Math.round(maximum-chapterStart),lastFrameTiming};
-     console.info('Evaluation06 '+id+' '+(row.passed?'PASS':row.error));
+     console.info(evaluationName+' '+id+' '+(row.passed?'PASS':row.error));
     }
     if(stopped||document.hidden||renderer.getContext().isContextLost()){
      fatal=row.error??'The recording was interrupted';break;
@@ -240,7 +240,7 @@ export function installEvaluationPanel(panel,host){
    try{if(previousMix)host.setAudioPreferences(previousMix);}catch(error){fatal??=String(error);}
    try{session=telemetry();}catch(error){fatal??=String(error);}
    const missing=selected.filter(scenario=>!results.some(row=>row.id===scenario.id)).map(scenario=>scenario.id);
-   const report={schema:2,baseline:evaluationBaseline,mode,started,seed:evaluationSeed,session,
+   const report={schema:2,evaluation:evaluationName,baseline:evaluationBaseline,mode,started,seed:evaluationSeed,session,
     scope:'Production renderer and live gameplay HUD. Chapters record continuously during simulated play; explicitly staged setups are assisted.',
     flags:Object.fromEntries(new URLSearchParams(location.search)),startup:startupTrace(),audioContext:audioState,
     passed:!fatal&&!missing.length&&!boot?.error&&!startupVideo?.error&&(!boot||Boolean(startupVideo))&&results.every(row=>row.passed),fatal,missing,results,
@@ -253,7 +253,7 @@ export function installEvaluationPanel(panel,host){
     const archive=zipSync(files,{level:0});
     const url=URL.createObjectURL(new Blob([archive],{type:'application/zip'}));
     if(!lastDownload.hidden)URL.revokeObjectURL(lastDownload.href);
-    lastDownload.href=url;lastDownload.download='dragon-defense-evaluation06-'+mode+'.zip';
+    lastDownload.href=url;lastDownload.download='dragon-defense-'+evaluationName.toLowerCase()+'-'+mode+'.zip';
     lastDownload.hidden=false;lastDownload.click();
     setStatus((report.passed?'Passed. ':'Review required. ')+'Evidence ZIP downloaded.');
    }catch(error){setStatus('Could not export evidence ZIP: '+String(error));}

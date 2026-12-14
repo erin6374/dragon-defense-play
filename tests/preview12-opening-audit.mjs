@@ -15,7 +15,6 @@ function runOpeningAudit(game,fire,balance,targetSource){
  const Math=math; // shadow only inside the actual source functions
  ` .replace('const math=Object.create(Math);','const math=Object.create(globalThis.Math);')+`
  let wave=w,remaining=openingMeteorWave(w).count,spawnTimer=w===1?4.5:mode==='easy'?2:.7,stormTimer=0,between=0,wave1SpawnIndex=0;
- const guardianActive=()=>false;
  let freeFlightMode=false,chapterSettlement={active:false},active=true,paused=false,tacticalTrialActive=false,rallyLoop=false,rallyRecoveryChoice=false,rallyShieldQueued=false;
  let trainingMissions={isActive:()=>false},evacuationChapter={isActive:()=>false};
  let wavePurpleRemaining=0,waveFireStreamRemaining=0,waveGreenMeteorRemaining=0,waveBlueMeteorsRemaining=0,MAX_PLAYABLE_METEORS=24;

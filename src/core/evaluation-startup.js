@@ -1,6 +1,6 @@
 import {strToU8,zipSync} from 'three/addons/libs/fflate.module.js';
 import {createEvidenceCanvas,startEvidenceVideo} from './evaluation-video.js';
-import {evaluationScenarios} from './evaluation-scenarios.js';
+import {evaluationName,evaluationScenarios} from './evaluation-scenarios.js';
 
 const mode=new URLSearchParams(location.search).get('eval06');
 if(['full','new','individual'].includes(mode)) {
@@ -34,12 +34,12 @@ if(['full','new','individual'].includes(mode)) {
    const file='videos/boot.'+clip.extension;
    if(clip.blob.size)files[file]=new Uint8Array(await clip.blob.arrayBuffer());
    const startupVideo=clip.blob.size?{file,bytes:clip.blob.size,mime:clip.mime,frames:clip.frames,durationMs:clip.durationMs}:null;
-   const report={schema:2,mode,passed:false,fatal,results:[],missing:evaluationScenarios.map(scenario=>scenario.id),
+   const report={schema:2,evaluation:evaluationName,mode,passed:false,fatal,results:[],missing:evaluationScenarios.map(scenario=>scenario.id),
     startupVideo,files:Object.fromEntries(Object.entries(files).map(([name,data])=>[name,{bytes:data.length}]))};
    files['report.json']=strToU8(JSON.stringify(report,null,2)+'\n');
    files['chapter-index.json']=strToU8(JSON.stringify({startup:startupVideo,chapters:[]}));
    const url=URL.createObjectURL(new Blob([zipSync(files,{level:0})],{type:'application/zip'}));
-   const link=document.createElement('a');link.href=url;link.download='dragon-defense-evaluation06-startup-failure.zip';link.click();
+   const link=document.createElement('a');link.href=url;link.download='dragon-defense-'+evaluationName.toLowerCase()+'-startup-failure.zip';link.click();
    setTimeout(()=>URL.revokeObjectURL(url),15000);
   },180000);
   window.__DD_EVAL_BOOT={started,finish};

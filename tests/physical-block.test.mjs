@@ -37,6 +37,13 @@ test('The wave ledger follows actual structural mutations and carries damage acr
  assert.ok(Math.abs(second.end-74)<1e-8);
  assert.equal(block.snapshot().destroyed,0);
  assert.equal(block.isDestroyed(),false);
+ const history=block.saveHistory();
+ block.reset();wall.damage=.18;
+ block.restoreHistory(history);block.beginWave(2,'normal',2,[0,0]);
+ const [restoredFirst,retriedSecond]=block.report();
+ assert.deepEqual(restoredFirst,first);
+ assert.equal(retriedSecond.start,first.end);
+ assert.deepEqual(retriedSecond.impacts,[]);
 });
 
 test('Damage grows with meteor size, campaign progression and difficulty',()=>{

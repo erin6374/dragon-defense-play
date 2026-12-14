@@ -366,10 +366,10 @@ export function createEvacuationChapter({
 
     if (isSecondary) {
       active = false;
-      message(`✅ SECONDARY TRANSPORT ESCAPED SAFELY! 45 CITIZENS RESCUED (+500 PTS)`);
+      message(`✅ SECONDARY TRANSPORT ESCAPED SAFELY! ${boardedCount} PASSENGERS RESCUED (+500 PTS)`);
       showEvacNotice(`✅ <b style="color:#4ade80">SAFE ESCAPE:</b> SECONDARY TRANSPORT REACHED SAFE SKY (+500 PTS)`, 3.5);
     } else {
-      message(`✅ CHOPPER [${currentRun}/${TOTAL_RUNS}] ESCAPED SAFELY! 45 CITIZENS RESCUED (+500 PTS)`);
+      message(`✅ CHOPPER [${currentRun}/${TOTAL_RUNS}] ESCAPED SAFELY! ${boardedCount} PASSENGERS RESCUED (+500 PTS)`);
       showEvacNotice(`✅ <b style="color:#4ade80">SAFE ESCAPE:</b> CHOPPER REACHED SAFE SKY (+500 PTS)`, 3.5);
       if (currentRun < TOTAL_RUNS) {
         startFiresPhase();

@@ -35,6 +35,8 @@ test('Verified Guardian events are bounded and deduplicated across checkpoint re
  assert.equal(state.charge,100);
  assert.ok(state.spend('shield',20));
  assert.equal(state.charge,60);
+ assert.equal(state.available('shield',34),false);
+ assert.equal(state.available('shield',35),true);
  assert.equal(state.spend('shield',20.1),false);
  const chapter=state.finish(5,25,{school:75,block:88});
  assert.equal(chapter.passengers,50);
@@ -50,11 +52,12 @@ test('Verified Guardian events are bounded and deduplicated across checkpoint re
 
 test('Phase trace follows actual live pressure and resolved objectives',()=>{
  const state=createGuardianCampaign();
+ assert.equal(state.observe(3,0,{pending:2,live:0,warning:false}),'setup');
  assert.equal(state.observe(3,1,{pending:2,live:0}),'telegraph');
  assert.equal(state.observe(3,4,{pending:2,live:1}),'build');
  assert.equal(state.observe(3,8,{pending:1,live:1,escort:true}),'complication');
  assert.equal(state.observe(3,28,{live:1}),'peak');
  assert.equal(state.observe(3,32,{live:0}),'resolution');
  assert.equal(state.observe(3,33,{recovery:true}),'recovery');
- assert.equal(state.snapshot().events.length,6);
+ assert.equal(state.snapshot().events.length,7);
 });

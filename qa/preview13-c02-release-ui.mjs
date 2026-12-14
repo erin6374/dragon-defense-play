@@ -10,7 +10,7 @@ const out = process.env.C02_UI_OUTPUT || 'qa-output/c02-release-ui';
 const url = new URL(process.argv[2] || 'http://127.0.0.1:8765/?c02=1');
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({
-  channel: 'chrome',
+  ...(process.env.CHROMIUM_EXECUTABLE ? {executablePath: process.env.CHROMIUM_EXECUTABLE} : {channel: 'chrome'}),
   args: process.env.C02_UI_NATIVE ? [] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 });
 const report = { source: process.env.QA_SOURCE_SHA, checks: [], errors: [] };
@@ -84,7 +84,7 @@ try {
   });
 
   await test('Finale replay loads the matching comic segment and resumes Wave 15', async () => {
-    const page = await open({ width: 1280, height: 720 }, { qa: '1', motion: '1' });
+    const page = await open({ width: 1280, height: 720 }, { qa: '1', motion: '1', campaign: 'classic' });
     try {
       await page.locator('#start-wave').fill('15');
       await page.click('#start');
@@ -107,6 +107,29 @@ try {
       assert.deepEqual([state.wave, state.hp, state.paused, state.active], [15, 100, false, true]);
       return { chapter, text };
     } finally { await page.close(); }
+  });
+
+  await test('Public Aerial Guardian checkpoint retries the current chapter and preserves launch settings', async () => {
+    const page = await open({width: 800, height: 540}, {qa: '1', motion: '1', benchmark: '1'});
+    try {
+      await page.waitForFunction(()=>typeof window.__DD_QA?.guardianEvidence==='function');
+      await page.locator('#start-wave').fill('6');
+      await page.locator('#start').click();
+      await page.waitForFunction(()=>window.__DD_QA.snap().active&&!document.querySelector('#guardian-controls').hidden);
+      const checkpoint=await page.evaluate(()=>window.__DD_QA.guardianEvidence());
+      assert.equal(checkpoint.enabled,true);
+      assert.equal(checkpoint.mission.title,'City Under Siege');
+      await page.evaluate(()=>window.__DD_QA.hitSchool(100));
+      await awaitDefeatResults(page);
+      assert.equal(await page.locator('#again').innerText(),'RETRY CHAPTER FROM CHECKPOINT');
+      await page.locator('#again').click();
+      if(await page.locator('#cinematic-player').isVisible())await page.locator('#cinematic-skip').click();
+      const restored=await page.evaluate(()=>({state:window.__DD_QA.snap(),guardian:window.__DD_QA.guardianEvidence(),
+        configured:document.querySelector('#dd-modal-start-wave').value}));
+      assert.deepEqual([restored.state.wave,restored.state.hp,restored.state.active,restored.configured],[6,100,true,'6']);
+      assert.equal(restored.guardian.seed,checkpoint.seed);
+      return {chapter:restored.guardian.mission.title,seedPreserved:true};
+    } finally {await page.close();}
   });
 
   await test('Military vehicles yaw the turret and pitch the cannon independently', async () => {

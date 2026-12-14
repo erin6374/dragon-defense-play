@@ -18,7 +18,8 @@ const browser=await chromium.launch({
 });
 const diagnostic=process.env.DD03_PATROL_DIAGNOSTIC==='ignore-school';
 const sequence=process.env.DD03_PATROL_SEQUENCE==='chapter';
-const report={source,profile,rendered:draw,renderer:'Chromium SwiftShader',diagnostic:diagnostic?'ignore-school in every arm':'ordinary defeat rules',assistance:{flight:profile,aim:'estimated lead through normal input; 0.35s acquisition, 0.4s shot cadence, seeded 6px aim error; partial 0.7s cadence/50% engagement duty cycle',position:'normal spawn',powerups:'earned only',onboarding:'skips instructions in each arm while retaining the production campaign schedule',finale:'unassisted survival and orbital engagement, not staged victory'},seed:20261213,sequence,arms:[]};
+const guardian=process.env.DD03_GUARDIAN==='1';
+const report={source,profile,campaign:guardian?'aerial-guardian':'classic',rendered:draw,renderer:'Chromium SwiftShader',diagnostic:diagnostic?'ignore-school in every arm':'ordinary defeat rules',assistance:{flight:profile,aim:'estimated lead through normal input; 0.35s acquisition, 0.4s shot cadence, seeded 6px aim error; partial 0.7s cadence/50% engagement duty cycle',position:'normal spawn',powerups:'earned only',onboarding:'skips instructions in each arm while retaining the production campaign schedule',finale:'unassisted survival and orbital engagement, not staged victory'},seed:20261213,sequence,arms:[]};
 try{
  const page=await browser.newPage({viewport:{width:960,height:540},serviceWorkers:'block'});
  const url=new URL(address);
@@ -28,7 +29,7 @@ try{
  await page.goto(url.href,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_COMBINED_READY&&window.__DD_QA?.combatEvidence,null,{timeout:180000});
  for(const difficulty of difficulties)for(const wave of waves)for(const mode of modes){
-  const result=await page.evaluate(async({wave,difficulty,mode,draw,diagnostic,sequence})=>{
+  const result=await page.evaluate(async({wave,difficulty,mode,draw,diagnostic,sequence,guardian})=>{
    const q=window.__DD_QA,renderer=window.__DD_RENDERER,camera=window.__DD_CAMERA,T=window.__DD_THREE;
    const {leadDefenseTarget}=await import('./src/simulation/defense-zone.js');
    const {campaignBreathReach}=await import('./src/simulation/patrol-defense.js');
@@ -63,7 +64,7 @@ try{
     return true;
    }
    window.__DD_BENCH_RESEED(20261213);
-   const started=q.start(wave);if(started?.ok===false)throw Error(started.error);
+   const started=q.start(wave,{guardian,seed:20261213});if(started?.ok===false)throw Error(started.error);
    q.closeCinematic();
    q.patrolDiagnostic(diagnostic?'school':false);
    q.renderFrame(null,.05);
@@ -86,7 +87,6 @@ try{
     const threats=state.meteors.filter(m=>!m.grounded&&m.hp>0&&(state.wave===15?!m.powerup:m.stage&&m.stage!=='supply'));
     const satellites=wave===15?(window.__DD_ORBITAL_THEATER?.satellites??[]).map(s=>({destroyed:s.destroyed,position:s.root.position.toArray()})):[];
     const remainingSatellites=satellites.filter(s=>!s.destroyed);
-    const drained=state.wave<15&&tick>12&&state.meteorEncounter?.pending===0&&threats.length===0&&!state.encounterGates.escort&&!state.encounterGates.scheduledEscort;
     const victory=wave===15&&Boolean(document.getElementById('ending-block'));
     const finaleGate=wave===15?{satellites:satellites.length,remaining:remainingSatellites.length,cleared:state.encounterGates.satellitesCleared,boss:state.encounterGates.bossSpawned}:null;
     const chapterDone=state.wave===endWave&&state.chapterTransition.active;
@@ -118,8 +118,8 @@ try{
    q.patrolDiagnostic(false);
    return {wave,endWave,difficulty,mode,profile:q.flightProfile(),travel,peakX,minX,maxX,schoolMinimum,termination,lateralCommands,neighborhoodWaves:q.patrolEvidence(),
     shots:q.inputEvidence().shots,targets:[...targets.values()],samples,projectileContacts:q.combatEvidence().contacts,
-    instructions:q.campaignLesson?.().history??[]};
-  },{wave,difficulty,mode,draw,diagnostic,sequence});
+    instructions:q.campaignLesson?.().history??[],guardian:guardian?q.guardianEvidence():null};
+  },{wave,difficulty,mode,draw,diagnostic,sequence,guardian});
   assert.ok(result.samples.length&&result.termination,'Incomplete calibration arm');
   assert.ok(result.samples.every(sample=>Number.isFinite(sample.block.physicalDamage)&&sample.block.health>=0&&sample.block.health<=100),'Invalid physical damage telemetry');
   if(mode==='unattended')assert.equal(result.shots,0,'Unattended arm fired a shot');

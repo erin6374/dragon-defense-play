@@ -1,5 +1,6 @@
 export const evaluationBaseline='37ad25b16c645f32d7f8ed3959bee184df75d7f6';
 export const evaluationSeed=20261201;
+export const evaluationName='Evaluation07';
 const v5='Evaluation05';
 const v6='Evaluation06';
 const v7='Evaluation07';
@@ -9,8 +10,8 @@ const feature=(id,label,owner,release,seconds,assertions,features,options={})=>(
 });
 export const evaluationScenarios=[
  feature('launch','Startup and architecture','DD03 / DD10',v6,2.5,['Packaged source and architecture admission','Playable menu'],['startup','version','controls','build-provenance','architecture-admission'],{browser:true}),
- feature('guardian-opening','Aerial Guardian · First Contact into live rescue','DD03',v7,62,
-  ['Resolve First Contact through actual impacts and interventions','Choose a campaign specialty, earn and spend charge, and protect a boarded transport to genuine escape'],
+ feature('guardian-opening','Aerial Guardian · First Contact into coordinated rescue','DD03',v7,130,
+  ['Resolve First Contact through actual impacts and interventions','Choose a campaign specialty and earn and spend charge','Protect the first rescue and a synchronized formation of two through real passenger boarding and safe departure'],
   ['guardian-chapter','guardian-charge','stage-recovery','guardian-evacuation'],
   {setup:'Seeded Normal Aerial Guardian. Scripted flight positioning and normal projectile input; rescue defense uses staged Mega Fire. All objectives and passenger outcomes use production rules.'}),
  feature('tutorial','Flight Academy and controls','DD04',v5,6,['Academy responds to production movement'],['tutorial','movement-controls','training-hud']),
@@ -49,7 +50,7 @@ export const evaluationScenarios=[
   ['wide-evacuation-formation','synchronized-takeoff'],{setup:'Wave 13 Normal. Scripted player position and staged Mega Fire; block-defeat diagnostic for observation.'}),
  feature('rescue-failure','Downed transport and crew egress','DD08',v6,16,['Crash followed by wreck and running survivors'],['rescue-failure','wreck','crew-egress']),
  feature('campaign','Campaign wave transitions','DD04 / DD07',v5,80,['Wave 1 through 15 with actual transitions'],['all-wave-transitions','campaign-chapters'],{setup:'Threat and rescue completion, and shorter settlement timers, are staged. The production scheduler advances every transition.'}),
- feature('finale','Wave 15 satellite victory','DD04 / DD07',v5,38,['Real projectile collisions clear 12 satellites and reach victory'],['satellites','finale','accountability-ending'],{browser:true,camera:'Player camera with assisted positioning',setup:'Wave 15, staged positioning and Mega Fire Breath; real projectile collisions and victory'}),
+ feature('finale','The Final Storm: satellite victory','DD04 / DD07',v7,45,['Real projectile collisions clear 12 satellites, remaining threats resolve, and the Guardian campaign reaches victory'],['satellites','finale','accountability-ending'],{browser:true,camera:'Player camera with assisted positioning',setup:'Guardian finale checkpoint, staged positioning and Mega Fire Breath; real projectile collisions and victory'}),
  feature('audio','Gameplay audio cues','DD08',v5,9,['Audible music and combat effects','Independent music and effects mute controls'],['audio-cues']),
  feature('corridor','Matched high-load performance','DD13',v5,14,['Separate captured and capture-off performance evidence'],['startup-timing','high-load-performance','capture-overhead'],{browser:true})
 ];
