@@ -25,8 +25,9 @@ export function createEvaluationDrills(host){
  }
  function release(){for(const code of [...held])key(code,false);}
  function tap(code){key(code,true);key(code,false);}
- function reset(wave=1,difficulty='normal'){
+ function reset(wave=1,difficulty='normal',reference=true){
   release();
+  qa.useReferenceCampaign(reference);
   if(qa.isFreeFlight())unwrap(qa.toggleFreeFlight(false));
   host.leaveTraining();
   host.setDifficulty(difficulty);
@@ -53,6 +54,47 @@ export function createEvaluationDrills(host){
   return leadDefenseTarget(meteor,host.breathMuzzle(),camera.position,point,speed,speed===120?1.2:3.8)&&aim(point.toArray());
  }
 
+ function lessonRecorder(show,mark,trace){
+  const fps=telemetry().provenance.renderer.software?12:30;
+  const samples=new Map();
+  let lastCut=null;
+  const record=()=>{
+   const frame=qa.campaignLesson();
+   if(frame.current){
+    const {id}=frame.current;
+    if(lastCut!==id)mark(element('campaign-lesson-title').textContent);
+    lastCut=id;
+    const state=qa.snap();
+    const sample={...frame.current,elapsed:frame.elapsed,view:frame.view,school:state.hp,paulo:state.dragon};
+    const frames=samples.get(id)??[];
+    frames.push(sample);samples.set(id,frames);
+    trace('objective-cuts',sample);
+   }else if(lastCut){
+    trace('player-camera-restored',{after:lastCut,elapsed:frame.elapsed,camera:frame.camera});
+    lastCut=null;
+   }
+  };
+  async function advance(seconds,until,{dt=.30,before}={}){
+   await show(seconds/(dt*fps),{dt,until,before,after:record});
+  }
+  async function cut(id,wait,options){
+   const display=()=>qa.campaignLesson().current?.id===id;
+   if(!display())await advance(wait,display,options);
+   assert(display(),'No objective cut for '+id);
+   await advance(4,()=>!display(),{dt:1/fps});
+   const frames=samples.get(id)??[],first=frames[0],last=frames.at(-1);
+   assert(frames.length>=2&&last.seconds>first.seconds,'Objective was not filmed for '+id);
+   assert(frames.every(frame=>frame.elapsed===first.elapsed&&frame.school===first.school&&
+    distance(frame.view,first.view)===0&&frame.screen.every(value=>Math.abs(value)<1)&&
+    distance([frame.paulo.x,frame.paulo.y,frame.paulo.z],[first.paulo.x,first.paulo.y,first.paulo.z])===0),
+    'Objective framing, hard cut or safe control suspension failed for '+id);
+   assert(qa.campaignLesson().history.some(row=>row.id===id&&row.reason==='completed')&&
+    qa.campaignLesson().camera==='player','Normal camera did not return after '+id);
+   return {first,last};
+  }
+  return {advance,cut};
+ }
+
  const drills={
   async launch({show,mark}){
    const packageInfo=telemetry().provenance;
@@ -75,6 +117,80 @@ export function createEvaluationDrills(host){
    assert(moved>3&&before&&after,'Flight Academy did not respond to controls');
    qa.skipTraining();
    return {before,after,moved};
+  },
+  async onboarding({show,mark,trace}){
+   const {advance,cut}=lessonRecorder(show,mark,trace);
+   reset(1,'normal',false);
+   mark('Paulo at Tech Freire · a single threat');
+   await show(.35);
+   assert(qa.campaignLesson().camera==='player','Opening must begin with Paulo');
+   const lead=await cut('meteor',4);
+   assert(lead.first.position[1]>370&&lead.last.position[1]<lead.first.position[1]-22&&lead.last.subject===lead.first.subject,
+    'No sustained descent of the actual world-ceiling meteor');
+   const waveOne=qa.snap();
+   const core=waveOne.meteors.find(m=>m.encounterId===lead.first.subject);
+   assert(core?.size>=13&&core.hp<=2.5&&waveOne.meteorEncounter.admittedParents===1&&waveOne.campaign.remaining===0,
+    'Opening is missing the single forgiving core');
+   const shootCore=()=>{
+    const state=qa.snap(),target=state.meteors.find(m=>!m.grounded&&m.stage==='parent');
+    if(!target||qa.campaignLesson().current){key('KeyW',false);return;}
+    key('KeyW',target.y-state.dragon.y>38);
+    if(aimAtMeteor(target))tap('Space');
+   };
+   mark('Paulo climbs and intercepts');
+   await advance(28,()=>qa.combatEvidence().contacts.some(c=>c.id===core.id&&c.ordinary&&c.hp<=0),{before:shootCore,dt:.22});
+   release();
+   const interception=qa.combatEvidence().contacts.find(c=>c.id===core.id&&c.ordinary&&c.hp<=0);
+   assert(interception&&interception.altitude>24&&qa.snap().hp===100,'The lead meteor was not intercepted by the player before impact');
+   await advance(5,()=>qa.snap().wave===2);
+   const next=qa.snap();
+   assert(next.wave===2&&next.meteorEncounter.barrages===2&&next.campaign.remaining===2,'Wave 2 lacks the two-threat ramp');
+   const radar=await cut('radar',4);
+   await cut('fragments',23,{before:shootCore,dt:.15});
+   release();
+   const firstThreatEnd=qa.snap().meteorEncounter.clock;
+   mark('Second threat · a new district');
+   const patrol=await cut('patrol',26);
+   const second=qa.snap();
+   assert(second.meteorEncounter.admittedParents===2&&second.campaign.remaining===0&&
+    second.meteorEncounter.clock>=29&&second.meteorEncounter.clock>firstThreatEnd&&
+    !second.meteors.some(m=>m.encounterId===radar.first.subject&&!m.grounded)&&patrol.first.subject==='Susquehanna',
+    'The Wave 2 threats were not sequential or regional');
+   assert(second.meteors.some(m=>m.stage==='parent'&&Math.hypot(m.vx,m.vy,m.vz)>Math.abs(core.vy)),
+    'The second encounter did not increase speed');
+   mark('Fly toward Susquehanna on the player camera');
+   key('KeyD',true);await advance(3,()=>qa.snap().dragon.x-second.dragon.x>28,{dt:.16});release();
+   const regionalTravel=qa.snap().dragon.x-second.dragon.x;
+   assert(regionalTravel>20,'Paulo did not follow the newly forecast district');
+
+   reset(3,'normal',false);
+   mark('Wave 3 · Broad Street evacuation');
+   const approach=await cut('rescue-arrival',2);
+   const landing=await cut('rescue-landing',20);
+   assert(approach.first.subject===landing.first.subject&&distance(approach.first.position,approach.last.position)>10&&
+    landing.first.position[1]<2&&qa.evacuationStats().phase==='loading',
+    'No continuous approach and actual Broad Street touchdown by the same Chinook');
+   await show(.55);
+   return {lead,interception,firstThreatEnd,secondEntry:second.meteorEncounter.clock,regionalTarget:patrol.first.subject,regionalTravel,approach,landing};
+  },
+  async 'onboarding-later'({show,mark,trace}){
+   const {advance,cut}=lessonRecorder(show,mark,trace);
+   reset(4,'normal',false);
+   const supply=await cut('supply',12);
+   assert(qa.snap().meteors.some(m=>m.encounterId===supply.first.subject&&m.powerup),'Supply cut did not show a live power-up');
+   mark('Neighborhood support charges during active play');
+   const shield=await cut('shield',55,{dt:.70});
+   button('call-block');
+   await show(.45);
+   assert(qa.snap().schoolShield.energy>0,'Charged neighborhood support did not deploy the shield');
+   reset(6,'normal',false);
+   const pursuer=await cut('pursuer',35,{dt:.45});
+   reset(11,'normal',false);
+   const military=await cut('military',5);
+   reset(15,'normal',false);
+   const finale=await cut('finale',6);
+   await advance(1,()=>false,{dt:1/12});
+   return {supply,shield,pursuer,military,finale};
   },
   async flight({show,mark}){
    reset();unwrap(qa.move(3,2.5));

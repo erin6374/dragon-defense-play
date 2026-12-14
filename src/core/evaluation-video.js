@@ -57,6 +57,23 @@ export function createEvidenceCanvas({software=false,renderer}={}) {
    .map(selector=>document.querySelector(selector)).filter(node=>node?.getClientRects().length).map(concise);
   const alert=labels.find(Boolean);
   if(alert)paintLines([alert],left,54,right-left);
+  const lesson=document.getElementById('campaign-lesson');
+  if(lesson&&!lesson.hidden){
+   const title=concise(document.getElementById('campaign-lesson-title'));
+   const words=concise(document.getElementById('campaign-lesson-text')).split(' ');
+   const box=Math.min(540,width-24),lines=[title];
+   ctx.font='600 13px system-ui';
+   let line='';
+   for(const word of words){
+    const next=line?line+' '+word:word;
+    if(line&&ctx.measureText(next).width>box-18){lines.push(line);line=word;}
+    else line=next;
+   }
+   lines.push(line);
+   const bottom=screen&&radar&&['radar','patrol'].includes(lesson.dataset.lesson)
+    ?(radar.getBoundingClientRect().top-screen.top)*scale-8:height-16;
+   paintLines(lines,(width-box)/2,bottom-10-17*lines.length,box);
+  }
   const overlay=document.querySelector('#overlay'),panel=document.querySelector('#panel');
   if(overlay?.getClientRects().length&&panel?.getClientRects().length){
    const lines=[concise(panel.querySelector('h1')),concise(panel.querySelector('h2')),

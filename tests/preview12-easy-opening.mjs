@@ -18,7 +18,7 @@ const at=(sha,p)=>execFileSync('git',['show',sha+':'+p],{encoding:'utf8',maxBuff
 const result=runComparison(at(base,'tests/preview12-opening-audit.mjs'),at(base,'src/game.js'),at(base,'src/simulation/fireball-balance.js'),at(deliveredC01,'src/game.js'),at(deliveredC01,'src/simulation/fireball-balance.js'),read('src/core/balance.js'),read('src/simulation/meteor-target.js'));
 for(const c of result.after.checks)console.log('PASS '+c);
 for(const wave of [1,2,3,4]){
- const easy=createMeteorEncounter(wave,'easy'),normal=createMeteorEncounter(wave,'normal');
+ const easy=createMeteorEncounter(wave,'easy',{opening:false}),normal=createMeteorEncounter(wave,'normal',{opening:false});
  assert.equal(easy.barrages.length,2);
  assert.equal(easy.entries.filter(entry=>entry.stage==='parent').length,wave===1?4:6);
  assert.ok(easy.entries[0].speed<normal.entries[0].speed);

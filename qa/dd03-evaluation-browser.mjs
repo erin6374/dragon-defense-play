@@ -23,7 +23,7 @@ const report = {schema:1, source:values.source, baseline:evaluationBaseline, mod
   scope:'Extracted package, seeded browser scenarios with trusted controls and explicit fixed-step assistance',
   config:null, fixture:{viewport,seed,isolation:'fresh browser context for each scenario'},
   results:[], startupTrace:[], startupRequests:[], errors:[]};
-const runScenario={launch,destruction,progression,finale,corridor};
+const runScenario={launch,onboarding,destruction,progression,finale,corridor};
 const selected=selectEvaluationScenarios(values.mode,values.feature,'browser');
 await mkdir(out,{recursive:true});
 const browser = await chromium.launch({
@@ -36,9 +36,9 @@ const address = new URL(values.url);
 report.config = Object.fromEntries(address.searchParams);
 for (const [key,value] of Object.entries({qa:'1',motion:'1',benchmark:'1'})) address.searchParams.set(key,value);
 
-async function openScenario(url=address) {
+async function openScenario(url=address, touch=false) {
   await page?.close();
-  page = await browser.newPage({viewport,serviceWorkers:'block'});
+  page = await browser.newPage({viewport:touch?{width:640,height:400}:viewport,hasTouch:touch,serviceWorkers:'block'});
   page.on('pageerror',error=>report.errors.push(String(error)));
   await installStartupDiagnostics(page,report);
   const packageRequest = page.waitForResponse(response =>
@@ -64,7 +64,10 @@ async function openScenario(url=address) {
 try {
   for (const {id} of selected) {
     try {
-      await openScenario();
+      const url=new URL(address);
+      if(id==='onboarding')url.searchParams.delete('campaignFixture');
+      else url.searchParams.set('campaignFixture','reference');
+      await openScenario(url,id==='onboarding');
       const detail = await runScenario[id]();
       report.results.push({id,passed:true,...detail});
       console.log('EVALUATION PASS '+id);
@@ -82,6 +85,52 @@ try {
   await writeFile(join(out,'report.json'),JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify({source:report.source,passed:report.passed,results:report.results,errors:report.errors}));
   if(!report.passed) process.exitCode=1;
+}
+
+async function onboarding(){
+  const lesson=()=>page.evaluate(()=>window.__DD_QA.campaignLesson());
+  const step=frames=>page.evaluate(frames=>window.__DD_QA.advanceSimulation(frames),frames);
+  const input=()=>page.evaluate(()=>window.__DD_QA.inputEvidence());
+  await page.selectOption('#graphics','mobile');
+  await page.locator('#start').tap();
+  await step(120);await step(80);
+  const began=await lesson();
+  assert.equal(began.current?.id,'meteor');
+  assert.match(await page.locator('#campaign-lesson-text').innerText(),/before it hits the school/i);
+  const before=await input();
+  await page.locator('#campaign-lesson-pause').tap();
+  await page.keyboard.down('KeyW');await page.keyboard.press('Space');
+  await step(120);await page.keyboard.up('KeyW');
+  const frozen=await lesson();
+  assert.ok(frozen.paused);
+  assert.deepEqual(frozen.current,began.current);
+  assert.equal(frozen.elapsed,began.elapsed);
+  assert.deepEqual((await input()).dragon,before.dragon);
+  assert.equal((await input()).shots,before.shots);
+  await page.locator('#campaign-lesson-pause').tap();
+  await step(30);
+  const moving=await lesson();
+  assert.equal(moving.elapsed,began.elapsed);
+  assert.ok(moving.current.position[1]<began.current.position[1]-5);
+  assert.deepEqual(moving.view,began.view);
+  await page.locator('#campaign-lesson-skip').tap();
+  assert.equal((await lesson()).history.at(-1).reason,'skipped');
+  const dimensions=await page.locator('#mobile-up').boundingBox();
+  assert.ok(dimensions);
+  const cdp=await page.context().newCDPSession(page);
+  const {x,y,width,height}=dimensions;
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x+width/2,y:y+height/2}]});
+  try{await step(54);}
+  finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+  assert.ok((await input()).dragon[1]>before.dragon[1]+3,'Paulo did not respond to touch movement after the cut');
+  await page.locator('#restart').tap();
+  assert.deepEqual((await lesson()).history,[]);
+  await step(120);await step(80);
+  assert.equal((await lesson()).current?.id,'meteor');
+  await page.keyboard.press('Enter');
+  assert.equal((await lesson()).camera,'player');
+  assert.equal((await lesson()).history.at(-1).reason,'skipped');
+  return {began,frozen,moving,retry:await lesson()};
 }
 
 async function capture(name) {

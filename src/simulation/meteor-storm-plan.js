@@ -10,6 +10,7 @@ const SOUTH_ROUTES = [[0,1],[1,2],[2,3,2],[3,2,1],[1,2,3],[2,3,2,1],[3,2,1,0]];
 
 export function stormRegion(wave, entry) {
   if (entry.lane === 'school') return { label: 'Tech Freire', offset: 0, radius: 20 };
+  if (entry.openingWave === 2) return {label: 'Susquehanna', offset: 68, radius: 30};
   const north=wave%2===1;
   const routes=north?NORTH_ROUTES:SOUTH_ROUTES;
   const route=routes[Math.floor((wave-1)/2)%routes.length];
@@ -46,8 +47,9 @@ export function crossEntryHeight(y, vy, dt, entry) {
 
 // Constant per-class speed from ceiling to intended impact, not a two-stage descent.
 export function constantStormLaunch(entry,target,easy=false) {
- const speed=entry.stage==='supply'?24:easy?20:entry.speed>=10.7?30:26;
- const position={x:target.x+entry.side*7,y:meteorWorldTop,z:target.z+2};
+ const speed=entry.flightSpeed??(entry.stage==='supply'?24:easy?20:entry.speed>=10.7?30:26);
+ const drift=entry.drift??7;
+ const position={x:target.x+entry.side*drift,y:meteorWorldTop,z:target.z+Math.min(2,drift)};
  const delta={x:target.x-position.x,y:target.y-position.y,z:target.z-position.z};
  const distance=Math.hypot(delta.x,delta.y,delta.z);
  if(!Number.isFinite(distance)||distance<=0||delta.y>=0)throw new RangeError('invalid storm target');

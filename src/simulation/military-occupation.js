@@ -179,7 +179,7 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
   }
   return affected;
  }
- return {update,reset,suppress,applyGas,gasStates:()=>vehicles.map(v=>({x:v.root.position.x,z:v.root.position.z,gasTime:v.gasTime,cooldown:v.cooldown})),deflectWind,stageWindRocket,windRocketStates,counts:()=>({batteries:vehicles.length,homingBatteries:vehicles.filter(v=>v.advanced).length,missiles:missiles.length,searchlights:vehicles.filter(v=>v.searchlight.visible).length}),
+ return {update,reset,suppress,applyGas,firstVehicle:()=>vehicles[0]?.root,gasStates:()=>vehicles.map(v=>({x:v.root.position.x,z:v.root.position.z,gasTime:v.gasTime,cooldown:v.cooldown})),deflectWind,stageWindRocket,windRocketStates,counts:()=>({batteries:vehicles.length,homingBatteries:vehicles.filter(v=>v.advanced).length,missiles:missiles.length,searchlights:vehicles.filter(v=>v.searchlight.visible).length}),
   footprints:()=>vehicles.map(({root,hull})=>{
    root.updateWorldMatrix(true,false);
    const {min,max}=new THREE.Box3().setFromObject(hull);

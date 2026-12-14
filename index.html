@@ -409,6 +409,10 @@ body.cinematic-hud #bottom #sandbox-btn {
  <section id="campaign-chapter-label"><strong id="campaign-chapter-title">CH 1 · THE METEOR MISTAKE</strong><span id="g07-objective" hidden></span></section>
  <div id="power-status"></div>
 </aside>
+<aside id="campaign-lesson" hidden aria-label="Campaign instruction">
+ <div role="status"><strong id="campaign-lesson-title"></strong><p id="campaign-lesson-text"></p></div>
+ <div class="campaign-lesson-controls"><button type="button" id="campaign-lesson-pause" aria-keyshortcuts="P">Pause</button><button type="button" id="campaign-lesson-skip" aria-keyshortcuts="Enter">Skip</button></div>
+</aside>
 <div id="toast"></div>
 <div id="meteor-barrage-alert" hidden><span id="meteor-barrage-title" role="status"></span><span id="meteor-barrage-timing" aria-hidden="true"></span></div>
 <div id="cinematic-player" hidden aria-label="In-game animated chapter cutscene"><iframe id="cinematic-frame" title="Chapter cinematic" allow="autoplay" loading="eager"></iframe><div id="cinematic-chapter"></div><button id="cinematic-skip" type="button">SKIP CUTSCENE ⏭</button></div><div id="campaign-transition" hidden role="dialog" aria-label="Chapter transition" style="position:fixed;inset:0;z-index:110;background:#060a17eb;display:grid;place-items:center;padding:20px">
@@ -874,7 +878,7 @@ if(new URLSearchParams(location.search).get('benchmark')==='1'){
  });
 })();
 </script>
-<script type="module" src="./src/core/evaluation-startup.js"></script><script type="module" src="./src/ui/cinematic-hud.js"></script><script type="module" src="./src/game.js?v=integration-preview-9"></script><script type="module" src="./src/rendering/system-monitor-ui.js?v=integration-preview-9"></script><script>
+<script type="module" src="./src/core/evaluation-startup.js"></script><script type="module" src="./src/ui/cinematic-hud.js"></script><script type="module" src="./src/game.js?v=integration-preview-10"></script><script type="module" src="./src/rendering/system-monitor-ui.js?v=integration-preview-9"></script><script>
 (function(){
  const q=new URLSearchParams(location.search);
  const w=Number(q.get('wave'));

@@ -34,7 +34,7 @@ async function start(base,wave=1,difficulty='normal',realtime=false){
  });
  const url=new URL(base);
  if(!url.searchParams.has('c02'))url.searchParams.set('c01','1');
- for(const [key,value] of Object.entries({qa:'1',benchmark:'1',wave:String(wave)}))url.searchParams.set(key,value);
+ for(const [key,value] of Object.entries({qa:'1',benchmark:'1',campaignFixture:'reference',wave:String(wave)}))url.searchParams.set(key,value);
  url.searchParams.set(realtime?'fps':'motion',realtime?'30':'1');
  await page.goto(url.href,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady&&window.__DD_COMBINED_READY!==false,undefined,{timeout:90000});
@@ -163,10 +163,10 @@ async function check(name,test){
 
 try{
  await check('Difficulty pacing and finite fragmentation contracts',async()=>{
-  const counts=[1,8,14].map(wave=>createMeteorEncounter(wave,'normal').barrages.map(entry=>entry.parents));
+  const counts=[1,8,14].map(wave=>createMeteorEncounter(wave,'normal',{opening:false}).barrages.map(entry=>entry.parents));
   assert.deepEqual(counts,[[3,3],[3,3,3],[3,3,3,3]]);
-  assert.equal(createMeteorEncounter(1,'easy').entries.length,4);
-  assert.equal(createMeteorEncounter(2,'easy').entries.length,6);
+  assert.equal(createMeteorEncounter(1,'easy',{opening:false}).entries.length,4);
+  assert.equal(createMeteorEncounter(2,'easy',{opening:false}).entries.length,6);
   assert.equal(createMeteorEncounter(14,'hard').barrages.length,5);
   assert.equal(createMeteorEncounter(15,'normal'),null);
   const shard=encounterFragmentPlan({encounterStage:'parent',vel:{y:-13}});

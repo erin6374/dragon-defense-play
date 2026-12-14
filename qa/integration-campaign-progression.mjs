@@ -10,6 +10,7 @@ const out=process.env.CAMPAIGN_EVIDENCE||'integration-campaign-output';
 await mkdir(out,{recursive:true});
 const base=new URL(process.argv[2]||'http://127.0.0.1:8765/');
 base.searchParams.set('qa','1');
+base.searchParams.set('campaignFixture','reference');
 const report={commit:process.env.GITHUB_SHA||null,scope:'assisted campaign progression, actual browser and production wave/settlement functions; not unassisted gameplay',waves:[],boundaries:[],errors:[]};
 async function assertResultLayer(page){
  const result=await page.evaluate(()=>{

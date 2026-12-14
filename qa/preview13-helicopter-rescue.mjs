@@ -10,6 +10,7 @@ const combined = address.searchParams.get('c02') === '1';
 if (!combined) address.searchParams.set('c01', '1');
 address.searchParams.set('qa', '1');
 address.searchParams.set('motion', '1');
+address.searchParams.set('campaignFixture', 'reference');
 const report = {commit: process.env.QA_SOURCE_SHA ?? null, checks: [], errors: []};
 await mkdir(output, {recursive: true});
 const browser = await chromium.launch({

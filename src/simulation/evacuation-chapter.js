@@ -220,6 +220,23 @@ export function createEvacuationChapter({
     }
   }
 
+  function advanceApproach(dt) {
+    phaseTimer += dt;
+    const t = Math.min(1, phaseTimer / approachSeconds);
+    const eased = t * t * (3 - 2 * t);
+    chopperPos.lerpVectors(approachOrigin, landingPoint, eased);
+    chopperVel.subVectors(landingPoint, approachOrigin).multiplyScalar(6 * t * (1 - t) / approachSeconds);
+    foregroundRoot.position.copy(chopperPos);
+    if (t === 1) touchdown();
+  }
+
+  function presentApproach(dt) {
+    if (phase !== 'approach') return;
+    foregroundChinook.rotorFront.rotation.y += rotorSpeed * dt;
+    foregroundChinook.rotorAft.rotation.y -= rotorSpeed * dt;
+    advanceApproach(dt);
+  }
+
   function startSecondaryEscort(runNum = 1) {
     if (active) return;
     if (departureTime !== null) {
@@ -387,16 +404,11 @@ export function createEvacuationChapter({
     });
 
     // 3. Evacuation Phase Machine
-    phaseTimer += dt;
+    if (phase !== 'approach') phaseTimer += dt;
 
     // --- LOADING PHASE ---
     if (phase === 'approach') {
-      const t = Math.min(1, phaseTimer / approachSeconds);
-      const eased = t * t * (3 - 2 * t);
-      chopperPos.lerpVectors(approachOrigin, landingPoint, eased);
-      chopperVel.subVectors(landingPoint, approachOrigin).multiplyScalar(6 * t * (1 - t) / approachSeconds);
-      foregroundRoot.position.copy(chopperPos);
-      if (t === 1) touchdown();
+      advanceApproach(dt);
     }
     else if (phase === 'loading') {
       // Animate civilians walking to the ramp
@@ -561,6 +573,7 @@ export function createEvacuationChapter({
     update,
     crashChopper,
     applyGust,
+    presentApproach,
     safeEscape,
     reset,
     isActive: () => active || queuedSecondary !== null,

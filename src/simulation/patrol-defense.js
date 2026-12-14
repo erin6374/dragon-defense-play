@@ -67,9 +67,8 @@ export function createPatrolDefense(){
   current.end=integrity().integrity;current.termination=reason;
   history.push(current);current=null;
  }
- function beginWave(wave,difficulty,scheduledRoots,position){
+ function beginWave(wave,difficulty,scheduledRoots,position,budget=BLOCK_BUDGET[difficulty]??BLOCK_BUDGET.normal){
   closeWave();
-  const budget=BLOCK_BUDGET[difficulty]??BLOCK_BUDGET.normal;
   current={wave,difficulty,budget,scheduledRoots,start:integrity().integrity,end:null,spent:0,travel:0,verticalTravel:0,
    lastPosition:position??null,roots:new Map(),ownerSpent:new Map(),impacts:new Map(),repairs:[],termination:null};
  }

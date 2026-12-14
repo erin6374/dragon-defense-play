@@ -17,6 +17,7 @@ import {chooseMeteorTarget} from './simulation/meteor-target.js';
 import {fireballMeteorDamage,meteorSplitPlan,openingMeteorWave,getWave1SpawnConfig,MAX_PLAYABLE_METEORS} from './simulation/fireball-balance.js';
 import {selectMeteorWarning} from './simulation/meteor-warning.js';
 import {createMeteorEncounter,meteorBarrageWarning,encounterFragmentPlan} from './simulation/meteor-encounters.js';
+import {createCampaignOnboarding} from './core/campaign-onboarding.js';
 import {occupiesCrossStreet,CROSS_STREET_X,CROSS_STREETS,BROAD_LANES,BROAD_CENTER,BROAD_X,isBroadRoad} from './simulation/road-corridors.js';
 import {loadViewerGrid,containsParcel,ownsSchoolFootprint} from './simulation/viewer-parcels.js';
 import {T01_BAYS} from './rendering/t01-destruction-kit.js';
@@ -43,7 +44,7 @@ import {createDefeatAftermath} from './simulation/defeat-aftermath.js';
 const defeatAftermath=createDefeatAftermath();
 let defeatPose=null;
 import {createFixedStep} from './core/fixed-step.js';
-import {ACTIONS,createInputState} from './input/actions.js';
+import {ACTIONS,KEY_BINDINGS,createInputState} from './input/actions.js';
 import {hitVehicleWithWind,advanceVehicleWind,hitPedestrianWithWind,advancePedestrianWind} from './simulation/ground-wind.js';
 import {createPauloRig} from './dragon/paulo-rig.js';
 import {createPauloPoseDriver} from './dragon/paulo-pose-driver.js';
@@ -2394,6 +2395,7 @@ function seedChapterTrafficAndCrowd(chapterNum){
 function freezeResponder(c){if(!freezeResponderForGas(c))return false;score+=65;return true;}
 let gasWakePose=0;
 function gasAttack(){
+ if(campaignOnboarding.current)return;
  if(!canUsePauloManeuvers()||gasCooldown>0)return;
  const training=trainingMissions?.isActive();
  const wake=canLayGasWake(dragonVelX,dragon.position.y,training);
@@ -2444,6 +2446,7 @@ function iceHit(reason,helicopter=false){
 }
 function hurtDragon(reason,cost=40){if(trainingMissions?.isActive())return;if(dragonStun>0||invulnerable>0||!active)return;if(blockShield>0||elapsed<purpleRamUntil){purpleShieldImpact=1.0;sound('satShield');flashAt(dragon.position.x,dragon.position.y+0.65,dragon.position.z,2.5);return;}dragonHealth=Math.max(0,dragonHealth-cost);dragonRegenDelay=4;if(dragonHealth===0){dragonLives--;if(dragonLives>0)dragonHealth=100;}invulnerable=2.2;emitImpact(dragon.position.x,dragon.position.y,dragon.position.z,90,.6);sound('crash');message(reason+' · HEALTH '+Math.ceil(dragonHealth)+'% · LIVES '+dragonLives);if(dragonLives<=0)gameOver();}
 function activateBlock(){
+ if(campaignOnboarding.current)return;
  if(rallyRecoveryOpen()){
   if(!rallyShieldQueued&&blockCharge>=25){
    blockCharge-=25;
@@ -3889,14 +3892,14 @@ function updateMeteorRadar(dt){
   meteorBarrageWarning(meteorEncounter):null;
  meteorAlert.hidden=!barrage;
  if(barrage){
-  setHudText(meteorAlertTitle,`${barrage.parents} GIANT METEORS · BARRAGE ${barrage.number}/${barrage.total}`);
+  setHudText(meteorAlertTitle,`${barrage.parents} GIANT ${barrage.parents===1?'METEOR':'METEORS'} · BARRAGE ${barrage.number}/${barrage.total}`);
   setHudText(meteorAlertTiming,barrage.eta>0?`ARRIVAL IN ${Math.ceil(barrage.eta)}s`:'LOOK UP · INTERCEPT THE CORE');
  }
  const canForecast=active&&!paused&&!freeFlightMode&&!tacticalTrialActive&&!trainingMissions?.isActive();
  const nextWave=between>0&&wave<14?wave+1:null;
  const recovery=isChapterEnd(wave)?2.6:rallyLoop&&!rallyRecoveryChoice?2.4:2.8;
  const forecast=canForecast?(nextWave?
-  pendingStorm(createMeteorEncounter(nextWave,readCampaignDifficulty()),nextWave,Math.max(0,recovery-between)):
+  pendingStorm(createMeteorEncounter(nextWave,readCampaignDifficulty(),{opening:!referenceCampaignFixture&&!rallyLoop}),nextWave,Math.max(0,recovery-between)):
   pendingStorm(meteorEncounter,wave)):null;
  const warning=!freeFlightMode&&!trainingMissions?.isActive()?selectMeteorWarning(meteors,neighborhood.school,neighborhood.targetBuildings,containsParcel):null;
  if(impactMarker){
@@ -3989,7 +3992,110 @@ for(let i=0;i<4;i++){
 targetingReticle.position.set(0,17,1.5);
 scene.add(targetingReticle);
 
+const lessonPanel=document.getElementById('campaign-lesson');
+const lessonPause=document.getElementById('campaign-lesson-pause');
+const lessonCamera=new THREE.PerspectiveCamera(48,1,.5,camera.far);
+const lessonProjection=new THREE.Vector3();
+let referenceCampaignFixture=previewOptions.get('qa')==='1'&&previewOptions.get('campaignFixture')==='reference';
+let nextCampaignLessonAt=0;
+const campaignOnboarding=createCampaignOnboarding(lesson=>{
+ if(!lesson&&!lessonPanel.hidden)nextCampaignLessonAt=elapsed+.7;
+ lessonPanel.hidden=!lesson;
+ document.body.classList.toggle('campaign-lesson-active',Boolean(lesson));
+ if(!lesson)return;
+ lessonPanel.dataset.lesson=lesson.id;
+ input.clear();cancelGasHold();cancelBreathHold();activeMouseButtons=0;
+ targetingReticle.visible=false;
+ document.getElementById('campaign-lesson-title').textContent=lesson.title;
+ document.getElementById('campaign-lesson-text').textContent=lesson.instruction;
+ lessonPause.textContent='Pause';
+ radarTick=0;updateMeteorRadar(0);
+});
+lessonPause.onclick=()=>togglePause();
+document.getElementById('campaign-lesson-skip').onclick=()=>campaignOnboarding.skip();
+
+function pollCampaignLesson(){
+ if(elapsed<nextCampaignLessonAt||referenceCampaignFixture||freeFlightMode||tacticalTrialActive||rallyLoop||playTrainingMode||
+    cinematicActive||chapterSettlement.active||!dragonEnabled)return;
+ const {unseen}=campaignOnboarding;
+ const cut=(id,focus,offset,actor=null,subject=null,advance=null)=>{
+  lessonCamera.position.copy(focus).add(new THREE.Vector3(...offset));
+  lessonCamera.lookAt(focus);
+  campaignOnboarding.start(id,{focus:focus.clone(),actor,subject,advance});
+ };
+ const rock=(id,meteor,offset,move=false)=>{
+  const focus=meteor.mesh.position.clone();
+  if(move)focus.addScaledVector(meteor.vel,1.35);
+  cut(id,focus,offset,meteor.mesh,meteor.id,move?dt=>{
+   // This isolated motion stays at the world ceiling, far above any collision.
+   meteor.mesh.position.addScaledVector(meteor.vel,dt);
+   meteor.mesh.rotation.z+=dt*.22;
+   meteor.plume?.position.copy(meteor.mesh.position);
+  }:null);
+ };
+ if(wave===1&&unseen('meteor')){
+  const lead=meteors.find(m=>m.encounterStage==='parent');
+  if(lead)return rock('meteor',lead,[10,1,79],true);
+ }
+ if(wave>=2&&wave<15&&unseen('radar')){
+  const lead=meteors.find(m=>m.encounterStage==='parent');
+  if(lead)return rock('radar',lead,[14,3,69]);
+ }
+ if(wave>=2&&wave<15&&unseen('patrol')){
+  const regional=meteors.find(m=>m.encounterStage==='parent'&&m.patrolRegion);
+  if(regional)return cut('patrol',regional.target,[24,27,65],null,regional.patrolRegion);
+ }
+ if(unseen('fragments')){
+  const shard=meteors.find(m=>m.encounterStage==='shard'&&m.mesh.position.y>15);
+  if(shard)return rock('fragments',shard,[0,3,32]);
+ }
+ if(wave>=3&&(unseen('rescue-arrival')||unseen('rescue-landing'))){
+  const aircraft=evacuationChapter.foregroundRoot;
+  const {phase,aircraftId}=evacuationChapter.getStats();
+  if(phase==='approach'&&unseen('rescue-arrival')){
+   const direction=Math.cos(aircraft.rotation.y);
+   const center=aircraft.position.clone().add(new THREE.Vector3(direction*19,-7,0));
+   return cut('rescue-arrival',center,[0,7,78],aircraft,aircraftId,dt=>evacuationChapter.presentApproach(dt));
+  }
+  if(phase==='loading'&&unseen('rescue-landing')){
+   return cut('rescue-landing',aircraft.position.clone().add(new THREE.Vector3(0,4,0)),[12,9,33],aircraft,aircraftId);
+  }
+ }
+ if(unseen('supply')){
+  const supply=meteors.find(m=>m.encounterStage==='supply');
+  if(supply)return rock('supply',supply,[1,2,23]);
+ }
+ if(unseen('shield')&&(schoolShieldUntil>elapsed||blockCharge>=100)){
+  updateShield();
+  return cut('shield',schoolBounds.getCenter(new THREE.Vector3()),[26,25,65],shieldMesh.visible?shieldMesh:null,'Tech Freire');
+ }
+ if(wave>=6&&wave<=10&&unseen('pursuer')){
+  const pursuer=helicopters.find(h=>h.role==='ice'&&!h.crashing);
+  if(pursuer)return cut('pursuer',pursuer.root.position,[2,4,27],pursuer.root,pursuer.root.name);
+ }
+ if(wave>=11&&wave<=14&&unseen('military')){
+  const vehicle=militaryOccupation.firstVehicle();
+  if(vehicle)return cut('military',vehicle.position.clone().add(new THREE.Vector3(0,2,0)),[5,8,24],vehicle,'Broad Street');
+ }
+ if(wave===15&&unseen('finale')&&orbitalTheater.group.visible){
+  const satellite=orbitalTheater.satellites.find(s=>!s.destroyed)?.root;
+  if(satellite)return cut('finale',satellite.position,[10,6,58],satellite,'orbital array');
+ }
+}
+
+function campaignLessonEvidence(){
+ const lesson=campaignOnboarding.current;
+ if(!lesson)return {current:null,history:campaignOnboarding.history(),camera:'player',elapsed,paused};
+ lessonCamera.updateMatrixWorld();
+ const objective=lesson.actor?.getWorldPosition(lessonProjection)??lessonProjection.copy(lesson.focus);
+ const position=objective.toArray();
+ const screen=objective.project(lessonCamera).toArray();
+ return {current:{id:lesson.id,subject:lesson.subject,position,screen,seconds:lesson.elapsed},
+  history:campaignOnboarding.history(),camera:'objective',view:lessonCamera.position.toArray(),elapsed,paused};
+}
+
 function aim(e){
+ if(campaignOnboarding.current)return;
  const r=renderer.domElement.getBoundingClientRect();
  const nx=THREE.MathUtils.clamp((e.clientX-r.left)/r.width*2-1,-1,1);
  const ny=THREE.MathUtils.clamp(-((e.clientY-r.top)/r.height*2-1),-1,1);
@@ -4012,7 +4118,7 @@ function sandboxBlocksWeapons(){
  return freeFlightMode&&(t01InspectId!==null||sandboxTool==='meteor');
 }
 function canUsePauloManeuvers(){
- return dragonEnabled&&active&&!paused&&!cinematicActive&&dragonStun<=0&&!sandboxBlocksWeapons();
+ return dragonEnabled&&active&&!paused&&!cinematicActive&&!campaignOnboarding.current&&dragonStun<=0&&!sandboxBlocksWeapons();
 }
 function startFlightBurst(){
  if(!canUsePauloManeuvers())return;
@@ -4099,7 +4205,7 @@ let activeMouseButtons=0;
 function cancelGasHold(){gasHolding=false;}
 window.addEventListener('contextmenu',e=>{e.preventDefault();activeMouseButtons=e.buttons;if((e.buttons&2)===0&&!input.isDown(ACTIONS.GAS))cancelGasHold();},{capture:true});
 renderer.domElement.addEventListener('pointerdown',e=>{
- if(e.pointerType==='touch')return;
+ if(e.pointerType==='touch'||campaignOnboarding.current)return;
  activeMouseButtons=e.buttons;
  aim(e);
  if(!dragonEnabled||sandboxBlocksWeapons())return;
@@ -4117,7 +4223,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{
 });
 // Pointer events exclude touch controls; mouseup fallback covers mouse button chords.
 function syncMouseButtons(e){
- if(e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents)return false;
+ if(e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents||campaignOnboarding.current)return false;
  activeMouseButtons=e.buttons;
  if((e.buttons&2)===0&&!input.isDown(ACTIONS.GAS))cancelGasHold();
  return true;
@@ -4140,7 +4246,14 @@ window.addEventListener('pointercancel',e=>{
  if(!input.isDown(ACTIONS.GAS))cancelGasHold();
  if(holdOwner==='mouse')cancelBreathHold();
 },{capture:true});
-window.addEventListener('keydown',e=>{const action=input.keyDown(e.code);if(action)e.preventDefault();if(e.repeat)return;if(dragonStun>0){dragonStun=Math.max(0,dragonStun-0.22);flashAt(dragon.position.x,dragon.position.y,dragon.position.z,0.9);sound('warning');if(dragonStun<=0){recoveryLift=2.5;dragonGroundImpact=false;message('PAULO BREAKS FREE FROM SHOCK!');}else message(`ELECTRICAL SHOCK — TAP KEYS TO BREAK FREE (${dragonStun.toFixed(1)}s)`);}if(action===ACTIONS.FIRE)shoot();if(action===ACTIONS.DASH)startFlightBurst();if(action===ACTIONS.WIND&&canUsePauloManeuvers())startBreathHold('keyboard-wind');if(action===ACTIONS.PAUSE)togglePause();if(action===ACTIONS.GAS&&!t01InspectId){gasHolding=true;gasAttack();}if(action===ACTIONS.DEBUG)profiler.toggle();});
+window.addEventListener('keydown',e=>{
+ if(campaignOnboarding.current){
+  if(e.code==='Enter'||KEY_BINDINGS[e.code])e.preventDefault();
+  if(!e.repeat&&e.code==='Enter')campaignOnboarding.skip();
+  if(!e.repeat&&KEY_BINDINGS[e.code]===ACTIONS.PAUSE)togglePause();
+  return;
+ }
+ const action=input.keyDown(e.code);if(action)e.preventDefault();if(e.repeat)return;if(dragonStun>0){dragonStun=Math.max(0,dragonStun-0.22);flashAt(dragon.position.x,dragon.position.y,dragon.position.z,0.9);sound('warning');if(dragonStun<=0){recoveryLift=2.5;dragonGroundImpact=false;message('PAULO BREAKS FREE FROM SHOCK!');}else message(`ELECTRICAL SHOCK — TAP KEYS TO BREAK FREE (${dragonStun.toFixed(1)}s)`);}if(action===ACTIONS.FIRE)shoot();if(action===ACTIONS.DASH)startFlightBurst();if(action===ACTIONS.WIND&&canUsePauloManeuvers())startBreathHold('keyboard-wind');if(action===ACTIONS.PAUSE)togglePause();if(action===ACTIONS.GAS&&!t01InspectId){gasHolding=true;gasAttack();}if(action===ACTIONS.DEBUG)profiler.toggle();});
 window.addEventListener('keyup',e=>{const action=input.keyUp(e.code);if(action===ACTIONS.WIND&&holdOwner==='keyboard-wind')releaseWind();if(action===ACTIONS.GAS&&(activeMouseButtons&2)===0)cancelGasHold();});
 window.addEventListener('blur',()=>{activeMouseButtons=0;cancelGasHold();input.clear();cancelBreathHold();flightBurst.brake();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){activeMouseButtons=0;cancelGasHold();input.clear();cancelBreathHold();flightBurst.brake();}});
@@ -4159,6 +4272,7 @@ if(mobileControls){
    try{button.releasePointerCapture(e.pointerId)}catch(_){}
   };
   button.addEventListener('pointerdown',e=>{
+   if(campaignOnboarding.current){e.preventDefault();return;}
    e.preventDefault();button.setPointerCapture(e.pointerId);
    const owner=source(e);input.press(action,owner);
    if(action===ACTIONS.FIRE)startBreathHold(owner);
@@ -4262,7 +4376,7 @@ function applyStreetGust(dt,origin,dx,dz,progress,vehicles=cars,people=crowd){
  windDustPool.end();windLitterPool.end();
  return foliageBend;
 }
-function shoot(){if(!dragonEnabled||sandboxBlocksWeapons()||dragonStun>0||!active||paused||cooldown>0)return;
+function shoot(){if(campaignOnboarding.current||!dragonEnabled||sandboxBlocksWeapons()||dragonStun>0||!active||paused||cooldown>0)return;
 const isWet=waterDisable>0;
 const isMega=!isWet&&(elapsed<megaFireBreathUntil);
 const isStream=!isWet&&(elapsed<fireStreamUntil);
@@ -4632,7 +4746,7 @@ const barrageFlameMaterial=new THREE.SpriteMaterial({map:visualBank.images.flame
  transparent:true,opacity:.92,depthWrite:false,blending:THREE.AdditiveBlending});
 
 let nextBarrageRockId=0;
-function addBarrageRock({stage,size,hp,powerup,barrage},position,vel,target,parentId=null){
+function addBarrageRock({stage,size,hp,powerup,barrage,fragmentDepth,schoolImpact=1},position,vel,target,parentId=null){
  const mesh=createPlayableRock(size);
  const supply=powerup?barragePowerupMaterials[powerup]:null;
  const fragment=stage==='shard'||stage==='fireball';
@@ -4651,7 +4765,7 @@ function addBarrageRock({stage,size,hp,powerup,barrage},position,vel,target,pare
  const meteor={mesh,plume,target,vel,size,hp,burning:true,kind:'molten',trail:0,
   damage:stage==='parent'?3.5:stage==='shard'?2.5:1,
   isMassive:stage==='parent',isPowerup:powerup??null,
-  encounterStage:stage,barrage,encounterEasy:easyMode(),id:++nextBarrageRockId,parentId,admittedAt:elapsed,
+  encounterStage:stage,barrage,fragmentDepth,schoolImpact,encounterEasy:easyMode(),id:++nextBarrageRockId,parentId,admittedAt:elapsed,
   fragment,generation:stage==='shard'?1:stage==='fireball'?2:0,
   fragmentGrace:fragment ? .22 : 0,
   hitBlasts:new Set(blasts),baseScale:mesh.scale.clone(),hitFlash:0};
@@ -4698,7 +4812,8 @@ function splitBarrageRock(m){
   origin.x+=side*m.size*.63;
   const vel=new THREE.Vector3(m.vel.x*.45+side*2.7,-plan.speed,m.vel.z*.45);
   const target=origin.clone().addScaledVector(vel,Math.max(0,origin.y-.7)/plan.speed);
-  const child=addBarrageRock({...plan,barrage:m.barrage},origin,vel,target,m.id);
+  const child=addBarrageRock({...plan,barrage:m.barrage,schoolImpact:m.schoolImpact,
+   fragmentDepth:m.fragmentDepth===undefined?undefined:m.fragmentDepth-1},origin,vel,target,m.id);
   child.patrolRegion=m.patrolRegion;child.patrolRootId=m.patrolRootId;child.patrolRootSize=m.patrolRootSize;
   childIds.push(child.id);
  }
@@ -4716,8 +4831,9 @@ function beginMeteorEncounter(){
  wave1SpawnIndex=0;
  patrolRoofsClaimed.clear();
  if(meteorEncounterImpacts)meteorEncounterImpacts.length=0;
- meteorEncounter=createMeteorEncounter(wave,readCampaignDifficulty());
- patrolDefense.beginWave(wave,readCampaignDifficulty(),meteorEncounter?.entries.filter(entry=>entry.lane==='block').length??0,[dragon.position.x,dragon.position.y]);
+ meteorEncounter=createMeteorEncounter(wave,readCampaignDifficulty(),{opening:!referenceCampaignFixture&&!rallyLoop});
+ patrolDefense.beginWave(wave,readCampaignDifficulty(),meteorEncounter?.entries.filter(entry=>entry.lane==='block').length??0,
+  [dragon.position.x,dragon.position.y],meteorEncounter?.blockBudget);
  remaining=meteorEncounter?.entries.length??26;
  spawnTimer=meteorEncounter?.entries[0].time??.95;
 }
@@ -5303,7 +5419,7 @@ function damage(x,z,y=7,meteor=null){
   // the architectural building is fully removed, not just cosmetically scarred.
   const previousDamage=schoolDamage;
   const mSize=meteor?.size??1.8;
-  const hitDmg=meteor?.crunched||meteor?.crunchDamageDealt>0?0:schoolMeteorBudget(mSize);
+  const hitDmg=meteor?.crunched||meteor?.crunchDamageDealt>0?0:schoolMeteorBudget(mSize)*(meteor?.schoolImpact??1);
   schoolDamage=Math.min(1,schoolDamage+hitDmg);
   hp=schoolDamage>=1?0:Math.max(1,Math.round((1-schoolDamage)*100));
   // Small masonry chips and glass descend from the exact impact point, rather
@@ -5731,7 +5847,7 @@ function newWave(){waveClearZoomBlend=0.0;const chapterIndex=(wave<=5?1:wave<=10
  if(wave===3){message('WAVE 3: MASS EVACUATION — PROTECT CHINOOK CHOPPERS!');evacuationChapter?.start();// Escort does not grant a free school shield.
 } if(wave===7||wave===9||wave===12||wave===13){secondaryEscortTimer=5.5;} if(!skipChapterIntroCinematic&&CAMPAIGN_CHAPTERS.some(c=>c.start===wave))showChapterTransition();if(wave>=6&&!schoolFire.some(f=>Math.abs(f.root.position.x-20.2)<2&&Math.abs(f.root.position.y-8.8)<2))ignite(20.2,8.8,-1.0);if(wave>=6&&!craters.some(cr=>cr.isSubway))addCrater(FICTIONAL_TRAIN_SLOT.x,FICTIONAL_TRAIN_SLOT.z,5.5,{designatedReveal:true,size:6.8,isMassive:true});if(wave>=6)addStorefrontSpiderwebCrack();if(wave===6)message('ICE PURSUIT — AVOID ELECTRICAL BEAMS');if(wave===11)message('MILITARY OCCUPATION — DODGE OR INTERCEPT MISSILES');if(wave===6||wave===11||wave===15)message('A NEW CHAPTER BEGINS — THE STREET RESETS, BUT SCARS REMAIN.');
 }
-function reset(){worldStorm.reset();patrolDefense.reset();patrolDiagnosticDefeat=null;sessionOutcome=null;defeatAftermath.reset();defeatPose=null;dragon.rotation.set(0,0,0);meteorEncounter=null;meteorAlert.hidden=true;flightBurst.reset();gasWakePose=0;if(adaptiveCamera.enabled)adaptiveCamera.configure({immediate:true});readCampaignStartWave();readCampaignDifficulty();trainingMissions?.reset();cancelChapterCinematic();clearPendingBarrages();setInspectionCamera('street');northBroadModels?.restore?.();tacticalTrialActive=false;trialCompleted=false;trialTimer=0;rallyShieldQueued=false;schoolReconstruction?.reset();finalSquadron.clear();militaryOccupation.reset();cinematicFX.reset();resetShowcaseDisaster();frameHealth.reset();playtestFrameMs.length=0;peakDrawCalls=0;stallEvents.length=0;for(const a of Object.values(detailedTimings))a.length=0;frameGovernor.reset();adaptiveResolution=1;adaptiveAdjustments=0;applyVisualPreset();nextLaneByDirection.east=0;nextLaneByDirection.west=0;resetParkedCars();settledRubble.length=0;rubbleDirty=false;rubblePool.clear();helicopterRescue.clear();skylineEventTimer=3;distantTimer=3;backgroundDamageTimer=2.5;for(const h of helicopters)retireHelicopter(h);helicopters.length=0;helicopterLightPool.reset();for(const p of crowd)scene.remove(p.g);crowd.length=0;clearGasClouds();
+function reset(){campaignOnboarding.reset();nextCampaignLessonAt=0;worldStorm.reset();patrolDefense.reset();patrolDiagnosticDefeat=null;sessionOutcome=null;defeatAftermath.reset();defeatPose=null;dragon.rotation.set(0,0,0);meteorEncounter=null;meteorAlert.hidden=true;flightBurst.reset();gasWakePose=0;if(adaptiveCamera.enabled)adaptiveCamera.configure({immediate:true});readCampaignStartWave();readCampaignDifficulty();trainingMissions?.reset();cancelChapterCinematic();clearPendingBarrages();setInspectionCamera('street');northBroadModels?.restore?.();tacticalTrialActive=false;trialCompleted=false;trialTimer=0;rallyShieldQueued=false;schoolReconstruction?.reset();finalSquadron.clear();militaryOccupation.reset();cinematicFX.reset();resetShowcaseDisaster();frameHealth.reset();playtestFrameMs.length=0;peakDrawCalls=0;stallEvents.length=0;for(const a of Object.values(detailedTimings))a.length=0;frameGovernor.reset();adaptiveResolution=1;adaptiveAdjustments=0;applyVisualPreset();nextLaneByDirection.east=0;nextLaneByDirection.west=0;resetParkedCars();settledRubble.length=0;rubbleDirty=false;rubblePool.clear();helicopterRescue.clear();skylineEventTimer=3;distantTimer=3;backgroundDamageTimer=2.5;for(const h of helicopters)retireHelicopter(h);helicopters.length=0;helicopterLightPool.reset();for(const p of crowd)scene.remove(p.g);crowd.length=0;clearGasClouds();
  while(skyBursts.length)releaseSkyObject(skyBursts.pop());for(const m of distantStreaks)m.sprite.removeFromParent();distantStreaks.length=0;dangerZones.length=0;
  for(const crack of windowDamage){scene.remove(crack);crack.geometry.dispose()}windowDamage.length=0;for(const w of nightWindows){w.broken=false;w.mesh.visible=true;}helicopterTimer=7;crowdTimer=0;dragonLives=3;dragonHealth=100;dragonRegenDelay=0;invulnerable=0;dragonStun=0;iceGroundHits=0;blockCharge=0;blockShield=0;blockScene=0;gasCooldown=0;waterDisable=0;windCooldown=0;gustTime=0;cancelBreathHold();windActive=false;gustRoadNotified=false;gustMissileNotified=false;windVisual.visible=false;clearWindDebris();updateWindPlanting(1);cinematicFX.setWind(null,null,0);chapterSettlement={active:false,phase:'idle',timer:0,nextWave:null,fromChapter:null};postCutsceneWave=null;skipChapterIntroCinematic=false;setChapterFade(false);iceWarning.style.display='none';policeBlockadeGroup.visible=false;chapterStaging.setChapter(0);for(const b of burningVehicles){if(b.driver)scene.remove(b.driver)}burningVehicles.length=0;facing=1;turnTime=0;recoveryLift=0;dragonGroundImpact=false;gasPose=0;dragon.scale.set(1,1,1);explosionLightPool.reset();explosionLights.length=0;for(const c of cars)recycleCar(c);cars.length=0;carTimer=0;damageHoles.length=0;resetSchoolDamageMasks();schoolDamage=0;schoolFragments.count=0;schoolFragments.instanceMatrix.needsUpdate=true;clearFires();syncDamageHoles();neighborhood.restore();
  if(architecturalModel){architecturalModel.visible=false;syncStructuralDamage()}if(voxelReady)architecture.restore();for(const e of effectObjects)releaseImpactFlash(e);effectObjects.length=0;impactParticles.length=0;trailParticles.length=0;for(const pool of impactPools)pool.clear();trailSmokePool.clear();trailEmberPool.clear();quality.reset();for(const arr of [meteors,shots,blasts,debris]){while(arr.length)remove(arr,arr.length-1)}if(!architecturalReady)buildSchool();setMode(viewMode);score=0;hp=100;wave=playTrainingMode?1:readCampaignStartWave();bossSpawned=false;bossDefeated=false;skylineDamage=0;schoolRubblePlaced=false;schoolDamage=0;damageHoles.length=0;syncDamageHoles();syncStructuralDamage();skylineBackdrop.reset();Object.assign(sessionStats,{start:Date.now(),shots:0,intercepts:0,schoolFireDamage:0,militaryInterceptions:0,hunters:0,damage:0,highestWave:wave,deaths:0,powerups:0,frames:0,frameTimeTotal:0,galeConvergences:0,combos:0,lastSecondSaves:0,nearMisses:0,wetShots:0});waveStats.length=0;dragonMeteorTimer=7;interceptionStreak=0;rapidFireUntil=0;schoolShieldUntil=0;blueFireballUntil=0;greenBreathUntil=0;fireStreamUntil=0;megaFireBreathUntil=0;purpleRamUntil=0;waveBlueMeteorsRemaining=2;waveGreenMeteorRemaining=1;waveFireStreamRemaining=1;wavePurpleRemaining=1;purpleRamShieldMesh.visible=false;satellitesCleared=false;finaleAscentPrompted=false;lastWingFlapTime=0;lastDiveWhooshTime=0;diveSonicBoomTriggered=false;introZoomProgress=(wave===1?1.0:0.0);waveClearZoomBlend=0.0;orbitalTheater?.reset();foregroundMeteors?.reset();if(wave>1)trainingMissions?.reset();evacuationChapter?.reset();secondaryEscortTimer=0;busterRamCollided=false;powerGrid?.reset?.();shieldMesh.visible=false;streetStop=0;for(const c of craters)disposeCrater(c);craters.length=0;neighborhood.syncCraterHoles?.([]);cinematicFX.syncSubwayCraters?.([]);streetWaterRunoff.reset();updateAtmosphere();displayedPhase=dayPhase(wave);displayedDarkness=dayDarkness(wave);scene.background.copy(skyTarget);updateNight(0);elapsed=0;cooldown=0;between=0;paused=false;active=true;perchDragon(wave===1);cameraScrollX=0;cameraFollowY=null;qaCameraScrollX=null;skyline.position.x=skylineAnchor;celestial.position.x=0;if(actualSchoolOverlay)syncStructuralDamage();document.getElementById('overlay').style.display='none';document.getElementById('campaign-transition').hidden=true;if(cinematicActive)closeChapterTransition();document.getElementById('pause').textContent='Pause';updateHud();if(playTrainingMode){remaining=0;spawnTimer=9999;dragon.position.set(0,16,15);dragonLeavingRoof=true;trainingMissions.start();updateHud();}else{newWave();seedChapterTrafficAndCrowd(wave<=5?1:wave<=10?2:wave<=14?3:4);}for(const [k,on] of Object.entries(performanceLab.states()))applyDiagnosticSystem(k,on);if(trainingMissions.isActive())setCitySceneVisible(false);}
@@ -5750,7 +5866,7 @@ function gameOver(reason=hp<=0?'school':dragonLives<=0?'dragon':'defense'){
  message(reason==='school'?'TECH FREIRE LOST':reason==='block'?'BROAD STREET BLOCK LOST':'PAULO DOWN');
 }
 function showDefeatResults(){const result=defeatAftermath.snapshot;if(new URLSearchParams(location.search).get('benchmark')!=='1')exportTelemetry();document.getElementById('overlay').style.display='grid';document.getElementById('panel').innerHTML=`<h1>GAME OVER</h1><p>${showcaseOptIn('g07')?(result.reason==='school'?'Tech Freire could not withstand the attack.<br>':result.reason==='dragon'?'Paulo has no lives remaining.<br>':result.reason==='block'?'The Broad Street block was lost.<br>':'Defense failed.<br>'):''}School defense score: <strong>${result.score.toLocaleString()}</strong><br>Reached wave ${result.wave}</p><button id="again">${showcaseOptIn('g07')?'RETRY FROM WAVE '+readCampaignStartWave():'PLAY AGAIN'}</button><button id="settings-again">SETTINGS</button>`;document.getElementById('settings-again').onclick=()=>{openUnifiedSettings();};document.getElementById('again').onclick=reset}
-function togglePause(){if((!active&&!defeatAftermath.pending)||cinematicActive)return;paused=!paused;if(paused){meteorAlert.hidden=true;input.clear();cancelGasHold();activeMouseButtons=0;cancelBreathHold();flightBurst.brake();}document.getElementById('pause').textContent=paused?'Resume':'Pause';message(paused?'PAUSED':'RESUMED')}
+function togglePause(){if((!active&&!defeatAftermath.pending)||cinematicActive)return;paused=!paused;if(paused){meteorAlert.hidden=true;input.clear();cancelGasHold();activeMouseButtons=0;cancelBreathHold();flightBurst.brake();}document.getElementById('pause').textContent=document.getElementById('campaign-lesson-pause').textContent=paused?'Resume':'Pause';message(paused?'PAUSED':'RESUMED')}
 // Live, reversible performance-isolation switches. Render-only toggles do not
 // remove game entities; simulation toggles pause the named subsystem for A/B tests.
 function applyDiagnosticSystem(key,on){
@@ -6807,7 +6923,13 @@ const defensePrevious=new THREE.Vector3(),defenseCurrent=new THREE.Vector3();
 const defenseProjectionCache=createDefenseProjectionCache();
 const benchmarkProjectileContacts=[];
 const shotScratchPrevious=new THREE.Vector3(),shotScratchPath=new THREE.Vector3(),shotScratchClosest=new THREE.Vector3(),shotScratchDelta=new THREE.Vector3();
-function update(dt){if(defeatAftermath.pending){if(paused)return;pauloPoseDriver?.update(dt,{...canonicalPauloSignals({dragonHealth,dragonLives,dragonRegenDelay,defeatReason:defeatAftermath.snapshot.reason}),active:false,facing});const done=defeatAftermath.step();const p=defeatAftermath.progress;if(defeatAftermath.snapshot.reason==='dragon'){const t=Math.min(1,p*2.5);dragon.position.y=defeatPose.y+(Math.min(defeatPose.y,PAVEMENT_HEIGHT+0.8)-defeatPose.y)*t*t;dragon.rotation.z=defeatPose.z+(1.1-defeatPose.z)*t;}if(done)showDefeatResults();return;}if(freeFlightMode){spawnTimer=999999;stormTimer=999999;remaining=0;dragonLives=999;}if(!paused&&active){cinematicFX.begin(dt);if(!trainingMissions?.isActive()){schoolReconstruction?.update(dt);chapterStaging.update(dt,elapsed);neighborhood.update(dt);neighborhood.park13?.update(dt);powerGrid.update(dt,flashAt,sound);buildingElectricalShorts.update(dt,cinematicFX,sound,schoolDamage,neighborhood.targetBuildings,craters.some(c=>c.isSubway&&c.subwayGroup),craters.some(c=>c.geyserGroup));if(!chapterSettlement.active)orbitalTheater?.update(dt,elapsed,wave,dragon.position,elapsed<megaFireBreathUntil,(kind,x,y,z)=>{if(freeFlightMode||satellitesCleared)return false;
+function update(dt){
+ if(active&&!paused&&!campaignOnboarding.current)pollCampaignLesson();
+ if(campaignOnboarding.current){
+  if(!paused)campaignOnboarding.step(dt);
+  return;
+ }
+ if(defeatAftermath.pending){if(paused)return;pauloPoseDriver?.update(dt,{...canonicalPauloSignals({dragonHealth,dragonLives,dragonRegenDelay,defeatReason:defeatAftermath.snapshot.reason}),active:false,facing});const done=defeatAftermath.step();const p=defeatAftermath.progress;if(defeatAftermath.snapshot.reason==='dragon'){const t=Math.min(1,p*2.5);dragon.position.y=defeatPose.y+(Math.min(defeatPose.y,PAVEMENT_HEIGHT+0.8)-defeatPose.y)*t*t;dragon.rotation.z=defeatPose.z+(1.1-defeatPose.z)*t;}if(done)showDefeatResults();return;}if(freeFlightMode){spawnTimer=999999;stormTimer=999999;remaining=0;dragonLives=999;}if(!paused&&active){cinematicFX.begin(dt);if(!trainingMissions?.isActive()){schoolReconstruction?.update(dt);chapterStaging.update(dt,elapsed);neighborhood.update(dt);neighborhood.park13?.update(dt);powerGrid.update(dt,flashAt,sound);buildingElectricalShorts.update(dt,cinematicFX,sound,schoolDamage,neighborhood.targetBuildings,craters.some(c=>c.isSubway&&c.subwayGroup),craters.some(c=>c.geyserGroup));if(!chapterSettlement.active)orbitalTheater?.update(dt,elapsed,wave,dragon.position,elapsed<megaFireBreathUntil,(kind,x,y,z)=>{if(freeFlightMode||satellitesCleared)return false;
  if(kind==='mega_fire_breath'&&meteors.some(m=>m.isPowerup===kind&&!m.grounded))return false;
  if(meteors.length>=MAX_PLAYABLE_METEORS)return false;const mesh=createPlayableRock(2.8);mesh.material=kind==='mega_fire_breath'?goldRedPlasmaMaterial:fizzingFireMaterial;mesh.position.set(x,meteorWorldTop,z);scene.add(mesh);meteors.push({kind,isPowerup:kind,mesh,target:new THREE.Vector3(x,0.5,z),vel:new THREE.Vector3(0,-6*meteorWorldTop/Math.max(1,y),0),trail:0,hp:3,size:2.8,damage:1,burning:true});return true;},(x,y,z)=>{
  // Director Sandbox is controlled by the user, not campaign orbital bombardment.
@@ -7148,7 +7270,7 @@ if(!dragonLeavingRoof&&pauloPreviewRig&&!isOnPavement){
   hip.rotation.z=fore?-.78:-.38;knee.rotation.z=fore?-.42:.58;foot.rotation.z=fore?.35:-.20;
  });
 }
-if(!dragonLeavingRoof&&dragonStun<=0){
+if(!dragonLeavingRoof&&dragonStun<=0&&(wave!==1||!meteorEncounter||meteorEncounter.blockBudget===undefined)){
  blockCharge=Math.min(100,blockCharge+dt*9.5);
  updateBlockButton();
 }
@@ -7619,7 +7741,7 @@ if(m.grounded){
    }
 
    // Flaming/molten meteors ignite interior floor fires as they crunch through
-   if(m.burning&&Math.random()<dt*8&&schoolFire.length<40){
+   if(m.burning&&Math.random()<dt*8*(m.schoolImpact??1)&&schoolFire.length<40){
     ignite(m.mesh.position.x+(Math.random()-.5)*2.0,m.mesh.position.y,m.mesh.position.z+(Math.random()-.5)*1.8);
    }
 
@@ -7707,7 +7829,7 @@ if(m.grounded){
    m.crunchStartY=m.mesh.position.y;
    const sz=m.size||1;
    const maxMeteorDmg=hitSchool
-    ? schoolMeteorBudget(sz)
+    ? schoolMeteorBudget(sz)*(m.schoolImpact??1)
     : legacyMeteorBudget(sz);
    m.crunchMaxBudget=maxMeteorDmg;
    m.crunchDamageBudget=maxMeteorDmg;
@@ -8042,10 +8164,15 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  updateShowcaseObjective(cameraDt);
  refreshBuildingInspector();
  visualBank.advanceFireVisuals(elapsed);
- cinematicFX.flush(captureCamera||camera);
- if(useCrowdBatch)crowdRenderer.update(crowd,captureCamera||camera,performanceLab.isEnabled('pedestrians'));
+ const lesson=campaignOnboarding.current;
+ if(lesson&&lessonCamera.aspect!==camera.aspect){
+  lessonCamera.aspect=camera.aspect;
+  lessonCamera.updateProjectionMatrix();
+ }
+ const renderCamera=captureCamera||(lesson?lessonCamera:camera);
+ cinematicFX.flush(renderCamera);
+ if(useCrowdBatch)crowdRenderer.update(crowd,renderCamera,performanceLab.isEnabled('pedestrians'));
  const renderStartUTC=Date.now();const renderStart=performance.now();
- const renderCamera=captureCamera||camera;
  if(renderCamera===camera){
   camera.updateMatrixWorld();
   evacuationChapter.observePlayerView(camera);
@@ -8271,6 +8398,8 @@ window.__DD_QA={snap,
   setVisualWorld:(on)=>{visualWorldEnabled=!!on;cinematicFX.setVisualOptions({farStructureSmoke:visualWorldEnabled&&cinematicVisualQuery.get('farSmoke')!=='0'});scene.fog.color.copy(scene.background);return visualWorldEnabled;},
   visualWorld:()=>({enabled:visualWorldEnabled,fogDensity:scene.fog.density,fogColor:scene.fog.color.getHex(),skylineOpacity:skylineAirUniforms.opacity.value}),
   inspectSchool:()=>getBuildingInspectorInfo(neighborhood.school),
+  campaignLesson:campaignLessonEvidence,
+  useReferenceCampaign:(enabled)=>{referenceCampaignFixture=Boolean(enabled);if(enabled)campaignOnboarding.reset();},
   advanceSimulation:(frames=1)=>{for(let i=0;i<Math.min(120,frames);i++)update(1/60);},
   verifyMeteorImpact:(x,y,z,size)=>{damage(x,z,y,{size,kind:'iron'});return snap();},
   inspectBuilding:(id)=>run('inspectBuilding',()=>{const b=id==='school'?neighborhood.school:neighborhood.targetBuildings.find(b=>String(b.id)===String(id));if(!b)throw Error('Unknown building');currentHoveredBuilding=b;refreshBuildingInspector();return currentHoveredBuildingInfo;}),

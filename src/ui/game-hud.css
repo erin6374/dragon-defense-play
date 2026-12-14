@@ -241,3 +241,32 @@ body #model-status, body #game-build { display: none; }
 @media (max-width: 480px) {
   #dd-training-banner { width: calc(100vw - 2 * var(--hud-edge)) !important; top: auto !important; bottom: calc(var(--radar-height) + var(--hud-foot) + 8px); max-height: 30vh; }
 }
+#campaign-lesson[hidden] { display: none; }
+#campaign-lesson {
+  position: fixed;
+  z-index: 90;
+  inset-inline: 0;
+  bottom: max(2rem, env(safe-area-inset-bottom));
+  width: min(36rem, calc(100vw - 2rem));
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding: .75rem 1rem;
+  border: 1px solid #96d9f6;
+  border-radius: .5rem;
+  background: #0b1827f7;
+  color: #f7faff;
+  box-shadow: 0 4px 30px #0009;
+  font: 500 1rem/1.35 system-ui, sans-serif;
+}
+#campaign-lesson-title { color: #a8e8ff; font-size: 1.12em; }
+#campaign-lesson-text { margin: .2rem 0 .5rem; }
+.campaign-lesson-controls { display: flex; justify-content: flex-end; gap: .5rem; }
+.campaign-lesson-controls button { min-height: 2.4rem; padding-inline: .75rem; }
+body.campaign-lesson-active #mobile-controls { visibility: hidden; }
+@media (pointer: coarse), (max-width: 600px) {
+  #campaign-lesson { bottom: max(.5rem, env(safe-area-inset-bottom)); font-size: .875rem; }
+  .campaign-lesson-controls button { min-height: 44px; }
+}
+#campaign-lesson:is([data-lesson="radar"], [data-lesson="patrol"]) {
+  bottom: calc(var(--radar-height) + var(--hud-foot) + 8px);
+}

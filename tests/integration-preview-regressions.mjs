@@ -6,7 +6,8 @@ import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import * as Three from '../vendor/three/build/three.module.js';
 import {constantStormLaunch, crossEntryHeight, meteorWorldTop, pendingStorm, stormCloudHeights, stormRegion, upperEntrySeconds, worldEntryVelocity} from '../src/simulation/meteor-storm-plan.js';
-import {createMeteorEncounter} from '../src/simulation/meteor-encounters.js';
+import {createMeteorEncounter,meteorBarrageWarning,encounterFragmentPlan} from '../src/simulation/meteor-encounters.js';
+import {createCampaignOnboarding} from '../src/core/campaign-onboarding.js';
 import {barrageLaunchArguments} from '../src/simulation/meteor-dd04-adapter.js';
 import {createWorldStorm,stormSurfaceWetness} from '../src/rendering/world-storm.js';
 import {createCrowdRenderer} from '../src/rendering/crowd-renderer.js';
@@ -26,10 +27,10 @@ const grid=load('broad-street/broad-street-grid-data.mjs',{},['JUNCTIONS','curbA
 const parcels=load('src/simulation/viewer-parcels.js',{buildings:district.buildings},['viewerParcels','containsParcel','touchesParcel','ownsSchoolFootprint','schoolGameEnvelope','VIEWER_TO_GAME_X','VIEWER_TO_GAME_Z']);
 const roads=load('src/simulation/road-corridors.js',{...grid,...parcels},['CROSS_STREETS','CROSS_STREET_X','BROAD_LANES','BROAD_X','isBroadRoad']);
 const list=parcels.viewerParcels(JSON.parse(read('broad-street/mapped-data.json')).rows);
-test('World-ceiling storm keeps school slots, changes regions and retains entry time',()=>{
+test('Established world-ceiling storm keeps school slots, changes regions and retains entry time',()=>{
  let prior=null;
  for(let wave=1;wave<15;wave++){
-  const encounter=createMeteorEncounter(wave,'normal');
+  const encounter=createMeteorEncounter(wave,'normal',{opening:false});
   const next=pendingStorm(encounter,wave);
   assert.equal(next.eta,2.8);
   assert.equal(next.regions[0].label,'Tech Freire');
@@ -52,7 +53,7 @@ test('Broad Street patrol covers both corridor ends beyond a single firing posit
  for(let wave=1;wave<15;wave++){
   const encounter=createMeteorEncounter(wave,'normal');
   const regional=encounter.entries.filter(entry=>entry.lane==='block').map(entry=>stormRegion(wave,entry));
-  assert.ok(regional[0].label!==regional[1].label);
+  if(wave>=6)assert.ok(regional[0].label!==regional[1].label);
   for(const region of regional)sectors.set(region.label,region.offset);
  }
  const offsets=[...sectors.values()];
@@ -80,7 +81,7 @@ test('A close early regional interception earns a difficulty-scaled school shiel
  assert.ok(patrolShieldAward('easy',4,80)>patrolShieldAward('hard',4,80));
 });
 test('Longer patrol waves retain a school strike while giving Normal and Easy a return window',()=>{
- for(const difficulty of ['easy','normal','hard'])for(let wave=1;wave<15;wave++){
+ for(const difficulty of ['easy','normal','hard'])for(let wave=6;wave<15;wave++){
   const encounter=createMeteorEncounter(wave,difficulty);
   const first=encounter.entries[0];
   const final=encounter.entries.filter(entry=>entry.barrage===encounter.barrages.length);
@@ -94,7 +95,7 @@ test('Longer patrol waves retain a school strike while giving Normal and Easy a 
 test('Patrol integrity budgets actual impacts per root and owner, with chapter carryover and repair',()=>{
  for(const difficulty of ['easy','normal','hard']){
   for(let wave=1;wave<=14;wave++){
-   const patrol=createPatrolDefense(),roots=createMeteorEncounter(wave,difficulty).entries.filter(e=>e.lane==='block');
+   const patrol=createPatrolDefense(),roots=createMeteorEncounter(wave,difficulty,{opening:false}).entries.filter(e=>e.lane==='block');
    const budget={easy:50,normal:70,hard:85}[difficulty];
    patrol.beginWave(wave,difficulty,roots.length,[0,0]);
    roots.forEach((root,i)=>{
@@ -1247,7 +1248,7 @@ test('Cinematic descriptors preserve scratch values, bound capacity and reset be
  assert.ok(source.includes('dummy.quaternion.copy(renderCamera.quaternion)'));
  assert.ok(source.includes('puffHead=ringHead=dustHead=sparkHead=waterHead=0'));
  assert.ok(source.includes('flame.n>=flame.capacity&&smoke.n>=smoke.capacity'));
- assert.ok(game.includes('cinematicFX.flush(captureCamera||camera)'));
+ assert.ok(game.includes('cinematicFX.flush(renderCamera)'));
 });
 test('Impact flash pooling preserves separate opacity and shared geometry, and reuses expired meshes',()=>{
  const a=game.indexOf('function acquireImpactFlash(surface)'),b=game.indexOf('const sharedTrailGeometry',a);
@@ -1497,7 +1498,6 @@ test('Training state machine requires real actions, supports retry, and exits ex
  assert.ok(game.includes('trainingMissions?.reset();cancelChapterCinematic()'));
 });
 test('Production wave progression preserves capped budgets, escorts, boundaries and one-time finale',()=>{
- const {createMeteorEncounter,meteorBarrageWarning}=load('src/simulation/meteor-encounters.js',{},['createMeteorEncounter','meteorBarrageWarning']);
  const {MAX_PLAYABLE_METEORS}=load('src/simulation/fireball-balance.js',{},['MAX_PLAYABLE_METEORS']);
  const a=game.indexOf('function updateWaveProgress('),b=game.indexOf('function newWave()',a);
  const scheduleStart=game.indexOf('function reservedMeteorSlots()'),scheduleEnd=game.indexOf('function spawnMeteor(',scheduleStart);
@@ -1967,6 +1967,48 @@ test('Constant world-ceiling primary speed and target arrival across all storm r
   assert.equal(launch.position.y,meteorWorldTop);
   assert.ok(Math.abs(Math.hypot(...Object.values(launch.velocity))-launch.speed)<1e-9);
   for(const axis of ['x','y','z'])assert.ok(Math.abs(launch.position[axis]+launch.velocity[axis]*launch.seconds-target[axis])<1e-8);
-  assert.ok(launch.seconds<20);
+  assert.ok(launch.seconds<(wave<=5?36:20));
  }
+});
+
+test('The campaign starts with one forgiving core, then builds threats, travel and damage',()=>{
+ for(const difficulty of ['easy','normal','hard']){
+  const waves=[1,2,3,4,5].map(wave=>createMeteorEncounter(wave,difficulty));
+  assert.deepEqual(waves.map(({barrages})=>barrages.map(b=>b.parents)),[[1],[1,1],[1,2],[2,2],[2,2,3]]);
+  assert.deepEqual(waves.map(({entries})=>entries[0].fragmentDepth),[0,1,1,2,2]);
+  assert.ok(waves[0].entries[0].size>=13);
+  assert.ok(waves[0].entries[0].hp<=2.5);
+  assert.equal(encounterFragmentPlan({encounterStage:'parent',fragmentDepth:0,vel:{y:-12}}),null);
+  const [first,second]=waves[1].entries;
+  const landing=constantStormLaunch(first,{x:0,y:20,z:0}).seconds+first.time;
+  assert.ok(landing+2<second.time,'Leave room for the first threat to land and resolve');
+  assert.equal(stormRegion(2,second).label,'Susquehanna');
+  assert.ok(waves.every((current,index)=>index===0||current.entries[0].flightSpeed>waves[index-1].entries[0].flightSpeed));
+  assert.ok(waves.every((current,index)=>index===0||current.entries[0].drift>waves[index-1].entries[0].drift));
+  assert.ok(waves.every((current,index)=>index===0||current.blockBudget>waves[index-1].blockBudget));
+  assert.deepEqual(createMeteorEncounter(6,difficulty),createMeteorEncounter(6,difficulty,{opening:false}));
+ }
+ const opening=createMeteorEncounter(1,'normal');opening.clock=1;
+ assert.deepEqual(meteorBarrageWarning(opening),{number:1,total:1,parents:1,eta:2});
+});
+
+test('Instruction cuts record completed and skipped objectives and can be retried',()=>{
+ const changes=[],movement=[];
+ const lessons=createCampaignOnboarding(lesson=>changes.push(lesson?.id??null));
+ assert.ok(lessons.start('meteor',{subject:42,advance:dt=>movement.push(dt)}));
+ assert.equal(lessons.start('radar',{}),false);
+ lessons.step(1);
+ assert.deepEqual(movement,[1]);
+ assert.equal(lessons.current.subject,42);
+ lessons.step(1.9);
+ assert.equal(lessons.current,null);
+ assert.deepEqual(lessons.history(),[{id:'meteor',subject:42,reason:'completed',duration:2.9}]);
+ assert.equal(lessons.start('meteor',{}),false);
+ assert.ok(lessons.start('radar',{subject:43}));
+ lessons.skip();
+ assert.equal(lessons.history().at(-1).reason,'skipped');
+ assert.deepEqual(changes,['meteor',null,'radar',null]);
+ lessons.reset();
+ assert.deepEqual(lessons.history(),[]);
+ assert.ok(lessons.start('meteor',{subject:44}));
 });

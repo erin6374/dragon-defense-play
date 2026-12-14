@@ -5,8 +5,23 @@ const WARNING_LEAD = 2.3;
 const WARNING_TAIL = 5.2;
 const POWERUPS = ['blue_fireball', 'green_breath', 'fire_stream', 'purple_ram'];
 
-export function createMeteorEncounter(wave, difficulty) {
+const OPENING = [
+  [{time: 3, lanes: ['school']}],
+  [{time: 3, lanes: ['school']}, {time: 29, lanes: ['block']}],
+  [{time: 5, lanes: ['school']}, {time: 17, lanes: ['street', 'block']}],
+  [{time: 4, lanes: ['school', 'street']}, {time: 19, lanes: ['school', 'block']}],
+  [{time: 3, lanes: ['school', 'street']}, {time: 17, lanes: ['school', 'block']},
+    {time: 31, lanes: ['street', 'block', 'street']}]
+];
+const OPENING_SPEEDS = [12, 15.5, 18.5, 22, 25];
+const OPENING_HP = [2.5, 2.5, 3, 4, 5];
+const OPENING_DRIFT = [0, 5, 12, 22, 34];
+const OPENING_SCHOOL_IMPACT = [.25, .45, .65, .85, 1];
+const OPENING_BLOCK_BUDGET = [0, 14, 21, 31, 44];
+
+export function createMeteorEncounter(wave, difficulty, {opening = true} = {}) {
   if (wave < 1 || wave >= 15) return null;
+  if (opening && OPENING[wave - 1]) return createOpeningEncounter(wave, difficulty);
   const easy = difficulty === 'easy';
   const hard = difficulty === 'hard';
   const count = wave <= 4 ? 2 : wave <= 9 ? 3 : hard ? 5 : 4;
@@ -44,6 +59,34 @@ export function createMeteorEncounter(wave, difficulty) {
   return {entries, barrages, clock: 0, announced: 0};
 }
 
+function createOpeningEncounter(wave, difficulty) {
+  const index = wave - 1;
+  const easy = difficulty === 'easy';
+  const hard = difficulty === 'hard';
+  const speed = OPENING_SPEEDS[index] * (easy ? .9 : hard ? 1.1 : 1);
+  const entries = [];
+  const barrages = OPENING[index].map(({time, lanes}, barrage) => {
+    // Even an untouched Easy lead meteor resolves before the second threat arrives.
+    if (wave === 2 && barrage === 1 && easy) time += 2;
+    const side = (wave + barrage) % 2 === 1 ? 1 : -1;
+    lanes.forEach((lane, slot) => entries.push({
+      time: time + slot * (wave === 3 ? 3 : 1.8), barrage: barrage + 1, stage: 'parent',
+      lane, side: slot === 0 ? side : -side, size: wave === 1 ? 13 : 9.2 + wave * .42 - slot * .4,
+      height: 375, speed, flightSpeed: speed, drift: OPENING_DRIFT[index], schoolImpact: OPENING_SCHOOL_IMPACT[index],
+      hp: OPENING_HP[index] + (hard && wave > 2 ? 1 : 0),
+      fragmentDepth: wave === 1 ? 0 : wave <= 3 ? 1 : 2, openingWave: wave
+    }));
+    if (wave >= 4 && barrage === 0) {
+      entries.push({time: time + lanes.length * 1.8 + 1, barrage: 1, stage: 'supply',
+        lane: 'street', side: -side, size: 2.8, height: 375, speed: 24, hp: 2,
+        powerup: POWERUPS[wave - 4], openingWave: wave});
+    }
+    return {time, parents: lanes.length};
+  });
+  const blockBudget = OPENING_BLOCK_BUDGET[index] * (easy ? .72 : hard ? 1.22 : 1);
+  return {entries, barrages, clock: 0, announced: 0, blockBudget};
+}
+
 export function meteorBarrageWarning(encounter) {
   if (!encounter) return null;
   for (let index = encounter.barrages.length - 1; index >= 0; index--) {
@@ -59,6 +102,7 @@ export function meteorBarrageWarning(encounter) {
 // A parent leaves two large shards. Each shard leaves one fast fireball,
 // so a split never creates a long tail of tiny, evasive targets.
 export function encounterFragmentPlan(meteor) {
+  if (meteor.fragmentDepth === 0) return null;
   switch (meteor.encounterStage) {
     case 'parent':
       return {stage: 'shard', spread: [-1, 1], size: 4.2, hp: 2,

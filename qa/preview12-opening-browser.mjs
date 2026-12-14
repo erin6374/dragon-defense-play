@@ -17,7 +17,7 @@ try{
    await ctx.route('**/'+path,route=>route.fulfill({status:200,contentType:'text/javascript',body}));
   }
   const page=await ctx.newPage();page.on('pageerror',e=>report.errors.push(variant+': '+String(e)));
-  await page.goto(new URL('?qa=1&motion=1',process.argv[2]||'http://127.0.0.1:8765/').href,{waitUntil:'domcontentloaded'});
+  await page.goto(new URL('?qa=1&motion=1&campaignFixture=reference',process.argv[2]||'http://127.0.0.1:8765/').href,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__DD_QA?.snap().renderVisibility.actualSchoolOverlayReady,undefined,{timeout:180000});
   const budgets=await page.evaluate(()=>{
    const q=window.__DD_QA,rows=[];

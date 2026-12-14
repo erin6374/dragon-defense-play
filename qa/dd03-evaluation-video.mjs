@@ -22,6 +22,19 @@ const browser=await chromium.launch({
 });
 
 function parse(files,name){return JSON.parse(strFromU8(files[name]));}
+function verifyInstructionTrace(row){
+ const ids=row.id==='onboarding'
+  ?['meteor','radar','fragments','patrol','rescue-arrival','rescue-landing']
+  :['supply','shield','pursuer','military','finale'];
+ const cuts=row.traces['objective-cuts'],returns=row.traces['player-camera-restored'];
+ assert.ok(cuts?.length&&returns?.length,'Instruction footage has no live camera trace');
+ for(const id of ids){
+  const frames=cuts.filter(frame=>frame.id===id);
+  assert.ok(frames.length>=5,id+' must be recorded across multiple actual game frames');
+  assert.ok(frames.every(frame=>frame.elapsed===frames[0].elapsed&&frame.school===frames[0].school),id+' advanced game time or damage');
+  assert.ok(returns.some(frame=>frame.after===id&&frame.camera==='player'),id+' did not return to the player camera');
+ }
+}
 async function evidence(page,mode,url,start){
  const pending=page.waitForEvent('download',{timeout:(mode==='full'?110:mode==='partial'?6:30)*60*1000});
  await page.goto(url,{waitUntil:'domcontentloaded'});
@@ -113,6 +126,7 @@ async function verifyFullExport(){
    assert.ok(row.gameFrames>=2,row.id+' '+row.error);
    const minimum=Math.max(2,Math.min(20,Math.ceil(row.gameFrames/10)));
    if(row.id==='audio')assert.ok(row.traces.audioMix?.length,'Audio mix phases missing');
+   if(row.id.startsWith('onboarding'))verifyInstructionTrace(row);
    decoded[row.id]=await decode(full,row.video,minimum,row.traces.audioMix);
   }catch(error){errors.push(row.id+' '+error.message);}
  }
@@ -160,6 +174,7 @@ async function verifyChapter(id){
   assert.equal(report.session.provenance.package.sourceCommit,source);
   assert.deepEqual(report.results.map(item=>item.id),selected.map(item=>item.id));
   assert.equal(report.passed,true,JSON.stringify({id,error:row.error,performance:row.performance}));
+  if(id.startsWith('onboarding'))verifyInstructionTrace(row);
   if(id==='audio'){
    assert.deepEqual(row.audioMix,{muted:false,musicMuted:false,sfxMuted:false});
    assert.ok(row.traces.audioMix?.length,'Audio mix phases missing');
@@ -167,7 +182,7 @@ async function verifyChapter(id){
     window.__DD_AUDIO.isMuted(),window.__DD_AUDIO.isMusicMuted(),window.__DD_AUDIO.isSfxMuted()
    ]),[false,true,true]);
   }
-  const clip=await decode(archive,row.video,2,row.traces.audioMix);
+  const clip=await decode(archive,row.video,id.startsWith('onboarding')?20:2,row.traces.audioMix);
   return clip;
  }finally{await page.close();}
 }
