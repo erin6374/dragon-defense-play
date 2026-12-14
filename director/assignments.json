@@ -4634,7 +4634,7 @@
         "activation": "Owner manually submits Codex-specific prompt; confirm existing regular DD03 has ceased source-writing before editing. If unconfirmed, restrict to read-only recovery and testing until resolved."
       },
       "aerial_guardian_evaluation07": {
-        "status": "owner-approved full gameplay redesign; sole existing DD03 Codex implementation after stopping prior-branch writes and recovering in-flight work; owner manual activation pending",
+        "status": "owner reports Codex exhausted; conditional sequential transfer to existing regular DD03; preserve all published and recoverable unpublished work; no canonical writes until prior writer cessation confirmed",
         "frozen_classic": {
           "branch": "candidate/dd03-fc-playable",
           "sha": "35a6bdf942e8f17d86c71763924caa20ff262145",
@@ -4658,7 +4658,7 @@
           "branch": "candidate/dd03-evaluation07-aerial-guardian",
           "base": "35a6bdf942e8f17d86c71763924caa20ff262145",
           "claim": 7370358579,
-          "authority": "same DD03 exclusive writer sequentially retargeted; no duplicate writer or claim; no automatic merges or promotion; preserve unpublished work on recovery ref/patch before branch switch; no destructive reset; confirm actual local state and live HEAD"
+          "authority": "Existing exclusive claim #7370358579 sequentially transferred to regular DD03 after confirming Codex stopped writing. Redesign branch only. Classic remains frozen; no duplicate claim, competing writer, force push or promotion."
         },
         "goal": "Deliver one cohesive, feature-complete private playable redesigned campaign in one development operation if feasible; internal short vertical slice and tests first, not a separate game or owner-facing alternative. Prioritize fun, readable agency, movement mastery, spectacular rescue, recovery and consequences; reuse existing production map, simulation, renderers, actors, assets and benchmark. No new engine or duplicate asset/map/scheduler ownership.",
         "design": {
@@ -4716,6 +4716,53 @@
           "constraints": "One existing DD03 Codex only, all reserves held, no public promotion; use local focused validation before expensive matrices, preserve useful existing jobs and baseline artifacts; if quota or technical blocker prevents complete push, publish runnable tested increment with exact missing items and next checkpoint, never fake completion."
         },
         "decisions": "Five chapters, timing, Guardian charge values, recovery timing and enhancement choices are delegated Director design hypotheses, tunable from playtests. Total block-loss remains a fail rule provisionally; partial loss is graded. User has approved structural redesign, not removal of prior explicit requirements."
+      },
+      "codex_exhaustion_v3_014": {
+        "owner_report": "2026-12-14 12:45 EST: Codex resources exhausted, owner requests regular ChatGPT handoff",
+        "status": "conditional handback authorized; manual dispatch pending",
+        "branch": "candidate/dd03-evaluation07-aerial-guardian",
+        "head": "edcb370aafa0d731eca10ad0dc2de80f49ddd30d",
+        "classic": "35a6bdf942e8f17d86c71763924caa20ff262145",
+        "claim": 7370358579,
+        "receipts": [
+          7706424867,
+          7706807827,
+          7706961286,
+          7707077261,
+          7707440224
+        ],
+        "verified": {
+          "delta": "4 commits, 32 files",
+          "latest": "15/16 compatibility; focused Guardian finale and opening video pass; all 3 fleet jobs pass; Windows launch and gameplay run but onboarding assertion failed in both Windows jobs; full video running",
+          "windows_failure": "Both jobs fail same assertion /before it hits the school/i after tutorial copy changed. Inspect actual instruction trace and assertion, preserve school threat instruction plus Gale/charge explanation; do not simply remove semantic coverage.",
+          "previous": "56a2756 passed 16/16 compatibility and Windows package; earlier 07e8476 assisted full five-chapter run 16:16, 294 rescued, school 60%, block 42%; human enjoyment/duration not established.",
+          "artifacts": {
+            "candidate": {
+              "run": 49344489887,
+              "id": 16787530609
+            },
+            "critical_video": {
+              "run": 49344489887,
+              "id": 16786558710
+            },
+            "fleet_wide": {
+              "run": 49344489871,
+              "id": 16787492321
+            },
+            "previous_windows": {
+              "run": 49341031897,
+              "id": 16784538505
+            }
+          }
+        },
+        "next": [
+          "Verify prior Codex source-writing ceased; recover in-flight patch or workspace artifacts if available, verify current exact branch and exclusive claim. If unconfirmed, read-only diagnostics and independent patch preparation only.",
+          "Reconcile running full video 49344489887 before new pushes; preserve passing exact-source Guardian critical and fleet evidence.",
+          "Correct semantic onboarding assertion/copy mismatch in shared Windows evaluation runner, targeted tests then actual Windows package acceptance. Preserve actual finale and boarding gates.",
+          "Finish broader matched-seed full-campaign calibration and play experience requirements in v3-014; improve meaningful mobility, decisions, pressure and recovery without repeating implemented systems; 20–30 minutes is a human-play design hypothesis, no artificial padding. Old 30%-remaining unattended per-wave goal explicitly superseded by owner physical-damage requirement.",
+          "Audit remaining authorized unimplemented features, actual charge/ability reward accounting, retry persistence, foreground/background mirroring and finale. Deliver exact-source playable, full decoded benchmark and honest limitations; use hosted CI where local environment unavailable. No extra workers, no Codex, no classic edits or promotion."
+        ],
+        "note": "Codex's latest receipt reports repository public; candidate branch and hosted artifacts must not be described as access-controlled private. User controls repo visibility; no visibility changes authorized."
       }
     }
   },
