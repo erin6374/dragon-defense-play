@@ -4880,6 +4880,40 @@
           "scope_correction": "Supersedes the previous DD-04 prompt to implement producer shutdown as its first task. Keep Aerial Guardian and Classic branch protections and the existing DD-03 claim. Wave 12 rescue browser acceptance remains open while Antigravity is deferred."
         },
         "dd20": "No new DD-20 receipt in GitHub issue #8. The requested read-only evidence review may be returned in the Gemini chat."
+      },
+      "dd20_evaluation07_owner_supplied_review_60008d1a": {
+        "received_via": "Owner supplied the DD-20 Director session receipt in chat.",
+        "worker": "DD-20 | Google Gemini Pro, external read-only review",
+        "worker_reported_at_et": "2026-12-15 01:27 EST",
+        "status": "Independent benchmark review complete. Windows owner playtest and Wave 12 browser acceptance pending.",
+        "candidate": {
+          "branch": "candidate/dd03-evaluation07-aerial-guardian",
+          "verified_head": "60008d1a8b20ee521a8b79aedaf1e4547b8e1210"
+        },
+        "evidence": {
+          "run": 49430097828,
+          "artifact": 16836016471,
+          "artifact_sha256": "5b4869fb6552c0de0a7edbdf28adb6ceb275045c0350993c5406c0ac4bc3fec7",
+          "director_verification": "The four video SHA-256 hashes and decoder frame counts match the previously extracted exact-source clips. The source report identifies Linux SwiftShader and assisted scenarios.",
+          "video_frames": {
+            "guardian-opening": 1111,
+            "rescue-wide": 461,
+            "finale": 131,
+            "audio": 20
+          }
+        },
+        "director_reconciliation": {
+          "pacing": "The assisted opening trace has two consecutive no-live-meteor windows of about 24.83s and 24.80s in Wave 2, and windows of about 13.03s and 16.77s in Wave 4. Use normal Windows inputs to establish how quickly meaningful objectives arrive.",
+          "charge": "The assisted opening trace records one 18-charge Flight spend and 13 rewards worth zero at the cap across that clip. Wave 13 records 18 zero-value rewards and zero spends. Use owner input to evaluate spend prompts and worthwhile choices.",
+          "rescue": "All six required transports escaped, with five visible departures recorded by the assisted wide-camera driver. Check normal-camera beacon acquisition and visible departure separately from fleet success.",
+          "finale": "The report records all 12 satellites down, 11 summarized impact rows, and genuine victory after the airborne threat gate. The assisted clip tracks two lingering fragments. Treat the impact row count as a telemetry discrepancy and use native play to judge the drain interval.",
+          "recording": "The last video packet precedes the last audio packet in all four files. In the finale the victory marker precedes the last video packet, so the shorter video tail does not imply the victory was missed. The audio chapter measures 0.0 dBFS peak and reports bus peaks above unity. This supports a recording and mix check under normal Windows playback. Helicopter spatial audio still needs direct listening."
+        },
+        "next": {
+          "actor": "Owner playtest on the existing verified Windows artifact 16829665796.",
+          "deliverable": "Ten minutes of normal play beginning at First Contact and continuing into the first reachable evacuation. Observe purposeful activity in Wave 2/4 recovery, ability choice and spend readability, continuous firing through boost and dive-glide, and radar/beacon/audio acquisition. If the finale is reached in a later run, time the drain after the last satellite separately.",
+          "trigger": "Reconcile reproduced findings against exact-source traces before scheduling a targeted gameplay or recorder change. Antigravity stays deferred and DD-03 and DD-04 exclusive scopes stay in force."
+        }
       }
     }
   },
