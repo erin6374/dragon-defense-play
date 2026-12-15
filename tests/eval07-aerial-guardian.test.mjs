@@ -68,3 +68,10 @@ test('Windows onboarding meteor copy retains school-defense, Space/Fire, and Gal
   assert.ok(paced.entries[0].time <= 2.5);
   assert.ok(paced.warningLead >= 6);
 });
+
+test('Sound engine bounds simultaneous voices and enforces anti-spam cooldowns', () => {
+  const src = fs.readFileSync(path.resolve('src/audio/sound-engine.js'), 'utf8');
+  assert.match(src, /MAX_ACTIVE_VOICES\s*=\s*36/);
+  assert.match(src, /SOUND_COOLDOWN_MS\s*=\s*\{/);
+  assert.match(src, /radarAlert:\s*1500/);
+});

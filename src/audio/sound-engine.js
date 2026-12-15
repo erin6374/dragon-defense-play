@@ -97,6 +97,21 @@ export function createSoundEngine() {
   let userGestureUnlocked = false;
   let listenerX = 0;
   function setListenerX(x) { if (Number.isFinite(x)) listenerX = x; }
+  const MAX_ACTIVE_VOICES = 36;
+  let activeVoiceCount = 0;
+  const SOUND_COOLDOWN_MS = {
+    impact: 70,
+    crash: 70,
+    meteorCollision: 60,
+    meteorHit: 45,
+    intercept: 55,
+    shoot: 50,
+    gale: 90,
+    extinguish: 120,
+    radarAlert: 1500,
+    helicopterApproach: 1500
+  };
+  const lastSoundAtMs = new Map();
 
   if (typeof window !== 'undefined') {
     const handleUnlock = () => {
@@ -207,6 +222,7 @@ export function createSoundEngine() {
 
   function playSample(key, { volume = 1.0, playbackRate = 1.0, detune = 0, delay = 0, pan = 0, bus = null } = {}) {
     if (!ctx || muted) return null;
+    if (activeVoiceCount >= MAX_ACTIVE_VOICES) return null;
     const buf = buffers.get(key);
     if (!buf) return null;
 
@@ -236,7 +252,11 @@ export function createSoundEngine() {
         gain.connect(bus || sfxBus || masterGain);
       }
 
+      source.onended = () => {
+        activeVoiceCount = Math.max(0, activeVoiceCount - 1);
+      };
       source.start(now);
+      activeVoiceCount++;
       return source;
     } catch (e) {
       return null;
@@ -351,6 +371,16 @@ export function createSoundEngine() {
         ctx.resume().catch(() => {});
       }
       return;
+    }
+
+    const cooldownMs = SOUND_COOLDOWN_MS[kind] || 0;
+    if (cooldownMs > 0 && !opt.ignoreCooldown) {
+      const nowMs = typeof performance !== 'undefined' && typeof performance.now === 'function'
+        ? performance.now()
+        : Date.now();
+      const prevMs = lastSoundAtMs.get(kind);
+      if (prevMs !== undefined && (nowMs - prevMs) < cooldownMs) return;
+      lastSoundAtMs.set(kind, nowMs);
     }
 
     // Stereophonic spatial panning & horizontal distance attenuation relative to active listener

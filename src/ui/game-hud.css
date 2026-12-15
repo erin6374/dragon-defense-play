@@ -1,8 +1,8 @@
 body {
   --hud-edge: clamp(6px, 1.1vw, 18px);
-  --hud-rail: clamp(138px, 15vw, 222px);
+  --hud-rail: clamp(130px, 14vw, 206px);
   --radar-width: min(calc(100vw - 2 * var(--hud-edge)), 1500px);
-  --radar-height: min(22vh, 112px);
+  --radar-height: min(19vh, 102px);
   --hud-foot: max(8px, env(safe-area-inset-bottom));
   --hud-ink: #061722ef;
   --hud-line: #6396a980;
