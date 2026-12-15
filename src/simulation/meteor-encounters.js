@@ -3,7 +3,7 @@ const FIRST_ENTRY = 2.8;
 const ENTRY_SPACING = .72;
 const WARNING_LEAD = 2.3;
 const WARNING_TAIL = 5.2;
-const POWERUPS = ['blue_fireball', 'green_breath', 'fire_stream', 'purple_ram'];
+const POWERUPS = ['blue_fireball', 'green_breath', 'super_speed', 'purple_ram'];
 
 const OPENING = [
   [{time: 3, lanes: ['school']}],

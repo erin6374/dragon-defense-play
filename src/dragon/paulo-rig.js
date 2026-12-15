@@ -431,8 +431,9 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t,cue=null){
   S==='inhale'?.3:S==='wind'?.42:S==='fire'?.38:S==='gas'?.4:S==='burst'?.18:S==='brake'?.82:S==='glide'?.07:S==='idle'?.05:.1;
  const rateT=S==='idle'?1.4:S==='hover'?5.2:S==='takeoff'?6:S==='flight'?4.4:S==='glide'?2.2:S==='bank'?4.2:
   S==='hit'?6.2:S==='land'?5:S==='ground-turn'?2:4.6;
- const power=sp('power',Math.max(.03,powerT*(1-.3*speed)+.24*Math.max(0,climb)+.18*braking+.13*takeoff)*effort,2.2,1);
- const rate=sp('rate',rateT*(1+.15*accel+.1*braking-.22*fatigue-.75*defeat),1.6,1);
+ const climbEffort=airborne?spareClamp(cue?.climbEffort??0,0,1):0;
+ const power=sp('power',Math.max(.03,powerT*(1-.3*speed)+.24*Math.max(0,climb)+.18*braking+.13*takeoff+.85*climbEffort)*effort,2.2,1);
+ const rate=sp('rate',rateT*(1+.15*accel+.1*braking-.22*fatigue-.75*defeat)+4*climbEffort,1.6,1);
  flap+=dt*rate;breath+=dt*sp('breathRate',airborne?2.4:1.65,.6,1);tailPh+=dt*(1.15+.6*power);
  const bank=sp('bank',S==='bank'?.35*dir:0,3.4,.72);
  const transition=Math.min(1,Math.max(0,poseElapsed/.6));
