@@ -5308,9 +5308,9 @@ function checkBossFracture(m){
 function fragmentMeteor(m){
  if(m.isTrainingTarget){emitMeteorShrapnel(m.mesh.position,m.size);return;}
  if(m.encounterStage){
+  const encPlan=encounterFragmentPlan(m);
   splitBarrageRock(m);
-  const allowEmberIgnite=Boolean((m.fragment||m.burning||m.isMassive)&&(plan.count===0||m.fragmentDepth===0));
- emitMeteorShrapnel(m.mesh.position,m.size,m.vel,allowEmberIgnite);
+  if(encPlan)emitMeteorShrapnel(m.mesh.position,m.size,m.vel,Boolean(m.fragment||m.burning||m.isMassive));
   return;
  }
  const plan=meteorSplitPlan(m,meteors.length);

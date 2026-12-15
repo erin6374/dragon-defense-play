@@ -75,3 +75,12 @@ test('Sound engine bounds simultaneous voices and enforces anti-spam cooldowns',
   assert.match(src, /SOUND_COOLDOWN_MS\s*=\s*\{/);
   assert.match(src, /radarAlert:\s*1500/);
 });
+
+test('fragmentMeteor handles encounterStage meteors without referencing uninitialized plan', () => {
+  const src = fs.readFileSync(path.resolve('src/game.js'), 'utf8');
+  const start = src.indexOf('function fragmentMeteor(m){');
+  const end = src.indexOf('\nfunction ', start + 20);
+  const body = src.slice(start, end);
+  assert.ok(body.includes('const encPlan=encounterFragmentPlan(m);'));
+  assert.ok(!body.slice(0, body.indexOf('const plan=')).includes('plan.count'));
+});
