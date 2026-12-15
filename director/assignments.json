@@ -4914,6 +4914,57 @@
           "deliverable": "Ten minutes of normal play beginning at First Contact and continuing into the first reachable evacuation. Observe purposeful activity in Wave 2/4 recovery, ability choice and spend readability, continuous firing through boost and dive-glide, and radar/beacon/audio acquisition. If the finale is reached in a later run, time the drain after the last satellite separately.",
           "trigger": "Reconcile reproduced findings against exact-source traces before scheduling a targeted gameplay or recorder change. Antigravity stays deferred and DD-03 and DD-04 exclusive scopes stay in force."
         }
+      },
+      "owner_playtest_20261215_next_release_flight_fire_rescue_controller": {
+        "recorded_at_utc": "2026-12-15T07:08:32Z",
+        "status": "Owner requested this scope for the next playable Aerial Guardian build. Implementation awaits activation of the existing authorized DD-03 executor.",
+        "candidate": {
+          "branch": "candidate/dd03-evaluation07-aerial-guardian",
+          "verified_head": "60008d1a8b20ee521a8b79aedaf1e4547b8e1210",
+          "claim": 7370358579
+        },
+        "authority": "One existing DD-03 source writer under the standing claim and owner-controlled activation. Antigravity is deferred. Confirm authority and the live ref before writing. DD-20 can prepare and review evidence read-only. Classic remains the rollback point.",
+        "owner_baseline": {
+          "platform": "Windows, Chrome 159, RTX 3060 D3D11, Normal difficulty, Cinematic graphics, Assisted flight, same verified Windows package.",
+          "sessions": [
+            {
+              "export": "dragon-defense-session-1797317803131.json",
+              "outcome": "Wave 13 school defeat, all three dragon lives present, 4.45% block integrity",
+              "averageFPS": 44.9,
+              "p95FrameMs": 33.5,
+              "shots": 1582,
+              "interceptions": 264,
+              "chargeEarnEvents": 91,
+              "zeroAwardsAtCap": 80,
+              "chargeSpends": 0
+            },
+            {
+              "export": "dragon-defense-session-1797318121229.json",
+              "outcome": "Wave 14 school defeat, all three dragon lives present, 5.13% block integrity",
+              "averageFPS": 45,
+              "p95FrameMs": 33.5,
+              "shots": 1116,
+              "interceptions": 153,
+              "chargeEarnEvents": 103,
+              "zeroAwardsAtCap": 92,
+              "chargeSpends": 0
+            }
+          ],
+          "interpretation": "Both exports have the same seed and identical Wave 1–10 damage records. The second wave log starts at Wave 11, consistent with resuming earlier campaign state. Treat charge histories as overlapping. Aggregate shots and counters establish baseline difficulty and feedback, while new focused telemetry is required to measure projectile and flight kinematics, controller use, and rescue visibility."
+        },
+        "requested_scope": {
+          "flight": "Visible stronger wing stroke and acceleration under upward effort, driven through existing Paulo presentation and flight state. Continuous dive acceleration based on actual descent, stronger end speed from a higher starting altitude, bounded drag or terminal speed, momentum carried through glide and smooth pullout. Use a single fixed-step flight model and preserve normal collision, input and weapon behavior.",
+          "fire_and_powerups": "Standard fire should feel like the existing non-Mega upgraded fire. Interpret this as the Fizzing Flame/fire-stream presentation and stronger, faster regular shots with controlled damage and cadence, while Mega stays a distinct pickup. Current ordinary dry shot speed is 64 world units/s, so require at least 128 on the exact same measurement basis. Reuse the existing pickup slot for a distinct Super Speed meteor. The pickup boosts movement for about ten active simulation seconds; set shorter timed meteor pickups to about ten active seconds and report longer effects. Preserve separate Guardian Charge abilities, pickup meaning and projectile collision while promoting the old fire presentation.",
+          "rescue": "Make red emergency lighting clearly paint the landing zone and nearby street, with visible arrival, landing and liftoff states. Reuse bounded helicopter lighting and renderer budgets. Add a closer airborne convoy with protective escorts using existing aircraft and encounter systems. Keep safe landing separation and synchronized real boarding, takeoff, flight and retirement. Distinguish escort roles in the radar and prevent optional escorts from blocking rescue completion.",
+          "radar": "Pulse a localized rescue marker and show a concise Protect the evacuation convoy banner tied to actual rescue phase. Extend the existing warning and trajectory data with a red top-of-screen indicator aligned to descending meteors that threaten Paulo's position or projected corridor. Show meaningful event states once, keep existing school and fire indicators and clear on retirement, redirection, pause or reset.",
+          "xbox": "Experimental standard-mapping Xbox controller option. Left stick flight, right stick independent fire aim, RT fire, RB manual burst, X gas, LT extinguishing Gale/breath are proposed defaults. Use analog dead zones, action source tracking and existing gameplay input gates. Handle focus loss, disconnect and reconnect without stuck input, and preserve mouse/keyboard/touch behavior."
+        },
+        "acceptance": {
+          "movement_and_weapons": "Compare matched low and high dives and level transit with recorded height, vertical speed, forward speed and pullout; show climb and glide in normal camera. Measure ordinary projectile muzzle speed and sustained cadence against exact 60008d1 and confirm actual high-speed impacts. Exercise water/stun/pause contact, pickup grant, timer freeze, expiry, reset and speed cap.",
+          "rescue_and_warnings": "Show the street lighting and readable normal-camera rescue at day and night, tighter airborne spacing, escort behavior, localized radar and a genuine top-edge warning that clears when the meteor is redirected or retired. Exercise Wave 12 focused rescue acceptance and Wave 13 synchronized six-transport launch/escape. Preserve real damage, retry, tutorial and finale.",
+          "two_input_paths": "Test controller polling with deterministic standard mapping fixtures and a physical Xbox-compatible controller on Windows if available. Confirm simultaneous left-stick flight, right-stick aiming and RT fire, and that RT, RB, X and LT trigger the right actions. Test disconnect, pause, hot-plug and mixed input. Report simulated and physical evidence distinctly.",
+          "delivery": "Single next playable Windows candidate, exact manifest and commit, root launcher, focused regression receipts, matched Normal/Cinematic performance with comparable camera and events, and short rendered captures. No additional external activation is implied by registration."
+        }
       }
     }
   },
