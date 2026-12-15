@@ -95,6 +95,8 @@ export function createSoundEngine() {
   const buffers = new Map();
   let bufferLoads;
   let userGestureUnlocked = false;
+  let listenerX = 0;
+  function setListenerX(x) { if (Number.isFinite(x)) listenerX = x; }
 
   if (typeof window !== 'undefined') {
     const handleUnlock = () => {
@@ -351,10 +353,14 @@ export function createSoundEngine() {
       return;
     }
 
-    // Stereophonic spatial panning: maps world X coordinate (-85 to +85) to stereo field (-0.95 to +0.95)
-    const pan = typeof opt.x === 'number'
-      ? Math.max(-0.95, Math.min(0.95, opt.x / 85.0))
+    // Stereophonic spatial panning & horizontal distance attenuation relative to active listener
+    const dx = typeof opt.x === 'number' ? opt.x - listenerX : null;
+    const pan = dx !== null
+      ? Math.max(-0.95, Math.min(0.95, dx / 85.0))
       : (typeof opt.pan === 'number' ? Math.max(-0.95, Math.min(0.95, opt.pan)) : 0);
+    const distScale = Number.isFinite(opt.volumeScale)
+      ? Math.max(0.12, Math.min(1.0, opt.volumeScale))
+      : (dx !== null && opt.spatialAttenuation ? Math.max(0.18, 1.0 / (1.0 + (dx / 110.0) * (dx / 110.0))) : 1.0);
 
     switch (kind) {
       // 1. Heavy Meteor Impact / Ground Explosion
@@ -581,8 +587,35 @@ export function createSoundEngine() {
       }
 
       case 'evacuationAlert': {
-        playSample('alarm_warning', { volume: 0.45, playbackRate: 0.82, pan });
-        playSample('siren_loop', { volume: 0.28, playbackRate: 0.9, pan, bus: ambientBus });
+        playSample('alarm_warning', { volume: 0.45 * distScale, playbackRate: 0.82, pan });
+        playSample('siren_loop', { volume: 0.28 * distScale, playbackRate: 0.9, pan, bus: ambientBus });
+        break;
+      }
+
+      case 'helicopterApproach': {
+        playSample('helicopter_loop', { volume: 0.26 * distScale, playbackRate: 0.88, pan, bus: ambientBus });
+        playSample('wing_whoosh', { volume: 0.22 * distScale, playbackRate: 0.85, pan, bus: ambientBus });
+        break;
+      }
+
+      case 'helicopterTouchdown': {
+        playSample('impact_sub_deep', { volume: 0.34 * distScale, playbackRate: 0.65, pan });
+        playSample('car_crunch_2', { volume: 0.22 * distScale, playbackRate: 0.72, delay: 0.04, pan });
+        playSample('force_field_2', { volume: 0.26 * distScale, playbackRate: 1.38, delay: 0.08, pan });
+        break;
+      }
+
+      case 'helicopterLiftoff': {
+        playSample('helicopter_loop', { volume: 0.40 * distScale, playbackRate: 1.18, pan, bus: ambientBus });
+        playSample('wing_whoosh', { volume: 0.34 * distScale, playbackRate: 1.24, pan });
+        playSample('whoosh_launch', { volume: 0.24 * distScale, playbackRate: 0.95, delay: 0.04, pan });
+        break;
+      }
+
+      case 'radarAlert': {
+        const vol = (opt && Number.isFinite(opt.volume)) ? Math.min(0.45, Math.max(0.05, opt.volume)) : 0.16;
+        playSample('force_field_2', { volume: vol, playbackRate: 1.55, pan });
+        playSample('alarm_warning', { volume: vol * 0.72, playbackRate: 1.48, delay: 0.06, pan });
         break;
       }
 
@@ -787,6 +820,7 @@ export function createSoundEngine() {
       }
     },
     sound,
+    setListenerX,
     setFlameStreamAudio,
     update,
     setMuted,

@@ -215,7 +215,8 @@ export function createEvacuationChapter({
       c.mesh.visible = true;
     });
 
-    sound('evacuationAlert');
+    sound('evacuationAlert', { x: chopperPos.x, spatialAttenuation: true });
+    sound('helicopterApproach', { x: chopperPos.x, spatialAttenuation: true });
     message(support?'FIREFIGHTING HELICOPTER APPROACHING NORTH BROAD':'CIVILIAN TRANSPORT APPROACHING NORTH BROAD');
   }
 
@@ -231,8 +232,9 @@ export function createEvacuationChapter({
       c.startZ=landingPoint.z+4+(i%3)*3;
       c.mesh.position.set(c.startX,.2,c.startZ);
     });
-    if(support){message("RED FIREFIGHTING SUPPORT REFILLING");return;}
-    sound('evacuationCrowd');
+    if(support){sound('helicopterTouchdown',{x:landingPoint.x,spatialAttenuation:true});message("RED FIREFIGHTING SUPPORT REFILLING");return;}
+    sound('helicopterTouchdown',{x:landingPoint.x,spatialAttenuation:true});
+    sound('evacuationCrowd',{x:landingPoint.x,spatialAttenuation:true});
     if (isSecondary) {
       message(`⚠️ CIVILIAN TRANSPORT LOADING ON NORTH BROAD — ESCORT TO SAFETY! (SCHOOL SHIELD OFFLINE)`);
     } else {
@@ -307,7 +309,8 @@ export function createEvacuationChapter({
     chopperVel.set(dir * 7.2, 2.4, 0);
     civilianGroup.visible = false; // boarded inside
 
-    sound('helicopter');
+    sound('helicopterLiftoff',{x:chopperPos.x,spatialAttenuation:true});
+    sound('helicopter',{x:chopperPos.x,spatialAttenuation:true});
     if(support){message('RED FIREFIGHTING SUPPORT AIRBORNE');return true;}
     sound('bonus');
     message(`🚁 ESCORT CHOPPER [${currentRun}/${TOTAL_RUNS}]! INTERCEPT INCOMING METEORS IN ITS CLIMB PATH!`);
@@ -431,11 +434,35 @@ export function createEvacuationChapter({
       foregroundChinook.rotorAft.rotation.y -= spinSpeed;
     }
 
-    // Blinking anti-collision strobe & glowing cockpit illumination
+    // Prominent rotating & double-flashing red emergency beacons + LZ surface glow
+    if (foregroundChinook.beaconRotor) {
+      foregroundChinook.beaconRotor.rotation.y += dt * 11.5;
+    }
     if (foregroundChinook.beaconFront) {
-      const strobe = (Math.floor(elapsed * 4.0) % 2 === 0);
-      foregroundChinook.beaconFront.material.opacity = strobe ? 1.0 : 0.2;
-      if (foregroundChinook.beaconAft) foregroundChinook.beaconAft.material.opacity = strobe ? 0.2 : 1.0;
+      const freq = phase === 'approach' ? 6.5 : phase === 'escort' ? 7.5 : 4.2;
+      const pulse = 0.5 + 0.5 * Math.sin(elapsed * freq * Math.PI);
+      const strobe = phase === 'loading' || phase === 'ready' ? (Math.sin(elapsed * 12) > -0.25 ? 1.0 : 0.25) : (pulse > 0.45 ? 1.0 : 0.18);
+      foregroundChinook.beaconFront.material.opacity = strobe;
+      if (foregroundChinook.beaconAft) foregroundChinook.beaconAft.material.opacity = strobe > 0.6 ? 0.3 : 1.0;
+      if (foregroundChinook.beaconFlare) {
+        const sc = (phase === 'escort' ? 1.35 : 1.0) * (0.75 + strobe * 0.55);
+        foregroundChinook.beaconFlare.scale.setScalar(sc);
+        foregroundChinook.beaconFlare.material.opacity = (phase === 'escort' ? 0.48 : 0.36) * strobe;
+      }
+      if (foregroundChinook.rampFlood) {
+        foregroundChinook.rampFlood.material.opacity = phase === 'loading' || phase === 'ready' ? 0.85 : 0.22;
+      }
+      if (foregroundChinook.lzPool) {
+        const groundDist = Math.max(0, chopperPos.y);
+        const lzVisible = ['approach', 'loading', 'ready', 'escort'].includes(phase) && groundDist < 22;
+        foregroundChinook.lzPool.visible = lzVisible;
+        if (lzVisible) {
+          foregroundChinook.lzPool.position.y = -groundDist + 0.08;
+          const heightFade = Math.max(0, 1 - groundDist / 22);
+          foregroundChinook.lzPool.material.opacity = heightFade * (0.14 + 0.20 * strobe);
+          foregroundChinook.lzPool.scale.setScalar(0.85 + 0.25 * (1 - heightFade));
+        }
+      }
     }
     if (foregroundChinook.cockpitGlow) {
       foregroundChinook.cockpitGlow.material.opacity = 0.72 + Math.sin(elapsed * 3.5) * 0.15;

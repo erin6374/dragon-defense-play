@@ -37,7 +37,7 @@ export function paceGuardianEncounter(encounter,wave,difficulty,seed){
  const easy=difficulty==='easy',hard=difficulty==='hard';
  const mixed=((seed>>>0)^Math.imul(wave,0x9e3779b1))>>>0;
  const separation=wave<=2?0:(easy?5:hard?3:4)+(mixed%3)*.5;
- const setup=wave===1?3:wave===2?5:wave<=5?7:8;
+ const setup=wave===1?2:wave===2?3.5:wave<=5?6:7;
  const first=encounter.barrages[0].time;
  const entries=encounter.entries.map(entry=>{
   const time=setup+(entry.time-first)+(entry.barrage-1)*separation;
@@ -45,12 +45,12 @@ export function paceGuardianEncounter(encounter,wave,difficulty,seed){
  });
  const barrages=encounter.barrages.map((row,index)=>({...row,time:setup+row.time-first+index*separation}));
  if(wave===2){
-  const lead=entries[0],regional=entries[1],climax=barrages.at(-1).time+34;
+  const lead=entries[0],regional=entries[1],climax=barrages.at(-1).time+26;
   barrages.push({time:climax,parents:2});
   entries.push({...regional,time:climax,barrage:3,side:-regional.side},
-   {...lead,time:climax+5,barrage:3,size:12.5,flightSpeed:18,hp:3,fragmentDepth:1});
+   {...lead,time:climax+4.5,barrage:3,size:12.5,flightSpeed:18,hp:3,fragmentDepth:1});
  }
- return {...encounter,entries,barrages,warningLead:wave<=2?4:easy?9:hard?6:8,seed:seed>>>0};
+ return {...encounter,entries,barrages,warningLead:wave<=2?6:easy?10:hard?7:9,seed:seed>>>0};
 }
 
 const AWARDS=Object.freeze({intercept:9,'early-intercept':13,redirect:16,rescue:14,fire:7});

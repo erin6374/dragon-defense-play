@@ -144,6 +144,15 @@ body {
   background: #051824e8;
   pointer-events: none;
   filter: none;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+:is(body, body.cinematic-hud) #incoming-radar.radar-threat-pulse {
+  border-color: #ffb84d;
+  box-shadow: 0 0 14px #ff9124aa, inset 0 0 8px #ff7a1844;
+}
+#guardian-controls button.guardian-ready {
+  border-color: #9bf5b0;
+  box-shadow: 0 0 8px #4ade8066;
 }
 :is(body, body.cinematic-hud) #model-status {
   top: auto !important;

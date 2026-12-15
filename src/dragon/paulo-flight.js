@@ -7,7 +7,7 @@ const FLIGHT_PROFILES={
   assisted:{cruise:30,accel:84,reverse:128,coast:1.65,sink:1.45,dive:32,climb:20.5,pullout:4.8},
   momentum:{cruise:34,accel:48,reverse:86,coast:.74,sink:2.35,dive:36,climb:19,pullout:3.5}
 };
-const GUARDIAN_ASSISTED={cruise:34,accel:94,reverse:142,coast:1.55,sink:1.3,dive:36,climb:22,pullout:5.4};
+const GUARDIAN_ASSISTED={cruise:36,accel:106,reverse:165,coast:1.45,sink:1.2,dive:45,climb:24,pullout:6.8};
 
 export function resolveFlightProfile(value){
   return Object.hasOwn(FLIGHT_PROFILES,value)?value:'classic';
@@ -33,21 +33,25 @@ export function stepAirFlight(profile,vx,vy,energy,move,rise,boost,burst,height,
   }
   const dive=rise<0;
   const braking=move*vx<0;
-  const cruise=model.cruise+(dive?7:0);
-  const speed=burst?DASH.speed:boost?Math.max(38,cruise):cruise;
+  const swoopBonus=guardian&&!braking&&energy>2?Math.min(26,energy*.78):0;
+  const cruise=model.cruise+(dive?(guardian?11:7):0)+(move?swoopBonus:0);
+  const speed=burst?DASH.speed:boost?Math.max(guardian?46:38,cruise+6):cruise;
   const rate=burst?300:braking?model.reverse:model.accel;
   // A dive converts forward motion into glide speed even after steering is released.
   const diveHeading=dive&&Math.abs(vx)>9?Math.sign(vx):0;
   const heading=burst||move||diveHeading;
   const glideRate=burst||move?rate:12;
-  const nextX=heading?approach(vx,heading*speed,glideRate*dt):vx*Math.exp(-model.coast*dt);
+  const coastRate=guardian&&rise>=0&&energy>4?model.coast*.32:model.coast;
+  const nextX=heading?approach(vx,heading*speed,glideRate*dt):vx*Math.exp(-coastRate*dt);
   const x=Math.abs(nextX)<.06?0:nextX;
   const glide=Math.min(1,Math.abs(x)/model.cruise);
-  const targetY=dive?-(model.dive+(boost?5:0)):rise>0?(boost?28:model.climb)+energy*.62:-model.sink+glide*1.1;
-  const response=dive?5:rise>0?7:vy< -5?model.pullout:2.3;
+  const effectiveSink=height<18&&rise>=0?model.sink*.45:model.sink;
+  const targetY=dive?-(model.dive+(boost?7:0)):rise>0?(boost?29:model.climb)+energy*.68:-effectiveSink+glide*(guardian?1.35:1.1);
+  const response=dive?(guardian?6.5:5):rise>0?(guardian?7.8:7):vy<-5?model.pullout:2.5;
   const verticalResponse=1-Math.exp(-dt*response);
   const y=vy+(targetY-vy)*verticalResponse;
-  const nextEnergy=dive?Math.min(24,energy+dt*14):Math.max(0,energy-dt*(rise>0?19:7));
+  const maxEnergy=guardian?34:24;
+  const nextEnergy=dive?Math.min(maxEnergy,energy+dt*(guardian?18:14)):braking?0:Math.max(0,energy-dt*(rise>0?19:(guardian?5:7)));
   return {x,y,energy:nextEnergy};
 }
 

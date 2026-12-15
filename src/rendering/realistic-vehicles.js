@@ -269,10 +269,18 @@ export function buildChinookHelicopter(T,root,options={}){
   const a=(i*Math.PI*2)/3;
   const blade=block(rotorAft,black,Math.cos(a)*2.3,.02,Math.sin(a)*2.3,4.6,.035,.32);blade.rotation.y=a;
  }
- const beaconFront=oval(root,new T.MeshBasicMaterial({color:0xff2020}),3.8,3.35,0,.12,.12,.12);
- const beaconAft=oval(root,new T.MeshBasicMaterial({color:0xffffff}),-4.2,4.25,0,.14,.14,.14);
+ const beaconFront=oval(root,new T.MeshBasicMaterial({color:0xff2020,transparent:true,opacity:0.95}),3.8,3.42,0,.22,.22,.22);
+ const beaconRotor=new T.Group();beaconRotor.position.set(3.8,3.52,0);root.add(beaconRotor);
+ block(beaconRotor,new T.MeshBasicMaterial({color:0xff1e1e,transparent:true,opacity:0.95}),0,0,0,.78,.16,.18);
+ const beaconFlare=new T.Mesh(new T.SphereGeometry(.75,14,10),new T.MeshBasicMaterial({color:0xff2820,transparent:true,opacity:0.32,depthWrite:false,blending:T.AdditiveBlending}));
+ beaconFlare.position.set(3.8,3.45,0);root.add(beaconFlare);
+ const beaconAft=oval(root,new T.MeshBasicMaterial({color:0xff5522,transparent:true,opacity:0.90}),-4.2,4.30,0,.20,.20,.20);
  const cockpitGlow=oval(root,new T.MeshBasicMaterial({color:0xffe299,transparent:true,opacity:0.85}),4.8,1.45,0,0.55,0.40,0.75);
- const navPort=oval(root,new T.MeshBasicMaterial({color:0xff1010}),0,1.8,-1.35,0.12,0.12,0.12);
- const navStarboard=oval(root,new T.MeshBasicMaterial({color:0x10ff10}),0,1.8,1.35,0.12,0.12,0.12);
- return {root,rotorFront,rotorAft,rampGroup,rampDoor,beaconFront,beaconAft,cockpitGlow,navPort,navStarboard};
+ const rampFlood=block(root,new T.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:0.65}),-4.9,.95,0,.35,.22,1.5);
+ const lzGeo=new T.CircleGeometry(8.2,24);lzGeo.rotateX(-Math.PI/2);
+ const lzPool=new T.Mesh(lzGeo,new T.MeshBasicMaterial({color:0xff2818,transparent:true,opacity:0.0,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));
+ lzPool.position.set(0,-.88,0);lzPool.visible=false;root.add(lzPool);
+ const navPort=oval(root,new T.MeshBasicMaterial({color:0xff1010}),0,1.8,-1.35,0.14,0.14,0.14);
+ const navStarboard=oval(root,new T.MeshBasicMaterial({color:0x10ff10}),0,1.8,1.35,0.14,0.14,0.14);
+ return {root,rotorFront,rotorAft,rampGroup,rampDoor,beaconFront,beaconRotor,beaconFlare,beaconAft,cockpitGlow,rampFlood,lzPool,navPort,navStarboard};
 }
