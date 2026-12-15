@@ -4803,6 +4803,63 @@
         "integration": "Reuse existing audio, evacuation actors, meteorBarrageWarning/pendingStorm and updateMeteorRadar, fragmentMeteor/splitBarrageRock/foreground fire registry, existing flightBurst and shoot/input. Do not introduce parallel systems. Current shoot guard contains no explicit glide/boost restriction, so trace input dispatch, pose and cooldown before attributing fault; current radar already has basic forecast region shading, enhance its salience rather than duplicate. Continue earlier Windows instruction fix, charge/pacing/readability and physical destruction calibration. Preserve 26/26 baseline and frozen classic; targeted regression and actual recorded evidence for new effects, regional warnings, fire extinguishment, staged breakup and faster armed glide. Use direct downloadable artifact delivery where possible.",
         "acceptance": "Actual rendered day/night evacuation arrival/touchdown/liftoff beacons and audio event trace, simultaneous fleet release retained; radar pre-entry region alert and real fire markers appear/remove; real meteor multi-stage terminal embers impact/ignite and extinguish with bounded counts, no duplicate reward/incorrect progression; timed end-to-end climb/glide route compared to level transit, fire contacts during boosted/gliding movement, normal controls/pause/defeat unchanged. Tune based on measured gameplay, not arbitrary fixed multiplier.",
         "decisions": "Specific beacon rate, colors beyond red, cue sound, fragment counts, dive cap and speed targets delegated tuning; reduced-flash option and resource limits are Director design recommendations. No gameplay source changes by Director."
+      },
+      "successor_director_evaluation07_60008d1a": {
+        "recorded_at_utc": "2026-12-15T04:08:52Z",
+        "authority": "The owner designated this conversation as the successor DD-00 Director. Coordination and acceptance authority only. The existing DD-03 claim, manual activation, reserve and release protections remain in force.",
+        "status": "Evaluation07 delivery reconciled. Windows onboarding accepted on this source. Focused Wave 12 rescue browser acceptance open. Owner playtest and matched-seed calibration outstanding.",
+        "registry_parent": "0f7485fb1263d00f1af13782a0df36faaac1c643",
+        "source": {
+          "branch": "candidate/dd03-evaluation07-aerial-guardian",
+          "verified_head": "60008d1a8b20ee521a8b79aedaf1e4547b8e1210",
+          "previous_head": "edcb370aafa0d731eca10ad0dc2de80f49ddd30d",
+          "delta": "3 fast-forward commits, 11 changed files",
+          "build": "5.5.0-integration.13 / preview13-c02-combined01-rc174-e07-aerial-guardian07",
+          "claim": 7370358579,
+          "takeover_receipt": 7718160161,
+          "delivery_receipt": 7718838282,
+          "executor": "The latest recorded executor is Antigravity on RoboLab1 under the existing DD-03 claim. No additional executor was activated and current external execution was not observed.",
+          "frozen_classic": {
+            "branch": "candidate/dd03-fc-playable",
+            "verified_head": "35a6bdf942e8f17d86c71763924caa20ff262145"
+          }
+        },
+        "hosted_acceptance": {
+          "compatibility": {
+            "run": 49430098125,
+            "result": "16/16 jobs passed"
+          },
+          "windows": {
+            "run": 49430097828,
+            "job": 152153384259,
+            "artifact": 16829665796,
+            "result": "Exact-source archive integrity and all five launch modes passed. Runtime launch, onboarding, destruction, progression and finale passed.",
+            "inner_zip_sha256": "1c2f32b1d6c3aaf7b6734d11e2c1ffc9d4c487edfaf373aaf496e94551cf7f95",
+            "manifest_sha256": "38b82eaeadefcb94d64106153d31375dc235241667a2120420c939869fc494b9"
+          },
+          "full_video": {
+            "run": 49430097828,
+            "job": 152152668209,
+            "artifact": 16836016471,
+            "result": "Hosted full export completed and the job log reports 26/26 chapters passed. This resolves the worker's local export deferral."
+          },
+          "fleet": {
+            "run": 49430098118,
+            "browser_job": 152152669111,
+            "video_job": 152152668504,
+            "wide_video_job": 152152669176,
+            "result": "Video and wide-video jobs passed. Browser passed Waves 3, 7, 9 and 13, including all six Wave 13 escapes, and failed Wave 12 with Escort meteor velocity 16.",
+            "source_diagnosis": "The unchanged QA driver checks 38 m/s for every sample tagged escortThreat. Production initializes this speed in flight, keeps the tag on roof penetration, sets vertical penetration speed to 16 m/s and may later retain grounded slag. The observed 16 m/s matches the penetration path. The failed sample did not log lifecycle flags, so confirm with a focused trace.",
+            "next_validation": "Trace Wave 12 from free flight through contact. Assert 38 m/s during unaltered free flight and separately verify physical contact, penetration or retirement, plus the actual required fleet completion gate. Keep playable behavior and existing boarding, takeoff and rescue assertions."
+          }
+        },
+        "evidence_limits": "Director verified live refs, source, GitHub run metadata and hosted logs. Director did not run a native playtest, inspect the media, or reproduce the Wave 12 sample. Worker native GTX 1070 measurements apply to the RoboLab1 receipt and its separately built archive. The hosted Windows archive has its own verified checksums.",
+        "continuation": {
+          "actor": "Existing DD-03 executor under claim #7370358579, through the established owner-controlled activation path.",
+          "order": "Clear the focused Wave 12 browser failure first. Then complete matched-seed campaign calibration, physical-damage coverage, reward and retry checks, and collect owner playtest feedback for flight feel, HUD readability and spatial audio.",
+          "next_checkpoint": "A focused browser receipt identifying the exact source SHA, Wave 12 lifecycle evidence and the real fleet termination result. Keep the passing Windows and full-video evidence pinned to this checkpoint.",
+          "promotion": "Owner playtest and release decision remain pending. Keep the Classic and protected refs frozen and hold reserve activation."
+        }
       }
     }
   },
