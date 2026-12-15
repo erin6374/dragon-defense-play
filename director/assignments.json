@@ -4980,6 +4980,40 @@
           },
           "prior_delivery_receipt": 7718838282,
           "next_checkpoint": "Existing regular DD-03 can prepare and test an isolated source patch at the verified baseline. First deliver measured flight and regular projectile changes, then continue the full registered next-build scope. Establish native Windows and physical controller results at acceptance. Canonical push requires confirmed sole DD-03 write authority under the existing claim."
+        },
+        "isolated_flight_fire_increment": {
+          "recorded_at_utc": "2026-12-15T07:29:37Z",
+          "evidence": "Owner pasted the DD-03 receipt. The worker reports source files were attached in its separate conversation. Director independently checked the live ref and baseline host source.",
+          "status": "Isolated flight and fire source increment reported. Production wiring, consolidated patch, and full-game validation are pending.",
+          "verified_candidate_head": "60008d1a8b20ee521a8b79aedaf1e4547b8e1210",
+          "worker_files": [
+            "src/dragon/paulo-flight.js",
+            "src/dragon/paulo-fire.js"
+          ],
+          "worker_workspace": "DD-03 session /mnt/data/dd03-isolated/",
+          "worker_preliminary_node_v22_16_0": {
+            "duration_seconds": 1.2,
+            "start_altitudes": [
+              48,
+              140
+            ],
+            "descending_speed_units_per_second": [
+              29.73,
+              52.8
+            ],
+            "horizontal_speed_after_point_eight_second_pullout": [
+              49.09,
+              51.12
+            ]
+          },
+          "worker_ordinary_projectile_config": {
+            "muzzle_speed_units_per_second": 128,
+            "cooldown_seconds": 0.09,
+            "projectile_scale": 1.45,
+            "damage_multiplier": 1.4
+          },
+          "access": "Worker reports direct checkout failed on GitHub DNS resolution and exact source retrieval worked over the GitHub connector.",
+          "next": "Continue in the same DD-03 isolated workspace. Wire climb effort through the runtime pose cues and use the new config in the actual ordinary shoot path. Add repeatable assertions for the matched dives and faster ordinary projectile contact and cadence, preserve the existing Mega and wet paths, and bundle a complete baseline-relative diff with test output. Continue Super Speed, rescue, warnings and controller scope. Confirm sole writer authority before canonical push."
         }
       }
     }
