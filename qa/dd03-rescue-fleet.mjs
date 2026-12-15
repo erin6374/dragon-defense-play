@@ -32,7 +32,7 @@ try{
     const defended=wave===7||wave===13;
     const {createFleetDefenseDriver}=await import(new URL('src/core/evaluation-fleet-defense.js',location.href).href);
     const driver=createFleetDefenseDriver({qa:q,camera:window.__DD_CAMERA,renderer});
-    let latest=null,peak=0,redSeen=false,contacts=[],staged=[],speeds=new Map(),samples=[],frames=[],finished=false,terminal=null;
+    let latest=null,peak=0,redSeen=false,contacts=[],staged=[],speeds=new Map(),lifecycle=new Map(),samples=[],frames=[],finished=false,terminal=null;
     const skip=()=>{if(q.campaignLesson().current)window.dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',key:'Enter',bubbles:true}));};
     try{
      renderer.render=()=>{};
@@ -47,7 +47,17 @@ try{
       redSeen||=live.some(a=>a.role==='support'&&a.flight.departure.visible);
       const lz=live.map(a=>a.flight.landingPoint);
       for(let j=0;j<lz.length;j++)for(let k=j+1;k<lz.length;k++)if(Math.hypot(...lz[j].map((v,n)=>v-lz[k][n]))<21.9)throw Error('Overlapping assigned landing sites');
-      for(const m of state.meteors.filter(m=>m.escortThreat)){const speed=Math.hypot(m.vx,m.vy,m.vz);if(Math.abs(speed-38)>.05)throw Error('Escort meteor velocity '+speed);speeds.set(m.id,speed);}
+      for(const m of state.meteors.filter(m=>m.escortThreat)){
+       const speed=Math.hypot(m.vx,m.vy,m.vz);
+       const phase=m.grounded?'grounded':m.crunching?'crunching':'freeFlight';
+       const trace=lifecycle.get(m.id)??[];
+       const prev=trace[trace.length-1];
+       if(!prev||prev.phase!==phase)trace.push({elapsed:+state.elapsed.toFixed(3),phase,freeFlight:phase==='freeFlight',roofContact:!!(m.roofContact||m.crunching),crunching:!!m.crunching,grounded:!!m.grounded,speed:+speed.toFixed(3)});
+       lifecycle.set(m.id,trace);
+       if(phase==='freeFlight'){if(Math.abs(speed-38)>.05)throw Error('Escort meteor free-flight velocity '+speed);speeds.set(m.id,speed);}
+       else if(phase==='crunching'){if(!m.roofContact||Math.abs(speed-16)>.05)throw Error('Escort meteor crunch velocity '+speed);}
+       else if(phase==='grounded'){if(speed>.05)throw Error('Escort meteor grounded velocity '+speed);}
+      }
       for(const a of live){const impact=a.flight.lastImpact;if(impact&&!contacts.some(c=>c.id===a.id&&c.impact.mode===impact.mode))contacts.push({id:a.id,role:a.role,impact});}
       if(wave===9&&peak>=2)for(const role of ['evacuation','support']){
        if(staged.some(a=>a.role===role))continue;
@@ -78,7 +88,7 @@ try{
       }
       if(!state.active||state.wave!==wave)break;
      }
-     return {wave,required,support,latest,peak,redSeen,contacts,staged,speeds:[...speeds.values()],samples,finished,frames,terminal,defense:driver.evidence(),interceptions:q.combatEvidence().contacts.filter(c=>c.escort&&c.hp<=0)};
+     return {wave,required,support,latest,peak,redSeen,contacts,staged,speeds:[...speeds.values()],lifecycle:[...lifecycle.entries()].map(([id,phases])=>({id,phases})),samples,finished,frames,terminal,defense:driver.evidence(),interceptions:q.combatEvidence().contacts.filter(c=>c.escort&&c.hp<=0)};
     }finally{renderer.render=realRender;q.patrolDiagnostic(false);}
    },{wave,required,support});
    for(const frame of result.frames??[])await writeFile(join(out,'wave-'+wave+'-'+frame.name+'.png'),Buffer.from(frame.png.split(',')[1],'base64'));

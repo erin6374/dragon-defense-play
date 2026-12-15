@@ -7983,7 +7983,7 @@ if(m.grounded){
  for(let j=i-1;j>=0;j--){
   const m2=meteors[j];
   if(m2.flightPractice||m2.grounded||m2.hp<=0||m.fragmentGrace>0||m2.fragmentGrace>0)continue;
-  if(m.encounterStage&&m2.encounterStage&&!m.windPushedTime&&!m2.windPushedTime)continue;
+  if((m.encounterStage||m.escortThreat)&&(m2.encounterStage||m2.escortThreat)&&!m.windPushedTime&&!m2.windPushedTime)continue;
   const minDist=(m.size+m2.size)*0.85;
   const distSq=m.mesh.position.distanceToSquared(m2.mesh.position);
   if(distSq<minDist*minDist){
@@ -8377,7 +8377,7 @@ if(m.grounded){
   if(sweepHit&&(hitBuilding||hitSchool)&&!m.harmless&&(m.size??1)>=1.35&&!m.dragonHunter&&!m.boss&&!m.opening&&sweepHit.y>1.2){
    emitContactCrumble(m,collision);
    m.mesh.position.copy(sweepHit);
-   m.crunching=true;
+   m.crunching=true;m.roofContact=true;
    m.crunchBuilding=hitBuilding||(hitSchool?neighborhood.school:null);
    m.crunchStartY=m.mesh.position.y;
    const sz=m.size||1;
@@ -8919,7 +8919,7 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
   finalSquadron:finalSquadron.stats(),counts:{meteors:meteors.length,fragmentMeteors:meteors.filter(m=>m.fragment).length,bossMeteors:meteors.filter(m=>m.boss).length,shots:shots.length,blasts:blasts.length,debris:debris.length,cars:cars.length,helicopters:helicopters.length,skylineFires:skylineBackdrop.towers.filter(t=>skylineBackdrop.fireState(t).active).length},
   meteors:meteors.slice(0,60).map(m=>({x:m.mesh.position.x,y:m.mesh.position.y,z:m.mesh.position.z,size:m.size,hp:m.hp,kind:m.kind,testMeteor:!!m.testMeteor,fragment:!!m.fragment,boss:!!m.boss,generation:m.generation||0,grace:m.fragmentGrace||0,
    id:m.mesh.id,encounterId:m.id??null,parentId:m.parentId??null,stage:m.encounterStage??null,barrage:m.barrage??null,grounded:!!m.grounded,vx:m.vel?.x,vy:m.vel?.y,vz:m.vel?.z,powerup:m.isPowerup??null,patrolRegion:m.patrolRegion??null,
-   escortThreat:!!m.escortThreat,escortAircraftId:m.escortAircraftId??null,escortIntercept:m.escortIntercept??null,crunching:!!m.crunching})),
+   escortThreat:!!m.escortThreat,escortAircraftId:m.escortAircraftId??null,escortIntercept:m.escortIntercept??null,constantFlight:!!m.constantFlight,freeFlight:!!m.escortThreat&&!m.crunching&&!m.grounded&&!m.roofContact&&!m.windPushedTime,roofContact:!!m.roofContact,crunching:!!m.crunching})),
   meteorEncounter:meteorEncounter?{clock:meteorEncounter.clock,announced:meteorEncounter.announced,barrages:meteorEncounter.barrages.length,pending:remaining,admittedParents:meteorEncounter.admittedParents??0,
    impacts:meteorEncounterImpacts.slice()}:null,
   encounterGates:{escort:evacuationChapter?.isActive()??false,scheduledEscort:secondaryEscortTimer>0,bossSpawned,bossDefeated,satellitesCleared},
