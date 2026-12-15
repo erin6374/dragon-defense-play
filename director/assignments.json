@@ -5056,6 +5056,30 @@
         },
         "limitations": "Logs/captures/ZIP not accessible in Director chat; no independent run or package validation. Clarify actual native host versus previous RoboLab1 GTX1070 receipt. No additional hosted push run previously returned.",
         "next": "Freeze AG delivery pin; DD03 complete and publish isolated flight/fire/Super Speed/Xbox patch, reconcile overlapping src/game.js and UI on isolated integration, preserve both scopes and run targeted regression then exact-source package/video. AG transfer existing artifacts, review evidence or validate integrated build without canonical writes. Confirm sole canonical writer under existing claim #7370358579 before push. Owner playtest before promotion."
+      },
+      "reconciliation_20261215_1243": {
+        "receipt": 7744248021,
+        "status": "Owner cannot currently access Antigravity; no inference of live execution. Existing manual activation policy.",
+        "ag": {
+          "receipt": 7741315030,
+          "head": "37ed139643ffe72882d0f405b3e9215ce4836ba4",
+          "supersedes": "6f6b2a455f203e72ac652bf159b3ccbc0d1791fe",
+          "disposition": "Exact new pin eligible for selective intake, not canonical acceptance",
+          "verified": "One successor commit, 8 changed files; canonical and Classic unchanged; no hosted push run returned",
+          "reported": "WICKED-MOJO-2 RTX3060, shared 8-slot lighting pool, boarding cue, escorts and directional warnings. Five-wave software gate, defended W12 4/4 and W13 6/6 escaped. Matched nighttime p50 18.4 to 22.7 ms, p95 26.2 to 30.5 ms; tradeoff open. ZIP SHA256 72b829f16f0b3c0b0befad591886535dac025a3ab74a48b2ac5e96c6be936f28, raw artifacts unavailable to Director."
+        },
+        "dd03": {
+          "status": "Worker chat reports 8 modified files and 5/5 Node tests, dive 29.73 vs 52.80 units/s and configured 128 projectile speed; unpublished, no independent full runtime or Xbox validation",
+          "next": "Continue existing work; intake exact updated AG pin and reconcile shared host files, no restart. Confirm sole canonical authority before push."
+        },
+        "dd04": {
+          "assignment": "P13-D07-GP01-GP03",
+          "claim": 7470560751,
+          "head": "7ed4bad94743a91b8b49081b0380cf5facec2645",
+          "activation": "Owner manual continuation of existing exclusive Preview 12 Gameplay Worker only",
+          "priority": "Atomic boss fragmentation/contact and capacity rollback; narrow E07 integration patch, multi-threshold, actual retirement credit, exact-once score/retirement; preserve integrated satellite producer shutdown and threat drain. Execute persisted tests, publish exact source and evidence. No canonical writes."
+        },
+        "dd20": "Reserve; no new receipt found."
       }
     }
   },
