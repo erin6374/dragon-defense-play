@@ -28,7 +28,7 @@ export function selectMeteorWarning(meteors,school,buildings,containsParcel=null
 // Project descending threats against Paulo's active flight corridor so an off-top or
 // overhead threat aligns a clear red top-edge HUD indicator and clears once intercepted,
 // redirected, paused, restarted, or departed clear of the corridor.
-export function selectTopEdgeThreatWarning(meteors,dragonPos,{active=true,paused=false,freeFlightMode=false,training=false,corridorHalfX=14,corridorHalfZ=20,maxEta=14}={}){
+export function selectTopEdgeThreatWarning(meteors,dragonPos,{active=true,paused=false,freeFlightMode=false,training=false,corridorHalfX=14,corridorHalfZ=48,maxEta=18}={}){
  if(!active||paused||freeFlightMode||training||!dragonPos||!Number.isFinite(dragonPos.x)||!Number.isFinite(dragonPos.y))return null;
  let best=null,bestScore=Infinity;
  const dz=Number.isFinite(dragonPos.z)?dragonPos.z:15;
