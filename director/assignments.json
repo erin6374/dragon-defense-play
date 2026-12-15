@@ -4860,6 +4860,26 @@
           "next_checkpoint": "A focused browser receipt identifying the exact source SHA, Wave 12 lifecycle evidence and the real fleet termination result. Keep the passing Windows and full-video evidence pinned to this checkpoint.",
           "promotion": "Owner playtest and release decision remain pending. Keep the Classic and protected refs frozen and hold reserve activation."
         }
+      },
+      "selective_gameplay_followup_7723647062": {
+        "recorded_at_utc": "2026-12-15T04:48:35Z",
+        "review_receipt": 7723647062,
+        "status": "Read-only Gameplay Coordination review received. DD-04 branch and Evaluation07 candidate still at their last verified heads.",
+        "dd04": {
+          "assignment": "P13-D07-GP01-GP03",
+          "claim": 7470560751,
+          "exclusive_worker_receipt": 7613134373,
+          "branch": "work/preview13-gp01-gp03",
+          "verified_head": "7ed4bad94743a91b8b49081b0380cf5facec2645",
+          "evidence": "Gameplay Coordination reports 1/1 persisted meteor-admission suite passed on Node v22.16.0 against exact branch blobs. Full-game browser execution was unavailable to that reviewer. No push workflow returned for this SHA.",
+          "next": "Existing exclusive DD-04 worker only. Prioritize isolated atomic boss fragmentation at the active meteor cap. Test multi-threshold contact, successful terminal retirement credit, full rollback on failed admission, and exact-once retirement and score in runtime. Publish an isolated patch and exact evidence for separate DD-03 intake."
+        },
+        "evaluation07": {
+          "verified_head": "60008d1a8b20ee521a8b79aedaf1e4547b8e1210",
+          "director_source_check": "Wave 15 orbital/fighter producer shutdown precedes the live-meteor drain. Keep that logic and existing hosted finale coverage. The source still grants terminal capacity via parent HP and moves at most one fracture threshold per check.",
+          "scope_correction": "Supersedes the previous DD-04 prompt to implement producer shutdown as its first task. Keep Aerial Guardian and Classic branch protections and the existing DD-03 claim. Wave 12 rescue browser acceptance remains open while Antigravity is deferred."
+        },
+        "dd20": "No new DD-20 receipt in GitHub issue #8. The requested read-only evidence review may be returned in the Gemini chat."
       }
     }
   },
