@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { stepEscortFlight, reachedSafeSky } from './escort-flight.js';
 import {aircraftImpact,sweptAircraftContact} from './rescue-fleet.js';
-import { buildChinookHelicopter, buildHelicopter, buildPerson, animatePerson } from '../rendering/realistic-vehicles.js';
+import { buildChinookHelicopter, buildHelicopter, buildPerson, animatePerson, createRescueStreetWash } from '../rendering/realistic-vehicles.js';
 
 // Evacuation Chapter: Operation Skyfall
 // 1. Far background: fleet of Chinook helicopters lifting off into the distance and escaping off-screen.
@@ -31,6 +31,7 @@ export function createEvacuationChapter({
   fleetRelocate = null,
   landingClear = null,
   supportFire = null,
+  darkness = () => 0,
   safeZone = { minX: -275, maxX: 275, altitude: 95 }
 }) {
   // Dedicated Tactical Alert Notice Box
@@ -54,7 +55,8 @@ export function createEvacuationChapter({
   const TOTAL_RUNS = fleetSpec ? 1 : 6;
   const support = fleetSpec?.role === 'support';
   let damage = 0, lastImpact = null, pickupCompleted=false, boardedCount=0;
-  let blockedApproach=0, takeoffAt=null;
+  let blockedApproach=0, takeoffAt=null, convoyState=null;
+  let touchdownFlash=0, liftoffFlash=0;
   let contacts = new WeakSet();
   let phase = 'idle'; // idle, loading, escort, crashing, crashed, fires, complete
   let phaseTimer = 0;
@@ -69,7 +71,11 @@ export function createEvacuationChapter({
   scene.add(foregroundRoot);
   const firefighter = support ? buildHelicopter(THREE,foregroundRoot,2) : null;
   const dummy = () => new THREE.Group();
-  const foregroundChinook = support ? {rotorFront:firefighter.rotor,rotorAft:dummy(),rampGroup:dummy(),rampDoor:dummy(),cockpitGlow:firefighter.cockpitGlow} : buildChinookHelicopter(THREE, foregroundRoot);
+  const supportBeaconFlare = support ? new THREE.Mesh(new THREE.SphereGeometry(0.95,12,8),new THREE.MeshBasicMaterial({color:0xff2820,transparent:true,opacity:0.4,depthWrite:false,blending:THREE.AdditiveBlending})) : null;
+  if (supportBeaconFlare) { supportBeaconFlare.position.set(-0.4,1.25,0); foregroundRoot.add(supportBeaconFlare); }
+  const foregroundChinook = support ? {rotorFront:firefighter.rotor,rotorAft:dummy(),rampGroup:dummy(),rampDoor:dummy(),cockpitGlow:firefighter.cockpitGlow,beaconFront:firefighter.beacon,beaconFlare:supportBeaconFlare,beaconAft:firefighter.strobe} : buildChinookHelicopter(THREE, foregroundRoot);
+  const streetWash = createRescueStreetWash(THREE);
+  scene.add(streetWash.mesh);
   const crashRotors = support ? [[firefighter.rotor,'y',1],[firefighter.tail,'z',1]] : [[foregroundChinook.rotorFront, 'y', 1], [foregroundChinook.rotorAft, 'y', -1]];
   if(support)foregroundRoot.name='helicopter-firefighting-support';
   const rearExit = [
@@ -182,7 +188,7 @@ export function createEvacuationChapter({
     aircraftId++;
     gust = { x: 0, y: 0, z: 0 };
     dir = fleetSpec?.direction ?? (runNum % 2 === 1 ? 1 : -1);
-    damage=0;lastImpact=null;contacts=new WeakSet();landingRetry=0;pickupCompleted=false;boardedCount=0;blockedApproach=0;takeoffAt=null;
+    damage=0;lastImpact=null;contacts=new WeakSet();landingRetry=0;pickupCompleted=false;boardedCount=0;blockedApproach=0;takeoffAt=null;convoyState=null;touchdownFlash=0;liftoffFlash=0;
     const center=fleetSpec?.landingX??0, lz=fleetSpec?.landingZ??18;
     landingPoint.set(center-dir*12, support?1.5:1, lz);
     approachOrigin.set(center-dir*65, 27, lz);
@@ -223,10 +229,13 @@ export function createEvacuationChapter({
   function touchdown() {
     phase = 'loading';
     phaseTimer = 0;
+    touchdownFlash = 1.0;
     chopperVel.set(0, 0, 0);
     foregroundChinook.rampDoor.rotation.z = -.35;
     rotorSpeed = 8;
     civilianGroup.visible = !support;
+    flashAt?.(landingPoint.x, 1.2, landingPoint.z, 1.6);
+    emitImpact?.(landingPoint.x, 0.35, landingPoint.z, 22, 0.55);
     if(fleetSpec)civilians.forEach((c,i)=>{
       c.startX=landingPoint.x-dir*(9+i*2.2);
       c.startZ=landingPoint.z+4+(i%3)*3;
@@ -270,6 +279,10 @@ export function createEvacuationChapter({
     chopperPos.lerpVectors(approachOrigin, landingPoint, eased);
     chopperVel.subVectors(landingPoint, approachOrigin).multiplyScalar(6 * t * (1 - t) / approachSeconds);
     foregroundRoot.position.copy(chopperPos);
+    // Landing flare: level nose slightly up near touchdown so arrival vs touchdown reads clearly.
+    const flare = t > 0.55 ? Math.sin(((t - 0.55) / 0.45) * Math.PI) * 0.09 : -0.05;
+    foregroundRoot.rotation.order = 'YXZ';
+    foregroundRoot.rotation.set(0, dir > 0 ? 0 : Math.PI, dir * flare);
     if (t === 1) touchdown();
   }
 
@@ -296,10 +309,13 @@ export function createEvacuationChapter({
     startLoadingRun(runNum, true);
   }
 
-  function startTakeoff(elapsed=null) {
+  function startTakeoff(elapsed=null, convoy=null) {
     if(fleetSpec&&!support&&!civilians.every(c=>c.boarded))return false;
     boardedCount=civilians.filter(c=>c.boarded).length;
     pickupCompleted=!support&&boardedCount===civilians.length;
+    convoyState=convoy?{...convoy}:null;
+    liftoffFlash=1.0;
+    touchdownFlash=0;
     phase = 'escort';
     takeoffAt=elapsed;
     phaseTimer = 0;
@@ -308,6 +324,8 @@ export function createEvacuationChapter({
     // Slower forward pace with steady climbing vector upward into the sky
     chopperVel.set(dir * 7.2, 2.4, 0);
     civilianGroup.visible = false; // boarded inside
+    flashAt?.(chopperPos.x, 1.5, chopperPos.z, 2.1);
+    emitImpact?.(chopperPos.x, 0.45, chopperPos.z, 28, 0.68);
 
     sound('helicopterLiftoff',{x:chopperPos.x,spatialAttenuation:true});
     sound('helicopter',{x:chopperPos.x,spatialAttenuation:true});
@@ -414,7 +432,8 @@ export function createEvacuationChapter({
     }
     if (departureTime !== null) {
       departureTime += dt;
-      const flight = stepEscortFlight(chopperPos, dir, gust, dt, fleetSpec?.departureZ);
+      const flight = stepEscortFlight(chopperPos, dir, gust, dt, fleetSpec?.departureZ, convoyState);
+      if (flight.convoy) convoyState = flight.convoy;
       chopperPos.set(flight.position.x, flight.position.y, flight.position.z);
       // Increase forward speed smoothly after the gameplay gate so a chasing
       // player can watch the transport leave without a camera cut.
@@ -424,6 +443,28 @@ export function createEvacuationChapter({
       foregroundRoot.position.copy(chopperPos);
       foregroundChinook.rotorFront.rotation.y += rotorSpeed * dt;
       foregroundChinook.rotorAft.rotation.y -= rotorSpeed * dt;
+    }
+    touchdownFlash = Math.max(0, touchdownFlash - dt * 0.72);
+    liftoffFlash = Math.max(0, liftoffFlash - dt * 0.55);
+    if (streetWash?.mesh) {
+      const groundDist = Math.max(0, chopperPos.y);
+      const washActive = active && ['approach', 'loading', 'ready', 'escort'].includes(phase) && groundDist < 36;
+      streetWash.mesh.visible = washActive;
+      if (washActive) {
+        const isHold = phase === 'loading' || phase === 'ready';
+        const isApproach = phase === 'approach';
+        const washX = isHold ? landingPoint.x : isApproach ? landingPoint.x : chopperPos.x;
+        const washZ = isHold || isApproach ? Math.max(12, Math.min(22, landingPoint.z)) : Math.max(12, Math.min(22, chopperPos.z));
+        const heightFade = Math.max(0, 1 - groundDist / 36);
+        const phasePulse = isApproach ? 0.58 + 0.34 * Math.sin(elapsed * 9.0) : isHold ? 0.84 + 0.16 * Math.sin(elapsed * 12.0) : 0.78 + 0.22 * liftoffFlash;
+        streetWash.mesh.position.set(washX, 0.07, washZ);
+        streetWash.uniforms.uTime.value = elapsed;
+        streetWash.uniforms.uNight.value = THREE.MathUtils.clamp(Number(darkness?.() ?? 0), 0, 1);
+        streetWash.uniforms.uPhaseCode.value = isApproach ? 0 : isHold ? 1 : 2;
+        streetWash.uniforms.uFlash.value = isHold ? touchdownFlash : liftoffFlash;
+        streetWash.uniforms.uSweepAngle.value = elapsed * (isApproach ? 7.5 : isHold ? 5.2 : 9.0);
+        streetWash.uniforms.uStrength.value = THREE.MathUtils.clamp(heightFade * phasePulse, 0, 1);
+      }
     }
     if (!active) return;
 
@@ -452,15 +493,19 @@ export function createEvacuationChapter({
       if (foregroundChinook.rampFlood) {
         foregroundChinook.rampFlood.material.opacity = phase === 'loading' || phase === 'ready' ? 0.85 : 0.22;
       }
+      if (foregroundChinook.bellyStrobe) {
+        foregroundChinook.bellyStrobe.scale.setScalar(0.85 + 0.7 * strobe);
+        foregroundChinook.bellyStrobe.material.opacity = (phase === 'loading' ? 0.72 : 0.45) * strobe;
+      }
       if (foregroundChinook.lzPool) {
         const groundDist = Math.max(0, chopperPos.y);
-        const lzVisible = ['approach', 'loading', 'ready', 'escort'].includes(phase) && groundDist < 22;
+        const lzVisible = ['approach', 'loading', 'ready', 'escort'].includes(phase) && groundDist < 32;
         foregroundChinook.lzPool.visible = lzVisible;
         if (lzVisible) {
           foregroundChinook.lzPool.position.y = -groundDist + 0.08;
-          const heightFade = Math.max(0, 1 - groundDist / 22);
-          foregroundChinook.lzPool.material.opacity = heightFade * (0.14 + 0.20 * strobe);
-          foregroundChinook.lzPool.scale.setScalar(0.85 + 0.25 * (1 - heightFade));
+          const heightFade = Math.max(0, 1 - groundDist / 32);
+          foregroundChinook.lzPool.material.opacity = heightFade * (0.28 + 0.34 * strobe);
+          foregroundChinook.lzPool.scale.setScalar(0.92 + 0.32 * (1 - heightFade));
         }
       }
     }
@@ -505,8 +550,11 @@ export function createEvacuationChapter({
         }
       });
 
-      if (phaseTimer >= 4.6) {
-        if(!fleetSpec||support)startTakeoff(elapsed);
+      if (phaseTimer >= (support ? 3.2 : 4.6)) {
+        if(!fleetSpec)startTakeoff(elapsed);
+        else if(support){
+          if(phase!=='ready'){phase='ready';message('RED FIREFIGHTING ESCORT READY — OVERWATCHING CONVOY');}
+        }
         else if(civilians.every(c=>c.boarded)){
           boardedCount=civilians.length;pickupCompleted=true;phase='ready';
           message('TRANSPORT READY — WAITING FOR THE EVACUATION FLEET');
@@ -515,23 +563,40 @@ export function createEvacuationChapter({
     }
     // --- ESCORT FLIGHT PHASE ---
     else if (phase === 'escort') {
-      const flight = stepEscortFlight(chopperPos, dir, gust, dt, fleetSpec?.departureZ);
+      const flight = stepEscortFlight(chopperPos, dir, gust, dt, fleetSpec?.departureZ, convoyState);
+      if (flight.convoy) convoyState = flight.convoy;
       chopperPos.set(flight.position.x, flight.position.y, flight.position.z);
       chopperVel.set(flight.velocity.x, flight.velocity.y, flight.velocity.z);
       if(lastImpact){chopperPos.y-=flight.velocity.y*(1-lastImpact.lift)*dt;chopperVel.y*=lastImpact.lift;}
       gust = flight.gust;
+      if(support){
+        const escortSteer=supportFire?.(chopperPos,dt,meteors,{dir,elapsed,fleetSpec})??null;
+        if(escortSteer&&Number.isFinite(escortSteer.x)){
+          const dx=escortSteer.x-chopperPos.x,dy=(escortSteer.y??chopperPos.y)-chopperPos.y,dz=(escortSteer.z??chopperPos.z)-chopperPos.z;
+          const dist=Math.hypot(dx,dy,dz);
+          if(dist>1.5){
+            const speed=Math.min(20,dist*0.95);
+            const sx=(dx/dist)*speed,sy=(dy/dist)*Math.min(10,speed*0.5),sz=(dz/dist)*speed;
+            chopperPos.x+=sx*dt;chopperPos.y=Math.max(8,chopperPos.y+sy*dt);chopperPos.z+=sz*dt;
+            chopperVel.set(sx,sy,sz);
+            if(Math.abs(dx)>4)dir=dx>=0?1:-1;
+          }
+        }
+      }
       foregroundRoot.position.copy(chopperPos);
 
-      // Bank forward into flight direction (pitch nose down gently, upright rotors)
+      // Bank forward into flight direction (pitch nose down more strongly at liftoff, then steady cruise)
       foregroundRoot.rotation.order = 'YXZ';
-      foregroundRoot.rotation.set(0, dir > 0 ? 0 : Math.PI, -dir * 0.05+(lastImpact?.bank??0));
+      const liftPitch = -dir * (0.05 + 0.11 * liftoffFlash);
+      foregroundRoot.rotation.set(0, dir > 0 ? 0 : Math.PI, liftPitch+(lastImpact?.bank??0));
 
-      if(support)supportFire?.(chopperPos,dt);
-      // Active threat spawning on intercept course in flight path
-      escortThreatTimer -= dt;
-      if (escortThreatTimer <= 0 && spawnEscortThreat) {
-        escortThreatTimer = fleetSpec?.threatInterval ?? (1.6 + Math.random() * 0.9);
-        spawnEscortThreat(chopperPos, dir, gust, fleetSpec?.id??null, fleetSpec?.departureZ);
+      if(!support){
+        // Active threat spawning on intercept course in flight path
+        escortThreatTimer -= dt;
+        if (escortThreatTimer <= 0 && spawnEscortThreat) {
+          escortThreatTimer = fleetSpec?.threatInterval ?? (1.6 + Math.random() * 0.9);
+          spawnEscortThreat(chopperPos, dir, gust, fleetSpec?.id??null, fleetSpec?.departureZ, convoyState);
+        }
       }
 
       // Check Meteor Collisions vs Escort Chinook
@@ -591,7 +656,8 @@ export function createEvacuationChapter({
         emitImpact(point.x,point.y,point.z,85,1.2);flashAt(point.x,point.y,point.z,4);
         if(lastImpact.fatal){crashChopper(lastImpact);break;}
       }
-      const exitZone={...safeZone,minX:safeZone.minX+fleetSpec.landingX,maxX:safeZone.maxX+fleetSpec.landingX};
+      const zoneAnchorX=convoyState?.anchorX??fleetSpec.landingX;
+      const exitZone={...safeZone,minX:safeZone.minX+zoneAnchorX,maxX:safeZone.maxX+zoneAnchorX};
       if(phase==='escort'&&reachedSafeSky(chopperPos,dir,exitZone))safeEscape();
     }
   }
@@ -615,6 +681,8 @@ export function createEvacuationChapter({
     escortThreatTimer = 1.0;
     foregroundRoot.visible = false;
     civilianGroup.visible = false;
+    if (streetWash?.mesh) { streetWash.mesh.visible = false; streetWash.uniforms.uStrength.value = 0; }
+    convoyState = null; touchdownFlash = 0; liftoffFlash = 0;
     bgChinooks.forEach(bg => {
       bg.active = false;
       bg.root.visible = false;
@@ -639,6 +707,15 @@ export function createEvacuationChapter({
       pickupCompleted,boardedCount,boardingCapacity:civilians.length,takeoffAt,direction:dir,departureZ:fleetSpec?.departureZ??null,
       attitude: foregroundRoot.rotation.toArray().slice(0, 3),
       crashId: crash?.id ?? null,
+      convoy: convoyState ? { ...convoyState } : null,
+      lighting: {
+        washVisible: Boolean(streetWash?.mesh?.visible),
+        washStrength: streetWash ? +streetWash.uniforms.uStrength.value.toFixed(3) : 0,
+        washNight: streetWash ? +streetWash.uniforms.uNight.value.toFixed(3) : 0,
+        touchdownFlash: +touchdownFlash.toFixed(3),
+        liftoffFlash: +liftoffFlash.toFixed(3),
+        washPos: streetWash?.mesh ? streetWash.mesh.position.toArray() : null
+      },
       isShieldActive: active && !isSecondary && ['loading','ready','escort'].includes(phase)
     };
   }
@@ -674,7 +751,7 @@ export function createEvacuationChapter({
     start,
     startSecondaryEscort,
     update,
-    releaseTakeoff:elapsed=>phase==='ready'&&startTakeoff(elapsed),
+    releaseTakeoff:(elapsed,convoy=null)=>phase==='ready'&&startTakeoff(elapsed,convoy),
     crashChopper,
     applyGust,
     presentApproach,
@@ -687,6 +764,6 @@ export function createEvacuationChapter({
     inPlayerView: () => inPlayerView,
     foregroundRoot,
     bgFleetGroup,
-    dispose:()=>{foregroundRoot.removeFromParent();civilianGroup.removeFromParent();bgFleetGroup.removeFromParent();}
+    dispose:()=>{foregroundRoot.removeFromParent();civilianGroup.removeFromParent();bgFleetGroup.removeFromParent();streetWash?.dispose?.();}
   };
 }

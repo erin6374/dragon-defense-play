@@ -11,7 +11,7 @@ export function rescueFleetPlan(wave, difficulty='normal') {
   landingX:(wave===7&&role==='evacuation'&&index===1?-48:SITES[index])+(role==='support'?32:0),delay:index*spacing+(role==='support'?4:0),
   threatInterval:difficulty==='easy'?8:difficulty==='hard'?4.5:6,
   direction:role==='evacuation'?direction:index%2?-1:1,
-  departureZ:role==='evacuation'&&required>1?18+(index-(required-1)/2)*12:null});
+  departureZ:role==='evacuation'?(required>1?17+(index-(required-1)/2)*4.5:null):17+(index%2?-5.5:5.5)});
  return [...Array.from({length:required},(_,i)=>launch('evacuation',i)),
   ...Array.from({length:support},(_,i)=>launch('support',i+1))].sort((a,b)=>a.delay-b.delay);
 }
@@ -71,12 +71,30 @@ export function createRescueFleet({makeActor,plan,onComplete=()=>{},onEvent=()=>
  }
  function stats(r){return r.actor?.getStats()??null;}
  function releaseFormation(elapsed){
-  if(release||!transports.every(r=>r.outcome||['ready','crashing'].includes(stats(r)?.phase)))return;
+  if(release){
+   for(const r of records){
+    if(r.spec.role==='support'&&r.state==='live'&&!r.outcome&&stats(r)?.phase==='ready'){
+     r.actor.releaseTakeoff?.(elapsed);
+    }
+   }
+   return;
+  }
+  if(!transports.every(r=>r.outcome||['ready','crashing'].includes(stats(r)?.phase)))return;
   const ready=transports.filter(r=>!r.outcome&&stats(r)?.phase==='ready');
-  const ids=ready.filter(r=>r.actor.releaseTakeoff(elapsed)).map(r=>r.spec.id);
+  if(!ready.length)return;
+  const dir=ready[0].spec.direction<0?-1:1;
+  const ordered=[...ready].sort((a,b)=>(stats(b).landingPoint[0]-stats(a).landingPoint[0])*dir);
+  const anchorX=stats(ordered[0]).landingPoint[0];
+  const convoys=new Map(ordered.map((r,rank)=>[r.spec.id,{anchorX,slotOffsetX:-rank*dir*20,rate:0.038}]));
+  const ids=ready.filter(r=>r.actor.releaseTakeoff(elapsed,convoys.get(r.spec.id)??null)).map(r=>r.spec.id);
   if(!ids.length)return;
+  for(const r of records){
+   if(r.spec.role==='support'&&r.state==='live'&&!r.outcome&&stats(r)?.phase==='ready'){
+    r.actor.releaseTakeoff?.(elapsed);
+   }
+  }
   const sites=ready.map(r=>stats(r).landingPoint[0]);
-  release={clock,ids,direction:ready[0].spec.direction,span:Math.max(...sites)-Math.min(...sites)};
+  release={clock,ids,direction:ready[0].spec.direction,span:Math.max(...sites)-Math.min(...sites),anchorX,convoySpacingX:20};
   onEvent({event:'formation-takeoff',...release});
  }
  function checkComplete(){

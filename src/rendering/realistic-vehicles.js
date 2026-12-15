@@ -168,6 +168,75 @@ export function setRoadVehicleNight(root,darkness,moving=true){
  if(beam){beam.visible=moving&&strength>.001;beam.material.uniforms.strength.value=strength*.32;}
  if(root.userData.headlightMaterial)root.userData.headlightMaterial.emissiveIntensity=.15+strength*1.85;
 }
+const STREET_WASH_VERT = `varying vec2 vWorldOffset;
+void main() {
+  vWorldOffset = vec2(position.x, -position.y);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+const STREET_WASH_FRAG = `uniform float uTime;
+uniform float uStrength;
+uniform float uNight;
+uniform float uPhaseCode;
+uniform float uFlash;
+uniform float uSweepAngle;
+varying vec2 vWorldOffset;
+void main() {
+  if (uStrength <= 0.005) discard;
+  vec2 n = vec2(vWorldOffset.x / 20.0, vWorldOffset.y / 14.0);
+  float r = length(n);
+  if (r >= 1.0) discard;
+  float edgeFade = 1.0 - smoothstep(0.70, 1.0, r);
+  float core = exp(-r * r * 2.4);
+  float midWash = exp(-r * r * 1.15);
+  float ang = atan(n.y, n.x);
+  float sweep = pow(max(0.0, cos(ang * 2.0 - uSweepAngle)), 4.0) * smoothstep(0.08, 0.45, r) * (1.0 - smoothstep(0.75, 1.0, r));
+  // Explicit North & South Broad St curb red splash bands (~ +/- 10.5m from road center)
+  float curbBand = (exp(-pow((vWorldOffset.y + 10.2) * 0.42, 2.0)) + exp(-pow((vWorldOffset.y - 10.2) * 0.42, 2.0))) * exp(-pow(vWorldOffset.x / 12.5, 2.0));
+  float phaseRing = 0.0;
+  if (uPhaseCode < 0.5) {
+    float waveR = fract(1.0 - uTime * 0.85);
+    phaseRing = exp(-pow((r - waveR) * 14.0, 2.0)) * 0.72;
+  } else if (uPhaseCode < 1.5) {
+    float holdR = 0.54 + 0.03 * sin(uTime * 6.0);
+    phaseRing = exp(-pow((r - holdR) * 16.0, 2.0)) * (0.48 + 0.42 * uFlash);
+  } else {
+    float liftR = clamp(1.0 - uFlash * 0.85, 0.25, 0.96);
+    phaseRing = exp(-pow((r - liftR) * 13.0, 2.0)) * (0.35 + 0.75 * uFlash);
+  }
+  float dayBoost = mix(1.0, 0.78, uNight);
+  float pattern = clamp((core * 0.55 + midWash * 0.34 + sweep * 0.42 + curbBand * 0.62 + phaseRing * 0.55 + uFlash * core * 0.38) * uStrength, 0.0, 0.95);
+  vec3 deepRed = vec3(0.84, 0.05, 0.03);
+  vec3 hotRed = vec3(1.0, 0.28, 0.14);
+  vec3 tint = mix(deepRed, hotRed, clamp(core * 0.55 + sweep * 0.45 + phaseRing * 0.5 + uFlash * 0.35 + uNight * 0.22, 0.0, 1.0));
+  float alpha = clamp(pattern * mix(0.68, 0.82, uNight) * dayBoost, 0.0, 0.86) * edgeFade;
+  if (alpha <= 0.005) discard;
+  gl_FragColor = vec4(tint, alpha);
+}`;
+export function createRescueStreetWash(T) {
+  const geo = new T.PlaneGeometry(40, 28);
+  const mat = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide,
+    uniforms: {
+      uTime: { value: 0 },
+      uStrength: { value: 0 },
+      uNight: { value: 0 },
+      uPhaseCode: { value: 0 },
+      uFlash: { value: 0 },
+      uSweepAngle: { value: 0 }
+    },
+    vertexShader: STREET_WASH_VERT,
+    fragmentShader: STREET_WASH_FRAG
+  });
+  const mesh = new T.Mesh(geo, mat);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(0, 0.07, 17);
+  mesh.renderOrder = 2;
+  mesh.visible = false;
+  mesh.name = 'rescue-lz-street-wash';
+  return { mesh, uniforms: mat.uniforms, dispose() { mesh.removeFromParent(); geo.dispose(); mat.dispose(); } };
+}
 export function buildHelicopter(T,root,variant=0){
  const {mat,block,oval,rod,part,geo}=kit(T),fire=variant===2,heavy=variant>0,color=mat(fire?0xb83525:heavy?0xe6e5dc:0x294f70,.30,.37),glass=mat(0x254450,.52,.14),metal=mat(0x5d6268,.65,.35),dark=mat(0x22292e,.2,.62),white=mat(0xe9e6d8);
  oval(root,color,-.25,0,0,heavy?2.15:1.75,.82,.91);oval(root,glass,1.13,.04,0,1.0,.68,.82);oval(root,color,1.24,-.42,0,.90,.24,.77);
@@ -269,18 +338,20 @@ export function buildChinookHelicopter(T,root,options={}){
   const a=(i*Math.PI*2)/3;
   const blade=block(rotorAft,black,Math.cos(a)*2.3,.02,Math.sin(a)*2.3,4.6,.035,.32);blade.rotation.y=a;
  }
- const beaconFront=oval(root,new T.MeshBasicMaterial({color:0xff2020,transparent:true,opacity:0.95}),3.8,3.42,0,.22,.22,.22);
+ const beaconFront=oval(root,new T.MeshBasicMaterial({color:0xff2020,transparent:true,opacity:0.95}),3.8,3.42,0,.28,.28,.28);
  const beaconRotor=new T.Group();beaconRotor.position.set(3.8,3.52,0);root.add(beaconRotor);
- block(beaconRotor,new T.MeshBasicMaterial({color:0xff1e1e,transparent:true,opacity:0.95}),0,0,0,.78,.16,.18);
- const beaconFlare=new T.Mesh(new T.SphereGeometry(.75,14,10),new T.MeshBasicMaterial({color:0xff2820,transparent:true,opacity:0.32,depthWrite:false,blending:T.AdditiveBlending}));
+ block(beaconRotor,new T.MeshBasicMaterial({color:0xff1e1e,transparent:true,opacity:0.95}),0,0,0,1.05,.18,.22);
+ const beaconFlare=new T.Mesh(new T.SphereGeometry(1.15,14,10),new T.MeshBasicMaterial({color:0xff2820,transparent:true,opacity:0.42,depthWrite:false,blending:T.AdditiveBlending}));
  beaconFlare.position.set(3.8,3.45,0);root.add(beaconFlare);
- const beaconAft=oval(root,new T.MeshBasicMaterial({color:0xff5522,transparent:true,opacity:0.90}),-4.2,4.30,0,.20,.20,.20);
+ const beaconAft=oval(root,new T.MeshBasicMaterial({color:0xff5522,transparent:true,opacity:0.92}),-4.2,4.30,0,.26,.26,.26);
+ const bellyStrobe=new T.Mesh(new T.SphereGeometry(.85,12,8),new T.MeshBasicMaterial({color:0xff3020,transparent:true,opacity:0.35,depthWrite:false,blending:T.AdditiveBlending}));
+ bellyStrobe.position.set(0,0.25,0);root.add(bellyStrobe);
  const cockpitGlow=oval(root,new T.MeshBasicMaterial({color:0xffe299,transparent:true,opacity:0.85}),4.8,1.45,0,0.55,0.40,0.75);
  const rampFlood=block(root,new T.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:0.65}),-4.9,.95,0,.35,.22,1.5);
- const lzGeo=new T.CircleGeometry(8.2,24);lzGeo.rotateX(-Math.PI/2);
+ const lzGeo=new T.CircleGeometry(10.5,24);lzGeo.rotateX(-Math.PI/2);
  const lzPool=new T.Mesh(lzGeo,new T.MeshBasicMaterial({color:0xff2818,transparent:true,opacity:0.0,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));
  lzPool.position.set(0,-.88,0);lzPool.visible=false;root.add(lzPool);
- const navPort=oval(root,new T.MeshBasicMaterial({color:0xff1010}),0,1.8,-1.35,0.14,0.14,0.14);
- const navStarboard=oval(root,new T.MeshBasicMaterial({color:0x10ff10}),0,1.8,1.35,0.14,0.14,0.14);
- return {root,rotorFront,rotorAft,rampGroup,rampDoor,beaconFront,beaconRotor,beaconFlare,beaconAft,cockpitGlow,rampFlood,lzPool,navPort,navStarboard};
+ const navPort=oval(root,new T.MeshBasicMaterial({color:0xff1010}),0,1.8,-1.35,0.18,0.18,0.18);
+ const navStarboard=oval(root,new T.MeshBasicMaterial({color:0x10ff10}),0,1.8,1.35,0.18,0.18,0.18);
+ return {root,rotorFront,rotorAft,rampGroup,rampDoor,beaconFront,beaconRotor,beaconFlare,beaconAft,bellyStrobe,cockpitGlow,rampFlood,lzPool,navPort,navStarboard};
 }

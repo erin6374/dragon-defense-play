@@ -22,6 +22,7 @@ export function createFleetEvacuationChapter(options) {
     onChopperAborted:cb.aborted,
     onChopperEscaped:(run,secondary,rescue)=>{cb.escaped();if(spec.role==='evacuation')options.onChopperEscaped?.(run,secondary,rescue);else options.onSupportEscaped?.(spec);},
     onChopperCrashed:(run,secondary)=>{cb.crashed();if(spec.role==='evacuation')options.onChopperCrashed?.(run,secondary);else options.onSupportCrashed?.(spec);},
+    supportFire:spec.role==='support'?(pos,dt,meteors,ctx)=>options.supportFire?.(pos,dt,meteors,{...ctx,fleet:fleet?.snapshot?.()}):undefined,
     spawnEscortThreat:spec.role==='support'?undefined:options.spawnEscortThreat
    })});
   fleet.start();return true;
@@ -31,7 +32,7 @@ export function createFleetEvacuationChapter(options) {
   startSecondaryEscort:(run=1)=>{const wave=options.fleetWave?.();if([5,7,9,11,12,13].includes(wave))return startFleet(wave);return legacy.startSecondaryEscort(run);},
   update(dt,elapsed,meteors){legacy.update(dt,elapsed,meteors);fleet?.update(dt,elapsed,meteors);for(const f of retained)f.update(dt,elapsed,meteors);},
   observePlayerView(camera){legacy.observePlayerView(camera);fleet?.observePlayerView(camera);for(const f of retained)f.observePlayerView(camera);return view().inPlayerView();},
-  getStats(){const s=view().getStats(),f=fleet?.snapshot();if(!f)return s;return {...s,active:fleet.isActive(),TOTAL_RUNS:f.required,totalEscaped:f.escaped,totalCrashed:f.crashed,fleet:f,events:events.slice()};},
+  getStats(){const s=view().getStats(),f=fleet?.snapshot();const extra=options.supportStats?.()??null;if(!f)return extra?{...s,supportStats:extra}:s;return {...s,active:fleet.isActive(),TOTAL_RUNS:f.required,totalEscaped:f.escaped,totalCrashed:f.crashed,fleet:f,events:events.slice(),...(extra?{supportStats:extra}:{})};},
   actorFor:id=>[fleet,...retained].filter(Boolean).map(f=>f.actorFor(id)).find(Boolean)??null,
   activeAircraft(){return [fleet,...retained].filter(Boolean).flatMap(f=>f.activeActors().map(({spec,actor})=>({...actor.getStats(),role:spec.role,id:spec.id})));},
   isActive:()=>legacy.isActive()||!!fleet?.isActive(),

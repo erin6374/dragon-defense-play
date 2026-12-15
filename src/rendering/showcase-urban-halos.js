@@ -171,7 +171,7 @@ export function createUrbanLifeRealism(scene, { enabled = false, quality = 'bala
     return 190;
   }
 
-  function update(dt, { camera, darkness = 0, cars = [], parkedCars = [], helicopters = [], policeBlockades = [], blockadeVisible = false } = {}) {
+  function update(dt, { camera, darkness = 0, cars = [], parkedCars = [], helicopters = [], evacuationActors = [], policeBlockades = [], blockadeVisible = false } = {}) {
     root.visible = isEnabled;
     const camPos = camera ? camera.position : null;
     const camQuat = camera ? camera.quaternion : null;
@@ -272,13 +272,32 @@ export function createUrbanLifeRealism(scene, { enabled = false, quality = 'bala
       }
     }
 
-    // 3. Helicopter anti-collision strobes & blurred rotor RPM sync
+    // 3. Helicopter anti-collision strobes & evacuation rescue convoy strobes
     for (let i = 0; i < helicopters.length; i++) {
       const h = helicopters[i];
       if (!h || !h.root || !h.root.visible) continue;
       if (!h.crashing && !h.retired && (!camPos||h.root.position.distanceToSquared(camPos)<=maxHaloDistSq) && (Math.floor(clock * 7.5 + i) % 2 === 0)) {
         const hp = h.root.position;
         pushHalo(camQuat, hp.x, hp.y + 1.15, hp.z, 1.9, 1.0, 0.18, 0.12, 0.75 * nightBoost);
+      }
+    }
+    for (let i = 0; i < evacuationActors.length; i++) {
+      const a = evacuationActors[i];
+      if (!a || !a.departure?.visible || !['approach', 'loading', 'ready', 'escort'].includes(a.phase)) continue;
+      const [ax, ay, az] = a.chopperPos || [];
+      if (!Number.isFinite(ax)) continue;
+      const dx = camPos ? ax - camPos.x : 0, dy = camPos ? ay - camPos.y : 0, dz = camPos ? az - camPos.z : 0;
+      if (camPos && dx * dx + dy * dy + dz * dz > maxHaloDistSq * 2.25) continue;
+      const pulse = Math.floor(clock * 9.5 + i * 0.7) % 2;
+      const dayVis = Math.max(0.75, nightBoost);
+      // Crimson top strobe + alternating bright amber/white arrival/liftoff marker visible day & night
+      if (pulse === 0) {
+        pushHalo(camQuat, ax, ay + 3.4, az, a.phase === 'loading' ? 3.8 : 3.2, 1.0, 0.14, 0.09, 0.92 * dayVis);
+      } else {
+        pushHalo(camQuat, ax, ay + 3.4, az, 2.5, 1.0, 0.85, 0.45, 0.78 * dayVis);
+      }
+      if (a.phase === 'approach' || a.phase === 'loading' || a.phase === 'ready') {
+        pushHalo(camQuat, a.landingPoint[0], 0.8, a.landingPoint[2], 3.6, 1.0, 0.12, 0.08, (pulse === 0 ? 0.82 : 0.48) * dayVis);
       }
     }
 

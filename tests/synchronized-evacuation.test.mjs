@@ -54,10 +54,44 @@ test('A dead transport and an unreachable pad cannot block ready survivors',()=>
 });
 
 test('A meteor intercept forecast follows the same lateral lane at constant world-space speed',()=>{
- const aircraft={x:18,y:5,z:14},origin={x:28,y:375,z:14},gust={x:2,y:5,z:-3},lane=48;
- const forecast=planEscortMeteor(aircraft,-1,gust,origin,38,lane);
+ const aircraft={x:-104,y:5,z:14},origin={x:28,y:375,z:14},gust={x:2,y:5,z:-3},lane=18,convoy={anchorX:104,slotOffsetX:-20,rate:0.038};
+ const forecast=planEscortMeteor(aircraft,1,gust,origin,38,lane,convoy);
  assert.ok(Math.abs(Math.hypot(...Object.values(forecast.velocity))-38)<1e-6);
- let position=aircraft,remaining=gust;
- for(let n=0;n<120;n++)({position,gust:remaining}=stepEscortFlight(position,-1,remaining,forecast.seconds/120,lane));
+ let position=aircraft,remaining=gust,convoyState=convoy;
+ for(let n=0;n<120;n++)({position,gust:remaining,convoy:convoyState}=stepEscortFlight(position,1,remaining,forecast.seconds/120,lane,convoyState));
  assert.ok(Math.hypot(...Object.keys(position).map(axis=>position[axis]-forecast.target[axis]))<1e-8);
+});
+
+test('Airborne convoy tightens span in flight and optional escort loss cannot block passenger completion',()=>{
+ const scene=new THREE.Scene(),completions=[];
+ const plan=rescueFleetPlan(12);
+ const fleet=createRescueFleet({plan,onComplete:r=>completions.push(r),makeActor:(spec,cb)=>createEvacuationChapter({
+  scene,fleetSpec:spec,sound:noop,message:noop,ignite:noop,flashAt:noop,emitImpact:noop,
+  beginCrash:()=>({}),flyCrash:()=>true,landCrash:noop,
+  onChopperEscaped:cb.escaped,onChopperCrashed:cb.crashed,onChopperAborted:cb.aborted,
+  supportFire:spec.role==='support'?()=>({x:0,y:18,z:17}):undefined
+ })});
+ fleet.start();
+ let launchSpan=null,tightSpan=Infinity;
+ for(let i=1;i<=1800;i++){
+  fleet.update(dt,i*dt,[]);
+  const s=fleet.snapshot();
+  if(s.release&&launchSpan===null){
+   launchSpan=s.release.span;
+   // Crash one optional escort immediately after takeoff and leave it crashing
+   const sup=s.aircraft.find(r=>r.role==='support'&&r.state==='live');
+   if(sup)fleet.actorFor(sup.id)?.crashChopper?.({mode:'tail-rotor',fatal:true,lift:0.2,yawRate:2,bank:0.3,impulse:[0,-2,0]});
+  }
+  const evacs=s.aircraft.filter(r=>r.role==='evacuation'&&r.state==='live'&&r.flight?.phase==='escort');
+  if(evacs.length>=2){
+   const xs=evacs.map(r=>r.flight.chopperPos[0]);
+   tightSpan=Math.min(tightSpan,Math.max(...xs)-Math.min(...xs));
+  }
+  fleet.observePlayerView({matrixWorldInverse:new THREE.Matrix4(),projectionMatrix:new THREE.Matrix4(),updateMatrixWorld(){}});
+  if(s.completed)break;
+ }
+ const finalSnap=fleet.snapshot();
+ assert.ok(finalSnap.completed,'Required completion gate must close even after support loss');
+ assert.equal(completions.length,1);
+ assert.ok(launchSpan>=300&&tightSpan<launchSpan*0.65,`Expected airborne span to tighten noticeably: launch=${launchSpan}, tight=${tightSpan}`);
 });

@@ -1,5 +1,5 @@
 // Pure world-space flight adapter; existing evacuation chapter owns lifecycle.
-export function stepEscortFlight(position, direction, gust, dt, laneZ=null) {
+export function stepEscortFlight(position, direction, gust, dt, laneZ=null, convoy=null) {
   if (!Number.isFinite(dt) || dt < 0) throw new RangeError('invalid dt');
   const dir = direction < 0 ? -1 : 1;
   const decay = Math.exp(-dt * 1.4);
@@ -12,6 +12,20 @@ export function stepEscortFlight(position, direction, gust, dt, laneZ=null) {
     remaining[axis]=g*decay;
     velocity[axis]=base[axis]+remaining[axis];
   }
+  let nextConvoy = null;
+  if (convoy && Number.isFinite(convoy.anchorX)) {
+    const rate = Math.max(0.005, Math.min(0.25, Number.isFinite(convoy.rate) ? convoy.rate : 0.038));
+    const slotOffsetX = Number.isFinite(convoy.slotOffsetX) ? convoy.slotOffsetX : 0;
+    const nextAnchorX = convoy.anchorX + base.x * dt;
+    const slotTargetNow = convoy.anchorX + slotOffsetX;
+    const slotTargetNext = nextAnchorX + slotOffsetX;
+    const xError = position.x - slotTargetNow;
+    const xDecay = Math.exp(-rate * dt);
+    const initialGustX = Math.max(-8, Math.min(8, Number.isFinite(gust?.x) ? gust.x : 0));
+    next.x = slotTargetNext + xError * xDecay + initialGustX * (xDecay - decay) / (1.4 - rate);
+    velocity.x = base.x - rate * (next.x - slotTargetNext) + remaining.x;
+    nextConvoy = { anchorX: nextAnchorX, slotOffsetX, rate };
+  }
  if(Number.isFinite(laneZ)){
   const lateralRate=.24;
   const laneError=position.z-laneZ;
@@ -21,16 +35,16 @@ export function stepEscortFlight(position, direction, gust, dt, laneZ=null) {
   velocity.z=-lateralRate*(next.z-laneZ)+remaining.z;
  }
   next.y=Math.max(1,next.y);
-  return {position:next,velocity,gust:remaining};
+  return {position:next,velocity,gust:remaining,convoy:nextConvoy};
 }
 export function reachedSafeSky(p, direction, zone) {
   return p.y >= zone.altitude || (p.y >= 20 && (direction < 0 ? p.x <= zone.minX : p.x >= zone.maxX));
 }
 
-export function planEscortMeteor(position, direction, gust, origin, speed, laneZ=null) {
+export function planEscortMeteor(position, direction, gust, origin, speed, laneZ=null, convoy=null) {
   let first = 0;
   let last = 30;
-  const predict = seconds => stepEscortFlight(position, direction, gust, seconds,laneZ).position;
+  const predict = seconds => stepEscortFlight(position, direction, gust, seconds, laneZ, convoy).position;
   const distance = target => Math.hypot(target.x-origin.x, target.y-origin.y, target.z-origin.z);
   if (distance(predict(last)) > speed * last) throw new RangeError('escort intercept exceeds forecast horizon');
   for (let i = 0; i < 30; i++) {
