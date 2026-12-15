@@ -150,6 +150,37 @@ body {
   border-color: #ffb84d;
   box-shadow: 0 0 14px #ff9124aa, inset 0 0 8px #ff7a1844;
 }
+:is(body, body.cinematic-hud) #incoming-radar.radar-rescue-pulse {
+  border-color: #f87171;
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.85), inset 0 0 12px rgba(248, 113, 113, 0.42);
+}
+#top-edge-threat-warning[hidden] { display: none !important; }
+#top-edge-threat-warning {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  z-index: 26;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(220, 38, 38, 0.36) 0%, rgba(220, 38, 38, 0.0) 100%);
+}
+#top-edge-threat-pill {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border: 1px solid #fecaca;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(185, 28, 28, 0.96), rgba(127, 17, 17, 0.94));
+  color: #fff5f5;
+  font: 900 11px/1.15 system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  box-shadow: 0 2px 14px rgba(239, 68, 68, 0.88);
+  text-shadow: 0 1px 2px #000;
+}
 #guardian-controls button.guardian-ready {
   border-color: #9bf5b0;
   box-shadow: 0 0 8px #4ade8066;

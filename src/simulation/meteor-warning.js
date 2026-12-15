@@ -24,3 +24,42 @@ export function selectMeteorWarning(meteors,school,buildings,containsParcel=null
  }
  return warning;
 }
+
+// Project descending threats against Paulo's active flight corridor so an off-top or
+// overhead threat aligns a clear red top-edge HUD indicator and clears once intercepted,
+// redirected, paused, restarted, or departed clear of the corridor.
+export function selectTopEdgeThreatWarning(meteors,dragonPos,{active=true,paused=false,freeFlightMode=false,training=false,corridorHalfX=14,corridorHalfZ=20,maxEta=14}={}){
+ if(!active||paused||freeFlightMode||training||!dragonPos||!Number.isFinite(dragonPos.x)||!Number.isFinite(dragonPos.y))return null;
+ let best=null,bestScore=Infinity;
+ const dz=Number.isFinite(dragonPos.z)?dragonPos.z:15;
+ for(const meteor of meteors??[]){
+  if(!meteor||meteor.grounded||meteor.crunching||meteor.harmless||meteor.isPowerup||meteor.testMeteor)continue;
+  if(meteor.hp!=null&&meteor.hp<=0)continue;
+  const p=meteor.mesh?.position,v=meteor.vel;
+  if(!p||!v||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.z)||!Number.isFinite(v.y)||v.y>=-0.5)continue;
+  if(p.y<dragonPos.y-2.5)continue;
+  const vy=-v.y;
+  const heightAbove=Math.max(0,p.y-dragonPos.y);
+  const eta=heightAbove/vy;
+  if(!Number.isFinite(eta)||eta>maxEta)continue;
+  const vx=Number.isFinite(v.x)?v.x:0,vz=Number.isFinite(v.z)?v.z:0;
+  const projectedX=p.x+vx*eta;
+  const projectedZ=p.z+vz*eta;
+  const dx=Math.abs(projectedX-dragonPos.x);
+  if(dx>corridorHalfX)continue;
+  if(Math.abs(projectedZ-dz)>corridorHalfZ)continue;
+  const score=eta+dx*0.08+(meteor.dragonHunter?-1.5:meteor.escortThreat?-0.5:0);
+  if(score>=bestScore)continue;
+  bestScore=score;
+  best={
+   meteor,
+   id:meteor.mesh?.id??meteor.id??null,
+   eta,
+   projectedX,
+   projectedZ,
+   worldPos:{x:p.x,y:p.y,z:p.z},
+   label:meteor.dragonHunter?'HUNTER OVERHEAD':meteor.escortThreat?'ESCORT THREAT OVERHEAD':meteor.boss?'COLOSSUS OVERHEAD':'THREAT OVERHEAD'
+  };
+ }
+ return best;
+}

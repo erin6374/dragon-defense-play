@@ -44,7 +44,11 @@ export function createEvacuationChapter({
   }
   let evacNoticeTimer = 0;
   function showEvacNotice(html, duration = 4.0) {
-    if (!evacNotice) return;
+    // Fleet rescues use #incoming-radar as the primary rescue alert so center view remains unobstructed.
+    if (fleetSpec || !evacNotice) {
+      if (evacNotice) evacNotice.style.display = 'none';
+      return;
+    }
     evacNotice.innerHTML = html;
     evacNotice.style.display = 'block';
     evacNoticeTimer = duration;
