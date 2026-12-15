@@ -28,7 +28,7 @@ export function selectMeteorWarning(meteors,school,buildings,containsParcel=null
 // Project descending threats against Paulo's active flight corridor so an off-top or
 // overhead threat aligns a clear red top-edge HUD indicator and clears once intercepted,
 // redirected, paused, restarted, or departed clear of the corridor.
-export function selectTopEdgeThreatWarning(meteors,dragonPos,{active=true,paused=false,freeFlightMode=false,training=false,corridorHalfX=14,corridorHalfZ=48,maxEta=18}={}){
+export function selectTopEdgeThreatWarning(meteors,dragonPos,{active=true,paused=false,freeFlightMode=false,training=false,dragonVelX=0,corridorHalfX=14,corridorHalfZ=48,maxEta=18}={}){
  if(!active||paused||freeFlightMode||training||!dragonPos||!Number.isFinite(dragonPos.x)||!Number.isFinite(dragonPos.y))return null;
  let best=null,bestScore=Infinity;
  const dz=Number.isFinite(dragonPos.z)?dragonPos.z:15;
@@ -45,8 +45,11 @@ export function selectTopEdgeThreatWarning(meteors,dragonPos,{active=true,paused
   const vx=Number.isFinite(v.x)?v.x:0,vz=Number.isFinite(v.z)?v.z:0;
   const projectedX=p.x+vx*eta;
   const projectedZ=p.z+vz*eta;
-  const dx=Math.abs(projectedX-dragonPos.x);
-  if(dx>corridorHalfX)continue;
+  const leadX=Number.isFinite(dragonVelX)?Math.max(-8,Math.min(8,dragonVelX*Math.min(eta,1.0)*0.35)):0;
+  const corridorCenter=dragonPos.x+leadX*0.5;
+  const effectiveHalfX=corridorHalfX+Math.abs(leadX)*0.5;
+  const dx=Math.abs(projectedX-corridorCenter);
+  if(dx>effectiveHalfX)continue;
   if(Math.abs(projectedZ-dz)>corridorHalfZ)continue;
   const score=eta+dx*0.08+(meteor.dragonHunter?-1.5:meteor.escortThreat?-0.5:0);
   if(score>=bestScore)continue;

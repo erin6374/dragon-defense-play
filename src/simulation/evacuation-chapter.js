@@ -495,7 +495,9 @@ export function createEvacuationChapter({
         foregroundChinook.beaconFlare.material.opacity = (phase === 'escort' ? 0.48 : 0.36) * strobe;
       }
       if (foregroundChinook.rampFlood) {
-        foregroundChinook.rampFlood.material.opacity = phase === 'loading' || phase === 'ready' ? 0.85 : 0.22;
+        const boarding = phase === 'loading' || phase === 'ready';
+        foregroundChinook.rampFlood.material.opacity = boarding ? 0.92 : 0.20;
+        foregroundChinook.rampFlood.scale.setScalar(boarding ? 1.35 : 1.0);
       }
       if (foregroundChinook.bellyStrobe) {
         foregroundChinook.bellyStrobe.scale.setScalar(0.85 + 0.7 * strobe);
@@ -560,8 +562,11 @@ export function createEvacuationChapter({
           if(phase!=='ready'){phase='ready';message('RED FIREFIGHTING ESCORT READY — OVERWATCHING CONVOY');}
         }
         else if(civilians.every(c=>c.boarded)){
-          boardedCount=civilians.length;pickupCompleted=true;phase='ready';
-          message('TRANSPORT READY — WAITING FOR THE EVACUATION FLEET');
+          if(phase!=='ready'){
+            boardedCount=civilians.length;pickupCompleted=true;phase='ready';
+            sound('helicopterBoardingReady',{x:landingPoint.x,spatialAttenuation:true});
+            message('TRANSPORT READY — WAITING FOR THE EVACUATION FLEET');
+          }
         }
       }
     }

@@ -635,6 +635,13 @@ export function createSoundEngine() {
         break;
       }
 
+      case 'helicopterBoardingReady': {
+        playSample('car_crunch_2', { volume: 0.16 * distScale, playbackRate: 1.15, pan });
+        playSample('force_field_2', { volume: 0.20 * distScale, playbackRate: 1.75, delay: 0.06, pan });
+        playSample('alarm_warning', { volume: 0.14 * distScale, playbackRate: 1.32, delay: 0.12, pan });
+        break;
+      }
+
       case 'helicopterLiftoff': {
         playSample('helicopter_loop', { volume: 0.40 * distScale, playbackRate: 1.18, pan, bus: ambientBus });
         playSample('wing_whoosh', { volume: 0.34 * distScale, playbackRate: 1.24, pan });

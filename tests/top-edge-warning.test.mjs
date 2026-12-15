@@ -50,6 +50,15 @@ test('Top-edge threat warning appears for descending corridor threats and clears
 
   // 5. Restart / inactive
   assert.equal(selectTopEdgeThreatWarning([threat], dragonPos, { active: false, paused: false }), null);
+
+  // 6. False-positive exclusion: far off-corridor & ascending threats never trigger warning
+  assert.equal(selectTopEdgeThreatWarning([makeThreat({ mesh: { id: 2, position: { x: 45, y: 120, z: 15 } } })], dragonPos, { active: true, paused: false }), null);
+  assert.equal(selectTopEdgeThreatWarning([makeThreat({ vel: { x: 0, y: 10, z: 0 } })], dragonPos, { active: true, paused: false }), null);
+  assert.equal(selectTopEdgeThreatWarning([makeThreat({ isPowerup: 'purple_ram' })], dragonPos, { active: true, paused: false }), null);
+
+  // 7. Movement corridor lead matches incoming lateral path cleanly
+  const movingLead = selectTopEdgeThreatWarning([makeThreat({ mesh: { id: 3, position: { x: 26, y: 120, z: 15 } }, vel: { x: 0, y: -30, z: 0 } })], dragonPos, { active: true, paused: false, dragonVelX: 16 });
+  assert.ok(movingLead, 'Expected threat ahead in moving Paulo corridor to trigger warning');
 });
 
 test('School impact warning selection ignores powerups and retains priority ranking', () => {

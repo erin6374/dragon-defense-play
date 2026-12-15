@@ -182,38 +182,41 @@ uniform float uSweepAngle;
 varying vec2 vWorldOffset;
 void main() {
   if (uStrength <= 0.005) discard;
-  vec2 n = vec2(vWorldOffset.x / 20.0, vWorldOffset.y / 14.0);
+  vec2 n = vec2(vWorldOffset.x / 23.0, vWorldOffset.y / 16.0);
   float r = length(n);
   if (r >= 1.0) discard;
-  float edgeFade = 1.0 - smoothstep(0.70, 1.0, r);
-  float core = exp(-r * r * 2.4);
-  float midWash = exp(-r * r * 1.15);
+  float edgeFade = 1.0 - smoothstep(0.68, 1.0, r);
+  float core = exp(-r * r * 2.1);
+  float midWash = exp(-r * r * 1.05);
   float ang = atan(n.y, n.x);
-  float sweep = pow(max(0.0, cos(ang * 2.0 - uSweepAngle)), 4.0) * smoothstep(0.08, 0.45, r) * (1.0 - smoothstep(0.75, 1.0, r));
-  // Explicit North & South Broad St curb red splash bands (~ +/- 10.5m from road center)
-  float curbBand = (exp(-pow((vWorldOffset.y + 10.2) * 0.42, 2.0)) + exp(-pow((vWorldOffset.y - 10.2) * 0.42, 2.0))) * exp(-pow(vWorldOffset.x / 12.5, 2.0));
+  float sweep = pow(max(0.0, cos(ang * 2.0 - uSweepAngle)), 3.6) * smoothstep(0.06, 0.42, r) * (1.0 - smoothstep(0.75, 1.0, r));
+  // Explicit North sidewalk/facade apron & South Broad St curb red splash bands
+  float curbBand = (exp(-pow((vWorldOffset.y + 10.6) * 0.36, 2.0)) + exp(-pow((vWorldOffset.y - 10.6) * 0.36, 2.0))) * exp(-pow(vWorldOffset.x / 14.5, 2.0));
   float phaseRing = 0.0;
+  float amberMix = 0.0;
   if (uPhaseCode < 0.5) {
     float waveR = fract(1.0 - uTime * 0.85);
-    phaseRing = exp(-pow((r - waveR) * 14.0, 2.0)) * 0.72;
+    phaseRing = exp(-pow((r - waveR) * 14.0, 2.0)) * 0.78;
   } else if (uPhaseCode < 1.5) {
     float holdR = 0.54 + 0.03 * sin(uTime * 6.0);
-    phaseRing = exp(-pow((r - holdR) * 16.0, 2.0)) * (0.48 + 0.42 * uFlash);
+    phaseRing = exp(-pow((r - holdR) * 16.0, 2.0)) * (0.54 + 0.46 * uFlash);
+    amberMix = exp(-pow((vWorldOffset.x + 3.0) / 5.5, 2.0)) * exp(-pow(vWorldOffset.y / 4.2, 2.0)) * 0.45;
   } else {
     float liftR = clamp(1.0 - uFlash * 0.85, 0.25, 0.96);
-    phaseRing = exp(-pow((r - liftR) * 13.0, 2.0)) * (0.35 + 0.75 * uFlash);
+    phaseRing = exp(-pow((r - liftR) * 13.0, 2.0)) * (0.40 + 0.80 * uFlash);
   }
-  float dayBoost = mix(1.0, 0.78, uNight);
-  float pattern = clamp((core * 0.55 + midWash * 0.34 + sweep * 0.42 + curbBand * 0.62 + phaseRing * 0.55 + uFlash * core * 0.38) * uStrength, 0.0, 0.95);
-  vec3 deepRed = vec3(0.84, 0.05, 0.03);
-  vec3 hotRed = vec3(1.0, 0.28, 0.14);
-  vec3 tint = mix(deepRed, hotRed, clamp(core * 0.55 + sweep * 0.45 + phaseRing * 0.5 + uFlash * 0.35 + uNight * 0.22, 0.0, 1.0));
-  float alpha = clamp(pattern * mix(0.68, 0.82, uNight) * dayBoost, 0.0, 0.86) * edgeFade;
+  float dayBoost = mix(1.06, 0.84, uNight);
+  float pattern = clamp((core * 0.58 + midWash * 0.38 + sweep * 0.46 + curbBand * 0.68 + phaseRing * 0.58 + uFlash * core * 0.42) * uStrength, 0.0, 0.98);
+  vec3 deepRed = vec3(0.86, 0.05, 0.03);
+  vec3 hotRed = vec3(1.0, 0.30, 0.14);
+  vec3 tint = mix(deepRed, hotRed, clamp(core * 0.55 + sweep * 0.45 + phaseRing * 0.5 + uFlash * 0.35 + uNight * 0.24, 0.0, 1.0));
+  tint = mix(tint, vec3(1.0, 0.68, 0.26), amberMix * uStrength);
+  float alpha = clamp(pattern * mix(0.72, 0.86, uNight) * dayBoost, 0.0, 0.88) * edgeFade;
   if (alpha <= 0.005) discard;
   gl_FragColor = vec4(tint, alpha);
 }`;
 export function createRescueStreetWash(T) {
-  const geo = new T.PlaneGeometry(40, 28);
+  const geo = new T.PlaneGeometry(46, 32);
   const mat = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -231,7 +234,7 @@ export function createRescueStreetWash(T) {
   });
   const mesh = new T.Mesh(geo, mat);
   mesh.rotation.x = -Math.PI / 2;
-  mesh.position.set(0, 0.07, 17);
+  mesh.position.set(0, 0.07, 16);
   mesh.renderOrder = 2;
   mesh.visible = false;
   mesh.name = 'rescue-lz-street-wash';

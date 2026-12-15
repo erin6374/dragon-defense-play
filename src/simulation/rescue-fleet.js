@@ -85,7 +85,9 @@ export function createRescueFleet({makeActor,plan,onComplete=()=>{},onEvent=()=>
   const dir=ready[0].spec.direction<0?-1:1;
   const ordered=[...ready].sort((a,b)=>(stats(b).landingPoint[0]-stats(a).landingPoint[0])*dir);
   const anchorX=stats(ordered[0]).landingPoint[0];
-  const convoys=new Map(ordered.map((r,rank)=>[r.spec.id,{anchorX,slotOffsetX:-rank*dir*20,rate:0.038}]));
+  const rate=ordered.length>=5?0.044:0.068;
+  const spacingX=16;
+  const convoys=new Map(ordered.map((r,rank)=>[r.spec.id,{anchorX,slotOffsetX:-rank*dir*spacingX,rate}]));
   const ids=ready.filter(r=>r.actor.releaseTakeoff(elapsed,convoys.get(r.spec.id)??null)).map(r=>r.spec.id);
   if(!ids.length)return;
   for(const r of records){
