@@ -4964,6 +4964,22 @@
           "rescue_and_warnings": "Show the street lighting and readable normal-camera rescue at day and night, tighter airborne spacing, escort behavior, localized radar and a genuine top-edge warning that clears when the meteor is redirected or retired. Exercise Wave 12 focused rescue acceptance and Wave 13 synchronized six-transport launch/escape. Preserve real damage, retry, tutorial and finale.",
           "two_input_paths": "Test controller polling with deterministic standard mapping fixtures and a physical Xbox-compatible controller on Windows if available. Confirm simultaneous left-stick flight, right-stick aiming and RT fire, and that RT, RB, X and LT trigger the right actions. Test disconnect, pause, hot-plug and mixed input. Report simulated and physical evidence distinctly.",
           "delivery": "Single next playable Windows candidate, exact manifest and commit, root launcher, focused regression receipts, matched Normal/Cinematic performance with comparable camera and events, and short rendered captures. No additional external activation is implied by registration."
+        },
+        "checkpoint_recovery": {
+          "recorded_at_utc": "2026-12-15T07:25:21Z",
+          "evidence": "Owner supplied regular DD-03 checkpoint recovery receipt in chat. Independently checked the live candidate ref.",
+          "status": "Requirements reconciled. Implementation remains open.",
+          "verified_head": "60008d1a8b20ee521a8b79aedaf1e4547b8e1210",
+          "receipt": {
+            "new_commits": 0,
+            "new_tests": 0,
+            "new_packages": 0,
+            "new_captures": 0,
+            "unpublished_regular_session_source": "Worker reports none",
+            "external_workspace": "Unverified"
+          },
+          "prior_delivery_receipt": 7718838282,
+          "next_checkpoint": "Existing regular DD-03 can prepare and test an isolated source patch at the verified baseline. First deliver measured flight and regular projectile changes, then continue the full registered next-build scope. Establish native Windows and physical controller results at acceptance. Canonical push requires confirmed sole DD-03 write authority under the existing claim."
         }
       }
     }
