@@ -5030,6 +5030,32 @@
           },
           "delivery": "Successive bounded source checkpoints, thin baseline-relative reviewable patch, test logs, videos/metrics and a verified Windows ZIP where feasible. Provide a paste-ready Director receipt and list remaining checks. Post only via established owner activation and handoff."
         }
+      },
+      "antigravity_rescue_radar_delivery_7740897216": {
+        "status": "Isolated delivery source verified; eligible for selective intake, runtime and artifact evidence worker-reported pending independent review; not canonical acceptance.",
+        "receipt": 7740897216,
+        "branch": "work/evaluation07-ag-rescue-radar",
+        "base": "60008d1a8b20ee521a8b79aedaf1e4547b8e1210",
+        "head": "6f6b2a455f203e72ac652bf159b3ccbc0d1791fe",
+        "checkpoints": [
+          "6f98b5cb652974854eef27e46ee8178b0025b720",
+          "93657d90ea4b9a59df1660b4cd229dfe508ce2f9",
+          "05906ff00584ad552f38313f14df53b2bba63b8a",
+          "6f6b2a455f203e72ac652bf159b3ccbc0d1791fe"
+        ],
+        "verified": "Four commits, 13 changed files, QA phase-specific velocity checks and existing retirement/takeoff assertions retained; candidate and Classic unchanged.",
+        "worker_report": {
+          "tests": "2/2 warning, 127/127 fleet, 7/7 synchronization, software browser five waves zero errors",
+          "wave12": "4/4 retirement, 38->16->0 m/s, not necessarily passenger escapes",
+          "wave13": "6 passenger departures, airborne span 691.25->294.56 m",
+          "native": "RTX3060 D3D11 W3 p50 20.7->20.8 ms; W12 p50 34.4 ms; W13 p50 20.7, p95 32.7 ms",
+          "package": "Dragon-Defense-5.5.0-integration.13-6f6b2a455f20.zip",
+          "package_sha256": "2ea6ccf45c7c5d607557aa31adb87440daacd11af21d8baccb088325e5b0749f",
+          "package_bytes": 41689882,
+          "patch_bytes": 85170
+        },
+        "limitations": "Logs/captures/ZIP not accessible in Director chat; no independent run or package validation. Clarify actual native host versus previous RoboLab1 GTX1070 receipt. No additional hosted push run previously returned.",
+        "next": "Freeze AG delivery pin; DD03 complete and publish isolated flight/fire/Super Speed/Xbox patch, reconcile overlapping src/game.js and UI on isolated integration, preserve both scopes and run targeted regression then exact-source package/video. AG transfer existing artifacts, review evidence or validate integrated build without canonical writes. Confirm sole canonical writer under existing claim #7370358579 before push. Owner playtest before promotion."
       }
     }
   },
