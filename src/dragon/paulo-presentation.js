@@ -3,7 +3,7 @@ export function createPauloPresentation(){
  const finite=(v,f=0)=>Number.isFinite(v)?v:f, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,dt,k)=>a+(b-a)*(1-Math.exp(-dt*k));
  let lastHealth=null,lastLives=null,lastVelocity=null;
  const seenImpacts=new Set(),MAX_IMPACTS=8192;
- const frame={climb:0,speed:0,bank:0,recoil:0,recovery:0,defeated:0,fatigue:0,acceleration:0,brake:0,landing:0,takeoff:0,attack:0,followThrough:0,mourning:0};
+ const frame={climbEffort:0,climb:0,speed:0,bank:0,recoil:0,recovery:0,defeated:0,fatigue:0,acceleration:0,brake:0,landing:0,takeoff:0,attack:0,followThrough:0,mourning:0};
  function reset(){lastHealth=lastLives=lastVelocity=null;seenImpacts.clear();for(const k of Object.keys(frame))frame[k]=0;return frame;}
  function update(dt,s={}){
   if(s.paused)return frame;
@@ -31,6 +31,7 @@ export function createPauloPresentation(){
   const vx=finite(s.horizontalVelocity), vy=finite(s.verticalVelocity);
   const accel=lastVelocity===null?0:clamp((Math.abs(vx)-Math.abs(lastVelocity))/step/60,-1,1);lastVelocity=vx;
   frame.climb=mix(frame.climb,air?clamp(vy/18,-1,1):0,step,9);
+  frame.climbEffort=mix(frame.climbEffort,air?clamp(finite(s.climbEffort),0,1):0,step,9);
   frame.speed=mix(frame.speed,air?Math.max(s.burst?1:0,s.boosting?.75:0,clamp(Math.abs(vx)/32,0,1)):0,step,9);
   frame.bank=mix(frame.bank,air?clamp(finite(s.steer)*.65+vx/48,-1,1):0,step,9);
   frame.acceleration=mix(frame.acceleration,air?Math.max(0,accel):0,step,7);
