@@ -109,7 +109,7 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
   scene.add(root);
   vehicles.push({root,hull,turret,cannonGroup,muzzleFlash,radarDish,beacon,variant,isRocket,advanced,
    hp:isRocket?5:(advanced?7:5),maxHp:isRocket?5:(advanced?7:5),
-   cooldown:isRocket?0.9:(advanced?2.8:2.1),flash:0,
+   cooldown:isRocket?2.6:(advanced?2.8:2.1),flash:0,
    patrolDir:Math.random()<.5?1:-1,speed:isRocket?5.6:(4.2+Math.random()*2.8),
    gasTime:0,smokeClock:0,searchlight,searchDir:new THREE.Vector3(0,1,0),searchTarget:new THREE.Vector3(0,1,0),searchClock:0,targetMode:'dragon'});
   return root;
@@ -149,9 +149,9 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
    for(let i=0;i<list.length;i++){
     const m=list[i];
     if(!m||m.grounded||m.background||m.visualOnly||m.isPowerup||!m.mesh)continue;
-    if(m.mesh.position.y<8||m.mesh.position.y>95)continue;
+    if(m.mesh.position.y<8||m.mesh.position.y>150)continue;
     const dist=m.mesh.position.distanceTo(v.root.position);
-    if(dist<92&&dist<bestScore){bestScore=dist;best=m;}
+    if(dist<125&&dist<bestScore){bestScore=dist;best=m;}
    }
    if(best){
     v.targetMode='meteor';
@@ -168,16 +168,16 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
   const origin=v.root.position.clone().add(new THREE.Vector3(0,v.isRocket?2.9:2.6,0));
   const aim=aimPoint.clone().sub(origin);
   if(aim.lengthSq()<1e-4)aim.set(0,1,0);else aim.normalize();
-  const speed=v.isRocket?(targetInfo?.type==='meteor'?52:38):(v.advanced?28:32);
-  const count=v.isRocket?2:1;
+  const speed=v.isRocket?(targetInfo?.type==='meteor'?54:30):(v.advanced?26:30);
+  const count=(v.isRocket&&targetInfo?.type==='meteor')?2:1;
   for(let k=0;k<count;k++){
    const off=v.isRocket?new THREE.Vector3(0,0,(k===0?-0.45:0.45)):new THREE.Vector3();
    const mesh=new THREE.Mesh(cone,v.isRocket?samGlowMat:rocketMat);
    mesh.scale.set(v.isRocket?.28:.35,v.isRocket?1.15:1.4,v.isRocket?.28:.35);
    mesh.position.copy(origin).add(off);scene.add(mesh);
    const spreadAim=v.isRocket?aim.clone().add(new THREE.Vector3((k-.5)*.03,0,(k-.5)*.02)).normalize():aim.clone();
-   missiles.push({mesh,vel:spreadAim.multiplyScalar(speed),homing:v.isRocket||v.advanced,targetMeteor:targetInfo?.meteor??null,
-    isRocket:!!v.isRocket,life:7,age:0,smoke:0,disruptTime:0,ballistic:!v.isRocket});
+   missiles.push({mesh,vel:spreadAim.multiplyScalar(speed),homing:(targetInfo?.type==='meteor')||v.advanced,targetMeteor:targetInfo?.meteor??null,
+    isRocket:!!v.isRocket,life:7,age:0,smoke:0,disruptTime:0,ballistic:!v.isRocket||(targetInfo?.type!=='meteor')});
   }
   v.flash=.28;if(v.muzzleFlash)v.muzzleFlash.visible=true;
  }
@@ -213,7 +213,7 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
   if(wave<11||wave>activeMaxWave){if(enabled)reset();return;}
   if(!enabled){enabled=true;deploy(-25);deploy(25);deploy(wave>=12?-42:42,false,false,'rocket_array');onMessage('MILITARY OCCUPATION — TANKS & MOBILE ROCKET LAUNCHERS DEPLOYED');}
   if(wave>=13&&!vehicles.some(v=>v.advanced)){if(!vehicles.some(v=>v.root.position.x===0)) {deploy(0,true);onMessage('WARNING: ADVANCED RADAR TANK DEPLOYED');}}
-  if(wave>=12&&vehicles.filter(v=>v.isRocket).length<2){deploy(44,false,false,'rocket_array');}
+  if(wave>=13&&vehicles.filter(v=>v.isRocket).length<2){deploy(44,false,false,'rocket_array');}
   spawnClock-=dt;
   if(spawnClock<=0){
    for(const x of [-25,25])if(!vehicles.some(v=>Math.abs(v.root.position.x-x)<2))deploy(x);
@@ -238,7 +238,7 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
    v.searchlight.visible=v.gasTime<=0;
    if(v.hp<v.maxHp*.55){v.smokeClock-=dt;if(v.smokeClock<=0){v.smokeClock=.18;smokeTrail(v.root.position.clone().add(new THREE.Vector3(0,1.9,0)),dt+.12);}}
    if(v.gasTime<=0)updateSearchlight(v,dt);
-   if(v.gasTime<=0&&v.cooldown<=0){fire(v,targetInfo);v.cooldown=(v.isRocket?3.0:(v.advanced?3.2:4.6))*(0.85+Math.random()*.4);}
+   if(v.gasTime<=0&&v.cooldown<=0){fire(v,targetInfo);v.cooldown=(v.isRocket?(targetInfo.type==='meteor'?2.6:5.2):(v.advanced?3.2:4.6))*(0.85+Math.random()*.4);}
    for(const meteor of meteors){if(meteor.mesh&&!meteor.isPowerup&&meteor.mesh.position.distanceTo(v.root.position)<meteor.size+2.5){meteor.hp=0;if(!onMeteorContact?.({meteor,projectile:null,point:meteor.mesh.position,vehicle:v}))onMeteorHit(meteor);destroy(v,'meteor');break;}}
    if(!vehicles.includes(v))continue;
    for(const shot of playerShots){if(shot.hostile||shot.fireTarget||shot.life<=0)continue;if(shot.mesh.position.distanceTo(v.root.position)<3.3){shot.life=0;v.hp--;if(v.hp<=0){destroy(v,'combat');break;}}}

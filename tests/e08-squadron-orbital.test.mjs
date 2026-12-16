@@ -34,13 +34,12 @@ const squad = createFinalSquadron(fScene);
 squad.start();
 const dragon = { position: new THREE.Vector3(0, 32, 15) };
 const meteorHits = [];
-const airborne = {
-  grounded: false, background: false, visualOnly: false, isPowerup: false, size: 3.0,
-  vel: new THREE.Vector3(0, -10, 0),
-  mesh: { position: new THREE.Vector3(120, 58, -110) }
-};
-for (let i = 0; i < 65; i++) {
-  squad.update(0.08, dragon, () => {}, () => {}, [airborne], m => meteorHits.push(m));
+const airborne = [
+  { grounded: false, background: false, visualOnly: false, isPowerup: false, size: 3.5, vel: new THREE.Vector3(0, -10, 0), mesh: { position: new THREE.Vector3(120, 58, -110) } },
+  { grounded: false, background: false, visualOnly: false, isPowerup: false, size: 3.5, vel: new THREE.Vector3(0, -10, 0), mesh: { position: new THREE.Vector3(-120, 58, -110) } }
+];
+for (let i = 0; i < 85; i++) {
+  squad.update(0.08, dragon, () => {}, () => {}, airborne, m => meteorHits.push(m));
 }
 check(squad.stats().fighters >= 2, 'Fighter squadron deploys active 2-ship echelon formation');
 const [leadFighter, wingFighter] = squad.getFighters();

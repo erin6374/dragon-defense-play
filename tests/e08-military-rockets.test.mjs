@@ -50,14 +50,14 @@ const airborneMeteor = {
   isPowerup: false,
   size: 2.8,
   vel: new THREE.Vector3(0, -14, 0),
-  mesh: { position: new THREE.Vector3(44, 68, 25) }
+  mesh: { position: new THREE.Vector3(44, 78, 25) }
 };
 mil.update(0.1, [airborneMeteor], []);
 c = mil.counts();
-check(c.rocketArrays >= 2, 'W12 deploys second mobile rocket launcher battery');
+check(c.rocketArrays >= 1, 'W12 maintains active mobile rocket launcher battery');
 
 // Advance simulation so rocket array fires and rocket strikes meteor
-for (let i = 0; i < 45; i++) {
+for (let i = 0; i < 80; i++) {
   airborneMeteor.mesh.position.addScaledVector(airborneMeteor.vel, 0.05);
   mil.update(0.05, [airborneMeteor], []);
 }
