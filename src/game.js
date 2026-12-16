@@ -2615,7 +2615,12 @@ document.getElementById('call-block')?.addEventListener('click',activateBlock);
 const militaryOccupation=createMilitaryOccupation({scene,dragon,getWave:()=>wave,
  onDragonHit:reason=>hurtDragon(reason),
  onMeteorHit:meteor=>removeMilitaryInterceptedMeteor(meteor),
- onBlast:(x,y,z,r)=>blast(x,y,z,r),onMessage:message,
+ onMeteorContact:({meteor,projectile,point,velocity,isRocket})=>typeof meteor?.onContact==='function'?Boolean(meteor.onContact({projectile,point,velocity,isRocket})):removeMilitaryInterceptedMeteor(meteor),
+ onBlast:(x,y,z,r)=>blast(x,y,z,r),
+ onImpact:(x,y,z,c,s)=>emitImpact(x,y,z,c,s),
+ onIgnite:(x,y,z)=>ignite(x,y,z),
+ onMessage:message,
+ enableFinaleWaves:true,
  getCollateralStructures:()=>[neighborhood.school,...neighborhood.targetBuildings],
  onCollateral:impact=>damage(impact.x,impact.z,impact.y,{size:impact.type==='structure'?1.45:1.2,kind:'flaming'})});
 const policeDrones=createPoliceDrones({scene,dragon,getWave:()=>wave,
@@ -10041,6 +10046,7 @@ window.__DD_QA={snap,
     position:h.root.position.toArray(),attitude:h.root.rotation.toArray().slice(0,3)}))
   }),
   policeDrones:()=>policeDrones.stats(),
+  militaryCounts:()=>militaryOccupation.counts(),
   spawnPoliceDrone:(waveNum=wave,x=null)=>run('spawnPoliceDrone',()=>({spawned:Boolean(policeDrones.spawnDrone(waveNum,x)),drones:policeDrones.stats()})),
   helicopterGroundBlocked,
   stageHelicopterContact:(variant,source='meteor',position=[-15,22,16])=>run('stageHelicopterContact',()=>{
