@@ -48,12 +48,14 @@ export function createMirroredNeighborhood(THREE){
   return true;
  }
  function step(dt){
+  let dirty=false;
   for(const cell of animating){
    cell.shown=Math.min(cell.damage,cell.shown+dt*.8);
    pixels[cell.id]=Math.round(255*cell.shown);
-   texture.needsUpdate=true;
+   dirty=true;
    if(cell.shown>=cell.damage)animating.delete(cell);
   }
+  if(dirty)texture.needsUpdate=true;
  }
  function reset(){
   for(const cell of cells.values())cell.damage=cell.shown=cell.flight=0;

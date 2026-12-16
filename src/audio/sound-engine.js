@@ -99,6 +99,9 @@ export function createSoundEngine() {
   function setListenerX(x) { if (Number.isFinite(x)) listenerX = x; }
   const MAX_ACTIVE_VOICES = 36;
   let activeVoiceCount = 0;
+  const categoryCounts = { electric: 0, satellite: 0, helicopter: 0 };
+  const MAX_CATEGORY_VOICES = { electric: 3, satellite: 3, helicopter: 2 };
+  const mixStats = { throttledByCooldown: 0, throttledByPolyphony: 0, limiterEnabled: false };
   const SOUND_COOLDOWN_MS = {
     impact: 70,
     crash: 70,
@@ -106,8 +109,19 @@ export function createSoundEngine() {
     meteorHit: 45,
     intercept: 55,
     shoot: 50,
+    fire: 80,
+    megaFire: 115,
+    steam: 120,
     gale: 90,
     extinguish: 120,
+    electric: 180,
+    electricSpark: 150,
+    spark: 150,
+    shock: 160,
+    satLaser: 150,
+    satShield: 160,
+    clang: 160,
+    helicopter: 480,
     radarAlert: 1500,
     helicopterApproach: 1500
   };
@@ -143,30 +157,39 @@ export function createSoundEngine() {
       ctx = new AudioCtx();
 
       masterGain = ctx.createGain();
-      masterGain.gain.setValueAtTime(muted ? 0 : 1, ctx.currentTime);
+      masterGain.gain.setValueAtTime(muted ? 0 : 0.88, ctx.currentTime);
 
-      // Hollywood Cinema Limiter / Dynamics Compressor on Master Bus
+      // Hollywood Cinema Mix Compressor + Safety Brickwall Peak Limiter (anti-clipping)
       const compressor = ctx.createDynamicsCompressor();
-      masterOutput = compressor;
-      compressor.threshold.setValueAtTime(-14, ctx.currentTime);
+      compressor.threshold.setValueAtTime(-15, ctx.currentTime);
       compressor.knee.setValueAtTime(8, ctx.currentTime);
       compressor.ratio.setValueAtTime(4.5, ctx.currentTime);
       compressor.attack.setValueAtTime(0.003, ctx.currentTime);
-      compressor.release.setValueAtTime(0.22, ctx.currentTime);
+      compressor.release.setValueAtTime(0.20, ctx.currentTime);
+
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.setValueAtTime(-3.5, ctx.currentTime);
+      limiter.knee.setValueAtTime(1.5, ctx.currentTime);
+      limiter.ratio.setValueAtTime(18, ctx.currentTime);
+      limiter.attack.setValueAtTime(0.001, ctx.currentTime);
+      limiter.release.setValueAtTime(0.10, ctx.currentTime);
+      masterOutput = limiter;
+      mixStats.limiterEnabled = true;
 
       masterGain.connect(compressor);
-      compressor.connect(ctx.destination);
+      compressor.connect(limiter);
+      limiter.connect(ctx.destination);
 
       sfxBus = ctx.createGain();
-      sfxBus.gain.setValueAtTime(muted || sfxMuted ? 0 : 0.9, ctx.currentTime);
+      sfxBus.gain.setValueAtTime(muted || sfxMuted ? 0 : 0.78, ctx.currentTime);
       sfxBus.connect(masterGain);
 
       ambientBus = ctx.createGain();
-      ambientBus.gain.setValueAtTime(muted || sfxMuted ? 0 : 0.85, ctx.currentTime);
+      ambientBus.gain.setValueAtTime(muted || sfxMuted ? 0 : 0.65, ctx.currentTime);
       ambientBus.connect(masterGain);
 
       percussionBus = ctx.createGain();
-      percussionBus.gain.setValueAtTime(muted || musicMuted ? 0 : 1.28, ctx.currentTime);
+      percussionBus.gain.setValueAtTime(muted || musicMuted ? 0 : 0.88, ctx.currentTime);
       percussionBus.connect(masterGain);
 
       taikoEngine = createTaikoEngine(ctx, percussionBus, playSample);
@@ -220,9 +243,13 @@ export function createSoundEngine() {
     ]));
   }
 
-  function playSample(key, { volume = 1.0, playbackRate = 1.0, detune = 0, delay = 0, pan = 0, bus = null } = {}) {
+  function playSample(key, { volume = 1.0, playbackRate = 1.0, detune = 0, delay = 0, pan = 0, bus = null, category = null } = {}) {
     if (!ctx || muted) return null;
-    if (activeVoiceCount >= MAX_ACTIVE_VOICES) return null;
+    if (activeVoiceCount >= MAX_ACTIVE_VOICES) { mixStats.throttledByPolyphony++; return null; }
+    if (category && categoryCounts[category] >= (MAX_CATEGORY_VOICES[category] ?? 4)) {
+      mixStats.throttledByPolyphony++;
+      return null;
+    }
     const buf = buffers.get(key);
     if (!buf) return null;
 
@@ -254,9 +281,11 @@ export function createSoundEngine() {
 
       source.onended = () => {
         activeVoiceCount = Math.max(0, activeVoiceCount - 1);
+        if (category && categoryCounts[category] > 0) categoryCounts[category]--;
       };
       source.start(now);
       activeVoiceCount++;
+      if (category && category in categoryCounts) categoryCounts[category]++;
       return source;
     } catch (e) {
       return null;
@@ -379,27 +408,30 @@ export function createSoundEngine() {
         ? performance.now()
         : Date.now();
       const prevMs = lastSoundAtMs.get(kind);
-      if (prevMs !== undefined && (nowMs - prevMs) < cooldownMs) return;
+      if (prevMs !== undefined && (nowMs - prevMs) < cooldownMs) {
+        mixStats.throttledByCooldown++;
+        return;
+      }
       lastSoundAtMs.set(kind, nowMs);
     }
 
     // Stereophonic spatial panning & horizontal distance attenuation relative to active listener
     const dx = typeof opt.x === 'number' ? opt.x - listenerX : null;
     const pan = dx !== null
-      ? Math.max(-0.95, Math.min(0.95, dx / 85.0))
+      ? Math.max(-0.95, Math.min(0.95, dx / 72.0))
       : (typeof opt.pan === 'number' ? Math.max(-0.95, Math.min(0.95, opt.pan)) : 0);
     const distScale = Number.isFinite(opt.volumeScale)
-      ? Math.max(0.12, Math.min(1.0, opt.volumeScale))
-      : (dx !== null && opt.spatialAttenuation ? Math.max(0.18, 1.0 / (1.0 + (dx / 110.0) * (dx / 110.0))) : 1.0);
+      ? Math.max(0.10, Math.min(1.0, opt.volumeScale))
+      : (dx !== null && opt.spatialAttenuation !== false ? Math.max(0.10, 1.0 / (1.0 + (dx / 72.0) * (dx / 72.0))) : 1.0);
 
     switch (kind) {
       // 1. Heavy Meteor Impact / Ground Explosion
       case 'impact':
       case 'crash': {
         // Multi-track physical layering: Sub-bass shock + rocky crunch + deep explosion
-        playSample('impact_sub_deep', { volume: 0.55, pan });
-        playSample(Math.random() < 0.5 ? 'explosion_crunch_0' : 'explosion_crunch_1', { volume: 0.48, pan });
-        playSample('warfork_rocket_boom', { volume: 0.35, delay: 0.02, pan });
+        playSample('impact_sub_deep', { volume: 0.48 * distScale, pan });
+        playSample(Math.random() < 0.5 ? 'explosion_crunch_0' : 'explosion_crunch_1', { volume: 0.42 * distScale, pan });
+        playSample('warfork_rocket_boom', { volume: 0.30 * distScale, delay: 0.02, pan });
         break;
       }
 
@@ -458,24 +490,24 @@ export function createSoundEngine() {
       // 7. Elon Musk Orbital Satellite Laser Cannon
       case 'satLaser': {
         const laser = ['laser_heavy_0', 'laser_heavy_1', 'laser_heavy_2'][Math.floor(Math.random() * 3)];
-        playSample(laser, { volume: 0.52, pan });
-        playSample('warfork_electro_shock', { volume: 0.32, playbackRate: 1.4, delay: 0.01, pan });
+        playSample(laser, { volume: 0.42 * distScale, pan, category: 'satellite' });
+        playSample('warfork_electro_shock', { volume: 0.24 * distScale, playbackRate: 1.4, delay: 0.01, pan, category: 'satellite' });
         break;
       }
 
       // 8. Satellite Forcefield Deflection / Impact Shield
       case 'clang':
       case 'satShield': {
-        playSample('force_field_0', { volume: 0.46, pan });
-        playSample('warfork_electro_shock', { volume: 0.35, delay: 0.02, pan });
+        playSample('force_field_0', { volume: 0.38 * distScale, pan, category: 'satellite' });
+        playSample('warfork_electro_shock', { volume: 0.26 * distScale, delay: 0.02, pan, category: 'satellite' });
         break;
       }
 
       // 9. Electric Arc / Satellite Shock Stun
       case 'electric':
       case 'shock': {
-        playSample('warfork_electro_shock', { volume: 0.42, pan });
-        playSample('warfork_electro_hum', { volume: 0.38, pan });
+        playSample('warfork_electro_shock', { volume: 0.32 * distScale, pan, category: 'electric' });
+        playSample('warfork_electro_hum', { volume: 0.26 * distScale, pan, category: 'electric' });
         break;
       }
 
@@ -541,7 +573,7 @@ export function createSoundEngine() {
       }
 
       case 'helicopter': {
-        playSample('helicopter_loop', { volume: 0.32, bus: ambientBus, pan });
+        playSample('helicopter_loop', { volume: 0.34 * distScale, bus: ambientBus, pan, category: 'helicopter' });
         break;
       }
 
@@ -675,9 +707,9 @@ export function createSoundEngine() {
 
       case 'electricSpark':
       case 'spark': {
-        const vol = (opt && Number.isFinite(opt.volume)) ? Math.min(1.0, Math.max(0.05, opt.volume)) : 0.38;
-        playSample('warfork_electro_shock', { volume: vol, playbackRate: 1.35, pan });
-        playSample('glass_shatter_1', { volume: vol * 0.35, playbackRate: 1.8, delay: 0.01, pan });
+        const vol = (opt && Number.isFinite(opt.volume)) ? Math.min(0.65, Math.max(0.05, opt.volume)) : 0.30;
+        playSample('warfork_electro_shock', { volume: vol * distScale, playbackRate: 1.35, pan, category: 'electric' });
+        playSample('glass_shatter_1', { volume: vol * 0.28 * distScale, playbackRate: 1.8, delay: 0.01, pan, category: 'electric' });
         break;
       }
 
@@ -743,7 +775,7 @@ export function createSoundEngine() {
   function setMuted(val) {
     muted = !!val;
     if (masterGain && ctx) {
-      masterGain.gain.setValueAtTime(muted ? 0 : 1, ctx.currentTime);
+      masterGain.gain.setValueAtTime(muted ? 0 : 0.88, ctx.currentTime);
     }
     if (flameLoopGain && ctx) {
       flameLoopGain.gain.setValueAtTime(muted || sfxMuted ? 0 : 0.38, ctx.currentTime);
@@ -752,13 +784,13 @@ export function createSoundEngine() {
       titanRumbleGain.gain.setValueAtTime(muted || sfxMuted ? 0 : 0.25, ctx.currentTime);
     }
     if (percussionBus && ctx) {
-      percussionBus.gain.setValueAtTime(muted || musicMuted ? 0 : 1.28, ctx.currentTime);
+      percussionBus.gain.setValueAtTime(muted || musicMuted ? 0 : 0.88, ctx.currentTime);
     }
     if (sfxBus && ctx) {
-      sfxBus.gain.setValueAtTime(muted || sfxMuted ? 0 : 0.9, ctx.currentTime);
+      sfxBus.gain.setValueAtTime(muted || sfxMuted ? 0 : 0.78, ctx.currentTime);
     }
     if (ambientBus && ctx) {
-      ambientBus.gain.setValueAtTime(muted || sfxMuted ? 0 : 0.85, ctx.currentTime);
+      ambientBus.gain.setValueAtTime(muted || sfxMuted ? 0 : 0.65, ctx.currentTime);
     }
     if (taikoEngine) {
       taikoEngine.setMuted(muted || musicMuted);
@@ -775,7 +807,7 @@ export function createSoundEngine() {
   function setMusicMuted(val) {
     musicMuted = !!val;
     if (percussionBus && ctx) {
-      percussionBus.gain.setValueAtTime(musicMuted || muted ? 0 : 1.28, ctx.currentTime);
+      percussionBus.gain.setValueAtTime(musicMuted || muted ? 0 : 0.88, ctx.currentTime);
     }
     if (taikoEngine) {
       taikoEngine.setMuted(musicMuted || muted);
@@ -789,10 +821,10 @@ export function createSoundEngine() {
   function setSfxMuted(val) {
     sfxMuted = !!val;
     if (sfxBus && ctx) {
-      sfxBus.gain.setValueAtTime(sfxMuted || muted ? 0 : 0.9, ctx.currentTime);
+      sfxBus.gain.setValueAtTime(sfxMuted || muted ? 0 : 0.78, ctx.currentTime);
     }
     if (ambientBus && ctx) {
-      ambientBus.gain.setValueAtTime(sfxMuted || muted ? 0 : 0.85, ctx.currentTime);
+      ambientBus.gain.setValueAtTime(sfxMuted || muted ? 0 : 0.65, ctx.currentTime);
     }
     if (flameLoopGain && ctx) {
       flameLoopGain.gain.setValueAtTime(sfxMuted || muted ? 0 : 0.38, ctx.currentTime);
@@ -868,6 +900,15 @@ export function createSoundEngine() {
     isSfxMuted,
     getTaikoStats,
     getRoarStats,
+    getMixStats: () => ({
+      activeVoices: activeVoiceCount,
+      maxActiveVoices: MAX_ACTIVE_VOICES,
+      categoryCounts: { ...categoryCounts },
+      cooldowns: { ...SOUND_COOLDOWN_MS },
+      limiterEnabled: mixStats.limiterEnabled,
+      throttledByCooldown: mixStats.throttledByCooldown,
+      throttledByPolyphony: mixStats.throttledByPolyphony
+    }),
     recordOutput,
     dragonRoar: (variant, opts) => (roarEngine ? roarEngine.triggerRoar(variant, opts) : false)
   };

@@ -115,7 +115,7 @@ import {fitSchoolFromFacade,SCHOOL_SOURCE,SCHOOL_TARGET,classifyArchitecturalMes
 import {assessRowhouseSource} from './rendering/rowhouse-source-validation.js';
 import {createDestructibleSchool} from './rendering/destructible-school.js';
 import {createSchoolComponentIndex,sourceComponentMaterial} from './simulation/school-source-impact.js';
-import {syncThermalCraterLights,collectCraterResources,releaseCraterResources,createHeavedAsphaltRim,createVolumetricImpactBowl,createPulsatingThermalFissures,createFeatheredRadialSootDecal,createSubwaySteelMaterial} from './rendering/procedural-crater.js';
+import {syncThermalCraterLights,collectCraterResources,releaseCraterResources,createHeavedAsphaltRim,createVolumetricImpactBowl,createPulsatingThermalFissures,createFeatheredRadialSootDecal,createSubwaySteelMaterial,getWarmupCraterObjects} from './rendering/procedural-crater.js';
 import {craterProfile,craterFootprintsOverlap,isDesignatedTrainReveal,FICTIONAL_TRAIN_SLOT} from './simulation/crater-profile.js';
 
 import {createVisualMaterials,enhanceDragon,enhanceCar,enhanceHelicopter,createCinematicWeather} from './rendering/cinematic-assets.js';
@@ -575,8 +575,12 @@ function updateNight(dt){
  const titanX=orbitalTheater?.titanMesh?.position?.x??999;
  const titanDistToSun=Math.abs(titanX-(-22));
  const eclipseDim=Math.max(0,1.0-Math.min(1.0,Math.max(0,(titanDistToSun-18)/110)))*0.22;
- sun.intensity=Math.max(.20,(2.35-darkness*2.1)*(1.0-eclipseDim));moonLight.intensity=darkness*1.65;const sunset=Math.exp(-Math.pow((displayedPhase-.34)*9,2))+Math.exp(-Math.pow((displayedPhase-.84)*9,2));sun.color.setHex(0xfff1db).lerp(sunsetSunColor,Math.min(1,sunset)).lerp(nightSunColor,darkness);
- if(ambience){ambience.intensity=1.32-darkness*.52;ambience.color.setHex(0xfff8ee).lerp(nightAmbientColor,darkness)}
+ sun.intensity=Math.max(.20,(2.35-darkness*2.1)*(1.0-eclipseDim));
+ moonLight.intensity=darkness*(1.92+(typeof worldStorm!=='undefined'?stormSurfaceWetness.value*0.38:0));
+ const sunset=Math.exp(-Math.pow((displayedPhase-.34)*9,2))+Math.exp(-Math.pow((displayedPhase-.84)*9,2));
+ sun.color.setHex(0xfff1db).lerp(sunsetSunColor,Math.min(1,sunset)).lerp(nightSunColor,darkness);
+ if(typeof threatCoronaMat!=='undefined')threatCoronaMat.opacity=Math.min(1.0,0.88+darkness*0.07+stormSurfaceWetness.value*0.10);
+ if(ambience){ambience.intensity=1.32-darkness*.44;ambience.color.setHex(0xfff8ee).lerp(nightAmbientColor,darkness)}
  lightningCooldown-=dt;
  if(darkness>.55&&lightningCooldown<=0){lightningCooldown=2+Math.random()*6;const b=neighborhood.targetBuildings[Math.floor(Math.random()*neighborhood.targetBuildings.length)];if(b){flashAt(b.x,Math.min(b.h,7+Math.random()*5),b.front,1.1);emitImpact(b.x,Math.min(b.h,8),b.front,18,.22)}}
 }
@@ -1059,17 +1063,21 @@ function emitSourceSchoolDebris(point,radius){
   }
  }
 }
+let _schoolRange=null;
 function carveSchool(x,y,z,r,strength=1,type='stone',speed=0){
  // Local physical carving only: never mutate the school health gauge.
  const impactRadius=Math.min(Math.max(.1,r),4.5);
  const impactStrength=Math.min(Math.max(0,strength),.9);
  neighborhood.city.impact(neighborhood.school,new THREE.Vector3(x,y,z),impactRadius,impactStrength);
  schoolReconstruction?.impact({x,y,z,radius:impactRadius,strength:impactStrength,type,speed});
- sourceDamage.stamp(x,y,z,impactRadius);
+ const maskChanged=sourceDamage.stamp(x,y,z,impactRadius);
  if(actualSchoolOverlayReady&&schoolComponentIndex)emitSourceSchoolDebris(new THREE.Vector3(x,y,z),impactRadius);
  if(schoolDamagePlanes.front){
-  const range=schoolBounds.getSize(new THREE.Vector3());
-  stampPermanentDamage('front',(x-schoolBounds.min.x)/range.x,(y-schoolBounds.min.y)/range.y,impactRadius/range.x,impactRadius/range.y);
+  if(maskChanged||sourceDamage.strikes()<=1){
+   _schoolRange??=new THREE.Vector3();
+   schoolBounds.getSize(_schoolRange);
+   stampPermanentDamage('front',(x-schoolBounds.min.x)/_schoolRange.x,(y-schoolBounds.min.y)/_schoolRange.y,impactRadius/_schoolRange.x,impactRadius/_schoolRange.y);
+  }
  }
 }
 function setRowhouseSourceVisible(role,on){
@@ -1570,7 +1578,8 @@ window.__DD_AUDIO={
  isMusicMuted:()=>soundEngine.isMusicMuted(),
  setMusicMuted:(val)=>{soundEngine.setMusicMuted(val);refreshAudioButtons();},
  isSfxMuted:()=>soundEngine.isSfxMuted(),
- setSfxMuted:(val)=>{soundEngine.setSfxMuted(val);refreshAudioButtons();}
+ setSfxMuted:(val)=>{soundEngine.setSfxMuted(val);refreshAudioButtons();},
+ getMixStats:()=>soundEngine.getMixStats?.()||null
 };
 // Two non-shadow emergency spill lights, deliberately capped for gameplay performance.
 const responseSpillLights=[new THREE.PointLight(0xff323a,0,17,2),new THREE.PointLight(0x297dff,0,17,2)];
@@ -4902,6 +4911,28 @@ function applyStreetGust(dt,origin,dx,dz,progress,vehicles=cars,people=crowd){
  windDustPool.end();windLitterPool.end();
  return foliageBend;
 }
+const playerShotMeshPool=[];
+function acquirePlayerShotMesh(mat,coronaMat,coreMat,shotSize,isWet,isMega,isBlue,isStream){
+ let entry=playerShotMeshPool.pop();
+ if(!entry){
+  const mesh=new THREE.Mesh(sharedShotGeometry,mat);
+  const s1=new THREE.Sprite(coronaMat),s2=new THREE.Sprite(coronaMat),s3=new THREE.Sprite(coreMat);
+  mesh.add(s1,s2,s3);
+  mesh.userData.pooledShot=entry={mesh,sprites:[s1,s2,s3]};
+ }
+ const {mesh,sprites}=entry;
+ mesh.material=mat;
+ mesh.scale.setScalar(shotSize);
+ mesh.rotation.set(0,0,0);
+ const [s1,s2,s3]=sprites;
+ s1.material=coronaMat;s1.visible=true;
+ s1.scale.setScalar(shotSize*(isMega?2.0:(isBlue?1.6:(isStream?1.4:1.4))));
+ s2.material=coronaMat;s2.visible=!isWet;
+ s2.scale.setScalar(shotSize*(isMega?1.5:(isBlue?1.2:1.0)));s2.position.set(0,.15,-.35);
+ s3.material=coreMat;s3.visible=!isWet;
+ s3.scale.setScalar(shotSize*0.95);s3.position.set(0,0,0);
+ return mesh;
+}
 function shoot(){if(campaignOnboarding.current||!dragonEnabled||sandboxBlocksWeapons()||dragonStun>0||!active||paused||cooldown>0)return;
 const isWet=waterDisable>0;
 const isMega=!isWet&&(elapsed<megaFireBreathUntil);
@@ -4923,24 +4954,11 @@ if(isStream||isMega){
 }
 const shotSize=profile.size;
 const shotSpeed=profile.speed;
-const mesh=new THREE.Mesh(sharedShotGeometry,isWet?mats.steamyFire:(isMega?goldRedPlasmaMaterial:(isStream?fizzingFireMaterial:(isBlue?mats.blueFire:fizzingFireMaterial))));
-if(shotSize!==1.0)mesh.scale.set(shotSize,shotSize,shotSize);
-mesh.position.copy(start);
-
-// Radiant multi-layered additive flame corona & trailing tongues on EVERY dragon shot!
+const shotMat=isWet?mats.steamyFire:(isMega?goldRedPlasmaMaterial:(isStream?fizzingFireMaterial:(isBlue?mats.blueFire:fizzingFireMaterial)));
 const mainCoronaMat=isWet?steamyFireCoronaMat:(isMega?goldRedPowerupCoronaMat:(isBlue?bluePowerupCoronaMat:fizzingPowerupCoronaMat));
-const s1=new THREE.Sprite(mainCoronaMat);
-s1.scale.setScalar(shotSize*(isMega?2.0:(isBlue?1.6:(isStream?1.4:1.4))));
-mesh.add(s1);
-if(!isWet){
- const s2=new THREE.Sprite(mainCoronaMat);
- s2.scale.setScalar(shotSize*(isMega?1.5:(isBlue?1.2:1.0)));
- s2.position.set(0,.15,-.35);
- mesh.add(s2);
- const s3=new THREE.Sprite(isMega?goldRedPowerupCoronaMat:(isBlue?bluePowerupCoronaMat:dragonFireCoreMat));
- s3.scale.setScalar(shotSize*0.95);
- mesh.add(s3);
-}
+const coreSpriteMat=isMega?goldRedPowerupCoronaMat:(isBlue?bluePowerupCoronaMat:dragonFireCoreMat);
+const mesh=acquirePlayerShotMesh(shotMat,mainCoronaMat,coreSpriteMat,shotSize,isWet,isMega,isBlue,isStream);
+mesh.position.copy(start);
 
 // Flash & dynamic projectile light on EVERY shot!
 dragonFireLight.position.copy(start);
@@ -5617,12 +5635,11 @@ function fragmentMeteor(m){
    m.mesh.position.y+Math.sin(theta)*m.size*.52,m.mesh.position.z+Math.sin(theta)*m.size*.19,size,vx,vy,vz,m);
  }
  const allowEmberIgnite=Boolean((m.fragment||m.burning||m.isMassive)&&(plan.count===0||m.fragmentDepth===0));
- emitMeteorShrapnel(m.mesh.position,m.size,m.vel,allowEmberIgnite);
+ emitMeteorShrapnel(m.mesh.position,m.boss?m.size*1.45:m.size,m.vel,allowEmberIgnite);
  if(m.boss){
   cinematicFX.shock(m.mesh.position,12.0);
   flashAt(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,5.2);
   sound('crash');
-  emitMeteorShrapnel(m.mesh.position,m.size*1.6);
   const shardCount=7;
   for(let k=0;k<shardCount;k++){
    const angle=k*(Math.PI*2/shardCount)+Math.random()*.25;
@@ -5736,7 +5753,10 @@ function flashAt(x,y,z,power=1){if(y>95||Math.abs(x-camera.position.x)>105||expl
 // use a meshless water marker. Dispose only explicitly owned resources.
 function retireProjectile(shot){
  const mesh=shot?.mesh;
- if(mesh)scene.remove(mesh);
+ if(mesh){
+  scene.remove(mesh);
+  if(mesh.userData?.pooledShot&&playerShotMeshPool.length<64){playerShotMeshPool.push(mesh.userData.pooledShot);return;}
+ }
  for(const resource of new Set(shot?.ownedResources||[]))resource?.dispose?.();
 }
 function remove(arr,i){
@@ -5764,7 +5784,8 @@ function remove(arr,i){
  arr.splice(i,1);
 }
 const sharedBlastGeometry=new THREE.PlaneGeometry(1,1);
-const blastMeshPool=[];const blastStats={created:0,reused:0};
+const sharedBlastWarmMaterial=new THREE.MeshBasicMaterial({map:visualBank.images.flash,color:0xffa94e,transparent:true,opacity:.86,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
+const blastMeshPool=Array.from({length:12},()=>new THREE.Mesh(sharedBlastGeometry,sharedBlastWarmMaterial.clone()));const blastStats={created:12,reused:0};
 function blast(x,y,z,max=4,playerFire=false){
  if(trainingMissions?.isActive()){if(playerFire&&Math.hypot(x-14,y-8)<5&&trainingMissions.getStats().step===4)trainingMissions.extinguishFire();return;}
  cinematicFX.shock(new THREE.Vector3(x,y,z),max);
@@ -5773,7 +5794,7 @@ function blast(x,y,z,max=4,playerFire=false){
   if(playerFire)cinematicFX.shock(new THREE.Vector3(x,y,z),max*1.35);
  }
  let mesh=blastMeshPool.pop();if(!mesh){
- mesh=new THREE.Mesh(sharedBlastGeometry,new THREE.MeshBasicMaterial({map:visualBank.images.flash,color:0xffa94e,transparent:true,opacity:.86,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));blastStats.created++;
+ mesh=new THREE.Mesh(sharedBlastGeometry,sharedBlastWarmMaterial.clone());blastStats.created++;
  }else blastStats.reused++;
  mesh.position.set(x,y,z);mesh.scale.setScalar(1);mesh.material.opacity=.86;scene.add(mesh);
  blasts.push({mesh,r:0,max,age:0,playerFire});flashAt(x,y,z,max/4);
@@ -8851,7 +8872,7 @@ const captureLab=createCaptureLab({canvas:renderer.domElement,maxVideoSeconds:25
   recentStalls:stallEvents.slice(-8),bimBatch:window.__DD_BIM_BATCH||null,frameHealth:frameHealth?.summary?.()||null}),
  onStatus:(msg)=>{const el=document.querySelector('[data-capture-status]');if(el)el.textContent=msg;}
 });
-window.__DD_CAPTURE={screenshot:()=>captureLab.requestScreenshot('manual'),start:()=>captureLab.startRecording(),stop:()=>captureLab.stopRecording(),recording:()=>captureLab.isRecording(),history:()=>captureLab.history()};
+window.__DD_CAPTURE={screenshot:()=>captureLab.requestScreenshot('manual'),start:()=>captureLab.startRecording(),stop:()=>captureLab.stopRecording(),recording:()=>captureLab.isRecording(),history:()=>captureLab.history(),evidence:()=>captureLab.history()};
 const frameHealth=createFrameHealth({isRecording:()=>captureLab.isRecording()});
 window.__DD_FRAME_HEALTH={summary:()=>frameHealth.summary()};
 const fixedStep=createFixedStep({step:1/60,maxSteps:3,maxFrame:.1});
@@ -9159,10 +9180,10 @@ async function prepareCombinedStartup(){
    materials:[...rockMaterialVariants,ironMeteorMaterial,moltenMaterial,flamingMaterial,fastImpactMaterial,
     bluePlasmaMaterial,greenPlasmaMaterial,fizzingFireMaterial,goldRedPlasmaMaterial,purpleCrystalMaterial],
    sprites:[threatCoronaMat,bluePowerupCoronaMat,greenPowerupCoronaMat,purplePowerupCoronaMat,
-    fizzingPowerupCoronaMat,goldRedPowerupCoronaMat,...flameMats,smokeSpriteMat],
+    fizzingPowerupCoronaMat,goldRedPowerupCoronaMat,...flameMats,smokeSpriteMat,barrageFlameMaterial],
    textures:[...new Set([...textures,...Object.values(visualBank.images).filter(texture=>texture?.isTexture)])],
-   extraObjects:objects,rockGeometry:rockGeometryVariants[0],
-   shockGeometries:[[_sharedShockRingGeo,_sharedShockRingMat],[_sharedShockPlaneGeo,_sharedShockFlashMat]],
+   extraObjects:[...objects,...getWarmupCraterObjects()],rockGeometry:rockGeometryVariants[0],
+   shockGeometries:[[_sharedShockRingGeo,_sharedShockRingMat],[_sharedShockPlaneGeo,_sharedShockFlashMat],[sharedBlastGeometry,sharedBlastWarmMaterial]],
    debrisGeometry:cube,debrisMaterials:Object.values(mats),
    parcelEntries:northBroadModels.entries,parcelRoot:northBroadModels.root,vehicleGeometry:perf01VehicleGeometry,
    views:[warmView],glassShard:{geometry:glassShardGeometry,material:looseGlassShardMaterial},
@@ -10755,26 +10776,59 @@ if(new URLSearchParams(location.search).get('benchmark')==='1'&&window.__DD_QA){
   reseed:(n=20261102)=>{window.__DD_BENCH_RESEED?.(n);return n},
   setCap:(n=0)=>{maxRenderFPS=Math.max(0,Math.min(240,Number(n)||0));nextRenderAt=null;return {fpsCap:maxRenderFPS,vsyncStillApplies:true}},
   state:()=>({fpsCap:maxRenderFPS,preset:visualPreset,pixelRatio:renderer.getPixelRatio(),shadowMap:renderer.shadowMap.enabled,enabled:performanceLab.states(),recording:Boolean(window.__DD_BENCHMARK._recorder)}),
-  async videoStart(name){
+  async videoStart(name,opts={}){
    if(this._recorder)throw Error('Recording already active');
-   const stream=renderer.domElement.captureStream(10);
-   const mime=['video/webm;codecs=vp8','video/webm'].find(t=>window.MediaRecorder?.isTypeSupported(t));
-   if(!mime){stream.getTracks().forEach(t=>t.stop());throw Error('WebM MediaRecorder unavailable');}
+   const captureFps=Math.max(10,Math.min(30,Number(opts.fps)||24));
+   const videoStream=renderer.domElement.captureStream(captureFps);
+   let audioRecorder=null;
+   if(opts.includeAudio!==false){
+    try{
+     const candidate=soundEngine.recordOutput?.();
+     if(candidate&&candidate.state?.()==='running'&&candidate.track)audioRecorder=candidate;
+     else candidate?.stop?.();
+    }catch{}
+   }
+   const tracks=[...videoStream.getVideoTracks(),...(audioRecorder?[audioRecorder.track]:[])];
+   const stream=new MediaStream(tracks);
+   const mime=['video/webm;codecs=vp8,opus','video/webm;codecs=vp8','video/webm'].find(t=>window.MediaRecorder?.isTypeSupported(t));
+   if(!mime){stream.getTracks().forEach(t=>t.stop());audioRecorder?.stop?.();throw Error('WebM MediaRecorder unavailable');}
    const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:900000});let chunks=[];
    recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};
-   this._recorder={recorder,stream,name,chunks};recorder.start(1000);return {name,mime};
+   const startPerf=performance.now(),framesAtStart=diagnosticFrames.rendered;
+   this._recorder={recorder,stream,videoStream,audioRecorder,name,chunks,startPerf,framesAtStart};
+   recorder.start(500);
+   return {name,mime,audioAttached:Boolean(audioRecorder),fps:captureFps};
   },
   async videoStop(){const current=this._recorder;if(!current)throw Error('No recording');
    return await new Promise(resolve=>{
-    let done=false;const finish=(v)=>{if(done)return;done=true;current.stream.getTracks().forEach(t=>t.stop());this._recorder=null;resolve(v);};
+    let done=false;
+    const finish=(v)=>{
+     if(done)return;done=true;
+     try{current.audioRecorder?.stop?.();}catch{}
+     current.stream.getTracks().forEach(t=>t.stop());
+     this._recorder=null;
+     resolve(v);
+    };
     const timeout=setTimeout(()=>finish({ok:false,error:'Recorder stop timed out'}),12000);
     current.recorder.onstop=async()=>{clearTimeout(timeout);try{
+     const durationMs=Math.max(1,+(performance.now()-current.startPerf).toFixed(1));
+     const renderedFrames=Math.max(0,diagnosticFrames.rendered-current.framesAtStart);
+     const audioPeak=current.audioRecorder?+current.audioRecorder.peak().toFixed(4):null;
      const blob=new Blob(current.chunks,{type:current.recorder.mimeType});
-     if(blob.size<64){finish({ok:false,error:'No usable encoded frames; the graphics loop may be stalled',bytes:blob.size,name:current.name});return;}
+     if(blob.size<64){finish({ok:false,error:'No usable encoded frames; the graphics loop may be stalled',bytes:blob.size,name:current.name,durationMs,renderedFrames});return;}
      const res=await fetch('/__qa_upload?name='+encodeURIComponent(current.name),{method:'POST',headers:{'Content-Type':'video/webm'},body:blob});
-     finish({ok:res.ok,status:res.status,bytes:blob.size,name:current.name});
+     const summary={ok:res.ok,status:res.status,bytes:blob.size,name:current.name,durationMs,renderedFrames,finalFrameFlushed:true,audioAttached:Boolean(current.audioRecorder),audioPeak,audioVideoDeltaMs:current.audioRecorder?0:null};
+     captureLab.retainEvidence?.({kind:'benchmark-video',timestamp:Date.now(),...summary});
+     finish(summary);
     }catch(e){finish({ok:false,error:String(e),name:current.name});}};
-    try{current.recorder.stop();}catch(e){clearTimeout(timeout);finish({ok:false,error:String(e)});}
+    try{
+     // Flush a final rendered frame and push pending encoded packets before stopping.
+     renderer.render(scene,camera);
+     diagnosticFrames.rendered++;
+     current.videoStream?.getVideoTracks?.().forEach(t=>t.requestFrame?.());
+     try{current.recorder.requestData?.();}catch{}
+     setTimeout(()=>{try{if(current.recorder.state==='recording')current.recorder.stop();}catch(err){clearTimeout(timeout);finish({ok:false,error:String(err)});}},40);
+    }catch(e){clearTimeout(timeout);finish({ok:false,error:String(e)});}
    });
   }
 

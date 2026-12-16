@@ -54,7 +54,7 @@ export function createWorldStorm(THREE, scene) {
           }
           float edge=1.-smoothstep(.72,1.,max(abs(mapXZ.x/1130.),abs((mapXZ.y+200.)/750.)));
           vec3 shade = mix(vec3(.25,.31,.38),vec3(.69,.75,.81),field);
-          shade += vec3(.88,.42,.14)*light*.66 + vec3(.26,.30,.34)*wisp*.25;
+          shade += vec3(.94,.48,.16)*light*.88 + vec3(.32,.38,.44)*wisp*.32;
           float opacity = min(.78,(cloud*.69+wisp*.23)*density*edge);
           if(opacity < .012) discard;
           gl_FragColor=vec4(shade,opacity);

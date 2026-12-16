@@ -140,7 +140,12 @@ export function createSchoolSourceDamage() {
   impacts:()=>impactPoints.slice(0,impactCount.value),
   save:()=>({pixels:pixels.slice(),points:impactPoints.slice(0,impactCount.value).map(point=>point.toArray()),strikes,dirtyCells,unchangedStamps}),
   restore:saved=>{
-   pixels.set(saved.pixels);texture.needsUpdate=true;textureUpdates++;
+   const src=saved.pixels;
+   let differed=src.length!==pixels.length;
+   if(!differed){
+    for(let i=0;i<pixels.length;i++){if(pixels[i]!==src[i]){differed=true;break;}}
+   }
+   if(differed){pixels.set(src);texture.needsUpdate=true;textureUpdates++;}
    strikes=saved.strikes;dirtyCells=saved.dirtyCells;unchangedStamps=saved.unchangedStamps;
    impactCount.value=saved.points.length;
    saved.points.forEach((point,index)=>impactPoints[index].fromArray(point));

@@ -513,3 +513,23 @@ export function createFeatheredRadialSootDecal(radius, isSubway = false) {
   mesh.name = 'crater-feathered-radial-soot-decal';
   return mesh;
 }
+
+/**
+ * Returns minimal representative crater meshes & prebuilt 512x512 scorch textures
+ * for asynchronous startup shader/texture warmup (eliminates first-impact compile stalls).
+ */
+export function getWarmupCraterObjects() {
+  const objects = [];
+  for (const isSubway of [false, true]) {
+    const tex = getAnnularScorchDecalTexture(isSubway);
+    objects.push(new THREE.Mesh(_boxGeo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.5, depthWrite: false })));
+  }
+  const bowlGeo = _boxGeo.clone();
+  const posCount = bowlGeo.attributes.position.count;
+  bowlGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(posCount * 3).fill(0.05), 3));
+  objects.push(new THREE.Mesh(bowlGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0.04 })));
+  objects.push(new THREE.Mesh(_boxGeo, new THREE.MeshStandardMaterial({ color: 0x3b1204, emissive: 0xff4500, emissiveIntensity: 1.5, roughness: 0.35, metalness: 0.25 })));
+  objects.push(new THREE.Mesh(_boxGeo, _asphaltChunkMat));
+  objects.push(new THREE.Mesh(_cylinderGeo, _rebarSteelMat));
+  return objects;
+}

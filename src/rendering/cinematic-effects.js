@@ -78,7 +78,7 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
    removeOwned(owner){const removed=descriptors.removeOwned(owner);if(removed){this.n=descriptors.count();this.dirty=true;}return removed;},
    flush(renderCamera){
     m.count=this.n;
-    const cameraChanged=!hasCamera||!lastCamera.equals(renderCamera.quaternion);
+    const cameraChanged=!hasCamera||Math.abs(lastCamera.dot(renderCamera.quaternion))<0.9999995;
     if(this.n>0&&(this.dirty||cameraChanged)){
      const v=descriptors.values,matArr=m.instanceMatrix.array;
      _right.set(1,0,0).applyQuaternion(renderCamera.quaternion);

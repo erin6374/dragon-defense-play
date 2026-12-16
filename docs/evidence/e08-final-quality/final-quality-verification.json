@@ -1,0 +1,209 @@
+{
+  "nightStormCompare": {
+    "before-2cc133a": {
+      "shotName": "night-storm-w4-before-2cc133a.png",
+      "fps": 44.53,
+      "p50Ms": 21,
+      "p95Ms": 28,
+      "maxMs": 740.8,
+      "maxSubmitMs": 21.7,
+      "stalls100": 1,
+      "draws": 1328,
+      "sourceDamage": {
+        "strikes": 6,
+        "dirtyCells": 671,
+        "textureUpdates": 7,
+        "unchangedStamps": 0,
+        "textureBytes": 1006848
+      },
+      "mixStats": null
+    },
+    "after-final-quality": {
+      "shotName": "night-storm-w4-after-final-quality.png",
+      "fps": 42.22,
+      "p50Ms": 23.4,
+      "p95Ms": 30,
+      "maxMs": 45.1,
+      "maxSubmitMs": 26.2,
+      "stalls100": 0,
+      "draws": 1352,
+      "sourceDamage": {
+        "strikes": 13,
+        "dirtyCells": 2613,
+        "textureUpdates": 14,
+        "unchangedStamps": 0,
+        "textureBytes": 1006848
+      },
+      "mixStats": {
+        "activeVoices": 0,
+        "maxActiveVoices": 36,
+        "categoryCounts": {
+          "electric": 0,
+          "satellite": 0,
+          "helicopter": 0
+        },
+        "cooldowns": {
+          "impact": 70,
+          "crash": 70,
+          "meteorCollision": 60,
+          "meteorHit": 45,
+          "intercept": 55,
+          "shoot": 50,
+          "fire": 80,
+          "megaFire": 115,
+          "steam": 120,
+          "gale": 90,
+          "extinguish": 120,
+          "electric": 180,
+          "electricSpark": 150,
+          "spark": 150,
+          "shock": 160,
+          "satLaser": 150,
+          "satShield": 160,
+          "clang": 160,
+          "helicopter": 480,
+          "radarAlert": 1500,
+          "helicopterApproach": 1500
+        },
+        "limiterEnabled": false,
+        "throttledByCooldown": 0,
+        "throttledByPolyphony": 0
+      }
+    }
+  },
+  "w15ColossusMegaSpike": {
+    "before-2cc133a": {
+      "shotName": "night-w15-colossus-before-2cc133a.png",
+      "fps": 34.72,
+      "p50Ms": 27.7,
+      "p95Ms": 37.9,
+      "maxMs": 48.8,
+      "maxSubmitMs": 32.6,
+      "stalls100": 0,
+      "draws": 1649,
+      "sourceDamage": {
+        "strikes": 13,
+        "dirtyCells": 3404,
+        "textureUpdates": 14,
+        "unchangedStamps": 0,
+        "textureBytes": 1006848
+      },
+      "mixStats": null
+    },
+    "after-final-quality": {
+      "shotName": "night-w15-colossus-after-final-quality.png",
+      "fps": 31.75,
+      "p50Ms": 29.6,
+      "p95Ms": 41.7,
+      "maxMs": 68.6,
+      "maxSubmitMs": 36.3,
+      "stalls100": 0,
+      "draws": 1890,
+      "sourceDamage": {
+        "strikes": 12,
+        "dirtyCells": 1775,
+        "textureUpdates": 13,
+        "unchangedStamps": 0,
+        "textureBytes": 1006848
+      },
+      "mixStats": {
+        "activeVoices": 0,
+        "maxActiveVoices": 36,
+        "categoryCounts": {
+          "electric": 0,
+          "satellite": 0,
+          "helicopter": 0
+        },
+        "cooldowns": {
+          "impact": 70,
+          "crash": 70,
+          "meteorCollision": 60,
+          "meteorHit": 45,
+          "intercept": 55,
+          "shoot": 50,
+          "fire": 80,
+          "megaFire": 115,
+          "steam": 120,
+          "gale": 90,
+          "extinguish": 120,
+          "electric": 180,
+          "electricSpark": 150,
+          "spark": 150,
+          "shock": 160,
+          "satLaser": 150,
+          "satShield": 160,
+          "clang": 160,
+          "helicopter": 480,
+          "radarAlert": 1500,
+          "helicopterApproach": 1500
+        },
+        "limiterEnabled": false,
+        "throttledByCooldown": 0,
+        "throttledByPolyphony": 0
+      }
+    }
+  },
+  "recordingAndMask": {
+    "startInfo": {
+      "name": "e08-final-quality-verify.webm",
+      "mime": "video/webm;codecs=vp8,opus",
+      "audioAttached": true,
+      "fps": 24
+    },
+    "stopInfo": {
+      "ok": true,
+      "status": 204,
+      "bytes": 132653,
+      "name": "e08-final-quality-verify.webm",
+      "durationMs": 1965.3,
+      "renderedFrames": 85,
+      "finalFrameFlushed": true,
+      "audioAttached": true,
+      "audioPeak": 0,
+      "audioVideoDeltaMs": 0
+    },
+    "evCount": 1,
+    "mix": {
+      "activeVoices": 0,
+      "maxActiveVoices": 36,
+      "categoryCounts": {
+        "electric": 0,
+        "satellite": 0,
+        "helicopter": 0
+      },
+      "cooldowns": {
+        "impact": 70,
+        "crash": 70,
+        "meteorCollision": 60,
+        "meteorHit": 45,
+        "intercept": 55,
+        "shoot": 50,
+        "fire": 80,
+        "megaFire": 115,
+        "steam": 120,
+        "gale": 90,
+        "extinguish": 120,
+        "electric": 180,
+        "electricSpark": 150,
+        "spark": 150,
+        "shock": 160,
+        "satLaser": 150,
+        "satShield": 160,
+        "clang": 160,
+        "helicopter": 480,
+        "radarAlert": 1500,
+        "helicopterApproach": 1500
+      },
+      "limiterEnabled": true,
+      "throttledByCooldown": 0,
+      "throttledByPolyphony": 0
+    },
+    "uploads": [
+      {
+        "name": "e08-final-quality-verify.webm",
+        "bytes": 132653
+      }
+    ],
+    "recErrors": []
+  }
+}

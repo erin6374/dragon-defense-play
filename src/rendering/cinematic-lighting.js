@@ -166,15 +166,15 @@ export function createReflectionController(scene,width=256,height=128){
       }else if(isVehicle){
        materials.delete(m);
        if(!m.envMap&&scene.environment){m.envMap=scene.environment;m.needsUpdate=true;}
-       m.envMapIntensity=0.85;
+       m.envMapIntensity=0.96;
       }else if(isDragon){
        materials.delete(m);
        if(!m.envMap&&scene.environment){m.envMap=scene.environment;m.needsUpdate=true;}
-       m.envMapIntensity=0.80;
+       m.envMapIntensity=0.96;
       }else{
        materials.delete(m);
        // Masonry, walls, concrete, asphalt: soft ambient bounce without sky glare, preventing crushed darks
-       m.envMapIntensity=0.18;
+       m.envMapIntensity=0.21;
        m.roughness=Math.max(m.roughness??0.84,0.82);
        m.metalness=0.02;
       }
