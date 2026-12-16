@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "dd-fc-trace-1.0",
+  "campaign": "e08",
+  "maxWave": 17,
+  "description": "Evaluation08 17-wave 5-chapter native acceptance & 6-load stress benchmark corpus",
+  "scenarios": [
+    {
+      "id": "e08-ch1-storm",
+      "kind": "chapter-acceptance",
+      "chapter": 1,
+      "deviceMode": "desktop",
+      "seed": 20261201,
+      "preset": "balanced",
+      "waves": [1, 3, 4],
+      "description": "Chapter 1 atmospheric buildup, Broad Street corridor integrity & early storm interception"
+    },
+    {
+      "id": "e08-ch2-police-drones",
+      "kind": "chapter-acceptance",
+      "chapter": 2,
+      "deviceMode": "desktop",
+      "seed": 20261205,
+      "preset": "balanced",
+      "waves": [5, 6, 7, 8],
+      "description": "Chapter 2 escalating police drones (1->4) & police/ICE helicopter shock/interception"
+    },
+    {
+      "id": "e08-ch3-rescue-convoy",
+      "kind": "chapter-acceptance",
+      "chapter": 3,
+      "deviceMode": "desktop",
+      "seed": 20261209,
+      "preset": "balanced",
+      "waves": [9, 10, 11, 12],
+      "description": "Chapter 3 W9-12 rescue transport progression (1/2/3/4), red facade/ground lighting & W11-12 armor"
+    },
+    {
+      "id": "e08-ch4-military-armor",
+      "kind": "chapter-acceptance",
+      "chapter": 4,
+      "deviceMode": "desktop",
+      "seed": 20261213,
+      "preset": "balanced",
+      "waves": [13, 14],
+      "description": "Chapter 4 combined M1 tanks, radar tank & 12-tube mobile SAM rocket batteries + optional support"
+    },
+    {
+      "id": "e08-ch5-gunships-orbital",
+      "kind": "chapter-acceptance",
+      "chapter": 5,
+      "deviceMode": "desktop",
+      "seed": 20261215,
+      "preset": "balanced",
+      "waves": [15, 16, 17],
+      "description": "Chapter 5 finale: attack gunships, full-corridor fighter circuits, instanced background battle & orbital craft"
+    },
+    {
+      "id": "stress-4-transports-w12",
+      "kind": "stress",
+      "stressType": "four-transports-night",
+      "deviceMode": "desktop",
+      "seed": 20268012,
+      "preset": "balanced",
+      "waves": [12],
+      "description": "Stress: 4 simultaneous rescue transports + 2 optional support choppers + dual rescue light pool & barrage"
+    },
+    {
+      "id": "stress-ground-military-w13",
+      "kind": "stress",
+      "stressType": "combined-ground-military",
+      "deviceMode": "desktop",
+      "seed": 20268013,
+      "preset": "balanced",
+      "waves": [13, 14],
+      "description": "Stress: combined M1 tanks, advanced radar tank, dual 12-tube SAM rocket arrays & heavy meteor barrage"
+    },
+    {
+      "id": "stress-gunships-w16",
+      "kind": "stress",
+      "stressType": "gunship-formations",
+      "deviceMode": "desktop",
+      "seed": 20268016,
+      "preset": "balanced",
+      "waves": [16],
+      "description": "Stress: dual/triple tandem gunship formations firing intercept & anti-dragon salvos + gas/breath crash"
+    },
+    {
+      "id": "stress-fighters-bg-w15",
+      "kind": "stress",
+      "stressType": "fighter-circuits-background",
+      "deviceMode": "desktop",
+      "seed": 20268015,
+      "preset": "balanced",
+      "waves": [15],
+      "description": "Stress: full Broad corridor jet echelons + peak instanced background battle shootdowns & pyres"
+    },
+    {
+      "id": "stress-orbital-w17",
+      "kind": "stress",
+      "stressType": "orbital-combat",
+      "deviceMode": "desktop",
+      "seed": 20268017,
+      "preset": "balanced",
+      "waves": [17],
+      "description": "Stress: high-altitude confrontation vs 12 satellites + 2 Star-Lifter boosters + 2 orbital gunships"
+    },
+    {
+      "id": "stress-combined-finale-w17",
+      "kind": "stress",
+      "stressType": "full-finale-rec-ab",
+      "deviceMode": "desktop",
+      "seed": 20268117,
+      "preset": "balanced",
+      "waves": [17],
+      "benchmarkRecPair": true,
+      "description": "Stress & Cumulative Benchmark: Wave 17 maximum load (recOFF vs recON) with gunships, tanks/SAMs, jets & background battle"
+    }
+  ]
+}

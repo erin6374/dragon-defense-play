@@ -15,6 +15,7 @@ export function validateScenarioCorpus(corpus) {
   assert.equal(corpus?.schemaVersion, TRACE_SCHEMA_VERSION, 'invalid scenario corpus schemaVersion');
   assert.ok(Array.isArray(corpus.scenarios) && corpus.scenarios.length >= 6, 'expected >= 6 scenarios');
   const seen = new Set();
+  const maxWave = Number.isInteger(corpus.maxWave) ? corpus.maxWave : (corpus.campaign === 'e08' ? 17 : 15);
   for (const s of corpus.scenarios) {
     assert.ok(s.id && !seen.has(s.id), `duplicate or empty scenario id: ${s.id}`);
     seen.add(s.id);
@@ -25,7 +26,7 @@ export function validateScenarioCorpus(corpus) {
     assert.ok(Number.isInteger(s.seed), `seed must be integer for ${s.id}`);
     assert.ok(Array.isArray(s.waves) && s.waves.length > 0, `waves required for ${s.id}`);
     for (const w of s.waves) {
-      assert.ok(Number.isInteger(w) && w >= 1 && w <= 15, `wave out of 1..15 range: ${w}`);
+      assert.ok(Number.isInteger(w) && w >= 1 && w <= maxWave, `wave out of 1..${maxWave} range: ${w}`);
     }
   }
   return { valid: true, count: corpus.scenarios.length, ids: [...seen] };
