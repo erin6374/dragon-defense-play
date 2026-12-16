@@ -5080,6 +5080,40 @@
           "priority": "Atomic boss fragmentation/contact and capacity rollback; narrow E07 integration patch, multi-threshold, actual retirement credit, exact-once score/retirement; preserve integrated satellite producer shutdown and threat drain. Execute persisted tests, publish exact source and evidence. No canonical writes."
         },
         "dd20": "Reserve; no new receipt found."
+      },
+      "playtest_parallel_completion_20261215": {
+        "authorization": 7757357303,
+        "owner_instruction": "Continue missing features during owner playtest",
+        "frozen_playtest": {
+          "branch": "work/evaluation07-consolidated-delivery",
+          "sha": "cd89f855f09295c18dd9bebc5a4387dc28ecebf9",
+          "release_receipt": 7753947803,
+          "windows_asset": 887754647,
+          "video_asset": 887761475,
+          "owner_bundle": 887755160
+        },
+        "preserve": {
+          "canonical": "60008d1a8b20ee521a8b79aedaf1e4547b8e1210",
+          "classic": "35a6bdf942e8f17d86c71763924caa20ff262145"
+        },
+        "dd04": {
+          "claim": 7470560751,
+          "priority": "P0",
+          "scope": "Actual atomic fragmentation, retained contact and full host pathways against frozen combined candidate; preserve finale and retry; publish actual patch and tests",
+          "blocker": "physical-pair archive raw Project materialization denied, owner transfer or artifact-only retrieval needed",
+          "receipt": 7753906837
+        },
+        "dd03": {
+          "claim": 7370358579,
+          "priority": "P0 acceptance, P1 refinement",
+          "scope": "Independent exact-source review including FC-G02, isolated camera and dragon visibility, charge/encounter readability; no broad balance changes before owner evidence"
+        },
+        "antigravity": {
+          "priority": "P1",
+          "scope": "Isolated native performance refinement, matched recording off/on and visual parity, physical Xbox if available, validate later delivered source and cumulative benchmark",
+          "exclude": "9abc7997 and unreviewed gameplay changes"
+        },
+        "policy": "Manual activation; no concurrent canonical writers, no new claims, no promotion, no replacement of owner playtest build; deliver actual source and tests; no repeat of already successful work."
       }
     }
   },
