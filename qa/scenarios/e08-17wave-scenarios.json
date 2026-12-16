@@ -32,7 +32,7 @@
       "seed": 20261209,
       "preset": "balanced",
       "waves": [9, 10, 11, 12],
-      "description": "Chapter 3 W9-12 rescue transport progression (1/2/3/4), red facade/ground lighting & W11-12 armor"
+      "description": "Chapter 3 W9-12 required rescue transport progression (1/2/3/4) & emergency rescue beacons"
     },
     {
       "id": "e08-ch4-military-armor",
@@ -41,8 +41,8 @@
       "deviceMode": "desktop",
       "seed": 20261213,
       "preset": "balanced",
-      "waves": [13, 14],
-      "description": "Chapter 4 combined M1 tanks, radar tank & 12-tube mobile SAM rocket batteries + optional support"
+      "waves": [13, 14, 15, 16],
+      "description": "Chapter 4 combined M1 tanks, radar tank, 12-tube SAM rocket batteries, W15-16 gunships & optional rescue support"
     },
     {
       "id": "e08-ch5-gunships-orbital",
@@ -51,8 +51,8 @@
       "deviceMode": "desktop",
       "seed": 20261215,
       "preset": "balanced",
-      "waves": [15, 16, 17],
-      "description": "Chapter 5 finale: attack gunships, full-corridor fighter circuits, instanced background battle & orbital craft"
+      "waves": [17],
+      "description": "Chapter 5 Finale (W17): Colossus Armada, shield/powerup storm, returning fighters, gunships & orbital blockade"
     },
     {
       "id": "stress-4-transports-w12",

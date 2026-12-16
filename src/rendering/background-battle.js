@@ -520,11 +520,12 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
   function gOrZero(v) { return Number.isFinite(v) ? v : 0; }
 
   function triggerShootdown() {
-    if (fighters.length && !fighters[0].crashing) {
-      fighters[0].crashing = true;
-      fighters[0].vy = -9;
+    const f = fighters.find(x => !x.crashing && (x.respawn ?? 0) <= 0);
+    if (f) {
+      f.crashing = true;
+      f.vy = -9;
       totalShootdowns++;
-      spawnFireball(fighters[0].x, fighters[0].y, fighters[0].z, 7.0, 1.0);
+      spawnFireball(f.x, f.y, f.z, 7.0, 1.0);
       return true;
     }
     return false;

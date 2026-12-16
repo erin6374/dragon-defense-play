@@ -13,7 +13,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { loadScenarioCorpus, validateScenarioCorpus, mulberry32ScriptSource } from './fc-scenario-library.mjs';
 
 const pwPath = process.env.PLAYWRIGHT_MODULE ||
-  'C:/Users/Tech-Erin/.gemini/antigravity/brain/e2141253-41d1-48f6-bff9-77339efd605c/scratch/pw-node/node_modules/playwright-core/index.mjs';
+  'C:/Users/12672/.gemini/antigravity/scratch/qa-runner/node_modules/playwright-core/index.mjs';
 const { chromium } = await import(pathToFileURL(pwPath).href);
 
 const targetArg = process.argv[2] || path.resolve('.');
@@ -92,7 +92,7 @@ async function runScenario(sc, mode = 'standard') {
 
   const leadWave = sc.waves[0];
   await page.goto(`${baseUrl}?qa=1&benchmark=1&fps=0&graphics=${sc.preset}&startWave=${leadWave}`, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.__DD_COMBINED_READY === true && window.__DD_QA?.snap?.().renderVisibility?.actualSchoolOverlayReady, { timeout: 60000 });
+  await page.waitForFunction(() => window.__DD_COMBINED_READY === true && window.__DD_QA?.snap?.().renderVisibility?.actualSchoolOverlayReady, null, { timeout: 90000 });
 
   const init = await page.evaluate(cfg => {
     const q = window.__DD_QA;

@@ -1,0 +1,281 @@
+{
+  "schemaVersion": "e08-rubble-utilities-video-1.0",
+  "timestampUTC": "2026-12-16T22:59:02.712Z",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "errors": [],
+  "rubbleUtilities": {
+    "normalMode": {
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "utilityHazardsEnabled": false,
+      "rowId": "district-53",
+      "largeId": "district-63",
+      "rowRubble": {
+        "ownerKey": "bldg:district-53",
+        "damage": 1,
+        "pieceCount": 28,
+        "originalEstimatedStructuralVolume": 37.36,
+        "representedRubbleVolume": 10.26,
+        "volumeRatio": 0.275,
+        "maxHeight": 1.3
+      },
+      "rowAfterAdjacent": {
+        "ownerKey": "bldg:district-53",
+        "damage": 1,
+        "pieceCount": 28,
+        "originalEstimatedStructuralVolume": 37.36,
+        "representedRubbleVolume": 10.26,
+        "volumeRatio": 0.275,
+        "maxHeight": 1.3
+      },
+      "largeRubble": {
+        "ownerKey": "bldg:district-63",
+        "damage": 1,
+        "pieceCount": 68,
+        "originalEstimatedStructuralVolume": 18624.66,
+        "representedRubbleVolume": 388.12,
+        "volumeRatio": 0.021,
+        "maxHeight": 2.66
+      },
+      "rubbleStatsAfterAll": {
+        "owners": 3,
+        "pieces": 192,
+        "capacityPerShape": 1800,
+        "drawCalls": 3,
+        "triangles": 2632,
+        "totalStructuralVolume": 21730.96,
+        "totalRepresentedVolume": 931.08,
+        "visible": true
+      },
+      "schoolStats": {
+        "parts": 1963,
+        "drawBatches": 8,
+        "detached": 1963,
+        "falling": 1662,
+        "rubble": 301,
+        "damaged": 1963,
+        "lastImpact": {
+          "x": -0.010000000000005116,
+          "y": 14,
+          "z": 0.13
+        },
+        "structuralMembers": 314,
+        "doubleHeightAtrium": true,
+        "atriumY": [
+          0,
+          11.2
+        ],
+        "atriumFrontZ": 0.13,
+        "atriumBackZ": -14.551599999999999,
+        "attached": 0,
+        "byMaterial": {
+          "glass": 150,
+          "structure": 800,
+          "facade": 1013
+        },
+        "fullFiveStoryShell": false,
+        "collapsing": true,
+        "sourceOverlayMode": true,
+        "attachedGeometrySource": "FBX"
+      },
+      "hasWaterMainGeyser": false,
+      "hasAsphaltWaterPuddle": false,
+      "runoffStats": {
+        "activeDrains": 14,
+        "runoffVolume": 0,
+        "isFlowing": false,
+        "ripplePulse": 0,
+        "gutterWidthMeters": 0.68,
+        "northGutterZ": 6.4099999999999975,
+        "southGutterZ": 27.41
+      },
+      "shortsCount": 0,
+      "activeArcs": 0,
+      "afterRepair": {
+        "owners": 0,
+        "pieces": 0,
+        "capacityPerShape": 1800,
+        "drawCalls": 0,
+        "triangles": 0,
+        "totalStructuralVolume": 0,
+        "totalRepresentedVolume": 0,
+        "visible": true
+      },
+      "runoffAfterRepair": {
+        "activeDrains": 14,
+        "runoffVolume": 0,
+        "isFlowing": false,
+        "ripplePulse": 0,
+        "gutterWidthMeters": 0.68,
+        "northGutterZ": 6.4099999999999975,
+        "southGutterZ": 27.41
+      },
+      "cratersAfterRepair": 0
+    },
+    "diagnosticUtilityMode": {
+      "utilityHazardsEnabled": true,
+      "hasWaterMainGeyser": true,
+      "runoffStats": {
+        "activeDrains": 14,
+        "runoffVolume": 0.83,
+        "isFlowing": true,
+        "ripplePulse": 0.57,
+        "gutterWidthMeters": 0.68,
+        "northGutterZ": 6.4099999999999975,
+        "southGutterZ": 27.41
+      },
+      "shortsCount": 3,
+      "waterParticles": 119
+    }
+  },
+  "narrative17": {
+    "chaptersVerified": [
+      1,
+      2,
+      2,
+      3,
+      4,
+      4,
+      5
+    ],
+    "finale": {
+      "winShown": true,
+      "noElonText": true
+    }
+  },
+  "cumulativeVideo": {
+    "file": "e08-17wave-cumulative.webm",
+    "chapters": [
+      {
+        "chapter": 1,
+        "wave": 1,
+        "startSec": 0,
+        "endSec": 3.06,
+        "onboardingActive": false,
+        "drones": 0,
+        "military": 0,
+        "evacActive": false,
+        "metrics": {
+          "fps": 43.3,
+          "p50Ms": 23.1,
+          "p95Ms": 28.1,
+          "draws": 1300,
+          "tris": 1984375,
+          "wave": 1,
+          "hudWave": "1",
+          "hudChapter": "CH 1 · FIRST CONTACT"
+        }
+      },
+      {
+        "chapter": 2,
+        "wave": 5,
+        "startSec": 3.06,
+        "endSec": 6.03,
+        "w5Drones": 0,
+        "evacActive": false,
+        "metrics": {
+          "fps": 39.59,
+          "p50Ms": 19.2,
+          "p95Ms": 24.8,
+          "draws": 1349,
+          "tris": 1909414,
+          "wave": 5,
+          "hudWave": "5",
+          "hudChapter": "CH 2 · AIRSPACE INTERFERENCE"
+        }
+      },
+      {
+        "chapter": 2,
+        "wave": 7,
+        "startSec": 6.03,
+        "endSec": 8.97,
+        "w7Drones": 2,
+        "military": 0,
+        "metrics": {
+          "fps": 42.22,
+          "p50Ms": 21.4,
+          "p95Ms": 26.3,
+          "draws": 1464,
+          "tris": 1978108.6666666667,
+          "wave": 7,
+          "hudWave": "7",
+          "hudChapter": "CH 2 · AIRSPACE INTERFERENCE"
+        }
+      },
+      {
+        "chapter": 3,
+        "wave": 12,
+        "startSec": 8.97,
+        "endSec": 11.95,
+        "required": 4,
+        "evacActive": true,
+        "military": 0,
+        "metrics": {
+          "fps": 47.94,
+          "p50Ms": 20.2,
+          "p95Ms": 24.8,
+          "draws": 1384,
+          "tris": 1971416.6666666667,
+          "wave": 12,
+          "hudWave": "12",
+          "hudChapter": "CH 3 · EVACUATION"
+        }
+      },
+      {
+        "chapter": 4,
+        "wave": 13,
+        "startSec": 11.95,
+        "endSec": 14.91,
+        "military": 3,
+        "drones": 0,
+        "evacGating": false,
+        "metrics": {
+          "fps": 47.36,
+          "p50Ms": 20.5,
+          "p95Ms": 25.2,
+          "draws": 1448,
+          "tris": 1978976.6666666667,
+          "wave": 13,
+          "hudWave": "13",
+          "hudChapter": "CH 4 · MILITARY ESCALATION"
+        }
+      },
+      {
+        "chapter": 4,
+        "wave": 16,
+        "startSec": 14.91,
+        "endSec": 17.86,
+        "gunships": 2,
+        "military": 5,
+        "metrics": {
+          "fps": 47.23,
+          "p50Ms": 20.6,
+          "p95Ms": 26.1,
+          "draws": 1482,
+          "tris": 1981547.6666666667,
+          "wave": 16,
+          "hudWave": "16",
+          "hudChapter": "CH 4 · MILITARY ESCALATION"
+        }
+      },
+      {
+        "chapter": 5,
+        "wave": 17,
+        "startSec": 17.86,
+        "endSec": 20.8,
+        "winShown": true,
+        "noElonText": true,
+        "metrics": {
+          "fps": 60.09,
+          "p50Ms": 16.7,
+          "p95Ms": 17.1,
+          "draws": 327,
+          "tris": 951241,
+          "wave": 17,
+          "hudWave": "17",
+          "hudChapter": "CH 5 · FINALE"
+        }
+      }
+    ],
+    "sizeBytes": 4632856
+  }
+}

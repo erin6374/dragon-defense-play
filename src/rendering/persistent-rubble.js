@@ -191,7 +191,7 @@ export function createPersistentRubbleSystem(THREE, scene, { capacity = 1800 } =
   function syncBuildings(targetBuildings = [], school = null, schoolDamage = 0) {
     let changed = false;
     for (const b of targetBuildings) {
-      if (!b || b.background || b.school) continue;
+      if (!b || b.school) continue;
       const key = `bldg:${b.id ?? b.name ?? `${b.x}:${b.z}`}`;
       const dmg = Number(b.damage) || 0;
       if (dmg >= 0.35 || owners.has(key)) {
