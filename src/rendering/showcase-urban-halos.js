@@ -272,13 +272,25 @@ export function createUrbanLifeRealism(scene, { enabled = false, quality = 'bala
       }
     }
 
-    // 3. Helicopter anti-collision strobes & evacuation rescue convoy strobes
+    // 3. Model-accurate helicopter nav/anti-collision strobes & evacuation rescue convoy strobes
     for (let i = 0; i < helicopters.length; i++) {
       const h = helicopters[i];
       if (!h || !h.root || !h.root.visible) continue;
-      if (!h.crashing && !h.retired && (!camPos||h.root.position.distanceToSquared(camPos)<=maxHaloDistSq) && (Math.floor(clock * 7.5 + i) % 2 === 0)) {
+      if (!h.crashing && !h.retired && (!camPos || h.root.position.distanceToSquared(camPos) <= maxHaloDistSq)) {
         const hp = h.root.position;
-        pushHalo(camQuat, hp.x, hp.y + 1.15, hp.z, 1.9, 1.0, 0.18, 0.12, 0.75 * nightBoost);
+        const cy = Math.cos(h.root.rotation.y), sy = Math.sin(h.root.rotation.y);
+        const phase = Math.floor(clock * 7.5 + i) % 2;
+        // Dorsal vertical-fin crown red anti-collision beacon (-5.65, 1.63, 0) & ventral belly strobe (-1.65, -0.46, 0)
+        if (phase === 0) {
+          pushHalo(camQuat, hp.x - 5.65 * cy, hp.y + 1.63, hp.z + 5.65 * sy, 1.85, 1.0, 0.16, 0.10, 0.78 * nightBoost);
+        } else {
+          pushHalo(camQuat, hp.x - 1.65 * cy, hp.y - 0.46, hp.z + 1.65 * sy, 1.45, 1.0, 0.22, 0.12, 0.62 * nightBoost);
+        }
+        // Horizontal-stabilizer wingtip navigation lights: red port (-4.85, .32, -1.04), green starboard (-4.85, .32, +1.04)
+        if (darkness > 0.15) {
+          pushHalo(camQuat, hp.x - 4.85 * cy - 1.04 * sy, hp.y + 0.32, hp.z + 4.85 * sy - 1.04 * cy, 0.85, 1.0, 0.15, 0.10, 0.55 * nightBoost);
+          pushHalo(camQuat, hp.x - 4.85 * cy + 1.04 * sy, hp.y + 0.32, hp.z + 4.85 * sy + 1.04 * cy, 0.85, 0.18, 1.0, 0.42, 0.55 * nightBoost);
+        }
       }
     }
     for (let i = 0; i < evacuationActors.length; i++) {
@@ -289,15 +301,34 @@ export function createUrbanLifeRealism(scene, { enabled = false, quality = 'bala
       const dx = camPos ? ax - camPos.x : 0, dy = camPos ? ay - camPos.y : 0, dz = camPos ? az - camPos.z : 0;
       if (camPos && dx * dx + dy * dy + dz * dz > maxHaloDistSq * 2.25) continue;
       const pulse = Math.floor(clock * 9.5 + i * 0.7) % 2;
-      const dayVis = Math.max(0.75, nightBoost);
-      // Crimson top strobe + alternating bright amber/white arrival/liftoff marker visible day & night
-      if (pulse === 0) {
-        pushHalo(camQuat, ax, ay + 3.4, az, a.phase === 'loading' ? 3.8 : 3.2, 1.0, 0.14, 0.09, 0.92 * dayVis);
+      const dayVis = Math.max(0.78, nightBoost);
+      const yaw = Number.isFinite(a.yaw) ? a.yaw : (a.direction < 0 ? Math.PI : 0);
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const isSupport = a.role === 'support';
+      if (isSupport) {
+        // Single-rotor firefighting heli: dorsal fin beacon (-5.65, 1.63, 0), belly strobe (-1.65, -0.46, 0), chin lamp (1.35, -0.62, 0)
+        if (pulse === 0) {
+          pushHalo(camQuat, ax - 5.65 * cy, ay + 1.63, az + 5.65 * sy, 2.8, 1.0, 0.14, 0.09, 0.92 * dayVis);
+        } else {
+          pushHalo(camQuat, ax - 1.65 * cy, ay - 0.46, az + 1.65 * sy, 2.3, 1.0, 0.24, 0.12, 0.78 * dayVis);
+        }
+        if (a.phase === 'approach' || a.phase === 'loading' || a.phase === 'ready') {
+          pushHalo(camQuat, ax + 1.35 * cy, ay - 0.62, az - 1.35 * sy, 2.1, 1.0, 0.94, 0.72, 0.76 * dayVis);
+        }
       } else {
-        pushHalo(camQuat, ax, ay + 3.4, az, 2.5, 1.0, 0.85, 0.45, 0.78 * dayVis);
+        // Tandem Chinook: fwd pylon dorsal beacon (2.85, 2.54, 0), aft pylon beacon (-3.45, 3.98, 0), ventral strobe (0.35, 0.34, 0), sponson navs (1.45, 0.96, ±1.52)
+        if (pulse === 0) {
+          pushHalo(camQuat, ax + 2.85 * cy, ay + 2.54, az - 2.85 * sy, a.phase === 'loading' ? 3.6 : 3.0, 1.0, 0.14, 0.09, 0.94 * dayVis);
+          pushHalo(camQuat, ax - 3.45 * cy, ay + 3.98, az + 3.45 * sy, 2.9, 1.0, 0.18, 0.10, 0.86 * dayVis);
+        } else {
+          pushHalo(camQuat, ax + 0.35 * cy, ay + 0.34, az - 0.35 * sy, 2.6, 1.0, 0.22, 0.10, 0.78 * dayVis);
+          pushHalo(camQuat, ax + 5.38 * cy, ay + 1.02, az - 5.38 * sy, a.phase === 'approach' ? 2.8 : 2.1, 1.0, 0.92, 0.72, 0.74 * dayVis);
+        }
+        pushHalo(camQuat, ax + 1.45 * cy - 1.52 * sy, ay + 0.96, az - 1.45 * sy - 1.52 * cy, 1.15, 1.0, 0.15, 0.10, 0.65 * dayVis);
+        pushHalo(camQuat, ax + 1.45 * cy + 1.52 * sy, ay + 0.96, az - 1.45 * sy + 1.52 * cy, 1.15, 0.18, 1.0, 0.42, 0.65 * dayVis);
       }
       if (a.phase === 'approach' || a.phase === 'loading' || a.phase === 'ready') {
-        pushHalo(camQuat, a.landingPoint[0], 0.8, a.landingPoint[2], 3.6, 1.0, 0.12, 0.08, (pulse === 0 ? 0.82 : 0.48) * dayVis);
+        pushHalo(camQuat, a.landingPoint[0], 0.8, a.landingPoint[2], 3.8, 1.0, 0.12, 0.08, (pulse === 0 ? 0.86 : 0.52) * dayVis);
       }
     }
 

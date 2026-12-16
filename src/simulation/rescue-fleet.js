@@ -1,19 +1,36 @@
 // E06-RESCUE-05: fleet scheduling, independent lifecycle accounting and contact response.
 // Rendering and flight remain the responsibility of the existing production actor.
 const CONFIG = Object.freeze({3:[1,0],5:[2,0],7:[2,1],9:[3,1],11:[3,1],12:[4,2],13:[6,3]});
+// Evaluation08 (17-wave narrative campaign): evacuation starts W9 (1/2/3/4 required),
+// optional red escort support flights in W10-W16 cleanly separated from required evacuation gates.
+export const E08_RESCUE_CONFIG = Object.freeze({
+ 9:[1,0],
+ 10:[2,1],
+ 11:[3,1],
+ 12:[4,2],
+ 13:[0,1],
+ 14:[0,1],
+ 15:[0,2],
+ 16:[0,2]
+});
 const SITES = [0,-104,104,-268,264,-428];
-export function rescueFleetPlan(wave, difficulty='normal') {
- const counts=CONFIG[wave]; if(!counts) return [];
+export function rescueFleetPlan(wave, difficulty='normal', options={}) {
+ const table = options?.campaign === 'e08' ? E08_RESCUE_CONFIG : CONFIG;
+ const counts=table[wave]; if(!counts) return [];
  const [required,support]=counts;
  const spacing=difficulty==='easy'?7:difficulty==='hard'?4:5;
  const direction=wave===9||wave===13?-1:1;
  const launch=(role,index)=>({id:`w${wave}-${role}-${index+1}`,role,index,
+  requiredGate:role==='evacuation',
   landingX:(wave===7&&role==='evacuation'&&index===1?-48:SITES[index])+(role==='support'?32:0),delay:index*spacing+(role==='support'?4:0),
   threatInterval:difficulty==='easy'?8:difficulty==='hard'?4.5:6,
   direction:role==='evacuation'?direction:index%2?-1:1,
   departureZ:role==='evacuation'?(required>1?17+(index-(required-1)/2)*4.5:null):17+(index%2?-5.5:5.5)});
  return [...Array.from({length:required},(_,i)=>launch('evacuation',i)),
   ...Array.from({length:support},(_,i)=>launch('support',i+1))].sort((a,b)=>a.delay-b.delay);
+}
+export function rescueFleetPlanE08(wave, difficulty='normal') {
+ return rescueFleetPlan(wave, difficulty, { campaign: 'e08' });
 }
 
 // Continuous relative swept-sphere contact. Both bodies may move in the same tick.

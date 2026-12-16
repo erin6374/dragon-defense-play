@@ -76,8 +76,9 @@ export function createEvacuationChapter({
   const firefighter = support ? buildHelicopter(THREE,foregroundRoot,2) : null;
   const dummy = () => new THREE.Group();
   const supportBeaconFlare = support ? new THREE.Mesh(new THREE.SphereGeometry(0.95,12,8),new THREE.MeshBasicMaterial({color:0xff2820,transparent:true,opacity:0.4,depthWrite:false,blending:THREE.AdditiveBlending})) : null;
-  if (supportBeaconFlare) { supportBeaconFlare.position.set(-0.4,1.25,0); foregroundRoot.add(supportBeaconFlare); }
-  const foregroundChinook = support ? {rotorFront:firefighter.rotor,rotorAft:dummy(),rampGroup:dummy(),rampDoor:dummy(),cockpitGlow:firefighter.cockpitGlow,beaconFront:firefighter.beacon,beaconFlare:supportBeaconFlare,beaconAft:firefighter.strobe} : buildChinookHelicopter(THREE, foregroundRoot);
+  // Mount dorsal flare cleanly at the single-rotor tailfin crown (clear of main rotor hub)
+  if (supportBeaconFlare) { supportBeaconFlare.position.set(-5.65,1.63,0); foregroundRoot.add(supportBeaconFlare); }
+  const foregroundChinook = support ? {rotorFront:firefighter.rotor,rotorAft:dummy(),rampGroup:dummy(),rampDoor:dummy(),cockpitGlow:firefighter.cockpitGlow,beaconFront:firefighter.beacon,beaconFlare:supportBeaconFlare,beaconAft:firefighter.strobe,bellyStrobe:firefighter.bellyStrobe,landingLight:firefighter.landingLight,navAftWhite:firefighter.navAftWhite} : buildChinookHelicopter(THREE, foregroundRoot);
   const streetWash = createRescueStreetWash(THREE);
   scene.add(streetWash.mesh);
   const crashRotors = support ? [[firefighter.rotor,'y',1],[firefighter.tail,'z',1]] : [[foregroundChinook.rotorFront, 'y', 1], [foregroundChinook.rotorAft, 'y', -1]];
@@ -479,7 +480,7 @@ export function createEvacuationChapter({
       foregroundChinook.rotorAft.rotation.y -= spinSpeed;
     }
 
-    // Prominent rotating & double-flashing red emergency beacons + LZ surface glow
+    // Prominent rotating & alternating anti-collision beacons, nav lights, landing light + LZ surface glow
     if (foregroundChinook.beaconRotor) {
       foregroundChinook.beaconRotor.rotation.y += dt * 11.5;
     }
@@ -487,31 +488,39 @@ export function createEvacuationChapter({
       const freq = phase === 'approach' ? 6.5 : phase === 'escort' ? 7.5 : 4.2;
       const pulse = 0.5 + 0.5 * Math.sin(elapsed * freq * Math.PI);
       const strobe = phase === 'loading' || phase === 'ready' ? (Math.sin(elapsed * 12) > -0.25 ? 1.0 : 0.25) : (pulse > 0.45 ? 1.0 : 0.18);
-      foregroundChinook.beaconFront.material.opacity = strobe;
-      if (foregroundChinook.beaconAft) foregroundChinook.beaconAft.material.opacity = strobe > 0.6 ? 0.3 : 1.0;
+      const counterStrobe = strobe > 0.6 ? 0.24 : 1.0;
+      if (foregroundChinook.beaconFront.material) foregroundChinook.beaconFront.material.opacity = strobe;
+      if (foregroundChinook.beaconAft?.material) foregroundChinook.beaconAft.material.opacity = counterStrobe;
       if (foregroundChinook.beaconFlare) {
-        const sc = (phase === 'escort' ? 1.35 : 1.0) * (0.75 + strobe * 0.55);
+        const sc = (phase === 'escort' ? 1.35 : 1.05) * (0.75 + strobe * 0.55);
         foregroundChinook.beaconFlare.scale.setScalar(sc);
-        foregroundChinook.beaconFlare.material.opacity = (phase === 'escort' ? 0.48 : 0.36) * strobe;
+        foregroundChinook.beaconFlare.material.opacity = (phase === 'escort' ? 0.50 : 0.38) * strobe;
       }
       if (foregroundChinook.rampFlood) {
         const boarding = phase === 'loading' || phase === 'ready';
-        foregroundChinook.rampFlood.material.opacity = boarding ? 0.92 : 0.20;
-        foregroundChinook.rampFlood.scale.setScalar(boarding ? 1.35 : 1.0);
+        foregroundChinook.rampFlood.material.opacity = boarding ? 0.94 : 0.22;
+        foregroundChinook.rampFlood.scale.setScalar(boarding ? 1.38 : 1.0);
       }
       if (foregroundChinook.bellyStrobe) {
-        foregroundChinook.bellyStrobe.scale.setScalar(0.85 + 0.7 * strobe);
-        foregroundChinook.bellyStrobe.material.opacity = (phase === 'loading' ? 0.72 : 0.45) * strobe;
+        foregroundChinook.bellyStrobe.scale.setScalar(0.88 + 0.72 * counterStrobe);
+        if (foregroundChinook.bellyStrobe.material) foregroundChinook.bellyStrobe.material.opacity = (phase === 'loading' ? 0.78 : 0.52) * counterStrobe;
+      }
+      if (foregroundChinook.landingLight?.material) {
+        const landingActive = phase === 'approach' || phase === 'loading' || phase === 'ready' || (phase === 'escort' && chopperPos.y < 32);
+        foregroundChinook.landingLight.material.opacity = landingActive ? (phase === 'approach' ? 0.96 : 0.84) : 0.18;
+      }
+      if (foregroundChinook.navAftWhite?.material) {
+        foregroundChinook.navAftWhite.material.opacity = 0.75 + 0.22 * strobe;
       }
       if (foregroundChinook.lzPool) {
         const groundDist = Math.max(0, chopperPos.y);
-        const lzVisible = ['approach', 'loading', 'ready', 'escort'].includes(phase) && groundDist < 32;
+        const lzVisible = ['approach', 'loading', 'ready', 'escort'].includes(phase) && groundDist < 34;
         foregroundChinook.lzPool.visible = lzVisible;
         if (lzVisible) {
           foregroundChinook.lzPool.position.y = -groundDist + 0.08;
-          const heightFade = Math.max(0, 1 - groundDist / 32);
-          foregroundChinook.lzPool.material.opacity = heightFade * (0.28 + 0.34 * strobe);
-          foregroundChinook.lzPool.scale.setScalar(0.92 + 0.32 * (1 - heightFade));
+          const heightFade = Math.max(0, 1 - groundDist / 34);
+          foregroundChinook.lzPool.material.opacity = heightFade * (0.34 + 0.36 * strobe);
+          foregroundChinook.lzPool.scale.setScalar(0.95 + 0.34 * (1 - heightFade));
         }
       }
     }
@@ -715,6 +724,8 @@ export function createEvacuationChapter({
       role:fleetSpec?.role??'evacuation',damage,lastImpact,inPlayerView,
       pickupCompleted,boardedCount,boardingCapacity:civilians.length,takeoffAt,direction:dir,departureZ:fleetSpec?.departureZ??null,
       attitude: foregroundRoot.rotation.toArray().slice(0, 3),
+      yaw: foregroundRoot.rotation.y,
+      lightingMounts: foregroundRoot.userData?.lightingMounts ?? null,
       crashId: crash?.id ?? null,
       convoy: convoyState ? { ...convoyState } : null,
       lighting: {

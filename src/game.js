@@ -2227,22 +2227,22 @@ function syncRescueLightPool(camPos,clockSec,darknessVal){
  const candidates=actors.filter(a=>['approach','loading','ready','escort'].includes(a.phase)&&a.chopperPos&&a.chopperPos[1]<36)
   .map(a=>({a,dist:camPos?Math.abs(a.chopperPos[0]-camPos.x):Math.abs(a.chopperPos[0])}))
   .sort((u,v)=>u.dist-v.dist).slice(0,spareSlots);
- const pulse=.72+.28*Math.sin(clockSec*10.5);
- const nightGain=4.8+darknessVal*11.5;
+ const pulse=.74+.26*Math.sin(clockSec*10.5);
+ const nightGain=6.4+darknessVal*13.2;
  for(const {a} of candidates){
   const light=explosionLightPool.acquire();
   if(!light)break;
   activeRescueLights.push(light);
   const isHold=a.phase==='loading'||a.phase==='ready';
   const lx=isHold||a.phase==='approach'?a.landingPoint[0]:a.chopperPos[0];
-  // Bias light slightly toward the North Broad storefronts/sidewalks so asphalt, curbs & facades catch red wash
+  // Bias light toward North Broad curbs & building facades so red wash illuminates street, sidewalks & rooftops day/night
   const rawZ=isHold||a.phase==='approach'?a.landingPoint[2]:a.chopperPos[2];
-  const lz=THREE.MathUtils.clamp(rawZ-3.2,6.5,20);
-  const heightFade=Math.max(0.28,1-Math.max(0,a.chopperPos[1])/36);
-  light.color.setHex(a.phase==='loading'?0xff2416:0xff3018);
-  light.distance=58;light.decay=1.15;
-  light.position.set(lx,Math.min(8.5,Math.max(4.6,a.chopperPos[1]+2.6)),lz);
-  light.intensity=nightGain*pulse*heightFade*(isHold?1.32:1.0);
+  const lz=THREE.MathUtils.clamp(rawZ-3.4,6.0,20);
+  const heightFade=Math.max(0.32,1-Math.max(0,a.chopperPos[1])/36);
+  light.color.setHex(a.phase==='loading'?0xff2214:0xff3018);
+  light.distance=64;light.decay=1.1;
+  light.position.set(lx,Math.min(10.5,Math.max(4.8,a.chopperPos[1]+3.0)),lz);
+  light.intensity=nightGain*pulse*heightFade*(isHold?1.38:1.06);
  }
  activeRescueLightsCount=activeRescueLights.length;
 }
@@ -3552,6 +3552,8 @@ function updateWorld(dt){
   h.beacon.visible=Math.sin(elapsed*9+h.root.position.x)>.15;
   h.searchlight.intensity=wave>=5?Math.min(5.2,Math.max(0,(wave-3)*1.25))*Math.min(1,Math.max(0,(displayedDarkness-.12)/.42)):0;
   if(h.root.userData.strobe)h.root.userData.strobe.visible=Math.floor(elapsed*8+h.variant)%2===0;
+  if(h.root.userData.bellyStrobe)h.root.userData.bellyStrobe.visible=!h.beacon.visible;
+  if(h.root.userData.landingLight)h.root.userData.landingLight.visible=!h.crashing;
   if(h.root.userData.cockpitGlow)h.root.userData.cockpitGlow.visible=!h.crashing;
   // Chin-mounted searchlight tracking & realistic ground illumination pool
   if(h.root.userData.searchlightCone){
