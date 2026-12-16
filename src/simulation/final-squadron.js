@@ -66,9 +66,14 @@ export function createFinalSquadron(scene) {
   // Horizontal tailplanes
   bx(g,darkMat,-2.4,-.02,-1.4,1.8,.08,1.2);
   bx(g,darkMat,-2.4,-.02,1.4,1.8,.08,1.2);
-  // Wingtip missile rails & Sidewinder missiles
+  // Wingtip missile rails & Sidewinder missiles + model-accurate nav/anti-collision strobes
   bx(g,missileMat,-.2,-.05,-3.8,1.8,.15,.15);
   bx(g,missileMat,-.2,-.05,3.8,1.8,.15,.15);
+  const navPort=bx(g,new THREE.MeshBasicMaterial({color:0xff1818}),-.3,-.05,-3.88,.18,.14,.14);
+  const navStarboard=bx(g,new THREE.MeshBasicMaterial({color:0x14ff62}),-.3,-.05,3.88,.18,.14,.14);
+  const strobe=bx(g,new THREE.MeshBasicMaterial({color:0xff2820}),-2.25,1.58,0,.16,.16,.16);
+  g.userData.fighterMounts={navPort:[-.3,-.05,-3.88],navStarboard:[-.3,-.05,3.88],strobe:[-2.25,1.58,0]};
+  g.userData.strobe=strobe;
   // Twin afterburner exhaust nozzles
   for(const z of [-.38,.38]){
    const nozzle=new THREE.Mesh(cyl,darkMat);
@@ -87,30 +92,31 @@ export function createFinalSquadron(scene) {
    core.position.set(-3.6,0,z);
    g.add(core);
   }
+  g.rotation.order='YXZ';
  }
 
  function spawnFormation(side){
-  // Spawn a 2-ship tactical echelon formation from deep background
+  // Spawn a 2-ship tactical echelon formation flying full Broad Street corridor circuits
   const formationId=Date.now()+Math.random();
-  const leaderStartX=side*190;
-  const leaderStartZ=-240;
-  const leaderStartY=62;
+  const leaderStartX=side*255;
+  const leaderStartZ=-215;
+  const leaderStartY=64;
 
-  // Lead Jet (high altitude pattern, deep background origin)
+  // Lead Jet (sweeps full Broad corridor then banks in a wide return circuit)
   const g1=new THREE.Group();buildFighterModel(g1);
   g1.position.set(leaderStartX,leaderStartY,leaderStartZ);
   root.add(g1);
-  fighters.push({g:g1,side,formationId,isLead:true,progress:0,speed:.14,startX:leaderStartX,fire:1.2+Math.random()*0.8,volleyRemaining:0,volleyTimer:0,life:38});
+  fighters.push({g:g1,side,formationId,isLead:true,wingOffset:new THREE.Vector3(),progress:0,speed:.135,startX:leaderStartX,fire:1.0+Math.random()*0.6,interceptCooldown:1.8,volleyRemaining:0,volleyTimer:0,life:46});
 
-  // Wingman Jet (trailing echelon right/left in deep background)
+  // Wingman Jet (holds crisp lateral/altitudinal echelon offset from lead)
   const g2=new THREE.Group();buildFighterModel(g2);
-  const wingOffset=new THREE.Vector3(-side*22,4.0,-26);
+  const wingOffset=new THREE.Vector3(-side*18,4.2,18);
   g2.position.set(leaderStartX+wingOffset.x,leaderStartY+wingOffset.y,leaderStartZ+wingOffset.z);
   root.add(g2);
-  fighters.push({g:g2,side,formationId,isLead:false,wingOffset,progress:-0.05,speed:.14,startX:leaderStartX,fire:2.0+Math.random()*0.8,volleyRemaining:0,volleyTimer:0,life:38});
+  fighters.push({g:g2,side,formationId,isLead:false,wingOffset,progress:0,speed:.135,startX:leaderStartX,fire:1.7+Math.random()*0.6,interceptCooldown:2.4,volleyRemaining:0,volleyTimer:0,life:46});
  }
 
- function fireMissile(f,dragon){
+ function fireMissile(f,targetPos,targetMeteor=null){
   const mesh=new THREE.Group();
   bx(mesh,missileMat,0,0,0,1.8,.24,.24);
   const nose=new THREE.Mesh(cone,missileMat);nose.scale.set(.20,.7,.20);nose.rotation.z=-Math.PI/2;nose.position.set(1.0,0,0);mesh.add(nose);
@@ -122,9 +128,9 @@ export function createFinalSquadron(scene) {
   const core=new THREE.Mesh(cone,burnerCoreMat);core.scale.set(.12,.7,.12);core.rotation.z=Math.PI/2;core.position.set(-1.0,0,0);mesh.add(core);
   mesh.position.copy(f.g.position);
   root.add(mesh);
-  const targetAim=dragon.position.clone().add(new THREE.Vector3((Math.random()-.5)*3,(Math.random()-.5)*2,0));
-  const vel=targetAim.sub(mesh.position).normalize().multiplyScalar(34);
-  missiles.push({mesh,vel,life:6.5,age:0});
+  const aimPos=targetPos.clone().add(targetMeteor?new THREE.Vector3():new THREE.Vector3((Math.random()-.5)*2.5,(Math.random()-.5)*1.5,0));
+  const vel=aimPos.sub(mesh.position).normalize().multiplyScalar(targetMeteor?46:35);
+  missiles.push({mesh,vel,targetMeteor,life:6.5,age:0});
  }
 
  function clear(){
@@ -136,7 +142,7 @@ export function createFinalSquadron(scene) {
 
  function start(){clear();enabled=true;root.visible=true;spawn=.4;}
 
- function update(dt,dragon,onHit,onExplosion){
+ function update(dt,dragon,onHit,onExplosion,meteors=null,onMeteorIntercept=null){
   if(!enabled)return;
   clock+=dt;spawn-=dt;
   if(spawn<=0&&fighters.length<4){
@@ -145,69 +151,79 @@ export function createFinalSquadron(scene) {
   }
   for(let i=fighters.length-1;i>=0;i--){
    const f=fighters[i];
-   f.life-=dt;f.fire-=dt;
+   f.life-=dt;f.fire-=dt;f.interceptCooldown=Math.max(0,(f.interceptCooldown??2.0)-dt);
    f.progress+=dt*f.speed;
+   if(f.g.userData.strobe)f.g.userData.strobe.visible=Math.floor(clock*9+i)%2===0;
 
-   // Volley firing logic: launches a volley of 2-3 missiles in rapid succession
+   // Dual-target volley: occasional air-to-air meteor interception + coordinated strafing volley at Paulo
+   if(f.interceptCooldown<=0&&meteors?.length&&Math.abs(f.g.position.x)<220){
+    const targetM=meteors.find(m=>m&&!m.grounded&&!m.background&&!m.visualOnly&&!m.isPowerup&&m.mesh&&m.mesh.position.y>14&&m.mesh.position.distanceTo(f.g.position)<125);
+    if(targetM){
+     f.interceptCooldown=4.2+Math.random()*1.8;
+     const lead=targetM.vel?targetM.vel.clone().multiplyScalar(0.35):new THREE.Vector3();
+     fireMissile(f,targetM.mesh.position.clone().add(lead),targetM);
+    }
+   }
    if(f.volleyRemaining>0){
     f.volleyTimer-=dt;
     if(f.volleyTimer<=0){
-     fireMissile(f,dragon);
+     fireMissile(f,dragon.position);
      f.volleyRemaining--;
      f.volleyTimer=.24;
     }
-   } else if(f.fire<=0&&f.g.position.z>-60&&Math.abs(f.g.position.x)<105){
-    f.volleyRemaining=3;
+   } else if(f.fire<=0&&f.g.position.z>-110&&Math.abs(f.g.position.x)<185){
+    f.volleyRemaining=f.isLead?3:2;
     f.volleyTimer=0;
-    f.fire=7.0+Math.random()*2.5;
+    f.fire=6.5+Math.random()*2.5;
    }
 
-   // 3D circling combat trajectory:
-   // Originates in deep background (z = -240), sweeps high above buildings (y = 52 to 72),
-   // delivers volleys of missiles, then banks in a climbing arc circling back into the deep background.
+   // Full Broad Street corridor circuit (-255..+255) with smooth climbing U-turn return arc
    const cycle=f.progress;
    let sweepX,sweepY,sweepZ;
    if(cycle<1.0){
-    // Ingress sweep from deep background (z = -240) to foreground attack zone (z = -20)
     const t=cycle;
-    sweepX=f.startX-f.side*t*280;
-    sweepZ=-240+Math.sin(t*Math.PI*0.5)*220;
-    // High altitude pattern well above building rooftops (y = 52 to 66)
-    sweepY=64-Math.sin(t*Math.PI*0.5)*12+Math.sin(clock*3+i)*.7;
+    sweepX=f.startX-f.side*t*510;
+    sweepZ=-215+Math.sin(t*Math.PI)*205;
+    sweepY=64-Math.sin(t*Math.PI)*10+Math.sin(clock*3+i)*.7;
    }else if(cycle<2.0){
-    // Climbing break & circling turn back to deep background (z = -240)
     const t=cycle-1.0;
-    sweepX=(f.startX-f.side*280)+f.side*Math.sin(t*Math.PI)*120;
-    sweepZ=-20-Math.sin(t*Math.PI*0.5)*220;
-    sweepY=52+Math.sin(t*Math.PI*0.5)*20; // Climbs to 72 altitude
+    sweepX=(f.startX-f.side*510)+f.side*t*510;
+    sweepZ=-215-Math.sin(t*Math.PI)*55;
+    sweepY=64+Math.sin(t*Math.PI)*18;
    }else{
-    // Circuit completed: re-loop from deep background if still active
     f.progress=0;
-    f.side=-f.side;
-    f.startX=f.side*190;
     f.fire=1.5+Math.random();
     continue;
    }
 
+   if(!f.isLead&&f.wingOffset){
+    // Offset perpendicularly & aft relative to travel direction so lead + wingman hold ~25m tactical echelon around entire loop
+    const dx=(cycle<1?-f.side:f.side)*510;
+    const dz=cycle<1?(Math.cos(cycle*Math.PI)*Math.PI*205):(-Math.cos((cycle-1)*Math.PI)*Math.PI*55);
+    const len=Math.hypot(dx,dz)||1;
+    const fx=dx/len,fz=dz/len;
+    const rx=-fz,rz=fx;
+    sweepX+=-fx*16+rx*(f.side*18);
+    sweepY+=4.4;
+    sweepZ+=-fz*16+rz*(f.side*18);
+   }
    const prevPos=f.g.position.clone();
    f.g.position.set(sweepX,sweepY,sweepZ);
    const moveDir=f.g.position.clone().sub(prevPos);
 
    if(moveDir.lengthSq()>0.001){
-    // Point aircraft along flight vector with tactical bank angle
     const heading=Math.atan2(-moveDir.z,moveDir.x);
     f.g.rotation.y=heading;
     const pitch=Math.atan2(moveDir.y,Math.sqrt(moveDir.x*moveDir.x+moveDir.z*moveDir.z));
-    f.g.rotation.z=-pitch;
-    // Hard tactical bank roll into turn
-    const bankTurn=Math.sin(cycle*Math.PI)*.72*(f.side);
+    f.g.rotation.z=pitch;
+    const bankTurn=Math.sin(cycle*Math.PI)*.68*(f.side)*(cycle<1?1:-1);
     f.g.rotation.x=bankTurn;
    }
 
    // Afterburner smoke and fire trail
    smokeTrail(f.g.position.clone().add(new THREE.Vector3(-f.side*2.5,0,-1)),dt,true);
 
-   if(f.life<=0&&f.g.position.z<-180){
+   if(f.life<=0&&f.g.position.z<-190){
     root.remove(f.g);fighters.splice(i,1);
    }
   }
@@ -217,10 +233,24 @@ export function createFinalSquadron(scene) {
    const m=missiles[i];
    m.life-=dt;m.age=(m.age||0)+dt;
    smokeTrail(m.mesh.position,dt,true);
+   if(m.targetMeteor&&!m.targetMeteor.grounded&&m.targetMeteor.mesh){
+    const aimDir=m.targetMeteor.mesh.position.clone().sub(m.mesh.position);
+    if(aimDir.lengthSq()>1e-4)m.vel.lerp(aimDir.normalize().multiplyScalar(48),Math.min(1,dt*5));
+   }
    m.mesh.position.addScaledVector(m.vel,dt);
    m.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),m.vel.clone().normalize());
-   if(m.mesh.position.distanceTo(dragon.position)<2.6){onHit();m.life=0;}
-   if(m.life<=0||Math.abs(m.mesh.position.x)>320||m.mesh.position.y<-2){
+   if(m.targetMeteor&&meteors?.includes(m.targetMeteor)&&!m.targetMeteor.grounded&&m.targetMeteor.mesh){
+    if(m.mesh.position.distanceTo(m.targetMeteor.mesh.position)<Math.max(2.6,(m.targetMeteor.size||1.5)+1.5)){
+     onExplosion?.(m.mesh.position);
+     m.targetMeteor.hp=0;
+     onMeteorIntercept?.(m.targetMeteor);
+     m.life=0;
+    }
+   }else if(!m.targetMeteor&&m.mesh.position.distanceTo(dragon.position)<2.6){
+    onHit?.();
+    m.life=0;
+   }
+   if(m.life<=0||Math.abs(m.mesh.position.x)>340||m.mesh.position.y<-2){
     root.remove(m.mesh);missiles.splice(i,1);
    }
   }
@@ -271,5 +301,5 @@ export function createFinalSquadron(scene) {
   return count;
  }
 
- return {start,clear,update,intercept,deflectMissiles,applyGas,stats:()=>({fighters:fighters.length,missiles:missiles.length,active:enabled})};
+ return {start,clear,update,intercept,deflectMissiles,applyGas,getFighters:()=>fighters,stats:()=>({fighters:fighters.length,missiles:missiles.length,active:enabled})};
 }

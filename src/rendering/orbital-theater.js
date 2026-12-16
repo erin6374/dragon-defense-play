@@ -403,9 +403,120 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
   let goldRedPowerupTimer = 1.5;
   let satelliteBattery = 1.0;
 
+  // 3. Evaluation08 Batch F: Commercial-spaceflight-inspired Reusable Star-Lifter Rocket Vehicles
+  // and Orbital Spacecraft Gunships opposing Paulo in high-altitude orbital defense (Waves 15-17).
+  const orbitalCraft = [];
+  const orbitalProjectiles = [];
+  const steelShellMat = new THREE.MeshStandardMaterial({ color: 0xd0d6de, metalness: 0.84, roughness: 0.22 });
+  const heatShieldMat = new THREE.MeshStandardMaterial({ color: 0x1e242b, metalness: 0.35, roughness: 0.72 });
+  const ionGlowMat = new THREE.MeshBasicMaterial({ color: 0x52dcff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+  const plumeMat = new THREE.MeshBasicMaterial({ color: 0xffa644, transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending, depthWrite: false });
+  const craftShieldMat = new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0, wireframe: true, side: THREE.DoubleSide });
+  const boltGeo = new THREE.SphereGeometry(0.45, 7, 5);
+  const boltMat = new THREE.MeshBasicMaterial({ color: 0xff5238 });
+
+  const craftSpecs = [
+    { id: 'STAR-LIFTER-1', kind: 'rocket-vehicle', baseX: -95, baseY: 328, baseZ: -12, hp: 140 },
+    { id: 'STAR-LIFTER-2', kind: 'rocket-vehicle', baseX: 95, baseY: 336, baseZ: -14, hp: 140 },
+    { id: 'ORBITAL-GUNSHIP-1', kind: 'spacecraft-gunship', baseX: -48, baseY: 344, baseZ: -20, hp: 120 },
+    { id: 'ORBITAL-GUNSHIP-2', kind: 'spacecraft-gunship', baseX: 52, baseY: 342, baseZ: -18, hp: 120 }
+  ];
+
+  const rocketBodyGeo = new THREE.CylinderGeometry(1.15, 1.25, 9.5, 14);
+  const rocketNoseGeo = new THREE.ConeGeometry(1.15, 2.8, 14);
+  const plumeConeGeo = new THREE.ConeGeometry(0.95, 4.4, 10);
+  const gunshipHullGeo = new THREE.BoxGeometry(7.2, 1.4, 4.2);
+  const craftShieldGeo = new THREE.SphereGeometry(5.8, 14, 10);
+
+  for (const spec of craftSpecs) {
+    const cRoot = new THREE.Group();
+    cRoot.name = spec.id.toLowerCase();
+    cRoot.position.set(spec.baseX, spec.baseY, spec.baseZ);
+    const plumes = [];
+    const strobes = [];
+    if (spec.kind === 'rocket-vehicle') {
+      const hull = new THREE.Mesh(rocketBodyGeo, steelShellMat);
+      cRoot.add(hull);
+      const shieldTile = new THREE.Mesh(new THREE.BoxGeometry(0.9, 9.2, 1.9), heatShieldMat);
+      shieldTile.position.set(0, 0, 0.52);
+      cRoot.add(shieldTile);
+      const nose = new THREE.Mesh(rocketNoseGeo, steelShellMat);
+      nose.position.set(0, 6.15, 0);
+      cRoot.add(nose);
+      for (const side of [-1, 1]) {
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.25, 1.1), heatShieldMat);
+        fin.position.set(side * 1.45, 3.8, 0);
+        cRoot.add(fin);
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.9, 0.45), heatShieldMat);
+        leg.position.set(side * 1.35, -4.3, 0);
+        leg.rotation.z = side * 0.28;
+        cRoot.add(leg);
+      }
+      const exhaust = new THREE.Mesh(plumeConeGeo, plumeMat.clone());
+      exhaust.position.set(0, -6.9, 0);
+      exhaust.rotation.x = Math.PI;
+      cRoot.add(exhaust);
+      plumes.push(exhaust);
+      const st = new THREE.Mesh(new THREE.SphereGeometry(0.32, 6, 5), new THREE.MeshBasicMaterial({ color: 0xff2820 }));
+      st.position.set(0, 7.6, 0);
+      cRoot.add(st);
+      strobes.push(st);
+    } else {
+      const chassis = new THREE.Mesh(gunshipHullGeo, heatShieldMat);
+      cRoot.add(chassis);
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.7, 2.2), steelShellMat);
+      trim.position.set(0.4, 0.3, 0);
+      cRoot.add(trim);
+      for (const side of [-1, 1]) {
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 2.4), steelShellMat);
+        wing.position.set(-0.6, 0, side * 3.1);
+        cRoot.add(wing);
+        const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 3.8, 10), heatShieldMat);
+        pod.rotation.z = Math.PI / 2;
+        pod.position.set(-0.4, 0, side * 3.8);
+        cRoot.add(pod);
+        const exhaust = new THREE.Mesh(plumeConeGeo, ionGlowMat.clone());
+        exhaust.scale.set(0.55, 0.72, 0.55);
+        exhaust.rotation.z = Math.PI / 2;
+        exhaust.position.set(-3.4, 0, side * 3.8);
+        cRoot.add(exhaust);
+        plumes.push(exhaust);
+        const nav = new THREE.Mesh(new THREE.SphereGeometry(0.22, 6, 5), new THREE.MeshBasicMaterial({ color: side < 0 ? 0xff1818 : 0x14ff62 }));
+        nav.position.set(0.2, 0.2, side * 4.4);
+        cRoot.add(nav);
+        strobes.push(nav);
+      }
+    }
+    const craftShield = new THREE.Mesh(craftShieldGeo, craftShieldMat.clone());
+    craftShield.visible = false;
+    cRoot.add(craftShield);
+    cRoot.visible = false;
+    group.add(cRoot);
+    orbitalCraft.push({
+      id: spec.id,
+      kind: spec.kind,
+      root: cRoot,
+      plumes,
+      strobes,
+      shield: craftShield,
+      shieldFlash: 0,
+      baseX: spec.baseX,
+      baseY: spec.baseY,
+      baseZ: spec.baseZ,
+      hp: spec.hp,
+      maxHp: spec.hp,
+      destroyed: false,
+      fireCd: 1.5 + Math.random() * 1.5,
+      disruptTime: 0,
+      seed: spec.baseX * 0.07
+    });
+  }
+
   return {
     group,
     satellites,
+    orbitalCraft,
+    orbitalProjectiles,
     titanMesh,
     blastLaserAt(x, y = 368, z = -165) {
       let nearestSat = null, minDist = 9999;
@@ -464,8 +575,8 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
         }
       }
 
-      // In Wave 15 finale, titan periodically ejects sparkling gold-red mega powerups until all satellites are destroyed!
-      if (wave === 15 && satellites.some(s => !s.destroyed)) {
+      // In Wave 15+ finale, titan periodically ejects sparkling gold-red mega powerups until all satellites are destroyed!
+      if (wave >= 15 && satellites.some(s => !s.destroyed)) {
         goldRedPowerupTimer -= dt;
         if (goldRedPowerupTimer <= 0 && !isMegaFireActive) {
           const ejectX = (Math.random() - 0.5) * 120;
@@ -536,7 +647,7 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
         // The satellites are scenery during earlier storm and evacuation waves.
         // ===================================================================
         const distToDragon = s.root.position.distanceTo(dragonPos);
-        const inShockRange = wave === 15 && dragonPos.y > 280 && distToDragon < 48 && s.shockCooldown <= 0;
+        const inShockRange = wave >= 15 && dragonPos.y > 280 && distToDragon < 48 && s.shockCooldown <= 0;
 
         if (inShockRange) {
           anySatShocking = true;
@@ -588,8 +699,9 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
           s.electricGroup.visible = false;
         }
 
-        // Finale evasive maneuvers (Wave 15)
-        if (isFinaleEvasion) {
+        // Finale evasive maneuvers (Wave 15+)
+        const isFinaleEvasionExtended = wave >= 15 && isMegaFireActive;
+        if (isFinaleEvasionExtended) {
           const avoidDir = s.root.position.x > dragonPos.x ? 1 : -1;
           s.dodgeX = THREE.MathUtils.lerp(s.dodgeX, avoidDir * 32 + Math.sin(elapsed * 4 + s.baseX) * 20, dt * 2.5);
           s.root.position.x = s.baseX + s.dodgeX;
@@ -607,6 +719,94 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
       } else {
         onHideSatWarning?.();
       }
+
+      // 4. Orbital Rocket Vehicles & Spacecraft Gunships confrontation (Wave >= 15)
+      const craftActive = wave >= 15 && group.visible && !satellites.every(s => s.destroyed);
+      for (const c of orbitalCraft) {
+        if (c.destroyed || !craftActive) {
+          c.root.visible = false;
+          continue;
+        }
+        c.root.visible = true;
+        c.disruptTime = Math.max(0, c.disruptTime - dt);
+        c.shieldFlash = Math.max(0, c.shieldFlash - dt * 2.8);
+        if (c.shieldFlash > 0) {
+          c.shield.visible = true;
+          c.shield.material.opacity = Math.min(0.65, c.shieldFlash * 0.65);
+        } else {
+          c.shield.visible = false;
+        }
+        const phase = elapsed * 0.65 + c.seed;
+        if (c.kind === 'rocket-vehicle') {
+          c.root.position.x = c.baseX + Math.sin(phase) * 26;
+          c.root.position.y = c.baseY + Math.cos(phase * 1.4) * 7.5 - (c.disruptTime > 0 ? 4.5 : 0);
+          c.root.rotation.z = THREE.MathUtils.clamp(-Math.cos(phase) * 0.16 + (c.disruptTime > 0 ? Math.sin(elapsed * 12) * 0.25 : 0), -0.4, 0.4);
+        } else {
+          c.root.position.x = c.baseX + Math.sin(phase * 1.25) * 42;
+          c.root.position.y = c.baseY + Math.sin(phase * 1.9) * 8.5;
+          c.root.rotation.z = THREE.MathUtils.clamp(-Math.cos(phase * 1.25) * 0.22, -0.35, 0.35);
+          c.root.rotation.y = Math.cos(phase * 1.25) >= 0 ? 0 : Math.PI;
+        }
+        for (const p of c.plumes) {
+          p.scale.y = (c.kind === 'rocket-vehicle' ? 0.85 : 0.65) + Math.sin(elapsed * 26 + c.seed) * 0.24;
+        }
+        for (const st of c.strobes) {
+          st.visible = Math.floor(elapsed * 8 + c.seed) % 2 === 0;
+        }
+        c.fireCd -= dt;
+        const dDragon = c.root.position.distanceTo(dragonPos);
+        if (c.fireCd <= 0 && c.disruptTime <= 0 && dragonPos.y > 240 && dDragon < 88) {
+          c.fireCd = c.kind === 'rocket-vehicle' ? 2.6 : 1.9;
+          const bMesh = new THREE.Mesh(boltGeo, boltMat);
+          bMesh.position.copy(c.root.position);
+          group.add(bMesh);
+          const dir = dragonPos.clone().sub(c.root.position).normalize();
+          orbitalProjectiles.push({ mesh: bMesh, vel: dir.multiplyScalar(c.kind === 'rocket-vehicle' ? 38 : 46), life: 3.4 });
+        }
+      }
+      for (let pi = orbitalProjectiles.length - 1; pi >= 0; pi--) {
+        const pr = orbitalProjectiles[pi];
+        pr.life -= dt;
+        pr.mesh.position.addScaledVector(pr.vel, dt);
+        if (pr.mesh.position.distanceTo(dragonPos) < 2.6) {
+          onShockDragon?.('ORBITAL SPACECRAFT INTERCEPTOR');
+          pr.life = 0;
+        }
+        if (pr.life <= 0) {
+          group.remove(pr.mesh);
+          orbitalProjectiles.splice(pi, 1);
+        }
+      }
+    },
+    hitOrbitalCraft(craft, damage = 20, isMegaFire = false) {
+      if (!craft || craft.destroyed) return false;
+      const effDmg = isMegaFire ? damage * 1.6 : damage;
+      craft.hp -= effDmg;
+      craft.shieldFlash = 1.2;
+      if (craft.hp <= 0) {
+        craft.destroyed = true;
+        craft.root.visible = false;
+        sound?.('crash', { x: craft.root.position.x });
+        flashAt?.(craft.root.position.x, craft.root.position.y, craft.root.position.z, 4.8);
+        cinematicFX?.shock(craft.root.position, 8.5);
+        emitImpact?.(craft.root.position.x, craft.root.position.y, craft.root.position.z, 78, 2.0);
+        message?.(`💥 ${craft.id} DESTROYED IN ORBIT! +750 PTS`);
+        return true;
+      }
+      return false;
+    },
+    applyGasToOrbital(pos, radius = 8) {
+      if (!pos) return 0;
+      let count = 0;
+      const rSq = radius * radius;
+      for (const c of orbitalCraft) {
+        if (c.destroyed || !c.root.visible) continue;
+        if (c.root.position.distanceToSquared(pos) <= rSq) {
+          c.disruptTime = 4.0;
+          count++;
+        }
+      }
+      return count;
     },
     triggerShieldDeflection(sat) {
       if (sat.destroyed) return;
@@ -666,6 +866,27 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
         for (const bl of s.blinkingLights) bl.mesh.visible = true;
         if (!group.children.includes(s.root)) group.add(s.root);
       }
+      while (orbitalProjectiles.length) group.remove(orbitalProjectiles.pop().mesh);
+      for (const c of orbitalCraft) {
+        c.destroyed = false;
+        c.hp = c.maxHp;
+        c.shieldFlash = 0;
+        c.disruptTime = 0;
+        c.fireCd = 1.5;
+        c.root.position.set(c.baseX, c.baseY, c.baseZ);
+        c.root.rotation.set(0, 0, 0);
+        c.root.visible = false;
+        c.shield.visible = false;
+      }
+    },
+    stats() {
+      return {
+        satellitesActive: satellites.filter(s => !s.destroyed).length,
+        orbitalCraftActive: orbitalCraft.filter(c => !c.destroyed).length,
+        rocketVehicles: orbitalCraft.filter(c => !c.destroyed && c.kind === 'rocket-vehicle').length,
+        spacecraftGunships: orbitalCraft.filter(c => !c.destroyed && c.kind === 'spacecraft-gunship').length,
+        orbitalProjectiles: orbitalProjectiles.length
+      };
     }
   };
 }
