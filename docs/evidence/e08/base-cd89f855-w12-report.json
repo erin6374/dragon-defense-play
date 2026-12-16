@@ -1,0 +1,550 @@
+{
+  "label": "base-cd89f855-w12",
+  "preset": "balanced",
+  "timestampUTC": "2026-12-16T07:20:58.266Z",
+  "errors": [],
+  "runs": {
+    "recOFF": {
+      "durationSec": 6.21,
+      "fps": 31.9,
+      "stats": {
+        "frames": 198,
+        "p50FrameMs": 29.8,
+        "p95FrameMs": 36.4,
+        "p99FrameMs": 63.1,
+        "maxFrameMs": 213.2,
+        "meanCpuMs": 28.93,
+        "p50CpuMs": 29.1,
+        "p95CpuMs": 34.1,
+        "p50SimMs": 6.2,
+        "p50PrepareMs": 0.5,
+        "p50RenderMs": 21.5,
+        "p95RenderMs": 23.9,
+        "meanCaptureMs": 0,
+        "p50DrawCalls": 1981,
+        "maxDrawCalls": 2047,
+        "p50Triangles": 2036985
+      },
+      "stalls50": 4,
+      "stalls100": 2,
+      "testSettings": {
+        "fpsCap": 0,
+        "preset": "balanced",
+        "pixelRatio": 0.792,
+        "shadowMap": false,
+        "enabled": {
+          "skyline": true,
+          "backgroundBuildings": true,
+          "schoolModel": true,
+          "traffic": true,
+          "pedestrians": true,
+          "helicopters": true,
+          "backgroundMeteors": true,
+          "particles": true,
+          "fires": true,
+          "weather": true,
+          "shadows": true,
+          "rubble": true
+        },
+        "recording": false
+      },
+      "afterState": {
+        "fires": 23,
+        "burningBldgs": 5,
+        "schoolDamage": 0.5624703065207829,
+        "counts": {
+          "meteors": 11,
+          "fragmentMeteors": 0,
+          "bossMeteors": 0,
+          "shots": 0,
+          "blasts": 1,
+          "debris": 178,
+          "cars": 16,
+          "helicopters": 0,
+          "skylineFires": 0
+        },
+        "lighting": {
+          "explosionSlots": 8,
+          "activeExplosions": 6,
+          "helicopterSlots": 3,
+          "activeHelicopters": 0,
+          "rescueSlots": 3,
+          "activeRescues": 0
+        },
+        "lightsSummary": {
+          "pointTotal": 20,
+          "pointActive": 17,
+          "spotTotal": 3,
+          "spotActive": 0,
+          "dirTotal": 2,
+          "hemiTotal": 1
+        },
+        "disaster": {
+          "enabled": true,
+          "disposed": false,
+          "quality": "balanced",
+          "detail": 1,
+          "clock": 6.587,
+          "disasterLevel": 1,
+          "damagedBuildingsTracked": 5,
+          "patchedMaterialsCount": 6,
+          "dedupedEvents": 0,
+          "lastSurfaceType": "building",
+          "spawnCounts": {
+            "fire": 804,
+            "crater": 162,
+            "impact": 7,
+            "damageDust": 17,
+            "heatedDamage": 0
+          },
+          "drawBatches": 5,
+          "wakes": 5,
+          "ringsAndCraterHalos": 6,
+          "streaks": 22,
+          "plumes": 150,
+          "ash": 128
+        },
+        "urban": {
+          "enabled": true,
+          "quality": "balanced",
+          "furnitureDrawCalls": 6,
+          "lod0": 0,
+          "lod1": 13,
+          "lod2": 3,
+          "activeHalos": 45,
+          "visibleParked": 16,
+          "totalParked": 16,
+          "visibleBlockades": 14
+        },
+        "recording": false
+      }
+    },
+    "recON": {
+      "durationSec": 7.51,
+      "fps": 27.28,
+      "stats": {
+        "frames": 205,
+        "p50FrameMs": 29.1,
+        "p95FrameMs": 35.6,
+        "p99FrameMs": 64.3,
+        "maxFrameMs": 1337,
+        "meanCpuMs": 34.88,
+        "p50CpuMs": 27.7,
+        "p95CpuMs": 33.6,
+        "p50SimMs": 6,
+        "p50PrepareMs": 0.5,
+        "p50RenderMs": 20.9,
+        "p95RenderMs": 23.6,
+        "meanCaptureMs": 0,
+        "p50DrawCalls": 2025,
+        "maxDrawCalls": 2237,
+        "p50Triangles": 2045313
+      },
+      "stalls50": 6,
+      "stalls100": 3,
+      "testSettings": {
+        "fpsCap": 0,
+        "preset": "balanced",
+        "pixelRatio": 0.684,
+        "shadowMap": false,
+        "enabled": {
+          "skyline": true,
+          "backgroundBuildings": true,
+          "schoolModel": true,
+          "traffic": true,
+          "pedestrians": true,
+          "helicopters": true,
+          "backgroundMeteors": true,
+          "particles": true,
+          "fires": true,
+          "weather": true,
+          "shadows": true,
+          "rubble": true
+        },
+        "recording": false
+      },
+      "afterState": {
+        "fires": 24,
+        "burningBldgs": 5,
+        "schoolDamage": 0.684040308957384,
+        "counts": {
+          "meteors": 10,
+          "fragmentMeteors": 0,
+          "bossMeteors": 0,
+          "shots": 0,
+          "blasts": 1,
+          "debris": 204,
+          "cars": 16,
+          "helicopters": 1,
+          "skylineFires": 0
+        },
+        "lighting": {
+          "explosionSlots": 8,
+          "activeExplosions": 6,
+          "helicopterSlots": 3,
+          "activeHelicopters": 1,
+          "rescueSlots": 3,
+          "activeRescues": 1
+        },
+        "lightsSummary": {
+          "pointTotal": 20,
+          "pointActive": 16,
+          "spotTotal": 3,
+          "spotActive": 1,
+          "dirTotal": 2,
+          "hemiTotal": 1
+        },
+        "disaster": {
+          "enabled": true,
+          "disposed": false,
+          "quality": "balanced",
+          "detail": 1,
+          "clock": 8.847,
+          "disasterLevel": 1,
+          "damagedBuildingsTracked": 5,
+          "patchedMaterialsCount": 6,
+          "dedupedEvents": 0,
+          "lastSurfaceType": "building",
+          "spawnCounts": {
+            "fire": 1097,
+            "crater": 316,
+            "impact": 7,
+            "damageDust": 24,
+            "heatedDamage": 0
+          },
+          "drawBatches": 5,
+          "wakes": 6,
+          "ringsAndCraterHalos": 7,
+          "streaks": 18,
+          "plumes": 150,
+          "ash": 128
+        },
+        "urban": {
+          "enabled": true,
+          "quality": "balanced",
+          "furnitureDrawCalls": 6,
+          "lod0": 0,
+          "lod1": 13,
+          "lod2": 3,
+          "activeHalos": 45,
+          "visibleParked": 16,
+          "totalParked": 16,
+          "visibleBlockades": 14
+        },
+        "recording": true
+      }
+    }
+  },
+  "profile": {
+    "totalCalls": 2099,
+    "totalTriangles": 2036613,
+    "programs": 297,
+    "geometries": 1082,
+    "textures": 120,
+    "topByDraws": [
+      {
+        "name": "root / batched-vehicle-material",
+        "draws": 256,
+        "instances": 256,
+        "tris": 103672
+      },
+      {
+        "name": "Broad Street Viewer buildings",
+        "draws": 213,
+        "instances": 213,
+        "tris": 104658
+      },
+      {
+        "name": "unnamed:Mesh:BoxGeometry:MeshStandardMaterial",
+        "draws": 207,
+        "instances": 340,
+        "tris": 4080
+      },
+      {
+        "name": "unnamed:Mesh:SphereGeometry:MeshStandardMaterial",
+        "draws": 115,
+        "instances": 115,
+        "tris": 15648
+      },
+      {
+        "name": "power-grid-infrastructure",
+        "draws": 87,
+        "instances": 87,
+        "tris": 1472
+      },
+      {
+        "name": "Philadelphia skyline",
+        "draws": 85,
+        "instances": 85,
+        "tris": 2135
+      },
+      {
+        "name": "node :: loose-glass-shard-single-pass",
+        "draws": 77,
+        "instances": 77,
+        "tris": 77
+      },
+      {
+        "name": "ACTUAL-TECH-FREIRE-SCHOOL :: school-interior",
+        "draws": 71,
+        "instances": 71,
+        "tris": 125712
+      },
+      {
+        "name": "unnamed:Mesh:PlaneGeometry:MeshBasicMaterial",
+        "draws": 64,
+        "instances": 1282,
+        "tris": 2564
+      },
+      {
+        "name": "crater-heaved-asphalt-rim",
+        "draws": 60,
+        "instances": 60,
+        "tris": 960
+      },
+      {
+        "name": "helicopter-firefighting-tanker",
+        "draws": 57,
+        "instances": 57,
+        "tris": 12466
+      },
+      {
+        "name": "unnamed:Mesh:ConeGeometry:MeshStandardMaterial",
+        "draws": 55,
+        "instances": 142,
+        "tris": 2598
+      },
+      {
+        "name": "unnamed:Mesh:BufferGeometry:MeshStandardMaterial",
+        "draws": 45,
+        "instances": 45,
+        "tris": 6064
+      },
+      {
+        "name": "crater-thermal-core",
+        "draws": 35,
+        "instances": 35,
+        "tris": 1260
+      },
+      {
+        "name": "Viewer street grid and public realm",
+        "draws": 29,
+        "instances": 1596,
+        "tris": 19152
+      },
+      {
+        "name": "root / flush surface variation",
+        "draws": 24,
+        "instances": 24,
+        "tris": 864
+      },
+      {
+        "name": "subway-cavern-group",
+        "draws": 24,
+        "instances": 24,
+        "tris": 1628
+      },
+      {
+        "name": "STREET-WATER-RUNOFF-SYSTEM",
+        "draws": 20,
+        "instances": 20,
+        "tris": 366
+      },
+      {
+        "name": "unnamed:Mesh:SphereGeometry:MeshBasicMaterial",
+        "draws": 19,
+        "instances": 19,
+        "tris": 1070
+      },
+      {
+        "name": "root / low rooted weed",
+        "draws": 18,
+        "instances": 18,
+        "tris": 270
+      },
+      {
+        "name": "unnamed:Mesh:BoxGeometry:MeshBasicMaterial",
+        "draws": 16,
+        "instances": 15,
+        "tris": 180
+      },
+      {
+        "name": "unnamed:Sprite:BufferGeometry:SpriteMaterial",
+        "draws": 14,
+        "instances": 14,
+        "tris": 28
+      },
+      {
+        "name": "root / lens visor",
+        "draws": 12,
+        "instances": 12,
+        "tris": 144
+      },
+      {
+        "name": "root / unlit lens",
+        "draws": 12,
+        "instances": 12,
+        "tris": 768
+      },
+      {
+        "name": "crater-feathered-radial-soot-decal / crater-feathered-radial-soot-decal",
+        "draws": 12,
+        "instances": 12,
+        "tris": 24
+      },
+      {
+        "name": "root / vehicle-headlight-road-pool",
+        "draws": 11,
+        "instances": 11,
+        "tris": 22
+      },
+      {
+        "name": "police-intersections-blockade",
+        "draws": 10,
+        "instances": 10,
+        "tris": 168
+      },
+      {
+        "name": "subway-cavern-group / batched-subway-rigid-material",
+        "draws": 10,
+        "instances": 10,
+        "tris": 792
+      },
+      {
+        "name": "unnamed:Mesh:IcosahedronGeometry:MeshStandardMaterial",
+        "draws": 9,
+        "instances": 3093,
+        "tris": 62820
+      },
+      {
+        "name": "subway-cavern-group / third-rail-arc",
+        "draws": 8,
+        "instances": 8,
+        "tris": 480
+      }
+    ],
+    "topByTris": [
+      {
+        "name": "root / landmarks-stone",
+        "draws": 2,
+        "instances": 19284,
+        "tris": 231408
+      },
+      {
+        "name": "root / landmarks-dark-trim",
+        "draws": 2,
+        "instances": 15010,
+        "tris": 180120
+      },
+      {
+        "name": "ACTUAL-TECH-FREIRE-SCHOOL :: school-interior",
+        "draws": 71,
+        "instances": 71,
+        "tris": 125712
+      },
+      {
+        "name": "animated-crowd-batch / animated-crowd-batch",
+        "draws": 3,
+        "instances": 259,
+        "tris": 124656
+      },
+      {
+        "name": "Broad Street Viewer buildings",
+        "draws": 213,
+        "instances": 213,
+        "tris": 104658
+      },
+      {
+        "name": "root / batched-vehicle-material",
+        "draws": 256,
+        "instances": 256,
+        "tris": 103672
+      },
+      {
+        "name": "root / landmarks-glass",
+        "draws": 2,
+        "instances": 5971,
+        "tris": 71652
+      },
+      {
+        "name": "root / expanded-tree-crowns",
+        "draws": 1,
+        "instances": 276,
+        "tris": 66240
+      },
+      {
+        "name": "unnamed:Mesh:IcosahedronGeometry:MeshStandardMaterial",
+        "draws": 9,
+        "instances": 3093,
+        "tris": 62820
+      },
+      {
+        "name": "root / expanded-trim-lintels:X2-dauphin__Z3-west:0",
+        "draws": 1,
+        "instances": 3749,
+        "tris": 44988
+      },
+      {
+        "name": "root / expanded-open-spaces-and-parks",
+        "draws": 1,
+        "instances": 1,
+        "tris": 40720
+      },
+      {
+        "name": "root / expanded-trim-lintels:X2-dauphin__Z2-corridor:1",
+        "draws": 1,
+        "instances": 3391,
+        "tris": 40692
+      },
+      {
+        "name": "root / expanded-trim-lintels:X2-dauphin__Z1-east:0",
+        "draws": 1,
+        "instances": 3153,
+        "tris": 37836
+      },
+      {
+        "name": "root / expanded-window-sashes:X2-dauphin__Z2-corridor:1",
+        "draws": 1,
+        "instances": 2787,
+        "tris": 33444
+      },
+      {
+        "name": "root / expanded-windows:X2-dauphin__Z3-west:0",
+        "draws": 1,
+        "instances": 2736,
+        "tris": 32832
+      },
+      {
+        "name": "ACTUAL-TECH-FREIRE-SCHOOL :: school-door",
+        "draws": 1,
+        "instances": 1,
+        "tris": 32519
+      },
+      {
+        "name": "expanded-roads-asphalt :: expanded-asphalt",
+        "draws": 1,
+        "instances": 2234,
+        "tris": 26808
+      },
+      {
+        "name": "root / expanded-trim-lintels:X1-north__Z1-east:0",
+        "draws": 1,
+        "instances": 2172,
+        "tris": 26064
+      },
+      {
+        "name": "expanded-sidewalks-concrete :: expanded-concrete",
+        "draws": 1,
+        "instances": 2140,
+        "tris": 25680
+      },
+      {
+        "name": "root / expanded-windows:X2-dauphin__Z1-east:0",
+        "draws": 1,
+        "instances": 1929,
+        "tris": 23148
+      }
+    ]
+  },
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+}

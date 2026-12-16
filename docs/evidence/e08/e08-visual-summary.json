@@ -1,0 +1,1595 @@
+{
+  "timestampUTC": "2026-12-16T07:17:01.656Z",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "resolution": "1280x720",
+  "errors": [],
+  "scenarios": {
+    "e08-rescue-day-w9": {
+      "frames": 96,
+      "meanDrawCalls": 2013,
+      "screenshots": [
+        "e08-rescue-day-w9-f035.png",
+        "e08-rescue-day-w9-f075.png"
+      ],
+      "video": "e08-rescue-day-w9.webm",
+      "lastStats": {
+        "evac": {
+          "active": true,
+          "isSecondary": true,
+          "phase": "escort",
+          "currentRun": 1,
+          "TOTAL_RUNS": 3,
+          "totalEscaped": 0,
+          "totalCrashed": 0,
+          "chopperPos": [
+            -28.04837457866455,
+            11.186666666666655,
+            11.335501255875425
+          ],
+          "landingPoint": [
+            12,
+            1,
+            10
+          ],
+          "secondsToTouchdown": null,
+          "departure": {
+            "active": false,
+            "visible": true
+          },
+          "aircraftId": "w9-evacuation-1",
+          "retirementReason": null,
+          "role": "evacuation",
+          "damage": 0,
+          "lastImpact": null,
+          "inPlayerView": true,
+          "pickupCompleted": true,
+          "boardedCount": 14,
+          "boardingCapacity": 14,
+          "takeoffAt": 28.066666666666354,
+          "direction": -1,
+          "departureZ": 12.5,
+          "attitude": [
+            0,
+            3.141592653589793,
+            0.05
+          ],
+          "yaw": 3.141592653589793,
+          "lightingMounts": {
+            "model": "chinook-tandem-rotor",
+            "navPort": [
+              1.45,
+              0.96,
+              -1.52
+            ],
+            "navStarboard": [
+              1.45,
+              0.96,
+              1.52
+            ],
+            "navAftWhite": [
+              -5.22,
+              3.35,
+              0
+            ],
+            "beaconUpperFwd": [
+              2.85,
+              2.54,
+              0
+            ],
+            "beaconUpperAft": [
+              -3.45,
+              3.98,
+              0
+            ],
+            "beaconBelly": [
+              0.35,
+              0.34,
+              0
+            ],
+            "landingLight": [
+              5.38,
+              1.02,
+              0
+            ]
+          },
+          "crashId": null,
+          "convoy": {
+            "anchorX": -114.92000000000087,
+            "slotOffsetX": 16,
+            "rate": 0.068
+          },
+          "lighting": {
+            "washVisible": true,
+            "washStrength": 0.539,
+            "washNight": 0.583,
+            "touchdownFlash": 0,
+            "liftoffFlash": 0,
+            "washPos": [
+              -27.848007870654712,
+              0.07,
+              12
+            ]
+          },
+          "isShieldActive": false,
+          "fleet": {
+            "clock": 25.766666666666485,
+            "started": true,
+            "completed": false,
+            "peak": 3,
+            "departurePeak": 0,
+            "release": {
+              "clock": 22.583333333333332,
+              "ids": [
+                "w9-evacuation-1",
+                "w9-evacuation-2",
+                "w9-evacuation-3"
+              ],
+              "direction": -1,
+              "span": 208,
+              "anchorX": -92,
+              "convoySpacingX": 20
+            },
+            "aircraft": [
+              {
+                "id": "w9-evacuation-1",
+                "role": "evacuation",
+                "index": 0,
+                "requiredGate": true,
+                "landingX": 0,
+                "delay": 0,
+                "threatInterval": 6,
+                "direction": -1,
+                "departureZ": 12.5,
+                "landingZ": 10,
+                "state": "live",
+                "outcome": null,
+                "flight": {
+                  "active": true,
+                  "isSecondary": true,
+                  "phase": "escort",
+                  "currentRun": 1,
+                  "TOTAL_RUNS": 1,
+                  "totalEscaped": 0,
+                  "totalCrashed": 0,
+                  "chopperPos": [
+                    -28.04837457866455,
+                    11.186666666666655,
+                    11.335501255875425
+                  ],
+                  "landingPoint": [
+                    12,
+                    1,
+                    10
+                  ],
+                  "secondsToTouchdown": null,
+                  "departure": {
+                    "active": false,
+                    "visible": true
+                  },
+                  "aircraftId": "w9-evacuation-1",
+                  "retirementReason": null,
+                  "role": "evacuation",
+                  "damage": 0,
+                  "lastImpact": null,
+                  "inPlayerView": true,
+                  "pickupCompleted": true,
+                  "boardedCount": 14,
+                  "boardingCapacity": 14,
+                  "takeoffAt": 28.066666666666354,
+                  "direction": -1,
+                  "departureZ": 12.5,
+                  "attitude": [
+                    0,
+                    3.141592653589793,
+                    0.05
+                  ],
+                  "yaw": 3.141592653589793,
+                  "lightingMounts": {
+                    "model": "chinook-tandem-rotor",
+                    "navPort": [
+                      1.45,
+                      0.96,
+                      -1.52
+                    ],
+                    "navStarboard": [
+                      1.45,
+                      0.96,
+                      1.52
+                    ],
+                    "navAftWhite": [
+                      -5.22,
+                      3.35,
+                      0
+                    ],
+                    "beaconUpperFwd": [
+                      2.85,
+                      2.54,
+                      0
+                    ],
+                    "beaconUpperAft": [
+                      -3.45,
+                      3.98,
+                      0
+                    ],
+                    "beaconBelly": [
+                      0.35,
+                      0.34,
+                      0
+                    ],
+                    "landingLight": [
+                      5.38,
+                      1.02,
+                      0
+                    ]
+                  },
+                  "crashId": null,
+                  "convoy": {
+                    "anchorX": -114.92000000000087,
+                    "slotOffsetX": 16,
+                    "rate": 0.068
+                  },
+                  "lighting": {
+                    "washVisible": true,
+                    "washStrength": 0.539,
+                    "washNight": 0.583,
+                    "touchdownFlash": 0,
+                    "liftoffFlash": 0,
+                    "washPos": [
+                      -27.848007870654712,
+                      0.07,
+                      12
+                    ]
+                  },
+                  "isShieldActive": false
+                }
+              },
+              {
+                "id": "w9-evacuation-2",
+                "role": "evacuation",
+                "index": 1,
+                "requiredGate": true,
+                "landingX": -104,
+                "delay": 5,
+                "threatInterval": 6,
+                "direction": -1,
+                "departureZ": 17,
+                "landingZ": 18,
+                "state": "live",
+                "outcome": null,
+                "flight": {
+                  "active": true,
+                  "isSecondary": true,
+                  "phase": "escort",
+                  "currentRun": 1,
+                  "TOTAL_RUNS": 1,
+                  "totalEscaped": 0,
+                  "totalCrashed": 0,
+                  "chopperPos": [
+                    -114.92000000000087,
+                    11.186666666666655,
+                    17.465799497649837
+                  ],
+                  "landingPoint": [
+                    -92,
+                    1,
+                    18
+                  ],
+                  "secondsToTouchdown": null,
+                  "departure": {
+                    "active": false,
+                    "visible": true
+                  },
+                  "aircraftId": "w9-evacuation-2",
+                  "retirementReason": null,
+                  "role": "evacuation",
+                  "damage": 0,
+                  "lastImpact": null,
+                  "inPlayerView": false,
+                  "pickupCompleted": true,
+                  "boardedCount": 14,
+                  "boardingCapacity": 14,
+                  "takeoffAt": 28.066666666666354,
+                  "direction": -1,
+                  "departureZ": 17,
+                  "attitude": [
+                    0,
+                    3.141592653589793,
+                    0.05
+                  ],
+                  "yaw": 3.141592653589793,
+                  "lightingMounts": {
+                    "model": "chinook-tandem-rotor",
+                    "navPort": [
+                      1.45,
+                      0.96,
+                      -1.52
+                    ],
+                    "navStarboard": [
+                      1.45,
+                      0.96,
+                      1.52
+                    ],
+                    "navAftWhite": [
+                      -5.22,
+                      3.35,
+                      0
+                    ],
+                    "beaconUpperFwd": [
+                      2.85,
+                      2.54,
+                      0
+                    ],
+                    "beaconUpperAft": [
+                      -3.45,
+                      3.98,
+                      0
+                    ],
+                    "beaconBelly": [
+                      0.35,
+                      0.34,
+                      0
+                    ],
+                    "landingLight": [
+                      5.38,
+                      1.02,
+                      0
+                    ]
+                  },
+                  "crashId": null,
+                  "convoy": {
+                    "anchorX": -114.92000000000087,
+                    "slotOffsetX": 0,
+                    "rate": 0.068
+                  },
+                  "lighting": {
+                    "washVisible": true,
+                    "washStrength": 0.539,
+                    "washNight": 0.583,
+                    "touchdownFlash": 0,
+                    "liftoffFlash": 0,
+                    "washPos": [
+                      -114.80000000000086,
+                      0.07,
+                      17.467666427009917
+                    ]
+                  },
+                  "isShieldActive": false
+                }
+              },
+              {
+                "id": "w9-support-2",
+                "role": "support",
+                "index": 1,
+                "requiredGate": false,
+                "landingX": -72,
+                "delay": 9,
+                "threatInterval": 6,
+                "direction": -1,
+                "departureZ": 11.5,
+                "landingZ": 18,
+                "state": "live",
+                "outcome": null,
+                "flight": {
+                  "active": true,
+                  "isSecondary": true,
+                  "phase": "escort",
+                  "currentRun": 1,
+                  "TOTAL_RUNS": 1,
+                  "totalEscaped": 0,
+                  "totalCrashed": 0,
+                  "chopperPos": [
+                    -120.4222734683156,
+                    16.89818786965612,
+                    12.125772465162104
+                  ],
+                  "landingPoint": [
+                    -60,
+                    1.5,
+                    18
+                  ],
+                  "secondsToTouchdown": null,
+                  "departure": {
+                    "active": false,
+                    "visible": true
+                  },
+                  "aircraftId": "w9-support-2",
+                  "retirementReason": null,
+                  "role": "support",
+                  "damage": 0,
+                  "lastImpact": null,
+                  "inPlayerView": false,
+                  "pickupCompleted": false,
+                  "boardedCount": 0,
+                  "boardingCapacity": 0,
+                  "takeoffAt": 28.066666666666354,
+                  "direction": -1,
+                  "departureZ": 11.5,
+                  "attitude": [
+                    0,
+                    3.141592653589793,
+                    0.05
+                  ],
+                  "yaw": 3.141592653589793,
+                  "lightingMounts": {
+                    "model": "utility-single-rotor",
+                    "navPort": [
+                      -4.85,
+                      0.32,
+                      -1.04
+                    ],
+                    "navStarboard": [
+                      -4.85,
+                      0.32,
+                      1.04
+                    ],
+                    "navAftWhite": [
+                      -5.96,
+                      1.08,
+                      0
+                    ],
+                    "beaconUpper": [
+                      -5.65,
+                      1.63,
+                      0
+                    ],
+                    "beaconBelly": [
+                      -1.65,
+                      -0.46,
+                      0
+                    ],
+                    "whiteStrobe": [
+                      -2.35,
+                      0.5,
+                      0
+                    ],
+                    "searchlightMount": [
+                      1.35,
+                      -0.62,
+                      0
+                    ]
+                  },
+                  "crashId": null,
+                  "convoy": null,
+                  "lighting": {
+                    "washVisible": true,
+                    "washStrength": 0.415,
+                    "washNight": 0.583,
+                    "touchdownFlash": 0,
+                    "liftoffFlash": 0,
+                    "washPos": [
+                      -120.26208989159923,
+                      0.07,
+                      12.13086453797433
+                    ]
+                  },
+                  "isShieldActive": false
+                }
+              },
+              {
+                "id": "w9-evacuation-3",
+                "role": "evacuation",
+                "index": 2,
+                "requiredGate": true,
+                "landingX": 104,
+                "delay": 10,
+                "threatInterval": 6,
+                "direction": -1,
+                "departureZ": 21.5,
+                "landingZ": 18,
+                "state": "live",
+                "outcome": null,
+                "flight": {
+                  "active": true,
+                  "isSecondary": true,
+                  "phase": "escort",
+                  "currentRun": 1,
+                  "TOTAL_RUNS": 1,
+                  "totalEscaped": 0,
+                  "totalCrashed": 0,
+                  "chopperPos": [
+                    58.82325084267177,
+                    11.186666666666655,
+                    19.869701758225602
+                  ],
+                  "landingPoint": [
+                    116,
+                    1,
+                    18
+                  ],
+                  "secondsToTouchdown": null,
+                  "departure": {
+                    "active": false,
+                    "visible": true
+                  },
+                  "aircraftId": "w9-evacuation-3",
+                  "retirementReason": null,
+                  "role": "evacuation",
+                  "damage": 0,
+                  "lastImpact": null,
+                  "inPlayerView": true,
+                  "pickupCompleted": true,
+                  "boardedCount": 14,
+                  "boardingCapacity": 14,
+                  "takeoffAt": 28.066666666666354,
+                  "direction": -1,
+                  "departureZ": 21.5,
+                  "attitude": [
+                    0,
+                    3.141592653589793,
+                    0.05
+                  ],
+                  "yaw": 3.141592653589793,
+                  "lightingMounts": {
+                    "model": "chinook-tandem-rotor",
+                    "navPort": [
+                      1.45,
+                      0.96,
+                      -1.52
+                    ],
+                    "navStarboard": [
+                      1.45,
+                      0.96,
+                      1.52
+                    ],
+                    "navAftWhite": [
+                      -5.22,
+                      3.35,
+                      0
+                    ],
+                    "beaconUpperFwd": [
+                      2.85,
+                      2.54,
+                      0
+                    ],
+                    "beaconUpperAft": [
+                      -3.45,
+                      3.98,
+                      0
+                    ],
+                    "beaconBelly": [
+                      0.35,
+                      0.34,
+                      0
+                    ],
+                    "landingLight": [
+                      5.38,
+                      1.02,
+                      0
+                    ]
+                  },
+                  "crashId": null,
+                  "convoy": {
+                    "anchorX": -114.92000000000087,
+                    "slotOffsetX": 32,
+                    "rate": 0.068
+                  },
+                  "lighting": {
+                    "washVisible": true,
+                    "washStrength": 0.539,
+                    "washNight": 0.583,
+                    "touchdownFlash": 0,
+                    "liftoffFlash": 0,
+                    "washPos": [
+                      59.10398425869144,
+                      0.07,
+                      19.86316750546532
+                    ]
+                  },
+                  "isShieldActive": false
+                }
+              }
+            ],
+            "required": 3,
+            "escaped": 0,
+            "crashed": 0,
+            "aborted": 0,
+            "supportEscaped": 0,
+            "supportCrashed": 0
+          },
+          "events": [
+            {
+              "event": "ingress",
+              "clock": 0,
+              "id": "w9-evacuation-1",
+              "role": "evacuation"
+            },
+            {
+              "event": "ingress",
+              "clock": 5.016666666666654,
+              "id": "w9-evacuation-2",
+              "role": "evacuation"
+            },
+            {
+              "event": "ingress",
+              "clock": 9.000000000000027,
+              "id": "w9-support-2",
+              "role": "support"
+            },
+            {
+              "event": "ingress",
+              "clock": 10.000000000000076,
+              "id": "w9-evacuation-3",
+              "role": "evacuation"
+            },
+            {
+              "event": "formation-takeoff",
+              "clock": 22.583333333333332,
+              "ids": [
+                "w9-evacuation-1",
+                "w9-evacuation-2",
+                "w9-evacuation-3"
+              ],
+              "direction": -1,
+              "span": 208,
+              "anchorX": -92,
+              "convoySpacingX": 20
+            }
+          ],
+          "supportStats": {
+            "assists": 0,
+            "interceptions": 0,
+            "firesSuppressed": 0
+          }
+        },
+        "draws": 2112
+      }
+    },
+    "e08-rescue-tanks-night-w12": {
+      "frames": 108,
+      "meanDrawCalls": 2325,
+      "screenshots": [
+        "e08-rescue-tanks-night-w12-f045.png",
+        "e08-rescue-tanks-night-w12-f090.png"
+      ],
+      "video": "e08-rescue-tanks-night-w12.webm",
+      "lastStats": {
+        "evac": {
+          "active": true,
+          "isSecondary": true,
+          "phase": "ready",
+          "currentRun": 1,
+          "TOTAL_RUNS": 4,
+          "totalEscaped": 0,
+          "totalCrashed": 0,
+          "chopperPos": [
+            4,
+            1,
+            10
+          ],
+          "landingPoint": [
+            4,
+            1,
+            10
+          ],
+          "secondsToTouchdown": null,
+          "departure": {
+            "active": false,
+            "visible": true
+          },
+          "aircraftId": "w12-evacuation-1",
+          "retirementReason": null,
+          "role": "evacuation",
+          "damage": 0,
+          "lastImpact": null,
+          "inPlayerView": true,
+          "pickupCompleted": true,
+          "boardedCount": 14,
+          "boardingCapacity": 14,
+          "takeoffAt": null,
+          "direction": 1,
+          "departureZ": 10.25,
+          "attitude": [
+            0,
+            0,
+            5.0989850078831813e-17
+          ],
+          "yaw": 0,
+          "lightingMounts": {
+            "model": "chinook-tandem-rotor",
+            "navPort": [
+              1.45,
+              0.96,
+              -1.52
+            ],
+            "navStarboard": [
+              1.45,
+              0.96,
+              1.52
+            ],
+            "navAftWhite": [
+              -5.22,
+              3.35,
+              0
+            ],
+            "beaconUpperFwd": [
+              2.85,
+              2.54,
+              0
+            ],
+            "beaconUpperAft": [
+              -3.45,
+              3.98,
+              0
+            ],
+            "beaconBelly": [
+              0.35,
+              0.34,
+              0
+            ],
+            "landingLight": [
+              5.38,
+              1.02,
+              0
+            ]
+          },
+          "crashId": null,
+          "convoy": null,
+          "lighting": {
+            "washVisible": true,
+            "washStrength": 0.67,
+            "washNight": 0.88,
+            "touchdownFlash": 0,
+            "liftoffFlash": 0,
+            "washPos": [
+              4,
+              0.07,
+              12
+            ]
+          },
+          "isShieldActive": false,
+          "fleet": {
+            "clock": 18.50000000000023,
+            "started": true,
+            "completed": false,
+            "peak": 4,
+            "departurePeak": 0,
+            "release": null,
+            "aircraft": [
+              {
+                "id": "w12-evacuation-1",
+                "role": "evacuation",
+                "index": 0,
+                "requiredGate": true,
+                "landingX": 16,
+                "delay": 0,
+                "threatInterval": 6,
+                "direction": 1,
+                "departureZ": 10.25,
+                "landingZ": 10,
+                "state": "live",
+                "outcome": null,
+                "flight": {
+                  "active": true,
+                  "isSecondary": true,
+                  "phase": "ready",
+                  "currentRun": 1,
+                  "TOTAL_RUNS": 1,
+                  "totalEscaped": 0,
+                  "totalCrashed": 0,
+                  "chopperPos": [
+                    4,
+                    1,
+                    10
+                  ],
+                  "landingPoint": [
+                    4,
+                    1,
+                    10
+                  ],
+                  "secondsToTouchdown": null,
+                  "departure": {
+                    "active": false,
+                    "visible": true
+                  },
+                  "aircraftId": "w12-evacuation-1",
+                  "retirementReason": null,
+                  "role": "evacuation",
+                  "damage": 0,
+                  "lastImpact": null,
+                  "inPlayerView": true,
+                  "pickupCompleted": true,
+                  "boardedCount": 14,
+                  "boardingCapacity": 14,
+                  "takeoffAt": null,
+                  "direction": 1,
+                  "departureZ": 10.25,
+                  "attitude": [
+                    0,
+                    0,
+                    5.0989850078831813e-17
+                  ],
+                  "yaw": 0,
+                  "lightingMounts": {
+                    "model": "chinook-tandem-rotor",
+                    "navPort": [
+                      1.45,
+                      0.96,
+                      -1.52
+                    ],
+                    "navStarboard": [
+                      1.45,
+                      0.96,
+                      1.52
+                    ],
+                    "navAftWhite": [
+                      -5.22,
+                      3.35,
+                      0
+                    ],
+                    "beaconUpperFwd": [
+                      2.85,
+                      2.54,
+                      0
+                    ],
+                    "beaconUpperAft": [
+                      -3.45,
+                      3.98,
+                      0
+                    ],
+                    "beaconBelly": [
+                      0.35,
+                      0.34,
+                      0
+                    ],
+                    "landingLight": [
+                      5.38,
+                      1.02,
+                      0
+                    ]
+                  },
+                  "crashId": null,
+                  "convoy": null,
+                  "lighting": {
+                    "washVisible": true,
+                    "washStrength": 0.67,
+                    "washNight": 0.88,
+                    "touchdownFlash": 0,
+                    "liftoffFlash": 0,
+                    "washPos": [
+                      4,
+                      0.07,
+                      12
+                    ]
+                  },
+                  "isShieldActive": false
+                }
+              },
+              {
+                "id": "w12-evacuation-2",
+                "role": "evacuation",
+                "index": 1,
+                "requiredGate": true,
+                "landingX": -104,
+                "delay": 5,
+                "threatInterval": 6,
+                "direction": 1,
+                "departureZ": 14.75,
+                "landingZ": 18,
+                "state": "live",
+                "outcome": null,
+                "flight": {
+                  "active": true,
+                  "isSecondary": true,
+                  "phase": "ready",
+                  "currentRun": 1,
+                  "TOTAL_RUNS": 1,
+                  "totalEscaped": 0,
+                  "totalCrashed": 0,
+                  "chopperPos": [
+                    -116,
+                    1,
+                    18
+                  ],
+                  "landingPoint": [
+                    -116,
+                    1,
+                    18
+                  ],
+                  "secondsToTouchdown": null,
+                  "departure": {
+                    "active": false,
+                    "visible": true
+                  },
+                  "aircraftId": "w12-evacuation-2",
+                  "retirementReason": null,
+                  "role": "evacuation",
+                  "damage": 0,
+                  "lastImpact": null,
+                  "inPlayerView": false,
+                  "pickupCompleted": true,
+                  "boardedCount": 14,
+                  "boardingCapacity": 14,
+                  "takeoffAt": null,
+                  "direction": 1,
+                  "departureZ": 14.75,
+                  "attitude": [
+                    0,
+                    0,
+                    5.0989850078831813e-17
+                  ],
+                  "yaw": 0,
+                  "lightingMounts": {
+                    "model": "chinook-tandem-rotor",
+                    "navPort": [
+                      1.45,
+                      0.96,
+                      -1.52
+                    ],
+                    "navStarboard": [
+                      1.45,
+                      0.96,
+                      1.52
+                    ],
+                    "navAftWhite": [
+                      -5.22,
+                      3.35,
+                      0
+                    ],
+                    "beaconUpperFwd": [
+                      2.85,
+                      2.54,
+                      0
+                    ],
+                    "beaconUpperAft": [
+                      -3.45,
+                      3.98,
+                      0
+                    ],
+                    "beaconBelly": [
+                      0.35,
+                      0.34,
+                      0
+                    ],
+                    "landingLight": [
+                      5.38,
+                      1.02,
+                      0
+                    ]
+                  },
+                  "crashId": null,
+                  "convoy": null,
+                  "lighting": {
+                    "washVisible": true,
+                    "washStrength": 0.67,
+                    "washNight": 0.88,
+                    "touchdownFlash": 0,
+                    "liftoffFlash": 0,
+                    "washPos": [
+                      -116,
+                      0.07,
+                      18
+                    ]
+                  },
+                  "isShieldActive": false
+                }
+              },
+              {
+                "id": "w12-support-2",
+                "role": "support",
+                "index": 1,
+                "requiredGate": false,
+                "landingX": -72,
+                "delay": 9,
+                "threatInterval": 6,
+                "direction": -1,
+                "departureZ": 11.5,
+                "landingZ": 18,
+                "state": "live",
+                "outcome": null,
+                "flight": {
+                  "active": true,
+                  "isSecondary": true,
+                  "phase": "approach",
+                  "currentRun": 1,
+                  "TOTAL_RUNS": 1,
+                  "totalEscaped": 0,
+                  "totalCrashed": 0,
+                  "chopperPos": [
+                    -59.47449882302874,
+                    1.5899347651863565,
+                    18
+                  ],
+                  "landingPoint": [
+                    -60,
+                    1.5,
+                    18
+                  ],
+                  "secondsToTouchdown": 0.3420050173077893,
+                  "departure": {
+                    "active": false,
+                    "visible": true
+                  },
+                  "aircraftId": "w12-support-2",
+                  "retirementReason": null,
+                  "role": "support",
+                  "damage": 0,
+                  "lastImpact": null,
+                  "inPlayerView": true,
+                  "pickupCompleted": false,
+                  "boardedCount": 0,
+                  "boardingCapacity": 0,
+                  "takeoffAt": null,
+                  "direction": -1,
+                  "departureZ": 11.5,
+                  "attitude": [
+                    0,
+                    3.141592653589793,
+                    -0.021584402986338045
+                  ],
+                  "yaw": 3.141592653589793,
+                  "lightingMounts": {
+                    "model": "utility-single-rotor",
+                    "navPort": [
+                      -4.85,
+                      0.32,
+                      -1.04
+                    ],
+                    "navStarboard": [
+                      -4.85,
+                      0.32,
+                      1.04
+                    ],
+                    "navAftWhite": [
+                      -5.96,
+                      1.08,
+                      0
+                    ],
+                    "beaconUpper": [
+                      -5.65,
+                      1.63,
+                      0
+                    ],
+                    "beaconBelly": [
+                      -1.65,
+                      -0.46,
+                      0
+                    ],
+                    "whiteStrobe": [
+                      -2.35,
+                      0.5,
+                      0
+                    ],
+                    "searchlightMount": [
+                      1.35,
+                      -0.62,
+                      0
+                    ]
+                  },
+                  "crashId": null,
+                  "convoy": null,
+                  "lighting": {
+                    "washVisible": true,
+                    "washStrength": 0.813,
+                    "washNight": 0.88,
+                    "touchdownFlash": 0,
+                    "liftoffFlash": 0,
+                    "washPos": [
+                      -60,
+                      0.07,
+                      18
+                    ]
+                  },
+                  "isShieldActive": false
+                }
+              },
+              {
+                "id": "w12-evacuation-3",
+                "role": "evacuation",
+                "index": 2,
+                "requiredGate": true,
+                "landingX": 104,
+                "delay": 10,
+                "threatInterval": 6,
+                "direction": 1,
+                "departureZ": 19.25,
+                "landingZ": 14,
+                "state": "live",
+                "outcome": null,
+                "flight": {
+                  "active": true,
+                  "isSecondary": true,
+                  "phase": "approach",
+                  "currentRun": 1,
+                  "TOTAL_RUNS": 1,
+                  "totalEscaped": 0,
+                  "totalCrashed": 0,
+                  "chopperPos": [
+                    10.00206900323957,
+                    10.646815411383578,
+                    14
+                  ],
+                  "landingPoint": [
+                    92,
+                    1,
+                    14
+                  ],
+                  "secondsToTouchdown": 5.995778289340372,
+                  "departure": {
+                    "active": false,
+                    "visible": true
+                  },
+                  "aircraftId": "w12-evacuation-3",
+                  "retirementReason": null,
+                  "role": "evacuation",
+                  "damage": 0,
+                  "lastImpact": null,
+                  "inPlayerView": true,
+                  "pickupCompleted": false,
+                  "boardedCount": 0,
+                  "boardingCapacity": 14,
+                  "takeoffAt": null,
+                  "direction": 1,
+                  "departureZ": 19.25,
+                  "attitude": [
+                    0,
+                    0,
+                    0.022900590149146003
+                  ],
+                  "yaw": 0,
+                  "lightingMounts": {
+                    "model": "chinook-tandem-rotor",
+                    "navPort": [
+                      1.45,
+                      0.96,
+                      -1.52
+                    ],
+                    "navStarboard": [
+                      1.45,
+                      0.96,
+                      1.52
+                    ],
+                    "navAftWhite": [
+                      -5.22,
+                      3.35,
+                      0
+                    ],
+                    "beaconUpperFwd": [
+                      2.85,
+                      2.54,
+                      0
+                    ],
+                    "beaconUpperAft": [
+                      -3.45,
+                      3.98,
+                      0
+                    ],
+                    "beaconBelly": [
+                      0.35,
+                      0.34,
+                      0
+                    ],
+                    "landingLight": [
+                      5.38,
+                      1.02,
+                      0
+                    ]
+                  },
+                  "crashId": null,
+                  "convoy": null,
+                  "lighting": {
+                    "washVisible": true,
+                    "washStrength": 0.598,
+                    "washNight": 0.88,
+                    "touchdownFlash": 0,
+                    "liftoffFlash": 0,
+                    "washPos": [
+                      92,
+                      0.07,
+                      14
+                    ]
+                  },
+                  "isShieldActive": false
+                }
+              },
+              {
+                "id": "w12-support-3",
+                "role": "support",
+                "index": 2,
+                "requiredGate": false,
+                "landingX": 136,
+                "delay": 14,
+                "threatInterval": 6,
+                "direction": 1,
+                "departureZ": 22.5,
+                "landingZ": 18,
+                "state": "live",
+                "outcome": null,
+                "flight": {
+                  "active": true,
+                  "isSecondary": true,
+                  "phase": "approach",
+                  "currentRun": 1,
+                  "TOTAL_RUNS": 1,
+                  "totalEscaped": 0,
+                  "totalCrashed": 0,
+                  "chopperPos": [
+                    -73.78918212115673,
+                    22.086220996283657,
+                    18
+                  ],
+                  "landingPoint": [
+                    124,
+                    1.5,
+                    18
+                  ],
+                  "secondsToTouchdown": 11.547907215838446,
+                  "departure": {
+                    "active": false,
+                    "visible": true
+                  },
+                  "aircraftId": "w12-support-3",
+                  "retirementReason": null,
+                  "role": "support",
+                  "damage": 0,
+                  "lastImpact": null,
+                  "inPlayerView": true,
+                  "pickupCompleted": false,
+                  "boardedCount": 0,
+                  "boardingCapacity": 0,
+                  "takeoffAt": null,
+                  "direction": 1,
+                  "departureZ": 22.5,
+                  "attitude": [
+                    0,
+                    0,
+                    -0.05
+                  ],
+                  "yaw": 0,
+                  "lightingMounts": {
+                    "model": "utility-single-rotor",
+                    "navPort": [
+                      -4.85,
+                      0.32,
+                      -1.04
+                    ],
+                    "navStarboard": [
+                      -4.85,
+                      0.32,
+                      1.04
+                    ],
+                    "navAftWhite": [
+                      -5.96,
+                      1.08,
+                      0
+                    ],
+                    "beaconUpper": [
+                      -5.65,
+                      1.63,
+                      0
+                    ],
+                    "beaconBelly": [
+                      -1.65,
+                      -0.46,
+                      0
+                    ],
+                    "whiteStrobe": [
+                      -2.35,
+                      0.5,
+                      0
+                    ],
+                    "searchlightMount": [
+                      1.35,
+                      -0.62,
+                      0
+                    ]
+                  },
+                  "crashId": null,
+                  "convoy": null,
+                  "lighting": {
+                    "washVisible": true,
+                    "washStrength": 0.328,
+                    "washNight": 0.88,
+                    "touchdownFlash": 0,
+                    "liftoffFlash": 0,
+                    "washPos": [
+                      124,
+                      0.07,
+                      18
+                    ]
+                  },
+                  "isShieldActive": false
+                }
+              },
+              {
+                "id": "w12-evacuation-4",
+                "role": "evacuation",
+                "index": 3,
+                "requiredGate": true,
+                "landingX": -268,
+                "delay": 15,
+                "threatInterval": 6,
+                "direction": 1,
+                "departureZ": 23.75,
+                "landingZ": 18,
+                "state": "live",
+                "outcome": null,
+                "flight": {
+                  "active": true,
+                  "isSecondary": true,
+                  "phase": "approach",
+                  "currentRun": 1,
+                  "TOTAL_RUNS": 1,
+                  "totalEscaped": 0,
+                  "totalCrashed": 0,
+                  "chopperPos": [
+                    -291.2261105925927,
+                    6.5071485925926424,
+                    18
+                  ],
+                  "landingPoint": [
+                    -280,
+                    1,
+                    18
+                  ],
+                  "secondsToTouchdown": 1.483333333333341,
+                  "departure": {
+                    "active": false,
+                    "visible": true
+                  },
+                  "aircraftId": "w12-evacuation-4",
+                  "retirementReason": null,
+                  "role": "evacuation",
+                  "damage": 0,
+                  "lastImpact": null,
+                  "inPlayerView": false,
+                  "pickupCompleted": false,
+                  "boardedCount": 0,
+                  "boardingCapacity": 14,
+                  "takeoffAt": null,
+                  "direction": 1,
+                  "departureZ": 23.75,
+                  "attitude": [
+                    0,
+                    0,
+                    0.07896828581591189
+                  ],
+                  "yaw": 0,
+                  "lightingMounts": {
+                    "model": "chinook-tandem-rotor",
+                    "navPort": [
+                      1.45,
+                      0.96,
+                      -1.52
+                    ],
+                    "navStarboard": [
+                      1.45,
+                      0.96,
+                      1.52
+                    ],
+                    "navAftWhite": [
+                      -5.22,
+                      3.35,
+                      0
+                    ],
+                    "beaconUpperFwd": [
+                      2.85,
+                      2.54,
+                      0
+                    ],
+                    "beaconUpperAft": [
+                      -3.45,
+                      3.98,
+                      0
+                    ],
+                    "beaconBelly": [
+                      0.35,
+                      0.34,
+                      0
+                    ],
+                    "landingLight": [
+                      5.38,
+                      1.02,
+                      0
+                    ]
+                  },
+                  "crashId": null,
+                  "convoy": null,
+                  "lighting": {
+                    "washVisible": true,
+                    "washStrength": 0.694,
+                    "washNight": 0.88,
+                    "touchdownFlash": 0,
+                    "liftoffFlash": 0,
+                    "washPos": [
+                      -280,
+                      0.07,
+                      18
+                    ]
+                  },
+                  "isShieldActive": false
+                }
+              }
+            ],
+            "required": 4,
+            "escaped": 0,
+            "crashed": 0,
+            "aborted": 0,
+            "supportEscaped": 0,
+            "supportCrashed": 0
+          },
+          "events": [
+            {
+              "event": "ingress",
+              "clock": 0,
+              "id": "w12-evacuation-1",
+              "role": "evacuation"
+            },
+            {
+              "event": "ingress",
+              "clock": 5.016666666666654,
+              "id": "w12-evacuation-2",
+              "role": "evacuation"
+            },
+            {
+              "event": "ingress",
+              "clock": 9.000000000000027,
+              "id": "w12-support-2",
+              "role": "support"
+            },
+            {
+              "event": "ingress",
+              "clock": 10.000000000000076,
+              "id": "w12-evacuation-3",
+              "role": "evacuation"
+            },
+            {
+              "event": "ingress",
+              "clock": 14.000000000000275,
+              "id": "w12-support-3",
+              "role": "support"
+            },
+            {
+              "event": "ingress",
+              "clock": 15.000000000000325,
+              "id": "w12-evacuation-4",
+              "role": "evacuation"
+            }
+          ],
+          "supportStats": {
+            "assists": 0,
+            "interceptions": 0,
+            "firesSuppressed": 0
+          }
+        },
+        "military": {
+          "batteries": 8,
+          "tanks": 6,
+          "rocketArrays": 2,
+          "homingBatteries": 2,
+          "missiles": 2,
+          "wrecks": 0,
+          "searchlights": 8
+        },
+        "draws": 2467
+      }
+    },
+    "e08-police-drones-w7": {
+      "frames": 84,
+      "meanDrawCalls": 2054,
+      "screenshots": [
+        "e08-police-drones-w7-f024.png",
+        "e08-police-drones-w7-f060.png"
+      ],
+      "video": "e08-police-drones-w7.webm",
+      "lastStats": {
+        "drones": {
+          "wave": 7,
+          "active": 3,
+          "states": [
+            {
+              "id": 1,
+              "state": "pursuit",
+              "x": -13.47,
+              "y": 17.15,
+              "z": 17,
+              "charge": 0
+            },
+            {
+              "id": 2,
+              "state": "pursuit",
+              "x": 1.53,
+              "y": 19.02,
+              "z": 13.2,
+              "charge": 0
+            },
+            {
+              "id": 3,
+              "state": "disengage",
+              "x": 59.5,
+              "y": 44.15,
+              "z": 16.48,
+              "charge": 0
+            }
+          ],
+          "interceptions": 3,
+          "shocks": 14,
+          "crashed": 0,
+          "evasions": 0
+        },
+        "helis": 1,
+        "draws": 2175
+      }
+    },
+    "e08-gunships-fighters-bg-w15": {
+      "frames": 108,
+      "meanDrawCalls": 2775,
+      "screenshots": [
+        "e08-gunships-fighters-bg-w15-f030.png",
+        "e08-gunships-fighters-bg-w15-f084.png"
+      ],
+      "video": "e08-gunships-fighters-bg-w15.webm",
+      "lastStats": {
+        "gunships": {
+          "wave": 15,
+          "active": 2,
+          "crashing": 0,
+          "crashed": 0,
+          "rockets": 0,
+          "interceptions": 4,
+          "totalCrashes": 0,
+          "totalDisrupted": 0,
+          "units": [
+            {
+              "id": 1,
+              "hp": 7,
+              "crashing": false,
+              "crashed": false,
+              "gasHit": false,
+              "disorientTime": 0,
+              "x": 25.48,
+              "y": 34.46,
+              "z": 13.27
+            },
+            {
+              "id": 2,
+              "hp": 7,
+              "crashing": false,
+              "crashed": false,
+              "gasHit": false,
+              "disorientTime": 0,
+              "x": 44.81,
+              "y": 32.86,
+              "z": 11.58
+            }
+          ]
+        },
+        "bg": {
+          "active": true,
+          "nonAuthoritative": true,
+          "fighters": 8,
+          "gunships": 5,
+          "tanks": 6,
+          "meteors": 9,
+          "fireballs": 3,
+          "smoke": 80,
+          "debris": 38,
+          "fires": 12,
+          "totalShootdowns": 15,
+          "totalVehicleDestructions": 0,
+          "totalInterceptions": 3,
+          "drawCalls": 9
+        },
+        "draws": 2935
+      }
+    },
+    "e08-orbital-w15": {
+      "frames": 84,
+      "meanDrawCalls": 722,
+      "screenshots": [
+        "e08-orbital-w15-f025.png",
+        "e08-orbital-w15-f065.png"
+      ],
+      "video": "e08-orbital-w15.webm",
+      "lastStats": {
+        "orbital": {
+          "satellitesActive": 12,
+          "orbitalCraftActive": 4,
+          "rocketVehicles": 2,
+          "spacecraftGunships": 2,
+          "orbitalProjectiles": 5
+        },
+        "draws": 671
+      }
+    }
+  }
+}

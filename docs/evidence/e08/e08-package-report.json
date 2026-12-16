@@ -1,0 +1,13 @@
+{
+  "archive": "Dragon-Defense-5.5.0-integration.13-2dfadd6ddf06.zip",
+  "sha256": "f72564f5b111ea13db827a8d1d6c6eeea5292628e3257b4a7878e4fe738fc8a0",
+  "bytes": 41721900,
+  "files": 540,
+  "version": "5.5.0-integration.13",
+  "build": "preview13-c02-combined01-rc174-e07-aerial-guardian07",
+  "commit": "2dfadd6ddf062c6fd45c1e1b3c18ee771b76a877",
+  "extractedRoot": "C:\\Users\\Tech-Erin\\.gemini\\antigravity\\brain\\e2141253-41d1-48f6-bff9-77339efd605c\\deliverables\\e08-game-final",
+  "primaryLauncher": "PLAY-DRAGON-DEFENSE.cmd",
+  "integrityPassed": true,
+  "releaseCertified": false
+}
