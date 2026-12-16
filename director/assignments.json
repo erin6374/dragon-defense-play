@@ -4250,7 +4250,7 @@
         },
         {
           "worker": "Antigravity",
-          "role": "Owner-authorized sole Evaluation08 narrative campaign and isolated candidate-consolidation writer under #7782879770; manual activation and exclusive-writer acknowledgment required; DD00 retains release gate."
+          "role": "Owner-designated new local Antigravity sole E08 campaign/consolidation executor; original remote integration session held; separate remote rubble/utility scope unaffected; acknowledgment pending. DD00 retains release gate."
         }
       ],
       "reserve_policy": "All other workers and independent projects paused from routine activation; preserve code, conversations, exact ownership and unfinished queues. Existing tasks that are running are not remotely terminated by this policy. DD00 may propose targeted activation when justified by release-critical deliverable and available resources; owner activation required. No standing automatic resumption.",
@@ -5275,6 +5275,20 @@
         },
         "delivery": "Actual 17-wave progression and all E08-NARRATIVE-17 acceptance, including chapter gates, 1/2/3/4 real rescues W9-12, military and orbital stages, true completion/retry, input parity; mandatory rubble/utility fixes; staged exact-source commits and executed tests, matched native recording off/on evidence, cumulative chapter-indexed video and single-launcher Windows package. Publish actual checks and blockers on issue #8; distinguish worker-reported from independently verified.",
         "activation": "Owner must activate Antigravity session manually; registry and issue authorization are not external execution or GitHub permissions changes."
+      },
+      "e08_local_executor_replacement_20261216": {
+        "id": "E08-NARRATIVE-17-LOCAL",
+        "date_et": "2026-12-16",
+        "owner_report": "Owner reports original Antigravity session is on inaccessible computer, local Antigravity resources available, and replacement assignment posted.",
+        "precedence": "Amends #7782879770 executor designation only; all scope, acceptance and protected refs remain.",
+        "incoming": "Owner-designated new local Antigravity session; sole E08 campaign implementation and isolated candidate-consolidation executor. Do not impersonate prior session.",
+        "outgoing": "Original remote final-quality Antigravity session held from further E08 integration writes; actual cessation not independently confirmed. Other remote rubble/utility worker remains within existing isolated scope.",
+        "base_branch": "work/evaluation08-ag-final-quality",
+        "base_sha": "95c9055f57d6f1122d790fefe83aded32ac06490",
+        "branch_policy": "Prefer dedicated successor work/evaluation08-ag-local-integration from exact base, or verified existing local successor; preserve prior branch; no competing writer or canonical promotion.",
+        "activation": "Owner reports dispatch posted; worker acknowledgment, actual environment, exact branch/HEAD and exclusive authority verification pending. Hold conflicting writes if any concurrent integration executor detected.",
+        "unaffected": "DD04 #7470560751 isolated fragmentation; DD03 read-only E08; remote rubble/utility isolated; DD00 release acceptance; DD20 reserve.",
+        "delivery": "Follow E08-NARRATIVE-17 and transfer acceptance in full, publish staged source and actual tests, cumulative video and single-launcher Windows package; do not wait on independent contributions."
       }
     }
   },
