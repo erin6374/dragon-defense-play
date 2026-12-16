@@ -4230,7 +4230,7 @@
       "status": "active",
       "revision": "v3-014",
       "owner_approval": "Owner approved consolidation and suspension of all five scheduled tasks in successor Director conversation on 2026-12-11.",
-      "precedence": "V3 controls activation and resource allocation over older instructions. V2 handbook remains standing authority and continuity reference except conflicting activation instructions. Existing branch ownership, claims, read-only restrictions, resource holds, rollback and acceptance gates unchanged. No authority transfers or merges.",
+      "precedence": "V3 controls activation and resource allocation over older instructions. V2 handbook remains standing authority and continuity reference except conflicting activation instructions. Existing branch ownership, claims, read-only restrictions, resource holds, rollback and acceptance gates unchanged. No authority transfers or merges. Exception: owner-approved Evaluation08 authority transfer #7782879770 supersedes earlier conflicting DD03/Antigravity writer restrictions within E08 only; see e08_owner_authority_transfer_20261216.",
       "active_roster": [
         {
           "worker": "DD-00",
@@ -4238,7 +4238,7 @@
         },
         {
           "worker": "DD-03",
-          "role": "Sole routine Codex developer, canonical integration and playable delivery; owner-confirmed quota and activation required"
+          "role": "Sole routine Codex developer, canonical integration and playable delivery; owner-confirmed quota and activation required; E08 campaign/consolidation source writes suspended under #7782879770, read-only handoff only."
         },
         {
           "worker": "DD-04",
@@ -4247,6 +4247,10 @@
         {
           "worker": "DD-20",
           "role": "External Gemini independent portable engineering and QA; avoid overlapping DD03/DD04 assignments"
+        },
+        {
+          "worker": "Antigravity",
+          "role": "Owner-authorized sole Evaluation08 narrative campaign and isolated candidate-consolidation writer under #7782879770; manual activation and exclusive-writer acknowledgment required; DD00 retains release gate."
         }
       ],
       "reserve_policy": "All other workers and independent projects paused from routine activation; preserve code, conversations, exact ownership and unfinished queues. Existing tasks that are running are not remotely terminated by this policy. DD00 may propose targeted activation when justified by release-critical deliverable and available resources; owner activation required. No standing automatic resumption.",
@@ -5233,6 +5237,44 @@
           "DD20": "Optional read-only independent audit of actual source and campaign acceptance matrix; no competing implementation."
         },
         "next": "Director reconcile exact published refs, receipts and CI after owner returns; no assumed live activity."
+      },
+      "e08_owner_authority_transfer_20261216": {
+        "id": "E08-NARRATIVE-17-TRANSFER",
+        "date_et": "2026-12-16",
+        "owner_approval": "Owner explicitly approved proposed transfer in response to DD03 reconciliation #7778384395.",
+        "authorization_receipt": 7782879770,
+        "status": "authorized_pending_manual_antigravity_activation_and_exclusive_writer_acknowledgment",
+        "precedence": "Supersedes incompatible DD03 sole-writer and AG isolated-support-only wording in owner_playtest_20261216_narrative_campaign, owner_playtest_20261216_rubble_utility_fix, owner_away_continuation_20261216 and prior activation/roster restrictions for E08 only. All substantive acceptance conditions remain active. No automatic activation, handback, merge, promotion or freeze replacement.",
+        "outgoing": {
+          "worker": "DD03 (regular ChatGPT and Codex)",
+          "claim": 7370358579,
+          "disposition": "Preserved for historical continuity; source-writing authority suspended for E08 campaign and conflicting integration. Read-only source advice and receipts allowed; no new competing claims or handback absent owner approval.",
+          "reconciliation_receipt": 7778384395
+        },
+        "incoming": {
+          "worker": "Antigravity",
+          "scope": "Sole E08 narrative campaign runtime implementation and isolated candidate consolidation, including prior AG aircraft/vehicle/visual/performance/rubble/utility scope and preservation of existing DD03 flight/fire/controller behavior; coordinate isolated DD04 intake.",
+          "branch": "work/evaluation08-ag-final-quality",
+          "verified_head": "95c9055f57d6f1122d790fefe83aded32ac06490",
+          "verification": "Live compare against named branch identical at transfer.",
+          "prior_delivery_receipt": 7777720975,
+          "first_action": "Manual session acknowledges authority, confirms exclusive writer, exact remote HEAD and environment, then continues from verified successor rather than restarting."
+        },
+        "unaffected": {
+          "DD04": {
+            "claim": 7470560751,
+            "scope": "Sole isolated atomic fragmentation owner; deliver compatible source/tests, no competing AG implementation."
+          },
+          "DD00": "Retains review, release and owner acceptance gates.",
+          "DD20": "Read-only independent review if explicitly activated; other reserve holds and unrelated assignments unchanged."
+        },
+        "preservation": {
+          "frozen_e07": "cd89f855f09295c18dd9bebc5a4387dc28ecebf9",
+          "classic": "unchanged",
+          "rules": "No destructive updates, force-push, owner package replacement, public promotion, paid escalation, or automatic merge."
+        },
+        "delivery": "Actual 17-wave progression and all E08-NARRATIVE-17 acceptance, including chapter gates, 1/2/3/4 real rescues W9-12, military and orbital stages, true completion/retry, input parity; mandatory rubble/utility fixes; staged exact-source commits and executed tests, matched native recording off/on evidence, cumulative chapter-indexed video and single-launcher Windows package. Publish actual checks and blockers on issue #8; distinguish worker-reported from independently verified.",
+        "activation": "Owner must activate Antigravity session manually; registry and issue authorization are not external execution or GitHub permissions changes."
       }
     }
   },
