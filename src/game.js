@@ -2364,7 +2364,7 @@ function landHelicopter(h){
  const {root,crash}=h,{x,y,z}=root.position;
  const surfaceY=crash.end.y-crash.height;
  h.rotor.rotation.z=.36;
- h.rotor.children[1].visible=false;h.rotor.children[2].rotation.z=.38;
+ if(h.rotor.children[1])h.rotor.children[1].visible=false;if(h.rotor.children[2])h.rotor.children[2].rotation.z=.38;
  h.tail.rotation.x=.34;
  const scorchMaterials=new Map();
  root.traverse(o=>{

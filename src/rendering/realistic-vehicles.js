@@ -303,7 +303,6 @@ export function buildHelicopter(T,root,variant=0){
  root.userData.searchlightGimbal=searchlightGimbal;
  root.userData.searchlightMount=searchlightMount;
  batchRigidOpaqueVehicle(T,root,{exclude:[...navMeshes,beacon,strobe,cockpitGlow],batchName:'batched-helicopter-hull'});
- batchRigidOpaqueVehicle(T,rotor,{exclude:[rotorBlurDisc],batchName:'batched-helicopter-rotor'});
  batchRigidOpaqueVehicle(T,tail,{batchName:'batched-helicopter-tail'});
  root.userData.aircraftVariant=['news-camera-helicopter','police-patrol-helicopter','firefighting-tanker'][variant];return {rotor,rotorBlurDisc,tail,beacon,strobe,cockpitGlow,searchlightCone,searchlightGimbal,firefighting:fire};
 }
