@@ -5131,6 +5131,80 @@
           "alerts": "Prominent localized pulsing radar marker and concise phase-driven headline for arrival, protect convoy, takeoff and safe exit; do not obscure aiming, repeat spam or rely on tutorial. Tie to actual rescue lifecycle."
         },
         "acceptance": "Matched normal-player rendered captures day/night; actual first hit fragmentation and child retirement; no automatic tutorial during startup; per-wave active threat duration, spatial spread, counts, first rescue wave and full campaign transition audit; preserve genuine rescue completion, continuous departure, finale, retry, keyboard/mouse/touch/Xbox. Native matched performance and cumulative benchmark. No broad unrelated balance adjustments."
+      },
+      "owner_playtest_20261216_narrative_campaign": {
+        "id": "E08-NARRATIVE-17",
+        "status": "Owner authorized next release candidate scope; registered, manual worker activation pending",
+        "base": "cd89f855f09295c18dd9bebc5a4387dc28ecebf9",
+        "precedence": "Supersedes opening/rescue wave timing and provisional 15-wave retention in owner_playtest_20261216_opening_rescue_revision; preserves its tutorial disablement, first meteor fragmentation, rescue lighting and alerts. Existing parallel completion #7757357303 remains active where compatible.",
+        "target": "Evaluation08 — provisional label; 17-wave campaign inferred from four groups of four plus finale.",
+        "campaign": [
+          {
+            "waves": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "chapter": "First Contact",
+            "scope": "Meteor defense only as player objective; progressively more active intercepts across full Broad Street, radar learning through gameplay, first meteor splits on initial hit, fire crews respond to real fires; no evacuation or hostile airborne opponents; no automatic tutorial interruptions."
+          },
+          {
+            "waves": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "chapter": "Airspace interference",
+            "scope": "Police helicopters first, then small police drones; existing ICE/police aircraft and fictional shock effects; occasionally intercept meteors, increasingly harass Paulo as secondary nuisance, not main threat. Provisional police W5, drones W6 onward; reuse existing systems."
+          },
+          {
+            "waves": [
+              9,
+              10,
+              11,
+              12
+            ],
+            "chapter": "Evacuation",
+            "scope": "Required rescue transports exactly 1/2/3/4 respectively; primary protect neighborhood evacuation, reduced but meaningful meteor stream; overlapping arrivals, boarding and takeoffs with safe spacing, actual escape gates; prominent phase headlines/radar, model-appropriate red beacons and pooled facade/street illumination."
+          },
+          {
+            "waves": [
+              13,
+              14,
+              15,
+              16
+            ],
+            "chapter": "Military escalation",
+            "scope": "W13–14 ground tanks and mobile rocket arrays as principal secondary opponents; fictional game projectiles fast enough for airborne meteor interception; W15–16 add helicopter gunships; military AI targets meteors and Paulo, can fracture meteors and be incapacitated with gas or breath; optional one/two additional rescue transports in phase, distinguish optional gates; background battle escalates."
+          },
+          {
+            "waves": [
+              17
+            ],
+            "chapter": "Finale",
+            "scope": "Full corridor returning formations of jets and gunships, tanks/rocket arrays, foreground and background meteor intercepts, aircraft/vehicle meteor strikes, varied crashes and explosions. Shield-powerup meteor storm and Mega fire opportunity precede ascent; ensure school protection actually earned and lasts sufficiently for orbital encounter; preserve giant meteor and satellite objectives, producer shutdown and threat drain. Fictional space-company-inspired rockets or spacecraft gunships oppose Paulo in orbital stage; no real-person targeting. Genuine victory only after required objectives."
+          }
+        ],
+        "architecture": "Audit all hardcoded wave 15 and chapter boundaries, start selectors, save/restore, radar, spawn gates, rescue counts, difficulty, cinematics, day/night, rewards, telemetry, finale, QA and video registry. Central campaign data, compatibility with old saves explicitly handled, preserve frozen Classic and current owner package. No broad unreviewed redesign of shared systems.",
+        "dispatch": {
+          "DD03": {
+            "claim": 7370358579,
+            "scope": "Sole integration writer; campaign schema and migration, tutorial removal, wave scheduling, rescue objective gates, orchestration, UI, powerup/shield ascent and finale remapping, integrate isolated contributions; publish early retrievable checkpoints and final playable Windows candidate."
+          },
+          "DD04": {
+            "claim": 7470560751,
+            "scope": "Atomic fragmentation and retained contact first, including first meteor split; actual projectile/AoE/ram/pair/ground paths, AI meteor interception interface and exact-once effects/reward, preserve finale/retry; isolated patch only. Recover exact physical-pair artifact; do not restart or block independent work."
+          },
+          "Antigravity": {
+            "scope": "Isolated aircraft/vehicle encounter support and visuals: correct real-model beacon placement and ground/facade lighting, police drones, gunships, mobile rocket arrays, fictional spacecraft, patrol formations, background battle, bounded effects, native evidence. Coordinate interface with DD03; no canonical host writes. Reuse assets and systems; deliver staged retrievable source."
+          },
+          "DD20": {
+            "scope": "Reserve independent read-only coverage audit if needed; no duplicate implementation."
+          }
+        },
+        "acceptance": "All 17 waves actual progression, 1/2/3/4 rescue counts and real escape, no rescue before W9, no hostile aircraft before W5, radar and phase alerts, matched performance capture off/on, AI both meteor/dragon targeting and actual collisions, gas/breath incapacitation, background impacts and varied crashes, shield storm and protected ascent, orbital threats and true victory/retry, input parity, single Windows launcher and full cumulative rendered video with chapter index. No public promotion or replacement of frozen owner playtest. Publish source and tests to GitHub before delivery credit."
       }
     }
   },
