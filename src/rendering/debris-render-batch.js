@@ -1,7 +1,9 @@
 // Render-only instancing for ordinary opaque box debris. Physics, ownership,
 // lifetime, collision and diagnostic meshes remain untouched outside draw().
-export function createDebrisRenderBatch(T,scene,geometry,materials,capacity=220){
+export function createDebrisRenderBatch(T,scene,geometry,materials,capacity=220,extraBatches=[]){
  const allowed=new Set(materials),groups=new Map(),hidden=[];
+ const extraMap=new Map();
+ for(const spec of extraBatches){if(spec?.geometry&&spec?.material)extraMap.set(spec.material,spec.geometry);}
  const stats={eligible:0,batched:0,batches:0,savedDraws:0,enabled:false};
  function render(debris,draw,{enabled=true,shadows=false,allowShadowNeutral=false}={}){
   stats.eligible=stats.batched=stats.batches=stats.savedDraws=0;
@@ -13,19 +15,20 @@ export function createDebrisRenderBatch(T,scene,geometry,materials,capacity=220)
   try{
    for(const d of debris){
     const m=d.mesh,mat=m?.material;
-    if(!m?.isMesh||m.isInstancedMesh||!m.visible||m.parent!==scene||m.geometry!==geometry||
-      d.ownsGeometry||!allowed.has(mat)||mat.transparent||!mat.depthWrite||
-      m.children.length||m.castShadow||m.receiveShadow||m.renderOrder!==0||m.layers.mask!==1)continue;
+    const extraGeo=extraMap.get(mat);
+    const matchGeo=extraGeo?m?.geometry===extraGeo:(m?.geometry===geometry&&allowed.has(mat)&&!mat.transparent&&mat.depthWrite);
+    if(!m?.isMesh||m.isInstancedMesh||!m.visible||m.parent!==scene||!matchGeo||
+      d.ownsGeometry||m.children.length||m.castShadow||m.receiveShadow||m.renderOrder!==0||m.layers.mask!==1)continue;
     if(m.onBeforeRender!==T.Object3D.prototype.onBeforeRender||m.onAfterRender!==T.Object3D.prototype.onAfterRender)continue;
     let g=groups.get(mat);
-    if(!g){g={items:[],mesh:null};groups.set(mat,g);}
+    if(!g){g={items:[],mesh:null,geo:extraGeo||geometry};groups.set(mat,g);}
     if(g.items.length>=capacity)continue;
     g.items.push(m);stats.eligible++;
    }
    for(const [mat,g] of groups){
     if(g.items.length<2)continue;
     if(!g.mesh){
-     g.mesh=new T.InstancedMesh(geometry,mat,capacity);
+     g.mesh=new T.InstancedMesh(g.geo,mat,capacity);
      g.mesh.name='opaque-debris-render-batch';g.mesh.count=0;g.mesh.visible=false;
      g.mesh.frustumCulled=false;g.mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
      scene.add(g.mesh);

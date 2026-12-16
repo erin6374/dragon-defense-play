@@ -8,8 +8,19 @@ export class InstancedParticlePool {
  }
  begin(){this.count=0;}
  add(position,scale,rotation=0){if(this.count>=this.capacity)return false;
-  const t=this.temp;t.position.copy(position);t.rotation.set(0,rotation,0);t.scale.setScalar(scale);t.updateMatrix();
-  this.mesh.setMatrixAt(this.count++,t.matrix);return true;
+  const arr=this.mesh.instanceMatrix.array,off=this.count++*16;
+  if(rotation===0){
+   arr[off]=scale;arr[off+1]=0;arr[off+2]=0;arr[off+3]=0;
+   arr[off+4]=0;arr[off+5]=scale;arr[off+6]=0;arr[off+7]=0;
+   arr[off+8]=0;arr[off+9]=0;arr[off+10]=scale;arr[off+11]=0;
+  }else{
+   const c=Math.cos(rotation)*scale,s=Math.sin(rotation)*scale;
+   arr[off]=c;arr[off+1]=0;arr[off+2]=-s;arr[off+3]=0;
+   arr[off+4]=0;arr[off+5]=scale;arr[off+6]=0;arr[off+7]=0;
+   arr[off+8]=s;arr[off+9]=0;arr[off+10]=c;arr[off+11]=0;
+  }
+  arr[off+12]=position.x;arr[off+13]=position.y;arr[off+14]=position.z;arr[off+15]=1;
+  return true;
  }
  end(){
   this.mesh.count=this.count;

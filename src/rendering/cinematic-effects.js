@@ -80,17 +80,31 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
     m.count=this.n;
     const cameraChanged=!hasCamera||!lastCamera.equals(renderCamera.quaternion);
     if(this.n>0&&(this.dirty||cameraChanged)){
-     const v=descriptors.values;
+     const v=descriptors.values,matArr=m.instanceMatrix.array;
+     _right.set(1,0,0).applyQuaternion(renderCamera.quaternion);
+     _up.set(0,1,0).applyQuaternion(renderCamera.quaternion);
+     const rx=_right.x,ry=_right.y,rz=_right.z;
+     const ux=_up.x,uy=_up.y,uz=_up.z;
+     const fx=ry*uz-rz*uy,fy=rz*ux-rx*uz,fz=rx*uy-ry*ux;
+     const dirtyColors=this.dirty;
      for(let j=0;j<this.n;j++){
-      const i=j*10;
-      dummy.position.set(v[i],v[i+1],v[i+2]);
-      dummy.quaternion.copy(renderCamera.quaternion);dummy.rotateZ(v[i+6]);
-      dummy.scale.set(v[i+3],v[i+4],1);dummy.updateMatrix();m.setMatrixAt(j,dummy.matrix);
-      if(this.dirty){colors.setXYZ(j,v[i+7],v[i+8],v[i+9]);alpha.setX(j,v[i+5]);}
+      const i=j*10,off=j*16;
+      const w=v[i+3],h=v[i+4],rot=v[i+6];
+      if(rot===0){
+       matArr[off]=rx*w;matArr[off+1]=ry*w;matArr[off+2]=rz*w;matArr[off+3]=0;
+       matArr[off+4]=ux*h;matArr[off+5]=uy*h;matArr[off+6]=uz*h;matArr[off+7]=0;
+      }else{
+       const c=Math.cos(rot),s=Math.sin(rot);
+       matArr[off]=(rx*c+ux*s)*w;matArr[off+1]=(ry*c+uy*s)*w;matArr[off+2]=(rz*c+uz*s)*w;matArr[off+3]=0;
+       matArr[off+4]=(-rx*s+ux*c)*h;matArr[off+5]=(-ry*s+uy*c)*h;matArr[off+6]=(-rz*s+uz*c)*h;matArr[off+7]=0;
+      }
+      matArr[off+8]=fx;matArr[off+9]=fy;matArr[off+10]=fz;matArr[off+11]=0;
+      matArr[off+12]=v[i];matArr[off+13]=v[i+1];matArr[off+14]=v[i+2];matArr[off+15]=1;
+      if(dirtyColors){colors.setXYZ(j,v[i+7],v[i+8],v[i+9]);alpha.setX(j,v[i+5]);}
      }
      lastCamera.copy(renderCamera.quaternion);hasCamera=true;
      uploadActivePrefix(m.instanceMatrix,this.n,16);
-     if(this.dirty){uploadActivePrefix(colors,this.n,3);uploadActivePrefix(alpha,this.n,1);}
+     if(dirtyColors){uploadActivePrefix(colors,this.n,3);uploadActivePrefix(alpha,this.n,1);}
     }
     this.dirty=false;
    }
@@ -499,6 +513,7 @@ export function createCinematicEffects(T,scene,camera,bank,options={}){
    ?windStrength*(1-along/80)*(1-across/(12+along*.40)):0;
 
   const fastTrail=style==='meteor';
+  if(!fastTrail&&Math.abs(pos.x-camera.position.x)>135)return;
   const flameCount=fastTrail?3:5;
   const distance=fastTrail?0:camera.position.distanceTo(pos);
   const smokeCount=fastTrail?5:structureSmokeEnabled?structureSmokeCount(distance):0;

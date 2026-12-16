@@ -1,5 +1,6 @@
 // Campaign Preview 4: chapter-three military occupation. All meshes and projectiles are owned here.
 import * as THREE from 'three';
+import {batchRigidOpaqueVehicle} from '../rendering/rigid-batch.js';
 import {detectMilitaryCollateral,segmentSphereEntry,nearestSegmentSphereHit} from './military-collateral.js';
 import {slewSearchlightDirection} from './military-searchlight.js';
 import {militaryWindImpulse} from './military-wind.js';
@@ -66,6 +67,9 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
   searchlight.scale.set(1,12,1);turret.add(searchlight);
   const searchLens=new THREE.Mesh(ball,searchlightLensMat);
   searchLens.scale.setScalar(.20);searchLens.position.set(.5,1.15,-.65);turret.add(searchLens);
+  batchRigidOpaqueVehicle(THREE,root,{batchName:'batched-tank-hull'});
+  batchRigidOpaqueVehicle(THREE,turret,{exclude:[beacon,searchlight,searchLens],batchName:'batched-tank-turret'});
+  batchRigidOpaqueVehicle(THREE,cannonGroup,{batchName:'batched-tank-cannon'});
   if(presentation){searchlight.visible=false;return root;}
   scene.add(root);
   vehicles.push({root,hull,turret,cannonGroup,beacon,advanced,hp:advanced?7:5,cooldown:advanced?2.8:2.1,flash:0,

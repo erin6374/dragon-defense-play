@@ -1,5 +1,6 @@
 // Original procedural assets: curved bodywork, fitted glazing and mechanical detail.
 // Generic silhouettes and liveries; no third-party model downloads.
+import {batchRigidOpaqueVehicle} from './rigid-batch.js';
 const ROTOR_DISC_VERT='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
 const ROTOR_DISC_FRAG=`varying vec2 vUv;uniform float uOpacity;
  void main(){float r=length((vUv-0.5)*2.0);if(r>1.0||r<0.12)discard;
@@ -170,7 +171,7 @@ export function setRoadVehicleNight(root,darkness,moving=true){
 }
 const STREET_WASH_VERT = `varying vec2 vWorldOffset;
 void main() {
-  vWorldOffset = vec2(position.x, -position.y);
+  vWorldOffset = vec2(position.x * 23.0, -position.y * 16.0);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 const STREET_WASH_FRAG = `uniform float uTime;
@@ -183,27 +184,39 @@ varying vec2 vWorldOffset;
 void main() {
   if (uStrength <= 0.005) discard;
   vec2 n = vec2(vWorldOffset.x / 23.0, vWorldOffset.y / 16.0);
-  float r = length(n);
-  if (r >= 1.0) discard;
+  float r2 = dot(n, n);
+  if (r2 >= 1.0) discard;
+  float r = sqrt(r2);
   float edgeFade = 1.0 - smoothstep(0.68, 1.0, r);
-  float core = exp(-r * r * 2.1);
-  float midWash = exp(-r * r * 1.05);
-  float ang = atan(n.y, n.x);
-  float sweep = pow(max(0.0, cos(ang * 2.0 - uSweepAngle)), 3.6) * smoothstep(0.06, 0.42, r) * (1.0 - smoothstep(0.75, 1.0, r));
+  float core = exp(-r2 * 2.1);
+  float midWash = exp(-r2 * 1.05);
+  float invR2 = 1.0 / max(1e-5, r2);
+  float cos2t = (n.x * n.x - n.y * n.y) * invR2;
+  float sin2t = (2.0 * n.x * n.y) * invR2;
+  float sweepCos = cos2t * cos(uSweepAngle) + sin2t * sin(uSweepAngle);
+  float sweep = pow(max(0.0, sweepCos), 3.6) * smoothstep(0.06, 0.42, r) * (1.0 - smoothstep(0.75, 1.0, r));
   // Explicit North sidewalk/facade apron & South Broad St curb red splash bands
-  float curbBand = (exp(-pow((vWorldOffset.y + 10.6) * 0.36, 2.0)) + exp(-pow((vWorldOffset.y - 10.6) * 0.36, 2.0))) * exp(-pow(vWorldOffset.x / 14.5, 2.0));
+  float curbA = (vWorldOffset.y + 10.6) * 0.36;
+  float curbB = (vWorldOffset.y - 10.6) * 0.36;
+  float curbX = vWorldOffset.x / 14.5;
+  float curbBand = (exp(-curbA * curbA) + exp(-curbB * curbB)) * exp(-curbX * curbX);
   float phaseRing = 0.0;
   float amberMix = 0.0;
   if (uPhaseCode < 0.5) {
     float waveR = fract(1.0 - uTime * 0.85);
-    phaseRing = exp(-pow((r - waveR) * 14.0, 2.0)) * 0.78;
+    float dRing = (r - waveR) * 14.0;
+    phaseRing = exp(-dRing * dRing) * 0.78;
   } else if (uPhaseCode < 1.5) {
     float holdR = 0.54 + 0.03 * sin(uTime * 6.0);
-    phaseRing = exp(-pow((r - holdR) * 16.0, 2.0)) * (0.54 + 0.46 * uFlash);
-    amberMix = exp(-pow((vWorldOffset.x + 3.0) / 5.5, 2.0)) * exp(-pow(vWorldOffset.y / 4.2, 2.0)) * 0.45;
+    float dHold = (r - holdR) * 16.0;
+    phaseRing = exp(-dHold * dHold) * (0.54 + 0.46 * uFlash);
+    float ax = (vWorldOffset.x + 3.0) / 5.5;
+    float ay = vWorldOffset.y / 4.2;
+    amberMix = exp(-ax * ax - ay * ay) * 0.45;
   } else {
     float liftR = clamp(1.0 - uFlash * 0.85, 0.25, 0.96);
-    phaseRing = exp(-pow((r - liftR) * 13.0, 2.0)) * (0.40 + 0.80 * uFlash);
+    float dLift = (r - liftR) * 13.0;
+    phaseRing = exp(-dLift * dLift) * (0.40 + 0.80 * uFlash);
   }
   float dayBoost = mix(1.06, 0.84, uNight);
   float pattern = clamp((core * 0.58 + midWash * 0.38 + sweep * 0.46 + curbBand * 0.68 + phaseRing * 0.58 + uFlash * core * 0.42) * uStrength, 0.0, 0.98);
@@ -216,11 +229,11 @@ void main() {
   gl_FragColor = vec4(tint, alpha);
 }`;
 export function createRescueStreetWash(T) {
-  const geo = new T.PlaneGeometry(46, 32);
+  const geo = new T.CircleGeometry(1, 32);
   const mat = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    side: T.DoubleSide,
+    side: T.FrontSide,
     uniforms: {
       uTime: { value: 0 },
       uStrength: { value: 0 },
@@ -235,6 +248,7 @@ export function createRescueStreetWash(T) {
   const mesh = new T.Mesh(geo, mat);
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.set(0, 0.07, 16);
+  mesh.scale.set(23, 16, 1);
   mesh.renderOrder = 2;
   mesh.visible = false;
   mesh.name = 'rescue-lz-street-wash';
@@ -259,7 +273,8 @@ export function buildHelicopter(T,root,variant=0){
  const tail=new T.Group();tail.position.set(-5.62,.85,.18);root.add(tail);for(let i=0;i<4;i++){const a=i*Math.PI/2;const blade=block(tail,dark,Math.cos(a)*.43,Math.sin(a)*.43,0,.85,.07,.035);blade.rotation.z=a}
  if(fire){oval(root,white,-.35,-.72,0,1.25,.35,.64);rod(root,metal,[.2,-.85,0],[.5,-1.45,0],.14)}
  // Authentic aviation lighting: red/green navigation, glowing cockpit, flashing anti-collision strobes, and sweeping searchlight
- for(const [z,c] of [[-.94,0xff2424],[.94,0x35ff8a]]){const nav=new T.MeshBasicMaterial({color:c});oval(root,nav,-1,.1,z,.07,.07,.07)}
+ const navMeshes=[];
+ for(const [z,c] of [[-.94,0xff2424],[.94,0x35ff8a]]){const nav=new T.MeshBasicMaterial({color:c});navMeshes.push(oval(root,nav,-1,.1,z,.07,.07,.07));}
  const beacon=oval(root,new T.MeshBasicMaterial({color:0xff3423}),-.4,1.05,0,.10,.10,.10);
  const strobe=oval(root,new T.MeshBasicMaterial({color:0xffffff}),-5.6,1.60,0,.11,.11,.11);
  const cockpitGlow=oval(root,new T.MeshBasicMaterial({color:0xaef0ff,transparent:true,opacity:.72,depthWrite:false}),1.05,.05,0,.65,.45,.55);
@@ -287,6 +302,9 @@ export function buildHelicopter(T,root,variant=0){
  root.userData.innerCore=innerCore;
  root.userData.searchlightGimbal=searchlightGimbal;
  root.userData.searchlightMount=searchlightMount;
+ batchRigidOpaqueVehicle(T,root,{exclude:[...navMeshes,beacon,strobe,cockpitGlow],batchName:'batched-helicopter-hull'});
+ batchRigidOpaqueVehicle(T,rotor,{exclude:[rotorBlurDisc],batchName:'batched-helicopter-rotor'});
+ batchRigidOpaqueVehicle(T,tail,{batchName:'batched-helicopter-tail'});
  root.userData.aircraftVariant=['news-camera-helicopter','police-patrol-helicopter','firefighting-tanker'][variant];return {rotor,rotorBlurDisc,tail,beacon,strobe,cockpitGlow,searchlightCone,searchlightGimbal,firefighting:fire};
 }
 export function buildPerson(T,seed=0,showcase=false){const {mat,oval,rod}=kit(T),g=new T.Group(),cloth=showcase?mat([0x385470,0x8f3a34,0x3b4d3f,0xc29838,0x4b465c,0x2a2f36,0x9b5a3c,0x5c7282,0x7c435a,0xd1cdc4][seed%10],.02,.88):mat([0x4f687c,0x865853,0x5e685c,0xada394][seed%4]),skin=showcase?mat([0xc99672,0x84573e,0xdcb896,0x5c3c2a,0xb58160][seed%5],.02,.72):mat([0xb98564,0x76503a,0xd5ac87][seed%3]),pants=showcase?mat([0x24303c,0x1e2024,0x3c3732,0x4e483c,0x293b52][seed%5],.02,.90):mat(0x303942),shoe=mat(0x252629);
@@ -356,5 +374,8 @@ export function buildChinookHelicopter(T,root,options={}){
  lzPool.position.set(0,-.88,0);lzPool.visible=false;root.add(lzPool);
  const navPort=oval(root,new T.MeshBasicMaterial({color:0xff1010}),0,1.8,-1.35,0.18,0.18,0.18);
  const navStarboard=oval(root,new T.MeshBasicMaterial({color:0x10ff10}),0,1.8,1.35,0.18,0.18,0.18);
+ batchRigidOpaqueVehicle(T,root,{exclude:[beaconFront,beaconFlare,beaconAft,bellyStrobe,cockpitGlow,rampFlood,lzPool,navPort,navStarboard],batchName:'batched-chinook-hull'});
+ batchRigidOpaqueVehicle(T,rotorFront,{batchName:'batched-chinook-rotor'});
+ batchRigidOpaqueVehicle(T,rotorAft,{batchName:'batched-chinook-rotor'});
  return {root,rotorFront,rotorAft,rampGroup,rampDoor,beaconFront,beaconRotor,beaconFlare,beaconAft,bellyStrobe,cockpitGlow,rampFlood,lzPool,navPort,navStarboard};
 }

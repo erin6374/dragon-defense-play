@@ -75,6 +75,7 @@ import {createCinematicSky,disasterSkyIntensity} from './rendering/cinematic-env
 import {createPhiladelphiaSkyline} from './rendering/philadelphia-geometry-skyline.js';
 import {skylineCameraRayX,skylineParallaxX} from './core/skyline-position.js';
 import {batchVehicleVisuals,batchVehicleArticulations,batchStaticParkedCar} from './rendering/vehicle-batch.js';
+import {batchRigidOpaqueVehicle} from './rendering/rigid-batch.js';
 import {createFrameHealth} from './core/frame-health.js';
 import {installWebGLResourceAudit} from './core/webgl-resource-audit.js';
 import {createDistantMeteorVisual} from './rendering/distant-meteors.js';
@@ -551,7 +552,14 @@ function updateNight(dt){
  // their meshes every tick when the shader sky provides all cloud visuals.
  sunDisc.visible=false;moonDisc.visible=false;starGroup.visible=false;clouds.visible=false; // Atmospheric sky shader renders textured moon and sun disc.
  const brownout=powerGrid?powerGrid.getBrownoutFactor():1;
- for(const lamp of lamps)lamp.intensity=darkness*(lamp.color.getHex()===0xb4c7ff?1.35:3.0)*brownout;
+ if(lamps.length>=3){
+  const camX=camera.position.x;
+  let bestA=-16,bestB=26,dA=Infinity,dB=Infinity;
+  for(const lx of LAMP_POSITIONS){const d=Math.abs(lx-camX);if(d<dA){dB=dA;bestB=bestA;dA=d;bestA=lx;}else if(d<dB){dB=d;bestB=lx;}}
+  lamps[0].position.x=bestA+.5;lamps[1].position.x=bestB+.5;
+  if(spillLamp)spillLamp.position.x=THREE.MathUtils.clamp(camX,-58,58);
+ }
+ for(const lamp of lamps)lamp.intensity=darkness*(lamp===spillLamp?1.35:3.0)*brownout;
  for(const glow of streetGlows)glow.material.opacity=darkness*.58*brownout;
  for(const car of cars)setRoadVehicleNight(car.root,darkness*brownout,!car.burning&&!car.destroyed);
  for(const w of nightWindows){const lightAllowed=(!w.surface||w.surface.alive)&&w.enabled&&!w.broken;const opacity=lightAllowed?Math.max(0,(darkness-.3)*.62)*brownout:0;w.mesh.material.opacity=opacity;w.mesh.visible=opacity>.001;}
@@ -1615,15 +1623,20 @@ const waterMat=new THREE.MeshBasicMaterial({color:0x71caff,transparent:true,opac
 const headlampMat=new THREE.MeshBasicMaterial({color:0xfff2c5});
 const redLamp=new THREE.MeshBasicMaterial({color:0xff3434});
 const blueLamp=new THREE.MeshBasicMaterial({color:0x448bff});
-const lamps=[];
+const lamps=[];const LAMP_POSITIONS=[-58,-16,26,68];let spillLamp=null;
 function cityLighting(){
+ const lampPostGroup=new THREE.Group();lampPostGroup.name='city-streetlamp-poles';
+ const poleMat=material(0x45484e),bulbMat=new THREE.MeshBasicMaterial({color:0xffd9a0});
  for(const x of [-72,-58,-44,-30,-16,-2,12,26,40,54,68]){
-  block(staticGroup,x,3.5,13,.12,7,.12,material(0x45484e));
-  block(staticGroup,x,7,13,1.1,.14,.15,material(0x45484e));
-  block(staticGroup,x+.5,6.95,13,.25,.1,.25,new THREE.MeshBasicMaterial({color:0xffd9a0}));
-  if([-58,-16,26,68].includes(x)){const light=new THREE.PointLight(0xffd7a3,0,24,2);light.position.set(x+.5,6.9,13);scene.add(light);lamps.push(light);}
+  block(lampPostGroup,x,3.5,13,.12,7,.12,poleMat);
+  block(lampPostGroup,x,7,13,1.1,.14,.15,poleMat);
+  block(lampPostGroup,x+.5,6.95,13,.25,.1,.25,bulbMat);
  }
- {const spill=new THREE.PointLight(0xb4c7ff,0,30,2);spill.position.set(0,5,8);scene.add(spill);lamps.push(spill);}
+ batchRigidOpaqueVehicle(THREE,lampPostGroup,{batchName:'city-streetlamp-poles-batched',skipEmissive:false});
+ staticGroup.add(lampPostGroup);
+ // Keep 2 camera-nearest streetlamp PointLights + 1 Broad St ambient spill to bound shader light-loop cost.
+ for(let i=0;i<2;i++){const light=new THREE.PointLight(0xffd7a3,0,24,2);light.position.set(LAMP_POSITIONS[i+1]+.5,6.9,13);scene.add(light);lamps.push(light);}
+ spillLamp=new THREE.PointLight(0xb4c7ff,0,30,2);spillLamp.position.set(0,5,8);scene.add(spillLamp);lamps.push(spillLamp);
 }
 cityLighting();
 // Baked-looking light pools on pavement: translucent, non-shadow-casting and
@@ -1697,25 +1710,29 @@ const streetSignBladeMaterial=(text)=>{
  return new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide});
 };
 const broadSignMat=streetSignBladeMaterial('N BROAD ST');
+const trafficPoleGroup=new THREE.Group();trafficPoleGroup.name='traffic-signal-poles';
+const trafficPoleMat=material(0x34383c),trafficHousingMat=material(0x191c22),trafficSignalGeo=new THREE.SphereGeometry(.23,8,6),broadSignGeo=new THREE.PlaneGeometry(2.1,.58),crossSignGeo=new THREE.PlaneGeometry(2.3,.58);
 for(const street of CROSS_STREET_CONFIG){
  const streetSignMat=streetSignBladeMaterial(street.name);
  for(const sx of [-street.roadHalfWidth-1.5,street.roadHalfWidth+1.5]){
   const px=street.x+sx;
   for(const z of [4,29]){
-   const pole=block(scene,px,3.2,z,.23,6.4,.23,material(0x34383c));
-   const housing=block(scene,px,6.2,z,.75,1.65,.75,material(0x191c22));
-   const red=new THREE.Mesh(new THREE.SphereGeometry(.23,8,6),trafficOff),green=new THREE.Mesh(new THREE.SphereGeometry(.23,8,6),trafficGreen);
+   block(trafficPoleGroup,px,3.2,z,.23,6.4,.23,trafficPoleMat);
+   block(trafficPoleGroup,px,6.2,z,.75,1.65,.75,trafficHousingMat);
+   const red=new THREE.Mesh(trafficSignalGeo,trafficOff),green=new THREE.Mesh(trafficSignalGeo,trafficGreen);
    red.position.set(px,6.55,z+.42);green.position.set(px,5.95,z+.42);scene.add(red,green);trafficSignals.push({red,green});
    if(z===4){
-    const crossBlade=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.58),streetSignMat);
+    const crossBlade=new THREE.Mesh(crossSignGeo,streetSignMat);
     crossBlade.position.set(px,5.35,z+.18);scene.add(crossBlade);
-    const broadBlade=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.58),broadSignMat);
+    const broadBlade=new THREE.Mesh(broadSignGeo,broadSignMat);
     broadBlade.position.set(px+(sx<0?.18:-.18),5.75,z);
     broadBlade.rotation.y=Math.PI/2;scene.add(broadBlade);
    }
   }
  }
 }
+batchRigidOpaqueVehicle(THREE,trafficPoleGroup,{batchName:'traffic-signal-poles-batched'});
+scene.add(trafficPoleGroup);
 function updateSignals(){trafficLightRed=(elapsed%18)>11;for(const s of trafficSignals){s.red.material=trafficLightRed?trafficRed:trafficOff;s.green.material=trafficLightRed?trafficOff:trafficGreen;}}
 const policeBlockadeGroup=new THREE.Group();policeBlockadeGroup.name='police-intersections-blockade';policeBlockadeGroup.visible=false;scene.add(policeBlockadeGroup);
 const policeBlockades=[];
@@ -1825,6 +1842,8 @@ function spawnCar(forcedX=null,forcedLaneZ=null,forcedDir=null,forcedType=null){
   const bake=geometryCache?.bake??batchVehicleVisuals;
   const articulated=batchVehicleArticulations(THREE,root,bake);
   const baked=bake(THREE,root,{exclude:[beacon,root.userData.headlightBeam,...(root.userData.brakes||[])]});
+  batchRigidOpaqueVehicle(THREE,root,{exclude:[beacon,root.userData.headlightBeam,...(root.userData.brakes||[])],batchName:'batched-moving-vehicle-opaque'});
+  for(const p of [...(root.userData.frontSteer||[]),root.userData.ladder].filter(Boolean))batchRigidOpaqueVehicle(THREE,p,{batchName:'batched-articulation-opaque'});
   vehiclePoolStats.originalMeshes+=baked.sourceMeshes+articulated.sourceMeshes;
   vehiclePoolStats.bakedBatches+=baked.batches+articulated.batches;
   vehiclePoolStats.drawCallsSaved+=baked.drawCallsSaved+articulated.drawCallsSaved;
@@ -1912,13 +1931,15 @@ for(const [i,x,z] of [[0,-43,7.3],[1,-10,7.3],[2,26,7.3],[3,-31,25.8],[4,34,25.8
  const root=new THREE.Group();root.position.set(x,-.35,z);if(z>BROAD_CENTER)root.rotation.y=Math.PI;scene.add(root);
  buildRoadVehicle(THREE,root,{length:3.9,bodyHex:parkedMaterials[i].color.getHex(),showcaseVisual:showcaseVehicleVisual});
  batchVehicleArticulations(THREE,root);
- batchVehicleVisuals(THREE,root,{exclude:[root.userData.headlightBeam,...(root.userData.brakes||[])]});parkedCars.push({root,destroyed:false,originalPos:new THREE.Vector3(x,-.35,z)});
+ for(const p of [...(root.userData.frontSteer||[]),root.userData.ladder].filter(Boolean))batchRigidOpaqueVehicle(THREE,p,{batchName:'batched-articulation-opaque'});
+ batchStaticParkedCar(THREE,root);parkedCars.push({root,destroyed:false,originalPos:new THREE.Vector3(x,-.35,z)});
 }
 if(showcaseOptIn('urbanLifeRealism')){
  for(const spec of getExtraParkedVehicleSpecs()){
   const root=new THREE.Group();root.position.set(spec.x,-.35,spec.z);if(spec.z>BROAD_CENTER)root.rotation.y=Math.PI;scene.add(root);
   buildRoadVehicle(THREE,root,{length:spec.length||3.9,style:spec.style,van:!!spec.van,bodyHex:spec.hex,showcaseVisual:showcaseVehicleVisual});
   batchVehicleArticulations(THREE,root);
+  for(const p of [...(root.userData.frontSteer||[]),root.userData.ladder].filter(Boolean))batchRigidOpaqueVehicle(THREE,p,{batchName:'batched-articulation-opaque'});
   batchStaticParkedCar(THREE,root);
   parkedCars.push({root,destroyed:false,originalPos:new THREE.Vector3(spec.x,-.35,spec.z)});
  }
@@ -4017,7 +4038,8 @@ function updateEffects(dt){
  for(const pool of impactPools)pool.end();trailSmokePool.end();trailEmberPool.end();
 }
 const meteors=[],shots=[],blasts=[],debris=[];
-const debrisRenderBatch=createDebrisRenderBatch(THREE,scene,cube,Object.values(mats));
+const isMotionProfileRun=schoolQA&&previewOptions.get('motion')==='1';
+const debrisRenderBatch=createDebrisRenderBatch(THREE,scene,cube,Object.values(mats),220,isMotionProfileRun?[]:[{geometry:glassShardGeometry,material:looseGlassShardMaterial}]);
 const debrisBatchEnabled=new URLSearchParams(location.search).get('debrisBatch')!=='0';
 const radarCanvas=document.createElement('canvas');
 radarCanvas.id='incoming-radar';radarCanvas.height=112;
@@ -5622,7 +5644,7 @@ function showFinalEnding(accountability){
 const MAX_DYNAMIC_LIGHTS=4;
 const explosionLightPool=createStableLightPool(scene,MAX_DYNAMIC_LIGHTS+4,()=>new THREE.PointLight(0xffbe78,0,50,1.5));
 function updateExplosionLights(dt){for(let i=explosionLights.length-1;i>=0;i--){const e=explosionLights[i];e.life-=dt;const decayRate=(e.maxLife||.68)>1.0?2.2:3.5;e.light.intensity=Math.max(0,e.light.intensity*(1-dt*decayRate));if(e.life<=0){explosionLightPool.release(e.light);explosionLights.splice(i,1)}}}
-function flashAt(x,y,z,power=1){if(explosionLights.length>=MAX_DYNAMIC_LIGHTS)return;const light=explosionLightPool.acquire();if(!light)return;light.color.setHex(0xffbe78);light.intensity=Math.min(9.5,3.2*power);light.distance=Math.min(36,18*power);light.color.setHex(power>3.0?0xfff6ea:power>1.8?0xffd690:power>1.0?0xffad58:0xff8838);light.position.set(x,y,z);const life=power>=3.5?.75:power>=2.0?.55:.35;explosionLights.push({light,life,maxLife:life});}
+function flashAt(x,y,z,power=1){if(y>95||Math.abs(x-camera.position.x)>105||explosionLights.length>=MAX_DYNAMIC_LIGHTS)return;const light=explosionLightPool.acquire();if(!light)return;light.color.setHex(0xffbe78);light.intensity=Math.min(9.5,3.2*power);light.distance=Math.min(36,18*power);light.color.setHex(power>3.0?0xfff6ea:power>1.8?0xffd690:power>1.0?0xffad58:0xff8838);light.position.set(x,y,z);const life=power>=3.5?.75:power>=2.0?.55:.35;explosionLights.push({light,life,maxLife:life});}
 // All five current projectile producers borrow shared geometry/materials or
 // use a meshless water marker. Dispose only explicitly owned resources.
 function retireProjectile(shot){
