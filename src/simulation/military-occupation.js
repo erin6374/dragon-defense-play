@@ -7,7 +7,7 @@ import {militaryWindImpulse} from './military-wind.js';
 const shotCenter=shot=>shot.mesh.position,shotRadius=()=>1.8;
 const shotEligible=shot=>!shot.hostile&&!shot.fireTarget&&shot.life>0;
 const meteorCenter=meteor=>meteor.mesh.position,meteorRadius=meteor=>meteor.size+1;
-export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMeteorHit,onMeteorContact=null,onBlast,onImpact=null,onIgnite=null,onMessage,onCollateral,getCollateralStructures,enableFinaleWaves=false}){
+export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMeteorHit,onMeteorContact=null,onBlast,onImpact=null,onIgnite=null,onMessage,onCollateral,getCollateralStructures,minWave=11,enableFinaleWaves=false}){
  const exhaustGeo=new THREE.SphereGeometry(.32,5,4);
  const exhaustMat=new THREE.MeshBasicMaterial({color:0x879096,transparent:true,opacity:.22,depthWrite:false});
  const exhaust=[];
@@ -220,10 +220,10 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
  }
  function update(dt,meteors,playerShots){const wave=getWave();collateralNotice=Math.max(0,collateralNotice-dt);
   const activeMaxWave=enableFinaleWaves?17:14;
-  if(wave<11||wave>activeMaxWave){if(enabled)reset();return;}
-  if(!enabled){enabled=true;deploy(-25);deploy(25);deploy(wave>=12?-42:42,false,false,'rocket_array');onMessage('MILITARY OCCUPATION — TANKS & MOBILE ROCKET LAUNCHERS DEPLOYED');}
-  if(wave>=13&&!vehicles.some(v=>v.advanced)){if(!vehicles.some(v=>v.root.position.x===0)) {deploy(0,true);onMessage('WARNING: ADVANCED RADAR TANK DEPLOYED');}}
-  if(wave>=13&&vehicles.filter(v=>v.isRocket).length<2){deploy(44,false,false,'rocket_array');}
+  if(wave<minWave||wave>activeMaxWave){if(enabled)reset();return;}
+  if(!enabled){enabled=true;deploy(-25);deploy(25);deploy(wave>=minWave+1?-42:42,false,false,'rocket_array');onMessage('MILITARY OCCUPATION — TANKS & MOBILE ROCKET LAUNCHERS DEPLOYED');}
+  if(wave>=minWave+2&&!vehicles.some(v=>v.advanced)){if(!vehicles.some(v=>v.root.position.x===0)) {deploy(0,true);onMessage('WARNING: ADVANCED RADAR TANK DEPLOYED');}}
+  if(wave>=minWave+2&&vehicles.filter(v=>v.isRocket).length<2){deploy(44,false,false,'rocket_array');}
   spawnClock-=dt;
   if(spawnClock<=0){
    for(const x of [-25,25])if(!vehicles.some(v=>Math.abs(v.root.position.x-x)<2))deploy(x);
@@ -304,7 +304,31 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
   }
   return affected;
  }
- return {deploy,selectMilitaryTarget,update,reset,suppress,applyGas,presentVehicle:()=>deploy(0,true,true),presentRocketArray:()=>deploy(0,false,true,'rocket_array'),firstVehicle:()=>vehicles[0]?.root,gasStates:()=>vehicles.map(v=>({x:v.root.position.x,z:v.root.position.z,gasTime:v.gasTime,cooldown:v.cooldown})),deflectWind,stageWindRocket,windRocketStates,counts:()=>({batteries:vehicles.length,tanks:vehicles.filter(v=>!v.isRocket).length,rocketArrays:vehicles.filter(v=>v.isRocket).length,homingBatteries:vehicles.filter(v=>v.advanced||v.isRocket).length,missiles:missiles.length,wrecks:wrecks.length,searchlights:vehicles.filter(v=>v.searchlight.visible).length}),
+ function applyBreath(point,radius=3.5,isMega=false,isStream=false){
+  let affected=0;
+  const xReach=radius+(isMega?3.2:isStream?1.6:0.8);
+  for(let i=missiles.length-1;i>=0;i--){
+   const m=missiles[i];
+   if(m.mesh.position.distanceTo(point)<xReach){
+    onBlast(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,1.4);
+    scene.remove(m.mesh);missiles.splice(i,1);affected++;
+   }
+  }
+  if(point.y>8.5)return affected;
+  const disableSeconds=isMega?7.5:isStream?5.0:3.5;
+  for(let i=vehicles.length-1;i>=0;i--){
+   const v=vehicles[i];
+   if(Math.abs(v.root.position.x-point.x)<xReach&&Math.abs(v.root.position.z-point.z)<22){
+    v.gasTime=Math.max(v.gasTime,disableSeconds);
+    v.cooldown=Math.max(v.cooldown,disableSeconds);
+    v.hp-=(isMega?3:1);
+    affected++;
+    if(v.hp<=0)destroy(v,'combat');
+   }
+  }
+  return affected;
+ }
+ return {deploy,selectMilitaryTarget,update,reset,suppress,applyGas,applyBreath,presentVehicle:()=>deploy(0,true,true),presentRocketArray:()=>deploy(0,false,true,'rocket_array'),firstVehicle:()=>vehicles[0]?.root,gasStates:()=>vehicles.map(v=>({x:v.root.position.x,z:v.root.position.z,gasTime:v.gasTime,cooldown:v.cooldown})),deflectWind,stageWindRocket,windRocketStates,counts:()=>({batteries:vehicles.length,tanks:vehicles.filter(v=>!v.isRocket).length,rocketArrays:vehicles.filter(v=>v.isRocket).length,homingBatteries:vehicles.filter(v=>v.advanced||v.isRocket).length,missiles:missiles.length,wrecks:wrecks.length,searchlights:vehicles.filter(v=>v.searchlight.visible).length}),
   footprints:()=>vehicles.map(({root,hull})=>{
    root.updateWorldMatrix(true,false);
    const {min,max}=new THREE.Box3().setFromObject(hull);

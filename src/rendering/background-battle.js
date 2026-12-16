@@ -5,7 +5,7 @@ import * as THREE from 'three';
 // fireball blossoms, falling crash trails, smoke plumes, and debris chunks).
 // Strictly visual — zero interaction with foreground health, school damage, or collision authority.
 
-export function createBackgroundBattle(scene, { getWave = () => 1, quality = () => 'balanced' } = {}) {
+export function createBackgroundBattle(scene, { getWave = () => 1, quality = () => 'balanced', minWave = 11 } = {}) {
   const root = new THREE.Group();
   root.name = 'background-battle-theater';
   root.visible = false;
@@ -159,9 +159,10 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
 
   function seedUnits(waveNum) {
     const k = scaleFactor();
-    const wantFighters = waveNum >= 15 ? Math.round(MAX_FIGHTERS * k) : (waveNum >= 13 ? 4 : 0);
-    const wantGunships = waveNum >= 14 ? Math.round(MAX_GUNSHIPS * k) : (waveNum >= 12 ? 2 : 0);
-    const wantTanks = waveNum >= 11 ? Math.round(MAX_TANKS * k) : 0;
+    const isFinale = waveNum >= (minWave >= 13 ? 17 : 15);
+    const wantFighters = isFinale ? Math.round(MAX_FIGHTERS * k) : (waveNum >= minWave + 2 ? 4 : 0);
+    const wantGunships = waveNum >= minWave + 2 ? Math.round(MAX_GUNSHIPS * k) : (waveNum >= minWave + 1 ? 2 : 0);
+    const wantTanks = waveNum >= minWave ? Math.round(MAX_TANKS * k) : 0;
 
     while (fighters.length < wantFighters) {
       const idx = fighters.length;
@@ -209,7 +210,7 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
 
   function update(dt, elapsed = 0) {
     const wave = Number(getWave()) || 1;
-    if (wave < 11) {
+    if (wave < minWave) {
       if (root.visible) reset();
       return;
     }

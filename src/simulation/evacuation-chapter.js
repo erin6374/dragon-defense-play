@@ -160,7 +160,7 @@ export function createEvacuationChapter({
     currentRun = 1;
     totalEscaped = 0;
     totalCrashed = 0;
-    startLoadingRun(1,Boolean(fleetSpec&&!fleetSpec.id.startsWith('w3-')));
+    startLoadingRun(1,Boolean(fleetSpec&&!fleetSpec.id?.startsWith?.('w3-')));
     if(!fleetSpec)spawnBackgroundFleet();
   }
 

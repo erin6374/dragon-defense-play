@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, message, emitImpact, cinematicFX, onSatWarning, onHideSatWarning) {
+export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, message, emitImpact, cinematicFX, onSatWarning, onHideSatWarning, { finaleWave = 15 } = {}) {
   const group = new THREE.Group();
   group.name = 'orbital-theater';
   scene.add(group);
@@ -561,9 +561,9 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
         }
       }
 
-      // Battery drains while satellites operate (Waves 1-14 have finite battery pacing)
+      // Battery drains while satellites operate (pre-finale waves have finite battery pacing)
       const prevBattery = satelliteBattery;
-      if (wave < 15 && satelliteBattery > 0) {
+      if (wave < finaleWave && satelliteBattery > 0) {
         const waveDuration = Math.min(48, 26 + wave * 1.6);
         satelliteBattery = Math.max(0, satelliteBattery - dt / waveDuration);
         if (satelliteBattery === 0 && prevBattery > 0) {
@@ -582,8 +582,8 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
         }
       }
 
-      // In Wave 15+ finale, titan periodically ejects sparkling gold-red mega powerups until all satellites are destroyed!
-      if (wave >= 15 && satellites.some(s => !s.destroyed)) {
+      // In Finale wave, titan periodically ejects sparkling gold-red mega powerups until all satellites are destroyed!
+      if (wave >= finaleWave && satellites.some(s => !s.destroyed)) {
         goldRedPowerupTimer -= dt;
         if (goldRedPowerupTimer <= 0 && !isMegaFireActive) {
           const ejectX = (Math.random() - 0.5) * 120;
@@ -600,7 +600,7 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
 
       // 2. Satellites update
       const activeSats = satellites.filter(s => !s.destroyed);
-      const isFinaleEvasion = wave === 15 && isMegaFireActive;
+      const isFinaleEvasion = wave === finaleWave && isMegaFireActive;
 
       let anySatShocking = false;
       let maxContactProgress = 0;
@@ -654,7 +654,7 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
         // The satellites are scenery during earlier storm and evacuation waves.
         // ===================================================================
         const distToDragon = s.root.position.distanceTo(dragonPos);
-        const inShockRange = wave >= 15 && dragonPos.y > 280 && distToDragon < 48 && s.shockCooldown <= 0;
+        const inShockRange = wave >= finaleWave && dragonPos.y > 280 && distToDragon < 48 && s.shockCooldown <= 0;
 
         if (inShockRange) {
           anySatShocking = true;
@@ -706,8 +706,8 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
           s.electricGroup.visible = false;
         }
 
-        // Finale evasive maneuvers (Wave 15+)
-        const isFinaleEvasionExtended = wave >= 15 && isMegaFireActive;
+        // Finale evasive maneuvers
+        const isFinaleEvasionExtended = wave >= finaleWave && isMegaFireActive;
         if (isFinaleEvasionExtended) {
           const avoidDir = s.root.position.x > dragonPos.x ? 1 : -1;
           s.dodgeX = THREE.MathUtils.lerp(s.dodgeX, avoidDir * 32 + Math.sin(elapsed * 4 + s.baseX) * 20, dt * 2.5);
@@ -727,8 +727,8 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
         onHideSatWarning?.();
       }
 
-      // 4. Orbital Rocket Vehicles & Spacecraft Gunships confrontation (Wave >= 15)
-      const craftActive = wave >= 15 && group.visible && !satellites.every(s => s.destroyed);
+      // 4. Orbital Rocket Vehicles & Spacecraft Gunships confrontation
+      const craftActive = wave >= finaleWave && group.visible && !satellites.every(s => s.destroyed);
       for (const c of orbitalCraft) {
         if (c.destroyed || !craftActive) {
           c.root.visible = false;

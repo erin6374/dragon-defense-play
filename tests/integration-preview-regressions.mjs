@@ -279,14 +279,14 @@ test('Campaign settings survive replacement of the startup panel and synchronize
  assert.ok(a>=0&&b>a);
  const {clampWave}=load('src/core/balance.js',{},['clampWave']);
  const fields={'start-wave':{value:'4'},difficulty:{value:'hard'},'dd-modal-start-wave':{value:'1'},'dd-modal-difficulty':{value:'normal'},'dd-modal-start-wave-val':{textContent:'1'}};
- const settings=new Function('document','clampWave',game.slice(a,b)+'return {readCampaignStartWave,readCampaignDifficulty,setCampaignStartWave,setCampaignDifficulty};')({getElementById:id=>fields[id]||null},clampWave);
+ const settings=new Function('document','clampWave','E08_TOTAL_WAVES',game.slice(a,b)+'return {readCampaignStartWave,readCampaignDifficulty,setCampaignStartWave,setCampaignDifficulty};')({getElementById:id=>fields[id]||null},clampWave,17);
  assert.equal(settings.readCampaignStartWave(),4);assert.equal(settings.readCampaignDifficulty(),'hard');
  delete fields['start-wave'];delete fields.difficulty;
  assert.equal(settings.readCampaignStartWave(),4);assert.equal(settings.readCampaignDifficulty(),'hard');
  settings.setCampaignStartWave(2);settings.setCampaignDifficulty('easy');
  assert.equal(settings.readCampaignStartWave(),2);assert.equal(settings.readCampaignDifficulty(),'easy');
  assert.equal(fields['dd-modal-start-wave'].value,'2');assert.equal(fields['dd-modal-start-wave-val'].textContent,'2');assert.equal(fields['dd-modal-difficulty'].value,'easy');
- settings.setCampaignStartWave(100);assert.equal(settings.readCampaignStartWave(),15);
+ settings.setCampaignStartWave(100);assert.equal(settings.readCampaignStartWave(),17);
  settings.setCampaignStartWave(-5);assert.equal(settings.readCampaignStartWave(),1);
  settings.setCampaignDifficulty('invalid');assert.equal(settings.readCampaignDifficulty(),'easy');
 });
@@ -482,7 +482,7 @@ test('Floor-indexed nearest supports match the original stable sort',()=>{
 test('Rubble writes are batched and capped',()=>{
  const a=game.indexOf('let rubbleDirty=false;'),b=game.indexOf('function settleMeteorAsPermanentSlag',a);
  assert.ok(a>=0&&b>a);
- const limit=250;
+ const limit=600;
  assert.ok(game.includes(`const MAX_RUBBLE=${limit};`));
  let builds=0,adds=0;
  class V{constructor(x,y,z){Object.assign(this,{x,y,z});}}
@@ -491,7 +491,7 @@ test('Rubble writes are batched and capped',()=>{
  for(let i=0;i<50;i++)api.preserveRubble({position:{x:i,y:0,z:0},scale:.4});
  assert.equal(builds,0);api.refreshRubble();assert.equal(builds,1);assert.equal(adds,50);
  api.refreshRubble();assert.equal(builds,1);
- for(let i=0;i<300;i++)api.preserveRubble({position:{x:i,y:0,z:0},scale:.4});
+ for(let i=0;i<700;i++)api.preserveRubble({position:{x:i,y:0,z:0},scale:.4});
  api.refreshRubble();assert.equal(api.settledRubble.length,limit);assert.equal(adds,50+limit);
 });
 test('Barrage scheduler enforces a global cap and cancels pending launches',()=>{
@@ -742,11 +742,11 @@ test('Sandbox repair clears debris and vehicles without removing campaign meteor
  assert.ok(a>=0&&b>a);
  function fixture(sandbox){
   const car={burning:2,serviceStop:true},arrays={meteors:[{}],debris:[{},{}],settledRubble:[{}],burningVehicles:[{driver:{},car}]};
-  let cleared=0,removed=0,rescueCleared=0;
-  const fn=new Function('scene','rubblePool','helicopterRescue','remove',...Object.keys(arrays),'let freeFlightMode='+sandbox+',rubbleDirty=true;'+game.slice(a,b)+'return {clearSandboxDamageResidue,dirty:()=>rubbleDirty};')({remove(){removed++;}},{clear(){cleared++;}},{clear(){rescueCleared++;}},(a,i)=>a.splice(i,1),...Object.values(arrays));
+  let cleared=0,prCleared=0,removed=0,rescueCleared=0;
+  const fn=new Function('scene','rubblePool','persistentRubble','helicopterRescue','remove',...Object.keys(arrays),'let freeFlightMode='+sandbox+',rubbleDirty=true;'+game.slice(a,b)+'return {clearSandboxDamageResidue,dirty:()=>rubbleDirty};')({remove(){removed++;}},{clear(){cleared++;}},{clear(){prCleared++;}},{clear(){rescueCleared++;}},(a,i)=>a.splice(i,1),...Object.values(arrays));
   fn.clearSandboxDamageResidue();assert.equal(arrays.meteors.length,sandbox?0:1);
   for(const [key,value] of Object.entries(arrays))if(key!=='meteors')assert.equal(value.length,0);
-  assert.equal(car.burning,0);assert.equal(car.serviceStop,false);assert.equal(fn.dirty(),false);assert.equal(removed,1);assert.equal(cleared,1);assert.equal(rescueCleared,1);
+  assert.equal(car.burning,0);assert.equal(car.serviceStop,false);assert.equal(fn.dirty(),false);assert.equal(removed,1);assert.equal(cleared,1);assert.equal(prCleared,1);assert.equal(rescueCleared,1);
  }
  fixture(true);fixture(false);
 });
@@ -1251,7 +1251,7 @@ test('Cinematic descriptors preserve scratch values, bound capacity and reset be
  assert.ok(d.add(pos,1,1,1,0,null));assert.equal(d.values[0],99);
  const source=read('src/rendering/cinematic-effects.js');
  assert.ok(source.includes('if(this.n>0&&(this.dirty||cameraChanged))'));
- assert.ok(source.includes('dummy.quaternion.copy(renderCamera.quaternion)'));
+ assert.ok(source.includes('_right.set(1,0,0).applyQuaternion(renderCamera.quaternion)'));
  assert.ok(source.includes('puffHead=ringHead=dustHead=sparkHead=waterHead=0'));
  assert.ok(source.includes('flame.n>=flame.capacity&&smoke.n>=smoke.capacity'));
  assert.ok(game.includes('cinematicFX.flush(renderCamera)'));
@@ -1284,19 +1284,19 @@ test('Sky shader retains moon and star formulas but gates zero-contribution nois
 test('Chapter settlement boundaries follow campaign starts, and escorts block premature progression',()=>{
  const a=game.indexOf('const CAMPAIGN_CHAPTERS='),b=game.indexOf('// Integrated, skippable',a);
  const c=game.indexOf('function isChapterEnd(wave)'),d=game.indexOf('\n',c);
- const ends=new Function(game.slice(a,b)+game.slice(c,d)+'return Array.from({length:15},(_,i)=>i+1).filter(isChapterEnd);')();
- assert.equal(ends.join(','),'2,5,10,14');
+ const ends=new Function(game.slice(a,b)+game.slice(c,d)+'return Array.from({length:17},(_,i)=>i+1).filter(isChapterEnd);')();
+ assert.equal(ends.join(','),'4,8,12,16');
  const progress=game.slice(game.indexOf('function updateWaveProgress('),game.indexOf('function newWave()'));
  const wait=progress.indexOf('if(liveThreat||escortPending)');
  assert.ok(wait>0&&wait<progress.lastIndexOf('if(chapterEnd)'));
- assert.match(progress,/escortPending=secondaryEscortTimer>0\|\|evacuationChapter\?\.isActive\(\)/);
+ assert.match(progress,/escortPending=gates\.escort/);
  assert.match(progress.slice(wait),/between=0;return;/);
 });
 test('Cinematic completion consumes a pending transition once and invalidates earlier timers',()=>{
  const a=game.indexOf('function cancelChapterCinematic()'),b=game.indexOf('function playChapterCinematic(',a);
  const nodes=new Map(),document={getElementById(id){if(!nodes.has(id))nodes.set(id,{hidden:false,classList:{remove(){}},src:'',textContent:''});return nodes.get(id);}};
  let canceled=0,repairs=0,resets=0,starts=0;
- const code="let cinematicGeneration=3,cinematicActive=true,cinematicTimeout=17,postCutsceneWave=6,paused=true,wave=5,chapterSettlement={};"+game.slice(a,b)+"return {close:closeChapterTransition,cancel:cancelChapterCinematic,state:()=>({cinematicGeneration,cinematicActive,postCutsceneWave,paused,wave,chapterSettlement})};";
+ const code="let cinematicGeneration=3,cinematicActive=true,cinematicTimeout=17,postCutsceneWave=6,paused=true,wave=5,chapterSettlement={};const e08ChapterIndex=w=>(w<=4?1:w<=8?2:w<=12?3:w<=16?4:5);"+game.slice(a,b)+"return {close:closeChapterTransition,cancel:cancelChapterCinematic,state:()=>({cinematicGeneration,cinematicActive,postCutsceneWave,paused,wave,chapterSettlement})};";
  const api=new Function('document','clearTimeout','resetChapterTrafficAndCrowd','applyResidualChapterDamage','updateHud','chapterStaging','chapterFade','setChapterFade','message',code)(document,()=>canceled++,()=>resets++,()=>repairs++,()=>{},{beginNextChapter(){starts++;}},{},()=>{},()=>{});
  assert.equal(api.close(2),false);assert.equal(repairs,0);assert.equal(api.close(3),true);
  assert.equal(api.state().wave,6);assert.equal(api.state().chapterSettlement.phase,'departure');assert.equal(api.state().paused,false);assert.equal(canceled,1);
@@ -1333,7 +1333,7 @@ test('Cinematic completion consumes a pending transition once and invalidates ea
  const reset=game.slice(game.indexOf('function reset(){'),game.indexOf('function gameOver()'));
  assert.match(reset,/readCampaignStartWave\(\);readCampaignDifficulty\(\);trainingMissions\?\.reset\(\);cancelChapterCinematic\(\);/);
  const pauseSource=game.slice(game.indexOf('function togglePause(){'),game.indexOf('}',game.indexOf("message(paused?'PAUSED':'RESUMED')"))+1);
- const pauseFixture=new Function('let active=true,paused=false,cinematicActive=false,activeMouseButtons=0;const defeatAftermath={pending:false},meteorAlert={},input={clear(){}},flightBurst={brake(){}},cancelGasHold=()=>{},cancelBreathHold=()=>{},document={getElementById:()=>({})},message=()=>{};'+pauseSource+';return {run(a,p,c){active=a;defeatAftermath.pending=p;cinematicActive=c;paused=false;togglePause();return paused;}}')();
+ const pauseFixture=new Function('let active=true,paused=false,cinematicActive=false,activeMouseButtons=0,lastTopEdgeWarning=null;const defeatAftermath={pending:false},meteorAlert={},topEdgeWarningEl={},updateTopEdgeWarning=()=>{},gamepad={clear(){}},input={clear(){}},flightBurst={brake(){}},cancelGasHold=()=>{},cancelBreathHold=()=>{},document={getElementById:()=>({})},message=()=>{};'+pauseSource+';return {run(a,p,c){active=a;defeatAftermath.pending=p;cinematicActive=c;paused=false;togglePause();return paused;}}')();
  assert.equal(pauseFixture.run(true,false,false),true);
  assert.equal(pauseFixture.run(false,true,false),true);
  assert.equal(pauseFixture.run(false,false,false),false);
@@ -1518,6 +1518,9 @@ test('Production wave progression preserves capped budgets, escorts, boundaries 
  rallyShieldQueued=false,schoolShieldUntil=0,invulnerable=0,spawned=0,escort=false,settlements=0,wins=0,clears=0;
  const meteorEncounter=createMeteorEncounter(1,difficulty);
  meteorEncounter.clock=meteorEncounter.entries.at(-1).time-.05;
+ const E08_FINALE_WAVE=17;
+ const {admitMeteorBatch,classifyWaveGates}=await import('../src/simulation/meteor-admission.js').catch(()=>({admitMeteorBatch:null}));
+ const scene={children:[],add(m){this.children.push(m);m.parent=this;},remove(m){const idx=this.children.indexOf(m);if(idx>=0)this.children.splice(idx,1);m.parent=null;}};
  const meteors=[],shots=[],dragon={position:{x:0,y:0,z:0}};
  const patrolCampaign=()=>!freeFlightMode&&!tacticalTrialActive&&!training;
  const guardianActive=()=>false;
@@ -1526,29 +1529,29 @@ test('Production wave progression preserves capped budgets, escorts, boundaries 
  const waveStats=[{progression:{pending:0,admitted:0,capacityWaitSeconds:0,liveThreatWaitSeconds:0,escortWaitSeconds:0,lastAdmissionSeconds:null,clearAt:null}}];
  const orbitalTheater={getBattery:()=>battery,setBattery:v=>{battery=v},allSatellitesDestroyed:()=>satsDown};
  const trainingMissions={isActive:()=>training},evacuationChapter={isActive:()=>escort};
- const isChapterEnd=w=>[2,5,10,14].includes(w);
+ const isChapterEnd=w=>[4,8,12,16].includes(w);
  const sound=()=>{},message=()=>{},updateHud=()=>{},recordRallyClear=()=>{},flashAt=()=>{},updateTacticalTrial=()=>{};
- const finalSquadron={clear(){clears++}},cinematicFX={shock(){}},remove=(arr,i)=>arr.splice(i,1);
- const launchBarrageRock=entry=>{spawned++;meteors.push({encounterStage:entry.stage});};
+ const finalSquadron={clear(){clears++}},cinematicFX={shock(){}},remove=(arr,i)=>{const o=arr[i];if(o?.mesh)scene.remove(o.mesh);arr.splice(i,1);};
+ const launchBarrageRock=entry=>{spawned++;const mesh={};scene.add(mesh);meteors.push({encounterStage:entry.stage,mesh});};
  const beginChapterSettlement=()=>{settlements++;chapterSettlement.active=true;},newWave=()=>{},winGame=()=>{wins++;active=false};
  `+game.slice(scheduleStart,scheduleEnd)+game.slice(a,b)+`
- return {tick:updateWaveProgress,set(v){({wave,remaining,between,battery,satsDown,escort,training,secondaryEscortTimer}=Object.assign({wave,remaining,between,battery,satsDown,escort,training,secondaryEscortTimer},v));},fill(count){meteors.splice(0,meteors.length,...Array.from({length:count},()=>({})));},clear(){meteors.length=0;},state:()=>({wave,remaining,spawned,settlements,wins,clears,battery,between,satellitesCleared,progression:waveStats.at(-1).progression}),finishSettlement(){chapterSettlement.active=false;wave++;between=0;},addHostile(){shots.push({hostile:true})},shotCount:()=>shots.length};
+ return {tick:updateWaveProgress,set(v){({wave,remaining,between,battery,satsDown,escort,training,secondaryEscortTimer}=Object.assign({wave,remaining,between,battery,satsDown,escort,training,secondaryEscortTimer},v));},fill(count){meteors.splice(0,meteors.length,...Array.from({length:count},()=>({})));},clear(){meteors.length=0;scene.children.length=0;},state:()=>({wave,remaining,spawned,settlements,wins,clears,battery,between,satellitesCleared,progression:waveStats.at(-1).progression}),finishSettlement(){chapterSettlement.active=false;wave++;between=0;},addHostile(){shots.push({hostile:true})},shotCount:()=>shots.length};
  `;
- const create=new Function('createMeteorEncounter','meteorBarrageWarning','MAX_PLAYABLE_METEORS','difficulty','createPatrolDefense',fixture);
+ const adm=load('src/simulation/meteor-admission.js',{},['admitMeteorBatch','classifyWaveGates']);
+ const create=new Function('createMeteorEncounter','meteorBarrageWarning','MAX_PLAYABLE_METEORS','difficulty','createPatrolDefense','admitMeteorBatch','classifyWaveGates',fixture.replace("const {admitMeteorBatch,classifyWaveGates}=await import('../src/simulation/meteor-admission.js').catch(()=>({admitMeteorBatch:null}));",""));
  for(const mode of ['easy','normal','hard']){
-  const api=create(createMeteorEncounter,meteorBarrageWarning,MAX_PLAYABLE_METEORS,mode,createPatrolDefense);
+  const api=create(createMeteorEncounter,meteorBarrageWarning,MAX_PLAYABLE_METEORS,mode,createPatrolDefense,adm.admitMeteorBatch,adm.classifyWaveGates);
   api.set({battery:0});api.fill(MAX_PLAYABLE_METEORS-1);api.tick(.1);assert.equal(api.state().remaining,1);
   assert.ok(api.state().progression.capacityWaitSeconds>0);
   api.fill(MAX_PLAYABLE_METEORS-2);api.tick(.3);assert.equal(api.state().remaining,0);assert.equal(api.state().spawned,1);
   assert.equal(api.state().progression.admitted,1);
   api.set({training:true});api.clear();api.tick(10);assert.equal(api.state().wave,1);
-  api.set({training:false,escort:true});api.tick(10);assert.equal(api.state().wave,1);
+  api.set({wave:9,training:false,escort:true});api.tick(10);assert.equal(api.state().wave,9);
   assert.ok(api.state().progression.escortWaitSeconds>0);
-  api.set({escort:false,secondaryEscortTimer:1});api.tick(3);assert.equal(api.state().wave,1);
-  api.set({secondaryEscortTimer:0});api.tick(3);assert.equal(api.state().wave,2);
-  for(let wave=2;wave<15;wave++){
+  api.set({wave:1,escort:false,secondaryEscortTimer:0});api.tick(3);assert.equal(api.state().wave,2);
+  for(let wave=2;wave<17;wave++){
    api.set({wave,remaining:0,between:0,battery:0});api.clear();api.tick(3);
-   if([2,5,10,14].includes(wave)){assert.equal(api.state().wave,wave);api.tick(9);assert.equal(api.state().wave,wave);api.finishSettlement();}
+   if([4,8,12,16].includes(wave)){assert.equal(api.state().wave,wave);api.tick(9);assert.equal(api.state().wave,wave);api.finishSettlement();}
    assert.equal(api.state().wave,wave+1);
   }
   assert.equal(api.state().settlements,4);api.set({satsDown:false,between:0});api.tick(30);assert.equal(api.state().wins,0);
@@ -1584,11 +1587,12 @@ test('Actual chapter settlement phases complete exactly once at every boundary, 
  const newWave=()=>{if(!skipChapterIntroCinematic)throw Error('duplicate cinematic');spawns++;};
  const QUERY_PARAMS={get:k=>benchmark?'1':null};
  const playChapterCinematic=()=>{plays++;cinematicActive=true;paused=true;};
+ const e08ChapterIndex=w=>(w<=4?1:w<=8?2:w<=12?3:w<=16?4:5);
  `;
  const code=pre+game.slice(a,b)+game.slice(c,d)+game.slice(e,f)+`
  return {setWave(w){wave=w;},begin:beginChapterSettlement,tick:updateChapterSettlement,close:closeChapterTransition,state:()=>({wave,paused,phase:chapterSettlement.phase,active:chapterSettlement.active,postCutsceneWave,repairs,cleanup,spawns,plays,traffic,departures,fade,fires,battery,remaining,secondaryEscortTimer,meteors:meteors.length,shots:shots.length})};
  `;
- for(const boundary of [2,5,10,14])for(const benchmark of [true,false]){
+ for(const boundary of [4,8,12,16])for(const benchmark of [true,false]){
   const api=new Function('benchmark',code)(benchmark);api.setWave(boundary);api.begin();api.begin();
   assert.equal(api.state().phase,'calm');assert.equal(api.state().battery,0);assert.equal(api.state().remaining,0);assert.equal(api.state().secondaryEscortTimer,0);assert.equal(api.state().meteors,0);assert.equal(api.state().shots,0);
   api.tick(6.5);assert.equal(api.state().phase,'cleanup');api.tick(5);api.tick(1);assert.equal(api.state().fires,1);api.tick(6.5);
@@ -1925,7 +1929,7 @@ test('Subway repeated material batching retains singleton meshes and named rigid
  assert.ok(game.includes('batchVehicleVisuals(THREE,carGroup,options)'));
 });
 test('Power grid spark instancing retains active motion and expires/reset-clears all instances',()=>{
- const {createPowerGrid}=load('src/rendering/power-grid.js',{},['createPowerGrid']);
+ const {createPowerGrid}=load('src/rendering/power-grid.js',{batchRigidOpaqueVehicle:()=>{}},['createPowerGrid']);
  for(const batchSparks of [true,false]){
   const scene=new Three.Scene(),grid=createPowerGrid(Three,scene,{batchSparks});
   assert.equal(grid.sparkRenderStats().active,0);

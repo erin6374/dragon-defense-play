@@ -130,6 +130,7 @@ export function createPoliceDrones({
   scene,
   dragon,
   getWave = () => 1,
+  minWave = 5,
   onMeteorIntercept = null,
   onDragonShock = null,
   onBlast = null,
@@ -256,7 +257,7 @@ export function createPoliceDrones({
   function update(dt, elapsed, meteors = [], shots = [], paused = false) {
     if (paused || dt <= 0) return;
     const wave = Number(getWave()) || 1;
-    const cfg = POLICE_DRONE_CONFIG[wave] || null;
+    const cfg = wave >= minWave ? (POLICE_DRONE_CONFIG[wave] || null) : null;
     const activeWave = Boolean(cfg);
 
     if (activeWave) {

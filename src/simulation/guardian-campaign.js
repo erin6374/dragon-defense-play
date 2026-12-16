@@ -1,3 +1,5 @@
+import { E08_CHAPTERS } from './e08-campaign-schedule.js';
+
 export const GUARDIAN_CHAPTERS=Object.freeze([
  {start:1,title:'First Contact',missions:['Save Tech Freire','Protect Susquehanna'],crest:'Drive the storm away from Tech Freire'},
  {start:3,title:'The Evacuation',missions:['Clear the first landing site','Protect the evacuation corridor','Cover the departure route'],crest:'Keep the evacuation routes open'},
@@ -5,6 +7,13 @@ export const GUARDIAN_CHAPTERS=Object.freeze([
  {start:11,title:'Against All Odds',missions:['Break through the occupation','Defend the dispersed landing sites','Escort all six transports','Hold the district perimeter'],crest:'Protect the city through the last ground assault'},
  {start:15,title:'The Final Storm',missions:['Destroy the orbital array'],crest:'Clear the skies and save Philadelphia'}
 ]);
+
+export const E08_GUARDIAN_CHAPTERS=Object.freeze(E08_CHAPTERS.map(c=>({
+ start:c.start,
+ title:c.guardianTitle,
+ missions:c.missions,
+ crest:c.crest
+})));
 
 export const GUARDIAN_ABILITIES=Object.freeze({
  fire:{label:'Sustained fire',cost:30,cooldown:11},
@@ -17,10 +26,11 @@ export const GUARDIAN_SPECIALTIES=Object.freeze({
  flight:{label:'Flight and precision',detail:'Extended bursts cost less charge'}
 });
 
-export function guardianMission(wave){
- let chapter=GUARDIAN_CHAPTERS.length-1;
- while(chapter>0&&wave<GUARDIAN_CHAPTERS[chapter].start)chapter--;
- const entry=GUARDIAN_CHAPTERS[chapter];
+export function guardianMission(wave, options={}){
+ const table=options?.campaign==='e08'?E08_GUARDIAN_CHAPTERS:GUARDIAN_CHAPTERS;
+ let chapter=table.length-1;
+ while(chapter>0&&wave<table[chapter].start)chapter--;
+ const entry=table[chapter];
  const mission=wave-entry.start;
  return {chapter:chapter+1,title:entry.title,mission:mission+1,missions:entry.missions.length,
   objective:entry.missions[mission]??entry.crest,crest:entry.crest};
@@ -86,8 +96,8 @@ export function createGuardianCampaign(){
   }
   return phase;
  }
- function finish(wave,at,world){
-  const {chapter,title}=guardianMission(wave);
+ function finish(wave,at,world,options={}){
+  const {chapter,title}=guardianMission(wave,options);
   if(chapters.some(row=>row.chapter===chapter))return null;
   const previousAt=chapters.at(-1)?.at??0;
   const interventions=events.filter(event=>event.event==='earned'&&event.at>=previousAt);

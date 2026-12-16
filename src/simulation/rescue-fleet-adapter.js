@@ -8,14 +8,17 @@ export function createFleetEvacuationChapter(options) {
  let fleet=null, events=[], retained=[];
  const view=()=>fleet?.focus()??legacy;
  const retire=()=>{if(fleet){retained.push(fleet);fleet=null;}};
+ function campaignMode(){return options.campaign?.()??'e07';}
+ function isEvacuationWave(wave){return campaignMode()==='e08'?wave>=9&&wave<=12:wave===3;}
+ function isSecondaryWave(wave){return campaignMode()==='e08'?wave>=13&&wave<=16:[5,7,9,11,12,13].includes(wave);}
  function startFleet(wave){
-  const plan=rescueFleetPlan(wave,options.difficulty?.()??'normal');
+  const plan=rescueFleetPlan(wave,options.difficulty?.()??'normal',{campaign:campaignMode()});
   if(!plan.length||fleet?.isActive())return false;
   retire();events=[];
   fleet=createRescueFleet({plan,resolveSite:options.resolveSite,onEvent:e=>{events.push(e);if(events.length>256)events.shift();},
    onComplete:result=>{
     options.message(`EVACUATION ENDED · ${result.escaped} SAFE · ${result.crashed} DOWN · ${result.aborted} DIVERTED`);
-    if(wave===3)options.onComplete?.();
+    if(isEvacuationWave(wave))options.onComplete?.();
    },
    makeActor:(spec,cb)=>createSingle({...options,
     fleetSpec:spec, fleetRelocate:cb.relocate, onComplete:()=>{},
@@ -28,15 +31,15 @@ export function createFleetEvacuationChapter(options) {
   fleet.start();return true;
  }
  return {
-  start:()=>{const wave=options.fleetWave?.();if(wave===3)return startFleet(wave);return legacy.start();},
-  startSecondaryEscort:(run=1)=>{const wave=options.fleetWave?.();if([5,7,9,11,12,13].includes(wave))return startFleet(wave);return legacy.startSecondaryEscort(run);},
+  start:()=>{const wave=options.fleetWave?.();if(campaignMode()==='e08'){return isEvacuationWave(wave)?startFleet(wave):false;}if(wave===3)return startFleet(wave);return legacy.start();},
+  startSecondaryEscort:(run=1)=>{const wave=options.fleetWave?.();if(campaignMode()==='e08'){return isSecondaryWave(wave)?startFleet(wave):false;}if([5,7,9,11,12,13].includes(wave))return startFleet(wave);return legacy.startSecondaryEscort(run);},
   update(dt,elapsed,meteors){legacy.update(dt,elapsed,meteors);fleet?.update(dt,elapsed,meteors);for(const f of retained)f.update(dt,elapsed,meteors);},
   observePlayerView(camera){legacy.observePlayerView(camera);fleet?.observePlayerView(camera);for(const f of retained)f.observePlayerView(camera);return view().inPlayerView();},
-  getStats(){const s=view().getStats(),f=fleet?.snapshot();const extra=options.supportStats?.()??null;if(!f)return extra?{...s,supportStats:extra}:s;return {...s,active:fleet.isActive(),TOTAL_RUNS:f.required,totalEscaped:f.escaped,totalCrashed:f.crashed,fleet:f,events:events.slice(),...(extra?{supportStats:extra}:{})};},
+  getStats(){const s=view().getStats(),f=fleet?.snapshot();const extra=options.supportStats?.()??null;if(!f)return extra?{...s,supportStats:extra}:s;return {...s,active:fleet.isActive()&&f.required>0,optionalSupportActive:f.aircraft.some(a=>a.role==='support'&&a.state!=='retired'),TOTAL_RUNS:f.required,totalEscaped:f.escaped,totalCrashed:f.crashed,fleet:f,events:events.slice(),...(extra?{supportStats:extra}:{})};},
   actorFor:id=>[fleet,...retained].filter(Boolean).map(f=>f.actorFor(id)).find(Boolean)??null,
   activeAircraft(){return [fleet,...retained].filter(Boolean).flatMap(f=>f.activeActors().map(({spec,actor})=>({...actor.getStats(),role:spec.role,id:spec.id})));},
-  isActive:()=>legacy.isActive()||!!fleet?.isActive(),
-  isSecondaryActive:()=>legacy.isSecondaryActive()||!!(fleet?.isActive()&&options.fleetWave?.()!==3),
+  isActive:()=>legacy.isActive()||!!(fleet?.isActive()&&fleet.snapshot().required>0),
+  isSecondaryActive:()=>legacy.isSecondaryActive()||!!(fleet?.snapshot().aircraft.some(a=>a.role==='support'&&a.state!=='retired')&&!isEvacuationWave(options.fleetWave?.())),
   applyGust:(impulse,id)=>id?(fleet?.actorFor(id)??retained.map(f=>f.actorFor(id)).find(Boolean))?.applyGust(impulse):view().applyGust(impulse),
   presentApproach:dt=>view().presentApproach(dt),
   crashChopper:()=>view().crashChopper(),safeEscape:allow=>view().safeEscape(allow),

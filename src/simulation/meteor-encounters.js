@@ -19,7 +19,61 @@ const OPENING_DRIFT = [0, 5, 12, 22, 34];
 const OPENING_SCHOOL_IMPACT = [.25, .45, .65, .85, 1];
 const OPENING_BLOCK_BUDGET = [0, 14, 21, 31, 44];
 
-export function createMeteorEncounter(wave, difficulty, {opening = true, physical = false} = {}) {
+export function createMeteorEncounter(wave, difficulty, {opening = true, physical = false, campaign = 'e07'} = {}) {
+  if (campaign === 'e08') {
+    if (wave < 1 || wave >= 17) return null;
+    if (opening && wave <= 4) return createE08OpeningEncounter(wave, difficulty);
+    const easy = difficulty === 'easy';
+    const hard = difficulty === 'hard';
+    // Evacuation (W9-12) uses a reduced, readable stream so convoy defense is primary.
+    const isEvacuation = wave >= 9 && wave <= 12;
+    const count = isEvacuation ? (wave <= 10 ? 2 : 3) : (wave <= 4 ? 2 : wave <= 8 ? 3 : hard ? 5 : 4);
+    const interval = isEvacuation
+      ? (easy ? 19 : hard ? 14.5 : 16.5)
+      : (easy ? 16 : hard ? 12.2 : 14.2) - (physical ? Math.min(1.6, Math.max(0, wave - 6) * .16) : 0);
+    const barrages = [];
+    const entries = [];
+    for (let index = 0; index < count; index++) {
+      const time = FIRST_ENTRY + index * interval;
+      const size = (isEvacuation ? 9.6 : 10.6) + Math.min(2.6, (wave - 1) * .17) + index * .32;
+      const originalParents = isEvacuation ? 2 : (easy && wave === 1 ? 2 : hard && wave >= 5 ? 4 : 3);
+      const parents = originalParents + (physical && !isEvacuation && wave >= 8 && index < (wave >= 13 ? 2 : 1) ? 1 : 0);
+      const side = (wave + index) % 2 === 1 ? 1 : -1;
+      const regionalFinale = !hard && count > 2 && index === count - 1;
+      const lanes = originalParents === 2 ? ['school', 'block'] : [regionalFinale ? 'street' : 'school', 'street', 'block', 'street'];
+      if (parents > originalParents) lanes[originalParents] = 'block';
+      barrages.push({time, parents});
+      for (let slot = 0; slot < parents; slot++) {
+        entries.push({
+          time: time + slot * ENTRY_SPACING,
+          barrage: index + 1,
+          stage: 'parent',
+          lane: lanes[slot],
+          side: slot >= 2 || (regionalFinale && slot === 0) ? -side : side,
+          size: size - slot * .6 + (physical && lanes[slot] === 'block' ? Math.max(0, (wave - 6) * .22) : 0),
+          height: 106 + slot * 4,
+          speed: (easy ? 6.2 : hard ? 10.6 : 8.1) + (wave - 1) * .09,
+          hp: hard ? 7.5 : 5,
+          fragmentDepth: wave >= 3 ? 2 : 1
+        });
+      }
+      if (wave >= 4 && index === 0) {
+        entries.push({
+          time: time + parents * ENTRY_SPACING,
+          barrage: 1,
+          stage: 'supply',
+          lane: 'street',
+          side: -side,
+          size: 2.8,
+          height: 90,
+          speed: 16,
+          hp: 2,
+          powerup: POWERUPS[(wave - 4) % POWERUPS.length]
+        });
+      }
+    }
+    return {entries, barrages, clock: 0, announced: 0};
+  }
   if (wave < 1 || wave >= 15) return null;
   if (opening && OPENING[wave - 1]) return createOpeningEncounter(wave, difficulty);
   const easy = difficulty === 'easy';
@@ -77,6 +131,41 @@ function createOpeningEncounter(wave, difficulty) {
       height: 375, speed, flightSpeed: speed, drift: OPENING_DRIFT[index], schoolImpact: OPENING_SCHOOL_IMPACT[index],
       hp: OPENING_HP[index] + (hard && wave > 2 ? 1 : 0),
       fragmentDepth: wave === 1 ? 0 : wave <= 3 ? 1 : 2, openingWave: wave
+    }));
+    if (wave >= 4 && barrage === 0) {
+      entries.push({time: time + lanes.length * 1.8 + 1, barrage: 1, stage: 'supply',
+        lane: 'street', side: -side, size: 2.8, height: 375, speed: 24, hp: 2,
+        powerup: POWERUPS[wave - 4], openingWave: wave});
+    }
+    return {time, parents: lanes.length};
+  });
+  const blockBudget = OPENING_BLOCK_BUDGET[index] * (easy ? .72 : hard ? 1.22 : 1);
+  return {entries, barrages, clock: 0, announced: 0, blockBudget};
+}
+
+// E08 First Contact (W1-4): first meteor always splits on initial hit (fragmentDepth >= 1),
+// progressively spans Broad Street, and has zero evacuation/hostile-aircraft distractions.
+function createE08OpeningEncounter(wave, difficulty) {
+  const index = wave - 1;
+  const easy = difficulty === 'easy';
+  const hard = difficulty === 'hard';
+  const speed = OPENING_SPEEDS[index] * (easy ? .9 : hard ? 1.1 : 1);
+  const e08Opening = [
+    [{time: 3, lanes: ['school']}, {time: 18, lanes: ['street', 'block']}],
+    [{time: 3, lanes: ['school', 'street']}, {time: 21, lanes: ['block', 'street']}],
+    [{time: 4, lanes: ['school', 'block']}, {time: 18, lanes: ['street', 'block', 'school']}],
+    [{time: 3.5, lanes: ['school', 'street']}, {time: 17, lanes: ['school', 'block']}, {time: 30, lanes: ['street', 'block', 'street']}]
+  ][index];
+  const entries = [];
+  const barrages = e08Opening.map(({time, lanes}, barrage) => {
+    if (wave === 2 && barrage === 1 && easy) time += 2;
+    const side = (wave + barrage) % 2 === 1 ? 1 : -1;
+    lanes.forEach((lane, slot) => entries.push({
+      time: time + slot * (wave === 3 ? 2.6 : 1.8), barrage: barrage + 1, stage: 'parent',
+      lane, side: slot === 0 ? side : -side, size: wave === 1 && barrage === 0 ? 13 : 9.2 + wave * .42 - slot * .4,
+      height: 375, speed, flightSpeed: speed, drift: OPENING_DRIFT[index], schoolImpact: OPENING_SCHOOL_IMPACT[index],
+      hp: OPENING_HP[index] + (hard && wave > 2 ? 1 : 0),
+      fragmentDepth: wave <= 2 ? 1 : 2, openingWave: wave
     }));
     if (wave >= 4 && barrage === 0) {
       entries.push({time: time + lanes.length * 1.8 + 1, barrage: 1, stage: 'supply',

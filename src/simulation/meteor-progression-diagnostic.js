@@ -3,10 +3,11 @@ export function progressionGate(s){
  if(!s||!Number.isInteger(s.wave)||!Number.isInteger(s.remaining)||!Array.isArray(s.meteors))throw new RangeError('invalid snapshot');
  if(s.freeFlight||s.training||s.settlement||!s.active||s.paused)return {gate:'suspended',blockers:[]};
  if(s.trial)return {gate:'trial',blockers:[]};
- if(s.wave===15&&!s.allSatellitesDestroyed)return {gate:'satellites',blockers:[]};
- if(s.wave<15&&s.remaining>0)return {gate:'entries',blockers:[]};
+ const finaleWave=Number.isInteger(s.finaleWave)?s.finaleWave:15;
+ if(s.wave===finaleWave&&!s.allSatellitesDestroyed)return {gate:'satellites',blockers:[]};
+ if(s.wave<finaleWave&&s.remaining>0)return {gate:'entries',blockers:[]};
  const blockers=s.meteors.filter(m=>!m.grounded).map(m=>({id:m.id??null,parentId:m.parentId??null,stage:m.encounterStage??null,powerup:m.isPowerup??null,age:Number.isFinite(m.age)?m.age:null}));
- if(s.wave===15){
+ if(s.wave===finaleWave){
   const diagnostic=new Map(s.meteors.map(m=>[m.id,m]));
   const threats=blockers.filter(item=>!item.powerup).map(item=>{
    const m=diagnostic.get(item.id);
