@@ -394,3 +394,79 @@ export function buildChinookHelicopter(T,root,options={}){
  };
  return {root,rotorFront,rotorAft,rampGroup,rampDoor,beaconFront,beaconRotor,beaconFlare,beaconAft,bellyStrobe,cockpitGlow,landingLight,rampFlood,lzPool,navPort,navStarboard,navAftWhite};
 }
+
+// Tandem-seat twin-turbine military helicopter gunship (Evaluation08 Waves 15-16 + finale)
+export function buildGunshipHelicopter(T,root,options={}){
+ const {mat,block,oval,rod,part,geo}=kit(T);
+ const hull=mat(0x363d38,.28,.58),dark=mat(0x1f2326,.35,.68),glass=mat(0x1f3640,.65,.14),metal=mat(0x4b5158,.55,.42),podMat=mat(0x474f42,.32,.52);
+ // Tandem slender fuselage, stepped armored gunner/pilot cockpit, tapered tailboom & swept fin
+ block(root,hull,-0.35,0.12,0,4.8,1.12,1.18);
+ oval(root,hull,2.05,0.02,0,1.45,0.52,0.52);
+ oval(root,glass,1.35,0.52,0,1.65,0.44,0.48); // Stepped tandem canopy
+ block(root,hull,0.15,0.72,0,2.2,0.52,0.92); // Twin turbine shroud & IR suppressor nacelles
+ for(const z of [-0.56,0.56]){
+  const eng=part(root,new T.CylinderGeometry(0.24,0.28,1.65,12),dark,0.0,0.72,z);eng.rotation.z=Math.PI/2;
+  block(root,dark,-0.92,0.74,z,0.42,0.34,0.34); // Exhaust baffles
+ }
+ // Stub weapon wings + 7-tube rocket pods + wingtip missiles
+ block(root,hull,-0.15,0.05,0,0.95,0.14,4.2);
+ for(const z of [-1.42,1.42]){
+  const pod=part(root,new T.CylinderGeometry(0.22,0.22,1.35,10),podMat,-0.05,-0.20,z);pod.rotation.z=Math.PI/2;
+  oval(root,new T.MeshBasicMaterial({color:0xff6632}),0.64,-0.20,z,0.12,0.14,0.14);
+ }
+ for(const z of [-2.05,2.05]){
+  const wingRocket=part(root,new T.CylinderGeometry(0.06,0.06,1.25,8),metal,0.08,-0.08,z);wingRocket.rotation.z=Math.PI/2;
+ }
+ // Chin chain-gun turret & optical sensor nose ball
+ const noseSensor=oval(root,dark,2.92,0.04,0,0.34,0.30,0.30);
+ const turret=new T.Group();turret.position.set(1.95,-0.52,0);root.add(turret);
+ block(turret,dark,0,0,0,0.48,0.28,0.38);
+ const gunBarrel=block(turret,metal,0.68,-0.02,0,1.25,0.09,0.09);
+ const muzzleFlash=oval(turret,new T.MeshBasicMaterial({color:0xffdf72,transparent:true,opacity:.9}),1.38,-0.02,0,0.28,0.16,0.16);
+ muzzleFlash.visible=false;
+ // Tailboom, swept vertical fin & stabilizer wings
+ const tailBoom=part(root,new T.CylinderGeometry(0.14,0.38,4.6,14),hull,-4.2,0.32,0);tailBoom.rotation.z=-Math.PI/2;
+ const fin=block(root,hull,-6.25,1.05,0,0.85,1.65,0.14);fin.rotation.z=-0.28;
+ block(root,hull,-5.95,0.42,0,0.85,0.10,1.95);
+ // Fixed wheeled taildragger landing gear
+ for(const z of [-0.72,0.72]){
+  rod(root,dark,[0.85,-0.32,z*0.7],[1.05,-0.92,z],0.06);
+  const w=part(root,new T.CylinderGeometry(0.24,0.24,0.16,12),dark,1.08,-0.94,z);w.rotation.x=Math.PI/2;
+ }
+ rod(root,dark,[-5.6,0.10,0],[-5.75,-0.48,0],0.05);
+ const tailWheel=part(root,new T.CylinderGeometry(0.16,0.16,0.12,10),dark,-5.78,-0.50,0);tailWheel.rotation.x=Math.PI/2;
+ // 4-blade main rotor + shared rotorBlurDisc & 4-blade tail rotor
+ rod(root,dark,[0,0.8,0],[0,1.65,0],0.11);
+ const rotor=new T.Group();rotor.position.set(0,1.68,0);root.add(rotor);
+ for(let i=0;i<4;i++){
+  const blade=block(rotor,dark,2.25,0.02,0,4.5,0.04,0.26);
+  blade.rotation.y=i*Math.PI/2;
+  blade.position.set(Math.cos(blade.rotation.y)*2.25,0,-Math.sin(blade.rotation.y)*2.25);
+ }
+ if(!geo.has('rotorBlurDisc')){const d=new T.CircleGeometry(4.45,28);d.rotateX(-Math.PI/2);geo.set('rotorBlurDisc',d);}
+ const rotorBlurDisc=new T.Mesh(geo.get('rotorBlurDisc'),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{uOpacity:{value:.76}},vertexShader:ROTOR_DISC_VERT,fragmentShader:ROTOR_DISC_FRAG}));
+ rotorBlurDisc.position.y=0.04;rotor.add(rotorBlurDisc);
+ const tail=new T.Group();tail.position.set(-6.35,1.25,0.20);root.add(tail);
+ for(let i=0;i<4;i++){
+  const a=i*Math.PI/2;
+  const b=block(tail,dark,Math.cos(a)*0.48,Math.sin(a)*0.48,0,0.92,0.08,0.04);b.rotation.z=a;
+ }
+ // Model-accurate nav/anti-collision lighting: wingtip red/green nav, aft fin white light, fin crown red beacon, ventral strobe
+ const navPort=oval(root,new T.MeshBasicMaterial({color:0xff1818}),-0.12,0.06,-2.12,0.09,0.09,0.09);
+ const navStarboard=oval(root,new T.MeshBasicMaterial({color:0x14ff62}),-0.12,0.06,2.12,0.09,0.09,0.09);
+ const navAftWhite=oval(root,new T.MeshBasicMaterial({color:0xffffff}),-6.68,1.52,0,0.08,0.08,0.08);
+ const beacon=oval(root,new T.MeshBasicMaterial({color:0xff2018}),-6.38,1.88,0,0.13,0.13,0.13);
+ const bellyStrobe=oval(root,new T.MeshBasicMaterial({color:0xff2818}),-1.45,-0.46,0,0.11,0.09,0.11);
+ const cockpitGlow=oval(root,new T.MeshBasicMaterial({color:0xffb858,transparent:true,opacity:0.75,depthWrite:false}),1.45,0.45,0,0.65,0.28,0.36);
+
+ root.userData.aircraftVariant='military-attack-gunship';
+ root.userData.rotorBlurDisc=rotorBlurDisc;
+ root.userData.navPort=navPort;root.userData.navStarboard=navStarboard;root.userData.navAftWhite=navAftWhite;
+ root.userData.beacon=beacon;root.userData.bellyStrobe=bellyStrobe;root.userData.cockpitGlow=cockpitGlow;
+ root.userData.lightingMounts={
+  model:'attack-gunship-tandem',
+  navPort:[-0.12,0.06,-2.12],navStarboard:[-0.12,0.06,2.12],navAftWhite:[-6.68,1.52,0],
+  beaconUpper:[-6.38,1.88,0],beaconBelly:[-1.45,-0.46,0],chinTurret:[1.95,-0.52,0]
+ };
+ return {rotor,rotorBlurDisc,tail,turret,gunBarrel,muzzleFlash,beacon,bellyStrobe,navPort,navStarboard,navAftWhite,cockpitGlow,noseSensor};
+}
