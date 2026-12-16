@@ -5205,6 +5205,22 @@
           }
         },
         "acceptance": "All 17 waves actual progression, 1/2/3/4 rescue counts and real escape, no rescue before W9, no hostile aircraft before W5, radar and phase alerts, matched performance capture off/on, AI both meteor/dragon targeting and actual collisions, gas/breath incapacitation, background impacts and varied crashes, shield storm and protected ascent, orbital threats and true victory/retry, input parity, single Windows launcher and full cumulative rendered video with chapter index. No public promotion or replacement of frozen owner playtest. Publish source and tests to GitHub before delivery credit."
+      },
+      "owner_playtest_20261216_rubble_utility_fix": {
+        "status": "Owner-authorized mandatory Evaluation08 scope; pending implementation",
+        "base": "cd89f855f09295c18dd9bebc5a4387dc28ecebf9",
+        "preserve": "All E08-NARRATIVE-17 requirements, frozen playtest, Classic and existing exclusive claims.",
+        "rubble": {
+          "problem": "Sparse scattered pieces after full building destruction; current host has global MAX_RUBBLE=250 and per-piece eviction; investigate all neighborhood/expanded/school collapse paths, not assumed sole cause.",
+          "requirement": "Persistent substantial broken rubble heaps visually commensurate with original modeled structural material, scaled by actual destroyed geometry/volume and damage fraction, not entire hollow envelope as solid mass. Varied masonry, slabs and fragments, irregular piled silhouettes and plausible footprint/spill. Avoid sparse token fragments or intact building-shaped blocks. Owner-scoped deterministic volume proxy, no duplicate debris or cross-owner disappearance, preserve repair/retry/reset and intended cleanup. Bounded batched/instanced near/far representation and separate transient physics budget; avoid unbounded simulated pieces.",
+          "acceptance": "Matched before/after intact-to-collapse captures for school, rowhouse, larger mapped building and multiple adjacent destroyed buildings; record original estimated structural volume, represented rubble volume/coverage, persistent owner counts, budgets, draw calls/frame times, and repair/reset. Visual review required; proxy not physical mass measurement."
+        },
+        "utilities": {
+          "requirement": "Disable normal gameplay building-collapse water-main rupture sprays/geysers/runoff and damaged-building electrical-short sprites/arcs/animations and their associated audio, including existing loops and deferred triggers; trace persistent noise source and verify it stops rather than only hiding visuals. Preserve unrelated fire, emergency response, weapon/ICE/drone/satellite shock, normal water/firefighting and other legitimate sounds. Retain optional diagnostic code if isolated and off by default.",
+          "acceptance": "Reproduce destruction with audio and visual trace, test multiple buildings, pause/retry/reset and prolonged play; no utility rupture/short emissions or lingering loop handles; verify unrelated sounds and electrical combat remain."
+        },
+        "routing": "DD03 sole host integration and release gate; Antigravity isolated rubble rendering/utility audio investigation and narrow patch with native captures, coordinate ownership before edits; DD04 retain meteor assignment, only advise damage/owner event contracts if needed. No new competing writer.",
+        "release_gate": "Include both fixes in E08 consolidated playable and cumulative benchmark; publish exact source and evidence before delivery."
       }
     }
   },
