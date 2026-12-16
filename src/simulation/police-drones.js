@@ -34,8 +34,8 @@ export function buildPoliceDrone(T = THREE, seed = 0) {
   root.name = `police-drone-${seed}`;
 
   const bodyMat = new T.MeshStandardMaterial({ color: 0x1b232e, roughness: 0.36, metalness: 0.68 });
-  const trimMat = new T.MeshStandardMaterial({ color: 0x2f3b4a, roughness: 0.42, metalness: 0.45 });
-  const stripeMat = new T.MeshStandardMaterial({ color: 0x1d68c4, roughness: 0.28, emissive: 0x0a2548, emissiveIntensity: 0.55 });
+  const trimMat = new T.MeshStandardMaterial({ color: 0xe6edf5, roughness: 0.34, metalness: 0.35 });
+  const stripeMat = new T.MeshStandardMaterial({ color: 0x1d74d8, roughness: 0.25, emissive: 0x0b336b, emissiveIntensity: 0.72 });
   const rotorMat = new T.MeshBasicMaterial({ color: 0xb7d4f2, transparent: true, opacity: 0.34, side: T.DoubleSide, depthWrite: false });
   const redStrobeMat = new T.MeshBasicMaterial({ color: 0xff241c });
   const blueStrobeMat = new T.MeshBasicMaterial({ color: 0x2aa8ff });
@@ -109,11 +109,18 @@ export function buildPoliceDrone(T = THREE, seed = 0) {
   arcLines.frustumCulled = false;
   arcLines.visible = false;
 
+  // Tactical skid legs for silhouette distinction from hovering orbs
+  for (const sz of [-0.32, 0.32]) {
+    const skid = new T.Mesh(sharedBox('skid', 0.62, 0.04, 0.05), trimMat);
+    skid.position.set(0, -0.26, sz);
+    root.add(skid);
+  }
+  root.scale.setScalar(1.68);
   root.userData.droneMounts = {
     beaconRed: [-0.14, 0.24, 0],
     beaconBlue: [0.14, 0.24, 0],
     shockCoil: [0, -0.19, 0],
-    rotorSpanMeters: 1.32
+    rotorSpanMeters: 2.22
   };
 
   return { root, rotors, beaconRed, beaconBlue, shockCoil, telegraphRing, arcLines, arcGeo, materials: [bodyMat, trimMat, stripeMat, rotorMat, redStrobeMat, blueStrobeMat, shockMat, navRedMat, navGreenMat, shockCoil.material, arcMat] };
@@ -391,17 +398,22 @@ export function createPoliceDrones({
         }
       }
 
-      // Tilt cleanly with motion
+      // Tilt cleanly with motion and yaw camera pod toward Paulo
+      if (dragonPos && (d.state === 'pursuit' || d.chargeTime > 0.05)) {
+        const yawTarget = Math.atan2(-(dragonPos.z - pos.z), dragonPos.x - pos.x);
+        const yawDelta = Math.atan2(Math.sin(yawTarget - d.model.root.rotation.y), Math.cos(yawTarget - d.model.root.rotation.y));
+        d.model.root.rotation.y += yawDelta * Math.min(1, dt * 6);
+      }
       d.model.root.rotation.z = THREE.MathUtils.clamp(-d.vel.x * 0.028, -0.32, 0.32);
       d.model.root.rotation.x = THREE.MathUtils.clamp(d.vel.z * 0.025, -0.22, 0.22);
 
-      // Occasional meteor interception using shared gameplay meteor interface
+      // Occasional meteor interception using shared gameplay meteor interface (skips boss & powerups)
       if (d.interceptCooldown <= 0 && meteors?.length && d.evadeTimer <= 0) {
         let bestMeteor = null;
         let bestDistSq = 29 * 29;
         for (let mi = 0; mi < meteors.length; mi++) {
           const m = meteors[mi];
-          if (!m || m.grounded || m.background || m.visualOnly || m.isPowerup || !m.mesh) continue;
+          if (!m || m.grounded || m.background || m.visualOnly || m.isPowerup || m.boss || !m.mesh) continue;
           const mSq = m.mesh.position.distanceToSquared(pos);
           if (mSq < bestDistSq && m.mesh.position.y > 7 && m.mesh.position.y < 66) {
             bestDistSq = mSq;
@@ -417,7 +429,7 @@ export function createPoliceDrones({
           totalInterceptions++;
           onImpact?.(mp.x, mp.y, mp.z, 28, 0.55);
           onBlast?.(mp.x, mp.y, mp.z, 1.8);
-          onMeteorIntercept?.(bestMeteor, mp, pos);
+          onMeteorIntercept?.(bestMeteor, mp, pos, 'police_drone');
           continue;
         }
       }

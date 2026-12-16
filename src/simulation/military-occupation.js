@@ -1,5 +1,6 @@
 // Campaign Preview 4: chapter-three military occupation. All meshes and projectiles are owned here.
 import * as THREE from 'three';
+import {batchRigidOpaqueVehicle} from '../rendering/rigid-batch.js';
 import {detectMilitaryCollateral,segmentSphereEntry,nearestSegmentSphereHit} from './military-collateral.js';
 import {slewSearchlightDirection} from './military-searchlight.js';
 import {militaryWindImpulse} from './military-wind.js';
@@ -44,6 +45,7 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
   const isRocket=variant==='rocket_array';
   const root=new THREE.Group();root.position.set(x,-.36,isRocket?25.5:24);
   let hull,turret,cannonGroup,muzzleFlash,radarDish=null;
+  const samTips=[];
   if(isRocket){
    // Fictional 8x8 Mobile Surface-to-Air / Ballistic Rocket Array Carrier
    hull=box(root,hullMat,0,1.08,0,8.2,1.15,2.75);
@@ -66,6 +68,7 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
      box(cannonGroup,tubeMat,2.08,ty,tz,.14,.32,.32);
      const tip=box(cannonGroup,samGlowMat,2.12,ty,tz,.06,.16,.16);
      tip.userData.tubeIndex=col;
+     samTips.push(tip);
     }
    }
    muzzleFlash=new THREE.Mesh(ball,muzzleMat);muzzleFlash.position.set(2.35,.65,0);muzzleFlash.scale.set(1.25,.85,1.15);muzzleFlash.visible=false;cannonGroup.add(muzzleFlash);
@@ -104,6 +107,10 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
   searchlight.scale.set(1,12,1);turret.add(searchlight);
   const searchLens=new THREE.Mesh(ball,searchlightLensMat);
   searchLens.scale.setScalar(.20);searchLens.position.set(.5,1.15,-.65);turret.add(searchLens);
+  // Harmonized with Perf f571baf1: batch rigid static opaque geometry while keeping hull tintable & radar/muzzle/tips live
+  batchRigidOpaqueVehicle(THREE,root,{exclude:[hull],batchName:isRocket?'batched-rocket-hull':'batched-tank-hull'});
+  batchRigidOpaqueVehicle(THREE,turret,{exclude:[beacon,searchlight,searchLens,radarDish],batchName:isRocket?'batched-rocket-turret':'batched-tank-turret'});
+  batchRigidOpaqueVehicle(THREE,cannonGroup,{exclude:[muzzleFlash,...samTips],batchName:isRocket?'batched-rocket-pod':'batched-tank-cannon'});
   root.userData.vehicleVariant=isRocket?'mobile-rocket-launcher':(advanced?'advanced-tank':'m1-tank');
   if(presentation){searchlight.visible=false;return root;}
   scene.add(root);
@@ -148,7 +155,7 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
    let best=null,bestScore=Infinity;
    for(let i=0;i<list.length;i++){
     const m=list[i];
-    if(!m||m.grounded||m.background||m.visualOnly||m.isPowerup||!m.mesh)continue;
+    if(!m||m.grounded||m.background||m.visualOnly||m.isPowerup||m.boss||!m.mesh)continue;
     if(m.mesh.position.y<8||m.mesh.position.y>150)continue;
     const dist=m.mesh.position.distanceTo(v.root.position);
     if(dist<125&&dist<bestScore){bestScore=dist;best=m;}
@@ -165,7 +172,10 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
  }
  function fire(v,targetInfo=null){
   const aimPoint=targetInfo?.point??dragon.position;
-  const origin=v.root.position.clone().add(new THREE.Vector3(0,v.isRocket?2.9:2.6,0));
+  v.root.updateMatrixWorld(true);
+  const origin=new THREE.Vector3();
+  if(v.muzzleFlash)v.muzzleFlash.getWorldPosition(origin);
+  else origin.copy(v.root.position).add(new THREE.Vector3(0,v.isRocket?2.9:2.6,0));
   const aim=aimPoint.clone().sub(origin);
   if(aim.lengthSq()<1e-4)aim.set(0,1,0);else aim.normalize();
   const speed=v.isRocket?(targetInfo?.type==='meteor'?54:30):(v.advanced?26:30);
@@ -239,7 +249,7 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
    if(v.hp<v.maxHp*.55){v.smokeClock-=dt;if(v.smokeClock<=0){v.smokeClock=.18;smokeTrail(v.root.position.clone().add(new THREE.Vector3(0,1.9,0)),dt+.12);}}
    if(v.gasTime<=0)updateSearchlight(v,dt);
    if(v.gasTime<=0&&v.cooldown<=0){fire(v,targetInfo);v.cooldown=(v.isRocket?(targetInfo.type==='meteor'?2.6:5.2):(v.advanced?3.2:4.6))*(0.85+Math.random()*.4);}
-   for(const meteor of meteors){if(meteor.mesh&&!meteor.isPowerup&&meteor.mesh.position.distanceTo(v.root.position)<meteor.size+2.5){meteor.hp=0;if(!onMeteorContact?.({meteor,projectile:null,point:meteor.mesh.position,vehicle:v}))onMeteorHit(meteor);destroy(v,'meteor');break;}}
+   for(const meteor of meteors){if(meteor.mesh&&!meteor.isPowerup&&meteor.mesh.position.distanceTo(v.root.position)<meteor.size+2.5){const src=v.isRocket?'rocket_array':'tank';if(!onMeteorContact?.({meteor,projectile:null,point:meteor.mesh.position,vehicle:v,source:src})){if(meteor.boss)meteor.hp=Math.max(1,(meteor.hp||100)-12);else{meteor.hp=0;onMeteorHit(meteor,src);}}destroy(v,'meteor');break;}}
    if(!vehicles.includes(v))continue;
    for(const shot of playerShots){if(shot.hostile||shot.fireTarget||shot.life<=0)continue;if(shot.mesh.position.distanceTo(v.root.position)<3.3){shot.life=0;v.hp--;if(v.hp<=0){destroy(v,'combat');break;}}}
   }
@@ -257,9 +267,9 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
    const shotHit=nearestSegmentSphereHit(previousPosition,m.mesh.position,playerShots,shotCenter,shotRadius,shotEligible);
    if(shotHit){const {target:shot,contact}=shotHit;
     m.mesh.position.set(contact.x,contact.y,contact.z);shot.life=0;hit=true;}
-   if(!hit){const meteorHit=nearestSegmentSphereHit(previousPosition,m.mesh.position,meteors,meteorCenter,meteorRadius);
+   if(!hit){const meteorHit=nearestSegmentSphereHit(previousPosition,m.mesh.position,meteors,meteorCenter,meteorRadius,met=>met&&!met.grounded&&!met.isPowerup&&!met.background&&!met.visualOnly);
     if(meteorHit){const {target:meteor,contact}=meteorHit;
-     m.mesh.position.set(contact.x,contact.y,contact.z);meteor.hp=0;if(!onMeteorContact?.({meteor,projectile:m,point:contact,velocity:m.vel,isRocket:!!m.isRocket}))onMeteorHit(meteor);hit=true;}}
+     m.mesh.position.set(contact.x,contact.y,contact.z);const src=m.isRocket?'rocket_array':'tank';if(!onMeteorContact?.({meteor,projectile:m,point:contact,velocity:m.vel,isRocket:!!m.isRocket,source:src})){if(meteor.boss)meteor.hp=Math.max(1,(meteor.hp||100)-10);else{meteor.hp=0;onMeteorHit(meteor,src);}}hit=true;}}
    if(!hit){const contact=segmentSphereEntry(previousPosition,m.mesh.position,dragon.position,2.2);
     if(contact){m.mesh.position.set(contact.x,contact.y,contact.z);onDragonHit(m.isRocket?'SAM ROCKET':'HOMING MISSILE');hit=true;}}
    // When Paulo evades, a military rocket can strike the neighborhood below.

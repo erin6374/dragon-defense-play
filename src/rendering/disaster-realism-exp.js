@@ -982,11 +982,17 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
     minX = Infinity; maxX = -Infinity; minY = Infinity; maxY = -Infinity; minZ = Infinity; maxZ = -Infinity;
     const camRight = _v2;
     const camUp = _v3;
+    let rx = 1, ry = 0, rz = 0, ux = 0, uy = 1, uz = 0, fx = 0, fy = 0, fz = 1;
     let camYawAngle = 0;
+    const camX = renderCamera ? renderCamera.position.x : 0;
     if (renderCamera) {
       camRight.set(1, 0, 0).applyQuaternion(renderCamera.quaternion);
       camUp.set(0, 1, 0).applyQuaternion(renderCamera.quaternion);
+      rx = camRight.x; ry = camRight.y; rz = camRight.z;
+      ux = camUp.x; uy = camUp.y; uz = camUp.z;
+      fx = ry * uz - rz * uy; fy = rz * ux - rx * uz; fz = rx * uy - ry * ux;
     }
+    const streakArr = streakMesh.instanceMatrix.array;
     for (let i = 0; i < profile.maxStreaks; i++) {
       const s = streaksPool[i];
       if (!s.active) continue;
@@ -1005,6 +1011,7 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
         s.y = 0.08;
         s.vy = Math.abs(s.vy) * 0.25;
       }
+      if (renderCamera && Math.abs(s.x - camX) > 135) continue;
 
       if (s.x < minX) minX = s.x; if (s.x > maxX) maxX = s.x;
       if (s.y < minY) minY = s.y; if (s.y > maxY) maxY = s.y;
@@ -1013,19 +1020,20 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
       const prog = s.age / s.life;
       const spd = Math.hypot(s.vx, s.vy, s.vz);
       const len = Math.max(s.width * 2.5, Math.min(4.2, spd * 0.14));
-      _dummy.position.set(s.x, s.y, s.z);
+      const sw = s.width * (1 - prog * 0.45);
       if (renderCamera) {
-        _dummy.quaternion.copy(renderCamera.quaternion);
-        const rx = s.vx * camRight.x + s.vy * camRight.y + s.vz * camRight.z;
-        const ry = s.vx * camUp.x + s.vy * camUp.y + s.vz * camUp.z;
-        camYawAngle = Math.atan2(-rx, ry);
-        _dummy.rotateZ(camYawAngle);
+        const vxR = s.vx * rx + s.vy * ry + s.vz * rz;
+        const vyU = s.vx * ux + s.vy * uy + s.vz * uz;
+        camYawAngle = Math.atan2(-vxR, vyU);
       } else {
-        _dummy.rotation.set(0, 0, Math.atan2(-s.vx, s.vy));
+        camYawAngle = Math.atan2(-s.vx, s.vy);
       }
-      _dummy.scale.set(s.width * (1 - prog * 0.45), len, 1);
-      _dummy.updateMatrix();
-      streakMesh.setMatrixAt(streakIdx, _dummy.matrix);
+      const c = Math.cos(camYawAngle), sn = Math.sin(camYawAngle);
+      const off = streakIdx * 16;
+      streakArr[off] = (rx * c + ux * sn) * sw; streakArr[off + 1] = (ry * c + uy * sn) * sw; streakArr[off + 2] = (rz * c + uz * sn) * sw; streakArr[off + 3] = 0;
+      streakArr[off + 4] = (-rx * sn + ux * c) * len; streakArr[off + 5] = (-ry * sn + uy * c) * len; streakArr[off + 6] = (-rz * sn + uz * c) * len; streakArr[off + 7] = 0;
+      streakArr[off + 8] = fx; streakArr[off + 9] = fy; streakArr[off + 10] = fz; streakArr[off + 11] = 0;
+      streakArr[off + 12] = s.x; streakArr[off + 13] = s.y; streakArr[off + 14] = s.z; streakArr[off + 15] = 1;
       streakColors.setXYZ(streakIdx, s.r, s.g, s.b);
       streakAlphas.setX(streakIdx, (1 - prog) * 0.92);
       streakIdx++;
@@ -1131,6 +1139,7 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
 
     // Advect and render active plumes
     let plumeIdx = 0;
+    const plumeArr = plumeMesh.instanceMatrix.array;
     minX = Infinity; maxX = -Infinity; minY = Infinity; maxY = -Infinity; minZ = Infinity; maxZ = -Infinity;
     for (let i = 0; i < profile.maxPlumes; i++) {
       const p = plumesPool[i];
@@ -1147,6 +1156,7 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
       p.y += p.vy * clampedDt;
       p.z += p.vz * clampedDt;
       p.rot += p.rotVel * clampedDt;
+      if (renderCamera && Math.abs(p.x - camX) > 135) continue;
 
       if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
       if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
@@ -1157,13 +1167,13 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
       const fadeOut = Math.pow(Math.max(0, 1 - prog), 1.35);
       const alpha = p.maxAlpha * fadeIn * fadeOut;
 
-      _dummy.position.set(p.x, p.y, p.z);
-      if (renderCamera) _dummy.quaternion.copy(renderCamera.quaternion);
-      else _dummy.rotation.set(0, 0, 0);
-      _dummy.rotateZ(p.rot);
-      _dummy.scale.set(size, size * 1.12, 1);
-      _dummy.updateMatrix();
-      plumeMesh.setMatrixAt(plumeIdx, _dummy.matrix);
+      const c = Math.cos(p.rot), sn = Math.sin(p.rot);
+      const sw = size, sh = size * 1.12;
+      const off = plumeIdx * 16;
+      plumeArr[off] = (rx * c + ux * sn) * sw; plumeArr[off + 1] = (ry * c + uy * sn) * sw; plumeArr[off + 2] = (rz * c + uz * sn) * sw; plumeArr[off + 3] = 0;
+      plumeArr[off + 4] = (-rx * sn + ux * c) * sh; plumeArr[off + 5] = (-ry * sn + uy * c) * sh; plumeArr[off + 6] = (-rz * sn + uz * c) * sh; plumeArr[off + 7] = 0;
+      plumeArr[off + 8] = fx; plumeArr[off + 9] = fy; plumeArr[off + 10] = fz; plumeArr[off + 11] = 0;
+      plumeArr[off + 12] = p.x; plumeArr[off + 13] = p.y; plumeArr[off + 14] = p.z; plumeArr[off + 15] = 1;
       plumeColors.setXYZ(plumeIdx, p.r, p.g, p.b);
       const fireLightDecay = Math.max(0, 1.0 - prog * 1.65);
       plumeParams.setXYZW(plumeIdx, alpha, p.underGlow * fireLightDecay * fireLightDecay, (i * 1.37) % 19.0, p.soot);
@@ -1180,7 +1190,7 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
     // 5. Update ambient drifting ash & windblown cinders scaling smoothly with disaster progression
     const targetAsh = Math.round(profile.maxAsh * Math.max(0.08, disasterLevel * 0.85 + Math.min(0.45, activeFireCount * 0.08)));
     let ashIdx = 0;
-    const camX = renderCamera ? renderCamera.position.x : 0;
+    const ashArr = ashMesh.instanceMatrix.array;
     minX = Infinity; maxX = -Infinity; minY = Infinity; maxY = -Infinity; minZ = Infinity; maxZ = -Infinity;
     for (let i = 0; i < targetAsh && i < profile.maxAsh; i++) {
       const a = ashPool[i];
@@ -1196,12 +1206,12 @@ export function createDisasterRealism(scene, { enabled = false, quality = 'balan
       if (a.z < minZ) minZ = a.z; if (a.z > maxZ) maxZ = a.z;
 
       const s = a.size * (0.7 + 0.4 * disasterLevel);
-      _dummy.position.set(a.x, a.y, a.z);
-      if (renderCamera) _dummy.quaternion.copy(renderCamera.quaternion);
-      else _dummy.rotation.set(0, 0, 0);
-      _dummy.scale.set(s, s * (a.isEmber ? 1.5 : 1.0), 1);
-      _dummy.updateMatrix();
-      ashMesh.setMatrixAt(ashIdx, _dummy.matrix);
+      const sh = s * (a.isEmber ? 1.5 : 1.0);
+      const off = ashIdx * 16;
+      ashArr[off] = rx * s; ashArr[off + 1] = ry * s; ashArr[off + 2] = rz * s; ashArr[off + 3] = 0;
+      ashArr[off + 4] = ux * sh; ashArr[off + 5] = uy * sh; ashArr[off + 6] = uz * sh; ashArr[off + 7] = 0;
+      ashArr[off + 8] = fx; ashArr[off + 9] = fy; ashArr[off + 10] = fz; ashArr[off + 11] = 0;
+      ashArr[off + 12] = a.x; ashArr[off + 13] = a.y; ashArr[off + 14] = a.z; ashArr[off + 15] = 1;
       const vis = Math.min(0.75, (0.14 + disasterLevel * 0.52) * (a.isEmber ? (0.45 + darkness * 0.55) : 0.72));
       ashParams.setXYZW(ashIdx, vis, a.isEmber ? 0.92 : 0.08, 0, 0);
       ashIdx++;

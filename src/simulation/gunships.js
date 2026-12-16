@@ -318,13 +318,14 @@ export function createGunships({
         g.root.rotation.z = THREE.MathUtils.clamp(-g.vel.x * 0.014, -0.20, 0.20);
         g.root.rotation.x = THREE.MathUtils.clamp(g.vel.z * 0.018, -0.18, 0.18);
 
-        // Meteor interception + hostile rocket salvo
+        // Meteor interception (skips powerups & boss) + hostile rocket salvo + active chin turret slew
         let didIntercept = false;
+        let aimTargetPos = dragonPos ? dragonPos : null;
         if (g.interceptCooldown <= 0 && meteors?.length) {
           let best = null, bestDist = 52;
           for (let mi = 0; mi < meteors.length; mi++) {
             const m = meteors[mi];
-            if (!m || m.grounded || m.background || m.visualOnly || m.isPowerup || !m.mesh) continue;
+            if (!m || m.grounded || m.background || m.visualOnly || m.isPowerup || m.boss || !m.mesh) continue;
             if (m.mesh.position.y < 10 || m.mesh.position.y > 78) continue;
             const d = m.mesh.position.distanceTo(pos);
             if (d < bestDist) { bestDist = d; best = m; }
@@ -332,13 +333,19 @@ export function createGunships({
           if (best) {
             g.interceptCooldown = cfg ? cfg.interceptCooldown : 2.8;
             const lead = best.vel ? best.vel.clone().multiplyScalar(Math.min(0.45, bestDist / 50)) : new THREE.Vector3();
-            launchProjectile(g, best.mesh.position.clone().add(lead), best, (cfg ? cfg.rocketSpeed : 46) * 1.15);
+            aimTargetPos = best.mesh.position.clone().add(lead);
+            launchProjectile(g, aimTargetPos, best, (cfg ? cfg.rocketSpeed : 46) * 1.15);
             didIntercept = true;
           }
         }
         if (!didIntercept && g.fireCooldown <= 0 && dragonPos && pos.distanceTo(dragonPos) < 58) {
           g.fireCooldown = cfg ? cfg.fireCooldown : 1.9;
           launchProjectile(g, dragonPos.clone(), null, cfg ? cfg.rocketSpeed : 44);
+        }
+        if (g.model.turret && aimTargetPos) {
+          const dx = Math.abs(aimTargetPos.x - pos.x) + Math.abs(aimTargetPos.z - pos.z) * 0.2;
+          const dy = aimTargetPos.y - pos.y;
+          g.model.turret.rotation.z = THREE.MathUtils.clamp(Math.atan2(dy, Math.max(4, dx)), -0.65, 0.45);
         }
       }
 
@@ -347,9 +354,9 @@ export function createGunships({
         const m = meteors[mi];
         if (!m || m.grounded || m.background || m.visualOnly || m.isPowerup || !m.mesh) continue;
         if (m.mesh.position.distanceTo(pos) < Math.max(2.8, (m.size || 1.2) + 1.6)) {
-          if (!onMeteorContact?.({ meteor: m, projectile: null, point: m.mesh.position, aircraft: g })) {
-            m.hp = 0;
-            onMeteorIntercept?.(m);
+          if (!onMeteorContact?.({ meteor: m, projectile: null, point: m.mesh.position, aircraft: g, source: 'gunship' })) {
+            if (m.boss) m.hp = Math.max(1, (m.hp || 100) - 10);
+            else { m.hp = 0; onMeteorIntercept?.(m, 'gunship'); }
           }
           triggerEmergencyDescent(g, false, 'meteor-collision');
           break;
@@ -378,9 +385,9 @@ export function createGunships({
         if (r.mesh.position.distanceTo(r.targetMeteor.mesh.position) <= Math.max(2.6, (r.targetMeteor.size || 1.5) + 1.4)) {
           totalInterceptions++;
           const mp = r.mesh.position.clone();
-          if (!onMeteorContact?.({ meteor: r.targetMeteor, projectile: r, point: mp, velocity: r.vel, isRocket: true })) {
-            r.targetMeteor.hp = 0;
-            onMeteorIntercept?.(r.targetMeteor);
+          if (!onMeteorContact?.({ meteor: r.targetMeteor, projectile: r, point: mp, velocity: r.vel, isRocket: true, source: 'gunship' })) {
+            if (r.targetMeteor.boss) r.targetMeteor.hp = Math.max(1, (r.targetMeteor.hp || 100) - 10);
+            else { r.targetMeteor.hp = 0; onMeteorIntercept?.(r.targetMeteor, 'gunship'); }
           }
           onBlast?.(mp.x, mp.y, mp.z, 2.4);
           onImpact?.(mp.x, mp.y, mp.z, 36, 0.7);

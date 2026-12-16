@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergePlainGeometries } from './rigid-batch.js';
 import {bowlVertex} from '../simulation/crater-profile.js';
 
 export function createSubwaySteelMaterial() {
@@ -228,35 +229,63 @@ export function createHeavedAsphaltRim(radius, isSubway = false) {
     root.add(cracks);
   }
 
-  // Broken reinforced asphalt slab chunks and exposed steel rebar
+  // Broken reinforced asphalt slab chunks and exposed steel rebar (merged into 2 static draw calls)
   const numChunks = isSubway ? Math.min(16, Math.max(8, Math.round(radius * 1.8))) : 6;
+  const slabGeos = [];
+  const rebarGeos = [];
+  const slabDummy = new THREE.Object3D();
   for (let k = 0; k < numChunks; k++) {
     const chunkAngle = (k / numChunks) * Math.PI * 2 + (Math.sin(k * 3.1) * 0.15);
     const chunkDist = rInnerBase * (0.94 + (k % 3) * 0.06);
     const cx = Math.cos(chunkAngle) * chunkDist;
     const cz = Math.sin(chunkAngle) * chunkDist;
 
-    const slab = new THREE.Mesh(_boxGeo, _asphaltChunkMat);
     const sw = 0.75 + (k % 4) * 0.35;
     const sh = 0.18 + (k % 3) * 0.08;
     const sd = 0.65 + (k % 5) * 0.30;
-    slab.scale.set(sw, sh, sd);
 
     // Slabs tilt inward and downward into the crater or breach
     const tiltZ = Math.sin(chunkAngle) * (isSubway ? 0.55 : -0.25);
     const tiltX = -Math.cos(chunkAngle) * (isSubway ? 0.55 : -0.25);
-    slab.position.set(cx, isSubway ? -0.28 - (k % 3) * 0.12 : 0.12 + (k % 3) * 0.04, cz);
-    slab.rotation.set(tiltX + (k % 3) * 0.1, chunkAngle, tiltZ + (k % 4) * 0.1);
-    slab.castShadow = true;
-    slab.receiveShadow = true;
-    root.add(slab);
+    slabDummy.position.set(cx, isSubway ? -0.28 - (k % 3) * 0.12 : 0.12 + (k % 3) * 0.04, cz);
+    slabDummy.rotation.set(tiltX + (k % 3) * 0.1, chunkAngle, tiltZ + (k % 4) * 0.1);
+    slabDummy.scale.set(sw, sh, sd);
+    slabDummy.updateMatrix();
+    const sg = _boxGeo.clone();
+    sg.applyMatrix4(slabDummy.matrix);
+    slabGeos.push(sg);
 
     // Protruding twisted rebar rod extending from broken slab
     if (k % 2 === 0) {
-      const rebar = new THREE.Mesh(_cylinderGeo, _rebarSteelMat);
-      rebar.position.set(cx * 0.95, isSubway ? -0.38 - (k % 3) * 0.15 : 0.14, cz * 0.95);
-      rebar.rotation.set(tiltX * 1.4, chunkAngle + 0.4, tiltZ * 1.4);
-      root.add(rebar);
+      slabDummy.position.set(cx * 0.95, isSubway ? -0.38 - (k % 3) * 0.15 : 0.14, cz * 0.95);
+      slabDummy.rotation.set(tiltX * 1.4, chunkAngle + 0.4, tiltZ * 1.4);
+      slabDummy.scale.set(1, 1, 1);
+      slabDummy.updateMatrix();
+      const rg = _cylinderGeo.clone();
+      rg.applyMatrix4(slabDummy.matrix);
+      rebarGeos.push(rg);
+    }
+  }
+  if (slabGeos.length) {
+    const mergedSlabs = mergePlainGeometries(THREE, slabGeos);
+    for (const sg of slabGeos) sg.dispose();
+    if (mergedSlabs) {
+      mergedSlabs.computeBoundingSphere();
+      const slabMesh = new THREE.Mesh(mergedSlabs, _asphaltChunkMat);
+      slabMesh.name = 'crater-asphalt-slabs';
+      slabMesh.castShadow = true;
+      slabMesh.receiveShadow = true;
+      root.add(slabMesh);
+    }
+  }
+  if (rebarGeos.length) {
+    const mergedRebar = mergePlainGeometries(THREE, rebarGeos);
+    for (const rg of rebarGeos) rg.dispose();
+    if (mergedRebar) {
+      mergedRebar.computeBoundingSphere();
+      const rebarMesh = new THREE.Mesh(mergedRebar, _rebarSteelMat);
+      rebarMesh.name = 'crater-rebar-rods';
+      root.add(rebarMesh);
     }
   }
 
@@ -391,17 +420,29 @@ export function createPulsatingThermalFissures(radius, depth, {externalLighting 
   mesh.name = 'crater-magma-fissure-mesh';
   group.add(mesh);
 
-  // Scattered molten obsidian and concrete chunks resting on the crater floor
-  const rubbleGeo = new THREE.DodecahedronGeometry(0.18, 0);
+  // Scattered molten obsidian and concrete chunks resting on the crater floor (merged to 1 draw)
+  const rubbleBaseGeo = new THREE.DodecahedronGeometry(0.18, 0);
   const rubbleMat = new THREE.MeshStandardMaterial({ color: 0x181412, roughness: 0.92, metalness: 0.25 });
+  const chunkGeos = [];
+  const chunkDummy = new THREE.Object3D();
   for (let r = 0; r < 7; r++) {
-    const chunk = new THREE.Mesh(rubbleGeo, rubbleMat);
     const rAngle = (r / 7) * Math.PI * 2 + Math.sin(r * 2.1) * 0.3;
     const rDist = (radius * 0.22) * (0.4 + (r % 3) * 0.25);
-    chunk.scale.set(0.6 + (r % 3) * 0.3, 0.4 + (r % 2) * 0.2, 0.6 + (r % 4) * 0.3);
-    chunk.position.set(Math.cos(rAngle) * rDist, 0.08, Math.sin(rAngle) * rDist);
-    chunk.rotation.set(r * 0.8, r * 1.4, r * 0.5);
-    group.add(chunk);
+    chunkDummy.scale.set(0.6 + (r % 3) * 0.3, 0.4 + (r % 2) * 0.2, 0.6 + (r % 4) * 0.3);
+    chunkDummy.position.set(Math.cos(rAngle) * rDist, 0.08, Math.sin(rAngle) * rDist);
+    chunkDummy.rotation.set(r * 0.8, r * 1.4, r * 0.5);
+    chunkDummy.updateMatrix();
+    const cg = rubbleBaseGeo.clone();
+    cg.applyMatrix4(chunkDummy.matrix);
+    chunkGeos.push(cg);
+  }
+  rubbleBaseGeo.dispose();
+  const mergedChunks = mergePlainGeometries(THREE, chunkGeos);
+  for (const cg of chunkGeos) cg.dispose();
+  if (mergedChunks) {
+    const chunkMesh = new THREE.Mesh(mergedChunks, rubbleMat);
+    chunkMesh.name = 'crater-thermal-chunks';
+    group.add(chunkMesh);
   }
 
   // Deep subsurface warm thermal glow illuminating bowl walls from beneath

@@ -410,10 +410,11 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
   const steelShellMat = new THREE.MeshStandardMaterial({ color: 0xd0d6de, metalness: 0.84, roughness: 0.22 });
   const heatShieldMat = new THREE.MeshStandardMaterial({ color: 0x1e242b, metalness: 0.35, roughness: 0.72 });
   const ionGlowMat = new THREE.MeshBasicMaterial({ color: 0x52dcff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
-  const plumeMat = new THREE.MeshBasicMaterial({ color: 0xffa644, transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending, depthWrite: false });
+  const plumeMat = new THREE.MeshBasicMaterial({ color: 0x6ce2ff, transparent: true, opacity: 0.90, blending: THREE.AdditiveBlending, depthWrite: false });
+  const machCoreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false });
   const craftShieldMat = new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0, wireframe: true, side: THREE.DoubleSide });
-  const boltGeo = new THREE.SphereGeometry(0.45, 7, 5);
-  const boltMat = new THREE.MeshBasicMaterial({ color: 0xff5238 });
+  const boltGeo = new THREE.ConeGeometry(0.36, 2.1, 6);
+  const boltMat = new THREE.MeshBasicMaterial({ color: 0xff623e });
 
   const craftSpecs = [
     { id: 'STAR-LIFTER-1', kind: 'rocket-vehicle', baseX: -95, baseY: 328, baseZ: -12, hp: 140 },
@@ -453,10 +454,16 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
         cRoot.add(leg);
       }
       const exhaust = new THREE.Mesh(plumeConeGeo, plumeMat.clone());
-      exhaust.position.set(0, -6.9, 0);
+      exhaust.position.set(0, -7.2, 0);
       exhaust.rotation.x = Math.PI;
       cRoot.add(exhaust);
       plumes.push(exhaust);
+      const innerMach = new THREE.Mesh(plumeConeGeo, machCoreMat.clone());
+      innerMach.scale.set(0.48, 0.72, 0.48);
+      innerMach.position.set(0, -6.5, 0);
+      innerMach.rotation.x = Math.PI;
+      cRoot.add(innerMach);
+      plumes.push(innerMach);
       const st = new THREE.Mesh(new THREE.SphereGeometry(0.32, 6, 5), new THREE.MeshBasicMaterial({ color: 0xff2820 }));
       st.position.set(0, 7.6, 0);
       cRoot.add(st);
@@ -759,8 +766,9 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
           c.fireCd = c.kind === 'rocket-vehicle' ? 2.6 : 1.9;
           const bMesh = new THREE.Mesh(boltGeo, boltMat);
           bMesh.position.copy(c.root.position);
-          group.add(bMesh);
           const dir = dragonPos.clone().sub(c.root.position).normalize();
+          bMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+          group.add(bMesh);
           orbitalProjectiles.push({ mesh: bMesh, vel: dir.multiplyScalar(c.kind === 'rocket-vehicle' ? 38 : 46), life: 3.4 });
         }
       }
@@ -803,6 +811,20 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
         if (c.destroyed || !c.root.visible) continue;
         if (c.root.position.distanceToSquared(pos) <= rSq) {
           c.disruptTime = 4.0;
+          count++;
+        }
+      }
+      return count;
+    },
+    applyBreathToOrbital(pos, radius = 9, isMegaFire = false) {
+      if (!pos) return 0;
+      let count = 0;
+      const rSq = radius * radius;
+      for (const c of orbitalCraft) {
+        if (c.destroyed || !c.root.visible) continue;
+        if (c.root.position.distanceToSquared(pos) <= rSq) {
+          c.disruptTime = Math.max(c.disruptTime, isMegaFire ? 3.5 : 1.8);
+          this.hitOrbitalCraft(c, isMegaFire ? 65 : 22, isMegaFire);
           count++;
         }
       }

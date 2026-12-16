@@ -171,7 +171,7 @@ export function createUrbanLifeRealism(scene, { enabled = false, quality = 'bala
     return 190;
   }
 
-  function update(dt, { camera, darkness = 0, cars = [], parkedCars = [], helicopters = [], evacuationActors = [], policeBlockades = [], blockadeVisible = false } = {}) {
+  function update(dt, { camera, darkness = 0, cars = [], parkedCars = [], helicopters = [], evacuationActors = [], policeBlockades = [], policeDrones = [], gunships = [], fighters = [], blockadeVisible = false } = {}) {
     root.visible = isEnabled;
     const camPos = camera ? camera.position : null;
     const camQuat = camera ? camera.quaternion : null;
@@ -280,17 +280,13 @@ export function createUrbanLifeRealism(scene, { enabled = false, quality = 'bala
         const hp = h.root.position;
         const cy = Math.cos(h.root.rotation.y), sy = Math.sin(h.root.rotation.y);
         const phase = Math.floor(clock * 7.5 + i) % 2;
-        // Dorsal vertical-fin crown red anti-collision beacon (-5.65, 1.63, 0) & ventral belly strobe (-1.65, -0.46, 0)
-        if (phase === 0) {
-          pushHalo(camQuat, hp.x - 5.65 * cy, hp.y + 1.63, hp.z + 5.65 * sy, 1.85, 1.0, 0.16, 0.10, 0.78 * nightBoost);
-        } else {
-          pushHalo(camQuat, hp.x - 1.65 * cy, hp.y - 0.46, hp.z + 1.65 * sy, 1.45, 1.0, 0.22, 0.12, 0.62 * nightBoost);
-        }
+        const steadyBoost = Math.max(0.85, nightBoost);
+        // Continuous alternating twin-beacon flash (high/low cadence so beacon never vanishes dark)
+        pushHalo(camQuat, hp.x - 5.65 * cy, hp.y + 1.63, hp.z + 5.65 * sy, phase === 0 ? 2.4 : 1.5, 1.0, 0.16, 0.10, (phase === 0 ? 0.92 : 0.45) * steadyBoost);
+        pushHalo(camQuat, hp.x - 1.65 * cy, hp.y - 0.46, hp.z + 1.65 * sy, phase === 1 ? 2.0 : 1.2, 1.0, 0.24, 0.12, (phase === 1 ? 0.80 : 0.35) * steadyBoost);
         // Horizontal-stabilizer wingtip navigation lights: red port (-4.85, .32, -1.04), green starboard (-4.85, .32, +1.04)
-        if (darkness > 0.15) {
-          pushHalo(camQuat, hp.x - 4.85 * cy - 1.04 * sy, hp.y + 0.32, hp.z + 4.85 * sy - 1.04 * cy, 0.85, 1.0, 0.15, 0.10, 0.55 * nightBoost);
-          pushHalo(camQuat, hp.x - 4.85 * cy + 1.04 * sy, hp.y + 0.32, hp.z + 4.85 * sy + 1.04 * cy, 0.85, 0.18, 1.0, 0.42, 0.55 * nightBoost);
-        }
+        pushHalo(camQuat, hp.x - 4.85 * cy - 1.04 * sy, hp.y + 0.32, hp.z + 4.85 * sy - 1.04 * cy, 0.95, 1.0, 0.15, 0.10, 0.62 * steadyBoost);
+        pushHalo(camQuat, hp.x - 4.85 * cy + 1.04 * sy, hp.y + 0.32, hp.z + 4.85 * sy + 1.04 * cy, 0.95, 0.18, 1.0, 0.42, 0.62 * steadyBoost);
       }
     }
     for (let i = 0; i < evacuationActors.length; i++) {
@@ -299,37 +295,58 @@ export function createUrbanLifeRealism(scene, { enabled = false, quality = 'bala
       const [ax, ay, az] = a.chopperPos || [];
       if (!Number.isFinite(ax)) continue;
       const dx = camPos ? ax - camPos.x : 0, dy = camPos ? ay - camPos.y : 0, dz = camPos ? az - camPos.z : 0;
-      if (camPos && dx * dx + dy * dy + dz * dz > maxHaloDistSq * 2.25) continue;
+      if (camPos && dx * dx + dy * dy + dz * dz > maxHaloDistSq * 2.5) continue;
       const pulse = Math.floor(clock * 9.5 + i * 0.7) % 2;
-      const dayVis = Math.max(0.78, nightBoost);
+      const dayVis = Math.max(0.88, nightBoost);
       const yaw = Number.isFinite(a.yaw) ? a.yaw : (a.direction < 0 ? Math.PI : 0);
       const cy = Math.cos(yaw), sy = Math.sin(yaw);
       const isSupport = a.role === 'support';
       if (isSupport) {
-        // Single-rotor firefighting heli: dorsal fin beacon (-5.65, 1.63, 0), belly strobe (-1.65, -0.46, 0), chin lamp (1.35, -0.62, 0)
-        if (pulse === 0) {
-          pushHalo(camQuat, ax - 5.65 * cy, ay + 1.63, az + 5.65 * sy, 2.8, 1.0, 0.14, 0.09, 0.92 * dayVis);
-        } else {
-          pushHalo(camQuat, ax - 1.65 * cy, ay - 0.46, az + 1.65 * sy, 2.3, 1.0, 0.24, 0.12, 0.78 * dayVis);
-        }
+        pushHalo(camQuat, ax - 5.65 * cy, ay + 1.63, az + 5.65 * sy, pulse === 0 ? 3.5 : 2.2, 1.0, 0.14, 0.09, (pulse === 0 ? 0.96 : 0.56) * dayVis);
+        pushHalo(camQuat, ax - 1.65 * cy, ay - 0.46, az + 1.65 * sy, pulse === 1 ? 2.8 : 1.8, 1.0, 0.24, 0.12, (pulse === 1 ? 0.84 : 0.48) * dayVis);
         if (a.phase === 'approach' || a.phase === 'loading' || a.phase === 'ready') {
-          pushHalo(camQuat, ax + 1.35 * cy, ay - 0.62, az - 1.35 * sy, 2.1, 1.0, 0.94, 0.72, 0.76 * dayVis);
+          pushHalo(camQuat, ax + 1.35 * cy, ay - 0.62, az - 1.35 * sy, 2.3, 1.0, 0.94, 0.72, 0.80 * dayVis);
         }
       } else {
-        // Tandem Chinook: fwd pylon dorsal beacon (2.85, 2.54, 0), aft pylon beacon (-3.45, 3.98, 0), ventral strobe (0.35, 0.34, 0), sponson navs (1.45, 0.96, ±1.52)
-        if (pulse === 0) {
-          pushHalo(camQuat, ax + 2.85 * cy, ay + 2.54, az - 2.85 * sy, a.phase === 'loading' ? 3.6 : 3.0, 1.0, 0.14, 0.09, 0.94 * dayVis);
-          pushHalo(camQuat, ax - 3.45 * cy, ay + 3.98, az + 3.45 * sy, 2.9, 1.0, 0.18, 0.10, 0.86 * dayVis);
-        } else {
-          pushHalo(camQuat, ax + 0.35 * cy, ay + 0.34, az - 0.35 * sy, 2.6, 1.0, 0.22, 0.10, 0.78 * dayVis);
-          pushHalo(camQuat, ax + 5.38 * cy, ay + 1.02, az - 5.38 * sy, a.phase === 'approach' ? 2.8 : 2.1, 1.0, 0.92, 0.72, 0.74 * dayVis);
-        }
-        pushHalo(camQuat, ax + 1.45 * cy - 1.52 * sy, ay + 0.96, az - 1.45 * sy - 1.52 * cy, 1.15, 1.0, 0.15, 0.10, 0.65 * dayVis);
-        pushHalo(camQuat, ax + 1.45 * cy + 1.52 * sy, ay + 0.96, az - 1.45 * sy + 1.52 * cy, 1.15, 0.18, 1.0, 0.42, 0.65 * dayVis);
+        // Tandem Chinook: continuous twin dorsal beacons + ventral strobe + sponson navs visible day & night
+        pushHalo(camQuat, ax + 2.85 * cy, ay + 2.54, az - 2.85 * sy, a.phase === 'loading' ? (pulse === 0 ? 4.4 : 2.9) : 3.6, 1.0, 0.14, 0.09, (pulse === 0 ? 0.96 : 0.58) * dayVis);
+        pushHalo(camQuat, ax - 3.45 * cy, ay + 3.98, az + 3.45 * sy, pulse === 1 ? 3.8 : 2.5, 1.0, 0.18, 0.10, (pulse === 1 ? 0.92 : 0.54) * dayVis);
+        pushHalo(camQuat, ax + 0.35 * cy, ay + 0.34, az - 0.35 * sy, 2.7, 1.0, 0.22, 0.10, (pulse === 1 ? 0.84 : 0.44) * dayVis);
+        pushHalo(camQuat, ax + 5.38 * cy, ay + 1.02, az - 5.38 * sy, a.phase === 'approach' ? 3.1 : 2.3, 1.0, 0.92, 0.72, 0.78 * dayVis);
+        pushHalo(camQuat, ax + 1.45 * cy - 1.52 * sy, ay + 0.96, az - 1.45 * sy - 1.52 * cy, 1.35, 1.0, 0.15, 0.10, 0.74 * dayVis);
+        pushHalo(camQuat, ax + 1.45 * cy + 1.52 * sy, ay + 0.96, az - 1.45 * sy + 1.52 * cy, 1.35, 0.18, 1.0, 0.42, 0.74 * dayVis);
       }
       if (a.phase === 'approach' || a.phase === 'loading' || a.phase === 'ready') {
-        pushHalo(camQuat, a.landingPoint[0], 0.8, a.landingPoint[2], 3.8, 1.0, 0.12, 0.08, (pulse === 0 ? 0.86 : 0.52) * dayVis);
+        pushHalo(camQuat, a.landingPoint[0], 0.8, a.landingPoint[2], 4.4, 1.0, 0.12, 0.08, (pulse === 0 ? 0.90 : 0.60) * dayVis);
       }
+    }
+    // 4. Police Drones, Military Gunships & Fighter Wingtip/Anti-collision Halos
+    for (let i = 0; i < policeDrones.length; i++) {
+      const d = policeDrones[i];
+      if (!d?.model?.root?.visible || d.state === 'crashed') continue;
+      const dp = d.model.root.position;
+      const blink = Math.floor(clock * 11 + d.id) % 2 === 0;
+      pushHalo(camQuat, dp.x, dp.y + 0.38, dp.z, 1.45, blink ? 1.0 : 0.18, blink ? 0.20 : 0.65, blink ? 0.16 : 1.0, 0.88 * Math.max(0.85, nightBoost));
+      if (d.chargeTime > 0.08) {
+        pushHalo(camQuat, dp.x, dp.y - 0.15, dp.z, 2.2, 0.45, 0.92, 1.0, 0.78);
+      }
+    }
+    for (let i = 0; i < gunships.length; i++) {
+      const g = gunships[i];
+      if (!g?.root?.visible || g.crashed) continue;
+      const gp = g.root.position;
+      const cy = Math.cos(g.root.rotation.y), sy = Math.sin(g.root.rotation.y);
+      const phase = Math.floor(clock * 8.5 + g.id) % 2;
+      pushHalo(camQuat, gp.x - 6.38 * cy, gp.y + 1.88, gp.z + 6.38 * sy, phase === 0 ? 2.8 : 1.8, 1.0, 0.16, 0.10, 0.90 * Math.max(0.82, nightBoost));
+      pushHalo(camQuat, gp.x - 0.12 * cy - 2.12 * sy, gp.y + 0.06, gp.z + 0.12 * sy - 2.12 * cy, 1.15, 1.0, 0.14, 0.10, 0.72 * Math.max(0.82, nightBoost));
+      pushHalo(camQuat, gp.x - 0.12 * cy + 2.12 * sy, gp.y + 0.06, gp.z + 0.12 * sy + 2.12 * cy, 1.15, 0.18, 1.0, 0.42, 0.72 * Math.max(0.82, nightBoost));
+    }
+    for (let i = 0; i < fighters.length; i++) {
+      const f = fighters[i];
+      if (!f?.g?.visible) continue;
+      const fp = f.g.position;
+      const phase = Math.floor(clock * 9 + i) % 2;
+      pushHalo(camQuat, fp.x, fp.y + 1.5, fp.z, phase === 0 ? 2.4 : 1.4, 1.0, 0.20, 0.12, 0.80 * Math.max(0.82, nightBoost));
     }
 
     if (haloMesh.count > 0) {

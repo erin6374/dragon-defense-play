@@ -75,6 +75,7 @@ import {createCinematicSky,disasterSkyIntensity} from './rendering/cinematic-env
 import {createPhiladelphiaSkyline} from './rendering/philadelphia-geometry-skyline.js';
 import {skylineCameraRayX,skylineParallaxX} from './core/skyline-position.js';
 import {batchVehicleVisuals,batchVehicleArticulations,batchStaticParkedCar} from './rendering/vehicle-batch.js';
+import {batchRigidOpaqueVehicle} from './rendering/rigid-batch.js';
 import {createFrameHealth} from './core/frame-health.js';
 import {installWebGLResourceAudit} from './core/webgl-resource-audit.js';
 import {createDistantMeteorVisual} from './rendering/distant-meteors.js';
@@ -555,7 +556,14 @@ function updateNight(dt){
  // their meshes every tick when the shader sky provides all cloud visuals.
  sunDisc.visible=false;moonDisc.visible=false;starGroup.visible=false;clouds.visible=false; // Atmospheric sky shader renders textured moon and sun disc.
  const brownout=powerGrid?powerGrid.getBrownoutFactor():1;
- for(const lamp of lamps)lamp.intensity=darkness*(lamp.color.getHex()===0xb4c7ff?1.35:3.0)*brownout;
+ if(lamps.length>=3){
+  const camX=camera.position.x;
+  let bestA=-16,bestB=26,dA=Infinity,dB=Infinity;
+  for(const lx of LAMP_POSITIONS){const d=Math.abs(lx-camX);if(d<dA){dB=dA;bestB=bestA;dA=d;bestA=lx;}else if(d<dB){dB=d;bestB=lx;}}
+  lamps[0].position.x=bestA+.5;lamps[1].position.x=bestB+.5;
+  if(spillLamp)spillLamp.position.x=THREE.MathUtils.clamp(camX,-58,58);
+ }
+ for(const lamp of lamps)lamp.intensity=darkness*(lamp===spillLamp?1.35:3.0)*brownout;
  for(const glow of streetGlows)glow.material.opacity=darkness*.58*brownout;
  for(const car of cars)setRoadVehicleNight(car.root,darkness*brownout,!car.burning&&!car.destroyed);
  for(const w of nightWindows){const lightAllowed=(!w.surface||w.surface.alive)&&w.enabled&&!w.broken;const opacity=lightAllowed?Math.max(0,(darkness-.3)*.62)*brownout:0;w.mesh.material.opacity=opacity;w.mesh.visible=opacity>.001;}
@@ -1619,15 +1627,20 @@ const waterMat=new THREE.MeshBasicMaterial({color:0x71caff,transparent:true,opac
 const headlampMat=new THREE.MeshBasicMaterial({color:0xfff2c5});
 const redLamp=new THREE.MeshBasicMaterial({color:0xff3434});
 const blueLamp=new THREE.MeshBasicMaterial({color:0x448bff});
-const lamps=[];
+const lamps=[];const LAMP_POSITIONS=[-58,-16,26,68];let spillLamp=null;
 function cityLighting(){
+ const lampPostGroup=new THREE.Group();lampPostGroup.name='city-streetlamp-poles';
+ const poleMat=material(0x45484e),bulbMat=new THREE.MeshBasicMaterial({color:0xffd9a0});
  for(const x of [-72,-58,-44,-30,-16,-2,12,26,40,54,68]){
-  block(staticGroup,x,3.5,13,.12,7,.12,material(0x45484e));
-  block(staticGroup,x,7,13,1.1,.14,.15,material(0x45484e));
-  block(staticGroup,x+.5,6.95,13,.25,.1,.25,new THREE.MeshBasicMaterial({color:0xffd9a0}));
-  if([-58,-16,26,68].includes(x)){const light=new THREE.PointLight(0xffd7a3,0,24,2);light.position.set(x+.5,6.9,13);scene.add(light);lamps.push(light);}
+  block(lampPostGroup,x,3.5,13,.12,7,.12,poleMat);
+  block(lampPostGroup,x,7,13,1.1,.14,.15,poleMat);
+  block(lampPostGroup,x+.5,6.95,13,.25,.1,.25,bulbMat);
  }
- {const spill=new THREE.PointLight(0xb4c7ff,0,30,2);spill.position.set(0,5,8);scene.add(spill);lamps.push(spill);}
+ batchRigidOpaqueVehicle(THREE,lampPostGroup,{batchName:'city-streetlamp-poles-batched',skipEmissive:false});
+ staticGroup.add(lampPostGroup);
+ // Keep 2 camera-nearest streetlamp PointLights + 1 Broad St ambient spill to bound shader light-loop cost.
+ for(let i=0;i<2;i++){const light=new THREE.PointLight(0xffd7a3,0,24,2);light.position.set(LAMP_POSITIONS[i+1]+.5,6.9,13);scene.add(light);lamps.push(light);}
+ spillLamp=new THREE.PointLight(0xb4c7ff,0,30,2);spillLamp.position.set(0,5,8);scene.add(spillLamp);lamps.push(spillLamp);
 }
 cityLighting();
 // Baked-looking light pools on pavement: translucent, non-shadow-casting and
@@ -1706,8 +1719,8 @@ for(const street of CROSS_STREET_CONFIG){
  for(const sx of [-street.roadHalfWidth-1.5,street.roadHalfWidth+1.5]){
   const px=street.x+sx;
   for(const z of [4,29]){
-   const pole=block(scene,px,3.2,z,.23,6.4,.23,material(0x34383c));
-   const housing=block(scene,px,6.2,z,.75,1.65,.75,material(0x191c22));
+   const pole=block(staticGroup,px,3.2,z,.23,6.4,.23,material(0x34383c));
+   const housing=block(staticGroup,px,6.2,z,.75,1.65,.75,material(0x191c22));
    const red=new THREE.Mesh(new THREE.SphereGeometry(.23,8,6),trafficOff),green=new THREE.Mesh(new THREE.SphereGeometry(.23,8,6),trafficGreen);
    red.position.set(px,6.55,z+.42);green.position.set(px,5.95,z+.42);scene.add(red,green);trafficSignals.push({red,green});
    if(z===4){
@@ -1829,6 +1842,7 @@ function spawnCar(forcedX=null,forcedLaneZ=null,forcedDir=null,forcedType=null){
   const bake=geometryCache?.bake??batchVehicleVisuals;
   const articulated=batchVehicleArticulations(THREE,root,bake);
   const baked=bake(THREE,root,{exclude:[beacon,root.userData.headlightBeam,...(root.userData.brakes||[])]});
+  for(const p of [...(root.userData.frontSteer||[]),root.userData.ladder].filter(Boolean))batchRigidOpaqueVehicle(THREE,p,{batchName:'batched-articulation-opaque'});
   vehiclePoolStats.originalMeshes+=baked.sourceMeshes+articulated.sourceMeshes;
   vehiclePoolStats.bakedBatches+=baked.batches+articulated.batches;
   vehiclePoolStats.drawCallsSaved+=baked.drawCallsSaved+articulated.drawCallsSaved;
@@ -1916,13 +1930,15 @@ for(const [i,x,z] of [[0,-43,7.3],[1,-10,7.3],[2,26,7.3],[3,-31,25.8],[4,34,25.8
  const root=new THREE.Group();root.position.set(x,-.35,z);if(z>BROAD_CENTER)root.rotation.y=Math.PI;scene.add(root);
  buildRoadVehicle(THREE,root,{length:3.9,bodyHex:parkedMaterials[i].color.getHex(),showcaseVisual:showcaseVehicleVisual});
  batchVehicleArticulations(THREE,root);
- batchVehicleVisuals(THREE,root,{exclude:[root.userData.headlightBeam,...(root.userData.brakes||[])]});parkedCars.push({root,destroyed:false,originalPos:new THREE.Vector3(x,-.35,z)});
+ for(const p of [...(root.userData.frontSteer||[]),root.userData.ladder].filter(Boolean))batchRigidOpaqueVehicle(THREE,p,{batchName:'batched-articulation-opaque'});
+ batchStaticParkedCar(THREE,root);parkedCars.push({root,destroyed:false,originalPos:new THREE.Vector3(x,-.35,z)});
 }
 if(showcaseOptIn('urbanLifeRealism')){
  for(const spec of getExtraParkedVehicleSpecs()){
   const root=new THREE.Group();root.position.set(spec.x,-.35,spec.z);if(spec.z>BROAD_CENTER)root.rotation.y=Math.PI;scene.add(root);
   buildRoadVehicle(THREE,root,{length:spec.length||3.9,style:spec.style,van:!!spec.van,bodyHex:spec.hex,showcaseVisual:showcaseVehicleVisual});
   batchVehicleArticulations(THREE,root);
+  for(const p of [...(root.userData.frontSteer||[]),root.userData.ladder].filter(Boolean))batchRigidOpaqueVehicle(THREE,p,{batchName:'batched-articulation-opaque'});
   batchStaticParkedCar(THREE,root);
   parkedCars.push({root,destroyed:false,originalPos:new THREE.Vector3(spec.x,-.35,spec.z)});
  }
@@ -2226,27 +2242,39 @@ function releaseRescueLights(){
 function syncRescueLightPool(camPos,clockSec,darknessVal){
  releaseRescueLights();
  const actors=evacuationChapter?.activeAircraft?.()??[];
- const spareSlots=Math.min(3,Math.max(0,explosionLightPool.lights.length-explosionLightPool.activeCount-2));
+ const spareSlots=Math.min(4,Math.max(0,explosionLightPool.lights.length-explosionLightPool.activeCount-1));
  if(!spareSlots)return;
  const candidates=actors.filter(a=>['approach','loading','ready','escort'].includes(a.phase)&&a.chopperPos&&a.chopperPos[1]<36)
   .map(a=>({a,dist:camPos?Math.abs(a.chopperPos[0]-camPos.x):Math.abs(a.chopperPos[0])}))
-  .sort((u,v)=>u.dist-v.dist).slice(0,spareSlots);
- const pulse=.74+.26*Math.sin(clockSec*10.5);
- const nightGain=6.4+darknessVal*13.2;
+  .sort((u,v)=>u.dist-v.dist);
+ const pulse=.78+.22*Math.sin(clockSec*10.5);
+ const nightGain=7.2+darknessVal*14.5;
  for(const {a} of candidates){
+  if(activeRescueLights.length>=spareSlots)break;
   const light=explosionLightPool.acquire();
   if(!light)break;
   activeRescueLights.push(light);
   const isHold=a.phase==='loading'||a.phase==='ready';
   const lx=isHold||a.phase==='approach'?a.landingPoint[0]:a.chopperPos[0];
-  // Bias light toward North Broad curbs & building facades so red wash illuminates street, sidewalks & rooftops day/night
   const rawZ=isHold||a.phase==='approach'?a.landingPoint[2]:a.chopperPos[2];
-  const lz=THREE.MathUtils.clamp(rawZ-3.4,6.0,20);
-  const heightFade=Math.max(0.32,1-Math.max(0,a.chopperPos[1])/36);
-  light.color.setHex(a.phase==='loading'?0xff2214:0xff3018);
-  light.distance=64;light.decay=1.1;
-  light.position.set(lx,Math.min(10.5,Math.max(4.8,a.chopperPos[1]+3.0)),lz);
-  light.intensity=nightGain*pulse*heightFade*(isHold?1.38:1.06);
+  // Low curb & street splash light + optional upper facade/rooftop wash light when spare slots allow
+  const lz=THREE.MathUtils.clamp(rawZ-2.8,7.0,20.0);
+  const heightFade=Math.max(0.35,1-Math.max(0,a.chopperPos[1])/36);
+  light.color.setHex(a.phase==='loading'?0xff2012:0xff2c16);
+  light.distance=68;light.decay=0.95;
+  light.position.set(lx,Math.min(6.4,Math.max(3.6,a.chopperPos[1]+2.2)),lz);
+  light.intensity=nightGain*pulse*heightFade*(isHold?1.45:1.10);
+  if((isHold||a.phase==='approach')&&activeRescueLights.length<spareSlots){
+   const facadeLight=explosionLightPool.acquire();
+   if(facadeLight){
+    activeRescueLights.push(facadeLight);
+    facadeLight.color.setHex(0xff2416);
+    facadeLight.distance=74;facadeLight.decay=0.85;
+    // Hug the North Broad brick facade/rooftop plane (z ~ 4.8, y ~ 11.4) so 2nd-4th floor masonry & rooftops catch red beacon light
+    facadeLight.position.set(lx,Math.min(13.5,Math.max(9.2,a.chopperPos[1]+7.0)),4.8);
+    facadeLight.intensity=nightGain*pulse*heightFade*(isHold?1.25:0.95);
+   }
+  }
  }
  activeRescueLightsCount=activeRescueLights.length;
 }
@@ -2347,7 +2375,7 @@ function landHelicopter(h){
  const {root,crash}=h,{x,y,z}=root.position;
  const surfaceY=crash.end.y-crash.height;
  h.rotor.rotation.z=.36;
- h.rotor.children[1].visible=false;h.rotor.children[2].rotation.z=.38;
+ if(h.rotor.children[1])h.rotor.children[1].visible=false;if(h.rotor.children[2])h.rotor.children[2].rotation.z=.38;
  h.tail.rotation.x=.34;
  const scorchMaterials=new Map();
  root.traverse(o=>{
@@ -2617,8 +2645,8 @@ document.getElementById('call-block')?.addEventListener('click',activateBlock);
 // Chapter 3 uses independently managed military units; no changes to civilian vehicle pools.
 const militaryOccupation=createMilitaryOccupation({scene,dragon,getWave:()=>wave,
  onDragonHit:reason=>hurtDragon(reason),
- onMeteorHit:meteor=>removeMilitaryInterceptedMeteor(meteor),
- onMeteorContact:({meteor,projectile,point,velocity,isRocket})=>typeof meteor?.onContact==='function'?Boolean(meteor.onContact({projectile,point,velocity,isRocket})):removeMilitaryInterceptedMeteor(meteor),
+ onMeteorHit:(meteor,source='tank')=>removeMilitaryInterceptedMeteor(meteor,source),
+ onMeteorContact:({meteor,projectile,point,velocity,isRocket,source})=>handleMilitaryMeteorContact(meteor,{projectile,point,velocity,isRocket,source:source||(isRocket?'rocket_array':'tank')}),
  onBlast:(x,y,z,r)=>blast(x,y,z,r),
  onImpact:(x,y,z,c,s)=>emitImpact(x,y,z,c,s),
  onIgnite:(x,y,z)=>ignite(x,y,z),
@@ -2627,7 +2655,7 @@ const militaryOccupation=createMilitaryOccupation({scene,dragon,getWave:()=>wave
  getCollateralStructures:()=>[neighborhood.school,...neighborhood.targetBuildings],
  onCollateral:impact=>damage(impact.x,impact.z,impact.y,{size:impact.type==='structure'?1.45:1.2,kind:'flaming'})});
 const policeDrones=createPoliceDrones({scene,dragon,getWave:()=>wave,
- onMeteorIntercept:meteor=>removeMilitaryInterceptedMeteor(meteor),
+ onMeteorIntercept:(meteor,mp,pos,source='police_drone')=>handleMilitaryMeteorContact(meteor,{point:mp,source}),
  onDragonShock:(reason)=>{if(!freeFlightMode&&!chapterSettlement.active&&invulnerable<=0){dragonHealth=Math.max(0,dragonHealth-8);dragonRegenDelay=4.5;updatePowerHud();if(dragonHealth<=0)hurtDragon(reason);else{flashAt(dragon.position.x,dragon.position.y,dragon.position.z,1.2);sound('warning',{x:dragon.position.x});}}},
  onBlast:(x,y,z,r)=>blast(x,y,z,r),
  onImpact:(x,y,z,c,s)=>emitImpact(x,y,z,c,s),
@@ -2639,8 +2667,8 @@ const gunships=createGunships({scene,dragon,getWave:()=>wave,
  flyCrash:(crash,root,dt,rotors)=>helicopterRescue.fly(crash,root,dt,rotors),
  landCrash:(crash,root)=>helicopterRescue.land?.(crash,root),
  onDragonHit:reason=>hurtDragon(reason),
- onMeteorIntercept:meteor=>removeMilitaryInterceptedMeteor(meteor),
- onMeteorContact:({meteor,projectile,point,velocity,isRocket})=>typeof meteor?.onContact==='function'?Boolean(meteor.onContact({projectile,point,velocity,isRocket})):removeMilitaryInterceptedMeteor(meteor),
+ onMeteorIntercept:(meteor,source='gunship')=>removeMilitaryInterceptedMeteor(meteor,source),
+ onMeteorContact:({meteor,projectile,point,velocity,isRocket,source})=>handleMilitaryMeteorContact(meteor,{projectile,point,velocity,isRocket,source:source||'gunship'}),
  onBlast:(x,y,z,r)=>blast(x,y,z,r),
  onImpact:(x,y,z,c,s)=>emitImpact(x,y,z,c,s),
  onIgnite:(x,y,z)=>ignite(x,y,z),
@@ -3777,12 +3805,12 @@ function updateWorld(dt){
      // Occasional meteor interception during Waves 5-10 through shared gameplay meteor interface
      h.meteorInterceptCooldown=Math.max(0,(h.meteorInterceptCooldown??5.0)-dt);
      if(wave>=5&&wave<=10&&h.meteorInterceptCooldown<=0&&meteors.length){
-      const targetMeteor=meteors.find(m=>!m.grounded&&!m.background&&!m.visualOnly&&!m.isPowerup&&m.mesh&&m.mesh.position.y>8&&m.mesh.position.distanceTo(h.root.position)<34);
+      const targetMeteor=meteors.find(m=>!m.grounded&&!m.background&&!m.visualOnly&&!m.isPowerup&&!m.boss&&m.mesh&&m.mesh.position.y>8&&m.mesh.position.distanceTo(h.root.position)<34);
       if(targetMeteor){
        h.meteorInterceptCooldown=Math.max(3.6,7.2-(wave-5)*0.65);
        const mp=targetMeteor.mesh.position;
        flashAt(mp.x,mp.y,mp.z,1.4);emitImpact(mp.x,mp.y,mp.z,32,.6);blast(mp.x,mp.y,mp.z,2.1);sound('impact',{x:mp.x});
-       removeMilitaryInterceptedMeteor(targetMeteor);
+       handleMilitaryMeteorContact(targetMeteor,{point:mp,source:'police_heli'});
       }
      }
     }
@@ -3920,7 +3948,7 @@ let interceptionStreak=0,rapidFireUntil=0,schoolShieldUntil=0;
 const packageProvenance=createPackageProvenance({version:GAME_VERSION,build:BUILD_ID});
 let sessionOutcome=null;
 let patrolDiagnosticDefeat=null;
-const sessionStats={start:0,shots:0,intercepts:0,schoolFireDamage:0,militaryInterceptions:0,hunters:0,damage:0,highestWave:1,deaths:0,powerups:0,frames:0,frameTimeTotal:0,galeConvergences:0,combos:0,lastSecondSaves:0,nearMisses:0,wetShots:0};
+const sessionStats={start:0,shots:0,intercepts:0,schoolFireDamage:0,militaryInterceptions:0,militaryInterceptionsBySource:{tank:0,rocket_array:0,police_heli:0,police_drone:0,gunship:0,fighter:0,other:0},hunters:0,damage:0,highestWave:1,deaths:0,powerups:0,frames:0,frameTimeTotal:0,galeConvergences:0,combos:0,lastSecondSaves:0,nearMisses:0,wetShots:0};
 const waveStats=[];
 // Rolling frame-time samples for actual playtest comparisons; samples are bounded.
 const playtestFrameMs=[];let peakDrawCalls=0;const stallEvents=[];
@@ -4071,7 +4099,8 @@ function updateEffects(dt){
  for(const pool of impactPools)pool.end();trailSmokePool.end();trailEmberPool.end();
 }
 const meteors=[],shots=[],blasts=[],debris=[];
-const debrisRenderBatch=createDebrisRenderBatch(THREE,scene,cube,Object.values(mats));
+const isMotionProfileRun=schoolQA&&previewOptions.get('motion')==='1';
+const debrisRenderBatch=createDebrisRenderBatch(THREE,scene,cube,Object.values(mats),220,isMotionProfileRun?[]:[{geometry:glassShardGeometry,material:looseGlassShardMaterial}]);
 const debrisBatchEnabled=new URLSearchParams(location.search).get('debrisBatch')!=='0';
 const radarCanvas=document.createElement('canvas');
 radarCanvas.id='incoming-radar';radarCanvas.height=112;
@@ -4933,12 +4962,36 @@ function spendSchoolShield(size){const remaining=Math.max(0,schoolShieldUntil-el
 function activateShield(){schoolShieldUntil=elapsed+Math.min(25,Math.max(0,schoolShieldUntil-elapsed)+9);message('FLAMING METEOR INTERCEPTED — SCHOOL SHIELD 9s');sound('bonus');}
 // Enemy air defenses can hit meteors, but Paulo alone earns player interception
 // streaks, shields and rapid-fire. Avoid the false player-credit accounting.
-function removeMilitaryInterceptedMeteor(m){
+function removeMilitaryInterceptedMeteor(m,source='other'){
+ if(!m||m.isPowerup)return false;
+ if(m.boss){
+  m.hp=Math.max(1,(m.hp||100)-12);
+  return false;
+ }
  const index=meteors.indexOf(m);
  if(index<0)return false;
  sessionStats.militaryInterceptions++;
+ if(sessionStats.militaryInterceptionsBySource){
+  const k=source in sessionStats.militaryInterceptionsBySource?source:'other';
+  sessionStats.militaryInterceptionsBySource[k]++;
+ }
  remove(meteors,index);
  return true;
+}
+function handleMilitaryMeteorContact(meteor,{projectile=null,point=null,velocity=null,isRocket=false,source='other'}={}){
+ if(!meteor||meteor.isPowerup)return false;
+ if(typeof meteor.onContact==='function'){
+  const handled=Boolean(meteor.onContact({projectile,point,velocity,isRocket,source}));
+  if(handled&&!meteor.boss){
+   sessionStats.militaryInterceptions++;
+   if(sessionStats.militaryInterceptionsBySource){
+    const k=source in sessionStats.militaryInterceptionsBySource?source:'other';
+    sessionStats.militaryInterceptionsBySource[k]++;
+   }
+  }
+  return handled;
+ }
+ return removeMilitaryInterceptedMeteor(meteor,source);
 }
 function registerIntercept(m,rally=rallyLoop){
  if(showcaseDisaster&&m.mesh&&!m.grounded&&!trainingMissions?.isActive()&&performanceLab.isEnabled('particles')){
@@ -5678,7 +5731,7 @@ function showFinalEnding(accountability){
 const MAX_DYNAMIC_LIGHTS=4;
 const explosionLightPool=createStableLightPool(scene,MAX_DYNAMIC_LIGHTS+4,()=>new THREE.PointLight(0xffbe78,0,50,1.5));
 function updateExplosionLights(dt){for(let i=explosionLights.length-1;i>=0;i--){const e=explosionLights[i];e.life-=dt;const decayRate=(e.maxLife||.68)>1.0?2.2:3.5;e.light.intensity=Math.max(0,e.light.intensity*(1-dt*decayRate));if(e.life<=0){explosionLightPool.release(e.light);explosionLights.splice(i,1)}}}
-function flashAt(x,y,z,power=1){if(explosionLights.length>=MAX_DYNAMIC_LIGHTS)return;const light=explosionLightPool.acquire();if(!light)return;light.color.setHex(0xffbe78);light.intensity=Math.min(9.5,3.2*power);light.distance=Math.min(36,18*power);light.color.setHex(power>3.0?0xfff6ea:power>1.8?0xffd690:power>1.0?0xffad58:0xff8838);light.position.set(x,y,z);const life=power>=3.5?.75:power>=2.0?.55:.35;explosionLights.push({light,life,maxLife:life});}
+function flashAt(x,y,z,power=1){if(y>95||Math.abs(x-camera.position.x)>105||explosionLights.length>=MAX_DYNAMIC_LIGHTS)return;const light=explosionLightPool.acquire();if(!light)return;light.color.setHex(0xffbe78);light.intensity=Math.min(9.5,3.2*power);light.distance=Math.min(36,18*power);light.color.setHex(power>3.0?0xfff6ea:power>1.8?0xffd690:power>1.0?0xffad58:0xff8838);light.position.set(x,y,z);const life=power>=3.5?.75:power>=2.0?.55:.35;explosionLights.push({light,life,maxLife:life});}
 // All five current projectile producers borrow shared geometry/materials or
 // use a meshless water marker. Dispose only explicitly owned resources.
 function retireProjectile(shot){
@@ -6615,7 +6668,7 @@ function newWave(){waveClearZoomBlend=0.0;const chapterIndex=(wave<=5?1:wave<=10
 function reset(){lastDD03Shot=null;gamepad.clear();input.clear();cancelGasHold();activeMouseButtons=0;campaignOnboarding.reset();nextCampaignLessonAt=0;radarLastAlertAt=-99;radarLastAlertKey='';radarCanvas.classList.remove('radar-threat-pulse','radar-rescue-pulse');lastTopEdgeWarning=null;if(topEdgeWarningEl)topEdgeWarningEl.hidden=true;releaseRescueLights();Object.assign(supportStats,{assists:0,interceptions:0,firesSuppressed:0});supportActionAt.clear();worldStorm.reset();patrolDefense=referenceCampaignFixture||rallyLoop?legacyPatrolDefense:physicalBlock;patrolDefense.reset();patrolDiagnosticDefeat=null;sessionOutcome=null;defeatAftermath.reset();defeatPose=null;dragon.rotation.set(0,0,0);meteorEncounter=null;meteorAlert.hidden=true;flightBurst.reset();gasWakePose=0;if(adaptiveCamera.enabled)adaptiveCamera.configure({immediate:true});readCampaignStartWave();readCampaignDifficulty();trainingMissions?.reset();cancelChapterCinematic();clearPendingBarrages();setInspectionCamera('street');northBroadModels?.restore?.();tacticalTrialActive=false;trialCompleted=false;trialTimer=0;rallyShieldQueued=false;schoolReconstruction?.reset();finalSquadron.clear();backgroundBattle.reset();militaryOccupation.reset();policeDrones.reset();gunships.reset();cinematicFX.reset();resetShowcaseDisaster();frameHealth.reset();playtestFrameMs.length=0;peakDrawCalls=0;stallEvents.length=0;for(const a of Object.values(detailedTimings))a.length=0;frameGovernor.reset();adaptiveResolution=1;adaptiveAdjustments=0;applyVisualPreset();nextLaneByDirection.east=0;nextLaneByDirection.west=0;resetParkedCars();settledRubble.length=0;rubbleDirty=false;rubblePool.clear();helicopterRescue.clear();skylineEventTimer=3;distantTimer=3;backgroundDamageTimer=2.5;for(const h of helicopters)retireHelicopter(h);helicopters.length=0;helicopterLightPool.reset();for(const p of crowd)scene.remove(p.g);crowd.length=0;clearGasClouds();
  while(skyBursts.length)releaseSkyObject(skyBursts.pop());for(const m of distantStreaks)m.sprite.removeFromParent();distantStreaks.length=0;expandedArchitecture.mirrored.reset();mirroredFires.reset();mirroredFireEnds.fill(0);mirroredFireSlot=0;pursuerIntroDeployed=false;dangerZones.length=0;
  for(const crack of windowDamage){scene.remove(crack);crack.geometry.dispose()}windowDamage.length=0;for(const w of nightWindows){w.broken=false;w.mesh.visible=true;}helicopterTimer=7;crowdTimer=0;dragonLives=3;dragonHealth=100;dragonRegenDelay=0;invulnerable=0;dragonStun=0;iceGroundHits=0;blockCharge=0;blockShield=0;blockScene=0;gasCooldown=0;waterDisable=0;windCooldown=0;gustTime=0;cancelBreathHold();windActive=false;gustRoadNotified=false;gustMissileNotified=false;windVisual.visible=false;clearWindDebris();updateWindPlanting(1);cinematicFX.setWind(null,null,0);chapterSettlement={active:false,phase:'idle',timer:0,nextWave:null,fromChapter:null};postCutsceneWave=null;skipChapterIntroCinematic=false;setChapterFade(false);iceWarning.style.display='none';policeBlockadeGroup.visible=false;chapterStaging.setChapter(0);for(const b of burningVehicles){if(b.driver)scene.remove(b.driver)}burningVehicles.length=0;facing=1;turnTime=0;recoveryLift=0;dragonGroundImpact=false;gasPose=0;dragon.scale.set(1,1,1);explosionLightPool.reset();explosionLights.length=0;for(const c of cars)recycleCar(c);cars.length=0;carTimer=0;damageHoles.length=0;resetSchoolDamageMasks();schoolDamage=0;schoolFragments.count=0;schoolFragments.instanceMatrix.needsUpdate=true;clearFires();syncDamageHoles();neighborhood.restore();
- if(architecturalModel){architecturalModel.visible=false;syncStructuralDamage()}if(voxelReady)architecture.restore();for(const e of effectObjects)releaseImpactFlash(e);effectObjects.length=0;impactParticles.length=0;trailParticles.length=0;for(const pool of impactPools)pool.clear();trailSmokePool.clear();trailEmberPool.clear();quality.reset();for(const arr of [meteors,shots,blasts,debris]){while(arr.length)remove(arr,arr.length-1)}if(!architecturalReady)buildSchool();setMode(viewMode);score=0;hp=100;wave=playTrainingMode?1:readCampaignStartWave();bossSpawned=false;bossDefeated=false;skylineDamage=0;schoolRubblePlaced=false;schoolDamage=0;damageHoles.length=0;syncDamageHoles();syncStructuralDamage();skylineBackdrop.reset();Object.assign(sessionStats,{start:Date.now(),shots:0,intercepts:0,schoolFireDamage:0,militaryInterceptions:0,hunters:0,damage:0,highestWave:wave,deaths:0,powerups:0,frames:0,frameTimeTotal:0,galeConvergences:0,combos:0,lastSecondSaves:0,nearMisses:0,wetShots:0});waveStats.length=0;dragonMeteorTimer=7;interceptionStreak=0;rapidFireUntil=0;schoolShieldUntil=0;blueFireballUntil=0;greenBreathUntil=0;superSpeedUntil=0;fireStreamUntil=0;megaFireBreathUntil=0;purpleRamUntil=0;waveBlueMeteorsRemaining=2;waveGreenMeteorRemaining=1;waveFireStreamRemaining=1;wavePurpleRemaining=1;purpleRamShieldMesh.visible=false;satellitesCleared=false;finaleAscentPrompted=false;lastWingFlapTime=0;lastDiveWhooshTime=0;diveSonicBoomTriggered=false;introZoomProgress=(wave===1?1.0:0.0);waveClearZoomBlend=0.0;orbitalTheater?.reset();foregroundMeteors?.reset();if(wave>1)trainingMissions?.reset();evacuationChapter?.reset();secondaryEscortTimer=0;busterRamCollided=false;powerGrid?.reset?.();shieldMesh.visible=false;streetStop=0;for(const c of craters)disposeCrater(c);craters.length=0;neighborhood.syncCraterHoles?.([]);cinematicFX.syncSubwayCraters?.([]);streetWaterRunoff.reset();updateAtmosphere();displayedPhase=dayPhase(wave);displayedDarkness=dayDarkness(wave);scene.background.copy(skyTarget);updateNight(0);elapsed=0;cooldown=0;between=0;paused=false;active=true;perchDragon(wave===1);cameraScrollX=0;cameraFollowY=null;qaCameraScrollX=null;skyline.position.x=skylineAnchor;celestial.position.x=0;if(actualSchoolOverlay)syncStructuralDamage();document.getElementById('overlay').style.display='none';document.getElementById('campaign-transition').hidden=true;if(cinematicActive)closeChapterTransition();document.getElementById('pause').textContent='Pause';updateHud();if(playTrainingMode){remaining=0;spawnTimer=9999;dragon.position.set(0,16,15);dragonLeavingRoof=true;trainingMissions.start();updateHud();}else{newWave();seedChapterTrafficAndCrowd(wave<=5?1:wave<=10?2:wave<=14?3:4);}for(const [k,on] of Object.entries(performanceLab.states()))applyDiagnosticSystem(k,on);if(trainingMissions.isActive())setCitySceneVisible(false);}
+ if(architecturalModel){architecturalModel.visible=false;syncStructuralDamage()}if(voxelReady)architecture.restore();for(const e of effectObjects)releaseImpactFlash(e);effectObjects.length=0;impactParticles.length=0;trailParticles.length=0;for(const pool of impactPools)pool.clear();trailSmokePool.clear();trailEmberPool.clear();quality.reset();for(const arr of [meteors,shots,blasts,debris]){while(arr.length)remove(arr,arr.length-1)}if(!architecturalReady)buildSchool();setMode(viewMode);score=0;hp=100;wave=playTrainingMode?1:readCampaignStartWave();bossSpawned=false;bossDefeated=false;skylineDamage=0;schoolRubblePlaced=false;schoolDamage=0;damageHoles.length=0;syncDamageHoles();syncStructuralDamage();skylineBackdrop.reset();Object.assign(sessionStats,{start:Date.now(),shots:0,intercepts:0,schoolFireDamage:0,militaryInterceptions:0,militaryInterceptionsBySource:{tank:0,rocket_array:0,police_heli:0,police_drone:0,gunship:0,fighter:0,other:0},hunters:0,damage:0,highestWave:wave,deaths:0,powerups:0,frames:0,frameTimeTotal:0,galeConvergences:0,combos:0,lastSecondSaves:0,nearMisses:0,wetShots:0});waveStats.length=0;dragonMeteorTimer=7;interceptionStreak=0;rapidFireUntil=0;schoolShieldUntil=0;blueFireballUntil=0;greenBreathUntil=0;superSpeedUntil=0;fireStreamUntil=0;megaFireBreathUntil=0;purpleRamUntil=0;waveBlueMeteorsRemaining=2;waveGreenMeteorRemaining=1;waveFireStreamRemaining=1;wavePurpleRemaining=1;purpleRamShieldMesh.visible=false;satellitesCleared=false;finaleAscentPrompted=false;lastWingFlapTime=0;lastDiveWhooshTime=0;diveSonicBoomTriggered=false;introZoomProgress=(wave===1?1.0:0.0);waveClearZoomBlend=0.0;orbitalTheater?.reset();foregroundMeteors?.reset();if(wave>1)trainingMissions?.reset();evacuationChapter?.reset();secondaryEscortTimer=0;busterRamCollided=false;powerGrid?.reset?.();shieldMesh.visible=false;streetStop=0;for(const c of craters)disposeCrater(c);craters.length=0;neighborhood.syncCraterHoles?.([]);cinematicFX.syncSubwayCraters?.([]);streetWaterRunoff.reset();updateAtmosphere();displayedPhase=dayPhase(wave);displayedDarkness=dayDarkness(wave);scene.background.copy(skyTarget);updateNight(0);elapsed=0;cooldown=0;between=0;paused=false;active=true;perchDragon(wave===1);cameraScrollX=0;cameraFollowY=null;qaCameraScrollX=null;skyline.position.x=skylineAnchor;celestial.position.x=0;if(actualSchoolOverlay)syncStructuralDamage();document.getElementById('overlay').style.display='none';document.getElementById('campaign-transition').hidden=true;if(cinematicActive)closeChapterTransition();document.getElementById('pause').textContent='Pause';updateHud();if(playTrainingMode){remaining=0;spawnTimer=9999;dragon.position.set(0,16,15);dragonLeavingRoof=true;trainingMissions.start();updateHud();}else{newWave();seedChapterTrafficAndCrowd(wave<=5?1:wave<=10?2:wave<=14?3:4);}for(const [k,on] of Object.entries(performanceLab.states()))applyDiagnosticSystem(k,on);if(trainingMissions.isActive())setCitySceneVisible(false);}
 function gameOver(reason=hp<=0?'school':dragonLives<=0?'dragon':'defense'){
  if(freeFlightMode||!active)return;
  if(reason===patrolDiagnosticDefeat)return;
@@ -8087,7 +8140,7 @@ if(isFiring){
 }else{
  dragonFireLight.intensity=Math.max(0,dragonFireLight.intensity-dt*16);
 }
-if(wave>=15&&!satellitesCleared)finalSquadron.update(dt,dragon,()=>hurtDragon('FIGHTER MISSILE'),pos=>groundFireball(pos.x,pos.y,pos.z,1.4),meteors,meteor=>removeMilitaryInterceptedMeteor(meteor));
+if(wave>=15&&!satellitesCleared)finalSquadron.update(dt,dragon,()=>hurtDragon('FIGHTER MISSILE'),pos=>groundFireball(pos.x,pos.y,pos.z,1.4),meteors,(meteor,src='fighter')=>handleMilitaryMeteorContact(meteor,{source:src}));
 if(!active)return;
  if(!settling)updateWaveProgress(dt);
 const shotPrevious=shotScratchPrevious;const path=shotScratchPath;const closest=shotScratchClosest;
@@ -8123,11 +8176,16 @@ for(let i=shots.length-1;i>=0;i--){if(!active)return;const s=shots[i];shotPrevio
    orbitalTheater.hitSatellite(firstContact,s.mega?60:10,s.mega);
    s.life=0;
   }else if(orbitalTheater.orbitalCraft){
-   for(const oc of orbitalTheater.orbitalCraft){
-    if(oc.destroyed||!oc.root.visible)continue;
-    if(s.mesh.position.distanceToSquared(oc.root.position)<(s.mega?10**2:7**2)){
-     if(orbitalTheater.hitOrbitalCraft(oc,s.mega?75:25,s.mega))score+=750;
-     s.life=0;break;
+   if(s.isStream||s.mega){
+    const hitCount=orbitalTheater.applyBreathToOrbital?.(s.mesh.position,s.mega?11:7,!!s.mega)??0;
+    if(hitCount>0){score+=hitCount*250;s.life=0;}
+   }else{
+    for(const oc of orbitalTheater.orbitalCraft){
+     if(oc.destroyed||!oc.root.visible)continue;
+     if(s.mesh.position.distanceToSquared(oc.root.position)<(s.mega?10**2:7**2)){
+      if(orbitalTheater.hitOrbitalCraft(oc,s.mega?75:25,s.mega))score+=750;
+      s.life=0;break;
+     }
     }
    }
   }
@@ -9016,7 +9074,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  if(showcaseUrban){
   const visible=!trainingMissions?.isActive()&&!subwayCamActive&&!basementCamActive&&performanceLab.isEnabled('traffic');
   showcaseUrban.setEnabled(visible);
-  if(visible)showcaseUrban.update(active&&!paused?cameraDt:0,{camera:renderCamera,darkness:displayedDarkness,cars,parkedCars,helicopters,evacuationActors:evacuationChapter.activeAircraft(),policeBlockades,blockadeVisible:policeBlockadeGroup.visible});
+  if(visible)showcaseUrban.update(active&&!paused?cameraDt:0,{camera:renderCamera,darkness:displayedDarkness,cars,parkedCars,helicopters,evacuationActors:evacuationChapter.activeAircraft(),policeBlockades,policeDrones:policeDrones.getDrones(),gunships:gunships.getGunships(),fighters:finalSquadron.getFighters(),blockadeVisible:policeBlockadeGroup.visible});
  }
  helicopterRescue.render(renderCamera,!trainingMissions?.isActive());
  // Reversible lighting grade: restore the authoritative lighting state after each frame.

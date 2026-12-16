@@ -21,12 +21,57 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
   const MAX_DEBRIS = 42;
   const MAX_FIRES = 12;
 
-  const fighterGeo = new THREE.BoxGeometry(4.8, 0.7, 3.8);
-  const fighterMat = new THREE.MeshStandardMaterial({ color: 0x384552, roughness: 0.45, metalness: 0.55 });
-  const gunshipGeo = new THREE.BoxGeometry(5.6, 1.3, 2.2);
-  const gunshipMat = new THREE.MeshStandardMaterial({ color: 0x2e362f, roughness: 0.55, metalness: 0.4 });
-  const tankGeo = new THREE.BoxGeometry(5.8, 1.6, 2.6);
-  const tankMat = new THREE.MeshStandardMaterial({ color: 0x3b4432, roughness: 0.85, metalness: 0.18 });
+  // Build compound silhouette BufferGeometries (still 1 InstancedMesh draw call per type, zero box-brick placeholders)
+  function mergePartBoxes(parts) {
+    const geos = [];
+    for (const [x, y, z, w, h, d, ry = 0, rz = 0] of parts) {
+      const b = new THREE.BoxGeometry(w, h, d);
+      if (ry) b.rotateY(ry);
+      if (rz) b.rotateZ(rz);
+      b.translate(x, y, z);
+      const nonIdx = b.index ? b.toNonIndexed() : b;
+      if (nonIdx !== b) b.dispose();
+      geos.push(nonIdx);
+    }
+    let total = 0;
+    for (const g of geos) total += g.attributes.position.count;
+    const pos = new Float32Array(total * 3), norm = new Float32Array(total * 3);
+    let off = 0;
+    for (const g of geos) {
+      const p = g.attributes.position, n = g.attributes.normal;
+      pos.set(p.array, off);
+      if (n) norm.set(n.array, off);
+      off += p.count * 3;
+      g.dispose();
+    }
+    const merged = new THREE.BufferGeometry();
+    merged.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    merged.setAttribute('normal', new THREE.BufferAttribute(norm, 3));
+    merged.computeBoundingSphere();
+    return merged;
+  }
+  const fighterGeo = mergePartBoxes([
+    [0.2, 0, 0, 5.8, 0.55, 1.15],           // Fuselage + nose
+    [-0.4, -0.05, -2.0, 2.8, 0.12, 3.0, -0.32, 0], // Port delta wing
+    [-0.4, -0.05, 2.0, 2.8, 0.12, 3.0, 0.32, 0],   // Starboard delta wing
+    [-2.3, 0.72, 0, 1.4, 1.25, 0.22, 0, -0.25]     // Vertical tailfin
+  ]);
+  const fighterMat = new THREE.MeshStandardMaterial({ color: 0x4b5b6b, roughness: 0.42, metalness: 0.55 });
+  const gunshipGeo = mergePartBoxes([
+    [-0.3, 0.08, 0, 4.8, 1.05, 1.15],       // Attack fuselage
+    [-4.0, 0.32, 0, 4.2, 0.42, 0.45],       // Tailboom
+    [-6.0, 1.05, 0, 0.85, 1.45, 0.16, 0, -0.25], // Tailfin
+    [-0.1, 0.05, 0, 0.95, 0.16, 4.2],       // Weapon stub wings
+    [0, 1.55, 0, 8.6, 0.08, 0.34],          // Main rotor span bar
+    [0, 1.55, 0, 0.34, 0.08, 8.6]           // Cross rotor blade
+  ]);
+  const gunshipMat = new THREE.MeshStandardMaterial({ color: 0x3b443b, roughness: 0.52, metalness: 0.42 });
+  const tankGeo = mergePartBoxes([
+    [0, 0.48, 0, 6.2, 0.96, 2.8],           // Armored hull
+    [-0.1, 1.28, 0, 3.0, 0.72, 2.1],        // Turret
+    [2.6, 1.32, 0, 3.8, 0.24, 0.24]         // Elevated main gun / rocket rail
+  ]);
+  const tankMat = new THREE.MeshStandardMaterial({ color: 0x45513b, roughness: 0.82, metalness: 0.20 });
   const meteorGeo = new THREE.DodecahedronGeometry(1, 1);
   const meteorMat = new THREE.MeshBasicMaterial({ color: 0xff7030 });
   const tracerGeo = new THREE.CylinderGeometry(0.14, 0.22, 1, 5);

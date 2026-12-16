@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import {batchRigidOpaqueVehicle} from "../rendering/rigid-batch.js";
 // Lightweight chapter-specific occupation tableau and chapter-end settlement props.
 export function createChapterStaging(scene){
  const group=new THREE.Group();scene.add(group);
@@ -8,6 +9,44 @@ export function createChapterStaging(scene){
  let chapter=0,mode='chapter',settlementChapter=0,leaveTarget=0,leaveTimer=0;
  const movers=[];let settlementClock=0;const cleanupPiles=[];const ownedTransientResources=new Set();
  function clear(){group.clear();for(const resource of ownedTransientResources)resource.dispose();ownedTransientResources.clear();movers.length=0;cleanupPiles.length=0;settlementClock=0;}
+ function bakeStaticContainer(container,exclude=[]){
+  const {mergedMesh}=batchRigidOpaqueVehicle(THREE,container,{exclude,skipEmissive:true,batchName:'chapter-staging-batched'});
+  if(mergedMesh?.geometry)ownedTransientResources.add(mergedMesh.geometry);
+  return mergedMesh;
+ }
+ function bakeStagingScene(){
+  const moverRoots=new Set(movers.map(m=>m.g));
+  const rootKeep=[...moverRoots,...cleanupPiles];
+  bakeStaticContainer(group,rootKeep);
+  for(const child of group.children){
+   if(child.isGroup&&!moverRoots.has(child))bakeStaticContainer(child);
+  }
+  bakeStaticContainer(group,rootKeep);
+  for(const item of movers){
+   if(item.kind==='person'||item.kind==='vehicle'){
+    bakeStaticContainer(item.g);
+   }else if(item.kind==='constructionCrane'){
+    const keep=[item.beacon,item.turret,...(item.outriggers||[]).flatMap(o=>[o.leg,o.pad])];
+    bakeStaticContainer(item.g,keep);
+    if(item.turret)bakeStaticContainer(item.turret,[item.boomPivot]);
+   }else if(item.kind==='dumpTruck'){
+    bakeStaticContainer(item.g,[item.beacon,item.bedPivot]);
+    if(item.bedBody)bakeStaticContainer(item.bedBody,[item.rubbleMesh]);
+   }else if(item.kind==='debrisCrane'){
+    bakeStaticContainer(item.g,[item.turret,...(item.outriggers||[]).flatMap(o=>[o.leg,o.pad])]);
+    if(item.turret)bakeStaticContainer(item.turret,[item.beacon,item.boomPivot]);
+   }else if(item.kind==='bulldozer'){
+    bakeStaticContainer(item.g,[item.beacon,item.bladePivot]);
+    if(item.bladePivot)bakeStaticContainer(item.bladePivot,[item.blade]);
+   }else if(item.kind==='crewVan'){
+    bakeStaticContainer(item.g,[item.beacon,item.sideDoor]);
+   }else if(item.kind==='ladder'){
+    if(item.ladderGroup)bakeStaticContainer(item.ladderGroup,[item.climber]);
+    if(item.climber)bakeStaticContainer(item.climber,[item.trowelArm]);
+    if(item.spotter)bakeStaticContainer(item.spotter);
+   }
+  }
+ }
  function box(parent,x,y,z,w,h,d,m){const mesh=new THREE.Mesh(cube,m);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);parent.add(mesh);return mesh;}
  function cylinder(parent,x,y,z,r,h,m){const mesh=new THREE.Mesh(cyl,m);mesh.position.set(x,y,z);mesh.scale.set(r*2,h,r*2);parent.add(mesh);return mesh;}
  function person(x,z,uniform=false,sign=false,worker=false){const g=new THREE.Group();g.position.set(x,0,z);group.add(g);movers.push({g,kind:'person'});
@@ -236,6 +275,7 @@ export function createChapterStaging(scene){
    // Rooftop and balcony observers
    for(let i=0;i<14;i++)person(-45+i*6.8,-18+(i%2)*1.5,false,i%3===0,false);
   }
+  bakeStagingScene();
  }
  function setChapter(next){settlementChapter=0; leaveTarget=0; leaveTimer=0; buildChapterLayout(next);} 
  function setSettlement(fromChapter){clear(); mode='settlement'; settlementChapter=fromChapter; leaveTarget=0; leaveTimer=0;
@@ -279,6 +319,7 @@ export function createChapterStaging(scene){
     convoyIndex++;
    }
   }
+  bakeStagingScene();
  }
  function deployRoundCleanup(targetBuildingX=0,targetBuilding='tech-freire-school'){
   clear();
@@ -298,6 +339,7 @@ export function createChapterStaging(scene){
   barrier(targetBuildingX,16.5);
   person(targetBuildingX-2.5,12.2,false,false,true);
   person(targetBuildingX+2.5,12.2,false,true,true);
+  bakeStagingScene();
  }
  function beginNextRound(next){
   if((mode==='roundCleanup'||mode==='settlement')&&group.children.length){

@@ -3,6 +3,7 @@
  * Authentic Philadelphia wooden utility poles, transformers, catenary sagging powerlines,
  * electrical arcing sparks, and neighborhood power outage / brownout simulation.
  */
+import { batchRigidOpaqueVehicle } from './rigid-batch.js';
 
 // All sparks share the same opaque geometry/material. Keep the simulation
 // records and transforms, but submit visible sparks in one bounded batch.
@@ -70,7 +71,8 @@ export function createPowerGrid(THREE, scene, {batchSparks=true,onOutage}={}) {
   const transformerGeo = new THREE.CylinderGeometry(0.32, 0.30, 0.95, 10);
   const insulatorGeo = new THREE.CylinderGeometry(0.06, 0.08, 0.16, 6);
 
-  // Build utility poles along both curbs
+  // Build utility poles along both curbs (grouped into spatial chunks & flattened to 1 draw per chunk)
+  const poleChunks = new Map();
   for (const curb of curbs) {
     for (let i = 0; i < poleXCoords.length; i++) {
       const x = poleXCoords[i];
@@ -79,10 +81,19 @@ export function createPowerGrid(THREE, scene, {batchSparks=true,onOutage}={}) {
       // Skip poles that obstruct school entrance
       if (curb.name === 'east' && Math.abs(x) < 14) continue;
 
+      const chunkKey = `${curb.name}:${Math.floor(x / 120)}`;
+      let chunkGroup = poleChunks.get(chunkKey);
+      if (!chunkGroup) {
+        chunkGroup = new THREE.Group();
+        chunkGroup.name = `power-grid-poles-${chunkKey}`;
+        group.add(chunkGroup);
+        poleChunks.set(chunkKey, chunkGroup);
+      }
+
       const poleMesh = new THREE.Mesh(poleGeo, woodPoleMat);
       poleMesh.position.set(x, poleHeight * 0.5 - 0.2, z);
       poleMesh.castShadow = true;
-      group.add(poleMesh);
+      chunkGroup.add(poleMesh);
 
       // Top Crossarm
       const crossarmTop = new THREE.Mesh(crossarmGeo, crossarmMat);
@@ -126,6 +137,32 @@ export function createPowerGrid(THREE, scene, {batchSparks=true,onOutage}={}) {
         damaged: false
       });
     }
+  }
+  for (const chunkGroup of poleChunks.values()) {
+    chunkGroup.updateMatrixWorld(true);
+    for (const pole of chunkGroup.children) {
+      for (const arm of [...pole.children]) {
+        if (arm.isMesh && arm.children.length) {
+          batchRigidOpaqueVehicle(THREE, arm, { batchName: 'power-grid-crossarm-batched' });
+          for (const sub of [...arm.children]) {
+            sub.position.applyMatrix4(arm.matrix);
+            pole.add(sub);
+          }
+          arm.position.set(0, 0, 0);
+          arm.rotation.set(0, 0, 0);
+          arm.scale.set(1, 1, 1);
+          arm.updateMatrix();
+        }
+      }
+      batchRigidOpaqueVehicle(THREE, pole, { batchName: 'power-grid-pole-batched' });
+      for (const sub of [...pole.children]) {
+        pole.updateMatrix();
+        sub.applyMatrix4(pole.matrix);
+        chunkGroup.add(sub);
+      }
+      chunkGroup.remove(pole);
+    }
+    batchRigidOpaqueVehicle(THREE, chunkGroup, { batchName: 'power-grid-poles-chunk' });
   }
 
   // Create catenary sagging powerline cables connecting adjacent poles

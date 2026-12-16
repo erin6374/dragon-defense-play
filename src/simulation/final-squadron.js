@@ -155,9 +155,9 @@ export function createFinalSquadron(scene) {
    f.progress+=dt*f.speed;
    if(f.g.userData.strobe)f.g.userData.strobe.visible=Math.floor(clock*9+i)%2===0;
 
-   // Dual-target volley: occasional air-to-air meteor interception + coordinated strafing volley at Paulo
+    // Dual-target volley: occasional air-to-air meteor interception (never powerup/boss) + coordinated strafing volley at Paulo
    if(f.interceptCooldown<=0&&meteors?.length&&Math.abs(f.g.position.x)<220){
-    const targetM=meteors.find(m=>m&&!m.grounded&&!m.background&&!m.visualOnly&&!m.isPowerup&&m.mesh&&m.mesh.position.y>14&&m.mesh.position.distanceTo(f.g.position)<125);
+    const targetM=meteors.find(m=>m&&!m.grounded&&!m.background&&!m.visualOnly&&!m.isPowerup&&!m.boss&&m.mesh&&m.mesh.position.y>14&&m.mesh.position.distanceTo(f.g.position)<125);
     if(targetM){
      f.interceptCooldown=4.2+Math.random()*1.8;
      const lead=targetM.vel?targetM.vel.clone().multiplyScalar(0.35):new THREE.Vector3();
@@ -220,8 +220,9 @@ export function createFinalSquadron(scene) {
     f.g.rotation.x=bankTurn;
    }
 
-   // Afterburner smoke and fire trail
-   smokeTrail(f.g.position.clone().add(new THREE.Vector3(-f.side*2.5,0,-1)),dt,true);
+   // Transform twin afterburner nozzle exhaust offset into world orientation
+   const exhaustWorld=new THREE.Vector3(-3.85,0,i%2===0?-.38:.38).applyQuaternion(f.g.quaternion).add(f.g.position);
+   smokeTrail(exhaustWorld,dt,true);
 
    if(f.life<=0&&f.g.position.z<-190){
     root.remove(f.g);fighters.splice(i,1);
@@ -242,8 +243,8 @@ export function createFinalSquadron(scene) {
    if(m.targetMeteor&&meteors?.includes(m.targetMeteor)&&!m.targetMeteor.grounded&&m.targetMeteor.mesh){
     if(m.mesh.position.distanceTo(m.targetMeteor.mesh.position)<Math.max(2.6,(m.targetMeteor.size||1.5)+1.5)){
      onExplosion?.(m.mesh.position);
-     m.targetMeteor.hp=0;
-     onMeteorIntercept?.(m.targetMeteor);
+     if(m.targetMeteor.boss){m.targetMeteor.hp=Math.max(1,(m.targetMeteor.hp||100)-12);}
+     else{m.targetMeteor.hp=0;onMeteorIntercept?.(m.targetMeteor,'fighter');}
      m.life=0;
     }
    }else if(!m.targetMeteor&&m.mesh.position.distanceTo(dragon.position)<2.6){
