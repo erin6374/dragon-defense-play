@@ -29,7 +29,7 @@ def build(raw):
  start=s.index('function handleMilitaryMeteorContact(')
  a=s.index(' if(meteor.boss){',start);b=s.index('\nfunction registerIntercept(',a)
  s=s[:a]+''' const damage=isRocket?2:1;
- return Boolean(dd04Contacts.submit(dd04Contact(meteor,meteor.boss?(isRocket?14:10):damage,source,projectile)).accepted);
+ return Boolean(dd04Offer(dd04Contact(meteor,meteor.boss?(isRocket?14:10):damage,source,projectile),projectile??meteor).accepted);
 }
 ''' + s[b:]
  # Ordinary shot, stream and mega use the existing canonical damage formula.
@@ -38,7 +38,7 @@ def build(raw):
     const m=meteors[hitIndex],base=fireballMeteorDamage(m)*(s.damageMult||1);
     const dealt=m.indestructible?0:(s.mega||(s.isStream&&m.size<2)||m.firstContactSplit?m.hp:base+(s.isStream?4.5:0));
     if(dealt>0){
-     const accepted=dd04Contacts.submit(dd04Contact(m,dealt,'projectile',s,{player:true}));
+     const accepted=dd04Offer(dd04Contact(m,dealt,'projectile',s,{player:true,ordinary:!s.blue&&!s.mega&&!s.isStream&&!s.wet}),s);
      if(accepted.accepted)s.life=0;
     }else s.life=0;
    }
@@ -49,9 +49,9 @@ def build(raw):
  section('   const dist=Math.sqrt(distSq);','  }\n }\n if(m.hp<=0)', '''    dd04LegacyIdentity(m);dd04LegacyIdentity(m2);
     const pair=dd04PairEpisode(m,m2);
     const colDmg=Math.max(1,Math.round((m.size+m2.size)*.65));
-    const result=dd04Contacts.submit([
-     dd04Contact(m,colDmg,'physical',null,{id:`physical:${pair}:${m.id}`}),
-     dd04Contact(m2,colDmg,'physical',null,{id:`physical:${pair}:${m2.id}`})]);
+    const result=dd04Offer([
+     dd04Contact(m,colDmg,'physical',null,{id:`physical:${pair.id}:${m.id}`}),
+     dd04Contact(m2,colDmg,'physical',null,{id:`physical:${pair.id}:${m2.id}`})],pair);
     if(result.accepted&&result.status!=='duplicate'){
      const dist=Math.sqrt(distSq);
      meteorColNormal.copy(m.mesh.position).sub(m2.mesh.position).normalize();
@@ -66,20 +66,20 @@ def build(raw):
  # Purple and speed ram share terminal admission, leaving ordinary slow proximity alone.
  section('  if(elapsed<purpleRamUntil){\n   if(m.guardianRoot)', ' if(elapsed<purpleRamUntil&&orbitalTheater', '''   const purple=elapsed<purpleRamUntil,dragonSpeed=Math.hypot(dragonVelX,dragonVelY);
    if(purple||isBoosting||isDiving||Math.abs(dragonVelX)>13.5||dragonSpeed>15){
-    const result=dd04Contacts.submit(dd04Contact(m,Math.max(1,m.hp),'dragon',null,
-     {id:`dragon:${m.id}`,player:true,reward:purple?350:m.isMassive?500:250,ram:!purple}));
+    const result=dd04Offer(dd04Contact(m,Math.max(1,m.hp),'dragon',null,
+     {id:`dragon:${m.id}`,player:true,reward:purple?350:m.isMassive?500:250,ram:!purple}),m);
     if(result.accepted)continue;
    }
   }
 ''')
  # Ground damage stays host-owned and is emitted once after actual boss retirement.
  replace('   if(m.boss){groundFireball(m.target.x,m.target.y,m.target.z,8);damage(m.target.x,m.target.z,m.target.y,m);remove(meteors,i);continue;}', '''    if(m.boss){
-     dd04Contacts.submit(dd04Contact(m,Math.max(1,m.hp),'ground',null,{id:`ground:${m.id}`,position:{...m.target}}));
+     dd04Offer(dd04Contact(m,Math.max(1,m.hp),'ground',null,{id:`ground:${m.id}`,position:{...m.target}}),m);
      continue;
     }''')
  # World contact must not overtake a previously sampled contact under backpressure.
- replace('  if(openingImpact||(m.dragonHunter', '   if(dd04Contacts.hasPending(m))continue;\n   if(openingImpact||(m.dragonHunter')
- replace('  // Roof breach triggers progressive crunching through the building', '''  if(dd04Contacts.hasPending(m)&&(sweepHit||m.mesh.position.y<=.7)){
+ replace('  if(openingImpact||(m.dragonHunter', '   if(dd04HasPending(m))continue;\n   if(openingImpact||(m.dragonHunter')
+ replace('  // Roof breach triggers progressive crunching through the building', '''  if(dd04HasPending(m)&&(sweepHit||m.mesh.position.y<=.7)){
    if(sweepHit)m.mesh.position.copy(sweepHit);else m.mesh.position.y=.7;
    continue;
   }
@@ -89,12 +89,18 @@ def build(raw):
  const force=fireballMeteorDamage(m,b.playerFire||b.meteorSource==='dd04-player',shockDamage(dist,reach,easyMode()));
  if(force>0){
   const player=b.playerFire||b.meteorSource==='dd04-player';
-  const result=dd04Contacts.submit(dd04Contact(m,force,player?'aoe':b.meteorSource??'environment',b,
-   {player,blast:player?b:null,reward:Math.round((100+wave*10)*m.damage)}));
+  const result=dd04Offer(dd04Contact(m,force,player?'aoe':b.meteorSource??'environment',b,
+   {player,blast:player?b:null,reward:Math.round((100+wave*10)*m.damage)}),b);
   if(result.accepted)m.hitBlasts.add(b);
  }''')
  # Pending sampled inputs count as real threats until committed or stale, including finale drain.
- replace(' if(tacticalTrialActive){updateTacticalTrial(dt);return;}', ' if(dd04Contacts.size){between=0;return;}\n if(tacticalTrialActive){updateTacticalTrial(dt);return;}')
+ replace(' if(tacticalTrialActive){updateTacticalTrial(dt);return;}', ' if(dd04Contacts.size||dd04DeferredInputs.size){between=0;return;}\n if(tacticalTrialActive){updateTacticalTrial(dt);return;}')
+ # Rescue support uses the same contact admission, retaining its existing actor
+ # cooldown but avoiding a second direct damage/retirement engine.
+ section('   threat.hp-=dist<38?2:1;', '  if(threat)return {x:threat.mesh.position.x', '''   dd04Offer(dd04Contact(threat,dist<38?2:1,'support',null),threat);
+   supportStats.assists++;
+  }
+''')
  return s
 def main():
  out=pathlib.Path(sys.argv[1]).resolve()
@@ -102,6 +108,8 @@ def main():
  raw=subprocess.check_output(['git','show',BASE+':src/game.js'])
  patched=build(raw);out.mkdir(parents=True,exist_ok=True)
  (out/'game.js').write_bytes(patched.encode())
+ for name in ['fireball-balance.js','meteor-encounters.js']:
+  (out/name).write_bytes(subprocess.check_output(['git','show',BASE+':src/simulation/'+name]))
  target=out/'simulation/dd04';target.mkdir(parents=True,exist_ok=True)
  shutil.copyfile(HERE/'meteor-contact-transaction.js',target/'meteor-contact-transaction.js')
  recovered=HERE.parent/'recovery/dd04_atomic_retry_handoff/src/simulation'

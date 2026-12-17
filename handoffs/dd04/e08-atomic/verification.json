@@ -1,0 +1,35 @@
+{
+  "baselineCommit": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a",
+  "baselineGameBlob": "70cc5124345bae63e48aab3ef47124e458216164",
+  "candidateGameBlob": "36ef41bec8ace8a0f6eb5928404644db0c459069",
+  "node": "v24.24.0",
+  "checks": [
+    {
+      "name": "player orbital fire and breath",
+      "unchanged": true,
+      "sha256": "f65105c520126073b7b4fd16a62898a95e283e919340bc41ac859302861f2d44"
+    },
+    {
+      "name": "satellite meteor deflection",
+      "unchanged": true,
+      "sha256": "6da72a33398c7bafcd433a5966efcb603329fd6f9500345aa18eab79aa1f180f"
+    },
+    {
+      "name": "wind redirect",
+      "unchanged": true,
+      "sha256": "ec9410a108ddb531c9def84bed92336212de18bc758d6992d0c6980d7638a810"
+    },
+    {
+      "name": "wrong-base rejection",
+      "passed": true
+    }
+  ],
+  "files": {
+    "game.js": "2a53473894fdcae701685f345a0b9682ad53e3916e4812372f8b9d4193843414",
+    "e08-atomic.patch": "4a014bda872e364711757c85b386089aa758ccf686e663cada360762df4e07a7",
+    "simulation/dd04/meteor-contact-transaction.js": "4c22f9cfa266cbe685ce3d37510e57905819122e117cfacc2f4d06c1579182e8",
+    "fireball-balance.js": "4ad81cf780779296045dee5448bba2ab01647d2631b222707a5d318f94c32836",
+    "meteor-encounters.js": "103ae9426acd8648e1e7e005c3b226328a10236e411147f8b0a32ebed3c9af5a"
+  },
+  "evidence": "deterministic modules and extracted actual host code with controlled scene/world doubles; no browser/campaign/native performance acceptance"
+}

@@ -3,14 +3,45 @@
 let dd04ContactRun=0,dd04ContactSequence=0;
 const dd04InputIds=new WeakMap();
 const dd04PairEpisodes=new Map();
+const dd04DeferredInputs=new Set();
+function dd04Offer(contact,carrier){
+ const id=Array.isArray(contact)?contact[0].id:contact.id;
+ if(carrier?.dd04Contacts?.has(id))return {status:'duplicate',accepted:true};
+ const result=dd04Contacts.submit(contact);
+ if(result.status!=='backpressure')return result;
+ // The original projectile/blast/pair owns its rejected contact. Retain its
+ // sampled pose even if its renderer lifetime ends or the pair separates.
+ if(!carrier)return result;
+ carrier.dd04Contacts??=new Map();
+ carrier.dd04Contacts.set(id,contact);dd04DeferredInputs.add(carrier);
+ return {status:'caller-retained',accepted:true};
+}
+function dd04HasPending(m){
+ if(dd04Contacts.hasPending(m))return true;
+ for(const carrier of dd04DeferredInputs)for(const contacts of carrier.dd04Contacts.values())
+  if((Array.isArray(contacts)?contacts:[contacts]).some(c=>c.parent===m))return true;
+ return false;
+}
+function dd04RetryInputs(){
+ let attempts=0;
+ for(const carrier of dd04DeferredInputs){
+  for(const [id,c] of carrier.dd04Contacts){
+   if(attempts++>=8)return;
+   const r=dd04Contacts.submit(c);
+   if(r.status==='backpressure')return;
+   carrier.dd04Contacts.delete(id);
+  }
+  if(!carrier.dd04Contacts.size)dd04DeferredInputs.delete(carrier);
+ }
+}
 function dd04PairEpisode(m,m2){
  const pair=JSON.stringify([String(m.id),String(m2.id)].sort());
  let entry=dd04PairEpisodes.get(pair);
- if(!entry||elapsed-entry.at>.2&&!dd04Contacts.hasPending(m)&&!dd04Contacts.hasPending(m2)){
-  entry={id:`pair-${++dd04ContactSequence}`,at:elapsed};dd04PairEpisodes.set(pair,entry);
+ if(!entry||elapsed-entry.at>.2&&!dd04HasPending(m)&&!dd04HasPending(m2)){
+  entry={id:`pair-${++dd04ContactSequence}`,at:elapsed,left:m,right:m2};dd04PairEpisodes.set(pair,entry);
  }
  entry.at=elapsed;
- return entry.id;
+ return entry;
 }
 function dd04InputId(input,prefix){
  if(!input)return `${prefix}-${++dd04ContactSequence}`;
@@ -23,6 +54,7 @@ function dd04Contact(m,damage,source,input=null,extra={}){
   parent:m,damage,source,position:{...m.mesh.position},velocity:{...m.vel},...extra};
 }
 function dd04PlanContact(m,c,hp){
+ if(m.indestructible&&c.source!=='ground')hp=m.hp;
  if(c.source==='ground')return {hp:0,phase:m.fracturePhase,children:[]};
  if(m.boss){
   // Reuse the recovered DD07/DD04 multi-threshold proposal, with a view of the
@@ -65,6 +97,10 @@ function dd04CreateChild(spec,parent){
 }
 function dd04CommittedContact({parent:m,contact:c,children,terminal}){
  m.hitFlash=.12;
+ if(c.source==='projectile'&&motionQA){
+  if(benchmarkProjectileContacts.length===160)benchmarkProjectileContacts.shift();
+  benchmarkProjectileContacts.push({id:m.mesh.id,elapsed,altitude:c.position.y,hp:m.hp,escort:!!m.escortThreat,ordinary:c.ordinary});
+ }
  if(m.guardianRoot){
   const root=m.guardianRoot;
   children.forEach(child=>root.live.add(child));
@@ -88,7 +124,9 @@ function dd04CommittedContact({parent:m,contact:c,children,terminal}){
    if(b.killCount>=2){score+=b.killCount===2?300:b.killCount===3?600:1200;sessionStats.combos=(sessionStats.combos??0)+1;sound('combo');}
   }
   sound('intercept',{x:c.position.x});
- }else if(c.source!=='physical'){
+ }else if(c.source==='support'){
+  supportStats.interceptions++;
+ }else if(c.source!=='physical'&&c.source!=='environment'){
   sessionStats.militaryInterceptions++;
   const bySource=sessionStats.militaryInterceptionsBySource;
   if(bySource)bySource[c.source in bySource?c.source:'other']++;
@@ -105,5 +143,5 @@ function dd04CommittedContact({parent:m,contact:c,children,terminal}){
 }
 const dd04Contacts=createMeteorContactTransactions({runId:'dd04-contact-0',capacity:MAX_PLAYABLE_METEORS,
  meteors,scene,plan:dd04PlanContact,createChild:dd04CreateChild,onCommit:dd04CommittedContact});
-function dd04ResetContacts(){dd04Contacts.reset(`dd04-contact-${++dd04ContactRun}`);dd04ContactSequence=0;dd04PairEpisodes.clear();}
-function dd04PumpContacts(){if(active&&!paused){const batch=dd04Contacts.pump();for(const r of batch.results)if(r.errors?.length)console.error('DD04 post-commit callback',r.errors);}}
+function dd04ResetContacts(){dd04Contacts.reset(`dd04-contact-${++dd04ContactRun}`);dd04ContactSequence=0;dd04PairEpisodes.clear();for(const carrier of dd04DeferredInputs)carrier.dd04Contacts.clear();dd04DeferredInputs.clear();}
+function dd04PumpContacts(){if(active&&!paused){dd04RetryInputs();const batch=dd04Contacts.pump();for(const r of batch.results)if(r.errors?.length)console.error('DD04 post-commit callback',r.errors);for(const [key,pair] of dd04PairEpisodes)if(!meteors.includes(pair.left)||!meteors.includes(pair.right))dd04PairEpisodes.delete(key);}}

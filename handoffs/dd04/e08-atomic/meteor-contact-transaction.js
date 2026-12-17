@@ -57,6 +57,8 @@ export function createMeteorContactTransactions({runId,capacity,maxPending=128,m
       if(prior.some((m,i)=>meteors[i]!==m)||meteors.length!==prior.length||
          scene.children.length!==priorScene.length||priorScene.some((o,i)=>scene.children[i]!==o))throw new Error('factory mutated host');
       if(new Set(staged.map(m=>m.id)).size!==staged.length || staged.some(c=>prior.some(m=>m.id===c.id)))throw new Error('identity conflict');
+      const objects=staged.flatMap(m=>m.plume?[m.mesh,m.plume]:[m.mesh]);
+      if(new Set(objects).size!==objects.length)throw new Error('shared child scene object');
       for(const c of staged){scene.add(c.mesh);if(c.plume)scene.add(c.plume);meteors.push(c);}
       for(const p of proposals)if(p.terminal){
         scene.remove(p.parent.mesh);if(p.parent.plume)scene.remove(p.parent.plume);
