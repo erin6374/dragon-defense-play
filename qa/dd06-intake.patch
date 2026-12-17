@@ -524,7 +524,7 @@ index fd08ec8..f1bce88 100644
   return {mesh,spawn,update,clear,countOwner,clearOwner,stats:()=>({active:count,capacity,spawned,evicted,drawObjects:count?1:0})};
  }
 diff --git a/src/rendering/structural-city.js b/src/rendering/structural-city.js
-index a392af8..3fc6ea3 100644
+index a392af8..e38a772 100644
 --- a/src/rendering/structural-city.js
 +++ b/src/rendering/structural-city.js
 @@ -1,3 +1,4 @@
@@ -541,33 +541,93 @@ index a392af8..3fc6ea3 100644
    if(o.school)b.layer='school';
    else if(o.background)b.layer=(o.z<-95?'backFar':o.z<-63?'backMid':'backNear');
    else b.layer='front';
-@@ -122,7 +123,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -122,41 +123,57 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    if(o.viewerParcel){
     b.structuralDetached=0;
     b.hideIntactGeometry=true;
 -   b.exposedFloors=new Set();
 +   b.exposedInteriorParts=new Set();
     const thick=.24;
++   // Fit each deck once in plan. Clip the span at skewed party walls
++   // instead of losing every bay along a rotated or narrow footprint.
++   const columns=Math.min(5,Math.max(2,Math.ceil(b.w/4)));
++   const rows=Math.min(6,Math.max(2,Math.ceil(b.d/4)));
++   const cells=[];
++   for(let ix=0;ix<columns;ix++)for(let iz=0;iz<rows;iz++){
++    const x=b.x+(ix-(columns-1)/2)*b.w/columns,z=b.z+(iz-(rows-1)/2)*b.d/rows;
++    for(const ratio of [.98,.86,.68,.48,.30]){
++     const w=b.w/columns*ratio,d=b.d/rows*ratio;
++     if(!interiorFitsParcel(b,{original:{position:{x,z},size:{x:w,z:d}}}))continue;
++     cells.push({x,z,w,d});break;
++    }
++   }
     addPart(b,'foundation','concrete',b.x,.07,b.z,b.w,.14,b.d);
-    for(let floor=0;floor<b.stories;floor++){
-@@ -151,12 +152,14 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
-     for(let ix=0;ix<columns;ix++)for(let iz=0;iz<rows;iz++){
-      const x=b.x+(ix-(columns-1)/2)*width,z=b.z+(iz-(rows-1)/2)*depth;
-      const candidate={original:{position:{x,y,z},size:{x:width*.98,y:thick,z:depth*.98}}};
+-   for(let floor=0;floor<b.stories;floor++){
+-    const y=floor*b.floorHeight;
+-    for(const side of [-1,1]){
+-     const x=b.x+side*b.w*.42,z=b.z+side*b.d*.42;
+-     for(const dx of [-1,1])addPart(b,'column','concrete',b.x+dx*b.w*.42,y+b.floorHeight/2,z,thick,b.floorHeight,thick,floor);
+-     // Split each elevation into independently supported masonry panels.
+-     // A small breach sheds a section instead of throwing a full storey wall.
+-     const depthBays=Math.min(5,Math.max(2,Math.ceil(b.d/4)));
+-     const widthBays=Math.min(5,Math.max(2,Math.ceil(b.w/4)));
+-     for(let bay=0;bay<depthBays;bay++){
+-      const depth=b.d*.88/depthBays;
+-      addPart(b,'wall','brick',x,y+b.floorHeight/2,b.z+(bay-(depthBays-1)/2)*depth,thick,b.floorHeight,depth,floor);
++
++   // Locate each vertical panel on its actual elevation, including setbacks.
++   // Split tall halls vertically without adding fictitious occupied floors.
++   const panels=[];
++   for(const alongX of [true,false]){
++    const span=alongX?b.w:b.d,center=alongX?b.x:b.z;
++    const bays=Math.min(9,Math.max(3,Math.ceil(span/4))),axis=alongX?0:1;
++    for(let bay=0;bay<bays;bay++){
++     const u=center+span*((bay+.5)/bays-.5),edges=[];
++     for(const [ring] of b.polys)for(let i=0,j=ring.length-1;i<ring.length;j=i++){
++      const a=ring[j],c=ring[i];
++      if((a[axis]>u)===(c[axis]>u))continue;
++      edges.push(a[1-axis]+(c[1-axis]-a[1-axis])*(u-a[axis])/(c[axis]-a[axis]));
+      }
+-     for(let bay=0;bay<widthBays;bay++){
+-      const width=b.w*.88/widthBays;
+-      addPart(b,'facade','brick',b.x+(bay-(widthBays-1)/2)*width,y+b.floorHeight/2,z,width,b.floorHeight,thick,floor);
++     if(edges.length<2)continue;
++     for(const side of [-1,1]){
++      const v=(side<0?Math.min(...edges):Math.max(...edges))-side*thick*.5;
++      const width=span*.96/bays;
++      panels.push(alongX?['facade',u,v,width,thick]:['wall',v,u,thick,width]);
+      }
+     }
+-    // Narrow floor sections follow irregular wings, cutouts and courtyards.
+-    // A hole can remove one section while adjacent supported slabs remain.
+-    const columns=Math.min(5,Math.max(2,Math.ceil(b.w/4)));
+-    const rows=Math.min(6,Math.max(2,Math.ceil(b.d/4)));
+-    const width=b.w/columns,depth=b.d/rows;
+-    for(let ix=0;ix<columns;ix++)for(let iz=0;iz<rows;iz++){
+-     const x=b.x+(ix-(columns-1)/2)*width,z=b.z+(iz-(rows-1)/2)*depth;
+-     const candidate={original:{position:{x,y,z},size:{x:width*.98,y:thick,z:depth*.98}}};
 -     if(interiorFitsParcel(b,candidate))addPart(b,'slab',
-+     if(!interiorFitsParcel(b,candidate))continue;
-+     if(floor===b.stories-1)addPart(b,'roof','roof',x,b.h,z,width*.98,thick,depth*.98,floor);
-+     addPart(b,'slab',
-       b.interiorProfile.kind==='residential'&&floor?'wood':'concrete',
-       x,y+.12,z,width*.98,thick,depth*.98,floor);
+-      b.interiorProfile.kind==='residential'&&floor?'wood':'concrete',
+-      x,y+.12,z,width*.98,thick,depth*.98,floor);
++   }
++   const bands=Math.ceil(b.floorHeight/4.8),rise=b.floorHeight/bands;
++   for(let floor=0;floor<b.stories;floor++){
++    const y=floor*b.floorHeight;
++    for(const dz of [-1,1])for(const dx of [-1,1])
++     addPart(b,'column','concrete',b.x+dx*b.w*.42,y+b.floorHeight/2,b.z+dz*b.d*.42,thick,b.floorHeight,thick,floor);
++    for(const [type,x,z,w,d] of panels)for(let band=0;band<bands;band++)
++     addPart(b,type,'brick',x,y+rise*(band+.5),z,w,rise,d,floor);
++    for(const {x,z,w,d} of cells){
++     if(floor===b.stories-1)addPart(b,'roof','roof',x,b.h,z,w,thick,d,floor);
++     addPart(b,'slab',b.interiorProfile.kind==='residential'&&floor?'wood':'concrete',
++      x,y+.12,z,w,thick,d,floor);
      }
     }
 -   for(const side of [-1,1])addPart(b,'roof','roof',b.x+side*b.w*.25,b.h,b.z,b.w*.48,thick,b.d*.96,b.stories-1);
-+
     // Church naves and assembly halls use an open volume, not a stack of
     // residential floors. Their seating and furnishings are non-structural.
     for(const p of interiorFurnishings(b,b.interiorProfile)){
-@@ -373,7 +376,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -373,7 +390,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    if(track&&finalized)dirtyPresentation?.add(p);
    const {mesh,broken}=p.bucket;
    const detached=p.state==='falling'||p.state==='settled';
@@ -576,7 +636,7 @@ index a392af8..3fc6ea3 100644
    const hidden=p.building.hideIntactGeometry&&!detached&&((p.building.viewerParcel&&!exposedInterior)||(!p.building.viewerParcel&&['wall','facade','column','foundation','roof','frame','window'].includes(p.type)));
    const attached=p.state==='attached'&&!hidden;
    if(attached||detached){
-@@ -414,14 +417,18 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -414,14 +431,18 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    return true;
   }
   function exposeInterior(b,point,radius){
@@ -599,7 +659,7 @@ index a392af8..3fc6ea3 100644
    }
    return added;
   }
-@@ -455,13 +462,13 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -455,13 +476,13 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
     );
    }else{
     const dx=p.position.x-origin.x,dz=p.position.z-origin.z;
@@ -615,12 +675,20 @@ index a392af8..3fc6ea3 100644
     p.velocity.y+=(Math.random()*2.2+0.8)*power;
    }
    if(moving.size>=220){p.state='removed';write(p);return 1;}
-@@ -497,10 +504,10 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -481,6 +502,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+  }
+  function impact(b,point,radius=5,strength=1,{budget=null}={}){
+   if(!b||b.damage>=1)return 0;let removed=0;
++  if(b.viewerParcel&&budget!==null&&(!Number.isFinite(budget)||budget<=0))return 0;
+   if(b.viewerParcel){const amount=budget===null?Math.min(.15,Math.max(0,strength)*.10):Math.max(0,Number.isFinite(budget)?budget:0);if(amount>0)commitViewerDamage(b,b.damage+amount);if(b.damage>=1)return 1;}
+   const origin = (point?.isVector3 || typeof point?.clone === 'function') ? point : new THREE.Vector3(point?.x||0, point?.y||0, point?.z||0);
+   const resistance=b.school?14.0:3.8;
+@@ -497,10 +519,10 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
     // Localized physics: roof crumples if hit directly near roof height;
     // lower/mid hits leave roof intact overhead!
     if(isTopRoof && !isRoofHit && isLowerHit) continue;
 -   const coreCrater = distance < radius * 0.65;
-+   const coreCrater = distance < radius * (b.viewerParcel?.44:.65)&&(!b.viewerParcel||strength>=.75);
++   const coreCrater = distance < radius * (b.viewerParcel ? .44 : .65)&&(!b.viewerParcel||strength>=.75);
     const fragilePart = (p.type === 'window' && distance < radius * 0.90) || (p.type === 'furniture' && distance < radius * 0.80);
     p.health -= strength * (1 - distance / (radius * 1.2)) * 3.5 / resistance;
 -   if (p.health <= 0 || coreCrater || fragilePart) {
@@ -628,7 +696,7 @@ index a392af8..3fc6ea3 100644
       removed += detach(p, origin, strength, true);
     }
    }
-@@ -510,7 +517,10 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -510,7 +532,10 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    // Pressure changes can also trigger a previously weakened structure.
    scheduleSupport(b);
    dustBurst(origin,Math.min(3,radius*.3));
@@ -640,7 +708,24 @@ index a392af8..3fc6ea3 100644
    return removed;
   }
   function forceDamage(b,value){
-@@ -599,10 +609,11 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -527,7 +552,15 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+   // windows; otherwise they can remain suspended after the shell disappears.
+   if(target>=1){
+    if(b.fullCollapseReconciled)return;
+-   for(const p of b.parts)if(p.state==='attached'&&p.type!=='foundation')detach(p,p.position,.5);
++   for(const p of b.parts){
++    if(p.state==='attached'&&p.type!=='foundation')detach(p,p.position,.5);
++    // Fragments previously asleep on a suspended slab must fall with it.
++    else if(b.viewerParcel&&p.state==='settled'&&p.onDeck){
++     p.onDeck=false;
++     if(moving.size<220){p.state='falling';moving.add(p);}
++     else{p.state='removed';write(p);}
++    }
++   }
+    b.fullCollapseReconciled=true;
+    return;
+   }
+@@ -599,10 +632,11 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
     }
     if(b.fullCollapseReconciled||(!pendingFailure&&revision===b.supportRevision))supportWork.delete(b);
    }
@@ -650,12 +735,12 @@ index a392af8..3fc6ea3 100644
     // Floor collisions: falling heavy slabs break supports below them; furniture lands.
 -   if(p.velocity.y<0&&p.age>.15){const b=p.building;for(let f=b.stories-1;f>=0;f--){const y=f*b.floorHeight+.28;if(oldBottom>=y&&p.position.y-p.size.y*.5<y){const slab=(b.slabsByFloor?.[f]??b.slabs).find(s=>s.floor===f&&s.state==='attached'&&Math.abs(s.position.x-p.position.x)<s.size.x*.5&&Math.abs(s.position.z-p.position.z)<s.size.z*.5);if(slab){if(p.mass>2.5&&Math.abs(p.velocity.y)>3){detach(slab,p.position,.8);fragmentBurst(p.position,8)}else{p.position.y=y+p.size.y*.5;p.velocity.y*=-.12;p.velocity.x*=.5;p.velocity.z*=.5;if(Math.abs(p.velocity.y)<.3){p.state='settled';moving.delete(p)}}break}}}}
 -   if(asleep)settle(p);write(p);
-+   if(p.velocity.y<0&&p.age>.15){const b=p.building;for(let f=b.stories-1;f>=0;f--){const y=f*b.floorHeight+.28;if(oldBottom>=y&&p.position.y-verticalExtent(p)<y){const slab=(b.slabsByFloor?.[f]??b.slabs).find(s=>s.floor===f&&s.state==='attached'&&Math.abs(s.position.x-p.position.x)<s.size.x*.5&&Math.abs(s.position.z-p.position.z)<s.size.z*.5);if(slab){if(p.mass>2.5&&Math.abs(p.velocity.y)>3){detach(slab,p.position,.8);fragmentBurst(p.position,8)}else{p.position.y=y+verticalExtent(p);p.velocity.y*=-.12;p.velocity.x*=.5;p.velocity.z*=.5;if(Math.abs(p.velocity.y)<.3){p.state='settled';moving.delete(p)}}break}}}}
++   if(p.velocity.y<0&&p.age>.15){const b=p.building;for(let f=b.stories-1;f>=0;f--){const y=f*b.floorHeight+.28;if(oldBottom>=y&&p.position.y-verticalExtent(p)<y){const slab=(b.slabsByFloor?.[f]??b.slabs).find(s=>s.floor===f&&s.state==='attached'&&Math.abs(s.position.x-p.position.x)<s.size.x*.5&&Math.abs(s.position.z-p.position.z)<s.size.z*.5);if(slab){if(p.mass>2.5&&Math.abs(p.velocity.y)>3){detach(slab,p.position,.8);fragmentBurst(p.position,8)}else{p.position.y=y+verticalExtent(p);p.velocity.y*=-.12;p.velocity.x*=.5;p.velocity.z*=.5;if(Math.abs(p.velocity.y)<.3){p.state='settled';p.onDeck=true;moving.delete(p)}}break}}}}
 +   if(asleep&&p.state==='falling')settle(p);write(p);
    }
    // Sleeping rubble remains visible, but never enters the physics loop again.
    // Pool slots can be reused by new fragments without accumulating stale keys.
-@@ -618,7 +629,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -618,7 +652,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    dustMesh.instanceMatrix.needsUpdate=true;
    for(const b of buildings){
     b.damage=0;b.pressure=0;b.collapseClock=0;b.supportRevision=0;b.fullCollapseReconciled=false;
@@ -664,23 +749,35 @@ index a392af8..3fc6ea3 100644
     b.fireDamage=0;b.radiantHeat=0;b.nextFireDamageAt=0;b.fireCollapsed=false;b.roofBreached=false;
    }
    const rewritten=dirtyPresentation?.size??parts.length;
+@@ -626,7 +660,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+   // written since the last restore can have stale presentation data.
+   for(const p of parts){
+    const refresh=!dirtyPresentation||dirtyPresentation.has(p);
+-   p.failureAt=undefined;p.fractured=false;p.size.copy(p.original.size);
++   p.failureAt=undefined;p.fractured=false;p.onDeck=false;p.size.copy(p.original.size);
+    if(refresh)colorPart(p,white,false);
+    p.state='attached';p.health=p.initialHealth;p.age=0;p.spin.set(0,0,0);
+    p.position.copy(p.original.position);p.rotation.copy(p.original.rotation);p.velocity.set(0,0,0);
 diff --git a/src/rendering/viewer-building-fit.js b/src/rendering/viewer-building-fit.js
-index 8498037..95635a3 100644
+index 8498037..6fb708e 100644
 --- a/src/rendering/viewer-building-fit.js
 +++ b/src/rendering/viewer-building-fit.js
-@@ -5,6 +5,11 @@ import { renderBereanRose } from '../../broad-street/landmark-fidelity-21.mjs';
+@@ -5,6 +5,14 @@ import { renderBereanRose } from '../../broad-street/landmark-fidelity-21.mjs';
  import { VIEWER_TO_GAME_X, VIEWER_TO_GAME_Z } from '../simulation/viewer-parcels.js';
  
  const masonry = new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
 +// The Viewer authors most glazing as opaque color panels. Preserve their
 +// explicit source palette in the merged parcel without splitting extra draws.
 +const viewerGlazingColors=new Set([
-+  0x465960,0x526875,0x536970,0x53747f,0x546e78,0x536d75,0x4c666c
++  0x465960,0x526875,0x536970,0x53747f,0x546e78,0x536d75,0x4c666c,
++  0x34484a,0x383d3a,0x405b64,0x435961,0x46606a,0x46616e,0x4a5960,
++  0x4d6d72,0x50616b,0x526771,0x526b75,0x536870,0x536e7a,0x537079,
++  0x55717a,0x5f7a7f,0x607378,0x647d82,0x65818e,0x52646a
 +]);
  
  // Bake opaque relief into one mesh per parcel. Keep signs, transparent
  // glazing, and textured materials as authored. All pieces retain source coordinates.
-@@ -24,7 +29,7 @@ export function cloneIndexedRelief(source){
+@@ -24,7 +32,7 @@ export function cloneIndexedRelief(source){
    return geometry;
  }
  
@@ -689,7 +786,7 @@ index 8498037..95635a3 100644
    group.updateMatrixWorld(true);
    const geometries=[];
    const matrix=new THREE.Matrix4(), transform=new THREE.Matrix4();
-@@ -44,6 +49,11 @@ export function batchOpaqueRelief(group,{preserveNamed=false}={}) {
+@@ -44,6 +52,11 @@ export function batchOpaqueRelief(group,{preserveNamed=false}={}) {
        const color=new Float32Array(geo.attributes.position.count*3);
        for(let j=0;j<color.length;j+=3)material.color.toArray(color,j);
        geo.setAttribute('color',new THREE.BufferAttribute(color,3));
@@ -701,11 +798,16 @@ index 8498037..95635a3 100644
        geometries.push(geo);
      }
      group.remove(object);
-@@ -64,7 +74,7 @@ export function makeViewerBuilding(target) {
+@@ -64,7 +77,12 @@ export function makeViewerBuilding(target) {
      const offset=(13.5+1.78)*Math.SQRT1_2;
      renderBereanRose(THREE,model,{x:row.x+offset,y:9.9,z:row.front-16.1+offset,angle:Math.PI/4});
    }
 -  batchOpaqueRelief(model);
++  model.traverse(node=>{
++    if(node.isMesh&&(viewerGlazingColors.has(node.material?.color?.getHex())||
++       node.parent?.userData.bsvFeature==='berean-five-pointed-rose'&&node.geometry.type==='CircleGeometry'))
++      node.userData.parcelGlazing=true;
++  });
 +  batchOpaqueRelief(model,{parcelGlazing:true});
    model.position.set(VIEWER_TO_GAME_X,0,VIEWER_TO_GAME_Z);
    model.updateMatrixWorld(true);
@@ -768,7 +870,7 @@ index 9e4169a..dd8b274 100644
      const containsContact=ownsSweep?touchesParcel:containsParcel;
 diff --git a/src/simulation/frontage-rubble.js b/src/simulation/frontage-rubble.js
 new file mode 100644
-index 0000000..6c6f8a2
+index 0000000..e524920
 --- /dev/null
 +++ b/src/simulation/frontage-rubble.js
 @@ -0,0 +1,34 @@
@@ -799,7 +901,7 @@ index 0000000..6c6f8a2
 +// A side elevation has its thin axis along X, unlike street-facing panels.
 +// Rotate toward the lot as the lower edge makes contact, then allow sleep.
 +export function tipSidePanel(p,ground,extent,dt){
-+ if(p.type!=='wall'||p.size.y<=2*p.size.x||p.size.x>=p.size.z||
++ if(p.type!=='wall'||p.size.y<=2*p.size.x||p.size.x>=p.size.z||p.size.y>2*p.size.z||
 +    p.position.y-extent(p)>ground+.04||Math.abs(p.rotation.z)>=1.49)return false;
 + const direction=p.original.position.x<p.building.x?-1:1;
 + p.rotation.z+=direction*Math.min(dt*2.25,Math.PI/2-direction*p.rotation.z);
@@ -807,10 +909,10 @@ index 0000000..6c6f8a2
 + return true;
 +}
 diff --git a/src/simulation/interior-profiles.js b/src/simulation/interior-profiles.js
-index d751119..e2888c5 100644
+index d751119..7512864 100644
 --- a/src/simulation/interior-profiles.js
 +++ b/src/simulation/interior-profiles.js
-@@ -3,7 +3,7 @@
+@@ -3,17 +3,21 @@
  const CHURCH_IDS=new Set(['1005656','1000951']);
  const RETAIL_IDS=new Set(['1003022','1073318']);
  export function interiorProfile(b){
@@ -819,8 +921,9 @@ index d751119..e2888c5 100644
   const stories=Math.max(1,b.stories||Math.round(b.h/3)||1);
   if(b.school||id==='1003073')return {kind:'school-source',stories,approximate:null,requiresSourceVerification:true};
   if(CHURCH_IDS.has(id)||/church|chapel|cathedral|sanctuary/.test(name))return {kind:'worship',stories:1,approximate:true};
-@@ -11,9 +11,13 @@ export function interiorProfile(b){
-  if(id==='1005655'||/mcdonald|restaurant|cafe/.test(name))return {kind:'restaurant',stories:1,approximate:true};
+  if(/mitten hall|auditorium|theat(er|re)|performance hall|concert hall/.test(name))return {kind:'assembly',stories:1,approximate:true};
+- if(id==='1005655'||/mcdonald|restaurant|cafe/.test(name))return {kind:'restaurant',stories:1,approximate:true};
++ if(id==='1005655'||/mcdonald|restaurant|cafe/.test(name))return {kind:'restaurant',stories:b.geometrySource?stories:1,approximate:true};
   if(RETAIL_IDS.has(id))return {kind:'retail',stories:1,approximate:true};
   if(/shops|pharmacy|retail|autozone/.test(name))return {kind:'retail',stories,approximate:true};
 + if(/school|academy|college|institutional|university/.test(name)||b.kind==='institutional')return {kind:'institutional',stories,approximate:true};
@@ -860,12 +963,13 @@ index d751119..e2888c5 100644
 +  }else if(profile.kind==='retail'||profile.kind==='mixed-use'&&f===0){
     for(const side of [-1,1])for(const z of [-.25,.08,.30])add(f,'furniture','furniture',side*w*.22,d*z,Math.min(1.1,w*.13),Math.min(1.65,sh*.5),Math.min(3.8,d*.21));
     add(f,'furniture','wood',0,d*.36,Math.min(3,w*.45),.9,.65);
-   }else if(profile.kind==='restaurant'){
+-  }else if(profile.kind==='restaurant'){
++  }else if(profile.kind==='restaurant'&&f===0){
     for(const side of [-1,1])for(const z of [-.12,.12,.30])add(f,'furniture','wood',side*w*.23,d*z,Math.min(1.2,w*.2),.76,.8);
     add(f,'furniture','furniture',0,-d*.32,Math.min(w*.58,6),1.0,.8);
 -  }else if(profile.kind==='residential'||profile.kind==='residence-hall'){
 -   add(f,'partition','plaster',0,-d*.12,Math.min(w*.72,5),Math.max(.9,sh-.5),.12);
-+  }else if(profile.kind==='residential'||profile.kind==='residence-hall'||profile.kind==='mixed-use'){
++  }else if(profile.kind==='restaurant'||profile.kind==='residential'||profile.kind==='residence-hall'||profile.kind==='mixed-use'){
 +   const wall=Math.min(w*.72,5),door=Math.min(.9,wall*.31),side=(wall-door)/2;
 +   for(const sign of [-1,1])add(f,'partition','plaster',sign*(door+side)/2,-d*.12,side,Math.max(.9,sh-.5),.12);
     add(f,'furniture','wood',w*.17,d*.24,Math.min(1.6,w*.34),.72,.8);

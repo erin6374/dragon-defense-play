@@ -95,11 +95,11 @@ export async function setup(id){
     mask.stamp(p.x,p.y,p.z,strength*2.6);mask.setDestruction(b.damage);
     if(stage==='fall'){special.collapse();model.visible=false;}
    }else if(!layer.impactBuilding(id,p,5,strength,true,budget))throw Error('Rejected '+stage);
-   rubble.updateBuilding('building:'+id,b,b.damage);
+   rubble.syncBuildings(special?[]:[b],special?b:null,b.damage);
   }
   if(stage==='repair'){
    if(special){special.restore();mask.reset();mask.setDestruction(0);model.visible=true;special.setOverlayMode(true);b.damage=0;}else{city.restore();layer.restore();}
-   rubble.clearOwner('building:'+id);
+   rubble.syncBuildings(special?[]:[b],special?b:null,0);
   }
   const steps=stage==='rubble'?600:stage==='fall'?21:stage==='interior'?120:30;
   for(let i=0;i<steps;i++)(special??city).update(1/60);
