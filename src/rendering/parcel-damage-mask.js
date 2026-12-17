@@ -19,11 +19,12 @@ export function createParcelDamageMask(T,model,bounds,{progressive=false}={}){
  const uniforms={map:{value:texture},min:{value:min},size:{value:size}};
  const originals=new Map(),clones=new Map(),taggedClones=new Map();
  let strikes=0,disposed=false,unchangedStamps=0,textureUpdates=1,openedMasonry=false;
- function patch(original,tagged){
-  const cache=tagged?taggedClones:clones;
+ const paneClones=new Map();
+ function patch(original,tagged,pane){
+  const cache=tagged?taggedClones:pane?paneClones:clones;
   if(cache.has(original))return cache.get(original);
   const mat=original.clone();
-  const glazing=progressive&&(original.userData?.parcelGlazing===true||
+  const glazing=progressive&&(pane||original.userData?.parcelGlazing===true||
    /\b(glass|glazing|pane)\b/i.test(original.name??'')||
    original.isMeshPhysicalMaterial&&(original.transmission>0||original.transparent));
   const cutoff=glazing?PARCEL_GLAZING_OPEN:PARCEL_MASONRY_OPEN;
@@ -65,7 +66,8 @@ export function createParcelDamageMask(T,model,bounds,{progressive=false}={}){
   if(!node.isMesh||!node.material)return;
   originals.set(node,node.material);
   const tagged=progressive&&!!node.geometry?.getAttribute?.('parcelGlazing');
-  node.material=Array.isArray(node.material)?node.material.map(mat=>patch(mat,tagged)):patch(node.material,tagged);
+  const pane=node.userData?.parcelGlazing===true;
+  node.material=Array.isArray(node.material)?node.material.map(mat=>patch(mat,tagged,pane)):patch(node.material,tagged,pane);
  });
  function sample(point){
   if(disposed||!point||![point.x,point.y,point.z].every(Number.isFinite))return 0;
@@ -115,6 +117,7 @@ export function createParcelDamageMask(T,model,bounds,{progressive=false}={}){
   for(const [node,original] of originals)node.material=original;
   for(const mat of clones.values())mat.dispose();
   for(const mat of taggedClones.values())mat.dispose();
-  texture.dispose();originals.clear();clones.clear();taggedClones.clear();
+  for(const mat of paneClones.values())mat.dispose();
+  paneClones.clear();texture.dispose();originals.clear();clones.clear();taggedClones.clear();
  }};
 }

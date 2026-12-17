@@ -14,8 +14,11 @@ const park=preparePark13Expansion(...['GIS-precise','southern','public-realm','s
 const {buildings}=read('expanded-neighborhood-data');
 const protectedList=protectedParcels(viewers,rows.find(r=>r.school),school,park);
 const {excluded}=reconcileExpandedBuildings(buildings,protectedList,new Set());
+const {buildProtectedRoutes,classifyGeography}=await import('../src/rendering/expanded-architecture.js');
+const routes=buildProtectedRoutes(JSON.parse(readFileSync('assets/models/t044/placements.json')));
+const host=classifyGeography(buildings,{viewers,schoolRow:rows.find(r=>r.school),school,park13:park},routes);
 const [minX,maxX]=BROAD_EXTENTS.map(x=>x+EXPANDED_OFFSET[0]);
-const opposite=oppositeBroadStreetParcels(buildings,{minX,maxX,existingOwners:viewers});
+const opposite=oppositeBroadStreetParcels(host.admitted,{minX,maxX,existingOwners:viewers});
 assert.deepEqual([viewers.filter(b=>b.sourceRow).length,opposite.length],[39,46]);
 const owners=[...viewers.filter(b=>b.sourceRow),...opposite].map(b=>{
  const s=b.geometrySource;
@@ -27,6 +30,7 @@ const owners=[...viewers.filter(b=>b.sourceRow),...opposite].map(b=>{
  }
  return {id:b.id,aliases:binAliases(s??b),name:b.name,profile:interiorProfile(b).kind,
   bounds:[b.x,b.z,b.w,b.d,b.h],status:s?'requires-host-admission':'viewer',
+  hostGeography:s?(host.excluded.find(e=>e.id===b.id)??host.reconciled.find(e=>e.id===b.id)??'accepted'):null,
   reservationConflict:excluded.find(e=>e.id===b.id)??null};
 });
 owners.push({id:school.sourceId,status:'school-source',school});

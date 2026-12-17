@@ -21,6 +21,7 @@
         14.63
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -38,6 +39,7 @@
         7.62
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -55,6 +57,7 @@
         7.32
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -72,6 +75,7 @@
         11.89
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -89,6 +93,7 @@
         11.89
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -97,7 +102,7 @@
         "1050168"
       ],
       "name": "2305-07 N BROAD ST",
-      "profile": "generic",
+      "profile": "office",
       "bounds": [
         -130.41,
         -23.4,
@@ -106,6 +111,7 @@
         17.07
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -123,6 +129,7 @@
         3.66
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -140,6 +147,7 @@
         5.18
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -157,6 +165,7 @@
         13.72
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -174,6 +183,7 @@
         3.35
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -191,6 +201,7 @@
         14.33
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -208,6 +219,7 @@
         6.1
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -225,6 +237,7 @@
         14.94
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -242,6 +255,7 @@
         7.01
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -259,6 +273,7 @@
         16.76
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -276,6 +291,7 @@
         5.18
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -293,6 +309,7 @@
         21.34
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -301,7 +318,7 @@
         "1050169"
       ],
       "name": "2315-17 N BROAD ST",
-      "profile": "generic",
+      "profile": "office",
       "bounds": [
         -168.685,
         -17.345000000000002,
@@ -310,6 +327,7 @@
         15.85
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -327,6 +345,7 @@
         6.71
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -335,7 +354,7 @@
         "1051327"
       ],
       "name": "2331 N BROAD ST",
-      "profile": "generic",
+      "profile": "office",
       "bounds": [
         -248.275,
         -19.225,
@@ -344,6 +363,7 @@
         13.41
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -361,6 +381,7 @@
         11.89
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -378,6 +399,7 @@
         13.72
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -395,6 +417,7 @@
         10.67
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -412,6 +435,7 @@
         17.07
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -429,6 +453,7 @@
         5.18
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -446,6 +471,7 @@
         5.79
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -463,6 +489,7 @@
         11.89
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -480,6 +507,7 @@
         12.19
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -488,7 +516,7 @@
         "1051326"
       ],
       "name": "2309-13 N BROAD ST",
-      "profile": "generic",
+      "profile": "office",
       "bounds": [
         -148.405,
         -23.859999999999996,
@@ -497,6 +525,7 @@
         21.34
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -514,6 +543,7 @@
         11.89
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -531,6 +561,7 @@
         12.8
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -539,7 +570,7 @@
         "1544523"
       ],
       "name": "2413-29 N BROAD ST",
-      "profile": "generic",
+      "profile": "office",
       "bounds": [
         -351.61,
         -23.775,
@@ -548,6 +579,7 @@
         17.37
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -556,7 +588,7 @@
         "1050173"
       ],
       "name": "2301-03 N BROAD ST",
-      "profile": "generic",
+      "profile": "office",
       "bounds": [
         -115.38999999999999,
         -23.11,
@@ -565,6 +597,7 @@
         17.07
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -582,6 +615,7 @@
         2.74
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -599,6 +633,7 @@
         7.62
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -607,7 +642,7 @@
         "1050167"
       ],
       "name": "2321 N BROAD ST",
-      "profile": "generic",
+      "profile": "office",
       "bounds": [
         -209.95000000000002,
         -38.915,
@@ -616,6 +651,7 @@
         13.11
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -633,6 +669,7 @@
         12.8
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -650,6 +687,7 @@
         16.76
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -665,6 +703,7 @@
         16.1544
       ],
       "status": "viewer",
+      "hostGeography": null,
       "reservationConflict": null
     },
     {
@@ -682,6 +721,7 @@
         10.47
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -699,6 +739,7 @@
         6.3
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -716,6 +757,7 @@
         11.76
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -733,6 +775,7 @@
         11.59
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -750,6 +793,7 @@
         14.34
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -767,6 +811,7 @@
         14.58
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -784,6 +829,7 @@
         10.01
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -801,6 +847,7 @@
         11.33
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -818,6 +865,7 @@
         13.46
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -835,6 +883,7 @@
         4.9
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -852,6 +901,7 @@
         11.1
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -869,6 +919,7 @@
         11.93
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -886,6 +937,7 @@
         11.78
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -903,6 +955,7 @@
         12.2
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -914,12 +967,24 @@
       "profile": "assembly",
       "bounds": [
         -42.255000000000024,
-        59.199999999999996,
+        59.48,
         31.170000000000016,
-        57.36,
+        56.8,
         31.73
       ],
       "status": "requires-host-admission",
+      "hostGeography": {
+        "id": "li-1000272",
+        "originalArea": 1462.587,
+        "reconciledArea": 1461.302,
+        "reconciledAgainst": [
+          {
+            "id": "review35:329",
+            "kind": "protected-route",
+            "overlapArea": 1.19501
+          }
+        ]
+      },
       "reservationConflict": null
     },
     {
@@ -937,6 +1002,7 @@
         11.98
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -945,7 +1011,7 @@
         "1003021"
       ],
       "name": "2016-18 N BROAD ST",
-      "profile": "generic",
+      "profile": "office",
       "bounds": [
         346.88,
         50.48,
@@ -954,6 +1020,7 @@
         16.23
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -971,6 +1038,7 @@
         11.68
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -988,6 +1056,7 @@
         15.86
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1005,6 +1074,7 @@
         10.28
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1022,6 +1092,7 @@
         11.370000000000001
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1039,6 +1110,7 @@
         11.92
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1056,6 +1128,7 @@
         15.809999999999999
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": {
         "id": "li-1002496",
         "matchedOwners": [],
@@ -1083,6 +1156,7 @@
         11.97
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1100,6 +1174,7 @@
         11.98
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": {
         "id": "li-1052299",
         "matchedOwners": [],
@@ -1127,6 +1202,7 @@
         14.69
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1144,6 +1220,7 @@
         11.89
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1152,7 +1229,7 @@
         "1000279"
       ],
       "name": "PAK auto tags insurance",
-      "profile": "residential",
+      "profile": "industrial",
       "bounds": [
         22.909999999999997,
         48.705,
@@ -1161,6 +1238,7 @@
         11.78
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1178,6 +1256,7 @@
         14.290000000000001
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1195,6 +1274,7 @@
         11.41
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1212,6 +1292,7 @@
         15.68
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1229,6 +1310,7 @@
         14.21
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1246,6 +1328,7 @@
         16.07
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1263,6 +1346,7 @@
         14.71
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1280,6 +1364,7 @@
         6.19
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1297,6 +1382,7 @@
         11.68
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1314,6 +1400,7 @@
         11.36
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1331,6 +1418,7 @@
         13
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1348,6 +1436,7 @@
         17.91
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1365,6 +1454,7 @@
         16.61
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1382,6 +1472,7 @@
         16.14
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": {
         "id": "li-1537115",
         "matchedOwners": [],
@@ -1403,12 +1494,24 @@
       "profile": "mixed-use",
       "bounds": [
         -92.98500000000001,
-        40.815,
+        40.879999999999995,
         7.889999999999986,
-        19.73,
+        19.6,
         13.16
       ],
       "status": "requires-host-admission",
+      "hostGeography": {
+        "id": "li-1502951",
+        "originalArea": 130.021,
+        "reconciledArea": 130.013,
+        "reconciledAgainst": [
+          {
+            "id": "review35:333",
+            "kind": "protected-route",
+            "overlapArea": 0.006288
+          }
+        ]
+      },
       "reservationConflict": null
     },
     {
@@ -1426,6 +1529,7 @@
         16.05
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1443,6 +1547,7 @@
         19.97
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": null
     },
     {
@@ -1460,6 +1565,7 @@
         14.2
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": {
         "id": "li-1003843",
         "matchedOwners": [],
@@ -1478,7 +1584,7 @@
         "2000709"
       ],
       "name": "2008 N BROAD ST",
-      "profile": "generic",
+      "profile": "office",
       "bounds": [
         386.66499999999996,
         65.58,
@@ -1487,6 +1593,7 @@
         22.96
       ],
       "status": "requires-host-admission",
+      "hostGeography": "accepted",
       "reservationConflict": {
         "id": "li-2000709",
         "matchedOwners": [],

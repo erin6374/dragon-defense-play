@@ -1,3 +1,4 @@
+import {createSectorTemplateBucket,populateBuildingTemplates,makeInstancedBatch} from './expanded-neighborhood-layers.js';
 import * as THREE from 'three';
 import { binAliases, closedRing, EXPANDED_OFFSET, footprintBox } from '../simulation/expanded-architecture-intake.js';
 import { createViewerCityModels } from './viewer-city-models.js';
@@ -54,7 +55,31 @@ export function createOppositeFrontageDestruction(scene,city,owners,authoredMode
   }
  });
  return {
-  owners,root:viewer.root,findEntry:viewer.findEntry,impactBuilding:viewer.impactBuilding,
+  owners,renderCuller:viewer.renderCuller,root:viewer.root,findEntry:viewer.findEntry,impactBuilding:viewer.impactBuilding,
   restore:viewer.restore,update:viewer.update,stats:viewer.getStats
  };
+}
+
+// Use the original sector generator with a private bucket for admitted owners.
+// Caller supplies the existing materials, unit box and neighborhood helpers.
+// Never emit these transforms a second time into the static sector.
+export function addFrontageDetails(model,record,bank,unitBox,helpers){
+ const bucket=createSectorTemplateBucket(record.id,0,0,0,0,true);
+ populateBuildingTemplates(record,bucket,helpers);
+ const batches=[
+  ['winMatrices','dayGlassMat',false],['litWinMatrices','litGlassMat',true],
+  ['trimTransforms','trimMat',true],['sashTransforms','trimMat',true],
+  ['doorTransforms','trimMat',true],['stoopTransforms','trimMat',true],
+  ['bayTransforms','trimMat',true],['awningTransforms','awningMat',true],
+  ['ironTransforms','ironRailingMat',false],['roofPitchTransforms','trimMat',true],
+  ['roofUnitMatrices','roofUnitMat',false]
+ ];
+ const created=[];
+ for(const [key,material,tinted] of batches){
+  const mesh=makeInstancedBatch(THREE,record.id+'-'+key,unitBox,bank[material],bucket[key],tinted);
+  if(!mesh)continue;
+  mesh.userData.parcelGlazing=material==='dayGlassMat'||material==='litGlassMat';
+  model.add(mesh);created.push(mesh);
+ }
+ return {batches:created,dispose(){for(const m of created){model.remove(m);m.dispose();}created.length=0;}};
 }
