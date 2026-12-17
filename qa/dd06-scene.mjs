@@ -66,7 +66,7 @@ export async function setup(id){
   b=city.addBuilding(viewers.find(p=>p.id===id));city.finalize();
   layer=createViewerCityModels(scene,city);model=layer.findEntry(id).model;
  }
- const sign=b.streetFacingZ??1,L=Math.max(b.h,b.w*.8,6);
+ const sign=b.streetFacingZ??1,L=Math.max(b.h,b.w*.8,6)*(id==='li-1000272'?1.22:1);
  ground.position.x=b.x;ground.position.z=b.z;
  sun.position.set(4,9,sign*7);
  camera.position.set(b.x+L*.61,L*1.07,b.front+sign*L*1.82);

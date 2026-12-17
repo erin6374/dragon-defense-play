@@ -1,5 +1,5 @@
 {
-  "source": "eeb5bda2409228f80972a73c1a1ecb9fc2af8d35",
+  "source": "c2c8fd6a9f33b1fa89c3f8d7cc0f002b2f394454",
   "base": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a",
   "mode": "Isolated Chromium SwiftShader; AG rubble projection injected in QA response only; scripted physical budgets; school gauge and collapse directed by fixture",
   "browser": "151.0.7922.34",
@@ -36,8 +36,8 @@
           "textures": 2
         },
         "frameMs": [
-          271.59999999403954,
-          0.699999988079071
+          509.69999998807907,
+          1.7000000178813934
         ]
       },
       {
@@ -71,8 +71,8 @@
           "textures": 2
         },
         "frameMs": [
-          1.4000000059604645,
-          0.800000011920929
+          4.0999999940395355,
+          1.199999988079071
         ]
       },
       {
@@ -106,8 +106,8 @@
           "textures": 2
         },
         "frameMs": [
-          1.2000000178813934,
-          0.9000000059604645
+          4.199999988079071,
+          1.199999988079071
         ]
       },
       {
@@ -141,8 +141,8 @@
           "textures": 2
         },
         "frameMs": [
-          1.0999999940395355,
-          0.699999988079071
+          5,
+          1.0999999940395355
         ]
       },
       {
@@ -176,8 +176,8 @@
           "textures": 2
         },
         "frameMs": [
-          1,
-          0.5
+          4.300000011920929,
+          1.5
         ]
       },
       {
@@ -211,8 +211,8 @@
           "textures": 2
         },
         "frameMs": [
-          3.4000000059604645,
-          0.4000000059604645
+          9.199999988079071,
+          0.5
         ]
       },
       {
@@ -246,8 +246,8 @@
           "textures": 2
         },
         "frameMs": [
-          0.3999999761581421,
-          0.6000000238418579
+          4,
+          0.5999999940395355
         ]
       },
       {
@@ -281,8 +281,8 @@
           "textures": 2
         },
         "frameMs": [
-          1.300000011920929,
-          0.699999988079071
+          3.7000000178813934,
+          1.0999999940395355
         ]
       }
     ],
@@ -318,10 +318,10 @@
           "textures": 1
         },
         "frameMs": [
-          41.19999998807907,
-          0.4000000059604645,
-          0.20000001788139343,
-          0.19999998807907104
+          59.30000001192093,
+          0.5999999940395355,
+          0.5999999940395355,
+          0.5
         ]
       },
       {
@@ -355,10 +355,10 @@
           "textures": 2
         },
         "frameMs": [
-          29.80000001192093,
-          0.5,
-          0.30000001192092896,
-          0.29999998211860657
+          52.80000001192093,
+          0.699999988079071,
+          0.699999988079071,
+          1.100000023841858
         ]
       },
       {
@@ -392,7 +392,7 @@
           "textures": 2
         },
         "frameMs": [
-          30.799999982118607,
+          52.29999998211861,
           0.7000000178813934,
           0.5999999940395355,
           0.5999999940395355
@@ -429,10 +429,10 @@
           "textures": 2
         },
         "frameMs": [
-          0.9000000059604645,
+          3.5,
+          0.7000000178813934,
           0.4000000059604645,
-          0.19999998807907104,
-          0.30000001192092896
+          0.5999999940395355
         ]
       },
       {
@@ -466,10 +466,10 @@
           "textures": 2
         },
         "frameMs": [
-          0.9000000059604645,
-          0.29999998211860657,
-          0.20000001788139343,
-          0.29999998211860657
+          4.0999999940395355,
+          1,
+          1.199999988079071,
+          0.5
         ]
       },
       {
@@ -503,10 +503,10 @@
           "textures": 1
         },
         "frameMs": [
-          0.7999999821186066,
-          0.7000000178813934,
-          0.19999998807907104,
-          0.20000001788139343
+          3.899999976158142,
+          0.6000000238418579,
+          0.5999999940395355,
+          0.4000000059604645
         ]
       },
       {
@@ -540,10 +540,10 @@
           "textures": 1
         },
         "frameMs": [
+          0.699999988079071,
+          2.800000011920929,
           0.3999999761581421,
-          0.4000000059604645,
-          0.5,
-          0.20000001788139343
+          0.3999999761581421
         ]
       },
       {
@@ -577,10 +577,308 @@
           "textures": 1
         },
         "frameMs": [
-          0.30000001192092896,
+          0.4000000059604645,
+          2,
+          0.19999998807907104,
+          0.20000001788139343
+        ]
+      }
+    ],
+    "1009021": [
+      {
+        "stage": "intact",
+        "damage": 0,
+        "point": [
+          -293.40999999999997,
+          5.45,
+          -7.5750002288818425
+        ],
+        "calls": 2,
+        "triangles": 366,
+        "structuralInstances": 0,
+        "active": 0,
+        "attached": 14,
+        "exposed": 0,
+        "maskBytes": 0,
+        "source": "open-canopy",
+        "rubble": {
+          "owners": 0,
+          "pieces": 0,
+          "capacityPerShape": 1800,
+          "drawCalls": 0,
+          "triangles": 0,
+          "totalStructuralVolume": 0,
+          "totalRepresentedVolume": 0,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 4,
+          "textures": 1
+        },
+        "frameMs": [
+          31.599999994039536,
+          0.4000000059604645,
+          0.20000001788139343,
+          0.29999998211860657
+        ]
+      },
+      {
+        "stage": "glazing",
+        "damage": 0.07,
+        "point": [
+          -293.40999999999997,
+          5.45,
+          -7.5750002288818425
+        ],
+        "calls": 5,
+        "triangles": 400,
+        "structuralInstances": 0,
+        "active": 0,
+        "attached": 14,
+        "exposed": 0,
+        "maskBytes": 15504,
+        "source": "open-canopy",
+        "rubble": {
+          "owners": 0,
+          "pieces": 0,
+          "capacityPerShape": 1800,
+          "drawCalls": 0,
+          "triangles": 0,
+          "totalStructuralVolume": 0,
+          "totalRepresentedVolume": 0,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 5,
+          "textures": 2
+        },
+        "frameMs": [
+          39.70000001788139,
+          0.5999999940395355,
+          0.4000000059604645,
+          0.3999999761581421
+        ]
+      },
+      {
+        "stage": "breach",
+        "damage": 0.22,
+        "point": [
+          -293.40999999999997,
+          5.45,
+          -7.5750002288818425
+        ],
+        "calls": 9,
+        "triangles": 796,
+        "structuralInstances": 2,
+        "active": 1,
+        "attached": 13,
+        "exposed": 1,
+        "maskBytes": 15504,
+        "source": "open-canopy",
+        "rubble": {
+          "owners": 0,
+          "pieces": 0,
+          "capacityPerShape": 1800,
+          "drawCalls": 0,
+          "triangles": 0,
+          "totalStructuralVolume": 0,
+          "totalRepresentedVolume": 0,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 9,
+          "textures": 2
+        },
+        "frameMs": [
+          36,
+          0.5,
+          0.20000001788139343,
+          0.3999999761581421
+        ]
+      },
+      {
+        "stage": "interior",
+        "damage": 0.49,
+        "point": [
+          -293.40999999999997,
+          5.45,
+          -7.5750002288818425
+        ],
+        "calls": 12,
+        "triangles": 1318,
+        "structuralInstances": 2,
+        "active": 0,
+        "attached": 13,
+        "exposed": 1,
+        "maskBytes": 15504,
+        "source": "open-canopy",
+        "rubble": {
+          "owners": 1,
+          "pieces": 7,
+          "capacityPerShape": 1800,
+          "drawCalls": 2,
+          "triangles": 68,
+          "totalStructuralVolume": 177.76,
+          "totalRepresentedVolume": 27.78,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 11,
+          "textures": 2
+        },
+        "frameMs": [
+          1.199999988079071,
+          3,
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "stage": "roof",
+        "damage": 0.8,
+        "point": [
+          -293.40999999999997,
+          5.45,
+          -7.5750002288818425
+        ],
+        "calls": 13,
+        "triangles": 2182,
+        "structuralInstances": 5,
+        "active": 4,
+        "attached": 9,
+        "exposed": 1,
+        "maskBytes": 15504,
+        "source": "open-canopy",
+        "rubble": {
+          "owners": 1,
+          "pieces": 23,
+          "capacityPerShape": 1800,
+          "drawCalls": 3,
+          "triangles": 316,
+          "totalStructuralVolume": 177.76,
+          "totalRepresentedVolume": 57.2,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 12,
+          "textures": 2
+        },
+        "frameMs": [
+          3.300000011920929,
+          0.19999998807907104,
+          0.4000000059604645,
+          0.4000000059604645
+        ]
+      },
+      {
+        "stage": "fall",
+        "damage": 1,
+        "point": [
+          -293.40999999999997,
+          5.45,
+          -7.5750002288818425
+        ],
+        "calls": 12,
+        "triangles": 2528,
+        "structuralInstances": 13,
+        "active": 11,
+        "attached": 1,
+        "exposed": 1,
+        "maskBytes": 0,
+        "source": "open-canopy",
+        "rubble": {
+          "owners": 1,
+          "pieces": 32,
+          "capacityPerShape": 1800,
+          "drawCalls": 3,
+          "triangles": 440,
+          "totalStructuralVolume": 177.76,
+          "totalRepresentedVolume": 74.34,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 12,
+          "textures": 1
+        },
+        "frameMs": [
+          2.7000000178813934,
+          0.29999998211860657,
+          0.20000001788139343,
+          0.3999999761581421
+        ]
+      },
+      {
+        "stage": "rubble",
+        "damage": 1,
+        "point": [
+          -293.40999999999997,
+          5.45,
+          -7.5750002288818425
+        ],
+        "calls": 11,
+        "triangles": 3370,
+        "structuralInstances": 13,
+        "active": 0,
+        "attached": 1,
+        "exposed": 1,
+        "maskBytes": 0,
+        "source": "open-canopy",
+        "rubble": {
+          "owners": 1,
+          "pieces": 32,
+          "capacityPerShape": 1800,
+          "drawCalls": 3,
+          "triangles": 440,
+          "totalStructuralVolume": 177.76,
+          "totalRepresentedVolume": 74.34,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 12,
+          "textures": 1
+        },
+        "frameMs": [
+          0.5,
+          0.4000000059604645,
+          2.5,
+          0.4000000059604645
+        ]
+      },
+      {
+        "stage": "repair",
+        "damage": 0,
+        "point": [
+          -293.40999999999997,
+          5.45,
+          -7.5750002288818425
+        ],
+        "calls": 2,
+        "triangles": 366,
+        "structuralInstances": 0,
+        "active": 0,
+        "attached": 14,
+        "exposed": 0,
+        "maskBytes": 0,
+        "source": "open-canopy",
+        "rubble": {
+          "owners": 0,
+          "pieces": 0,
+          "capacityPerShape": 1800,
+          "drawCalls": 0,
+          "triangles": 0,
+          "totalStructuralVolume": 0,
+          "totalRepresentedVolume": 0,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 12,
+          "textures": 1
+        },
+        "frameMs": [
+          0.4000000059604645,
           0.09999999403953552,
-          0,
-          0.09999999403953552
+          1.4000000059604645,
+          0.20000001788139343
         ]
       }
     ],
@@ -616,10 +914,10 @@
           "textures": 1
         },
         "frameMs": [
-          21.69999998807907,
+          34.400000005960464,
+          0.4000000059604645,
           0.30000001192092896,
-          0.29999998211860657,
-          0.09999999403953552
+          0.19999998807907104
         ]
       },
       {
@@ -653,10 +951,10 @@
           "textures": 2
         },
         "frameMs": [
-          26.30000001192093,
+          34.099999994039536,
+          0.4000000059604645,
           0.29999998211860657,
-          0.20000001788139343,
-          0.09999999403953552
+          0.30000001192092896
         ]
       },
       {
@@ -690,10 +988,10 @@
           "textures": 2
         },
         "frameMs": [
-          27.599999994039536,
-          0.30000001192092896,
-          0.19999998807907104,
-          0.20000001788139343
+          40.29999998211861,
+          0.5999999940395355,
+          0.5,
+          0.6000000238418579
         ]
       },
       {
@@ -727,10 +1025,10 @@
           "textures": 2
         },
         "frameMs": [
-          1.0999999940395355,
-          0.19999998807907104,
-          0.20000001788139343,
-          0.19999998807907104
+          5.0999999940395355,
+          0.5,
+          0.5,
+          0.4000000059604645
         ]
       },
       {
@@ -764,10 +1062,10 @@
           "textures": 2
         },
         "frameMs": [
-          0.9000000059604645,
-          0.4000000059604645,
-          0.19999998807907104,
-          0.30000001192092896
+          3.100000023841858,
+          0.5,
+          0.699999988079071,
+          1
         ]
       },
       {
@@ -801,10 +1099,10 @@
           "textures": 1
         },
         "frameMs": [
-          0.6000000238418579,
-          0.7999999821186066,
-          0.20000001788139343,
-          0.09999999403953552
+          2.9000000059604645,
+          0.5999999940395355,
+          0.4000000059604645,
+          0.29999998211860657
         ]
       },
       {
@@ -838,10 +1136,10 @@
           "textures": 1
         },
         "frameMs": [
-          0.4000000059604645,
-          0.5999999940395355,
-          0.30000001192092896,
-          0.19999998807907104
+          42.60000002384186,
+          0.5,
+          0.3999999761581421,
+          0.4000000059604645
         ]
       },
       {
@@ -876,9 +1174,9 @@
         },
         "frameMs": [
           0.20000001788139343,
-          0.19999998807907104,
-          0,
-          0
+          2.699999988079071,
+          0.30000001192092896,
+          0.29999998211860657
         ]
       }
     ],
@@ -914,10 +1212,10 @@
           "textures": 4
         },
         "frameMs": [
-          39,
-          0.7000000178813934,
-          0.29999998211860657,
-          0.30000001192092896
+          52.5,
+          0.5,
+          0.30000001192092896,
+          0.19999998807907104
         ]
       },
       {
@@ -951,10 +1249,10 @@
           "textures": 5
         },
         "frameMs": [
-          30.30000001192093,
-          0.5999999940395355,
-          0.29999998211860657,
-          0.30000001192092896
+          46.19999998807907,
+          0.5,
+          0.4000000059604645,
+          0.4000000059604645
         ]
       },
       {
@@ -988,10 +1286,10 @@
           "textures": 5
         },
         "frameMs": [
-          20.69999998807907,
-          0.5,
-          0.30000001192092896,
-          0.29999998211860657
+          39.69999998807907,
+          0.699999988079071,
+          1,
+          0.800000011920929
         ]
       },
       {
@@ -1025,10 +1323,10 @@
           "textures": 5
         },
         "frameMs": [
-          1.2000000178813934,
-          0.29999998211860657,
-          0.20000001788139343,
-          0.29999998211860657
+          2.5,
+          0.5999999940395355,
+          1,
+          0.5999999940395355
         ]
       },
       {
@@ -1062,10 +1360,10 @@
           "textures": 5
         },
         "frameMs": [
-          0.699999988079071,
-          0.4000000059604645,
-          0.19999998807907104,
-          0.20000001788139343
+          2.7999999821186066,
+          0.5999999940395355,
+          0.7000000178813934,
+          0.5999999940395355
         ]
       },
       {
@@ -1099,10 +1397,10 @@
           "textures": 4
         },
         "frameMs": [
-          0.699999988079071,
-          0.30000001192092896,
-          0.30000001192092896,
-          0.19999998807907104
+          3.0999999940395355,
+          0.5,
+          0.4000000059604645,
+          0.30000001192092896
         ]
       },
       {
@@ -1136,10 +1434,10 @@
           "textures": 4
         },
         "frameMs": [
-          0.30000001192092896,
-          0.19999998807907104,
-          0.20000001788139343,
-          0.29999998211860657
+          0.5999999940395355,
+          2.4000000059604645,
+          0.699999988079071,
+          0.800000011920929
         ]
       },
       {
@@ -1173,10 +1471,308 @@
           "textures": 4
         },
         "frameMs": [
+          1.5999999940395355,
+          0.20000001788139343,
+          0.19999998807907104,
+          0.19999998807907104
+        ]
+      }
+    ],
+    "3000691": [
+      {
+        "stage": "intact",
+        "damage": 0,
+        "point": [
+          -91.76499999999999,
+          9.5592,
+          -2.3000009918212863
+        ],
+        "calls": 4,
+        "triangles": 1378,
+        "structuralInstances": 0,
+        "active": 0,
+        "attached": 283,
+        "exposed": 0,
+        "maskBytes": 0,
+        "source": "residential",
+        "rubble": {
+          "owners": 0,
+          "pieces": 0,
+          "capacityPerShape": 1800,
+          "drawCalls": 0,
+          "triangles": 0,
+          "totalStructuralVolume": 0,
+          "totalRepresentedVolume": 0,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 5,
+          "textures": 2
+        },
+        "frameMs": [
+          49.5,
+          0.5999999940395355,
+          0.29999998211860657,
+          0.20000001788139343
+        ]
+      },
+      {
+        "stage": "glazing",
+        "damage": 0.07,
+        "point": [
+          -91.76499999999999,
+          9.5592,
+          -2.3000009918212863
+        ],
+        "calls": 7,
+        "triangles": 1412,
+        "structuralInstances": 0,
+        "active": 0,
+        "attached": 283,
+        "exposed": 0,
+        "maskBytes": 36288,
+        "source": "residential",
+        "rubble": {
+          "owners": 0,
+          "pieces": 0,
+          "capacityPerShape": 1800,
+          "drawCalls": 0,
+          "triangles": 0,
+          "totalStructuralVolume": 0,
+          "totalRepresentedVolume": 0,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 6,
+          "textures": 3
+        },
+        "frameMs": [
+          63.099999994039536,
+          0.5,
           0.4000000059604645,
+          0.4000000059604645
+        ]
+      },
+      {
+        "stage": "breach",
+        "damage": 0.22,
+        "point": [
+          -91.76499999999999,
+          9.5592,
+          -2.3000009918212863
+        ],
+        "calls": 13,
+        "triangles": 3556,
+        "structuralInstances": 20,
+        "active": 13,
+        "attached": 270,
+        "exposed": 7,
+        "maskBytes": 36288,
+        "source": "residential",
+        "rubble": {
+          "owners": 0,
+          "pieces": 0,
+          "capacityPerShape": 1800,
+          "drawCalls": 0,
+          "triangles": 0,
+          "totalStructuralVolume": 0,
+          "totalRepresentedVolume": 0,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 10,
+          "textures": 3
+        },
+        "frameMs": [
+          34.19999998807907,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "stage": "interior",
+        "damage": 0.49,
+        "point": [
+          -91.76499999999999,
+          9.5592,
+          -2.3000009918212863
+        ],
+        "calls": 17,
+        "triangles": 6320,
+        "structuralInstances": 22,
+        "active": 0,
+        "attached": 267,
+        "exposed": 7,
+        "maskBytes": 36288,
+        "source": "residential",
+        "rubble": {
+          "owners": 1,
+          "pieces": 15,
+          "capacityPerShape": 1800,
+          "drawCalls": 2,
+          "triangles": 140,
+          "totalStructuralVolume": 955.54,
+          "totalRepresentedVolume": 91.39,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 12,
+          "textures": 3
+        },
+        "frameMs": [
+          3.2999999821186066,
+          0.5,
+          0.4000000059604645,
+          0.5
+        ]
+      },
+      {
+        "stage": "roof",
+        "damage": 0.8,
+        "point": [
+          -91.76499999999999,
+          9.5592,
+          -2.3000009918212863
+        ],
+        "calls": 19,
+        "triangles": 7680,
+        "structuralInstances": 31,
+        "active": 5,
+        "attached": 262,
+        "exposed": 11,
+        "maskBytes": 36288,
+        "source": "residential",
+        "rubble": {
+          "owners": 1,
+          "pieces": 48,
+          "capacityPerShape": 1800,
+          "drawCalls": 3,
+          "triangles": 592,
+          "totalStructuralVolume": 955.54,
+          "totalRepresentedVolume": 225.62,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 13,
+          "textures": 3
+        },
+        "frameMs": [
+          3.300000011920929,
+          0.4000000059604645,
+          0.5,
+          0.3999999761581421
+        ]
+      },
+      {
+        "stage": "fall",
+        "damage": 1,
+        "point": [
+          -91.76499999999999,
+          9.5592,
+          -2.3000009918212863
+        ],
+        "calls": 14,
+        "triangles": 32254,
+        "structuralInstances": 236,
+        "active": 209,
+        "attached": 1,
+        "exposed": 11,
+        "maskBytes": 0,
+        "source": "residential",
+        "rubble": {
+          "owners": 1,
+          "pieces": 68,
+          "capacityPerShape": 1800,
+          "drawCalls": 3,
+          "triangles": 920,
+          "totalStructuralVolume": 955.54,
+          "totalRepresentedVolume": 273.1,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 13,
+          "textures": 2
+        },
+        "frameMs": [
+          3.800000011920929,
+          0.5,
+          0.3999999761581421,
+          0.30000001192092896
+        ]
+      },
+      {
+        "stage": "rubble",
+        "damage": 1,
+        "point": [
+          -91.76499999999999,
+          9.5592,
+          -2.3000009918212863
+        ],
+        "calls": 13,
+        "triangles": 46040,
+        "structuralInstances": 236,
+        "active": 0,
+        "attached": 1,
+        "exposed": 11,
+        "maskBytes": 0,
+        "source": "residential",
+        "rubble": {
+          "owners": 1,
+          "pieces": 68,
+          "capacityPerShape": 1800,
+          "drawCalls": 3,
+          "triangles": 920,
+          "totalStructuralVolume": 955.54,
+          "totalRepresentedVolume": 273.1,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 13,
+          "textures": 2
+        },
+        "frameMs": [
+          2.5999999940395355,
+          0.5,
           0.30000001192092896,
+          0.4000000059604645
+        ]
+      },
+      {
+        "stage": "repair",
+        "damage": 0,
+        "point": [
+          -91.76499999999999,
+          9.5592,
+          -2.3000009918212863
+        ],
+        "calls": 4,
+        "triangles": 1378,
+        "structuralInstances": 0,
+        "active": 0,
+        "attached": 283,
+        "exposed": 0,
+        "maskBytes": 0,
+        "source": "residential",
+        "rubble": {
+          "owners": 0,
+          "pieces": 0,
+          "capacityPerShape": 1800,
+          "drawCalls": 0,
+          "triangles": 0,
+          "totalStructuralVolume": 0,
+          "totalRepresentedVolume": 0,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 13,
+          "textures": 2
+        },
+        "frameMs": [
+          0.4000000059604645,
           0.09999999403953552,
-          0.09999999403953552
+          4.5,
+          0.5
         ]
       }
     ],
@@ -1212,10 +1808,10 @@
           "textures": 1
         },
         "frameMs": [
-          39.30000001192093,
-          0.30000001192092896,
-          0.19999998807907104,
-          0.09999999403953552
+          63.10000002384186,
+          0.5999999940395355,
+          0.4000000059604645,
+          0.29999998211860657
         ]
       },
       {
@@ -1249,10 +1845,10 @@
           "textures": 2
         },
         "frameMs": [
-          72.90000000596046,
-          0.29999998211860657,
-          0.20000001788139343,
-          0.09999999403953552
+          118,
+          0.5999999940395355,
+          0.5,
+          0.30000001192092896
         ]
       },
       {
@@ -1286,10 +1882,10 @@
           "textures": 2
         },
         "frameMs": [
-          3,
-          0.4000000059604645,
-          0.29999998211860657,
-          0.20000001788139343
+          6.899999976158142,
+          0.7000000178813934,
+          0.5999999940395355,
+          0.5
         ]
       },
       {
@@ -1323,10 +1919,10 @@
           "textures": 2
         },
         "frameMs": [
-          1.0999999940395355,
-          0.30000001192092896,
-          0.29999998211860657,
-          0.20000001788139343
+          3.4000000059604645,
+          0.5999999940395355,
+          0.5999999940395355,
+          0.6000000238418579
         ]
       },
       {
@@ -1360,10 +1956,10 @@
           "textures": 2
         },
         "frameMs": [
-          1,
-          0.20000001788139343,
-          0.29999998211860657,
-          0.30000001192092896
+          3.5999999940395355,
+          0.5999999940395355,
+          0.5,
+          0.800000011920929
         ]
       },
       {
@@ -1375,9 +1971,9 @@
           32.04841076422715
         ],
         "calls": 16,
-        "triangles": 18642,
+        "triangles": 18640,
         "structuralInstances": 161,
-        "active": 132,
+        "active": 133,
         "attached": 1,
         "exposed": 15,
         "maskBytes": 0,
@@ -1397,10 +1993,10 @@
           "textures": 1
         },
         "frameMs": [
-          0.7999999821186066,
-          0.30000001192092896,
-          0.19999998807907104,
-          0.30000001192092896
+          1.4000000059604645,
+          0.3999999761581421,
+          0.4000000059604645,
+          0.4000000059604645
         ]
       },
       {
@@ -1434,10 +2030,10 @@
           "textures": 1
         },
         "frameMs": [
+          3.4000000059604645,
           0.5,
-          0.6000000238418579,
-          0.29999998211860657,
-          0.09999999403953552
+          0.5,
+          0.4000000059604645
         ]
       },
       {
@@ -1471,10 +2067,308 @@
           "textures": 1
         },
         "frameMs": [
+          3.2000000178813934,
+          0.5999999940395355,
           0.29999998211860657,
+          0.4000000059604645
+        ]
+      }
+    ],
+    "li-1000272": [
+      {
+        "stage": "intact",
+        "damage": 0,
+        "point": [
+          -42.254999999999995,
+          17.768800000000002,
+          31.308369791441933
+        ],
+        "calls": 12,
+        "triangles": 10732,
+        "structuralInstances": 0,
+        "active": 0,
+        "attached": 296,
+        "exposed": 0,
+        "maskBytes": 0,
+        "source": "assembly",
+        "rubble": {
+          "owners": 0,
+          "pieces": 0,
+          "capacityPerShape": 1800,
+          "drawCalls": 0,
+          "triangles": 0,
+          "totalStructuralVolume": 0,
+          "totalRepresentedVolume": 0,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 8,
+          "textures": 3
+        },
+        "frameMs": [
+          110.30000001192093,
+          0.9000000059604645,
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "stage": "glazing",
+        "damage": 0.07,
+        "point": [
+          -42.254999999999995,
+          17.768800000000002,
+          31.308369791441933
+        ],
+        "calls": 15,
+        "triangles": 10766,
+        "structuralInstances": 0,
+        "active": 0,
+        "attached": 296,
+        "exposed": 0,
+        "maskBytes": 110592,
+        "source": "assembly",
+        "rubble": {
+          "owners": 0,
+          "pieces": 0,
+          "capacityPerShape": 1800,
+          "drawCalls": 0,
+          "triangles": 0,
+          "totalStructuralVolume": 0,
+          "totalRepresentedVolume": 0,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 9,
+          "textures": 4
+        },
+        "frameMs": [
+          123.80000001192093,
+          0.9000000059604645,
+          0.699999988079071,
+          0.5999999940395355
+        ]
+      },
+      {
+        "stage": "breach",
+        "damage": 0.22,
+        "point": [
+          -42.254999999999995,
+          17.768800000000002,
+          31.308369791441933
+        ],
+        "calls": 19,
+        "triangles": 11730,
+        "structuralInstances": 7,
+        "active": 4,
+        "attached": 292,
+        "exposed": 3,
+        "maskBytes": 110592,
+        "source": "assembly",
+        "rubble": {
+          "owners": 0,
+          "pieces": 0,
+          "capacityPerShape": 1800,
+          "drawCalls": 0,
+          "triangles": 0,
+          "totalStructuralVolume": 0,
+          "totalRepresentedVolume": 0,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 13,
+          "textures": 4
+        },
+        "frameMs": [
+          16.100000023841858,
+          1.5999999940395355,
+          0.9000000059604645,
+          4
+        ]
+      },
+      {
+        "stage": "interior",
+        "damage": 0.49,
+        "point": [
+          -42.254999999999995,
+          17.768800000000002,
+          31.308369791441933
+        ],
+        "calls": 22,
+        "triangles": 12678,
+        "structuralInstances": 7,
+        "active": 0,
+        "attached": 292,
+        "exposed": 3,
+        "maskBytes": 110592,
+        "source": "assembly",
+        "rubble": {
+          "owners": 1,
+          "pieces": 15,
+          "capacityPerShape": 1800,
+          "drawCalls": 2,
+          "triangles": 140,
+          "totalStructuralVolume": 5355.89,
+          "totalRepresentedVolume": 490.01,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 15,
+          "textures": 4
+        },
+        "frameMs": [
+          4.0999999940395355,
+          0.699999988079071,
+          0.6000000238418579,
+          0.5999999940395355
+        ]
+      },
+      {
+        "stage": "roof",
+        "damage": 0.8,
+        "point": [
+          -42.254999999999995,
+          17.768800000000002,
+          31.308369791441933
+        ],
+        "calls": 24,
+        "triangles": 13662,
+        "structuralInstances": 9,
+        "active": 2,
+        "attached": 290,
+        "exposed": 3,
+        "maskBytes": 110592,
+        "source": "assembly",
+        "rubble": {
+          "owners": 1,
+          "pieces": 48,
+          "capacityPerShape": 1800,
+          "drawCalls": 3,
+          "triangles": 592,
+          "totalStructuralVolume": 5355.89,
+          "totalRepresentedVolume": 1621.87,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 16,
+          "textures": 4
+        },
+        "frameMs": [
+          3.5,
+          1.300000011920929,
+          0.7999999821186066,
+          0.5999999940395355
+        ]
+      },
+      {
+        "stage": "fall",
+        "damage": 1,
+        "point": [
+          -42.254999999999995,
+          17.768800000000002,
+          31.308369791441933
+        ],
+        "calls": 13,
+        "triangles": 35488,
+        "structuralInstances": 224,
+        "active": 220,
+        "attached": 1,
+        "exposed": 3,
+        "maskBytes": 0,
+        "source": "assembly",
+        "rubble": {
+          "owners": 1,
+          "pieces": 68,
+          "capacityPerShape": 1800,
+          "drawCalls": 3,
+          "triangles": 920,
+          "totalStructuralVolume": 5355.89,
+          "totalRepresentedVolume": 2391.33,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 16,
+          "textures": 3
+        },
+        "frameMs": [
+          3.699999988079071,
+          0.800000011920929,
+          0.3999999761581421,
+          0.5
+        ]
+      },
+      {
+        "stage": "rubble",
+        "damage": 1,
+        "point": [
+          -42.254999999999995,
+          17.768800000000002,
+          31.308369791441933
+        ],
+        "calls": 12,
+        "triangles": 45200,
+        "structuralInstances": 224,
+        "active": 0,
+        "attached": 1,
+        "exposed": 3,
+        "maskBytes": 0,
+        "source": "assembly",
+        "rubble": {
+          "owners": 1,
+          "pieces": 68,
+          "capacityPerShape": 1800,
+          "drawCalls": 3,
+          "triangles": 920,
+          "totalStructuralVolume": 5355.89,
+          "totalRepresentedVolume": 2391.33,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 16,
+          "textures": 3
+        },
+        "frameMs": [
+          2.7999999821186066,
+          0.800000011920929,
           0.30000001192092896,
-          0.09999999403953552,
-          0.20000001788139343
+          0.3999999761581421
+        ]
+      },
+      {
+        "stage": "repair",
+        "damage": 0,
+        "point": [
+          -42.254999999999995,
+          17.768800000000002,
+          31.308369791441933
+        ],
+        "calls": 12,
+        "triangles": 10732,
+        "structuralInstances": 0,
+        "active": 0,
+        "attached": 296,
+        "exposed": 0,
+        "maskBytes": 0,
+        "source": "assembly",
+        "rubble": {
+          "owners": 0,
+          "pieces": 0,
+          "capacityPerShape": 1800,
+          "drawCalls": 0,
+          "triangles": 0,
+          "totalStructuralVolume": 0,
+          "totalRepresentedVolume": 0,
+          "visible": true
+        },
+        "memory": {
+          "geometries": 16,
+          "textures": 3
+        },
+        "frameMs": [
+          4.200000017881393,
+          0.699999988079071,
+          2.300000011920929,
+          0.5999999940395355
         ]
       }
     ],
@@ -1496,7 +2390,7 @@
         "calls": 6,
         "triangles": 194,
         "frameMs": [
-          14.899999976158142
+          22.19999998807907
         ],
         "rubble": {
           "pieces": 0,
@@ -1529,7 +2423,7 @@
         "calls": 8,
         "triangles": 1090,
         "frameMs": [
-          14.799999982118607
+          25.80000001192093
         ],
         "rubble": {
           "pieces": 0,
@@ -1562,7 +2456,7 @@
         "calls": 8,
         "triangles": 2145,
         "frameMs": [
-          0.4000000059604645
+          1.9000000059604645
         ],
         "rubble": {
           "pieces": 0,
@@ -1595,7 +2489,7 @@
         "calls": 8,
         "triangles": 3602,
         "frameMs": [
-          0.800000011920929
+          0.9000000059604645
         ],
         "rubble": {
           "pieces": 0,
@@ -1628,7 +2522,7 @@
         "calls": 8,
         "triangles": 4754,
         "frameMs": [
-          0.6000000238418579
+          3.5
         ],
         "rubble": {
           "pieces": 0,
@@ -1661,7 +2555,7 @@
         "calls": 9,
         "triangles": 4114,
         "frameMs": [
-          0.5
+          3
         ],
         "rubble": {
           "pieces": 24,
@@ -1694,7 +2588,7 @@
         "calls": 8,
         "triangles": 418,
         "frameMs": [
-          0.19999998807907104
+          2.4000000059604645
         ],
         "rubble": {
           "pieces": 24,
@@ -1727,7 +2621,7 @@
         "calls": 6,
         "triangles": 194,
         "frameMs": [
-          0.30000001192092896
+          1.5999999940395355
         ],
         "rubble": {
           "pieces": 0,
@@ -1762,7 +2656,7 @@
         "calls": 6,
         "triangles": 194,
         "frameMs": [
-          12.400000005960464
+          21.5
         ],
         "rubble": {
           "pieces": 0,
@@ -1796,7 +2690,7 @@
         "calls": 9,
         "triangles": 1397,
         "frameMs": [
-          12
+          23.099999994039536
         ],
         "rubble": {
           "pieces": 0,
@@ -1830,7 +2724,7 @@
         "calls": 9,
         "triangles": 2408,
         "frameMs": [
-          0.7000000178813934
+          2.800000011920929
         ],
         "rubble": {
           "pieces": 0,
@@ -1864,7 +2758,7 @@
         "calls": 9,
         "triangles": 3486,
         "frameMs": [
-          0.5999999940395355
+          3
         ],
         "rubble": {
           "pieces": 0,
@@ -1898,7 +2792,7 @@
         "calls": 9,
         "triangles": 4554,
         "frameMs": [
-          0.5
+          2.7999999821186066
         ],
         "rubble": {
           "pieces": 0,
@@ -1932,7 +2826,7 @@
         "calls": 10,
         "triangles": 4690,
         "frameMs": [
-          1.2000000178813934
+          3.399999976158142
         ],
         "rubble": {
           "pieces": 54,
@@ -1966,7 +2860,7 @@
         "calls": 9,
         "triangles": 994,
         "frameMs": [
-          0.19999998807907104
+          0.5
         ],
         "rubble": {
           "pieces": 54,
@@ -2000,7 +2894,7 @@
         "calls": 6,
         "triangles": 194,
         "frameMs": [
-          0.30000001192092896
+          1.5
         ],
         "rubble": {
           "pieces": 0,
@@ -2018,5 +2912,6 @@
         "source": "T01"
       }
     ]
-  }
+  },
+  "cameraRevision": "Uptown replay recaptured at 1.22x distance against same runtime"
 }

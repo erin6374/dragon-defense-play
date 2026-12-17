@@ -85,7 +85,8 @@ try{
   assert.ok(frames[6].rubble.pieces>0);
   assert.equal(frames[7].triangles,frames[0].triangles);
   assert.deepEqual(errors,[]);
-  writeFileSync(out+'/report.json',JSON.stringify(report,null,2));
+  const filename=process.argv[3]?'selected-report.json':'report.json';
+  writeFileSync(out+'/'+filename,JSON.stringify(report,null,2));
  }
  }
 }finally{await browser.close()}
