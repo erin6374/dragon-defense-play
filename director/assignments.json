@@ -5305,6 +5305,25 @@
           "P1 rubble volume and utility suppression, rescue lighting/retirement, combat/radar/audio/recording; DD04 isolated advanced fragmentation intake only"
         ],
         "policy": "Full scope and acceptance in issue #8 receipt #7797988255; verify actual source rather than obsolete E07 audit, DD20 corrected audit pending. No promotion; preserve frozen E07 and Classic, canonical branches, previous candidate and evidence. DD03 read-only, DD04 exclusive isolated claim #7470560751, DD00 acceptance."
+      },
+      "e08_owner_flight_combat_refinement_20261217": {
+        "status": "Owner feedback registered; execution pending worker acknowledgment",
+        "receipt": 7798639609,
+        "extends": 7797988255,
+        "authority": "Existing AG sole integration writer after identity/exclusivity verification; DD04 #7470560751 isolated fragmentation and collision contract; DD20 read-only; DD03 read-only; no new claim",
+        "precedence": "Preserve all P0 gates and frozen releases; supersedes W8 drone disengagement only; persistent drones W6 onward with military black W13 onward, atmospheric pursuit, orbital transition provisional",
+        "scope": {
+          "foreground": "Distributed bounded local tank stations and air patrol sectors along full playable corridor; no school/dragon tank clustering",
+          "background": "Massive distributed skyline/horizon meteor response; noninteractive bounded LOD/instancing",
+          "fragmentation": "Military projectile-hit meteors physically split through DD04 unified contract; all atmospheric fragments fall, no floating; exact-once attribution",
+          "flight": "Momentum-driven loop/wingover reversals, asymmetric wing strokes, tail, dive/glide/pullout/landing, no frozen hovering wings; preserve input and continuous weapons",
+          "stationary": "Provisional matched-seed experiments: spatial objectives and movement incentives first, optional graduated hover cost only if needed; no arbitrary hard punishments, preserve brief aiming/defense/accessibility",
+          "rescue": "Diagnose and repair black pulsing beacon orb, full lifecycle day/night",
+          "finale": "Fictional intimidating orbital craft, telegraphed shockwaves, fire destruction and cinematic effects",
+          "drones": "Persistent harassment W6 onward, blue/white before military, black W13 onward; higher atmospheric pursuit/shocks, bounded intensity",
+          "projectiles": "All hostile rocket/missile/tank rounds destroyable by fire or deflectable by breath; attack choppers disable by fire, flaming missile volleys and cinematic destruction"
+        },
+        "acceptance": "See #7798639609 for exact runtime evidence and test requirements, no forced victory/manual spawn certification. No source restart, no competing writer, no promotion."
       }
     }
   },
