@@ -12,8 +12,14 @@ import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { loadScenarioCorpus, validateScenarioCorpus, mulberry32ScriptSource } from './fc-scenario-library.mjs';
 
-const pwPath = process.env.PLAYWRIGHT_MODULE ||
-  'C:/Users/12672/.gemini/antigravity/scratch/qa-runner/node_modules/playwright-core/index.mjs';
+import fsSync from 'node:fs';
+const pwCandidates = [
+  process.env.PLAYWRIGHT_MODULE,
+  'C:/Users/Tech-Erin/AppData/Local/DragonDefense-HardwareQA/playwright-1.56.1/node_modules/playwright-core/index.mjs',
+  path.resolve('tools/.integration-qa-runtime/node_modules/playwright/index.mjs'),
+  'C:/Users/12672/.gemini/antigravity/scratch/qa-runner/node_modules/playwright-core/index.mjs'
+].filter(Boolean);
+const pwPath = pwCandidates.find(p => fsSync.existsSync(p)) || pwCandidates[0];
 const { chromium } = await import(pathToFileURL(pwPath).href);
 
 const targetArg = process.argv[2] || path.resolve('.');
@@ -96,46 +102,57 @@ async function runScenario(sc, mode = 'standard') {
 
   const init = await page.evaluate(cfg => {
     const q = window.__DD_QA;
+    const assertOk = (res, label) => {
+      if (res && typeof res === 'object' && 'ok' in res && !res.ok) {
+        throw new Error(`${label} failed: ${res.error || JSON.stringify(res)}`);
+      }
+      return res;
+    };
     q.setMusicMuted(true);
     q.setSfxMuted(true);
-    q.start(cfg.wave);
-    q.closeCinematic?.();
-    q.qaSettleAtmosphere();
+    assertOk(q.start(cfg.wave), `q.start(${cfg.wave})`);
+    assertOk(q.closeCinematic?.(), 'closeCinematic');
+    assertOk(q.qaSettleAtmosphere(), 'qaSettleAtmosphere');
     q.setCameraPan?.(0);
     const gl = window.__DD_RENDERER.getContext();
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const renderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
 
     if (cfg.stressType === 'four-transports-night' || cfg.chapter === 3) {
-      q.igniteBlock?.();
-      q.spawnMeteorBarrage?.(4, 14, -10);
-      q.move(0, 22);
+      assertOk(q.igniteBlock?.(), 'igniteBlock');
+      assertOk(q.spawnMeteorBarrage?.(4, 14, -10), 'spawnMeteorBarrage');
+      assertOk(q.move(0, 22), 'move');
       for (let k = 0; k < 5 && !(q.evacuationStats?.()?.lighting?.washVisible); k++) q.advanceSimulation?.(120);
       q.renderFrame?.(null, 0.05);
     } else if (cfg.stressType === 'combined-ground-military' || cfg.chapter === 4) {
-      q.spawnMeteorBarrage?.(6, 0, -12);
-      q.move(10, 24);
+      assertOk(q.spawnMeteorBarrage?.(6, 0, -12), 'spawnMeteorBarrage');
+      assertOk(q.move(10, 24), 'move');
     } else if (cfg.chapter === 2) {
       q.spawnHelicopter?.(1);
       q.spawnPoliceDrone?.(7, -12);
       q.spawnPoliceDrone?.(7, 10);
       q.spawnPoliceDrone?.(7, 22);
-      q.move(0, 18);
+      assertOk(q.move(0, 18), 'move');
     } else if (cfg.stressType === 'gunship-formations' || cfg.chapter === 5 || cfg.stressType === 'fighter-circuits-background' || cfg.stressType === 'full-finale-rec-ab') {
       q.spawnGunship?.(16, -24);
       q.spawnGunship?.(16, 22);
-      q.activatePowerup?.('mega_fire_breath');
-      q.spawnMeteorBarrage?.(6, 0, -10);
-      q.move(0, 30);
+      assertOk(q.activatePowerup?.('mega_fire_breath'), 'activatePowerup');
+      assertOk(q.spawnMeteorBarrage?.(6, 0, -10), 'spawnMeteorBarrage');
+      assertOk(q.move(0, 30), 'move');
     } else if (cfg.stressType === 'orbital-combat') {
-      q.activatePowerup?.('mega_fire_breath');
-      q.move(-18, 336);
+      assertOk(q.activatePowerup?.('mega_fire_breath'), 'activatePowerup');
+      assertOk(q.move(-18, 336), 'move');
       q.setCameraPan?.(-14);
     } else {
-      q.spawnMeteorBarrage?.(4, 0, -8);
-      q.move(0, 22);
+      assertOk(q.spawnMeteorBarrage?.(4, 0, -8), 'spawnMeteorBarrage');
+      assertOk(q.move(0, 22), 'move');
     }
-    return { renderer };
+    const s = q.snap();
+    const failedLogs = (s.lastErrors || []).filter(e => e && e.ok === false);
+    if (failedLogs.length) throw new Error('QA init nested lastErrors: ' + JSON.stringify(failedLogs));
+    if (!s.active || s.wave !== cfg.wave) throw new Error(`Incomplete init: active=${s.active}, wave=${s.wave}, expected=${cfg.wave}`);
+    if (cfg.wave >= 17 && !s.encounterGates?.bossSpawned) throw new Error('W17 init incomplete: bossSpawned=false');
+    return { renderer, snapWave: s.wave, bossSpawned: s.encounterGates?.bossSpawned ?? false };
   }, { wave: leadWave, chapter: sc.chapter, stressType: sc.stressType });
   if (!REPORT.renderer) REPORT.renderer = init.renderer;
 
@@ -163,6 +180,9 @@ async function runScenario(sc, mode = 'standard') {
   const bench = await page.evaluate(() => window.__DD_BENCHMARK.stop());
   const state = await page.evaluate(() => {
     const q = window.__DD_QA;
+    const snap = q.snap();
+    const failedLogs = (snap.lastErrors || []).filter(e => e && e.ok === false);
+    if (failedLogs.length) throw new Error('QA post-run nested lastErrors: ' + JSON.stringify(failedLogs));
     return {
       evac: q.evacuationStats?.(),
       drones: q.policeDrones?.(),
@@ -172,7 +192,8 @@ async function runScenario(sc, mode = 'standard') {
       orbital: q.orbitalStats?.(),
       draws: window.__DD_RENDERER.info.render.calls,
       tris: window.__DD_RENDERER.info.render.triangles,
-      lighting: q.snap().lighting
+      lighting: snap.lighting,
+      lastErrorsCount: failedLogs.length
     };
   });
 
@@ -212,6 +233,7 @@ try {
     recON: summarize(REPORT.cumulativeBench17.recON),
     errors: REPORT.errors
   }, null, 2));
+  if (REPORT.errors.length > 0) process.exitCode = 1;
 } finally {
   await browser.close();
   server?.close();

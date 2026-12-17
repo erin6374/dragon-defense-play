@@ -263,4 +263,7 @@ test('src/game.js wires E08 17-wave schedule, DD04 admission, non-interrupting i
   assert.ok(!/safelyStart\(\)\{[^}]*startFrontLoadedTutorial\(\)/.test(game), 'safelyStart does not auto-launch tutorial interruptions');
   assert.match(game, /const CAMPAIGN_CHAPTERS=\[\s*\{start:1,title:'FIRST CONTACT'/);
   assert.ok(game.includes("{start:17,title:'FINALE'"));
+  assert.ok(!/\bpurplePlasmaMaterial\b/.test(game), 'No undefined purplePlasmaMaterial reference remains in src/game.js');
+  assert.ok(!/\bfireStreamMaterial\b/.test(game), 'No undefined fireStreamMaterial reference remains in src/game.js');
+  assert.match(game, /spawnFinalePowerup[\s\S]*?purpleCrystalMaterial[\s\S]*?fizzingFireMaterial/);
 });

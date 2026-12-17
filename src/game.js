@@ -5734,7 +5734,12 @@ function spawnFinalBoss(){if(bossSpawned)return;bossSpawned=true;finalSquadron.s
   const isMega=kind==='mega_fire_breath';
   const size=isBlue?2.6:(isMega?3.0:2.8);
   const mesh=createPlayableRock(size);
-  mesh.material=isMega?goldRedPlasmaMaterial:(isPurple?purplePlasmaMaterial:(isStream?fireStreamMaterial:(isBlue?bluePlasmaMaterial:greenPlasmaMaterial)));
+  mesh.material=isMega?goldRedPlasmaMaterial:(isPurple?purpleCrystalMaterial:(isStream?fizzingFireMaterial:(isBlue?bluePlasmaMaterial:greenPlasmaMaterial)));
+  const corona=mesh.getObjectByName('threat-corona');
+  if(corona){
+   corona.material=isMega?goldRedPowerupCoronaMat:(isPurple?purplePowerupCoronaMat:(isStream?fizzingPowerupCoronaMat:(isBlue?bluePowerupCoronaMat:greenPowerupCoronaMat)));
+   corona.scale.setScalar(size*(isMega?4.8:(isPurple?4.5:(isStream?4.2:3.6))));
+  }
   mesh.position.set(x,meteorWorldTop,z);
   scene.add(mesh);
   const target=new THREE.Vector3(tx,ty,tz);

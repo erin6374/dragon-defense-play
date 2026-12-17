@@ -8,10 +8,16 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import fsSync from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-const pwPath = process.env.PLAYWRIGHT_MODULE ||
-  'C:/Users/12672/.gemini/antigravity/scratch/qa-runner/node_modules/playwright-core/index.mjs';
+const pwCandidates = [
+  process.env.PLAYWRIGHT_MODULE,
+  'C:/Users/Tech-Erin/AppData/Local/DragonDefense-HardwareQA/playwright-1.56.1/node_modules/playwright-core/index.mjs',
+  path.resolve('tools/.integration-qa-runtime/node_modules/playwright/index.mjs'),
+  'C:/Users/12672/.gemini/antigravity/scratch/qa-runner/node_modules/playwright-core/index.mjs'
+].filter(Boolean);
+const pwPath = pwCandidates.find(p => fsSync.existsSync(p)) || pwCandidates[0];
 const { chromium } = await import(pathToFileURL(pwPath).href);
 
 const targetDir = path.resolve(process.argv[2] || '.');
@@ -85,7 +91,8 @@ try {
       const q = window.__DD_QA;
       q.setMusicMuted(true);
       q.setSfxMuted(true);
-      q.start(1);
+      const startRes = q.start(1);
+      if (startRes?.ok === false) throw new Error('start(1) failed: ' + startRes.error);
       q.toggleFreeFlight(true);
       q.clearMeteors();
       q.repairAllBuildings();
@@ -173,7 +180,8 @@ try {
       const q = window.__DD_QA;
       q.setMusicMuted(true);
       q.setSfxMuted(true);
-      q.start(1);
+      const startRes = q.start(1);
+      if (startRes?.ok === false) throw new Error('start(1) failed: ' + startRes.error);
       q.toggleFreeFlight(true);
       q.clearMeteors();
       q.repairAllBuildings();
@@ -223,7 +231,18 @@ try {
 
     const pushChapter = async (chapterNum, waveNum, fn) => {
       const startSec = sec();
-      const result = await page.evaluate(fn, waveNum);
+      const result = await page.evaluate(
+        ({ wave, fnSrc }) => {
+          const q = window.__DD_QA;
+          const res = eval('(' + fnSrc + ')')(wave);
+          const snap = q.snap();
+          const failed = (snap.lastErrors || []).filter(e => e && e.ok === false);
+          if (failed.length) throw new Error(`Chapter ${wave} nested lastErrors: ${JSON.stringify(failed)}`);
+          if (!snap.active && wave < 17) throw new Error(`Chapter ${wave} inactive after init`);
+          return res;
+        },
+        { wave: waveNum, fnSrc: fn.toString() }
+      );
       await page.waitForTimeout(1600);
       const bench = await page.evaluate(() => {
         window.__DD_BENCHMARK.start('vid-step');
@@ -327,8 +346,15 @@ try {
     // Ch 5 (Wave 17): Finale Colossus + orbital + mega fire + victory text check
     const ch5 = await pushChapter(5, 17, w => {
       const q = window.__DD_QA;
-      q.start(w);
+      const startRes = q.start(w);
+      if (startRes?.ok === false) throw new Error('W17 start failed: ' + startRes.error);
       q.closeCinematic?.();
+      const sInit = q.snap();
+      if (!sInit.encounterGates?.bossSpawned || sInit.counts.bossMeteors < 5) {
+        throw new Error('W17 boss armada failed to initialize: ' + JSON.stringify(sInit.counts));
+      }
+      const hasPurple = sInit.meteors.some(m => m.powerup === 'purple_ram');
+      if (!hasPurple) throw new Error('W17 finale purple_ram powerup failed to spawn');
       q.activatePowerup('mega_fire_breath');
       q.move(-10, 332);
       q.advanceSimulation(20);
@@ -341,6 +367,8 @@ try {
       const panelText = document.getElementById('panel')?.textContent || '';
       return {
         satellitesTotal: orbitalBefore.totalSatellites,
+        bossMeteorsAtStart: sInit.counts.bossMeteors,
+        hasPurplePowerup: hasPurple,
         winShown: document.getElementById('overlay')?.style?.display === 'grid',
         noElonText: !/\belon\b/i.test(toastText + ' ' + panelText)
       };
