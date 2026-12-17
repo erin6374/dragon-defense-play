@@ -1,0 +1,16 @@
+{
+  "assignment": "P13-D07-GP01-GP03",
+  "claim": 7470560751,
+  "authorization": 7744248021,
+  "status": "local-uncommitted-reference",
+  "sourcePin": "7ed4bad94743a91b8b49081b0380cf5facec2645",
+  "evaluation07Reference": "60008d1a8b20ee521a8b79aedaf1e4547b8e1210",
+  "units": "host world metres and existing HP units; no axis conversion",
+  "identity": "runId, parentId, eventId, phase and child ordinal; stable JSON tuple IDs from DD07",
+  "event": "meteor.breakup.admitted; publish only after complete scene admission and terminal retirement",
+  "owner": "DD04 authoritative contact and reward contract; DD03 integration; DD06 structural damage; DD12 presentation",
+  "tests": "30/30 Node 22.16.0 synthetic host cases (20 previous, 10 new retained-contact cases); no actual browser, Three.js, native GPU or Unity runtime",
+  "limits": "Reference only; actual host collision paths, effect and reward ownership, resource disposal, bounded queue tuning and physical collision parity require integration. Existing DD07 split sizes/counts provisional.",
+  "license": "existing private repository source; new reference for same project, no third-party assets",
+  "retryContract": "Stable run/parent/contact tuple, original contact pose, damage delta, FIFO per parent, explicit backpressure, retry uses authoritative current HP; reset changes run ID; pump from active fixed tick only."
+}

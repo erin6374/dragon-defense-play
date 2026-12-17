@@ -1,0 +1,21 @@
+✔ ordinary collision retains old impulse and bilateral damage (1.369844ms)
+✔ boss collision preserves impulse but defers boss HP until inbox commit (0.164407ms)
+✔ unresolved pair gets no repeated damage or collision presentation (0.154862ms)
+✔ inbox backpressure exits before impulse or HP mutation (0.106259ms)
+✔ ordinary pair damage uses actual inbox, no score mutation (2.360688ms)
+✔ single hit crosses two thresholds, deterministic child ancestry (0.859819ms)
+✔ capacity holds original parent and repeated pair does not duplicate contact (1.107621ms)
+✔ terminal parent retirement credit: three children, exactly one zero-point retirement (0.808962ms)
+✔ terminal admission failure preserves parent, score, records and scene; retry succeeds (1.296404ms)
+✔ two-boss pair retains both contacts and does not double submit in reverse (0.374621ms)
+✔ pause/defeat freeze pending; reset clears queue and assigns new run (0.252488ms)
+✔ natural retirement cancels old pending contact without a second retirement (0.204357ms)
+✔ nonboss and nonfinale collision stay on legacy path (0.204817ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.091405

@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: ordinary collision retains old impulse and bilateral damage
+ok 1 - ordinary collision retains old impulse and bilateral damage
+  ---
+  duration_ms: 1.921297
+  type: 'test'
+  ...
+# Subtest: boss collision preserves impulse but defers boss HP until inbox commit
+ok 2 - boss collision preserves impulse but defers boss HP until inbox commit
+  ---
+  duration_ms: 3.009761
+  type: 'test'
+  ...
+# Subtest: unresolved pair gets no repeated damage or collision presentation
+ok 3 - unresolved pair gets no repeated damage or collision presentation
+  ---
+  duration_ms: 0.465009
+  type: 'test'
+  ...
+# Subtest: inbox backpressure exits before impulse or HP mutation
+ok 4 - inbox backpressure exits before impulse or HP mutation
+  ---
+  duration_ms: 0.207828
+  type: 'test'
+  ...
+# Subtest: ordinary pair damage uses actual inbox, no score mutation
+ok 5 - ordinary pair damage uses actual inbox, no score mutation
+  ---
+  duration_ms: 4.006068
+  type: 'test'
+  ...
+# Subtest: single hit crosses two thresholds, deterministic child ancestry
+ok 6 - single hit crosses two thresholds, deterministic child ancestry
+  ---
+  duration_ms: 1.279867
+  type: 'test'
+  ...
+# Subtest: capacity holds original parent and repeated pair does not duplicate contact
+ok 7 - capacity holds original parent and repeated pair does not duplicate contact
+  ---
+  duration_ms: 2.112606
+  type: 'test'
+  ...
+# Subtest: terminal parent retirement credit: three children, exactly one zero-point retirement
+ok 8 - terminal parent retirement credit: three children, exactly one zero-point retirement
+  ---
+  duration_ms: 1.287358
+  type: 'test'
+  ...
+# Subtest: terminal admission failure preserves parent, score, records and scene; retry succeeds
+ok 9 - terminal admission failure preserves parent, score, records and scene; retry succeeds
+  ---
+  duration_ms: 0.880495
+  type: 'test'
+  ...
+# Subtest: two-boss pair retains both contacts and does not double submit in reverse
+ok 10 - two-boss pair retains both contacts and does not double submit in reverse
+  ---
+  duration_ms: 0.70823
+  type: 'test'
+  ...
+# Subtest: pause/defeat freeze pending; reset clears queue and assigns new run
+ok 11 - pause/defeat freeze pending; reset clears queue and assigns new run
+  ---
+  duration_ms: 0.270511
+  type: 'test'
+  ...
+# Subtest: natural retirement cancels old pending contact without a second retirement
+ok 12 - natural retirement cancels old pending contact without a second retirement
+  ---
+  duration_ms: 0.329178
+  type: 'test'
+  ...
+# Subtest: nonboss and nonfinale collision stay on legacy path
+ok 13 - nonboss and nonfinale collision stay on legacy path
+  ---
+  duration_ms: 0.759115
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 134.67981

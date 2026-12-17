@@ -1,0 +1,190 @@
+TAP version 13
+# Subtest: ordinary hit changes HP once, no children or score
+ok 1 - ordinary hit changes HP once, no children or score
+  ---
+  duration_ms: 2.814001
+  type: 'test'
+  ...
+# Subtest: first threshold admits exactly two distinct children
+ok 2 - first threshold admits exactly two distinct children
+  ---
+  duration_ms: 0.555132
+  type: 'test'
+  ...
+# Subtest: single large hit crosses two thresholds atomically
+ok 3 - single large hit crosses two thresholds atomically
+  ---
+  duration_ms: 2.142153
+  type: 'test'
+  ...
+# Subtest: nonterminal capacity shortfall makes no changes; retry succeeds
+ok 4 - nonterminal capacity shortfall makes no changes; retry succeeds
+  ---
+  duration_ms: 0.681322
+  type: 'test'
+  ...
+# Subtest: terminal credit at exact cap: retire parent, award once
+ok 5 - terminal credit at exact cap: retire parent, award once
+  ---
+  duration_ms: 0.373951
+  type: 'test'
+  ...
+# Subtest: terminal contact with one too many existing records is rejected
+ok 6 - terminal contact with one too many existing records is rejected
+  ---
+  duration_ms: 0.376354
+  type: 'test'
+  ...
+# Subtest: one-hit kill crosses all three phases with eight children
+ok 7 - one-hit kill crosses all three phases with eight children
+  ---
+  duration_ms: 0.220401
+  type: 'test'
+  ...
+# Subtest: terminal child factory fault at ordinal 0; rollback and retry
+ok 8 - terminal child factory fault at ordinal 0; rollback and retry
+  ---
+  duration_ms: 0.672799
+  type: 'test'
+  ...
+# Subtest: terminal child factory fault at ordinal 1; rollback and retry
+ok 9 - terminal child factory fault at ordinal 1; rollback and retry
+  ---
+  duration_ms: 0.569774
+  type: 'test'
+  ...
+# Subtest: terminal child factory fault at ordinal 2; rollback and retry
+ok 10 - terminal child factory fault at ordinal 2; rollback and retry
+  ---
+  duration_ms: 0.949785
+  type: 'test'
+  ...
+# Subtest: terminal child factory fault at ordinal 3; rollback and retry
+ok 11 - terminal child factory fault at ordinal 3; rollback and retry
+  ---
+  duration_ms: 0.365057
+  type: 'test'
+  ...
+# Subtest: terminal child factory fault at ordinal 4; rollback and retry
+ok 12 - terminal child factory fault at ordinal 4; rollback and retry
+  ---
+  duration_ms: 0.14617
+  type: 'test'
+  ...
+# Subtest: terminal child factory fault at ordinal 5; rollback and retry
+ok 13 - terminal child factory fault at ordinal 5; rollback and retry
+  ---
+  duration_ms: 0.269635
+  type: 'test'
+  ...
+# Subtest: terminal child factory fault at ordinal 6; rollback and retry
+ok 14 - terminal child factory fault at ordinal 6; rollback and retry
+  ---
+  duration_ms: 0.363826
+  type: 'test'
+  ...
+# Subtest: terminal child factory fault at ordinal 7; rollback and retry
+ok 15 - terminal child factory fault at ordinal 7; rollback and retry
+  ---
+  duration_ms: 1.137056
+  type: 'test'
+  ...
+# Subtest: child scene attachment failure after partial addition rolls back
+ok 16 - child scene attachment failure after partial addition rolls back
+  ---
+  duration_ms: 0.407621
+  type: 'test'
+  ...
+# Subtest: parent retirement failure after detachment rolls back children and parent
+ok 17 - parent retirement failure after detachment rolls back children and parent
+  ---
+  duration_ms: 0.399659
+  type: 'test'
+  ...
+# Subtest: stale contact rejected after new run, no reward
+ok 18 - stale contact rejected after new run, no reward
+  ---
+  duration_ms: 0.101652
+  type: 'test'
+  ...
+# Subtest: deterministic ancestry and geometry across retry in same run
+ok 19 - deterministic ancestry and geometry across retry in same run
+  ---
+  duration_ms: 0.258698
+  type: 'test'
+  ...
+# Subtest: duplicate mesh reused across children rejected
+ok 20 - duplicate mesh reused across children rejected
+  ---
+  duration_ms: 0.162043
+  type: 'test'
+  ...
+# Subtest: capacity failure retains contact and blocks later contact on same parent; FIFO retry commits once
+ok 21 - capacity failure retains contact and blocks later contact on same parent; FIFO retry commits once
+  ---
+  duration_ms: 3.772678
+  type: 'test'
+  ...
+# Subtest: terminal credit: exact cap retires once; duplicate pending and committed contact both suppressed
+ok 22 - terminal credit: exact cap retires once; duplicate pending and committed contact both suppressed
+  ---
+  duration_ms: 0.565468
+  type: 'test'
+  ...
+# Subtest: terminal capacity rejection, subsequent retry and reward
+ok 23 - terminal capacity rejection, subsequent retry and reward
+  ---
+  duration_ms: 1.329884
+  type: 'test'
+  ...
+# Subtest: attachment failure preserves exact pending input and score; successful retry commits same ID
+ok 24 - attachment failure preserves exact pending input and score; successful retry commits same ID
+  ---
+  duration_ms: 0.452479
+  type: 'test'
+  ...
+# Subtest: blocked parent does not block independent boss ordinary damage
+ok 25 - blocked parent does not block independent boss ordinary damage
+  ---
+  duration_ms: 0.558138
+  type: 'test'
+  ...
+# Subtest: retry uses current HP plus original damage, not absolute HP or mutable input pose
+ok 26 - retry uses current HP plus original damage, not absolute HP or mutable input pose
+  ---
+  duration_ms: 0.45328
+  type: 'test'
+  ...
+# Subtest: new run rejects stale contact and drops old pending work
+ok 27 - new run rejects stale contact and drops old pending work
+  ---
+  duration_ms: 0.537857
+  type: 'test'
+  ...
+# Subtest: natural retirement before retry produces stale result with no intercept reward
+ok 28 - natural retirement before retry produces stale result with no intercept reward
+  ---
+  duration_ms: 0.27991
+  type: 'test'
+  ...
+# Subtest: bounded inbox explicitly rejects overload and allows resubmission; pump bounded
+ok 29 - bounded inbox explicitly rejects overload and allows resubmission; pump bounded
+  ---
+  duration_ms: 0.684727
+  type: 'test'
+  ...
+# Subtest: invalid or non-authoritative input rejected before queueing
+ok 30 - invalid or non-authoritative input rejected before queueing
+  ---
+  duration_ms: 0.962724
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 120.42487

@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: ordinary pair damage uses actual inbox, no score mutation
+ok 1 - ordinary pair damage uses actual inbox, no score mutation
+  ---
+  duration_ms: 4.748148
+  type: 'test'
+  ...
+# Subtest: single hit crosses two thresholds, deterministic child ancestry
+ok 2 - single hit crosses two thresholds, deterministic child ancestry
+  ---
+  duration_ms: 1.750304
+  type: 'test'
+  ...
+# Subtest: capacity holds original parent and repeated pair does not duplicate contact
+ok 3 - capacity holds original parent and repeated pair does not duplicate contact
+  ---
+  duration_ms: 2.729035
+  type: 'test'
+  ...
+# Subtest: terminal parent retirement credit: three children, exactly one zero-point retirement
+ok 4 - terminal parent retirement credit: three children, exactly one zero-point retirement
+  ---
+  duration_ms: 0.639277
+  type: 'test'
+  ...
+# Subtest: terminal admission failure preserves parent, score, records and scene; retry succeeds
+ok 5 - terminal admission failure preserves parent, score, records and scene; retry succeeds
+  ---
+  duration_ms: 0.753918
+  type: 'test'
+  ...
+# Subtest: two-boss pair retains both contacts and does not double submit in reverse
+ok 6 - two-boss pair retains both contacts and does not double submit in reverse
+  ---
+  duration_ms: 0.678505
+  type: 'test'
+  ...
+# Subtest: pause/defeat freeze pending; reset clears queue and assigns new run
+ok 7 - pause/defeat freeze pending; reset clears queue and assigns new run
+  ---
+  duration_ms: 0.402867
+  type: 'test'
+  ...
+# Subtest: natural retirement cancels old pending contact without a second retirement
+ok 8 - natural retirement cancels old pending contact without a second retirement
+  ---
+  duration_ms: 0.33088
+  type: 'test'
+  ...
+# Subtest: nonboss and nonfinale collision stay on legacy path
+ok 9 - nonboss and nonfinale collision stay on legacy path
+  ---
+  duration_ms: 1.347667
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 169.061801

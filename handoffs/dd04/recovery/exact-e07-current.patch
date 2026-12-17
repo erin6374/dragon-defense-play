@@ -1,0 +1,142 @@
+--- a/src/game.js
++++ b/src/game.js
+@@ -18,6 +18,7 @@
+ import {fireballMeteorDamage,meteorSplitPlan,openingMeteorWave,getWave1SpawnConfig,MAX_PLAYABLE_METEORS} from './simulation/fireball-balance.js';
+ import {selectMeteorWarning} from './simulation/meteor-warning.js';
+ import {createMeteorEncounter,meteorBarrageWarning,encounterFragmentPlan} from './simulation/meteor-encounters.js';
++import {createBossContactInbox} from './simulation/dd04-contact-retry-reference.js';
+ import {CAMPAIGN_LESSONS,createCampaignOnboarding} from './core/campaign-onboarding.js';
+ import {createGuardianCampaign,guardianMission,paceGuardianEncounter,guardianRecovery,GUARDIAN_ABILITIES,GUARDIAN_SPECIALTIES} from './simulation/guardian-campaign.js';
+ import {createBuildingCombustion} from './rendering/building-combustion.js';
+@@ -3934,6 +3935,80 @@
+  for(const pool of impactPools)pool.end();trailSmokePool.end();trailEmberPool.end();
+ }
+ const meteors=[],shots=[],blasts=[],debris=[];
++// DD04: existing atomic transaction/inbox, wired to physical Wave 15 pair contacts.
++// No score for meteor-to-meteor collisions; existing player attack paths remain separate.
++const dd04PairInboxLimit=128;
++let dd04PairRun=0,dd04PairRootSequence=0,dd04PairContactSequence=0;
++const dd04PairInbox=createBossContactInbox('dd04-pair-0',{maxPending:dd04PairInboxLimit});
++const dd04PairAdmitted=[],dd04PairRetirements=[],dd04PairMeta=new Map(),dd04PairPending=new Map();
++function dd04ResetBossPairs(){
++ dd04PairInbox.reset(`dd04-pair-${++dd04PairRun}`);
++ dd04PairRootSequence=dd04PairContactSequence=0;
++ dd04PairAdmitted.length=dd04PairRetirements.length=0;
++ dd04PairMeta.clear();dd04PairPending.clear();
++}
++function dd04IsPairBoss(m){return wave===15&&!tacticalTrialActive&&!freeFlightMode&&m.boss===true;}
++function dd04PreparePairBoss(m){
++ if(m.runId===dd04PairInbox.runId)return;
++ m.runId=dd04PairInbox.runId;m.id=`colossus-${++dd04PairRootSequence}`;m.rootId=m.id;
++ m.wave=15;m.layer='foreground';
++ Object.defineProperties(m,{
++  position:{enumerable:true,configurable:true,get:()=>m.mesh.position},
++  velocity:{enumerable:true,configurable:true,get:()=>m.vel}
++ });
++}
++function dd04PairState(){return {meteors,scene,capacity:MAX_PLAYABLE_METEORS,
++ admittedKeys:dd04PairAdmitted,retirements:dd04PairRetirements,
++ get score(){return score;},set score(value){score=value;}};}
++function dd04QueueBossPair(m,m2,damage){
++ const bosses=[m,m2].filter(dd04IsPairBoss);
++ if(!bosses.length)return 'legacy';
++ const pair=JSON.stringify([dd04PairInbox.runId,...[m.mesh.id,m2.mesh.id].sort((a,b)=>a-b)]);
++ if(dd04PairPending.has(pair))return 'pending';
++ // Preflight both contacts; never enqueue only half of a two-boss collision.
++ if(dd04PairInbox.size+bosses.length>dd04PairInboxLimit)return 'backpressure';
++ if(bosses.some(parent=>!meteors.includes(parent)||parent.hp<=0))return 'backpressure';
++ const state=dd04PairState();
++ for(const parent of bosses){
++  dd04PreparePairBoss(parent);
++  const id=`pair-${++dd04PairContactSequence}`;
++  const contact={id,runId:parent.runId,parentId:parent.id,kind:'intercept',authoritative:true,
++   damage,position:{x:parent.mesh.position.x,y:parent.mesh.position.y,z:parent.mesh.position.z}};
++  const result=dd04PairInbox.submit(state,contact);
++  if(result.status!=='queued')throw new Error(`DD04 pair preflight mismatch: ${result.status}`);
++  dd04PairMeta.set(JSON.stringify([contact.runId,contact.parentId,contact.id]),{pair,parent});
++ }
++ dd04PairPending.set(pair,bosses.length);
++ return 'queued';
++}
++function dd04CreatePairChild(spec){
++ // createPlayableRock borrows shared geometry/materials and returns a detached mesh.
++ const mesh=createPlayableRock(spec.size);mesh.material=moltenMaterial;
++ mesh.position.set(spec.position.x,spec.position.y,spec.position.z);
++ const vel=new THREE.Vector3(spec.velocity.x,spec.velocity.y,spec.velocity.z);
++ return {mesh,vel,target:new THREE.Vector3(spec.position.x+vel.x*3,.5,spec.position.z+vel.z*3),
++  trail:0,kind:'molten',burning:true,damage:spec.size>=3.6?2.5:spec.size>=2?1:.4,
++  fragmentGrace:1.4,fragmentAge:0,ttl:22,generation:1,hitBlasts:new Set(blasts),
++  baseScale:mesh.scale.clone(),hitFlash:0};
++}
++function dd04PumpBossPairs(){
++ if(!active||paused||wave!==15||tacticalTrialActive||freeFlightMode)return;
++ const batch=dd04PairInbox.pump(dd04PairState(),{createChild:dd04CreatePairChild,scoreForTerminal:()=>0});
++ for(const result of batch.results){
++  if(!['committed','duplicate','stale'].includes(result.status))continue;
++  const meta=dd04PairMeta.get(result.key);if(!meta)continue;
++  dd04PairMeta.delete(result.key);
++  const count=(dd04PairPending.get(meta.pair)??1)-1;
++  if(count>0)dd04PairPending.set(meta.pair,count);else dd04PairPending.delete(meta.pair);
++  if(result.status==='committed'&&result.event.terminal){
++   // Parent is already retired by the atomic scene transaction. Do not call remove
++   // or fragmentMeteor again; preserve the collision path's zero-point reward.
++   const p=meta.parent.mesh.position;
++   blast(p.x,p.y,p.z,meta.parent.size*1.8,false);
++   emitMeteorShrapnel(p,Math.min(3.5,meta.parent.size));
++  }
++ }
++}
+ const debrisRenderBatch=createDebrisRenderBatch(THREE,scene,cube,Object.values(mats));
+ const debrisBatchEnabled=new URLSearchParams(location.search).get('debrisBatch')!=='0';
+ const radarCanvas=document.createElement('canvas');
+@@ -5387,7 +5462,9 @@
+  for(const spec of bossSpecs){
+   const mesh=createPlayableRock(spec.size,5);mesh.position.set(spec.x,meteorWorldTop,spec.z);
+   mesh.material=moltenMaterial;scene.add(mesh);
+-  meteors.push({mesh,target:new THREE.Vector3(spec.x,1,spec.z),vel:new THREE.Vector3(0,-22.0-Math.random()*4.0,0),trail:0,hp:spec.hp,maxHp:spec.hp,size:spec.size,damage:15,boss:true,burning:true,kind:'molten',fracturePhase:0,colossusName:spec.name,baseScale:mesh.scale.clone(),hitFlash:0});
++  const boss={mesh,target:new THREE.Vector3(spec.x,1,spec.z),vel:new THREE.Vector3(0,-22.0-Math.random()*4.0,0),trail:0,hp:spec.hp,maxHp:spec.hp,size:spec.size,damage:15,boss:true,burning:true,kind:'molten',fracturePhase:0,colossusName:spec.name,baseScale:mesh.scale.clone(),hitFlash:0};
++  if(dd04IsPairBoss(boss))dd04PreparePairBoss(boss);
++  meteors.push(boss);
+  }
+  // Guaranteed finale power-ups: Blue Plasma (Mega-Fireballs) & Green Tempest (Space Gale)
+  function spawnFinalePowerup(kind,x,y,z,tx=x,ty=1,tz=z){
+@@ -6373,6 +6450,7 @@
+ } if(wave===7||wave===9||wave===12||wave===13||guardianActive()&&[5,11].includes(wave)){secondaryEscortTimer=5.5;} if(!skipChapterIntroCinematic&&CAMPAIGN_CHAPTERS.some(c=>c.start===wave))showChapterTransition();if(wave>=6&&!schoolFire.some(f=>Math.abs(f.root.position.x-20.2)<2&&Math.abs(f.root.position.y-8.8)<2))ignite(20.2,8.8,-1.0);if(wave>=6&&!craters.some(cr=>cr.isSubway))addCrater(FICTIONAL_TRAIN_SLOT.x,FICTIONAL_TRAIN_SLOT.z,5.5,{designatedReveal:true,size:6.8,isMassive:true});if(wave>=6)addStorefrontSpiderwebCrack();if(wave===6)message('ICE PURSUIT — AVOID ELECTRICAL BEAMS');if(wave===11)message('MILITARY OCCUPATION — DODGE OR INTERCEPT MISSILES');if(wave===6||wave===11||wave===15)message(guardianActive()?guardianMission(wave).title+' · the block carries its damage forward':'A NEW CHAPTER BEGINS — THE STREET RESETS, BUT SCARS REMAIN.');
+ }
+ function reset(){campaignOnboarding.reset();nextCampaignLessonAt=0;radarLastAlertAt=-99;radarLastAlertKey='';radarCanvas.classList.remove('radar-threat-pulse');worldStorm.reset();patrolDefense=referenceCampaignFixture||rallyLoop?legacyPatrolDefense:physicalBlock;patrolDefense.reset();patrolDiagnosticDefeat=null;sessionOutcome=null;defeatAftermath.reset();defeatPose=null;dragon.rotation.set(0,0,0);meteorEncounter=null;meteorAlert.hidden=true;flightBurst.reset();gasWakePose=0;if(adaptiveCamera.enabled)adaptiveCamera.configure({immediate:true});readCampaignStartWave();readCampaignDifficulty();trainingMissions?.reset();cancelChapterCinematic();clearPendingBarrages();setInspectionCamera('street');northBroadModels?.restore?.();tacticalTrialActive=false;trialCompleted=false;trialTimer=0;rallyShieldQueued=false;schoolReconstruction?.reset();finalSquadron.clear();militaryOccupation.reset();cinematicFX.reset();resetShowcaseDisaster();frameHealth.reset();playtestFrameMs.length=0;peakDrawCalls=0;stallEvents.length=0;for(const a of Object.values(detailedTimings))a.length=0;frameGovernor.reset();adaptiveResolution=1;adaptiveAdjustments=0;applyVisualPreset();nextLaneByDirection.east=0;nextLaneByDirection.west=0;resetParkedCars();settledRubble.length=0;rubbleDirty=false;rubblePool.clear();helicopterRescue.clear();skylineEventTimer=3;distantTimer=3;backgroundDamageTimer=2.5;for(const h of helicopters)retireHelicopter(h);helicopters.length=0;helicopterLightPool.reset();for(const p of crowd)scene.remove(p.g);crowd.length=0;clearGasClouds();
++ dd04ResetBossPairs();
+  while(skyBursts.length)releaseSkyObject(skyBursts.pop());for(const m of distantStreaks)m.sprite.removeFromParent();distantStreaks.length=0;expandedArchitecture.mirrored.reset();mirroredFires.reset();mirroredFireEnds.fill(0);mirroredFireSlot=0;pursuerIntroDeployed=false;dangerZones.length=0;
+  for(const crack of windowDamage){scene.remove(crack);crack.geometry.dispose()}windowDamage.length=0;for(const w of nightWindows){w.broken=false;w.mesh.visible=true;}helicopterTimer=7;crowdTimer=0;dragonLives=3;dragonHealth=100;dragonRegenDelay=0;invulnerable=0;dragonStun=0;iceGroundHits=0;blockCharge=0;blockShield=0;blockScene=0;gasCooldown=0;waterDisable=0;windCooldown=0;gustTime=0;cancelBreathHold();windActive=false;gustRoadNotified=false;gustMissileNotified=false;windVisual.visible=false;clearWindDebris();updateWindPlanting(1);cinematicFX.setWind(null,null,0);chapterSettlement={active:false,phase:'idle',timer:0,nextWave:null,fromChapter:null};postCutsceneWave=null;skipChapterIntroCinematic=false;setChapterFade(false);iceWarning.style.display='none';policeBlockadeGroup.visible=false;chapterStaging.setChapter(0);for(const b of burningVehicles){if(b.driver)scene.remove(b.driver)}burningVehicles.length=0;facing=1;turnTime=0;recoveryLift=0;dragonGroundImpact=false;gasPose=0;dragon.scale.set(1,1,1);explosionLightPool.reset();explosionLights.length=0;for(const c of cars)recycleCar(c);cars.length=0;carTimer=0;damageHoles.length=0;resetSchoolDamageMasks();schoolDamage=0;schoolFragments.count=0;schoolFragments.instanceMatrix.needsUpdate=true;clearFires();syncDamageHoles();neighborhood.restore();
+  if(architecturalModel){architecturalModel.visible=false;syncStructuralDamage()}if(voxelReady)architecture.restore();for(const e of effectObjects)releaseImpactFlash(e);effectObjects.length=0;impactParticles.length=0;trailParticles.length=0;for(const pool of impactPools)pool.clear();trailSmokePool.clear();trailEmberPool.clear();quality.reset();for(const arr of [meteors,shots,blasts,debris]){while(arr.length)remove(arr,arr.length-1)}if(!architecturalReady)buildSchool();setMode(viewMode);score=0;hp=100;wave=playTrainingMode?1:readCampaignStartWave();bossSpawned=false;bossDefeated=false;skylineDamage=0;schoolRubblePlaced=false;schoolDamage=0;damageHoles.length=0;syncDamageHoles();syncStructuralDamage();skylineBackdrop.reset();Object.assign(sessionStats,{start:Date.now(),shots:0,intercepts:0,schoolFireDamage:0,militaryInterceptions:0,hunters:0,damage:0,highestWave:wave,deaths:0,powerups:0,frames:0,frameTimeTotal:0,galeConvergences:0,combos:0,lastSecondSaves:0,nearMisses:0,wetShots:0});waveStats.length=0;dragonMeteorTimer=7;interceptionStreak=0;rapidFireUntil=0;schoolShieldUntil=0;blueFireballUntil=0;greenBreathUntil=0;fireStreamUntil=0;megaFireBreathUntil=0;purpleRamUntil=0;waveBlueMeteorsRemaining=2;waveGreenMeteorRemaining=1;waveFireStreamRemaining=1;wavePurpleRemaining=1;purpleRamShieldMesh.visible=false;satellitesCleared=false;finaleAscentPrompted=false;lastWingFlapTime=0;lastDiveWhooshTime=0;diveSonicBoomTriggered=false;introZoomProgress=(wave===1?1.0:0.0);waveClearZoomBlend=0.0;orbitalTheater?.reset();foregroundMeteors?.reset();if(wave>1)trainingMissions?.reset();evacuationChapter?.reset();secondaryEscortTimer=0;busterRamCollided=false;powerGrid?.reset?.();shieldMesh.visible=false;streetStop=0;for(const c of craters)disposeCrater(c);craters.length=0;neighborhood.syncCraterHoles?.([]);cinematicFX.syncSubwayCraters?.([]);streetWaterRunoff.reset();updateAtmosphere();displayedPhase=dayPhase(wave);displayedDarkness=dayDarkness(wave);scene.background.copy(skyTarget);updateNight(0);elapsed=0;cooldown=0;between=0;paused=false;active=true;perchDragon(wave===1);cameraScrollX=0;cameraFollowY=null;qaCameraScrollX=null;skyline.position.x=skylineAnchor;celestial.position.x=0;if(actualSchoolOverlay)syncStructuralDamage();document.getElementById('overlay').style.display='none';document.getElementById('campaign-transition').hidden=true;if(cinematicActive)closeChapterTransition();document.getElementById('pause').textContent='Pause';updateHud();if(playTrainingMode){remaining=0;spawnTimer=9999;dragon.position.set(0,16,15);dragonLeavingRoof=true;trainingMissions.start();updateHud();}else{newWave();seedChapterTrafficAndCrowd(wave<=5?1:wave<=10?2:wave<=14?3:4);}for(const [k,on] of Object.entries(performanceLab.states()))applyDiagnosticSystem(k,on);if(trainingMissions.isActive())setCitySceneVisible(false);}
+@@ -7832,6 +7910,7 @@
+ }
+ if(wave===15&&!satellitesCleared)finalSquadron.update(dt,dragon,()=>hurtDragon('FIGHTER MISSILE'));
+ if(!active)return;
++ if(!settling)dd04PumpBossPairs();
+  if(!settling)updateWaveProgress(dt);
+ const shotPrevious=shotScratchPrevious;const path=shotScratchPath;const closest=shotScratchClosest;
+  defenseProjectionCache.begin(camera.position);
+@@ -7987,6 +8066,9 @@
+   const minDist=(m.size+m2.size)*0.85;
+   const distSq=m.mesh.position.distanceToSquared(m2.mesh.position);
+   if(distSq<minDist*minDist){
++   const colDmg=Math.max(1,Math.round((m.size+m2.size)*0.65));
++   const pairDisposition=dd04QueueBossPair(m,m2,colDmg);
++   if(pairDisposition==='backpressure')continue;
+    const dist=Math.sqrt(distSq);
+    meteorColNormal.copy(m.mesh.position).sub(m2.mesh.position).normalize();
+    if(dist<0.001)meteorColNormal.set(0,1,0);
+@@ -7994,9 +8076,10 @@
+    const impulse=Math.max(2.8,meteorColRelVel.dot(meteorColNormal));
+    m.vel.addScaledVector(meteorColNormal,impulse*0.48);
+    m2.vel.addScaledVector(meteorColNormal,-impulse*0.48);
+-   const colDmg=Math.max(1,Math.round((m.size+m2.size)*0.65));
+-   m.hp-=colDmg;
+-   m2.hp-=colDmg;
++   // Retained pair: keep the physical impulse, not a duplicate damage event.
++   if(pairDisposition==='pending')continue;
++   if(!dd04IsPairBoss(m))m.hp-=colDmg;
++   if(!dd04IsPairBoss(m2))m2.hp-=colDmg;
+    sound('meteorCollision',{x:m.mesh.position.x});
+    flashAt((m.mesh.position.x+m2.mesh.position.x)*0.5,(m.mesh.position.y+m2.mesh.position.y)*0.5,(m.mesh.position.z+m2.mesh.position.z)*0.5,2.4);
+    emitMeteorShrapnel(m.mesh.position,Math.min(2.5,m.size));

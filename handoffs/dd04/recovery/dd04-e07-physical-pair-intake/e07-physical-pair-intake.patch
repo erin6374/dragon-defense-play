@@ -1,0 +1,357 @@
+diff --git a/src/game.js b/src/game.js
+--- a/src/game.js
++++ b/src/game.js
+@@ -20 +20,2 @@
+ import {createMeteorEncounter,meteorBarrageWarning,encounterFragmentPlan} from './simulation/meteor-encounters.js';
++import {createBossContactInbox} from './simulation/dd04-contact-retry-reference.js';
+@@ -3936 +3937,75 @@
+ const meteors=[],shots=[],blasts=[],debris=[];
++// DD04: existing atomic transaction/inbox, wired to physical Wave 15 pair contacts.
++// No score for meteor-to-meteor collisions; existing player attack paths remain separate.
++const dd04PairInboxLimit=128;
++let dd04PairRun=0,dd04PairRootSequence=0,dd04PairContactSequence=0;
++const dd04PairInbox=createBossContactInbox('dd04-pair-0',{maxPending:dd04PairInboxLimit});
++const dd04PairAdmitted=[],dd04PairRetirements=[],dd04PairMeta=new Map(),dd04PairPending=new Map();
++function dd04ResetBossPairs(){
++ dd04PairInbox.reset(`dd04-pair-${++dd04PairRun}`);
++ dd04PairRootSequence=dd04PairContactSequence=0;
++ dd04PairAdmitted.length=dd04PairRetirements.length=0;
++ dd04PairMeta.clear();dd04PairPending.clear();
++}
++function dd04IsPairBoss(m){return wave===15&&!tacticalTrialActive&&!freeFlightMode&&m.boss===true;}
++function dd04PreparePairBoss(m){
++ if(m.runId===dd04PairInbox.runId)return;
++ m.runId=dd04PairInbox.runId;m.id=`colossus-${++dd04PairRootSequence}`;m.rootId=m.id;
++ m.wave=15;m.layer='foreground';
++ Object.defineProperties(m,{
++  position:{enumerable:true,configurable:true,get:()=>m.mesh.position},
++  velocity:{enumerable:true,configurable:true,get:()=>m.vel}
++ });
++}
++function dd04PairState(){return {meteors,scene,capacity:MAX_PLAYABLE_METEORS,
++ admittedKeys:dd04PairAdmitted,retirements:dd04PairRetirements,
++ get score(){return score;},set score(value){score=value;}};}
++function dd04QueueBossPair(m,m2,damage){
++ const bosses=[m,m2].filter(dd04IsPairBoss);
++ if(!bosses.length)return 'legacy';
++ const pair=JSON.stringify([dd04PairInbox.runId,...[m.mesh.id,m2.mesh.id].sort((a,b)=>a-b)]);
++ if(dd04PairPending.has(pair))return 'pending';
++ // Preflight both contacts; never enqueue only half of a two-boss collision.
++ if(dd04PairInbox.size+bosses.length>dd04PairInboxLimit)return 'backpressure';
++ if(bosses.some(parent=>!meteors.includes(parent)||parent.hp<=0))return 'backpressure';
++ const state=dd04PairState();
++ for(const parent of bosses){
++  dd04PreparePairBoss(parent);
++  const id=`pair-${++dd04PairContactSequence}`;
++  const contact={id,runId:parent.runId,parentId:parent.id,kind:'intercept',authoritative:true,
++   damage,position:{x:parent.mesh.position.x,y:parent.mesh.position.y,z:parent.mesh.position.z}};
++  const result=dd04PairInbox.submit(state,contact);
++  if(result.status!=='queued')throw new Error(`DD04 pair preflight mismatch: ${result.status}`);
++  dd04PairMeta.set(JSON.stringify([contact.runId,contact.parentId,contact.id]),{pair,parent});
++ }
++ dd04PairPending.set(pair,bosses.length);
++ return 'queued';
++}
++function dd04CreatePairChild(spec){
++ // createPlayableRock borrows shared geometry/materials and returns a detached mesh.
++ const mesh=createPlayableRock(spec.size);mesh.material=moltenMaterial;
++ mesh.position.set(spec.position.x,spec.position.y,spec.position.z);
++ const vel=new THREE.Vector3(spec.velocity.x,spec.velocity.y,spec.velocity.z);
++ return {mesh,vel,target:new THREE.Vector3(spec.position.x+vel.x*3,.5,spec.position.z+vel.z*3),
++  trail:0,kind:'molten',burning:true,damage:spec.size>=3.6?2.5:spec.size>=2?1:.4,
++  fragmentGrace:1.4,fragmentAge:0,ttl:22,generation:1,hitBlasts:new Set(blasts),
++  baseScale:mesh.scale.clone(),hitFlash:0};
++}
++function dd04PumpBossPairs(){
++ if(!active||paused||wave!==15||tacticalTrialActive||freeFlightMode)return;
++ const batch=dd04PairInbox.pump(dd04PairState(),{createChild:dd04CreatePairChild,scoreForTerminal:()=>0});
++ for(const result of batch.results){
++  if(!['committed','duplicate','stale'].includes(result.status))continue;
++  const meta=dd04PairMeta.get(result.key);if(!meta)continue;
++  dd04PairMeta.delete(result.key);
++  const count=(dd04PairPending.get(meta.pair)??1)-1;
++  if(count>0)dd04PairPending.set(meta.pair,count);else dd04PairPending.delete(meta.pair);
++  if(result.status==='committed'&&result.event.terminal){
++   // Parent is already retired by the atomic scene transaction. Do not call remove
++   // or fragmentMeteor again; preserve the collision path's zero-point reward.
++   const p=meta.parent.mesh.position;
++   blast(p.x,p.y,p.z,meta.parent.size*1.8,false);
++   emitMeteorShrapnel(p,Math.min(3.5,meta.parent.size));
++  }
++ }
++}
+@@ -5389,3 +5464,5 @@
+   mesh.material=moltenMaterial;scene.add(mesh);
+-  meteors.push({mesh,target:new THREE.Vector3(spec.x,1,spec.z),vel:new THREE.Vector3(0,-22.0-Math.random()*4.0,0),trail:0,hp:spec.hp,maxHp:spec.hp,size:spec.size,damage:15,boss:true,burning:true,kind:'molten',fracturePhase:0,colossusName:spec.name,baseScale:mesh.scale.clone(),hitFlash:0});
++  const boss={mesh,target:new THREE.Vector3(spec.x,1,spec.z),vel:new THREE.Vector3(0,-22.0-Math.random()*4.0,0),trail:0,hp:spec.hp,maxHp:spec.hp,size:spec.size,damage:15,boss:true,burning:true,kind:'molten',fracturePhase:0,colossusName:spec.name,baseScale:mesh.scale.clone(),hitFlash:0};
++  if(dd04IsPairBoss(boss))dd04PreparePairBoss(boss);
++  meteors.push(boss);
+  }
+@@ -6376 +6453,2 @@
++ dd04ResetBossPairs();
+  while(skyBursts.length)releaseSkyObject(skyBursts.pop());for(const m of distantStreaks)m.sprite.removeFromParent();distantStreaks.length=0;expandedArchitecture.mirrored.reset();mirroredFires.reset();mirroredFireEnds.fill(0);pursuerIntroDeployed=false;dangerZones.length=0;
+@@ -7834,2 +7912,3 @@
+ if(!active)return;
++ if(!settling)dd04PumpBossPairs();
+  if(!settling)updateWaveProgress(dt);
+@@ -7989,11 +8068,15 @@
+   if(distSq<minDist*minDist){
++   const colDmg=Math.max(1,Math.round((m.size+m2.size)*0.65));
++   const pairDisposition=dd04QueueBossPair(m,m2,colDmg);
++   if(pairDisposition==='backpressure')continue;
+    const dist=Math.sqrt(distSq);
+    meteorColNormal.copy(m.mesh.position).sub(m2.mesh.position).normalize();
+    if(dist<0.001)meteorColNormal.set(0,1,0);
+    meteorColRelVel.copy(m.vel).sub(m2.vel);
+    const impulse=Math.max(2.8,meteorColRelVel.dot(meteorColNormal));
+    m.vel.addScaledVector(meteorColNormal,impulse*0.48);
+    m2.vel.addScaledVector(meteorColNormal,-impulse*0.48);
+-   const colDmg=Math.max(1,Math.round((m.size+m2.size)*0.65));
+-   m.hp-=colDmg;
+-   m2.hp-=colDmg;
++   // Retained pair: keep the physical impulse, not a duplicate damage event.
++   if(pairDisposition==='pending')continue;
++   if(!dd04IsPairBoss(m))m.hp-=colDmg;
++   if(!dd04IsPairBoss(m2))m2.hp-=colDmg;
+diff --git a/src/simulation/dd04-atomic-contact-reference.js b/src/simulation/dd04-atomic-contact-reference.js
+new file mode 100644
+--- /dev/null
++++ b/src/simulation/dd04-atomic-contact-reference.js
+@@ -0,0 +1,69 @@
++// Uncommitted integration reference. Existing DD07 reducer owns the breakup plan;
++// the existing DD04 scene admission helper owns append-only validation.
++// All contact/mesh/score/retirement owners remain with the live game host.
++import {applyBossContact} from './meteor-boss-host-transaction.js';
++import {admitMeteorBatch} from './meteor-admission.js';
++
++export function attemptAtomicBossContact(state, contact, {createChild, terminalScore=0}) {
++  const {meteors, scene, capacity, admittedKeys, retirements} = state;
++  const key = JSON.stringify([contact.runId,contact.parentId,contact.id]);
++  if (admittedKeys.includes(key)) return {status:'duplicate'};
++  if (!Number.isFinite(terminalScore) || terminalScore < 0) throw new RangeError('invalid score');
++  const parent = meteors.find(m=>m.id===contact.parentId && m.runId===contact.runId);
++  if (!parent) return {status:'stale'};
++  const proposal = applyBossContact({meteors,capacity,admittedKeys},contact);
++  if (proposal.status !== 'committed') return {status:proposal.status};
++  const event = proposal.events[0];
++  const specs = event.childIds.map(id=>proposal.snapshot.meteors.find(m=>m.id===id));
++  const original = meteors.slice();
++  const originalScene = scene.children.slice();
++  const originalSceneSet = new Set(originalScene);
++  const parentIndex = original.indexOf(parent);
++  const rollbackScene = () => {
++    for (const object of [...scene.children]) if (!originalSceneSet.has(object)) scene.remove(object);
++    for (const object of originalScene) if (object.parent!==scene || !scene.children.includes(object)) scene.add(object);
++    scene.children.splice(0,scene.children.length,...originalScene);
++    meteors.splice(0,meteors.length,...original);
++  };
++  // The reducer already reserves capacity, including exactly one terminal parent
++  // retirement credit. Do not call the legacy HP-dependent spawnFragmentMeteor.
++  // The child factory must return detached, host-compatible records and must not
++  // mutate existing records or the scene. The synchronous commit does not render.
++  const admitted = admitMeteorBatch(meteors,scene,specs.length,()=>{
++    for (const spec of specs) {
++      const visuals=createChild(spec);
++      if (!visuals?.mesh || visuals.mesh.parent || visuals.plume?.parent) throw new Error('child must be detached');
++      const record={...visuals,...spec,fragment:true};
++      scene.add(record.mesh);
++      if (record.plume) scene.add(record.plume);
++      meteors.push(record);
++    }
++  });
++  if (!admitted) return {status:'scene-admission-failed'};
++  try {
++    if (event.terminal) {
++      if (meteors[parentIndex]!==parent || !scene.children.includes(parent.mesh)) throw new Error('stale retirement');
++      scene.remove(parent.mesh);
++      if (parent.plume) scene.remove(parent.plume);
++      if (scene.children.includes(parent.mesh) || parent.mesh.parent===scene ||
++          (parent.plume && (scene.children.includes(parent.plume)||parent.plume.parent===scene))) throw new Error('parent still attached');
++      meteors.splice(parentIndex,1);
++    }
++    if (meteors.length>capacity || meteors.length!==proposal.snapshot.meteors.length) throw new Error('capacity mismatch');
++  } catch (_) {
++    rollbackScene();
++    return {status:'retirement-failed'};
++  }
++  // No fallible mesh factory/scene operation occurs after this point. Host must
++  // publish gameplay state and then emit effects, never score the legacy path too.
++  if (!event.terminal) {
++    const next=proposal.snapshot.meteors.find(m=>m.id===parent.id);
++    parent.hp=next.hp;
++    parent.fracturePhase=next.fracturePhase;
++  } else {
++    retirements.push({runId:parent.runId,parentId:parent.id,eventId:contact.id});
++    state.score+=terminalScore;
++  }
++  admittedKeys.push(key);
++  return {status:'committed',event};
++}
+diff --git a/src/simulation/dd04-contact-retry-reference.js b/src/simulation/dd04-contact-retry-reference.js
+new file mode 100644
+--- /dev/null
++++ b/src/simulation/dd04-contact-retry-reference.js
+@@ -0,0 +1,61 @@
++// Host-owned bounded FIFO contact inbox. Pump from the existing simulation tick,
++// not a new scheduler. No scene, HP, or reward mutations until the transaction commits.
++// A contact carries damage (not stale absolute HP), sampled contact position and identity.
++import {attemptAtomicBossContact} from './dd04-atomic-contact-reference.js';
++const textId = v => typeof v === 'string' && v.length > 0;
++const keyFor = c => JSON.stringify([c.runId,c.parentId,c.id]);
++const retryable = new Set(['capacity','scene-admission-failed','retirement-failed','identity-conflict']);
++export function createBossContactInbox(runId, {maxPending=128}={}) {
++  if (!textId(runId) || !Number.isSafeInteger(maxPending) || maxPending<1) throw new RangeError('invalid inbox');
++  let currentRun=runId;
++  const pending=new Map();
++  return {
++    get size(){return pending.size;},
++    get runId(){return currentRun;},
++    // Host may consume the physical input only when queued or known duplicate.
++    // A full inbox explicitly rejects; caller retains input/contact for later submission.
++    submit(state, c){
++      if (!c || !textId(c.id) || !textId(c.parentId) || !textId(c.runId) ||
++          c.authoritative!==true || !Number.isFinite(c.damage) || c.damage<=0 ||
++          !['intercept','laser','roof','facade'].includes(c.kind) ||
++          (c.kind==='laser'&&!textId(c.satelliteId)) ||
++          !c.position || ![c.position.x,c.position.y,c.position.z].every(Number.isFinite)) throw new RangeError('invalid contact');
++      if(c.runId!==currentRun)return {status:'stale'};
++      const key=keyFor(c);
++      if(state.admittedKeys.includes(key)||pending.has(key))return {status:'duplicate'};
++      if(!state.meteors.some(m=>m.id===c.parentId&&m.runId===currentRun&&m.boss===true))return {status:'stale'};
++      if(pending.size>=maxPending)return {status:'backpressure'};
++      pending.set(key,Object.freeze({id:c.id,parentId:c.parentId,runId:c.runId,authoritative:true,
++        kind:c.kind,satelliteId:c.satelliteId??null,damage:c.damage,position:Object.freeze({x:c.position.x,y:c.position.y,z:c.position.z})}));
++      return {status:'queued'};
++    },
++    // A failing contact blocks subsequent contacts on that parent, not other bosses.
++    // Retry recomputes hpAfter from current authoritative HP; original contact pose is retained.
++    // Results are per-pump, not an event ledger; host emits effects only on committed results.
++    pump(state, {createChild, scoreForTerminal=()=>0, maxAttempts=8}={}){
++      if(typeof createChild!=='function'||typeof scoreForTerminal!=='function'||!Number.isSafeInteger(maxAttempts)||maxAttempts<1)throw new RangeError('invalid pump');
++      const blocked=new Set(), results=[];
++      let attempts=0;
++      for(const [key,c] of pending){
++        if(attempts>=maxAttempts)break;
++        if(blocked.has(c.parentId))continue;
++        const parent=state.meteors.find(m=>m.id===c.parentId&&m.runId===currentRun&&m.boss===true);
++        if(state.admittedKeys.includes(key)||!parent){pending.delete(key);results.push({key,status:parent?'duplicate':'stale'});continue;}
++        attempts++;
++        const hpAfter=Math.max(0,parent.hp-c.damage);
++        const contact={...c,hpAfter};
++        // Score policy must be pure, use existing canonical reward, and only evaluate on terminal proposal.
++        const result=attemptAtomicBossContact(state,contact,{createChild,terminalScore:hpAfter===0?scoreForTerminal(parent,c):0});
++        results.push({key,...result});
++        if(result.status==='committed'||result.status==='duplicate'||result.status==='stale')pending.delete(key);
++        else {blocked.add(c.parentId);if(!retryable.has(result.status))throw new Error(`unexpected transaction status: ${result.status}`);}
++      }
++      return {attempts,pending:pending.size,results};
++    },
++    // Host separately resets authoritative scene, score, satellite and admitted-key/retirement ledgers.
++    reset(nextRunId){
++      if(!textId(nextRunId)||nextRunId===currentRun)throw new RangeError('reset requires new run identity');
++      const dropped=pending.size;pending.clear();currentRun=nextRunId;return dropped;
++    }
++  };
++}
+diff --git a/src/simulation/meteor-admission.js b/src/simulation/meteor-admission.js
+new file mode 100644
+--- /dev/null
++++ b/src/simulation/meteor-admission.js
+@@ -0,0 +1,28 @@
++// Synchronous append-only admission transaction. Existing object properties are not mutable here.
++export function admitMeteorBatch(meteors, scene, expected, launch) {
++  const prior = meteors.slice();
++  const children = scene.children.slice();
++  const old = new Set(children);
++  try {
++    launch();
++    const added = meteors.slice(prior.length);
++    const owned = added.flatMap(m=>m.plume?[m.mesh,m.plume]:[m.mesh]);
++    const actual = scene.children.filter(c=>!old.has(c));
++    if (Number.isInteger(expected) && expected>=0 &&
++        added.length===expected && prior.every((m,i)=>meteors[i]===m) &&
++        new Set(meteors).size===meteors.length &&
++        children.every((c,i)=>scene.children[i]===c && c.parent===scene) &&
++        new Set(owned).size===owned.length && owned.length===actual.length &&
++        owned.every(c=>c && !old.has(c) && c.parent===scene && actual.includes(c))) return true;
++  } catch (_) { /* retry on next scheduler tick */ }
++  for (const child of [...scene.children]) if (!old.has(child)) scene.remove(child);
++  for (const child of children) if (child.parent!==scene || !scene.children.includes(child)) scene.add(child);
++  scene.children.splice(0,scene.children.length,...children);
++  meteors.splice(0,meteors.length,...prior);
++  return false;
++}
++export function classifyWaveGates(meteors, escortPending) {
++  const airborne=meteors.filter(m=>!m.grounded);
++  return { threats:airborne.filter(m=>!m.isPowerup).length,
++    pickups:airborne.filter(m=>!!m.isPowerup).length, escort:!!escortPending };
++}
+diff --git a/tests/dd04-e07-pair-intake.test.mjs b/tests/dd04-e07-pair-intake.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/dd04-e07-pair-intake.test.mjs
+@@ -0,0 +1,36 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import {createBossContactInbox} from '../src/simulation/dd04-contact-retry-reference.js';
++// Execute the actual insertion supplied for game.js. On an integrated checkout,
++// extract it directly from the real game host instead of the detached file.
++let source;
++try {const game=readFileSync(new URL('../src/game.js',import.meta.url),'utf8');
++ const a=game.indexOf('// DD04: existing atomic transaction/inbox'),b=game.indexOf('const debrisRenderBatch=',a);
++ if(a<0||b<0)throw Error('patched game.js missing the pair insertion');source=game.slice(a,b);
++} catch(e){if(e.code!=='ENOENT')throw e;source=readFileSync(new URL('../host-pair-insertion.js',import.meta.url),'utf8');}
++const setup=new Function('createBossContactInbox',`
++class V { constructor(x=0,y=0,z=0){Object.assign(this,{x,y,z});} set(x,y,z){Object.assign(this,{x,y,z});return this;} clone(){return new V(this.x,this.y,this.z);} }
++const THREE={Vector3:V},moltenMaterial={},MAX_PLAYABLE_METEORS=24;
++let wave=15,tacticalTrialActive=false,freeFlightMode=false,active=true,paused=false,score=900,failAt=0,created=0,meshSeq=0;
++const meteors=[],blasts=[],effects=[];
++const scene={children:[],add(o){if(o.parent)o.parent.remove(o);o.parent=this;this.children.push(o);},remove(o){const i=this.children.indexOf(o);if(i>=0)this.children.splice(i,1);o.parent=null;}};
++const createPlayableRock=()=>{if(failAt&&++created===failAt)throw Error('injected factory failure');return {id:++meshSeq,parent:null,position:new V(1,30,0),scale:new V(1,1,1),userData:{sharedRockAsset:true}};};
++const blast=(...args)=>effects.push(['blast',...args]),emitMeteorShrapnel=(...args)=>effects.push(['shrapnel',...args]);
++${source}
++function rock({boss=false,hp=100,phase=0}={}){const mesh=createPlayableRock();scene.add(mesh);const m={mesh,vel:new V(0,-22,0),size:boss?9:2,hp,maxHp:100,fracturePhase:phase,boss};if(boss)dd04PreparePairBoss(m);meteors.push(m);return m;}
++function remove(m){scene.remove(m.mesh);meteors.splice(meteors.indexOf(m),1);}
++return {rock,remove,meteors,scene,effects,queue:dd04QueueBossPair,pump:dd04PumpBossPairs,reset:dd04ResetBossPairs,
++ get pending(){return dd04PairInbox.size},get score(){return score},get runId(){return dd04PairInbox.runId},get retirements(){return dd04PairRetirements},get admitted(){return dd04PairAdmitted},
++ setPaused(v){paused=v},setActive(v){active=v},setWave(v){wave=v},fail(v){failAt=v;created=0;}};
++`);
++const env=()=>setup(createBossContactInbox);
++test('ordinary pair damage uses actual inbox, no score mutation',()=>{const e=env(),m=e.rock({boss:true}),n=e.rock();assert.equal(e.queue(m,n,10),'queued');assert.equal(m.hp,100);e.pump();assert.equal(m.hp,90);assert.equal(e.pending,0);assert.equal(e.score,900);});
++test('single hit crosses two thresholds, deterministic child ancestry',()=>{const e=env(),m=e.rock({boss:true}),n=e.rock();e.queue(m,n,80);e.pump();assert.equal(m.hp,20);assert.equal(m.fracturePhase,2);const kids=e.meteors.filter(x=>x.parentId===m.id);assert.equal(kids.length,5);assert.equal(new Set(kids.map(x=>x.id)).size,5);assert.ok(kids.every(x=>x.rootId===m.id&&x.runId===m.runId&&x.mesh.parent===e.scene&&x.vel.y<0));});
++test('capacity holds original parent and repeated pair does not duplicate contact',()=>{const e=env(),m=e.rock({boss:true}),n=e.rock();while(e.meteors.length<24)e.rock();const prior=e.scene.children.slice();assert.equal(e.queue(m,n,80),'queued');e.pump();assert.equal(m.hp,100);assert.equal(m.fracturePhase,0);assert.equal(e.pending,1);assert.deepEqual(e.scene.children,prior);assert.equal(e.queue(n,m,80),'pending');assert.equal(e.pending,1);while(e.meteors.length>19)e.remove(e.meteors.at(-1));e.pump();assert.equal(m.hp,20);assert.equal(m.fracturePhase,2);assert.equal(e.meteors.length,24);assert.equal(e.pending,0);});
++test('terminal parent retirement credit: three children, exactly one zero-point retirement',()=>{const e=env(),m=e.rock({boss:true,hp:20,phase:2}),n=e.rock();while(e.meteors.length<22)e.rock();e.queue(m,n,20);e.pump();assert.equal(e.meteors.length,24);assert.ok(!e.meteors.includes(m));assert.equal(m.mesh.parent,null);assert.equal(e.retirements.length,1);assert.equal(e.effects.length,2);assert.equal(e.score,900);e.pump();assert.equal(e.retirements.length,1);assert.equal(e.effects.length,2);});
++test('terminal admission failure preserves parent, score, records and scene; retry succeeds',()=>{const e=env(),m=e.rock({boss:true,hp:20,phase:2}),n=e.rock();e.queue(m,n,20);const before=e.meteors.slice(),scene=e.scene.children.slice();e.fail(2);e.pump();assert.deepEqual(e.meteors,before);assert.deepEqual(e.scene.children,scene);assert.equal(m.hp,20);assert.equal(e.pending,1);assert.equal(e.score,900);assert.equal(e.effects.length,0);e.fail(0);e.pump();assert.ok(!e.meteors.includes(m));assert.equal(e.retirements.length,1);assert.equal(e.effects.length,2);});
++test('two-boss pair retains both contacts and does not double submit in reverse',()=>{const e=env(),a=e.rock({boss:true}),b=e.rock({boss:true});assert.equal(e.queue(a,b,5),'queued');assert.equal(e.queue(b,a,5),'pending');assert.equal(e.pending,2);e.pump();assert.equal(a.hp,95);assert.equal(b.hp,95);assert.equal(e.pending,0);});
++test('pause/defeat freeze pending; reset clears queue and assigns new run',()=>{const e=env(),m=e.rock({boss:true}),n=e.rock(),old=e.runId;e.queue(m,n,35);e.setPaused(true);e.pump();assert.equal(m.hp,100);e.setPaused(false);e.setActive(false);e.pump();assert.equal(m.hp,100);e.reset();assert.notEqual(e.runId,old);assert.equal(e.pending,0);assert.equal(e.admitted.length,0);assert.equal(e.retirements.length,0);});
++test('natural retirement cancels old pending contact without a second retirement',()=>{const e=env(),m=e.rock({boss:true}),n=e.rock();e.queue(m,n,100);e.remove(m);e.pump();assert.equal(e.pending,0);assert.equal(e.effects.length,0);assert.equal(e.retirements.length,0);assert.equal(e.score,900);});
++test('nonboss and nonfinale collision stay on legacy path',()=>{const e=env(),m=e.rock(),n=e.rock();assert.equal(e.queue(m,n,10),'legacy');const boss=e.rock({boss:true});e.setWave(14);assert.equal(e.queue(boss,n,10),'legacy');assert.equal(e.pending,0);});
+diff --git a/tests/dd04-e07-pair-collision-hunk.test.mjs b/tests/dd04-e07-pair-collision-hunk.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/dd04-e07-pair-collision-hunk.test.mjs
+@@ -0,0 +1,23 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++// Test the patched physical contact block itself (not a reimplementation).
++const game=readFileSync(new URL('../src/game.js',import.meta.url),'utf8');
++const key='const pairDisposition=dd04QueueBossPair(m,m2,colDmg);';
++const pos=game.indexOf(key);assert.ok(pos>=0,'apply source patch first');
++const start=game.lastIndexOf('if(distSq<minDist*minDist){',pos);
++const finish='if(!dd04IsPairBoss(m2))m2.hp-=colDmg;';
++const end=game.indexOf(finish,pos)+finish.length;assert.ok(start>=0&&end>pos);
++const block=game.slice(start,end)+'\n}';
++const run=new Function('disposition','firstBoss','secondBoss',`
++class V{constructor(x=0,y=0,z=0){Object.assign(this,{x,y,z})}set(x,y,z){Object.assign(this,{x,y,z});return this}copy(v){return this.set(v.x,v.y,v.z)}sub(v){this.x-=v.x;this.y-=v.y;this.z-=v.z;return this}normalize(){const k=Math.hypot(this.x,this.y,this.z)||1;this.x/=k;this.y/=k;this.z/=k;return this}dot(v){return this.x*v.x+this.y*v.y+this.z*v.z}addScaledVector(v,k){this.x+=v.x*k;this.y+=v.y*k;this.z+=v.z*k;return this}}
++const m={hp:100,size:4,boss:firstBoss,mesh:{position:new V(1,0,0)},vel:new V(2,0,0)},m2={hp:100,size:4,boss:secondBoss,mesh:{position:new V()},vel:new V(-2,0,0)};
++const meteorColNormal=new V(),meteorColRelVel=new V(),distSq=1,minDist=6.8;
++let requestedDamage=0,after=false;
++const dd04QueueBossPair=(a,b,d)=>{requestedDamage=d;return disposition},dd04IsPairBoss=m=>m.boss;
++for(let j=0;j<1;j++){${block};after=true;}
++return {hp:[m.hp,m2.hp],vx:[m.vel.x,m2.vel.x],requestedDamage,after};`);
++test('ordinary collision retains old impulse and bilateral damage',()=>{const r=run('legacy',false,false);assert.deepEqual(r.hp,[95,95]);assert.deepEqual(r.vx,[3.92,-3.92]);assert.equal(r.requestedDamage,5);assert.equal(r.after,true);});
++test('boss collision preserves impulse but defers boss HP until inbox commit',()=>{const r=run('queued',true,false);assert.deepEqual(r.hp,[100,95]);assert.deepEqual(r.vx,[3.92,-3.92]);assert.equal(r.after,true);});
++test('unresolved pair gets no repeated damage or collision presentation',()=>{const r=run('pending',true,false);assert.deepEqual(r.hp,[100,100]);assert.deepEqual(r.vx,[3.92,-3.92]);assert.equal(r.after,false);});
++test('inbox backpressure exits before impulse or HP mutation',()=>{const r=run('backpressure',true,true);assert.deepEqual(r.hp,[100,100]);assert.deepEqual(r.vx,[2,-2]);assert.equal(r.after,false);});

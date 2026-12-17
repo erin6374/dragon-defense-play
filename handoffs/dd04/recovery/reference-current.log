@@ -1,0 +1,38 @@
+✔ ordinary hit changes HP once, no children or score (1.761502ms)
+✔ first threshold admits exactly two distinct children (0.346778ms)
+✔ single large hit crosses two thresholds atomically (0.716009ms)
+✔ nonterminal capacity shortfall makes no changes; retry succeeds (0.462361ms)
+✔ terminal credit at exact cap: retire parent, award once (0.319277ms)
+✔ terminal contact with one too many existing records is rejected (0.201481ms)
+✔ one-hit kill crosses all three phases with eight children (0.172358ms)
+✔ terminal child factory fault at ordinal 0; rollback and retry (3.665907ms)
+✔ terminal child factory fault at ordinal 1; rollback and retry (2.320266ms)
+✔ terminal child factory fault at ordinal 2; rollback and retry (0.301571ms)
+✔ terminal child factory fault at ordinal 3; rollback and retry (0.20748ms)
+✔ terminal child factory fault at ordinal 4; rollback and retry (0.11994ms)
+✔ terminal child factory fault at ordinal 5; rollback and retry (0.151125ms)
+✔ terminal child factory fault at ordinal 6; rollback and retry (0.116714ms)
+✔ terminal child factory fault at ordinal 7; rollback and retry (0.177194ms)
+✔ child scene attachment failure after partial addition rolls back (0.26775ms)
+✔ parent retirement failure after detachment rolls back children and parent (0.264224ms)
+✔ stale contact rejected after new run, no reward (0.084496ms)
+✔ deterministic ancestry and geometry across retry in same run (0.275411ms)
+✔ duplicate mesh reused across children rejected (0.16044ms)
+✔ capacity failure retains contact and blocks later contact on same parent; FIFO retry commits once (2.611042ms)
+✔ terminal credit: exact cap retires once; duplicate pending and committed contact both suppressed (0.313368ms)
+✔ terminal capacity rejection, subsequent retry and reward (0.349162ms)
+✔ attachment failure preserves exact pending input and score; successful retry commits same ID (0.382631ms)
+✔ blocked parent does not block independent boss ordinary damage (0.296773ms)
+✔ retry uses current HP plus original damage, not absolute HP or mutable input pose (0.313138ms)
+✔ new run rejects stale contact and drops old pending work (0.33503ms)
+✔ natural retirement before retry produces stale result with no intercept reward (0.175672ms)
+✔ bounded inbox explicitly rejects overload and allows resubmission; pump bounded (1.227734ms)
+✔ invalid or non-authoritative input rejected before queueing (0.321991ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 136.444939
