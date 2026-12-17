@@ -1,0 +1,741 @@
+diff --git a/src/rendering/opposite-frontage-destruction.js b/src/rendering/opposite-frontage-destruction.js
+new file mode 100644
+index 0000000..f9d37a0
+--- /dev/null
++++ b/src/rendering/opposite-frontage-destruction.js
+@@ -0,0 +1,60 @@
++import * as THREE from 'three';
++import { binAliases, closedRing, EXPANDED_OFFSET, footprintBox } from '../simulation/expanded-architecture-intake.js';
++import { createViewerCityModels } from './viewer-city-models.js';
++
++// Call with the host's admitted records after its reservation and route
++// checks. Center X selects the playable span. The street address and the
++// front edge identify the frontage, rather than the broader camera sector.
++export function oppositeBroadStreetParcels(admitted,{minX,maxX,existingOwners=[]}){
++ if(![minX,maxX].every(Number.isFinite)||minX>=maxX)throw Error('Invalid Broad Street span');
++ const [dx,,dz]=EXPANDED_OFFSET;
++ const reserved=new Set(existingOwners.flatMap(b=>[String(b.id),...binAliases(b)]));
++ const seen=new Set();
++ const parcels=[];
++ for(const b of admitted){
++  if(typeof b.id!=='string'||seen.has(b.id)||reserved.has(b.id)||
++   binAliases(b).some(id=>reserved.has(id))||!/^\s*\d[\d -]*\s+N(?:ORTH)?\s+BROAD\s+ST(?:REET)?\b/i.test(b.address??'')||
++   ![b.cx,b.h].every(Number.isFinite)||b.h<2.3||b.cx+dx<minX||b.cx+dx>maxX)continue;
++  const ring=closedRing(b.p).map(([x,z])=>[x+dx,z+dz]);
++  const polys=[[ring]],[x0,z0,x1,z1]=footprintBox(polys);
++  if(z0<27||z0>54||x1-x0<1||z1-z0<1)continue;
++  seen.add(b.id);
++  for(const id of binAliases(b))reserved.add(id);
++  parcels.push({
++   id:b.id,name:b.name||b.address,address:b.address,kind:b.kind,
++   x:(x0+x1)/2,z:(z0+z1)/2,w:x1-x0,d:z1-z0,h:b.h+EXPANDED_OFFSET[1],
++   stories:Math.max(1,Math.min(12,b.stories||Math.round(b.h/3.4))),
++   viewerParcel:true,streetFacingZ:-1,polys,geometrySource:b
++  });
++ }
++ return parcels;
++}
++
++// Each supplied group already uses the admitted source geometry and its
++// world transform. The host assigns it exclusively to this layer instead of
++// including the same geometry in the static district batch.
++export function createOppositeFrontageDestruction(scene,city,owners,authoredModels){
++ const canonical=new Set(city.buildings);
++ const ids=new Set(),models=new Set();
++ for(const p of owners){
++  if(ids.has(p.id)||models.has(authoredModels.get(p.id)))throw Error("Duplicate frontage "+p.id);
++  ids.add(p.id);models.add(authoredModels.get(p.id));
++  if(!canonical.has(p)||!p.viewerParcel)throw Error('Expected canonical frontage owner '+p.id);
++  const model=authoredModels.get(p.id);
++  if(!model||model.parent)throw Error('Expected independent authored frontage '+p.id);
++ }
++ const viewer=createViewerCityModels(scene,city,{
++  targets:owners,
++  makeBuilding(owner){
++   const model=authoredModels.get(owner.id);
++   model.updateMatrixWorld(true);
++   const bounds=new THREE.Box3().setFromObject(model);
++   if(bounds.isEmpty())throw Error('Empty authored frontage '+owner.id);
++   return {model,bounds,architectureSource:'Admitted expanded Broad Street architecture'};
++  }
++ });
++ return {
++  owners,root:viewer.root,findEntry:viewer.findEntry,impactBuilding:viewer.impactBuilding,
++  restore:viewer.restore,update:viewer.update,stats:viewer.getStats
++ };
++}
+diff --git a/src/rendering/parcel-damage-mask.js b/src/rendering/parcel-damage-mask.js
+index be7c8f1..59d21b0 100644
+--- a/src/rendering/parcel-damage-mask.js
++++ b/src/rendering/parcel-damage-mask.js
+@@ -1,7 +1,10 @@
+ // Damage is local to one imported parcel and remains in world coordinates.
+ // Allocate only when the parcel takes a hit. Original shared materials are
+ // never mutated; repair releases the temporary shader variants and mask.
+-export function createParcelDamageMask(T,model,bounds){
++export const PARCEL_MASONRY_OPEN = .48;
++export const PARCEL_GLAZING_OPEN = .24;
++
++export function createParcelDamageMask(T,model,bounds,{progressive=false}={}){
+  const pad=.8;
+  const min=new T.Vector3(bounds.minX-pad,bounds.minY-pad,bounds.minZ-pad);
+  const size=new T.Vector3(bounds.maxX-bounds.minX+pad*2,bounds.maxY-bounds.minY+pad*2,bounds.maxZ-bounds.minZ+pad*2);
+@@ -14,11 +17,17 @@ export function createParcelDamageMask(T,model,bounds){
+  texture.unpackAlignment=1;
+  texture.needsUpdate=true;
+  const uniforms={map:{value:texture},min:{value:min},size:{value:size}};
+- const originals=new Map(),clones=new Map();
+- let strikes=0,disposed=false,unchangedStamps=0,textureUpdates=1;
+- function patch(original){
+-  if(clones.has(original))return clones.get(original);
++ const originals=new Map(),clones=new Map(),taggedClones=new Map();
++ let strikes=0,disposed=false,unchangedStamps=0,textureUpdates=1,openedMasonry=false;
++ function patch(original,tagged){
++  const cache=tagged?taggedClones:clones;
++  if(cache.has(original))return cache.get(original);
+   const mat=original.clone();
++  const glazing=progressive&&(original.userData?.parcelGlazing===true||
++   /\b(glass|glazing|pane)\b/i.test(original.name??'')||
++   original.isMeshPhysicalMaterial&&(original.transmission>0||original.transparent));
++  const cutoff=glazing?PARCEL_GLAZING_OPEN:PARCEL_MASONRY_OPEN;
++  const shaderCutoff=tagged?`mix(${PARCEL_MASONRY_OPEN},${PARCEL_GLAZING_OPEN},vParcelGlazing)`:cutoff;
+   const prior=original.onBeforeCompile;
+   const priorKey=original.customProgramCacheKey?.()??'';
+   mat.onBeforeCompile=function(shader,renderer){
+@@ -27,32 +36,36 @@ export function createParcelDamageMask(T,model,bounds){
+    shader.uniforms.uParcelDamageMin=uniforms.min;
+    shader.uniforms.uParcelDamageSize=uniforms.size;
+    shader.vertexShader='varying vec3 vParcelDamageWorld;\n'+shader.vertexShader;
++   if(tagged)shader.vertexShader='attribute float parcelGlazing; varying float vParcelGlazing;\n'+shader.vertexShader;
+    shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
+     vec4 parcelLocal=vec4(transformed,1.0);
+     #ifdef USE_INSTANCING
+     parcelLocal=instanceMatrix*parcelLocal;
+     #endif
+-    vParcelDamageWorld=(modelMatrix*parcelLocal).xyz;`);
++    vParcelDamageWorld=(modelMatrix*parcelLocal).xyz;
++    ${tagged?'vParcelGlazing=parcelGlazing;':''}`);
+    shader.fragmentShader='uniform highp sampler3D uParcelDamageMap;\nuniform vec3 uParcelDamageMin;\nuniform vec3 uParcelDamageSize;\nvarying vec3 vParcelDamageWorld;\n'+shader.fragmentShader;
++   if(tagged)shader.fragmentShader='varying float vParcelGlazing;\n'+shader.fragmentShader;
+    shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+     float parcelDamage=0.0;
+     vec3 parcelUv=(vParcelDamageWorld-uParcelDamageMin)/uParcelDamageSize;
+     if(all(greaterThanEqual(parcelUv,vec3(0.0)))&&all(lessThanEqual(parcelUv,vec3(1.0)))){
+      parcelDamage=texture(uParcelDamageMap,parcelUv).r;
+-     if(parcelDamage>0.48)discard;
++     if(parcelDamage>${shaderCutoff})discard;
+     }`);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+     diffuseColor.rgb*=1.0-0.55*smoothstep(0.02,0.48,parcelDamage);`);
+   };
+-  mat.customProgramCacheKey=()=>priorKey+'|parcel-damage-v1';
++  mat.customProgramCacheKey=()=>priorKey+'|parcel-damage-v2|'+shaderCutoff;
+   mat.needsUpdate=true;
+-  clones.set(original,mat);
++  cache.set(original,mat);
+   return mat;
+  }
+  model.traverse(node=>{
+   if(!node.isMesh||!node.material)return;
+   originals.set(node,node.material);
+-  node.material=Array.isArray(node.material)?node.material.map(patch):patch(node.material);
++  const tagged=progressive&&!!node.geometry?.getAttribute?.('parcelGlazing');
++  node.material=Array.isArray(node.material)?node.material.map(mat=>patch(mat,tagged)):patch(node.material,tagged);
+  });
+  function sample(point){
+   if(disposed||!point||![point.x,point.y,point.z].every(Number.isFinite))return 0;
+@@ -62,6 +75,7 @@ export function createParcelDamageMask(T,model,bounds){
+   return data[(z*ny+y)*nx+x]/255;
+  }
+  function stamp(point,radius,strength=1){
++  openedMasonry=false;
+   if(disposed||!Number.isFinite(radius)||radius<=0||!Number.isFinite(strength)||strength<=0||
+    !point||![point.x,point.y,point.z].every(Number.isFinite))return false;
+   const r=Math.min(4.2,Math.max(.65,radius*.55))*Math.min(1,Math.max(.45,Math.sqrt(Math.max(0,strength))));
+@@ -82,18 +96,25 @@ export function createParcelDamageMask(T,model,bounds){
+    const edge=r*(.92+.12*Math.sin(dx*3.7+dy*2.9+dz*4.1));
+    const t=1-Math.hypot(dx,dy,dz)/edge;
+    if(t<=0)continue;
+-   const value=Math.min(255,Math.round(t*440));
+-   if(value>data[idx]){data[idx]=value;changed=true;}
++   const previous=data[idx];
++   const value=progressive
++    ?Math.min(255,previous+Math.round(t*Math.min(224,Math.sqrt(strength)*158)))
++    :Math.min(255,Math.round(t*440));
++   if(value>previous){
++    data[idx]=value;changed=true;
++    if(previous/255<=PARCEL_MASONRY_OPEN&&value/255>PARCEL_MASONRY_OPEN)openedMasonry=true;
++   }
+     }
+    }
+   }
+   if(changed){strikes++;texture.needsUpdate=true;textureUpdates++;}else unchangedStamps++;
+   return changed;
+  }
+- return {stamp,sample,strikes:()=>strikes,stats:()=>({strikes,unchangedStamps,textureUpdates,textureBytes:data.byteLength}),byteLength:data.byteLength,dispose(){
++ return {stamp,sample,openedMasonry:()=>openedMasonry,strikes:()=>strikes,stats:()=>({strikes,unchangedStamps,textureUpdates,textureBytes:data.byteLength}),byteLength:data.byteLength,dispose(){
+   if(disposed)return;disposed=true;
+   for(const [node,original] of originals)node.material=original;
+   for(const mat of clones.values())mat.dispose();
+-  texture.dispose();originals.clear();clones.clear();
++  for(const mat of taggedClones.values())mat.dispose();
++  texture.dispose();originals.clear();clones.clear();taggedClones.clear();
+  }};
+ }
+diff --git a/src/rendering/park13-breach.js b/src/rendering/park13-breach.js
+index ea8f6bf..46246dd 100644
+--- a/src/rendering/park13-breach.js
++++ b/src/rendering/park13-breach.js
+@@ -1,3 +1,6 @@
++import { interiorProfile } from '../simulation/interior-profiles.js';
++import { intersectionArea } from '../../broad-street/park13-integration/park13-polygon-overlap.mjs';
++
+ // Damage-only shell mesh. Intact parcels continue using the pinned material
+ // batches. Cut surface triangles around impact sites, retaining polygon holes.
+ export function buildPark13Breach(T,owner,deform){
+@@ -10,18 +13,19 @@ export function buildPark13Breach(T,owner,deform){
+  // the actual rendered shell still supplies the authoritative triangle tracer.
+  // Enlarge only the early/small hit aperture; preserve the previously tested
+  // larger-hit radius so thin terminal-stage shells retain real collision contact.
+- const radius=p=>p.radius*(owner.t01?(p.budget<=.050001?Math.min(.94,.58+Math.sqrt(p.budget)*.92):Math.min(.90,.44+Math.sqrt(p.budget)*.95)):Math.min(.75,.30+Math.sqrt(p.budget)*.8));
++ const radius=p=>p.radius*(owner.t01?(p.budget<=.050001?Math.min(.94,.58+Math.sqrt(p.budget)*.92):Math.min(.90,.44+Math.sqrt(p.budget)*.95)):Math.min(.88,.25+Math.sqrt(p.budget)*.9));
+  const deformed=v=>[v[0],deform(v[1],v[0],v[2]),v[2]];
+  function emit(a,b,c,tint,rendered=null){
+   color.setHex(tint);
+   for(const v of rendered??[a,b,c].map(deformed)){positions.push(...v);colors.push(color.r,color.g,color.b);}
+  }
+- function cut(a,b,c,tint,depth=0,rendered=[a,b,c].map(deformed)){
++ function cut(a,b,c,tint,depth=0,rendered=[a,b,c].map(deformed),openingRadius=radius){
+   // Interpolate transformed vertices on original triangle planes. Adjacent
+   // triangles then share the same straight edge even with uneven subdivision.
+   // Prune far triangles using conservative axis bounds before subdividing.
+   const tri=[a,b,c],near=sites.filter(p=>{
+-   const r=radius(p);
++   const r=openingRadius(p);
++   if(r===0)return false;
+    return [p.x,p.y,p.z].every((v,i)=>{
+     const span=i===1?r/.8:r,lo=Math.min(a[i],b[i],c[i]),hi=Math.max(a[i],b[i],c[i]);
+     return v>=lo-span&&v<=hi+span;
+@@ -33,10 +37,10 @@ export function buildPark13Breach(T,owner,deform){
+   if(depth<10&&edges[i]>.95){
+    const u=tri[i],v=tri[(i+1)%3],w=tri[(i+2)%3],m=u.map((n,j)=>(n+v[j])*.5);
+    const ru=rendered[i],rv=rendered[(i+1)%3],rw=rendered[(i+2)%3],rm=ru.map((n,j)=>(n+rv[j])*.5);
+-   cut(u,m,w,tint,depth+1,[ru,rm,rw]);cut(m,v,w,tint,depth+1,[rm,rv,rw]);return;
++   cut(u,m,w,tint,depth+1,[ru,rm,rw],openingRadius);cut(m,v,w,tint,depth+1,[rm,rv,rw],openingRadius);return;
+   }
+   const center=a.map((n,j)=>(n+b[j]+c[j])/3);
+-  if(near.some(p=>dist(center,p)<radius(p))){removed++;return;}
++  if(near.some(p=>dist(center,p)<openingRadius(p))){removed++;return;}
+   emit(a,b,c,tint,rendered);
+  }
+  if(damage>=1||!sites.length)return null;
+@@ -65,10 +69,11 @@ export function buildPark13Breach(T,owner,deform){
+   if(removed===prior){positions.length=offset;colors.length=offset;continue;}
+   clippedDetails.add(detail);reliefRemoved+=removed-prior;
+  }
+- // Illustrative floor decks only for residential-scale footprints. Do not
+- // invent a generic residential floor stack in churches/campus/auditoria.
++ // The original T01 demonstrations retain their paired authored bay adapter.
++ // Other parcels use schematic decks and partitions constrained to the surveyed footprint.
+  const w=owner.collision.w,d=owner.collision.d;
+- if(Math.min(w,d)>=2.4&&Math.min(w,d)<=9.5&&Math.max(w,d)>=5&&height>=4.5&&height<=14.5){
++ const legacyDecks=owner.t01&&Math.min(w,d)>=2.4&&Math.min(w,d)<=9.5&&Math.max(w,d)>=5&&height>=4.5&&height<=14.5;
++ if(legacyDecks){
+   const floors=Math.max(2,Math.min(4,Math.round(height/3.35)));
+   for(const poly of owner.record.polys){
+    const rings=poly.map(r=>{const pts=r.map(([x,z])=>new T.Vector2(x,z));if(pts.length>1&&pts[0].equals(pts.at(-1)))pts.pop();return pts;});
+@@ -84,7 +89,68 @@ export function buildPark13Breach(T,owner,deform){
+    }
+   }
+  }
+- return {positions,colors,removed:shellRemoved,reliefRemoved,clippedDetails,interiorTriangles};
++ let collisionEnd=positions.length,missingDeckTriangles=0,profile=null;
++ if(!owner.t01&&owner.record.polys?.length){
++  profile=interiorProfile({id:owner.id?.replace(/^park13-/,''),name:owner.record.name??owner.record.address,w,d,h:height,stories:Math.min(12,Math.round(height/3.4))});
++  const storey=height/profile.stories;
++  const floorOpening=p=>damage>=.28&&p.budget>=.065?radius(p)*.86:0;
++  for(const poly of owner.record.polys){
++   const rings=poly.map(r=>r.map(([x,z])=>new T.Vector2(x,z)));
++   const faces=T.ShapeUtils.triangulateShape(rings[0],rings.slice(1)),vertices=rings.flat();
++   for(let floor=1;floor<profile.stories;floor++){
++    const y=floor*storey;
++    if(!sites.some(p=>Math.abs(y-p.y)<=p.radius+storey))continue;
++    const start=positions.length,prior=removed;
++    for(const face of faces){
++     const tri=face.map(i=>[vertices[i].x,y,vertices[i].y]);
++     cut(...tri,profile.kind==='residential'?0x82674c:0xb0a69a,0,tri,floorOpening);
++    }
++    missingDeckTriangles+=removed-prior;
++    interiorTriangles+=(positions.length-start)/9;
++   }
++  }
++  collisionEnd=positions.length;
++  const structuralStart=positions.length;
++  for(const poly of owner.record.polys){
++   const xs=poly[0].map(v=>v[0]),zs=poly[0].map(v=>v[1]);
++   const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
++   const cx=(x0+x1)/2,cz=(z0+z1)/2,span=x1-x0,depth=z1-z0;
++   if(span<2||depth<2)continue;
++   for(let f=0;f<profile.stories;f++){
++    const floor=f*storey,top=floor+storey-.20;
++    if(top-floor<1.2||!sites.some(p=>p.y>=floor-p.radius&&p.y<=top+p.radius))continue;
++    const residence=profile.kind==='residential'||profile.kind==='residence-hall';
++    const openHall=['retail','restaurant','commercial-open','assembly','worship'].includes(profile.kind);
++    // An open doorway in each residential partition preserves through views.
++    // Open-plan uses retain their ground-floor sales or assembly space.
++    if(!openHall){
++     const half=Math.min(span*.32,3.6),door=Math.min(.48,half*.45);
++     for(const side of [-1,1]){
++      const xa=cx+side*door,xb=cx+side*half;
++      roomBox(Math.min(xa,xb),Math.max(xa,xb),cz-.08,cz+.08,floor+.17,top,0xb8ab99);
++     }
++    }
++    if(!residence||openHall)for(const side of [-1,1]){
++     const x=cx+span*.23*side,width=Math.min(.48,span*.08);
++     roomBox(x-width/2,x+width/2,cz-width/2,cz+width/2,floor+.12,top,0x8b8175);
++    }
++   }
++   function roomBox(xa,xb,za,zb,ya,yb,tint){
++    const ring=[[xa,za],[xb,za],[xb,zb],[xa,zb],[xa,za]];
++    const area=(xb-xa)*(zb-za);
++    if(intersectionArea([[ring]],[poly])<area-1e-6)return;
++    const center=[(xa+xb)/2,(ya+yb)/2,(za+zb)/2];
++    if(sites.some(p=>dist(center,p)<floorOpening(p)*.74))return;
++    const corners=Array.from({length:8},(_,i)=>[(i&1)?xb:xa,(i&2)?yb:ya,(i&4)?zb:za]);
++    for(const [a,b,c,d] of [[0,2,3,1],[4,5,7,6],[0,1,5,4],[2,6,7,3],[0,4,6,2],[1,3,7,5]]){
++     const tri=[corners[a],corners[b],corners[c]],other=[corners[a],corners[c],corners[d]];
++     emit(...tri,tint,tri);emit(...other,tint,other);
++    }
++   }
++  }
++  interiorTriangles+=(positions.length-structuralStart)/9;
++ }
++ return {positions,colors,removed:shellRemoved,reliefRemoved,clippedDetails,interiorTriangles,collisionEnd,missingDeckTriangles,profile:profile?.kind??(owner.t01?'t01-source-bay':null)};
+ }
+ 
+ 
+diff --git a/src/rendering/park13-expansion.js b/src/rendering/park13-expansion.js
+index 3ffa23e..be6bdac 100644
+--- a/src/rendering/park13-expansion.js
++++ b/src/rendering/park13-expansion.js
+@@ -6,6 +6,7 @@ import {buildPark13Breach,createPark13BreachTracer} from './park13-breach.js';
+ import {renderPark13Record} from '../../broad-street/park13-integration/park13-background.mjs';
+ import {VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z} from '../simulation/viewer-parcels.js';
+ import {roads as districtRoads} from '../../broad-street/district.js';
++import {collapseAtIntegrity} from '../simulation/legacy-building-damage.js';
+ export const SOURCE_COMMIT='8c101b70d6771ac50a0a9f7dc70af6696ff94f9e';
+ const FILES=['park13-GIS-precise-20261127.json','park13-southern-20261127.json','park13-public-realm-20261127.json','park13-southern-realm-full-20261127.json','park13-diamond-seam-20261127.json','park13-campus-links-20261127.json'];
+ export async function loadPark13Expansion(fetcher=fetch){
+@@ -410,7 +411,15 @@ export function createPark13Expansion(T,data,{onOwnerCommitted=null,t01Destructi
+  const pendingPresentation=new Set();
+  // Bound decorative boxes below the worst-case roof: same cap/hinge and maximum
+  // possible dent from the authoritative deformation, without inventing supports.
+- function publishPresentation(){if(!onOwnerCommitted||breachBatchDepth)return;for(const id of pendingPresentation){const o=owners.get(id),h=o.record.height,d=o.damage,cap=h*(1-.75*d),hinge=Math.max(0,cap-h*.28),dent=h*.24*o.impacts.reduce((s,p)=>s+p.budget,0);const ceiling=o.ruinProfile?t01RuinCeiling(h,d):d===1?0:d===0?h:Math.max(0,cap-Math.min(dent,Math.max(0,cap-hinge)*.8));onOwnerCommitted(ownerState(id),ceiling);}pendingPresentation.clear();}
++ function publishPresentation(){
++  if(!onOwnerCommitted||breachBatchDepth)return;
++  for(const id of pendingPresentation){
++   const o=owners.get(id),h=o.record.height,d=o.damage;
++   const ceiling=d===1?0:o.ruinProfile?t01RuinCeiling(h,d):o.collision.h;
++   onOwnerCommitted(ownerState(id),ceiling);
++  }
++  pendingPresentation.clear();
++ }
+  // Cache flat normals from the exact float32 positions used for collision
+  // and rendering. Unchanged parcels never recompute their normals.
+  function prepareBreach(b){
+@@ -451,17 +460,21 @@ export function createPark13Expansion(T,data,{onOwnerCommitted=null,t01Destructi
+   // Explicit active bounds keep raycasting and frustum culling correct.
+   g.boundingBox=bounds;g.boundingSphere=bounds.getBoundingSphere(new T.Sphere());
+  }
+- function setDamage(id,value){const o=owners.get(id);if(!o||!Number.isFinite(value))return false;const d=Math.max(0,Math.min(1,value));if(d===o.damage)return true;
++ function setDamage(id,value){const o=owners.get(id);if(!o||!Number.isFinite(value))return false;const d=collapseAtIntegrity(value);if(d===o.damage)return true;
+   if(d===0){o.impacts.length=0;fragments.clearOwner(id);}
+   rubble.set(o.record,d===1,d);
+-  o.damage=d;const h=d===1?.025:o.ruinProfile?1-.12*d:1-.75*d;o.collision.damage=d;o.collision.h=o.record.height*h;
+   const height=o.record.height;
+-  const deform=(y,x,z)=>o.ruinProfile?t01RuinHeight(y,x,z,height,d,o.ruinProfile,o.impacts[0]):park13DamageHeight(y,x,z,height,d,o.impacts);
++  const localized=d>0&&d<1&&!o.ruinProfile&&o.impacts.length>0;
++  const h=d===1?.025:localized?1:o.ruinProfile?1-.12*d:1-.75*d;
++  o.damage=d;o.collision.damage=d;o.collision.h=height*h;
++  const deform=localized?y=>y:(y,x,z)=>o.ruinProfile?t01RuinHeight(y,x,z,height,d,o.ruinProfile,o.impacts[0]):park13DamageHeight(y,x,z,height,d,o.impacts);
+   const breach=buildPark13Breach(T,o,deform),hadBreach=breaches.has(id);
+   if(breach){
+    prepareBreach(breach);breaches.set(id,breach);
+    if(o.ruinProfile){let top=0;for(let i=1;i<breach.positions.length;i+=3)top=Math.max(top,breach.positions[i]);o.collision.h=top;}
+-   o.collision.traceBreach=createPark13BreachTracer(breach.positions,VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z);
++   // Keep collision admission on the rendered shell and decks. Schematic
++   // interior partitions are visual and do not add hit owners.
++   o.collision.traceBreach=createPark13BreachTracer(breach.positions.subarray(0,breach.collisionEnd),VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z);
+   }else{
+    breaches.delete(id);delete o.collision.traceBreach;
+   }
+@@ -520,15 +533,18 @@ export function createPark13Expansion(T,data,{onOwnerCommitted=null,t01Destructi
+   finally{breachBatchDepth--;if(!breachBatchDepth&&breachDirty)syncBreaches();publishPresentation();}
+  }
+  function restore(){batchDamage(()=>{for(const id of [...changed])setDamage(id,0);fragments.clear();rubble.clear();});}
+- function ownerState(id){const o=owners.get(id);if(!o)return null;return {id:o.id,collisionId:o.collision.id,ownerStable:collisionParcels.includes(o.collision),damage:o.damage,collisionDamage:o.collision.damage,height:o.collision.h,proxy:o.damage>=1?'terminal-disabled':o.collision.traceBreach?'breach-triangles':'intact-prism',impacts:o.impacts.length,fragments:fragments.countOwner(id),rubble:rubble.describe(id)};}
++ function ownerState(id){const o=owners.get(id);if(!o)return null;const breach=breaches.get(id);return {id:o.id,collisionId:o.collision.id,ownerStable:collisionParcels.includes(o.collision),damage:o.damage,collisionDamage:o.collision.damage,height:o.collision.h,proxy:o.damage>=1?'terminal-disabled':o.collision.traceBreach?'breach-triangles':'intact-prism',impacts:o.impacts.length,fragments:fragments.countOwner(id),interiorProfile:breach?.profile??null,interiorTriangles:breach?.interiorTriangles??0,missingDeckTriangles:breach?.missingDeckTriangles??0,rubble:rubble.describe(id)};}
+  function repairOwner(id){return setDamage(id,0);}
+  function inside(r,x,z){let hit=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [a,b]=r[i],[c,e]=r[j];if((b>z)!==(e>z)&&x<(c-a)*(z-b)/(e-b)+a)hit=!hit;}return hit;}
+  function targetAt(x,z){if(!Number.isFinite(x)||!Number.isFinite(z))return null;const lx=x-VIEWER_TO_GAME_X,lz=z-VIEWER_TO_GAME_Z;for(const o of owners.values()){if(o.damage>=1)continue;const r=o.record;if(r.polys.some(p=>inside(p[0],lx,lz)&&!p.slice(1).some(h=>inside(h,lx,lz))))return {id:o.id,x,z,y:o.collision.h,damage:o.damage};}return null;}
+  function strikeTarget(id,strength,point=null,physicalBudget=null){const o=owners.get(id);if(!o||!Number.isFinite(strength)||strength<=0||o.damage>=1)return false;
+   const budget=Math.min(1-o.damage,physicalBudget??Math.min(.15,strength*.15));
+-  if(budget<=0)return false;
++  if(!Number.isFinite(budget)||budget<=0)return false;
+   if(point&&[point.x,point.y,point.z].every(Number.isFinite)){
+-   o.impacts.push({x:point.x-VIEWER_TO_GAME_X,y:Math.max(0,Math.min(o.record.height,point.y)),z:point.z-VIEWER_TO_GAME_Z,radius:Math.max(2.5,Math.min(9,Math.max(o.collision.w,o.collision.d)*.32)),budget});
++   const site={x:point.x-VIEWER_TO_GAME_X,y:Math.max(0,Math.min(o.record.height,point.y)),z:point.z-VIEWER_TO_GAME_Z,radius:Math.max(2.5,Math.min(9,Math.max(o.collision.w,o.collision.d)*.32)),budget};
++   const prior=!o.t01&&o.impacts.find(p=>Math.hypot(p.x-site.x,p.y-site.y,p.z-site.z)<=.65);
++   if(prior)prior.budget=Math.min(.8,prior.budget+budget);
++   else o.impacts.push(site);
+    if(o.impacts.length>32)o.impacts.shift();
+   }
+   const applied=setDamage(id,o.damage+budget);
+diff --git a/src/rendering/park13-fragments.js b/src/rendering/park13-fragments.js
+index fd08ec8..f1bce88 100644
+--- a/src/rendering/park13-fragments.js
++++ b/src/rendering/park13-fragments.js
+@@ -1,39 +1,63 @@
+ // Bounded, shared structural-fragment pool. Local coordinates relative to
+ // the Park13 layer root; fixed-step simulation, no per-piece scene objects.
++import { integrateFragment } from '../simulation/structural-dynamics.js';
++
+ export function createPark13Fragments(T,capacity=256){
+- const geometry=new T.BoxGeometry(1,1,1);
++ const geometry=new T.BoxGeometry(1,1,1,2,2,2);
++ const points=geometry.attributes.position;
++ for(let i=0;i<points.count;i++){
++  const x=points.getX(i),y=points.getY(i),z=points.getZ(i);
++  const chip=.075*Math.sin(19*x+31*y+47*z);
++  points.setXYZ(i,x+chip,y-chip*.6,z+chip*.5);
++ }
++ geometry.computeVertexNormals();
+  const material=new T.MeshStandardMaterial({color:0xffffff,roughness:1});
+  const mesh=new T.InstancedMesh(geometry,material,capacity);
+  mesh.name='Park13 pooled structural fragments';mesh.count=0;mesh.visible=false;
+  // Pooled moving instances cannot safely use a stale static bound.
+  mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+- const slots=Array.from({length:capacity},()=>({x:0,y:0,z:0,vx:0,vy:0,vz:0,rx:0,ry:0,rz:0,spin:0,s:0,age:0,life:0,color:0}));
++ const slots=Array.from({length:capacity},()=>({
++  position:new T.Vector3(),velocity:new T.Vector3(),rotation:new T.Euler(),
++  spin:new T.Vector3(),size:new T.Vector3(),age:0,life:0,color:0,colorDirty:false
++ }));
+  const dummy=new T.Object3D(),tint=new T.Color();
+  let count=0,serial=0,spawned=0,evicted=0;
+  function hash(n){n=Math.imul(n^n>>>16,0x45d9f3b);n=Math.imul(n^n>>>16,0x45d9f3b);return ((n^n>>>16)>>>0)/4294967296;}
+  function sync(){
+   for(let i=0;i<count;i++){
+-   const p=slots[i];dummy.position.set(p.x,p.y,p.z);dummy.rotation.set(p.rx,p.ry,p.rz);
+-   dummy.scale.set(p.s,p.s*.58,p.s*.78);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+-   tint.setHex(p.color);mesh.setColorAt(i,tint);
++   const p=slots[i];dummy.position.copy(p.position);dummy.rotation.copy(p.rotation);
++   dummy.scale.copy(p.size);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
++   if(p.colorDirty){
++    mesh.setColorAt(i,tint.setHex(p.color));mesh.instanceColor.addUpdateRange(i*3,3);
++    mesh.instanceColor.needsUpdate=true;p.colorDirty=false;
++   }
+   }
+   mesh.count=count;mesh.visible=count>0;
+-  mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
++  if(count){
++   mesh.instanceMatrix.clearUpdateRanges();mesh.instanceMatrix.addUpdateRange(0,count*16);
++   mesh.instanceMatrix.needsUpdate=true;
++  }
+  }
+  function spawn(x,y,z,budget,color=0x95745c,ownerId=null){
+   if(![x,y,z,budget].every(Number.isFinite)||budget<=0)return 0;
+   const n=Math.min(24,Math.max(4,Math.ceil(budget*110)));
+   for(let i=0;i<n;i++){
+-   const key=++serial,rand=j=>hash(key*19+j),angle=rand(1)*Math.PI*2,speed=1.2+rand(2)*3.4;
++   const key=++serial,rand=j=>hash(key*19+j),angle=rand(1)*Math.PI*2;
++   const beam=i===0&&budget>=.13,slab=i%5===0||beam;
++   const speed=(beam?.48:1.4)+rand(2)*(beam?1.25:3);
+    let p;if(count<capacity)p=slots[count++];else{
+     // Replace the oldest normalized lifetime, retaining a hard memory bound.
+     let oldest=0;for(let j=1;j<count;j++)if(slots[j].age/slots[j].life>slots[oldest].age/slots[oldest].life)oldest=j;
+     p=slots[oldest];evicted++;
+    }
+-   Object.assign(p,{x:x+(rand(3)-.5)*.7,y:Math.max(.3,y)+(rand(4)-.5)*.3,z:z+(rand(5)-.5)*.7,
+-    vx:Math.cos(angle)*speed,vy:1.0+rand(6)*3.0,vz:Math.sin(angle)*speed,
+-    rx:rand(7)*6,ry:rand(8)*6,rz:rand(9)*6,spin:2+rand(10)*4,
+-    s:.18+rand(11)*.55,age:0,life:3.2+rand(12)*2.0,color,ownerId});
++   const span=beam?1.1+Math.min(1.1,budget*2):.18+rand(11)*.60;
++   p.position.set(x+(rand(3)-.5)*.7,Math.max(.3,y)+(rand(4)-.5)*.3,z+(rand(5)-.5)*.7);
++   p.velocity.set(Math.cos(angle)*speed,beam?-.45:rand(6)*2.7,Math.sin(angle)*speed);
++   p.rotation.set((rand(7)-.5)*.55,rand(8)*6,(rand(9)-.5)*.5);
++   const turn=(beam?.8:3.4)*rand(10);
++   p.spin.set(turn,turn*.83,-turn*.61);
++   p.size.set(span,span*(slab?.23:.63),span*(beam?.58:.89));
++   Object.assign(p,{age:0,life:4.1+rand(12)*2.4,color,ownerId,colorDirty:true});
+    spawned++;
+   }
+   sync();return n;
+@@ -43,17 +67,17 @@ export function createPark13Fragments(T,capacity=256){
+   dt=Math.min(.1,dt);
+   for(let i=count-1;i>=0;i--){
+    const p=slots[i];p.age+=dt;
+-   if(p.age>=p.life){const last=--count;slots[i]=slots[last];slots[last]=p;continue;}
+-   p.vy-=9.81*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
+-   p.rx+=p.spin*dt;p.rz+=p.spin*.7*dt;
+-   const ground=p.s*.38;
+-   if(p.y<=ground){p.y=ground;p.vy=Math.abs(p.vy)*.22;p.vx*=.66;p.vz*=.66;p.spin*=.5;
+-    if(p.vy<.5)p.vy=0;}
++   const resting=integrateFragment(p,dt);
++   if(p.age>=p.life||resting&&p.age>=1.4)remove(i);
+   }
+   sync();
+  }
+  function clear(){count=0;mesh.count=0;mesh.visible=false;serial=0;spawned=0;evicted=0;}
+  function countOwner(id){let n=0;for(let i=0;i<count;i++)if(slots[i].ownerId===id)n++;return n;}
+- function clearOwner(id){for(let i=count-1;i>=0;i--)if(slots[i].ownerId===id){const last=--count,p=slots[i];slots[i]=slots[last];slots[last]=p;}sync();}
++ function remove(i){
++  const last=--count,p=slots[i];slots[i]=slots[last];slots[last]=p;
++  if(i<last)slots[i].colorDirty=true;
++ }
++ function clearOwner(id){for(let i=count-1;i>=0;i--)if(slots[i].ownerId===id)remove(i);sync();}
+  return {mesh,spawn,update,clear,countOwner,clearOwner,stats:()=>({active:count,capacity,spawned,evicted,drawObjects:count?1:0})};
+ }
+diff --git a/src/rendering/structural-city.js b/src/rendering/structural-city.js
+index a392af8..4f06cd4 100644
+--- a/src/rendering/structural-city.js
++++ b/src/rendering/structural-city.js
+@@ -112,7 +112,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+  }
+  function addBuilding(o){
+   if(finalized)throw Error('Buildings must be registered before finalize');
+-  const b={...o,damage:0,pressure:0,parts:[],sections:[],windows:[],collapseClock:0,supportRevision:0,stories:o.stories||3};b.front=o.z+o.d*.5;
++  const b={...o,damage:0,pressure:0,parts:[],sections:[],windows:[],collapseClock:0,supportRevision:0,stories:o.stories||3};b.front=o.z+(o.streetFacingZ??1)*o.d*.5;
+   if(o.school)b.layer='school';
+   else if(o.background)b.layer=(o.z<-95?'backFar':o.z<-63?'backMid':'backNear');
+   else b.layer='front';
+@@ -122,7 +122,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+   if(o.viewerParcel){
+    b.structuralDetached=0;
+    b.hideIntactGeometry=true;
+-   b.exposedFloors=new Set();
++   b.exposedInteriorParts=new Set();
+    const thick=.24;
+    addPart(b,'foundation','concrete',b.x,.07,b.z,b.w,.14,b.d);
+    for(let floor=0;floor<b.stories;floor++){
+@@ -373,7 +373,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+   if(track&&finalized)dirtyPresentation?.add(p);
+   const {mesh,broken}=p.bucket;
+   const detached=p.state==='falling'||p.state==='settled';
+-  const exposedInterior=p.building.viewerParcel&&p.interiorFits&&p.building.exposedFloors?.has(p.floor)&&['slab','column','partition','furniture'].includes(p.type);
++  const exposedInterior=p.building.exposedInteriorParts?.has(p);
+   const hidden=p.building.hideIntactGeometry&&!detached&&((p.building.viewerParcel&&!exposedInterior)||(!p.building.viewerParcel&&['wall','facade','column','foundation','roof','frame','window'].includes(p.type)));
+   const attached=p.state==='attached'&&!hidden;
+   if(attached||detached){
+@@ -414,14 +414,18 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+   return true;
+  }
+  function exposeInterior(b,point,radius){
+-  if(!b?.viewerParcel||!b.exposedFloors||!Number.isFinite(point.y))return 0;
++  const exposed=b?.exposedInteriorParts;
++  if(!exposed||![point?.x,point?.y,point?.z,radius].every(Number.isFinite)||radius<=0)return 0;
+   const r=Math.min(2.5,Math.max(.5,radius*.45));
+   const min=Math.max(0,Math.floor((point.y-r)/b.floorHeight));
+   const max=Math.min(b.stories-1,Math.floor((point.y+r)/b.floorHeight));
+   let added=0;
+-  for(let floor=min;floor<=max;floor++)if(!b.exposedFloors.has(floor)){
+-   b.exposedFloors.add(floor);added++;
+-   for(const p of b.parts)if(p.floor===floor&&p.state==='attached'&&p.interiorFits&&['slab','column','partition','furniture'].includes(p.type))write(p);
++  const reach=Math.min(7,Math.max(3,radius*1.1));
++  for(const p of b.parts){
++   if(p.floor<min||p.floor>max||p.state!=='attached'||!p.interiorFits||exposed.has(p)||
++    !['slab','column','partition','furniture'].includes(p.type)||
++    distanceToBox({x:point.x,y:p.position.y,z:point.z},p)>reach)continue;
++   exposed.add(p);added++;write(p);
+   }
+   return added;
+  }
+@@ -618,7 +622,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+   dustMesh.instanceMatrix.needsUpdate=true;
+   for(const b of buildings){
+    b.damage=0;b.pressure=0;b.collapseClock=0;b.supportRevision=0;b.fullCollapseReconciled=false;
+-   b.structuralDetached=0;b.fallenFloors?.clear();b.exposedFloors?.clear();
++   b.structuralDetached=0;b.fallenFloors?.clear();b.exposedInteriorParts?.clear();
+    b.fireDamage=0;b.radiantHeat=0;b.nextFireDamageAt=0;b.fireCollapsed=false;b.roofBreached=false;
+   }
+   const rewritten=dirtyPresentation?.size??parts.length;
+diff --git a/src/rendering/viewer-building-fit.js b/src/rendering/viewer-building-fit.js
+index 8498037..95635a3 100644
+--- a/src/rendering/viewer-building-fit.js
++++ b/src/rendering/viewer-building-fit.js
+@@ -5,6 +5,11 @@ import { renderBereanRose } from '../../broad-street/landmark-fidelity-21.mjs';
+ import { VIEWER_TO_GAME_X, VIEWER_TO_GAME_Z } from '../simulation/viewer-parcels.js';
+ 
+ const masonry = new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
++// The Viewer authors most glazing as opaque color panels. Preserve their
++// explicit source palette in the merged parcel without splitting extra draws.
++const viewerGlazingColors=new Set([
++  0x465960,0x526875,0x536970,0x53747f,0x546e78,0x536d75,0x4c666c
++]);
+ 
+ // Bake opaque relief into one mesh per parcel. Keep signs, transparent
+ // glazing, and textured materials as authored. All pieces retain source coordinates.
+@@ -24,7 +29,7 @@ export function cloneIndexedRelief(source){
+   return geometry;
+ }
+ 
+-export function batchOpaqueRelief(group,{preserveNamed=false}={}) {
++export function batchOpaqueRelief(group,{preserveNamed=false,parcelGlazing=false}={}) {
+   group.updateMatrixWorld(true);
+   const geometries=[];
+   const matrix=new THREE.Matrix4(), transform=new THREE.Matrix4();
+@@ -44,6 +49,11 @@ export function batchOpaqueRelief(group,{preserveNamed=false}={}) {
+       const color=new Float32Array(geo.attributes.position.count*3);
+       for(let j=0;j<color.length;j+=3)material.color.toArray(color,j);
+       geo.setAttribute('color',new THREE.BufferAttribute(color,3));
++      if(parcelGlazing){
++        const glazing=new Uint8Array(geo.attributes.position.count);
++        if(material.userData.parcelGlazing===true||viewerGlazingColors.has(material.color.getHex()))glazing.fill(1);
++        geo.setAttribute('parcelGlazing',new THREE.BufferAttribute(glazing,1));
++      }
+       geometries.push(geo);
+     }
+     group.remove(object);
+@@ -64,7 +74,7 @@ export function makeViewerBuilding(target) {
+     const offset=(13.5+1.78)*Math.SQRT1_2;
+     renderBereanRose(THREE,model,{x:row.x+offset,y:9.9,z:row.front-16.1+offset,angle:Math.PI/4});
+   }
+-  batchOpaqueRelief(model);
++  batchOpaqueRelief(model,{parcelGlazing:true});
+   model.position.set(VIEWER_TO_GAME_X,0,VIEWER_TO_GAME_Z);
+   model.updateMatrixWorld(true);
+   model.matrixAutoUpdate=false;
+diff --git a/src/rendering/viewer-city-models.js b/src/rendering/viewer-city-models.js
+index 9e4169a..dd8b274 100644
+--- a/src/rendering/viewer-city-models.js
++++ b/src/rendering/viewer-city-models.js
+@@ -36,12 +36,12 @@ export function createParcelRenderCuller(T,entries) {
+  return {render,stats:()=>({...stats})};
+ }
+ 
+-export function createViewerCityModels(scene,city,{onStructuralSection=null}={}) {
++export function createViewerCityModels(scene,city,{onStructuralSection=null,makeBuilding=makeViewerBuilding,targets=city.buildings}={}) {
+   const root=new THREE.Group();
+   root.name='Broad Street Viewer buildings';
+   scene.add(root);
+-  const entries=city.buildings.filter(b=>b.viewerParcel).map(targetBuilding=>{
+-    const b=targetBuilding,{model,bounds}=makeViewerBuilding(b);
++  const entries=targets.filter(b=>b.viewerParcel).map(targetBuilding=>{
++    const b=targetBuilding,{model,bounds,architectureSource='Broad Street Viewer'}=makeBuilding(b);
+     const def={id:b.id,name:b.name,address:b.name,gameBuilding:b.name,frontWidth:b.w,
+       position:[b.x,0,b.front],isChurch:b.id==='1005656'};
+     root.add(model);
+@@ -55,7 +55,7 @@ export function createViewerCityModels(scene,city,{onStructuralSection=null}={})
+     // A small safety margin absorbs floating-point and bounds-edge variation.
+     const renderCull=staticOnly?{model,bounds:bounds.clone().expandByScalar(.5),objects,shadowNeutral}:null;
+     return {def,targetBuilding,model,renderCull,loaded:true,damage:0,
+-      anchor:new THREE.Vector3(b.x,0,b.z),architectureSource:'Broad Street Viewer',
++      anchor:new THREE.Vector3(b.x,0,b.z),architectureSource,
+       worldBounds:{minX:bounds.min.x,maxX:bounds.max.x,minY:bounds.min.y,maxY:bounds.max.y,minZ:bounds.min.z,maxZ:bounds.max.z}};
+   });
+   const renderCuller=createParcelRenderCuller(THREE,entries);
+@@ -63,15 +63,15 @@ export function createViewerCityModels(scene,city,{onStructuralSection=null}={})
+   const findEntry=id=>byId.get(id)||entries.find(e=>e.def.address===id);
+   function clearImpactMask(e,{preserveHistory=false}={}){e.impactMask?.dispose();e.impactMask=null;if(!preserveHistory)e.impactHistory=[];}
+   function stampImpact(e,point,radius,strength){
+-    if(!e.impactMask)e.impactMask=createParcelDamageMask(THREE,e.model,e.worldBounds);
++    if(!e.impactMask)e.impactMask=createParcelDamageMask(THREE,e.model,e.worldBounds,{progressive:true});
+     if(e.impactMask.stamp(point,radius,strength)){
+       (e.impactHistory??=[]).push({point:{x:point.x,y:point.y,z:point.z},radius,strength});
+-      city.exposeInterior?.(e.targetBuilding,point,radius);
++      if(e.impactMask.openedMasonry())city.exposeInterior?.(e.targetBuilding,point,radius);
+     }
+   }
+   function rebindImpactMask(e){
+     if(e.damage>=1||!e.impactHistory?.length)return;
+-    e.impactMask=createParcelDamageMask(THREE,e.model,e.worldBounds);
++    e.impactMask=createParcelDamageMask(THREE,e.model,e.worldBounds,{progressive:true});
+     for(const strike of e.impactHistory)e.impactMask.stamp(strike.point,strike.radius,strike.strength);
+   }
+   function apply(entry,damage,repair=false) {
+@@ -110,6 +110,7 @@ export function createViewerCityModels(scene,city,{onStructuralSection=null}={})
+   function impactBuilding(id,point,radius=5,strength=1,ownsSweep=false,budget=null){
+     if(!point||![point.x,point.y,point.z,radius,strength].every(Number.isFinite)||radius<=0||strength<=0)return 0;
+     const e=findEntry(id);
++    if(budget!==null&&(!Number.isFinite(budget)||budget<=0))return 0;
+     // A penetrating meteor retains its original parcel owner. Never redirect
+     // damage to an adjacent footprint, even if geometry overlaps.
+     const containsContact=ownsSweep?touchesParcel:containsParcel;
+diff --git a/src/simulation/interior-profiles.js b/src/simulation/interior-profiles.js
+index d751119..e568d3d 100644
+--- a/src/simulation/interior-profiles.js
++++ b/src/simulation/interior-profiles.js
+@@ -11,6 +11,8 @@ export function interiorProfile(b){
+  if(id==='1005655'||/mcdonald|restaurant|cafe/.test(name))return {kind:'restaurant',stories:1,approximate:true};
+  if(RETAIL_IDS.has(id))return {kind:'retail',stories:1,approximate:true};
+  if(/shops|pharmacy|retail|autozone/.test(name))return {kind:'retail',stories,approximate:true};
++ if(/school|academy|college|institutional|university/.test(name)||b.kind==='institutional')return {kind:'institutional',stories,approximate:true};
++ if(b.kind==='commercial')return {kind:stories===1?'retail':'mixed-use',stories,approximate:true};
+  if(/residence hall|dormitory/.test(name))return {kind:'residence-hall',stories,approximate:true};
+  if(b.w<=10&&b.h>=6&&b.d>=7)return {kind:'residential',stories,approximate:true};
+  if(b.h<=6&&b.w>=10)return {kind:'commercial-open',stories:1,approximate:true};
+@@ -23,7 +25,7 @@ export function interiorFurnishings(b,profile){
+  const pieces=[],w=b.w,d=b.d,stories=profile.stories,sh=b.h/stories;
+  const add=(floor,type,mat,x,z,sx,sy,sz,base=0)=>{
+   if(sx<.12||sy<.1||sz<.12)return;
+-  pieces.push({floor,type,mat,x:b.x+x,y:floor*sh+.24+base+sy/2,z:b.z+z,w:sx,h:sy,d:sz});
++  pieces.push({floor,type,mat,x:b.x+x,y:floor*sh+.24+base+sy/2,z:b.z+z*(b.streetFacingZ??1),w:sx,h:sy,d:sz});
+  };
+  if(profile.kind==='worship'||profile.kind==='assembly'){
+   const church=profile.kind==='worship',seatW=Math.min(4.8,w*.31),rows=Math.max(2,Math.min(7,Math.floor(d/2.2)));
+@@ -37,14 +39,15 @@ export function interiorFurnishings(b,profile){
+   return pieces;
+  }
+  for(let f=0;f<stories;f++){
+-  if(profile.kind==='retail'){
++  if(profile.kind==='retail'||profile.kind==='mixed-use'&&f===0){
+    for(const side of [-1,1])for(const z of [-.25,.08,.30])add(f,'furniture','furniture',side*w*.22,d*z,Math.min(1.1,w*.13),Math.min(1.65,sh*.5),Math.min(3.8,d*.21));
+    add(f,'furniture','wood',0,d*.36,Math.min(3,w*.45),.9,.65);
+   }else if(profile.kind==='restaurant'){
+    for(const side of [-1,1])for(const z of [-.12,.12,.30])add(f,'furniture','wood',side*w*.23,d*z,Math.min(1.2,w*.2),.76,.8);
+    add(f,'furniture','furniture',0,-d*.32,Math.min(w*.58,6),1.0,.8);
+-  }else if(profile.kind==='residential'||profile.kind==='residence-hall'){
+-   add(f,'partition','plaster',0,-d*.12,Math.min(w*.72,5),Math.max(.9,sh-.5),.12);
++  }else if(profile.kind==='residential'||profile.kind==='residence-hall'||profile.kind==='mixed-use'||profile.kind==='institutional'){
++   const wall=Math.min(w*.72,5),door=Math.min(.9,wall*.31),side=(wall-door)/2;
++   for(const sign of [-1,1])add(f,'partition','plaster',sign*(door+side)/2,-d*.12,side,Math.max(.9,sh-.5),.12);
+    add(f,'furniture','wood',w*.17,d*.24,Math.min(1.6,w*.34),.72,.8);
+    add(f,'furniture','furniture',-w*.18,-d*.26,Math.min(1.4,w*.32),.45,Math.min(1.95,d*.2));
+    add(f,'furniture','wood',w*.23,-d*.30,.55,Math.min(1.35,sh*.45),.45);
+diff --git a/src/simulation/legacy-building-damage.js b/src/simulation/legacy-building-damage.js
+index 5ca1f8f..848f699 100644
+--- a/src/simulation/legacy-building-damage.js
++++ b/src/simulation/legacy-building-damage.js
+@@ -5,11 +5,19 @@ export function legacyMeteorBudget(size=1.8){
+  const n=Number.isFinite(size)?size:1.8;
+  return n<1.35?0:n<1.8?.10:n<3?.25:.50;
+ }
++// Full collapse is terminal only after the owner has lost more than 80%.
++// Tolerance keeps arithmetic such as .7 + .1 on the standing side.
++export const FULL_COLLAPSE_INTEGRITY=.20;
++export function collapseAtIntegrity(damage,remainingIntegrity=FULL_COLLAPSE_INTEGRITY){
++ if(!Number.isFinite(damage))return 0;
++ const bounded=Math.max(0,Math.min(1,damage));
++ return bounded>1-remainingIntegrity+1e-8?1:bounded;
++}
+ export function legacyDamageTarget(current,requested,terminal=false){
+  if(terminal)return 1;
+  const before=Number.isFinite(current)?Math.max(0,Math.min(1,current)):0;
+  const next=Math.max(before,Number.isFinite(requested)?Math.max(0,Math.min(1,requested)):before);
+- return next>=1-1e-8?1:next;
++ return collapseAtIntegrity(next);
+ }
+ export function legacyStructuralLimit(count,damage){
+  return Math.max(0,Math.min(count,Math.floor(count*Math.max(0,Math.min(1,damage))+1e-8)));
+diff --git a/tests/park13-integration-audit.mjs b/tests/park13-integration-audit.mjs
+index 8518167..6dad8dd 100644
+--- a/tests/park13-integration-audit.mjs
++++ b/tests/park13-integration-audit.mjs
+@@ -311,7 +311,7 @@ layer.restore();assert.equal(layer.stats().damaged,0);assert.deepEqual(arrays(),
+ assert.equal(layer.stats().architectureDrawObjects,80);
+ assert.equal(layer.targetAt(NaN,0),null);assert.equal(layer.targetAt(1e6,1e6),null);
+ let found=null;for(const r of expanded){const ring=r.polys[0][0];const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);for(let i=1;i<10&&!found;i++)for(let j=1;j<10&&!found;j++){const x=Math.min(...xs)+(Math.max(...xs)-Math.min(...xs))*i/10,z=Math.min(...zs)+(Math.max(...zs)-Math.min(...zs))*j/10;const hit=layer.targetAt(x,z);if(hit?.id===r.id)found=hit;}if(found)break;}
+-assert.ok(found);assert.equal(layer.strikeTarget(found.id,1,{x:found.x,y:found.y,z:found.z}),true);assert.equal(layer.stats().impactSites,1);assert.ok(normals().flat().every(Number.isFinite));assert.equal(layer.damageOf(found.id),.15);assert.ok(layer.targetAt(found.x,found.z).y<found.y);assert.equal(layer.strikeTarget(found.id,-1),false);layer.restore();assert.deepEqual(arrays(),original);
++assert.ok(found);assert.equal(layer.strikeTarget(found.id,1,{x:found.x,y:found.y,z:found.z}),true);assert.equal(layer.stats().impactSites,1);assert.ok(normals().flat().every(Number.isFinite));assert.equal(layer.damageOf(found.id),.15);assert.equal(layer.targetAt(found.x,found.z).y,found.y);assert.ok(layer.collisionParcels.find(owner=>owner.id===found.id).traceBreach);assert.equal(layer.strikeTarget(found.id,-1),false);layer.restore();assert.deepEqual(arrays(),original);
+ // Exercise every imported parcel, not merely the first record. Interior samples
+ // must resolve to their own polygon and damage must leave every other owner intact.
+ let testedTargets=0;
