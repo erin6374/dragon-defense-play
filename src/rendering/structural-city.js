@@ -1,3 +1,4 @@
+import {tipSidePanel} from '../simulation/frontage-rubble.js';
 import {distanceToBox,supportedFloors,integrateFragment,verticalExtent,nearestSupports,createStructuralImpactIndex} from '../simulation/structural-dynamics.js';
 import {containsParcel} from '../simulation/viewer-parcels.js';
 import {interiorProfile,interiorFurnishings} from '../simulation/interior-profiles.js';
@@ -461,13 +462,13 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    );
   }else{
    const dx=p.position.x-origin.x,dz=p.position.z-origin.z;
-   p.velocity.set(blast?dx*.9*power/weight:(Math.random()-.5)*.25,blast?Math.min(.7,2*power/weight):-.25,blast?(dz*.6+2)*power/weight:(Math.random()-.5)*.25);
+   p.velocity.set(blast?dx*.9*power/weight:(Math.random()-.5)*.25,blast?Math.min(.7,2*power/weight):-.25,blast?(dz*.6+2*(b.streetFacingZ??1))*power/weight:(Math.random()-.5)*.25);
   }
   const turn=blast?.65:.18;p.spin.set((Math.random()-.5)*turn,(Math.random()-.5)*turn,(Math.random()-.5)*turn);
   if(p.size.y>p.size.z*2)p.spin.x=(Math.random()<.5?-1:1)*.28;
   if(p.type==='furniture'){
    p.spin.set((Math.random()-.5)*4.5*power,(Math.random()-.5)*3.8*power,(Math.random()-.5)*3.0*power);
-   p.velocity.z+=(Math.random()*2.8+1.4)*power;
+   p.velocity.z+=(b.streetFacingZ??1)*(Math.random()*2.8+1.4)*power;
    p.velocity.y+=(Math.random()*2.2+0.8)*power;
   }
   if(moving.size>=220){p.state='removed';write(p);return 1;}
@@ -503,10 +504,10 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    // Localized physics: roof crumples if hit directly near roof height;
    // lower/mid hits leave roof intact overhead!
    if(isTopRoof && !isRoofHit && isLowerHit) continue;
-   const coreCrater = distance < radius * 0.65;
+   const coreCrater = distance < radius * (b.viewerParcel?.44:.65)&&(!b.viewerParcel||strength>=.75);
    const fragilePart = (p.type === 'window' && distance < radius * 0.90) || (p.type === 'furniture' && distance < radius * 0.80);
    p.health -= strength * (1 - distance / (radius * 1.2)) * 3.5 / resistance;
-   if (p.health <= 0 || coreCrater || fragilePart) {
+   if (p.health <= 0 || coreCrater || fragilePart&&(!b.viewerParcel||strength>=.75)) {
      removed += detach(p, origin, strength, true);
    }
   }
@@ -516,7 +517,10 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   // Pressure changes can also trigger a previously weakened structure.
   scheduleSupport(b);
   dustBurst(origin,Math.min(3,radius*.3));
-  fragmentBurst(origin,Math.min(120,Math.round(35+radius*9)),false,strength);
+  if(b.viewerParcel){
+   const glazing=strength<.65;
+   fragmentBurst(origin,glazing?9:16,glazing,Math.min(.68,strength),.74);
+  }else fragmentBurst(origin,Math.min(120,Math.round(35+radius*9)),false,strength);
   return removed;
  }
  function forceDamage(b,value){
@@ -605,7 +609,8 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    }
    if(b.fullCollapseReconciled||(!pendingFailure&&revision===b.supportRevision))supportWork.delete(b);
   }
-  for(const p of moving){p.age+=dt;const oldBottom=p.position.y-verticalExtent(p);const b=p.building;const insideB=b&&Math.abs(p.position.x-b.x)<b.w*0.48&&Math.abs(p.position.z-b.z)<b.d*0.48;const basementDepth=insideB&&!b.viewerParcel?1.8:0;const ground=(.08-basementDepth)+(pile.get(pileKey(p.position))||0),incoming=-p.velocity.y;const asleep=integrateFragment(p,dt,ground);if(incoming>4&&p.position.y-verticalExtent(p)<ground+.03){dustBurst(p.position,Math.min(2,p.mass*.1));if(!p.fractured&&(p.mass>2.5||p.type==='partition')){p.fractured=true;fragmentBurst(p.position,18,false,.4,2.8);p.size.multiplyScalar(p.type==='partition'?.45:.65);p.position.y=ground+verticalExtent(p);colorPart(p,new THREE.Color(0x807367));}}
+  for(const p of moving){p.age+=dt;const oldBottom=p.position.y-verticalExtent(p);const b=p.building;const insideB=b&&Math.abs(p.position.x-b.x)<b.w*0.48&&Math.abs(p.position.z-b.z)<b.d*0.48;const basementDepth=insideB&&!b.viewerParcel?1.8:0;const ground=(.08-basementDepth)+(pile.get(pileKey(p.position))||0),incoming=-p.velocity.y;const resting=integrateFragment(p,dt,ground);
+   const asleep=!(b?.viewerParcel&&tipSidePanel(p,ground,verticalExtent,dt))&&resting;if(incoming>4&&p.position.y-verticalExtent(p)<ground+.03){dustBurst(p.position,Math.min(2,p.mass*.1));if(!p.fractured&&(p.mass>2.5||p.type==='partition')){p.fractured=true;fragmentBurst(p.position,b?.viewerParcel?5:18,false,.4,b?.viewerParcel?1.35:2.8);p.size.multiplyScalar(p.type==='partition'?.45:.65);p.position.y=ground+verticalExtent(p);colorPart(p,new THREE.Color(0x807367));}}
    // Floor collisions: falling heavy slabs break supports below them; furniture lands.
    if(p.velocity.y<0&&p.age>.15){const b=p.building;for(let f=b.stories-1;f>=0;f--){const y=f*b.floorHeight+.28;if(oldBottom>=y&&p.position.y-verticalExtent(p)<y){const slab=(b.slabsByFloor?.[f]??b.slabs).find(s=>s.floor===f&&s.state==='attached'&&Math.abs(s.position.x-p.position.x)<s.size.x*.5&&Math.abs(s.position.z-p.position.z)<s.size.z*.5);if(slab){if(p.mass>2.5&&Math.abs(p.velocity.y)>3){detach(slab,p.position,.8);fragmentBurst(p.position,8)}else{p.position.y=y+verticalExtent(p);p.velocity.y*=-.12;p.velocity.x*=.5;p.velocity.z*=.5;if(Math.abs(p.velocity.y)<.3){p.state='settled';moving.delete(p)}}break}}}}
    if(asleep&&p.state==='falling')settle(p);write(p);
