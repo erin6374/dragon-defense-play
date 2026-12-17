@@ -5289,6 +5289,22 @@
         "activation": "Owner reports dispatch posted; worker acknowledgment, actual environment, exact branch/HEAD and exclusive authority verification pending. Hold conflicting writes if any concurrent integration executor detected.",
         "unaffected": "DD04 #7470560751 isolated fragmentation; DD03 read-only E08; remote rubble/utility isolated; DD00 release acceptance; DD20 reserve.",
         "delivery": "Follow E08-NARRATIVE-17 and transfer acceptance in full, publish staged source and actual tests, cumulative video and single-launcher Windows package; do not wait on independent contributions."
+      },
+      "e08_rtx3060_corrective_20261217": {
+        "status": "Staged for manual owner designation and exclusive-writer acknowledgment; not yet activated",
+        "receipt": 7797988255,
+        "owner_report": "Returned to RTX 3060 station; Antigravity available; corrected source uploaded to DD20",
+        "precedence": "Conditional station continuation within existing AG authority #7782879770 and #7786926290; no new claim or automatic transfer. Previous GTX1070 worker session 1d8fa4d3-57e2-4069-916c-278344474f60 reported standby #7789287381. Hold conflicting writes if exclusivity not verified.",
+        "base_branch": "work/evaluation08-ag-local-integration",
+        "base_sha": "c95d56b94486fb8a90dc4229eb00fb5991a675e7",
+        "successor": "work/evaluation08-ag-rtx3060-corrective",
+        "priorities": [
+          "P0 W17 startup undefined material and strict QA nested error checks",
+          "P0 natural 17-wave progression, true rescue and finale completion",
+          "P0 native matched RTX3060 performance and resource lifecycle",
+          "P1 rubble volume and utility suppression, rescue lighting/retirement, combat/radar/audio/recording; DD04 isolated advanced fragmentation intake only"
+        ],
+        "policy": "Full scope and acceptance in issue #8 receipt #7797988255; verify actual source rather than obsolete E07 audit, DD20 corrected audit pending. No promotion; preserve frozen E07 and Classic, canonical branches, previous candidate and evidence. DD03 read-only, DD04 exclusive isolated claim #7470560751, DD00 acceptance."
       }
     }
   },
