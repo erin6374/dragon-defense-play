@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Broad Street · DD06 replay</title>
+<style>
+body{background:#101a22;color:#f1f2ea;font:16px/1.45 system-ui;margin:4vw auto;width:92vw;max-width:1400px}h1{font-size:clamp(26px,4vw,54px);letter-spacing:-.04em;margin:8px 0}small,a{color:#88daca}nav,main{display:flex;gap:12px;flex-wrap:wrap}figure{flex:1;margin:0;min-width:min(370px,100%)}img,video{width:100%;display:block}figcaption{margin:10px 0;font-weight:600}select,button{border:1px solid #4c646f;border-radius:6px;padding:10px;background:#1b2d38;color:inherit;font:inherit}button[aria-pressed=true]{background:#86e0c9;color:#09201e}nav{margin:16px 0}video{max-width:720px}p{max-width:82ch;color:#c5d1d6}
+</style>
+<small>TECH FREIRE  /  DD06  /  EVALUATION 08</small>
+<h1>Broad Street destruction replay</h1>
+<p>Choose a building and compare each stage with its original geometry. These isolated Chromium captures use scripted impacts. Interior layouts are schematic. The school uses the original FBX and a scripted health gauge.</p>
+<select aria-label="Building" id="owner">
+<option value="1007131">2201–03 1/2 N Broad · Rowhouse</option>
+<option value="1073318">2431–45 N Broad · Storefront</option>
+<option value="1050168">2305–07 N Broad · Larger building</option>
+<option value="li-1050692">2304 N Broad · Opposite café</option>
+<option value="1003073">TECH Freire · School</option>
+<option value="park13-1012856">Park13 · Localized breach</option>
+<option value="t01-1012856">T01 · Source bay</option>
+</select>
+<nav id="controls"></nav>
+<main><figure><img id="before" alt="Original building"><figcaption>Intact</figcaption></figure><figure><img id="after" alt="Selected stage"><figcaption id="caption"></figcaption></figure></main>
+<p>At 20% remaining integrity the building still stands. The next impact crosses the provisional threshold. Park13 and T01 use roof contacts throughout. The first hit tests glazing only where the source has identifiable panes.</p>
+<h2>Motion study</h2><video controls muted playsinline preload="metadata" src="progression.webm"></video>
+<p>Two fixed-step sequences at 12 frames per second, without audio. <a href="report.json">Frame measurements</a> · <a href="owners.json">Owner audit</a></p>
+<script>
+const stages={glazing:'First hit',breach:'Breach',interior:'Interior',roof:'20% integrity',fall:'Collapse',rubble:'Rubble',repair:'Repair'};
+let current='interior';
+function show(){
+ before.src=owner.value+'-intact.jpg';after.src=owner.value+'-'+current+'.jpg';caption.textContent=stages[current];
+ for(const b of controls.children)b.setAttribute('aria-pressed',b.value===current);
+}
+for(const [key,label] of Object.entries(stages)){
+ const b=document.createElement('button');b.value=key;b.textContent=label;b.onclick=()=>{current=key;show()};controls.append(b);
+}
+owner.onchange=show;show();
+</script></html>

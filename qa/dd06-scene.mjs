@@ -85,7 +85,7 @@ export async function setup(id){
  if(!point)throw Error('Missing facade contact '+id);
  const roof=point.clone();roof.y=b.h;
  for(let i=0;i<24&&(!special&&containsParcel(b,roof.x,roof.z-sign*.1));i++)roof.z-=sign*.1;
- return stage=>{
+ return (stage,substeps)=>{
   const strike={glazing:[.07,.46],breach:[.15,.86],interior:[.27,1.6],roof:[.31,2],fall:[.02,1]}[stage];
   if(strike){
    const [budget,strength]=strike,p=stage==='roof'?roof:point;
@@ -101,11 +101,11 @@ export async function setup(id){
    if(special){special.restore();mask.reset();mask.setDestruction(0);model.visible=true;special.setOverlayMode(true);b.damage=0;}else{city.restore();layer.restore();}
    rubble.syncBuildings(special?[]:[b],special?b:null,0);
   }
-  const steps=stage==='rubble'?600:stage==='fall'?21:stage==='interior'?120:30;
+  const steps=substeps??(stage==='rubble'?600:stage==='fall'?21:stage==='interior'?120:30);
   for(let i=0;i<steps;i++)(special??city).update(1/60);
   layer?.update();
   const times=[];
-  for(let i=0;i<(special?2:4);i++){
+  for(let i=0;i<(substeps?1:special?2:4);i++){
    const t=performance.now(),draw=()=>renderer.render(scene,camera);
    if(layer)layer.renderCuller.render(camera,draw);else draw();
    renderer.getContext().finish();times.push(performance.now()-t);

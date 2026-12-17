@@ -30,7 +30,24 @@ try{
    await route.fulfill({body,contentType:path.endsWith('.png')?'image/png':path.endsWith('.json')?'application/json':'text/javascript'});
   }catch(e){console.error(e.message);await route.abort()}
  });
- if(process.argv[3]==='audit'){
+ if(process.argv[3]==='motion'){
+  const frames=[];
+  for(const id of ['1007131','li-1050692']){
+   await page.goto('http://dd06.test/');
+   await page.evaluate(async id=>{window.step=await (await import('/qa/dd06-scene.mjs')).setup(id)},id);
+   const stages=new Map([[0,'intact'],[10,'glazing'],[22,'breach'],[36,'interior'],[54,'roof'],[72,'fall'],[114,'repair']]);
+   for(let frame=0;frame<126;frame++){
+    const data=await page.evaluate(stage=>{
+     window.step(stage,5);
+     return document.querySelector('canvas').toDataURL('image/jpeg',.92).split(',')[1];
+    },stages.get(frame)??'advance');
+    frames.push(Buffer.from(data,'base64'));
+   }
+  }
+  assert.deepEqual(errors,[]);
+  execFileSync(process.env.FFMPEG||'ffmpeg',['-loglevel','error','-y','-f','image2pipe','-framerate','12','-c:v','mjpeg','-i','pipe:0','-c:v','libvpx','-b:v','1700k','-pix_fmt','yuv420p','-deadline','realtime',out+'/progression.webm'],{input:Buffer.concat(frames)});
+  console.log('Encoded',frames.length,'frames');
+ }else if(process.argv[3]==='audit'){
   await page.goto('http://dd06.test/');
   const result=await page.evaluate(async()=> (await import('/qa/dd06-scene.mjs')).audit());
   assert.equal(result.owners.length,85);
