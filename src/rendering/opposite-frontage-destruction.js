@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { binAliases, closedRing, EXPANDED_OFFSET, EXPANDED_GRADE, footprintBox } from '../simulation/expanded-architecture-intake.js';
+import { binAliases, closedRing, EXPANDED_OFFSET, footprintBox } from '../simulation/expanded-architecture-intake.js';
 import { createViewerCityModels } from './viewer-city-models.js';
 
 // Call with the host's admitted records after its reservation and route
@@ -22,7 +22,7 @@ export function oppositeBroadStreetParcels(admitted,{minX,maxX,existingOwners=[]
   for(const id of binAliases(b))reserved.add(id);
   parcels.push({
    id:b.id,name:b.name||b.address,address:b.address,kind:b.kind,
-   x:(x0+x1)/2,z:(z0+z1)/2,w:x1-x0,d:z1-z0,h:b.h+EXPANDED_GRADE,
+   x:(x0+x1)/2,z:(z0+z1)/2,w:x1-x0,d:z1-z0,h:b.h+EXPANDED_OFFSET[1],
    stories:Math.max(1,Math.min(12,b.stories||Math.round(b.h/3.4))),
    viewerParcel:true,streetFacingZ:-1,polys,geometrySource:b
   });
@@ -35,7 +35,10 @@ export function oppositeBroadStreetParcels(admitted,{minX,maxX,existingOwners=[]
 // including the same geometry in the static district batch.
 export function createOppositeFrontageDestruction(scene,city,owners,authoredModels){
  const canonical=new Set(city.buildings);
+ const ids=new Set(),models=new Set();
  for(const p of owners){
+  if(ids.has(p.id)||models.has(authoredModels.get(p.id)))throw Error("Duplicate frontage "+p.id);
+  ids.add(p.id);models.add(authoredModels.get(p.id));
   if(!canonical.has(p)||!p.viewerParcel)throw Error('Expected canonical frontage owner '+p.id);
   const model=authoredModels.get(p.id);
   if(!model||model.parent)throw Error('Expected independent authored frontage '+p.id);

@@ -1,0 +1,1519 @@
+{
+  "parkRecords": 165,
+  "offset": [
+    255.88,
+    -0.34,
+    22.06
+  ],
+  "owners": [
+    {
+      "id": "1542243",
+      "aliases": [
+        "1542243"
+      ],
+      "name": "2253 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        -85.98000000000002,
+        -23.354999999999997,
+        7.220000000000027,
+        47.36999999999999,
+        14.63
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1000951",
+      "aliases": [
+        "1000951"
+      ],
+      "name": "2125-29 N BROAD ST",
+      "profile": "worship",
+      "bounds": [
+        154.905,
+        -16.64,
+        21.670000000000016,
+        33.84,
+        7.62
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1007131",
+      "aliases": [
+        "1007131"
+      ],
+      "name": "2201-03 1/2 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        57.35499999999999,
+        -12.900000000000002,
+        4.329999999999984,
+        24.92,
+        7.32
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1001197",
+      "aliases": [
+        "1001197"
+      ],
+      "name": "2205 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        52.27499999999999,
+        -13.11,
+        6.049999999999983,
+        26.9,
+        11.89
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1003388",
+      "aliases": [
+        "1003388"
+      ],
+      "name": "2231 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        -23.814999999999998,
+        -14.565,
+        5.610000000000014,
+        30.069999999999997,
+        11.89
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1050168",
+      "aliases": [
+        "1050168"
+      ],
+      "name": "2305-07 N BROAD ST",
+      "profile": "generic",
+      "bounds": [
+        -130.41,
+        -23.4,
+        15.079999999999984,
+        47.499999999999986,
+        17.07
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1079073",
+      "aliases": [
+        "1079073"
+      ],
+      "name": "2319 N BROAD ST",
+      "profile": "commercial-open",
+      "bounds": [
+        -181.99,
+        -39.714999999999996,
+        10.980000000000018,
+        14.769999999999996,
+        3.66
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1011866",
+      "aliases": [
+        "1011866"
+      ],
+      "name": "2401-11 N BROAD ST",
+      "profile": "commercial-open",
+      "bounds": [
+        -289.90500000000003,
+        -26.765000000000004,
+        20.81000000000006,
+        9.530000000000001,
+        5.18
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1508518",
+      "aliases": [
+        "1508518"
+      ],
+      "name": "2241 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        -52.68000000000001,
+        -12.700000000000001,
+        5.720000000000027,
+        26.139999999999997,
+        13.72
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1079074",
+      "aliases": [
+        "1079074"
+      ],
+      "name": "2315-17 N BROAD ST",
+      "profile": "commercial-open",
+      "bounds": [
+        -172.95000000000002,
+        -43.61,
+        10.560000000000002,
+        8,
+        3.35
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1007130",
+      "aliases": [
+        "1007130"
+      ],
+      "name": "2207 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        45.435,
+        -23.419999999999995,
+        6.3700000000000045,
+        46.959999999999994,
+        14.33
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1009021",
+      "aliases": [
+        "1009021"
+      ],
+      "name": "2401-11 N BROAD ST",
+      "profile": "generic",
+      "bounds": [
+        -293.41,
+        -10.690000000000001,
+        21.100000000000023,
+        6.420000000000002,
+        6.1
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1536713",
+      "aliases": [
+        "1536713"
+      ],
+      "name": "2251 N BROAD ST",
+      "profile": "generic",
+      "bounds": [
+        -77.45000000000002,
+        -23.349999999999994,
+        11.300000000000011,
+        47.379999999999995,
+        14.94
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1007135",
+      "aliases": [
+        "1007135"
+      ],
+      "name": "2231 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        -23.710000000000008,
+        -38.415,
+        5.699999999999989,
+        17.630000000000006,
+        7.01
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1005656",
+      "aliases": [
+        "1005656"
+      ],
+      "name": "2101-07 N BROAD ST",
+      "profile": "worship",
+      "bounds": [
+        232.79,
+        -23.93,
+        30.920000000000016,
+        49.55999999999999,
+        16.76
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1005655",
+      "aliases": [
+        "1005655"
+      ],
+      "name": "2109-21 N BROAD ST",
+      "profile": "restaurant",
+      "bounds": [
+        190.515,
+        -17.8,
+        13.990000000000009,
+        32.839999999999996,
+        5.18
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1547386",
+      "aliases": [
+        "1547386"
+      ],
+      "name": "2235-37 N BROAD ST",
+      "profile": "generic",
+      "bounds": [
+        -38.02000000000001,
+        -21.845000000000002,
+        12.160000000000025,
+        48.21,
+        21.34
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1050169",
+      "aliases": [
+        "1050169"
+      ],
+      "name": "2315-17 N BROAD ST",
+      "profile": "generic",
+      "bounds": [
+        -168.685,
+        -17.345000000000002,
+        15.669999999999959,
+        34.71,
+        15.85
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1007129",
+      "aliases": [
+        "1007129"
+      ],
+      "name": "2205 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        51.875,
+        -37.565,
+        6.810000000000002,
+        18.59,
+        6.71
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1051327",
+      "aliases": [
+        "1051327"
+      ],
+      "name": "2331 N BROAD ST",
+      "profile": "generic",
+      "bounds": [
+        -248.275,
+        -19.225,
+        27.94999999999999,
+        25.61,
+        13.41
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1525758",
+      "aliases": [
+        "1525758"
+      ],
+      "name": "2233 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        -29.50999999999999,
+        -11.22,
+        6.240000000000009,
+        23.3,
+        11.89
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1531017",
+      "aliases": [
+        "1531017"
+      ],
+      "name": "2249 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        -74.81000000000003,
+        -11.36,
+        5.439999999999998,
+        23.4,
+        13.72
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1519830",
+      "aliases": [
+        "1519830"
+      ],
+      "name": "2245 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        -63.515000000000015,
+        -9.16,
+        5.569999999999993,
+        19.019999999999996,
+        10.67
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "3000691",
+      "aliases": [
+        "3000691"
+      ],
+      "name": "2255 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        -91.76500000000001,
+        -25.509999999999998,
+        6.2900000000000205,
+        46.480000000000004,
+        17.07
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1073318",
+      "aliases": [
+        "1073318"
+      ],
+      "name": "2431-45 N BROAD ST",
+      "profile": "retail",
+      "bounds": [
+        -420.935,
+        -16.730000000000004,
+        18.389999999999986,
+        27.48,
+        5.18
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1003022",
+      "aliases": [
+        "1003022"
+      ],
+      "name": "2131 N BROAD ST",
+      "profile": "retail",
+      "bounds": [
+        121.395,
+        -46.92,
+        26.349999999999994,
+        46.16,
+        5.79
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1536712",
+      "aliases": [
+        "1536712"
+      ],
+      "name": "2247 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        -68.995,
+        -17.545,
+        6.3700000000000045,
+        35.78999999999999,
+        11.89
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1536711",
+      "aliases": [
+        "1536711"
+      ],
+      "name": "2239 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        -46.785,
+        -13.195000000000002,
+        6.150000000000034,
+        27.19,
+        12.19
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1051326",
+      "aliases": [
+        "1051326"
+      ],
+      "name": "2309-13 N BROAD ST",
+      "profile": "generic",
+      "bounds": [
+        -148.405,
+        -23.859999999999996,
+        20.510000000000048,
+        46.85999999999999,
+        21.34
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1007132",
+      "aliases": [
+        "1007132"
+      ],
+      "name": "2227 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        -13.560000000000002,
+        -9.76,
+        5.740000000000009,
+        19.24,
+        11.89
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1007134",
+      "aliases": [
+        "1007134"
+      ],
+      "name": "2217 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        19.875,
+        -13.42,
+        6.329999999999984,
+        26.139999999999997,
+        12.8
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1544523",
+      "aliases": [
+        "1544523"
+      ],
+      "name": "2413-29 N BROAD ST",
+      "profile": "generic",
+      "bounds": [
+        -351.61,
+        -23.775,
+        54.01999999999998,
+        44.80999999999999,
+        17.37
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1050173",
+      "aliases": [
+        "1050173"
+      ],
+      "name": "2301-03 N BROAD ST",
+      "profile": "generic",
+      "bounds": [
+        -115.38999999999999,
+        -23.11,
+        15.019999999999982,
+        48.16,
+        17.07
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1050174",
+      "aliases": [
+        "1050174"
+      ],
+      "name": "2315-17 N BROAD ST",
+      "profile": "generic",
+      "bounds": [
+        -161.70000000000002,
+        -43.585,
+        6.839999999999975,
+        7.209999999999994,
+        2.74
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1001196",
+      "aliases": [
+        "1001196"
+      ],
+      "name": "2201-03 1/2 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        63.94,
+        -12.61,
+        9.420000000000016,
+        25.979999999999997,
+        7.62
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1050167",
+      "aliases": [
+        "1050167"
+      ],
+      "name": "2321 N BROAD ST",
+      "profile": "generic",
+      "bounds": [
+        -209.95000000000002,
+        -38.915,
+        34.78000000000003,
+        15.689999999999987,
+        13.11
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "1007133",
+      "aliases": [
+        "1007133"
+      ],
+      "name": "2219 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        13.799999999999997,
+        -16.240000000000002,
+        6.260000000000019,
+        31.700000000000003,
+        12.8
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "3000277",
+      "aliases": [
+        "3000277"
+      ],
+      "name": "2243 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        -57.495000000000005,
+        -24.495,
+        5.690000000000055,
+        48.51,
+        16.76
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "photo-2209",
+      "aliases": [],
+      "name": "2209–11 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        37.45,
+        -18.5328,
+        9.599999999999994,
+        37.18560000000001,
+        16.1544
+      ],
+      "status": "viewer",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1050692",
+      "aliases": [
+        "1050692"
+      ],
+      "name": "Tribe Cafe",
+      "profile": "restaurant",
+      "bounds": [
+        -136.355,
+        44.765,
+        10.910000000000025,
+        25.57,
+        10.47
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1052295",
+      "aliases": [
+        "1052295"
+      ],
+      "name": "Dunkin'",
+      "profile": "mixed-use",
+      "bounds": [
+        -237.975,
+        44.425,
+        10.069999999999993,
+        20.849999999999994,
+        6.3
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1052296",
+      "aliases": [
+        "1052296"
+      ],
+      "name": "2342 N BROAD ST",
+      "profile": "mixed-use",
+      "bounds": [
+        -224.03000000000003,
+        42.46,
+        5.1200000000000045,
+        20.94,
+        11.76
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1078419",
+      "aliases": [
+        "1078419"
+      ],
+      "name": "2338 N BROAD ST",
+      "profile": "mixed-use",
+      "bounds": [
+        -213.56,
+        40.3,
+        5.100000000000023,
+        18.400000000000002,
+        11.59
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1050689",
+      "aliases": [
+        "1050689"
+      ],
+      "name": "Tribe Cafe",
+      "profile": "restaurant",
+      "bounds": [
+        -144.37500000000003,
+        44.65,
+        5.689999999999998,
+        25.459999999999997,
+        14.34
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1531016",
+      "aliases": [
+        "1531016"
+      ],
+      "name": "ultimate grooming salon",
+      "profile": "residential",
+      "bounds": [
+        -80.095,
+        43.63,
+        6.310000000000002,
+        24.040000000000006,
+        14.58
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1525353",
+      "aliases": [
+        "1525353"
+      ],
+      "name": "ultimate grooming salon",
+      "profile": "mixed-use",
+      "bounds": [
+        -72.92000000000002,
+        45.64,
+        8.720000000000027,
+        26.340000000000003,
+        10.01
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1052298",
+      "aliases": [
+        "1052298"
+      ],
+      "name": "2316-24 N BROAD ST",
+      "profile": "mixed-use",
+      "bounds": [
+        -173.69500000000002,
+        42.93,
+        9.949999999999989,
+        22.700000000000003,
+        11.33
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1519829",
+      "aliases": [
+        "1519829"
+      ],
+      "name": "2252-54 N BROAD ST",
+      "profile": "mixed-use",
+      "bounds": [
+        -64.78,
+        44.515,
+        7.660000000000025,
+        25.609999999999992,
+        13.46
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1508752",
+      "aliases": [
+        "1508752"
+      ],
+      "name": "bright minds bright beginnings",
+      "profile": "retail",
+      "bounds": [
+        28.02499999999999,
+        52.989999999999995,
+        5.849999999999994,
+        39.74,
+        4.9
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1000277",
+      "aliases": [
+        "1000277"
+      ],
+      "name": "Hijaaz",
+      "profile": "mixed-use",
+      "bounds": [
+        33.224999999999994,
+        60.55,
+        6.350000000000023,
+        54.72,
+        11.1
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1002672",
+      "aliases": [
+        "1002672"
+      ],
+      "name": "Temple Rainbow",
+      "profile": "mixed-use",
+      "bounds": [
+        98.585,
+        47.824999999999996,
+        5.109999999999985,
+        27.549999999999997,
+        11.93
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1006772",
+      "aliases": [
+        "1006772"
+      ],
+      "name": "7-Eleven",
+      "profile": "mixed-use",
+      "bounds": [
+        287.11,
+        58.41,
+        17.079999999999984,
+        18.22,
+        11.78
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1007161",
+      "aliases": [
+        "1007161"
+      ],
+      "name": "captain hook's",
+      "profile": "mixed-use",
+      "bounds": [
+        2.049999999999983,
+        48.635,
+        5.439999999999998,
+        31.450000000000003,
+        12.2
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1000272",
+      "aliases": [
+        "1000272"
+      ],
+      "name": "Uptown Theater",
+      "profile": "assembly",
+      "bounds": [
+        -42.255000000000024,
+        59.199999999999996,
+        31.170000000000016,
+        57.36,
+        31.73
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1052297",
+      "aliases": [
+        "1052297"
+      ],
+      "name": "2316-24 N BROAD ST",
+      "profile": "mixed-use",
+      "bounds": [
+        -165.98000000000002,
+        43.269999999999996,
+        5.519999999999982,
+        23.159999999999997,
+        11.98
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1003021",
+      "aliases": [
+        "1003021"
+      ],
+      "name": "2016-18 N BROAD ST",
+      "profile": "generic",
+      "bounds": [
+        346.88,
+        50.48,
+        14.779999999999973,
+        31.459999999999994,
+        16.23
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1508955",
+      "aliases": [
+        "1508955"
+      ],
+      "name": "captain hook's",
+      "profile": "mixed-use",
+      "bounds": [
+        7.1000000000000085,
+        48.645,
+        5.719999999999999,
+        31.450000000000003,
+        11.68
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1002634",
+      "aliases": [
+        "1002634"
+      ],
+      "name": "Temple Rainbow",
+      "profile": "residential",
+      "bounds": [
+        103.665,
+        44.584999999999994,
+        5.150000000000006,
+        22.43,
+        15.86
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1050694",
+      "aliases": [
+        "1050694"
+      ],
+      "name": "Cure Discount Pharmacy",
+      "profile": "retail",
+      "bounds": [
+        -125.67500000000001,
+        44.9,
+        10.610000000000014,
+        25.60000000000001,
+        10.28
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1000278",
+      "aliases": [
+        "1000278"
+      ],
+      "name": "K&L fresh donuts and coffee",
+      "profile": "mixed-use",
+      "bounds": [
+        51.80499999999999,
+        60.605000000000004,
+        32.47,
+        54.77000000000001,
+        11.370000000000001
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1052300",
+      "aliases": [
+        "1052300"
+      ],
+      "name": "2316-24 N BROAD ST",
+      "profile": "mixed-use",
+      "bounds": [
+        -160.54000000000002,
+        43.339999999999996,
+        5.3799999999999955,
+        23.179999999999993,
+        11.92
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1002496",
+      "aliases": [
+        "1002496"
+      ],
+      "name": "2152-54 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        108.96,
+        44.475,
+        5.47999999999999,
+        22.61,
+        15.809999999999999
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": {
+        "id": "li-1002496",
+        "matchedOwners": [],
+        "overlaps": [
+          {
+            "id": "li-1002634",
+            "kind": "accepted-source-footprint",
+            "area": 0.001183
+          }
+        ]
+      }
+    },
+    {
+      "id": "li-1000286",
+      "aliases": [
+        "1000286"
+      ],
+      "name": "captain hook's",
+      "profile": "mixed-use",
+      "bounds": [
+        12.71499999999999,
+        42.455,
+        5.609999999999985,
+        19.090000000000003,
+        11.97
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1052299",
+      "aliases": [
+        "1052299"
+      ],
+      "name": "2316-24 N BROAD ST",
+      "profile": "mixed-use",
+      "bounds": [
+        -155.30499999999998,
+        41.725,
+        5.310000000000002,
+        19.830000000000002,
+        11.98
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": {
+        "id": "li-1052299",
+        "matchedOwners": [],
+        "overlaps": [
+          {
+            "id": "li-1052300",
+            "kind": "accepted-source-footprint",
+            "area": 0.071117
+          }
+        ]
+      }
+    },
+    {
+      "id": "li-1007663",
+      "aliases": [
+        "1007663"
+      ],
+      "name": "Yummy Pho",
+      "profile": "residential",
+      "bounds": [
+        359.28,
+        48.515,
+        6.740000000000009,
+        27.85,
+        14.69
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1000280",
+      "aliases": [
+        "1000280"
+      ],
+      "name": "city wireless",
+      "profile": "mixed-use",
+      "bounds": [
+        17.83999999999999,
+        43.15,
+        6.0800000000000125,
+        20.480000000000004,
+        11.89
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1000279",
+      "aliases": [
+        "1000279"
+      ],
+      "name": "PAK auto tags insurance",
+      "profile": "residential",
+      "bounds": [
+        22.909999999999997,
+        48.705,
+        6,
+        31.449999999999996,
+        11.78
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1052301",
+      "aliases": [
+        "1052301"
+      ],
+      "name": "2314 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        -149.845,
+        43.68,
+        5.7099999999999795,
+        23.64,
+        14.290000000000001
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1002660",
+      "aliases": [
+        "1002660"
+      ],
+      "name": "Temple Rainbow",
+      "profile": "mixed-use",
+      "bounds": [
+        90.69,
+        47.825,
+        10.819999999999993,
+        27.590000000000003,
+        11.41
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1525354",
+      "aliases": [
+        "1525354"
+      ],
+      "name": "Eli Chinese and American",
+      "profile": "residential",
+      "bounds": [
+        -86.19000000000003,
+        43.535,
+        6.060000000000002,
+        23.93,
+        15.68
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1005139",
+      "aliases": [
+        "1005139"
+      ],
+      "name": "2004 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        397.78,
+        46.644999999999996,
+        5.839999999999975,
+        24.689999999999998,
+        14.21
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1003053",
+      "aliases": [
+        "1003053"
+      ],
+      "name": "2020 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        335.41999999999996,
+        48.53999999999999,
+        7.339999999999975,
+        27.9,
+        16.07
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1004027",
+      "aliases": [
+        "1004027"
+      ],
+      "name": "2002 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        404.45,
+        48.49,
+        7.759999999999991,
+        28.320000000000007,
+        14.71
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1000365",
+      "aliases": [
+        "1000365"
+      ],
+      "name": "2230 N BROAD ST",
+      "profile": "mixed-use",
+      "bounds": [
+        -5.814999999999998,
+        60.400000000000006,
+        10.889999999999986,
+        55.00000000000001,
+        6.19
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1055129",
+      "aliases": [
+        "1055129"
+      ],
+      "name": "2336 N BROAD ST",
+      "profile": "mixed-use",
+      "bounds": [
+        -207.985,
+        41.394999999999996,
+        6.409999999999968,
+        20.59,
+        11.68
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1049231",
+      "aliases": [
+        "1049231"
+      ],
+      "name": "2332 N BROAD ST",
+      "profile": "mixed-use",
+      "bounds": [
+        -195.745,
+        44.915,
+        7.4500000000000455,
+        25.570000000000007,
+        11.36
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1050693",
+      "aliases": [
+        "1050693"
+      ],
+      "name": "2300-02 N BROAD ST",
+      "profile": "mixed-use",
+      "bounds": [
+        -114.125,
+        46.595,
+        13.409999999999968,
+        28.75,
+        13
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1002635",
+      "aliases": [
+        "1002635"
+      ],
+      "name": "James S. White Hall",
+      "profile": "institutional",
+      "bounds": [
+        164.43,
+        64.78,
+        99.02000000000001,
+        57.900000000000006,
+        17.91
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1003486",
+      "aliases": [
+        "1003486"
+      ],
+      "name": "Messiah College",
+      "profile": "institutional",
+      "bounds": [
+        310.42499999999995,
+        45.97,
+        28.170000000000016,
+        24.659999999999997,
+        16.61
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1537115",
+      "aliases": [
+        "1537115"
+      ],
+      "name": "Owl's Nest",
+      "profile": "residential",
+      "bounds": [
+        366.515,
+        49.105000000000004,
+        8.110000000000014,
+        29.630000000000003,
+        16.14
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": {
+        "id": "li-1537115",
+        "matchedOwners": [],
+        "overlaps": [
+          {
+            "id": "li-1007663",
+            "kind": "accepted-source-footprint",
+            "area": 0.221777
+          }
+        ]
+      }
+    },
+    {
+      "id": "li-1502951",
+      "aliases": [
+        "1502951"
+      ],
+      "name": "Eli Chinese and American",
+      "profile": "mixed-use",
+      "bounds": [
+        -92.98500000000001,
+        40.815,
+        7.889999999999986,
+        19.73,
+        13.16
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1001180",
+      "aliases": [
+        "1001180"
+      ],
+      "name": "2022 N BROAD ST",
+      "profile": "residential",
+      "bounds": [
+        328.5,
+        48.515,
+        7.180000000000007,
+        27.949999999999996,
+        16.05
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1007664",
+      "aliases": [
+        "1007664"
+      ],
+      "name": "Owl's Nest",
+      "profile": "residential",
+      "bounds": [
+        374.38,
+        52.150000000000006,
+        6.720000000000027,
+        36.00000000000001,
+        19.97
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": null
+    },
+    {
+      "id": "li-1003843",
+      "aliases": [
+        "1003843"
+      ],
+      "name": "Alpha Epsilon Pi",
+      "profile": "residential",
+      "bounds": [
+        412.72,
+        51.67,
+        9.95999999999998,
+        35.620000000000005,
+        14.2
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": {
+        "id": "li-1003843",
+        "matchedOwners": [],
+        "overlaps": [
+          {
+            "id": "li-1004027",
+            "kind": "accepted-source-footprint",
+            "area": 0.060939
+          }
+        ]
+      }
+    },
+    {
+      "id": "li-2000709",
+      "aliases": [
+        "2000709"
+      ],
+      "name": "2008 N BROAD ST",
+      "profile": "generic",
+      "bounds": [
+        386.66499999999996,
+        65.58,
+        17.150000000000034,
+        60.94,
+        22.96
+      ],
+      "status": "requires-host-admission",
+      "reservationConflict": {
+        "id": "li-2000709",
+        "matchedOwners": [],
+        "overlaps": [
+          {
+            "id": "li-1004016",
+            "kind": "accepted-source-footprint",
+            "area": 0.615595
+          }
+        ]
+      }
+    },
+    {
+      "id": "1003073",
+      "status": "school-source",
+      "school": {
+        "x": -0.010000000000005116,
+        "z": -23.43,
+        "w": 21.199999999999985,
+        "d": 47.36,
+        "h": 28,
+        "minX": -10.609999999999998,
+        "maxX": 10.589999999999987,
+        "minZ": -47.11,
+        "maxZ": 0.25,
+        "sourceId": "1003073"
+      }
+    }
+  ]
+}

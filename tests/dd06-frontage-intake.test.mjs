@@ -49,6 +49,9 @@ test('opposite frontage uses original expanded IDs, positions and canonical coll
  const hit=traceMeteorCollision(from,to,owners,null,false);
  assert.equal(hit?.building,a);
  assert.equal(hit.surface,'roof');
+ assert.ok(Math.abs(layer.findEntry(a.id).worldBounds.maxY-hit.point.y)<.001);
+ assert.equal(layer.impactBuilding(a.id,hit.point,4,1,true,0),0);
+ assert.equal(layer.findEntry(a.id).impactMask,undefined);
  const point=new THREE.Vector3(hit.point.x,hit.point.y,hit.point.z);
  assert.equal(layer.impactBuilding(a.id,point,4,1.2,true,.31),1);
  assert.equal(a.damage,.31);

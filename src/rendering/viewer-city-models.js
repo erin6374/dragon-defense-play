@@ -110,6 +110,7 @@ export function createViewerCityModels(scene,city,{onStructuralSection=null,make
   function impactBuilding(id,point,radius=5,strength=1,ownsSweep=false,budget=null){
     if(!point||![point.x,point.y,point.z,radius,strength].every(Number.isFinite)||radius<=0||strength<=0)return 0;
     const e=findEntry(id);
+    if(budget!==null&&(!Number.isFinite(budget)||budget<=0))return 0;
     // A penetrating meteor retains its original parcel owner. Never redirect
     // damage to an adjacent footprint, even if geometry overlaps.
     const containsContact=ownsSweep?touchesParcel:containsParcel;
