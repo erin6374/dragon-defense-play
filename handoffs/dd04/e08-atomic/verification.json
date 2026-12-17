@@ -1,7 +1,7 @@
 {
   "baselineCommit": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a",
   "baselineGameBlob": "70cc5124345bae63e48aab3ef47124e458216164",
-  "candidateGameBlob": "36ef41bec8ace8a0f6eb5928404644db0c459069",
+  "candidateGameBlob": "3025cd8f793df705f740cf39904b2f80ce11eb2b",
   "node": "v24.24.0",
   "checks": [
     {
@@ -25,8 +25,8 @@
     }
   ],
   "files": {
-    "game.js": "2a53473894fdcae701685f345a0b9682ad53e3916e4812372f8b9d4193843414",
-    "e08-atomic.patch": "4a014bda872e364711757c85b386089aa758ccf686e663cada360762df4e07a7",
+    "game.js": "8cc3211471942cede522ddfc144e63eb2b7588103955e4f9fcd852273821f9f1",
+    "e08-atomic.patch": "1ee6b938a393f4f8736959c51a1a15e5bfac458c99d8159d3b65b88696e5a544",
     "simulation/dd04/meteor-contact-transaction.js": "4c22f9cfa266cbe685ce3d37510e57905819122e117cfacc2f4d06c1579182e8",
     "fireball-balance.js": "4ad81cf780779296045dee5448bba2ab01647d2631b222707a5d318f94c32836",
     "meteor-encounters.js": "103ae9426acd8648e1e7e005c3b226328a10236e411147f8b0a32ebed3c9af5a"

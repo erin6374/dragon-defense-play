@@ -123,6 +123,14 @@ test('reset removes caller-retained contacts as well as the primary queue',()=>{
  h.q.submit(h.contact(m,1,'tank',{}));h.offer(h.contact(m,1,'projectile',{}, {player:true}),carrier);
  h.reset();assert.equal(h.q.size,0);assert.equal(carrier.dd04Contacts.size,0);assert.equal(h.pending(m),false);h.pump();assert.equal(m.hp,100);
 });
+test('new host contacts cannot overtake older caller-retained contacts on a parent',()=>{
+ const h=host({maxPending:1,maxRetained:1}),m=h.make({hp:100}),oldCarrier={},newCarrier={};
+ h.q.submit(h.contact(m,1,'tank',{}));
+ h.offer(h.contact(m,2,'projectile',{}, {player:true}),oldCarrier);
+ h.q.pump(); // Creates a slot before caller retry, as the real frame boundary can.
+ assert.equal(h.offer(h.contact(m,3,'projectile',{}, {player:true}),newCarrier).status,'caller-retained');
+ assert.equal(h.q.size,0);h.pump();assert.equal(m.hp,97);h.pump();assert.equal(m.hp,94);
+});
 test('actual pair episodes suppress persistent overlap and allow separated recontact',()=>{
  const h=host(),a=h.make(),b=h.make(),first=h.pair(a,b);
  h.setTime(3.1);assert.equal(h.pair(b,a),first);

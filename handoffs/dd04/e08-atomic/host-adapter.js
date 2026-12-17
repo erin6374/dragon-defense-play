@@ -7,7 +7,13 @@ const dd04DeferredInputs=new Set();
 function dd04Offer(contact,carrier){
  const id=Array.isArray(contact)?contact[0].id:contact.id;
  if(carrier?.dd04Contacts?.has(id))return {status:'duplicate',accepted:true};
- const result=dd04Contacts.submit(contact);
+ const parents=(Array.isArray(contact)?contact:[contact]).map(c=>c.parent);
+ // Do not let a later contact overtake an older caller-retained contact on
+ // either side of a pair when a pump has just freed a few inbox slots.
+ let older=false;
+ for(const input of dd04DeferredInputs)for(const pending of input.dd04Contacts.values())
+  if((Array.isArray(pending)?pending:[pending]).some(c=>parents.includes(c.parent)))older=true;
+ const result=older?{status:'backpressure'}:dd04Contacts.submit(contact);
  if(result.status!=='backpressure')return result;
  // The original projectile/blast/pair owns its rejected contact. Retain its
  // sampled pose even if its renderer lifetime ends or the pair separates.
