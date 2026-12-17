@@ -1,0 +1,16 @@
+✔ W1 parent replacement admits two physical shards, then scores once (2.208403ms)
+✔ capacity retains terminal source and point instead of dropping one shard (0.964606ms)
+✔ second-child construction failure restores scene, parent, IDs and guardian root (0.854379ms)
+✔ parent retirement failure restores children, count and source (0.356278ms)
+✔ depth-limited terminal shard retires without new children; no phantom guardian credit before admission (0.270288ms)
+✔ nonterminal HP is immediate, pending lethal attribution cannot be overwritten (0.210798ms)
+✔ pause/reset preserves then clears pending without rewards (0.250679ms)
+✔ actual patched host wires barrage projectile, AoE, military, pair and ram before legacy terminal (1.470138ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 134.433262
