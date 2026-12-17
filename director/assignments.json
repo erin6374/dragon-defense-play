@@ -5356,6 +5356,26 @@
         "candidate": "c95d56b94486fb8a90dc4229eb00fb5991a675e7",
         "scope": "Recover and restore progressive owner-local facade/glazing/roof breach and exposed structural/interior geometry; extend credible typology-based interior and physical staged damage coverage to all actual playable foreground Broad Street buildings; substantial degradation before full collapse, provisional below 20% integrity threshold; persistent architecture-aware rubble and repair/reset. Preserve authored architecture, school caps, utility suppression. Actual source, coverage matrix, tests, matched rendered evidence and compatibility handoff; see issue receipt.",
         "boundaries": "Existing AG integration authority unchanged; DD06 isolated modules/tests and compatible patch only, coordinate AG rubble, DD04 event inputs, DD10 read-only geometry advice; no competing global damage or source writer, no promotion. Other reserve holds unchanged."
+      },
+      "e08_dd06_codex_succession_20261217": {
+        "status": "Owner approved sequential substitution; manual activation and previous writer cessation/exclusive scope confirmation pending",
+        "receipt": 7799274231,
+        "proposal": 7799248818,
+        "owner_approval": "Owner requests new Codex prompt following proposed transfer",
+        "previous": {
+          "worker": "DD06 existing regular session",
+          "claim": 7540497774,
+          "disposition": "Future destruction writes suspended; reported zero implementation and no unpublished work, stop task if still running; preserve any recovered source"
+        },
+        "successor": {
+          "worker": "DD06-CODEX (one owner-designated new session)",
+          "claim": 7540497774,
+          "branch": "work/evaluation08-dd06-codex-destruction",
+          "base_branch": "work/preview13-feature-completion-destruction",
+          "base_sha": "4a846d1b93a459359b51e67b69d51b06497159d5",
+          "assignment": 7799101580
+        },
+        "policy": "Full existing isolated destruction scope only; AG retains sole E08 integration writer; DD04/DD-INFRA/DD20 unchanged. Verify actual session identity, prior cessation, exact base and exclusive scope. No automatic activation, competing claim, old branch edits, public promotion, canonical write or merge."
       }
     }
   },
