@@ -1,0 +1,179 @@
+"""Synthetic fixtures for the independent gate. Browser observations are separate."""
+
+import copy
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from e08 import make_evidence, write_json
+from e08_review import ENCOUNTER_SCHEDULE, SCHEMA, analyze, compare, exception_paths
+from observation import Hold
+
+PIN = {"source_sha": "a" * 40, "package_manifest_sha256": "b" * 64, "build": "test",
+       "archive_sha256": "c" * 64, "renderer": "fixture"}
+READY = dict.fromkeys(("boot", "combined_ready", "school_overlay_ready", "package_verified", "start_clicked"), True)
+READY["start_observed"] = {"wave": 1, "active": True, "guardian_seed": 808}
+
+
+def campaign():
+    """Build a complete observation shape to exercise the gate, never a gameplay receipt."""
+    targets = [{"id": f"{role}-{i}", "role": role, "alive": True, "player_retired": False}
+               for role, count in (("satellite", 12), ("booster", 2), ("orbital-gunship", 2)) for i in range(count)]
+    samples = []
+    for wave in range(1, 18):
+        row = {"wave": wave, "t": wave * 10, "active": True, "encounters": {"meteors": 1}}
+        row["encounters"].update({key: 1 for key, waves in ENCOUNTER_SCHEDULE.items() if wave in waves})
+        if wave == 17:
+            row["orbital"] = {"active_satellites": 12, "targets": targets}
+            row.update({"boss_meteors": 5, "powerups": ["blue_fireball", "green_breath",
+                                                       "mega_fire_breath", "purple_ram"]})
+        if not 9 <= wave <= 12:
+            samples.append(row)
+            continue
+        for offset, phase in enumerate(("approach", "loading", "escort", "safe_escaped")):
+            finished = offset == 3
+            aircraft = []
+            for index in range(wave - 8):
+                identity = f"rescue-{wave}-{index}"
+                aircraft.append({"role": "evacuation", "id": identity,
+                                 "state": "retired" if finished else "active",
+                                 "outcome": "escaped" if finished else None,
+                                 "flight": {"phase": phase, "aircraftId": identity,
+                                            "departure": {"visible": not finished},
+                                            "inPlayerView": not finished,
+                                            "retirementReason": "outside-player-view" if finished else None}})
+            samples.append({**row, "t": row["t"] + offset, "fleet": {"required": wave-8, "aircraft": aircraft}})
+    final = {"active_satellites": 0, "targets": [dict(actor, alive=False, player_retired=True) for actor in targets]}
+    samples.append({"wave": 17, "t": 174, "active": False, "orbital": final})
+    return {
+        "schema": SCHEMA, "provenance": PIN.copy(), "initialization": copy.deepcopy(READY),
+        "conditions": {"seed": 808},
+        "execution": {"method": "ordinary-browser-input", "start_wave": 1, "forced_victory": False,
+                      "injected_entities": False, "mutations": [], "diagnostic_flags": [], "synthetic": False},
+        "terminal": {"kind": "victory", "wave": 17, "active": False, "victory_panel": True},
+        "scheduled_rules": [{"wave": wave} for wave in range(1, 18)], "samples": samples,
+    }
+
+
+def paired():
+    left = campaign()
+    left["conditions"] = {**PIN, "browser_version": "fixture", "seed": 808, "start_wave": 1, "recording": False,
+                          "strategy": "stationary", "difficulty": "easy", "graphics": "mobile",
+                          "viewport": [640, 480], "sample_ms": 500, "horizon_seconds": 12}
+    left["samples"] = [{"wave": 1, "t": t, "active": True, "frame_ms": [10, 20], "shots": t,
+                        "school": 100, "block": 99,
+                        "player": {"position": [0, 30, 0]},
+                        "resources": {"used_js_heap_bytes": 1024, "browser_cpu_seconds": t},
+                        "occupancy": [{"kind": "meteor", "id": "m1", "x": -65}]} for t in (1, 2, 3)]
+    right = copy.deepcopy(left)
+    right["conditions"]["strategy"] = "mobile"
+    right["samples"][-1]["player"]["position"] = [6, 30, 0]
+    return left, right
+
+
+class Evaluation08Test(unittest.TestCase):
+    def test_complete_observation_contract(self):
+        result = analyze(campaign(), PIN)
+        self.assertTrue(result["accepted"], result["issues"])
+        self.assertEqual(result["observed_waves"], list(range(1, 18)))
+
+    def test_nested_errors_and_legacy_success(self):
+        legacy = {"passed": True, "schemaVersion": "e08-acceptance-1.0",
+                  "chapters": [{"results": {"lastErrors": [{"ok": True}, {"ok": False}]}}]}
+        result = analyze(legacy, PIN)
+        self.assertFalse(result["accepted"])
+        self.assertEqual([issue["code"] for issue in result["issues"]],
+                         ["runtime-error", "unsupported-natural-contract", "diagnostic-or-forced-execution"])
+        self.assertEqual(exception_paths({"lastErrors": [{"ok": True, "result": {"errors": ["ReferenceError"]}}]})[0]
+                         ["detail"], "ReferenceError")
+
+    def test_holds_for_wrong_source_and_incomplete_init(self):
+        report = campaign()
+        report["provenance"]["package_manifest_sha256"] = "wrong"
+        report["initialization"]["boot"] = False
+        self.assertEqual({issue["code"] for issue in analyze(report, PIN)["issues"]},
+                         {"provenance-mismatch", "initialization-incomplete"})
+
+    def test_holds_for_selected_wave_and_forced_victory(self):
+        report = campaign()
+        report["execution"].update({"start_wave": 17, "mutations": ["destroyAllSatellites"], "forced_victory": True})
+        report["samples"] = [row for row in report["samples"] if row["wave"] == 17]
+        result = analyze(report, PIN)
+        self.assertFalse(result["accepted"])
+        self.assertEqual(result["observed_chapters"], [5])
+        self.assertIn("diagnostic-or-forced-execution", {issue["code"] for issue in result["issues"]})
+
+    def test_holds_for_synthetic_or_injected_actor(self):
+        report = campaign()
+        report["execution"]["synthetic"] = True
+        report["samples"][0]["injected_meteors"] = ["fixture"]
+        self.assertFalse(analyze(report, PIN)["accepted"])
+
+    def test_destruction_alone_cannot_credit_player(self):
+        report = campaign()
+        report["samples"][-1]["orbital"]["targets"][14]["player_retired"] = False
+        self.assertFalse(analyze(report, PIN)["finale"]["passed"])
+
+    def test_rescue_requires_same_visible_aircraft_until_outside_retirement(self):
+        report = campaign()
+        waves = [row for row in report["samples"] if row["wave"] == 9]
+        waves[1]["fleet"]["aircraft"][0]["flight"]["aircraftId"] = "replacement"
+        waves[-1]["fleet"]["aircraft"][0]["flight"]["retirementReason"] = "forced-escape-fixture"
+        self.assertFalse(analyze(report, PIN)["rescue"]["9"]["passed"])
+
+    def test_report_cannot_lower_the_encounter_bar(self):
+        report = campaign()
+        next(row for row in report["samples"] if row["wave"] == 5)["encounters"].pop("police_helicopters")
+        self.assertIn("police_helicopters", analyze(report, PIN)["encounters"]["5"]["missing"])
+
+    def test_matched_comparison_and_contaminated_metrics(self):
+        left, right = paired()
+        result = compare(left, right, "strategy")
+        self.assertTrue(result["valid"])
+        self.assertEqual(result["right_minus_left"]["world_travel"], 6)
+        self.assertEqual(result["left"]["frame_ms_p95"], 20)
+        self.assertEqual(result["left"]["distinct_entities_by_region"]["meteor"]["north"], 1)
+        right["samples"][0]["lastErrors"] = [{"ok": False, "error": "reference error"}]
+        self.assertFalse(compare(left, right, "strategy")["valid"])
+        right["conditions"]["seed"] += 1
+        with self.assertRaises(Hold):
+            compare(left, right, "strategy")
+
+    def test_recording_pair_requires_same_strategy(self):
+        left, right = paired()
+        right["conditions"]["recording"] = True
+        with self.assertRaises(Hold):
+            compare(left, right, "recording")
+        right["conditions"]["strategy"] = "stationary"
+        self.assertTrue(compare(left, right, "recording")["valid"])
+
+    def test_bundle_hash_and_media_validation(self):
+        with tempfile.TemporaryDirectory() as root:
+            out = Path(root)
+            case = out / "case"
+            case.mkdir()
+            report, _ = paired()
+            report["conditions"]["record"] = True
+            write_json(case / "report.json", report)
+            write_json(case / "review.json", analyze(report, PIN))
+            clip = case / "play.webm"
+            clip.write_bytes(b"synthetic-media")
+            archive = out / "evidence.zip"
+            with patch("e08.video_metadata", return_value={"duration_ms": 2500}) as decoder:
+                index = make_evidence(archive, [case])
+            decoder.assert_called_once()
+            self.assertEqual(index["segments"][0]["chapters"][0]["observed_waves"], [1])
+            with zipfile.ZipFile(archive) as bundled:
+                self.assertEqual(bundled.read("segment-01/play.webm"), clip.read_bytes())
+            clip.unlink()
+            with self.assertRaises(Hold):
+                make_evidence(out / "absent.zip", [case])
+
+
+if __name__ == "__main__":
+    unittest.main()

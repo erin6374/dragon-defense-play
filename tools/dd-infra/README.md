@@ -32,6 +32,9 @@ exact GitHub Actions runs in the same cycle.
 The operator has no dispatch or manifest-write command. It records preview
 plans and evidence in a local ledger outside the checkout.
 
+For Evaluation08, use the [independent browser evidence tool](e08/README.md)
+to play a pinned package, review campaign acceptance and compare matched runs.
+
 From the repository root, install the tooling dependency in an isolated Python environment if needed.
 
 ```sh
