@@ -5340,6 +5340,22 @@
           "scope": "Prior exclusive isolated meteor and projectile contracts; unchanged. No automatic Codex successor transfer; explicit owner designation and prior writer cessation required."
         },
         "preserve": "AG sole E08 integration writer; DD03 read-only; DD20 external read-only; other reserves held. No automatic launch, release, merge, promotion, paid escalation or changes to protected refs."
+      },
+      "e08_progressive_destruction_restoration_20261217": {
+        "status": "Owner-authorized targeted DD06 isolated restoration staged; manual activation and exclusive scope verification pending",
+        "receipt": 7799101580,
+        "owner": "DD06 P13-FC-DESTRUCTION",
+        "claim": 7540497774,
+        "branch": "work/preview13-feature-completion-destruction",
+        "verified_head": "4a846d1b93a459359b51e67b69d51b06497159d5",
+        "historical": {
+          "branch": "work/preview13-destruction",
+          "head": "04eff5265fbec768fa6e12c017cf129c57bdfd14",
+          "accepted": "e7fd53eb3ea05629e6a223280e4bd24259810898"
+        },
+        "candidate": "c95d56b94486fb8a90dc4229eb00fb5991a675e7",
+        "scope": "Recover and restore progressive owner-local facade/glazing/roof breach and exposed structural/interior geometry; extend credible typology-based interior and physical staged damage coverage to all actual playable foreground Broad Street buildings; substantial degradation before full collapse, provisional below 20% integrity threshold; persistent architecture-aware rubble and repair/reset. Preserve authored architecture, school caps, utility suppression. Actual source, coverage matrix, tests, matched rendered evidence and compatibility handoff; see issue receipt.",
+        "boundaries": "Existing AG integration authority unchanged; DD06 isolated modules/tests and compatible patch only, coordinate AG rubble, DD04 event inputs, DD10 read-only geometry advice; no competing global damage or source writer, no promotion. Other reserve holds unchanged."
       }
     }
   },
