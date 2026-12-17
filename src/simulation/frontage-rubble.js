@@ -25,7 +25,7 @@ export function fitFrontageRubble(owner,pieces,structuralVol){
 // A side elevation has its thin axis along X, unlike street-facing panels.
 // Rotate toward the lot as the lower edge makes contact, then allow sleep.
 export function tipSidePanel(p,ground,extent,dt){
- if(p.type!=='wall'||p.size.y<=2*p.size.x||p.size.x>=p.size.z||
+ if(p.type!=='wall'||p.size.y<=2*p.size.x||p.size.x>=p.size.z||p.size.y>2*p.size.z||
     p.position.y-extent(p)>ground+.04||Math.abs(p.rotation.z)>=1.49)return false;
  const direction=p.original.position.x<p.building.x?-1:1;
  p.rotation.z+=direction*Math.min(dt*2.25,Math.PI/2-direction*p.rotation.z);

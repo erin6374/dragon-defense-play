@@ -8,7 +8,7 @@ export function interiorProfile(b){
  if(b.school||id==='1003073')return {kind:'school-source',stories,approximate:null,requiresSourceVerification:true};
  if(CHURCH_IDS.has(id)||/church|chapel|cathedral|sanctuary/.test(name))return {kind:'worship',stories:1,approximate:true};
  if(/mitten hall|auditorium|theat(er|re)|performance hall|concert hall/.test(name))return {kind:'assembly',stories:1,approximate:true};
- if(id==='1005655'||/mcdonald|restaurant|cafe/.test(name))return {kind:'restaurant',stories:1,approximate:true};
+ if(id==='1005655'||/mcdonald|restaurant|cafe/.test(name))return {kind:'restaurant',stories:b.geometrySource?stories:1,approximate:true};
  if(RETAIL_IDS.has(id))return {kind:'retail',stories:1,approximate:true};
  if(/shops|pharmacy|retail|autozone/.test(name))return {kind:'retail',stories,approximate:true};
  if(/school|academy|college|institutional|university/.test(name)||b.kind==='institutional')return {kind:'institutional',stories,approximate:true};
@@ -54,10 +54,10 @@ export function interiorFurnishings(b,profile){
   }else if(profile.kind==='retail'||profile.kind==='mixed-use'&&f===0){
    for(const side of [-1,1])for(const z of [-.25,.08,.30])add(f,'furniture','furniture',side*w*.22,d*z,Math.min(1.1,w*.13),Math.min(1.65,sh*.5),Math.min(3.8,d*.21));
    add(f,'furniture','wood',0,d*.36,Math.min(3,w*.45),.9,.65);
-  }else if(profile.kind==='restaurant'){
+  }else if(profile.kind==='restaurant'&&f===0){
    for(const side of [-1,1])for(const z of [-.12,.12,.30])add(f,'furniture','wood',side*w*.23,d*z,Math.min(1.2,w*.2),.76,.8);
    add(f,'furniture','furniture',0,-d*.32,Math.min(w*.58,6),1.0,.8);
-  }else if(profile.kind==='residential'||profile.kind==='residence-hall'||profile.kind==='mixed-use'){
+  }else if(profile.kind==='restaurant'||profile.kind==='residential'||profile.kind==='residence-hall'||profile.kind==='mixed-use'){
    const wall=Math.min(w*.72,5),door=Math.min(.9,wall*.31),side=(wall-door)/2;
    for(const sign of [-1,1])add(f,'partition','plaster',sign*(door+side)/2,-d*.12,side,Math.max(.9,sh-.5),.12);
    add(f,'furniture','wood',w*.17,d*.24,Math.min(1.6,w*.34),.72,.8);

@@ -488,6 +488,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
  }
  function impact(b,point,radius=5,strength=1,{budget=null}={}){
   if(!b||b.damage>=1)return 0;let removed=0;
+  if(b.viewerParcel&&budget!==null&&(!Number.isFinite(budget)||budget<=0))return 0;
   if(b.viewerParcel){const amount=budget===null?Math.min(.15,Math.max(0,strength)*.10):Math.max(0,Number.isFinite(budget)?budget:0);if(amount>0)commitViewerDamage(b,b.damage+amount);if(b.damage>=1)return 1;}
   const origin = (point?.isVector3 || typeof point?.clone === 'function') ? point : new THREE.Vector3(point?.x||0, point?.y||0, point?.z||0);
   const resistance=b.school?14.0:3.8;
@@ -504,7 +505,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    // Localized physics: roof crumples if hit directly near roof height;
    // lower/mid hits leave roof intact overhead!
    if(isTopRoof && !isRoofHit && isLowerHit) continue;
-   const coreCrater = distance < radius * (b.viewerParcel?.44:.65)&&(!b.viewerParcel||strength>=.75);
+   const coreCrater = distance < radius * (b.viewerParcel ? .44 : .65)&&(!b.viewerParcel||strength>=.75);
    const fragilePart = (p.type === 'window' && distance < radius * 0.90) || (p.type === 'furniture' && distance < radius * 0.80);
    p.health -= strength * (1 - distance / (radius * 1.2)) * 3.5 / resistance;
    if (p.health <= 0 || coreCrater || fragilePart&&(!b.viewerParcel||strength>=.75)) {

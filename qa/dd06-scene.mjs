@@ -24,7 +24,8 @@ export async function setup(id){
  scene.add(sun,new T.HemisphereLight(0xfffcf4,0x817668,1.85));
  const ground=new T.Mesh(new T.PlaneGeometry(500,500),mat(0x75797a));
  ground.rotation.x=-Math.PI/2;ground.position.y=-.03;scene.add(ground);
- const city=createStructuralCity(T,scene,{getBuilding:(_,c)=>mat(c),concrete:mat(0x948e81),blackMetal:mat(0x302d29),roof:mat(0x504b48)},{sparsePresentationRestore:true});
+ const dust=await new T.TextureLoader().loadAsync('/assets/visuals/dust.png');
+ const city=createStructuralCity(T,scene,{images:{dust},getBuilding:(_,c)=>mat(c),concrete:mat(0x948e81),blackMetal:mat(0x302d29),roof:mat(0x504b48)},{sparsePresentationRestore:true});
  const rubble=createPersistentRubbleSystem(T,scene);
  const {rows}=await json('broad-street/mapped-data'),viewers=viewerParcels(rows),school=schoolGameEnvelope(rows);
  let layer,b,special,model,mask;
@@ -114,4 +115,59 @@ export async function setup(id){
    maskBytes:layer?.findEntry(id).impactMask?.byteLength??0,source:stats.attachedGeometrySource??b.interiorProfile.kind,
    rubble:rubble.stats(),memory:{...renderer.info.memory},frameMs:times};
  };
+}
+// Construct all real foreground owners together, without campaign admission.
+export async function audit(){
+ const {rows}=await json('broad-street/mapped-data'),viewers=viewerParcels(rows),school=schoolGameEnvelope(rows);
+ const {buildings}=await json('broad-street/expanded-neighborhood-data');
+ const park13=preparePark13Expansion(...await Promise.all(['GIS-precise','southern','public-realm','southern-realm-full','diamond-seam','campus-links'].map(n=>json('broad-street/park13-integration/park13-'+n+'-20261127'))));
+ const {admitted}=classifyGeography(buildings,{viewers,school,schoolRow:rows.find(r=>r.school),park13},buildProtectedRoutes(await json('assets/models/t044/placements')));
+ const [minX,maxX]=BROAD_EXTENTS.map(x=>x+EXPANDED_OFFSET[0]);
+ const scene=new T.Scene(),city=createStructuralCity(T,scene,{getBuilding:(_,c)=>mat(c),concrete:mat(0x948e81),blackMetal:mat(0x302d29),roof:mat(0x504b48)},{sparsePresentationRestore:true});
+ const east=viewers.filter(b=>b.sourceRow).map(city.addBuilding);
+ const west=oppositeBroadStreetParcels(admitted,{minX,maxX,existingOwners:viewers}).map(city.addBuilding);
+ const models=new Map(),box=new T.BoxGeometry(),helpers={pushTr:createTransformPusher(T),ringSignedArea,pointInRing,...buildNeighborGrid(buildings)};
+ const bank={dayGlassMat:mat(0x385566),litGlassMat:mat(0xffffff),trimMat:mat(0xffffff),awningMat:mat(0xffffff),ironRailingMat:mat(0x252525),roofUnitMat:mat(0x8b867c)};
+ for(const b of west){
+  const s=b.geometrySource,m=new T.Group();m.position.fromArray(EXPANDED_OFFSET);
+  m.add(new T.Mesh(buildColoredExtrusion(T,s.p,s.h-EXPANDED_FOUNDATION,s.c,s.roofColor,EXPANDED_FOUNDATION,s.tc,s.seed),new T.MeshLambertMaterial({vertexColors:true})));
+  addFrontageDetails(m,s,bank,box,helpers);models.set(b.id,m);
+ }
+ city.finalize();
+ const a=createViewerCityModels(scene,city,{targets:east}),w=createOppositeFrontageDestruction(scene,city,west,models);
+ scene.updateMatrixWorld(true);
+ const result=[],initial=city.stats();
+ for(const b of city.buildings){
+  const layer=models.has(b.id)?w:a,entry=layer.findEntry(b.id);
+  let panes=0,triangles=0;
+  entry.model.traverse(m=>{
+   if(!m.isMesh)return;
+   const g=m.geometry;
+   triangles+=(g.index??g.attributes.position).count/3*(m.isInstancedMesh?m.count:1);
+   if(m.userData.parcelGlazing||m.material.isMeshPhysicalMaterial&&m.material.transparent)panes++;
+   if(g.attributes.parcelGlazing?.array.includes(1))panes++;
+  });
+  let p;
+  for(const fx of [0,.2,-.2,.35,-.35]){
+   for(let i=1;i<50;i++){
+    const x=b.x+fx*b.w,z=b.front-(b.streetFacingZ??1)*b.d*i/50;
+    if(containsParcel(b,x,z)){p=new T.Vector3(x,b.h*.55,z);break}
+   }
+   if(p)break;
+  }
+  if(!p)throw Error('Missing footprint '+b.id);
+  for(const budget of [.12,.24,.44])layer.impactBuilding(b.id,p,5,1,true,budget);
+  const sample=entry.impactMask?.sample(p)??0;
+  if(Math.abs(b.damage-.8)>1e-7||!entry.model.visible||city.buildings.some(o=>o!==b&&o.damage!==0))throw Error('Stage '+b.id);
+  result.push({id:b.id,triangles,glazingBatches:panes,stories:b.stories,slabs:b.slabs.length,parts:b.parts.length,
+   maskBytes:entry.impactMask?.byteLength??0,sample,exposed:b.exposedInteriorParts.size,detached:b.structuralDetached});
+  layer.impactBuilding(b.id,p,5,1,true,.01);
+  if(b.damage!==1||entry.model.visible||entry.impactMask||city.stats().activeFragments>220)throw Error('Collapse '+b.id);
+  city.restore();layer.restore();
+  if(b.damage||!entry.model.visible||city.stats().activeFragments||city.stats().attached!==initial.attached)throw Error('Repair '+b.id);
+ }
+ const camera=new T.PerspectiveCamera(45,1.5,.1,120);
+ camera.position.set(0,15,24);camera.lookAt(0,5,0);
+ for(const layer of [a,w])layer.renderCuller.render(camera,()=>{});
+ return {initial,after:city.stats(),culling:[a,w].map(l=>l.renderCuller.stats()),owners:result};
 }

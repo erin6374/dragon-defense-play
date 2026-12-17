@@ -27,9 +27,17 @@ try{
     if(!source.includes('return { pieces, structuralVol };'))throw Error('AG adapter drift');
     body="import {fitFrontageRubble} from '../simulation/frontage-rubble.js';\n"+source.replace('return { pieces, structuralVol };','return { pieces:fitFrontageRubble(building,pieces,structuralVol), structuralVol };');
    }
-   await route.fulfill({body,contentType:path.endsWith('.json')?'application/json':'text/javascript'});
+   await route.fulfill({body,contentType:path.endsWith('.png')?'image/png':path.endsWith('.json')?'application/json':'text/javascript'});
   }catch(e){console.error(e.message);await route.abort()}
  });
+ if(process.argv[3]==='audit'){
+  await page.goto('http://dd06.test/');
+  const result=await page.evaluate(async()=> (await import('/qa/dd06-scene.mjs')).audit());
+  assert.equal(result.owners.length,85);
+  assert.deepEqual(errors,[]);
+  writeFileSync(out+'/owners.json',JSON.stringify(result,null,2));
+  console.log(result.culling);
+ }else{
  const report={source:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),base:'de9f1626ecd02a16e2c44c6d28a6b4a15639f79a',mode:'Isolated Chromium SwiftShader; AG rubble projection injected in QA response only; scripted physical budgets; school gauge and collapse directed by fixture',browser:browser.version(),cases:{}};
  for(const id of (process.argv.slice(3).length?process.argv.slice(3):['1007131','1073318','1050168','li-1050692','1003073'])){
   await page.goto('http://dd06.test/');
@@ -53,5 +61,6 @@ try{
   assert.equal(frames[7].triangles,frames[0].triangles);
   assert.deepEqual(errors,[]);
   writeFileSync(out+'/report.json',JSON.stringify(report,null,2));
+ }
  }
 }finally{await browser.close()}
