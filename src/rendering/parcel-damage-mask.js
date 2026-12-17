@@ -1,7 +1,10 @@
 // Damage is local to one imported parcel and remains in world coordinates.
 // Allocate only when the parcel takes a hit. Original shared materials are
 // never mutated; repair releases the temporary shader variants and mask.
-export function createParcelDamageMask(T,model,bounds){
+export const PARCEL_MASONRY_OPEN = .48;
+export const PARCEL_GLAZING_OPEN = .24;
+
+export function createParcelDamageMask(T,model,bounds,{progressive=false}={}){
  const pad=.8;
  const min=new T.Vector3(bounds.minX-pad,bounds.minY-pad,bounds.minZ-pad);
  const size=new T.Vector3(bounds.maxX-bounds.minX+pad*2,bounds.maxY-bounds.minY+pad*2,bounds.maxZ-bounds.minZ+pad*2);
@@ -15,10 +18,14 @@ export function createParcelDamageMask(T,model,bounds){
  texture.needsUpdate=true;
  const uniforms={map:{value:texture},min:{value:min},size:{value:size}};
  const originals=new Map(),clones=new Map();
- let strikes=0,disposed=false,unchangedStamps=0,textureUpdates=1;
+ let strikes=0,disposed=false,unchangedStamps=0,textureUpdates=1,openedMasonry=false;
  function patch(original){
   if(clones.has(original))return clones.get(original);
   const mat=original.clone();
+  const glazing=progressive&&(original.userData?.parcelGlazing===true||
+   /\b(glass|glazing|pane)\b/i.test(original.name??'')||
+   original.isMeshPhysicalMaterial&&(original.transmission>0||original.transparent));
+  const cutoff=glazing?PARCEL_GLAZING_OPEN:PARCEL_MASONRY_OPEN;
   const prior=original.onBeforeCompile;
   const priorKey=original.customProgramCacheKey?.()??'';
   mat.onBeforeCompile=function(shader,renderer){
@@ -39,12 +46,12 @@ export function createParcelDamageMask(T,model,bounds){
     vec3 parcelUv=(vParcelDamageWorld-uParcelDamageMin)/uParcelDamageSize;
     if(all(greaterThanEqual(parcelUv,vec3(0.0)))&&all(lessThanEqual(parcelUv,vec3(1.0)))){
      parcelDamage=texture(uParcelDamageMap,parcelUv).r;
-     if(parcelDamage>0.48)discard;
+     if(parcelDamage>${cutoff})discard;
     }`);
    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
     diffuseColor.rgb*=1.0-0.55*smoothstep(0.02,0.48,parcelDamage);`);
   };
-  mat.customProgramCacheKey=()=>priorKey+'|parcel-damage-v1';
+  mat.customProgramCacheKey=()=>priorKey+'|parcel-damage-v2|'+cutoff;
   mat.needsUpdate=true;
   clones.set(original,mat);
   return mat;
@@ -62,6 +69,7 @@ export function createParcelDamageMask(T,model,bounds){
   return data[(z*ny+y)*nx+x]/255;
  }
  function stamp(point,radius,strength=1){
+  openedMasonry=false;
   if(disposed||!Number.isFinite(radius)||radius<=0||!Number.isFinite(strength)||strength<=0||
    !point||![point.x,point.y,point.z].every(Number.isFinite))return false;
   const r=Math.min(4.2,Math.max(.65,radius*.55))*Math.min(1,Math.max(.45,Math.sqrt(Math.max(0,strength))));
@@ -82,15 +90,21 @@ export function createParcelDamageMask(T,model,bounds){
    const edge=r*(.92+.12*Math.sin(dx*3.7+dy*2.9+dz*4.1));
    const t=1-Math.hypot(dx,dy,dz)/edge;
    if(t<=0)continue;
-   const value=Math.min(255,Math.round(t*440));
-   if(value>data[idx]){data[idx]=value;changed=true;}
+   const previous=data[idx];
+   const value=progressive
+    ?Math.min(255,previous+Math.round(t*Math.min(224,Math.sqrt(strength)*158)))
+    :Math.min(255,Math.round(t*440));
+   if(value>previous){
+    data[idx]=value;changed=true;
+    if(previous/255<=PARCEL_MASONRY_OPEN&&value/255>PARCEL_MASONRY_OPEN)openedMasonry=true;
+   }
     }
    }
   }
   if(changed){strikes++;texture.needsUpdate=true;textureUpdates++;}else unchangedStamps++;
   return changed;
  }
- return {stamp,sample,strikes:()=>strikes,stats:()=>({strikes,unchangedStamps,textureUpdates,textureBytes:data.byteLength}),byteLength:data.byteLength,dispose(){
+ return {stamp,sample,openedMasonry:()=>openedMasonry,strikes:()=>strikes,stats:()=>({strikes,unchangedStamps,textureUpdates,textureBytes:data.byteLength}),byteLength:data.byteLength,dispose(){
   if(disposed)return;disposed=true;
   for(const [node,original] of originals)node.material=original;
   for(const mat of clones.values())mat.dispose();

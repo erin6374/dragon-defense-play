@@ -122,7 +122,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   if(o.viewerParcel){
    b.structuralDetached=0;
    b.hideIntactGeometry=true;
-   b.exposedFloors=new Set();
+   b.exposedInteriorParts=new Set();
    const thick=.24;
    addPart(b,'foundation','concrete',b.x,.07,b.z,b.w,.14,b.d);
    for(let floor=0;floor<b.stories;floor++){
@@ -373,7 +373,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   if(track&&finalized)dirtyPresentation?.add(p);
   const {mesh,broken}=p.bucket;
   const detached=p.state==='falling'||p.state==='settled';
-  const exposedInterior=p.building.viewerParcel&&p.interiorFits&&p.building.exposedFloors?.has(p.floor)&&['slab','column','partition','furniture'].includes(p.type);
+  const exposedInterior=p.building.exposedInteriorParts?.has(p);
   const hidden=p.building.hideIntactGeometry&&!detached&&((p.building.viewerParcel&&!exposedInterior)||(!p.building.viewerParcel&&['wall','facade','column','foundation','roof','frame','window'].includes(p.type)));
   const attached=p.state==='attached'&&!hidden;
   if(attached||detached){
@@ -414,14 +414,18 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   return true;
  }
  function exposeInterior(b,point,radius){
-  if(!b?.viewerParcel||!b.exposedFloors||!Number.isFinite(point.y))return 0;
+  const exposed=b?.exposedInteriorParts;
+  if(!exposed||![point?.x,point?.y,point?.z,radius].every(Number.isFinite)||radius<=0)return 0;
   const r=Math.min(2.5,Math.max(.5,radius*.45));
   const min=Math.max(0,Math.floor((point.y-r)/b.floorHeight));
   const max=Math.min(b.stories-1,Math.floor((point.y+r)/b.floorHeight));
   let added=0;
-  for(let floor=min;floor<=max;floor++)if(!b.exposedFloors.has(floor)){
-   b.exposedFloors.add(floor);added++;
-   for(const p of b.parts)if(p.floor===floor&&p.state==='attached'&&p.interiorFits&&['slab','column','partition','furniture'].includes(p.type))write(p);
+  const reach=Math.min(7,Math.max(3,radius*1.1));
+  for(const p of b.parts){
+   if(p.floor<min||p.floor>max||p.state!=='attached'||!p.interiorFits||exposed.has(p)||
+    !['slab','column','partition','furniture'].includes(p.type)||
+    distanceToBox({x:point.x,y:p.position.y,z:point.z},p)>reach)continue;
+   exposed.add(p);added++;write(p);
   }
   return added;
  }
@@ -618,7 +622,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   dustMesh.instanceMatrix.needsUpdate=true;
   for(const b of buildings){
    b.damage=0;b.pressure=0;b.collapseClock=0;b.supportRevision=0;b.fullCollapseReconciled=false;
-   b.structuralDetached=0;b.fallenFloors?.clear();b.exposedFloors?.clear();
+   b.structuralDetached=0;b.fallenFloors?.clear();b.exposedInteriorParts?.clear();
    b.fireDamage=0;b.radiantHeat=0;b.nextFireDamageAt=0;b.fireCollapsed=false;b.roofBreached=false;
   }
   const rewritten=dirtyPresentation?.size??parts.length;
