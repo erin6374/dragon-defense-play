@@ -5324,6 +5324,22 @@
           "projectiles": "All hostile rocket/missile/tank rounds destroyable by fire or deflectable by breath; attack choppers disable by fire, flaming missile volleys and cinematic destruction"
         },
         "acceptance": "See #7798639609 for exact runtime evidence and test requirements, no forced victory/manual spawn certification. No source restart, no competing writer, no promotion."
+      },
+      "e08_codex_resource_restoration_20261217": {
+        "status": "Targeted DD-INFRA Codex activation staged; manual owner dispatch and existing authority verification required; owner reports AG assignment posted, actual AG execution not verified",
+        "receipt": 7798997615,
+        "infra": {
+          "branch": "work/preview13-codex-infrastructure",
+          "head": "7f616d5b1c8794325cb18f4c05673c09de4f3c91",
+          "scope": "Isolated executable strict E08 acceptance/provenance and evidence tooling; negative false-pass tests, normal-input coverage, movement and performance comparison; no game runtime or production workflow changes"
+        },
+        "dd04": {
+          "claim": 7470560751,
+          "branch": "work/dd04-e08-gameplay-reconciliation",
+          "head": "7ed4bad94743a91b8b49081b0380cf5facec2645",
+          "scope": "Prior exclusive isolated meteor and projectile contracts; unchanged. No automatic Codex successor transfer; explicit owner designation and prior writer cessation required."
+        },
+        "preserve": "AG sole E08 integration writer; DD03 read-only; DD20 external read-only; other reserves held. No automatic launch, release, merge, promotion, paid escalation or changes to protected refs."
       }
     }
   },
