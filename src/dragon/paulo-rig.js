@@ -294,9 +294,11 @@ function membrane(parent,verts,side,region='outer'){
  membranePanels.push({mesh,rest:Float32Array.from(positions),side,region});
  return mesh;
 }
-let membraneNormalTick=0;
-function deformMembranes(t,intensity){
- const refreshNormals=(membraneNormalTick++%4)===0;
+let membraneNormalTick=0,membraneSeeded=false;
+function deformMembranes(t,intensity,dt=0.016){
+ if(dt<=0&&membraneSeeded)return;
+ membraneSeeded=true;
+ const refreshNormals=(membraneNormalTick++%6)===0;
  for(const panel of membranePanels){
   const attr=panel.mesh.geometry.attributes.position,base=panel.rest;
   for(let j=0;j<=MRAD;j++){
@@ -427,11 +429,14 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t,cue=null){
  }
  prevState=S;
  // ---- slow, state-dependent targets (these are what produce the transitions)
- const powerT=S==='hover'?1:S==='takeoff'?1.25:S==='flight'?.6:S==='hit'?.85:S==='bank'?.5:S==='land'?.55:
-  S==='inhale'?.3:S==='wind'?.42:S==='fire'?.38:S==='gas'?.4:S==='burst'?.18:S==='brake'?.82:S==='glide'?.07:S==='idle'?.05:.1;
- const rateT=S==='idle'?1.4:S==='hover'?5.2:S==='takeoff'?6:S==='flight'?4.4:S==='glide'?2.2:S==='bank'?4.2:
-  S==='hit'?6.2:S==='land'?5:S==='ground-turn'?2:4.6;
+ const powerT=S==='hover'?1.08:S==='takeoff'?1.25:S==='flight'?.65:S==='hit'?.85:S==='bank'?.62:S==='land'?.55:
+  S==='inhale'?.3:S==='wind'?.42:S==='fire'?.40:S==='gas'?.4:S==='burst'?.18:S==='brake'?.82:S==='glide'?.07:S==='idle'?.05:.1;
+ const rateT=S==='idle'?1.4:S==='hover'?5.8:S==='takeoff'?6:S==='flight'?4.6:S==='glide'?2.2:S==='bank'?4.5:
+  S==='hit'?6.2:S==='land'?5:S==='ground-turn'?2:4.8;
  const climbEffort=airborne?spareClamp(cue?.climbEffort??0,0,1):0;
+ const wingover=airborne?spareClamp(cue?.wingover??0,0,1):0;
+ const aimPitch=spareClamp(cue?.aimPitch??0,-0.52,0.52);
+ const aimYaw=spareClamp(cue?.aimYaw??0,-0.42,0.42);
  const power=sp('power',Math.max(.03,powerT*(1-.3*speed)+.24*Math.max(0,climb)+.18*braking+.13*takeoff+.85*climbEffort)*effort,2.2,1);
  const rate=sp('rate',rateT*(1+.15*accel+.1*braking-.22*fatigue-.75*defeat)+4*climbEffort,1.6,1);
  flap+=dt*rate;breath+=dt*sp('breathRate',airborne?2.4:1.65,.6,1);tailPh+=dt*(1.15+.6*power);
@@ -474,12 +479,12 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t,cue=null){
  const gazeP=sp('gazeP',ev.gazeP*lifeK,2.6,.7),tilt=sp('tilt',ev.gazeTilt*lifeK,2.2,.8);
  const neckZ=sp('neckZ',inhale>.01||S==='inhale'?.24*inhale:0,5.5,.7)+sp('neckZ2',(S==='wind'||S==='fire')?-.12:0,6.5,.5);
  const headZ=sp('headZ',(S==='wind'||S==='fire')?-.16:S==='gas'?.23:0,6.5,.5);
- const stab=bodyPitch*.55; // head holds level while the body pitches
- neck.rotation.z=neckZ+drift(t,3.3)*.035*(.4+calm*.6)-bs*.03*bAmp-stab*.5+gazeP*.35+climb*.08-recoil*.1-fatigue*.06-mourning*.18;
- neck.rotation.y=gazeN*.5+bank*.3;
+ const stab=bodyPitch*.55; // head holds level while the body pitches, while tracking player aim independently
+ neck.rotation.z=neckZ+drift(t,3.3)*.035*(.4+calm*.6)-bs*.03*bAmp-stab*.5+aimPitch*.45+gazeP*.30+climb*.08-recoil*.1-fatigue*.06-mourning*.18;
+ neck.rotation.y=gazeN*.5+bank*.3+aimYaw*.4;
  neck.rotation.x=drift(t,5.9)*.02*calm;
- head.rotation.z=headZ+drift(t,6.1)*.03*(.4+calm*.6)-stab*.5+gazeP*.65+climb*.10-recoil*.12-fatigue*.07-mourning*.24;
- head.rotation.y=gazeH*.55+(S==='bank'?bank*.35:0)+groundTurn*dir*.25;
+ head.rotation.z=headZ+drift(t,6.1)*.03*(.4+calm*.6)-stab*.5+aimPitch*.55+gazeP*.50+climb*.10-recoil*.12-fatigue*.07-mourning*.24;
+ head.rotation.y=gazeH*.55+(S==='bank'?bank*.35:0)+groundTurn*dir*.25+aimYaw*.55;
  head.rotation.x=tilt+gazeN*-.08;
  // jaw: open for attacks (with overshoot), slack when idle, occasional working/growl
  if(t>=ev.growl&&S==='idle'){ev.growlAt=t;ev.growl=t+9+rnd()*10;}
@@ -500,8 +505,9 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t,cue=null){
  else if(t>=ev.shrug)ev.shrug=t+5+rnd()*6;
  const shrugE=env(t,ev.shrugAt,1.1)*(1-power*.6);
  wings.forEach(({shoulder,elbow,wrist,side})=>{
-  const turnFold=sp('tf'+side,(S==='bank'?(side===dir?.34:.045):0)+speed*.16+Math.max(0,-climb)*.18+Math.max(0,travelBank*side)*.09+defeat*.25+accel*.12-braking*.15+fatigue*.06,4,.8);
-  const shBeat=stroke(flap)*power,elBeat=stroke(flap-.58)*power,wrBeat=stroke(flap-1.1)*power;
+  const turnFold=sp('tf'+side,(S==='bank'?(side===dir?.34+wingover*.22:.045):0)+speed*.16+Math.max(0,-climb)*.18+Math.max(0,travelBank*side)*.09+defeat*.25+accel*.12-braking*.15+fatigue*.06,4,.8);
+  const asym=(S==='bank'||wingover>.05)?(side===dir?(1-0.25*wingover):(1+0.38*wingover)):1;
+  const shBeat=stroke(flap)*power*asym,elBeat=stroke(flap-.58)*power*asym,wrBeat=stroke(flap-1.1)*power*asym;
   const sh=sp('shY'+side,poseGT>.5?.45+groundTurn*.13:poseLand>.5?-.15-landingBrake*.26:poseGlide>.5?-.10:poseIdle>.5?-.5:.04+fireFold+turnFold,3.4,.85);
   const wy=sp('wrY'+side,poseLand>.5?-.06-landingBrake*.28:poseGlide>.5?.02:poseIdle>.5?-.75:.11+fireFold*.5+turnFold*.72,3.4,.85);
   const rustle=shrugE*lifeK*(side===ev.shrugDir?1:.45);
@@ -538,14 +544,14 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t,cue=null){
     (poseLand>.5?.2*(1-tuck):0)-(fore?.25:0)*groundTurn+sq*1.4;
   foot.rotation.z=(fore?.64:.55)*tuck-(fore?.61:.54)*flightFold+(fore?.2:0)*groundTurn-sq*.5;
  });
- deformMembranes(t,sp('mem',S==='glide'?.35:S==='idle'?.12:powerT,2.2,1));
+ deformMembranes(t,sp('mem',S==='glide'?.35:S==='idle'?.12:powerT,2.2,1),dt);
  breathPreview.update(state,t);
 }
 
 // Explicit deterministic timeline seek for inspection tools. Live gameplay
 // continues using applyPose and retains spring history. Discontinuous lab
 // samples must not depend on whichever pose/direction was inspected before.
-function resetAnimation(){lastT=null;prevState=null;rngState=0x9e3779b9;springs.clear();for(const leg of legs)leg.planted=false;}
+function resetAnimation(){lastT=null;prevState=null;rngState=0x9e3779b9;membraneSeeded=false;springs.clear();for(const leg of legs)leg.planted=false;}
 function seekPose(time,state,bankDirection=1){
  if(disposed)return;
  if(!Number.isFinite(time)||time<0)throw new RangeError('Invalid pose seek time');

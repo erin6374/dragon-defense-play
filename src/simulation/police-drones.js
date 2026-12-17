@@ -1,14 +1,27 @@
 import * as THREE from 'three';
 
-// Evaluation08 Batch B: Small tactical police drones (Waves 5-8 escalation).
-// Reuses compact procedural hardware, bounded shock telegraphs, meteor interception,
-// hover/patrol/pursuit/evasion/disengagement states, and gas/breath/wind crash physics.
+// Evaluation08 Batch B + Director Item G: Persistent tactical drones across Waves 6-17.
+// Wave 5: police helicopter only (0 drones); Waves 6-12: blue/white police visuals;
+// Waves 13-17: stealth black military drone visuals with high-altitude atmospheric pursuit (below orbital space).
+
+export function droneVariantForWave(wave) {
+  return Number(wave) >= 13 ? 'military' : 'police';
+}
 
 export const POLICE_DRONE_CONFIG = Object.freeze({
-  5: Object.freeze({ maxCount: 1, patrolSpeed: 11.0, shockCooldown: 5.4, shockCharge: 0.95, shockReach: 14.5, interceptInterval: 9.5, spawnInterval: 5.5 }),
-  6: Object.freeze({ maxCount: 2, patrolSpeed: 12.5, shockCooldown: 4.7, shockCharge: 0.85, shockReach: 15.0, interceptInterval: 8.0, spawnInterval: 4.5 }),
-  7: Object.freeze({ maxCount: 3, patrolSpeed: 14.0, shockCooldown: 4.1, shockCharge: 0.78, shockReach: 15.5, interceptInterval: 6.5, spawnInterval: 3.8 }),
-  8: Object.freeze({ maxCount: 4, patrolSpeed: 15.5, shockCooldown: 3.5, shockCharge: 0.70, shockReach: 16.0, interceptInterval: 5.4, spawnInterval: 3.2 })
+  5: Object.freeze({ maxCount: 1, patrolSpeed: 11.0, shockCooldown: 5.4, shockCharge: 0.95, shockReach: 14.5, interceptInterval: 9.5, spawnInterval: 5.5, maxAltitude: 120, variant: 'police' }),
+  6: Object.freeze({ maxCount: 2, patrolSpeed: 12.5, shockCooldown: 4.7, shockCharge: 0.85, shockReach: 15.0, interceptInterval: 8.0, spawnInterval: 4.5, maxAltitude: 125, variant: 'police' }),
+  7: Object.freeze({ maxCount: 3, patrolSpeed: 14.0, shockCooldown: 4.1, shockCharge: 0.78, shockReach: 15.5, interceptInterval: 6.5, spawnInterval: 3.8, maxAltitude: 130, variant: 'police' }),
+  8: Object.freeze({ maxCount: 4, patrolSpeed: 15.5, shockCooldown: 3.5, shockCharge: 0.70, shockReach: 16.0, interceptInterval: 5.4, spawnInterval: 3.2, maxAltitude: 135, variant: 'police' }),
+  9: Object.freeze({ maxCount: 1, patrolSpeed: 12.0, shockCooldown: 6.0, shockCharge: 1.0, shockReach: 13.5, interceptInterval: 7.5, spawnInterval: 7.5, avoidSchoolRadius: 28, maxAltitude: 140, variant: 'police' }),
+  10: Object.freeze({ maxCount: 1, patrolSpeed: 12.5, shockCooldown: 5.8, shockCharge: 0.95, shockReach: 13.5, interceptInterval: 7.0, spawnInterval: 7.0, avoidSchoolRadius: 28, maxAltitude: 140, variant: 'police' }),
+  11: Object.freeze({ maxCount: 2, patrolSpeed: 13.0, shockCooldown: 5.4, shockCharge: 0.92, shockReach: 14.0, interceptInterval: 6.5, spawnInterval: 6.5, avoidSchoolRadius: 28, maxAltitude: 145, variant: 'police' }),
+  12: Object.freeze({ maxCount: 2, patrolSpeed: 13.5, shockCooldown: 5.0, shockCharge: 0.88, shockReach: 14.0, interceptInterval: 6.0, spawnInterval: 6.2, avoidSchoolRadius: 28, maxAltitude: 145, variant: 'police' }),
+  13: Object.freeze({ maxCount: 2, patrolSpeed: 16.0, shockCooldown: 4.0, shockCharge: 0.72, shockReach: 15.5, interceptInterval: 5.2, spawnInterval: 4.8, maxAltitude: 150, variant: 'military' }),
+  14: Object.freeze({ maxCount: 2, patrolSpeed: 16.8, shockCooldown: 3.8, shockCharge: 0.70, shockReach: 15.8, interceptInterval: 4.8, spawnInterval: 4.5, maxAltitude: 155, variant: 'military' }),
+  15: Object.freeze({ maxCount: 3, patrolSpeed: 17.5, shockCooldown: 3.6, shockCharge: 0.68, shockReach: 16.0, interceptInterval: 4.5, spawnInterval: 4.2, maxAltitude: 160, variant: 'military' }),
+  16: Object.freeze({ maxCount: 3, patrolSpeed: 18.2, shockCooldown: 3.4, shockCharge: 0.65, shockReach: 16.5, interceptInterval: 4.2, spawnInterval: 4.0, maxAltitude: 165, variant: 'military' }),
+  17: Object.freeze({ maxCount: 2, patrolSpeed: 19.0, shockCooldown: 3.6, shockCharge: 0.68, shockReach: 16.5, interceptInterval: 4.6, spawnInterval: 5.0, maxAltitude: 168, variant: 'military' })
 });
 
 const SHARED_GEO = new Map();
@@ -29,19 +42,21 @@ function sharedRing(k, inner, outer) {
   return SHARED_GEO.get(k);
 }
 
-export function buildPoliceDrone(T = THREE, seed = 0) {
+export function buildPoliceDrone(T = THREE, seed = 0, { variant = 'police' } = {}) {
+  const isMilitary = variant === 'military';
   const root = new T.Group();
-  root.name = `police-drone-${seed}`;
+  root.name = `${isMilitary ? 'military' : 'police'}-drone-${seed}`;
+  root.userData.droneVariant = isMilitary ? 'military' : 'police';
 
-  const bodyMat = new T.MeshStandardMaterial({ color: 0x1b232e, roughness: 0.36, metalness: 0.68 });
-  const trimMat = new T.MeshStandardMaterial({ color: 0xe6edf5, roughness: 0.34, metalness: 0.35 });
-  const stripeMat = new T.MeshStandardMaterial({ color: 0x1d74d8, roughness: 0.25, emissive: 0x0b336b, emissiveIntensity: 0.72 });
-  const rotorMat = new T.MeshBasicMaterial({ color: 0xb7d4f2, transparent: true, opacity: 0.34, side: T.DoubleSide, depthWrite: false });
-  const redStrobeMat = new T.MeshBasicMaterial({ color: 0xff241c });
-  const blueStrobeMat = new T.MeshBasicMaterial({ color: 0x2aa8ff });
-  const shockMat = new T.MeshBasicMaterial({ color: 0x76ecff, transparent: true, opacity: 0.0, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending });
-  const navRedMat = new T.MeshBasicMaterial({ color: 0xff1c1c });
-  const navGreenMat = new T.MeshBasicMaterial({ color: 0x1aff64 });
+  const bodyMat = new T.MeshStandardMaterial({ color: isMilitary ? 0x101318 : 0x1b232e, roughness: isMilitary ? 0.44 : 0.36, metalness: isMilitary ? 0.56 : 0.68 });
+  const trimMat = new T.MeshStandardMaterial({ color: isMilitary ? 0x1d222b : 0xe6edf5, roughness: isMilitary ? 0.48 : 0.34, metalness: isMilitary ? 0.58 : 0.35 });
+  const stripeMat = new T.MeshStandardMaterial({ color: isMilitary ? 0x9b1c24 : 0x1d74d8, roughness: 0.28, emissive: isMilitary ? 0x3b090d : 0x0b336b, emissiveIntensity: 0.72 });
+  const rotorMat = new T.MeshBasicMaterial({ color: isMilitary ? 0x5c6674 : 0xb7d4f2, transparent: true, opacity: 0.34, side: T.DoubleSide, depthWrite: false });
+  const redStrobeMat = new T.MeshBasicMaterial({ color: isMilitary ? 0xff2424 : 0xff241c, fog: false });
+  const blueStrobeMat = new T.MeshBasicMaterial({ color: isMilitary ? 0xff8c1a : 0x2aa8ff, fog: false });
+  const shockMat = new T.MeshBasicMaterial({ color: isMilitary ? 0xff6e3a : 0x76ecff, transparent: true, opacity: 0.0, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending });
+  const navRedMat = new T.MeshBasicMaterial({ color: 0xff1c1c, fog: false });
+  const navGreenMat = new T.MeshBasicMaterial({ color: 0x1aff64, fog: false });
 
   // Central octagonal quad-frame core & forward optical turret
   const core = new T.Mesh(sharedCyl('core', 0.32, 0.36, 0.24, 8), bodyMat);
@@ -131,6 +146,7 @@ export function createPoliceDrones({
   dragon,
   getWave = () => 1,
   minWave = 5,
+  maxWave = 8,
   onMeteorIntercept = null,
   onDragonShock = null,
   onBlast = null,
@@ -164,13 +180,17 @@ export function createPoliceDrones({
   }
 
   function spawnDrone(waveNum = getWave(), forcedX = null) {
-    const cfg = POLICE_DRONE_CONFIG[waveNum];
+    const cfg = waveNum >= minWave && waveNum <= maxWave ? POLICE_DRONE_CONFIG[waveNum] : null;
     if (!cfg || drones.filter(d => d.state !== 'crashing' && d.state !== 'crashed').length >= cfg.maxCount) return null;
     const id = nextId++;
-    const model = buildPoliceDrone(THREE, id);
+    const variant = cfg.variant || droneVariantForWave(waveNum);
+    const model = buildPoliceDrone(THREE, id, { variant });
     const side = id % 2 === 0 ? 1 : -1;
-    const startX = forcedX !== null ? forcedX : side * (62 + Math.random() * 14);
-    const startY = 17 + Math.random() * 7;
+    let startX = forcedX !== null ? forcedX : side * (64 + Math.random() * 68);
+    if (cfg.avoidSchoolRadius && forcedX === null && Math.abs(startX) < cfg.avoidSchoolRadius) {
+      startX = (startX >= 0 ? 1 : -1) * (cfg.avoidSchoolRadius + 16);
+    }
+    const startY = 17 + Math.random() * 11;
     const startZ = 12 + (id % 3 - 1) * 3.2;
     model.root.position.set(startX, startY, startZ);
     scene.add(model.root);
@@ -179,6 +199,7 @@ export function createPoliceDrones({
     const drone = {
       id,
       waveSpawned: waveNum,
+      variant,
       model,
       state: 'patrol', // patrol | pursuit | evade | intercept | disengage | crashing | crashed
       vel: new THREE.Vector3(-side * cfg.patrolSpeed * 0.65, 0, 0),
@@ -196,9 +217,15 @@ export function createPoliceDrones({
     drones.push(drone);
     if (introMessageWave < waveNum) {
       introMessageWave = waveNum;
-      onMessage?.(waveNum === 5
-        ? 'POLICE SCOUT DRONE DEPLOYED — WATCH SHOCK ARCS'
-        : `POLICE DRONE SWARM ESCALATING (WAVE ${waveNum})`);
+      if (variant === 'military') {
+        if (waveNum === 13) onMessage?.('MILITARY RECON DRONES DEPLOYED — HIGH-ALTITUDE INTERCEPTORS');
+      } else {
+        onMessage?.(waveNum === 5
+          ? 'POLICE SCOUT DRONE DEPLOYED — WATCH SHOCK ARCS'
+          : waveNum >= 9
+            ? `POLICE PERIMETER DRONES PATROLLING CORRIDOR (WAVE ${waveNum})`
+            : `POLICE DRONE SWARM ESCALATING (WAVE ${waveNum})`);
+      }
     }
     return drone;
   }
@@ -257,8 +284,9 @@ export function createPoliceDrones({
   function update(dt, elapsed, meteors = [], shots = [], paused = false) {
     if (paused || dt <= 0) return;
     const wave = Number(getWave()) || 1;
-    const cfg = wave >= minWave ? (POLICE_DRONE_CONFIG[wave] || null) : null;
+    const cfg = wave >= minWave && wave <= maxWave ? (POLICE_DRONE_CONFIG[wave] || null) : null;
     const activeWave = Boolean(cfg);
+    const desiredVariant = cfg?.variant || droneVariantForWave(wave);
 
     if (activeWave) {
       spawnTimer -= dt;
@@ -304,8 +332,11 @@ export function createPoliceDrones({
       d.model.beaconBlue.visible = !blink;
       for (const r of d.model.rotors) r.rotation.y += dt * 26;
 
-      // Disengagement when leaving Waves 5-8 or loiter ends
+      // Disengagement when leaving active wave range, visual variant transition, or loiter ends
       d.loiterTime -= dt;
+      if (d.variant && d.variant !== desiredVariant) {
+        d.loiterTime = Math.min(d.loiterTime, 0.2);
+      }
       if ((!activeWave || d.loiterTime <= 0) && d.state !== 'disengage') {
         d.state = 'disengage';
         d.chargeTime = 0;
@@ -341,31 +372,43 @@ export function createPoliceDrones({
 
       // Evasion if dragon rushes directly onto drone
       const distToDragon = dragonPos ? pos.distanceTo(dragonPos) : 999;
+      const horizDistToDragon = dragonPos ? Math.hypot(pos.x - dragonPos.x, pos.z - dragonPos.z) : 999;
       if (dragonPos && distToDragon < 5.2 && d.evadeTimer <= 0) {
         triggerEvade(d, dragonPos.x, 1.15);
       }
 
       const speed = cfg ? cfg.patrolSpeed : 12;
+      const maxAlt = cfg?.maxAltitude ?? 135;
+      const avoidSchool = Number(cfg?.avoidSchoolRadius) || 0;
+      const orbitalCutoff = 215;
 
       if (d.evadeTimer > 0) {
         d.state = 'evade';
         d.vel.x = THREE.MathUtils.lerp(d.vel.x, d.evadeDir * speed * 1.45, Math.min(1, dt * 5));
         d.vel.y = THREE.MathUtils.lerp(d.vel.y, Math.sin(elapsed * 9 + d.id) * 6.5 + 3.0, Math.min(1, dt * 5));
-      } else if (dragonPos && distToDragon < 32) {
-        // Stable pursuit / stand-off hover offset on the drone's approach side of Paulo
+      } else if (dragonPos && dragonPos.y <= orbitalCutoff && (distToDragon < 44 || horizDistToDragon < 56)) {
+        // Stable atmospheric pursuit up to upper atmospheric ceiling (stays below orbital theater)
         d.state = 'pursuit';
         const orbitSide = pos.x >= dragonPos.x ? 1 : -1;
-        const aimX = THREE.MathUtils.clamp(dragonPos.x + orbitSide * (6.8 + (d.id % 3) * 1.4) + Math.sin(elapsed * 1.8 + d.hoverSeed) * 2.2, -68, 68);
-        const aimY = THREE.MathUtils.clamp(dragonPos.y + 2.8 + Math.cos(elapsed * 2.1 + d.hoverSeed) * 1.6, 10, 34);
+        let aimX = THREE.MathUtils.clamp(dragonPos.x + orbitSide * (6.8 + (d.id % 3) * 1.4) + Math.sin(elapsed * 1.8 + d.hoverSeed) * 2.2, -240, 240);
+        if (avoidSchool > 0 && Math.abs(aimX) < avoidSchool && dragonPos.y < 32) {
+          aimX = (aimX >= 0 ? 1 : -1) * avoidSchool;
+        }
+        const aimY = THREE.MathUtils.clamp(dragonPos.y + 2.8 + Math.cos(elapsed * 2.1 + d.hoverSeed) * 1.6, 10, maxAlt);
         const aimZ = THREE.MathUtils.clamp(dragonPos.z + (d.id % 2 === 0 ? -1.8 : 2.0), 9, 22);
         d.vel.x = THREE.MathUtils.lerp(d.vel.x, THREE.MathUtils.clamp((aimX - pos.x) * 2.2, -speed, speed), Math.min(1, dt * 3.2));
-        d.vel.y = THREE.MathUtils.lerp(d.vel.y, THREE.MathUtils.clamp((aimY - pos.y) * 2.4, -speed * 0.75, speed * 0.75), Math.min(1, dt * 3.2));
+        d.vel.y = THREE.MathUtils.lerp(d.vel.y, THREE.MathUtils.clamp((aimY - pos.y) * 2.6, -speed * 1.25, speed * 1.25), Math.min(1, dt * 3.6));
         d.vel.z = THREE.MathUtils.lerp(d.vel.z, THREE.MathUtils.clamp((aimZ - pos.z) * 2.0, -5, 5), Math.min(1, dt * 3.0));
       } else {
-        // Stable perimeter patrol hover over Broad Street
+        // Distributed Broad Street patrol hover (non-school-camping during rescue waves)
         d.state = 'patrol';
-        const orbitX = Math.sin(elapsed * 0.55 + d.hoverSeed) * 46;
-        const orbitY = 18 + Math.sin(elapsed * 1.4 + d.hoverSeed) * 2.8;
+        const sideSign = d.id % 2 === 0 ? 1 : -1;
+        const sectorOffset = avoidSchool > 0 ? sideSign * 64 : sideSign * 28;
+        let orbitX = sectorOffset + Math.sin(elapsed * 0.55 + d.hoverSeed) * 48;
+        if (avoidSchool > 0 && Math.abs(orbitX) < avoidSchool) {
+          orbitX = (orbitX >= 0 ? 1 : -1) * (avoidSchool + 10);
+        }
+        const orbitY = 20 + (d.id % 3) * 6 + Math.sin(elapsed * 1.4 + d.hoverSeed) * 2.8;
         const orbitZ = 15 + Math.cos(elapsed * 0.8 + d.hoverSeed) * 3.5;
         d.vel.x = THREE.MathUtils.lerp(d.vel.x, THREE.MathUtils.clamp((orbitX - pos.x) * 1.4, -speed * 0.85, speed * 0.85), Math.min(1, dt * 2.2));
         d.vel.y = THREE.MathUtils.lerp(d.vel.y, THREE.MathUtils.clamp((orbitY - pos.y) * 1.8, -5, 5), Math.min(1, dt * 2.5));
@@ -373,7 +416,7 @@ export function createPoliceDrones({
       }
 
       pos.addScaledVector(d.vel, dt);
-      pos.y = THREE.MathUtils.clamp(pos.y, 7.5, 42);
+      pos.y = THREE.MathUtils.clamp(pos.y, 7.5, maxAlt);
       pos.z = THREE.MathUtils.clamp(pos.z, 7.0, 24.5);
 
       // Keep clear of buildings
@@ -533,6 +576,7 @@ export function createPoliceDrones({
       active: active.length,
       states: drones.map(d => ({
         id: d.id,
+        variant: d.variant || 'police',
         state: d.state,
         x: +d.model.root.position.x.toFixed(2),
         y: +d.model.root.position.y.toFixed(2),

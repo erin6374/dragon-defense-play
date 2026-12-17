@@ -11,9 +11,13 @@ export const GUNSHIP_WAVE_CONFIG = Object.freeze({
   17: Object.freeze({ maxCount: 3, speed: 21.0, fireCooldown: 1.65, rocketSpeed: 50, interceptCooldown: 2.3, hp: 8 })
 });
 
-const SHARED_PROJ_GEO = new THREE.ConeGeometry(0.22, 1.05, 7);
-const SHARED_ROCKET_MAT = new THREE.MeshBasicMaterial({ color: 0xff9248 });
-const SHARED_INTERCEPT_MAT = new THREE.MeshBasicMaterial({ color: 0xffe488 });
+const SHARED_PROJ_GEO = new THREE.ConeGeometry(0.24, 1.15, 7);
+const SHARED_FLAME_GEO = new THREE.ConeGeometry(0.26, 1.25, 6);
+const SHARED_DEBRIS_GEO = new THREE.BoxGeometry(0.85, 0.24, 0.45);
+const SHARED_ROCKET_MAT = new THREE.MeshBasicMaterial({ color: 0xff6b2c, fog: false });
+const SHARED_FLAME_MAT = new THREE.MeshBasicMaterial({ color: 0xffde59, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+const SHARED_INTERCEPT_MAT = new THREE.MeshBasicMaterial({ color: 0xffe488, fog: false });
+const SHARED_SCORCH_DEBRIS_MAT = new THREE.MeshStandardMaterial({ color: 0x26201c, roughness: 0.9, metalness: 0.2 });
 const GAS_TINT = new THREE.Color(0x69b54b);
 const SCORCH_TINT = new THREE.Color(0x2d2622);
 
@@ -37,6 +41,7 @@ export function createGunships({
   const gunships = [];
   const rockets = [];
   const wrecks = [];
+  const crashDebris = [];
   let nextId = 1;
   let spawnTimer = 1.8;
   let announcedWave = 0;
@@ -75,8 +80,15 @@ export function createGunships({
     root.name = `military-gunship-${id}`;
     const model = buildGunshipHelicopter(THREE, root);
     const dir = id % 2 === 0 ? -1 : 1;
-    const startX = forcedX !== null ? forcedX : (dir > 0 ? -92 : 92);
-    const startY = 23 + (id % 3) * 4.5;
+    const GUNSHIP_SECTORS = [
+      { anchorX: -170, minX: -280, maxX: -48 },
+      { anchorX: 175, minX: 52, maxX: 310 },
+      { anchorX: -355, minX: -445, maxX: -245 },
+      { anchorX: 385, minX: 270, maxX: 515 }
+    ];
+    const sector = GUNSHIP_SECTORS[(id - 1) % GUNSHIP_SECTORS.length];
+    const startX = forcedX !== null ? forcedX : sector.anchorX;
+    const startY = 26 + (id % 2) * 5;
     const startZ = 14 + (id % 2 === 0 ? -3.5 : 3.5);
     root.position.set(startX, startY, startZ);
     root.rotation.order = 'YXZ';
@@ -95,7 +107,11 @@ export function createGunships({
       vel: new THREE.Vector3(dir * cfg.speed * 0.6, 0, 0),
       pitch: 0,
       roll: 0,
+      sectorAnchorX: forcedX !== null ? forcedX : sector.anchorX,
+      sectorMinX: forcedX !== null ? Math.min(sector.minX, forcedX - 85) : sector.minX,
+      sectorMaxX: forcedX !== null ? Math.max(sector.maxX, forcedX + 85) : sector.maxX,
       fireCooldown: 1.1 + Math.random() * 0.8,
+      telegraphTimer: 0,
       interceptCooldown: cfg.interceptCooldown * 0.5,
       flashTimer: 0,
       disorientTime: 0,
@@ -148,11 +164,27 @@ export function createGunships({
     g.crashed = true;
     g.crashTimer = 0;
     const p = g.root.position;
-    onBlast?.(p.x, Math.max(0.8, p.y), p.z, 5.4);
-    onImpact?.(p.x, Math.max(0.6, p.y), p.z, 82, 1.15);
+    onBlast?.(p.x, Math.max(0.8, p.y), p.z, 5.8);
+    onImpact?.(p.x, Math.max(0.6, p.y), p.z, 90, 1.3);
     onIgnite?.(p.x, 0.3, p.z);
+    if (Math.random() < 0.85) onIgnite?.(p.x + (g.id % 2 === 0 ? 3.2 : -3.2), 0.3, p.z);
     if (typeof landCrash === 'function' && g.crash && !g.crash.fallback) {
       landCrash(g.crash, g.root);
+    }
+    // Varied crash wreck tilt & secondary fuselage/rotor debris scatter
+    const rollSign = g.id % 2 === 0 ? 1 : -1;
+    g.root.rotation.z = rollSign * (0.24 + (g.id % 3) * 0.11);
+    g.root.rotation.x = (g.id % 3 - 1) * 0.16;
+    for (let d = 0; d < 5; d++) {
+      const piece = new THREE.Mesh(SHARED_DEBRIS_GEO, SHARED_SCORCH_DEBRIS_MAT);
+      piece.position.set(p.x, Math.max(1.2, p.y + 0.6), p.z);
+      piece.scale.set(0.7 + (d % 3) * 0.35, 1, 0.8 + (d % 2) * 0.4);
+      scene.add(piece);
+      crashDebris.push({
+        mesh: piece,
+        vel: new THREE.Vector3((Math.random() - 0.5) * 18, 6 + Math.random() * 10, (Math.random() - 0.5) * 10),
+        life: 2.8 + Math.random() * 1.2
+      });
     }
     g.extraMaterials.push(...tintMaterials(g.root, SCORCH_TINT, 0.52));
     g.model.beacon.visible = false;
@@ -169,23 +201,42 @@ export function createGunships({
     gunships.splice(idx, 1);
   }
 
-  function launchProjectile(g, targetPos, targetMeteor = null, speed = 44) {
+  function launchProjectile(g, targetPos, targetMeteor = null, speed = 44, salvoCount = 1) {
     const origin = g.root.position.clone().add(new THREE.Vector3(Math.cos(g.heading) * 2.1, -0.5, -Math.sin(g.heading) * 2.1));
     const aim = targetPos.clone().sub(origin);
     if (aim.lengthSq() < 1e-4) aim.set(g.dir, 0, 0);
     else aim.normalize();
     const isIntercept = Boolean(targetMeteor);
-    const mesh = new THREE.Mesh(SHARED_PROJ_GEO, isIntercept ? SHARED_INTERCEPT_MAT : SHARED_ROCKET_MAT);
-    mesh.position.copy(origin);
-    mesh.quaternion.setFromUnitVectors(_up, aim);
-    scene.add(mesh);
-    rockets.push({
-      mesh,
-      vel: aim.multiplyScalar(speed),
-      targetMeteor,
-      life: 4.5
-    });
-    g.flashTimer = 0.16;
+    for (let k = 0; k < salvoCount; k++) {
+      const mGroup = new THREE.Group();
+      const body = new THREE.Mesh(SHARED_PROJ_GEO, isIntercept ? SHARED_INTERCEPT_MAT : SHARED_ROCKET_MAT);
+      mGroup.add(body);
+      const tailFlame = new THREE.Mesh(SHARED_FLAME_GEO, SHARED_FLAME_MAT);
+      tailFlame.position.set(0, -1.05, 0);
+      tailFlame.rotation.x = Math.PI;
+      mGroup.add(tailFlame);
+      const offsetSpread = salvoCount > 1 ? (k === 0 ? -0.45 : 0.45) : 0;
+      mGroup.position.copy(origin).add(new THREE.Vector3(0, offsetSpread * 0.6, offsetSpread));
+      const shotAim = aim.clone();
+      if (salvoCount > 1) {
+        shotAim.y += offsetSpread * 0.08;
+        shotAim.z += offsetSpread * 0.05;
+        shotAim.normalize();
+      }
+      mGroup.quaternion.setFromUnitVectors(_up, shotAim);
+      scene.add(mGroup);
+      rockets.push({
+        mesh: mGroup,
+        flame: tailFlame,
+        vel: shotAim.multiplyScalar(speed),
+        targetMeteor,
+        flaming: true,
+        deflected: false,
+        resolved: false,
+        life: 4.5
+      });
+    }
+    g.flashTimer = 0.22;
     g.model.muzzleFlash.visible = true;
     onSound?.('warning', { x: origin.x });
   }
@@ -276,10 +327,12 @@ export function createGunships({
         g.root.rotation.z = Math.sin(elapsed * 11) * 0.25 * s;
         g.root.rotation.x = Math.cos(elapsed * 13) * 0.30 * s;
       } else {
-        // Sweeping figure-8 / corridor strafing flight around North Broad & Paulo
-        const orbitX = (dragonPos ? dragonPos.x * 0.65 : 0) + Math.sin(elapsed * 0.55 + g.loiterSeed) * 44;
-        const aimX = THREE.MathUtils.clamp(orbitX, -76, 76);
-        const aimY = THREE.MathUtils.clamp((dragonPos ? Math.max(20, dragonPos.y + 4) : 26) + Math.cos(elapsed * 0.8 + g.loiterSeed) * 4.5, 19, 44);
+        // Distributed Broad Street sector patrol (no school clustering, bounded local engagement)
+        const dragonInSector = dragonPos && dragonPos.x >= g.sectorMinX - 55 && dragonPos.x <= g.sectorMaxX + 55;
+        const localTargetX = dragonInSector ? dragonPos.x : g.sectorAnchorX;
+        const orbitX = (localTargetX * 0.45 + g.sectorAnchorX * 0.55) + Math.sin(elapsed * 0.58 + g.loiterSeed) * 42;
+        const aimX = THREE.MathUtils.clamp(orbitX, g.sectorMinX, g.sectorMaxX);
+        const aimY = THREE.MathUtils.clamp((dragonInSector ? Math.max(20, dragonPos.y + 4) : 28) + Math.cos(elapsed * 0.8 + g.loiterSeed) * 5.0, 19, 48);
         const aimZ = THREE.MathUtils.clamp(15 + Math.sin(elapsed * 0.7 + g.loiterSeed) * 4.5, 9, 23);
 
         g.vel.x = THREE.MathUtils.lerp(g.vel.x, THREE.MathUtils.clamp((aimX - pos.x) * 1.4, -g.speed, g.speed), Math.min(1, dt * 2.2));
@@ -338,9 +391,21 @@ export function createGunships({
             didIntercept = true;
           }
         }
-        if (!didIntercept && g.fireCooldown <= 0 && dragonPos && pos.distanceTo(dragonPos) < 58) {
-          g.fireCooldown = cfg ? cfg.fireCooldown : 1.9;
-          launchProjectile(g, dragonPos.clone(), null, cfg ? cfg.rocketSpeed : 44);
+        if (!didIntercept && dragonPos && pos.distanceTo(dragonPos) < 92) {
+          if (g.telegraphTimer > 0) {
+            g.telegraphTimer -= dt;
+            g.flashTimer = 0.08;
+            g.model.muzzleFlash.visible = Math.floor(elapsed * 18) % 2 === 0;
+            if (g.telegraphTimer <= 0) {
+              g.fireCooldown = (cfg ? cfg.fireCooldown : 2.3) + 0.45;
+              launchProjectile(g, dragonPos.clone(), null, cfg ? cfg.rocketSpeed : 44, 2);
+            }
+          } else if (g.fireCooldown <= 0) {
+            g.telegraphTimer = 0.62;
+            onSound?.('warning', { x: pos.x });
+          }
+        } else {
+          g.telegraphTimer = 0;
         }
         if (g.model.turret && aimTargetPos) {
           const dx = Math.abs(aimTargetPos.x - pos.x) + Math.abs(aimTargetPos.z - pos.z) * 0.2;
@@ -368,41 +433,58 @@ export function createGunships({
     for (let ri = rockets.length - 1; ri >= 0; ri--) {
       const r = rockets[ri];
       r.life -= dt;
-      if (r.targetMeteor && !r.targetMeteor.grounded && r.targetMeteor.mesh) {
+      if (r.targetMeteor && !r.deflected && !r.targetMeteor.grounded && r.targetMeteor.mesh) {
         _dir.subVectors(r.targetMeteor.mesh.position, r.mesh.position);
         const speed = r.vel.length();
         if (_dir.lengthSq() > 1e-4) {
           r.vel.lerp(_dir.normalize().multiplyScalar(speed), Math.min(1, dt * 6));
         }
       }
+      if (r.deflected) r.vel.y -= 10 * dt;
+      if (r.flame) r.flame.scale.setScalar(0.85 + Math.sin(elapsed * 32 + ri) * 0.25);
       r.mesh.position.addScaledVector(r.vel, dt);
       if (r.vel.lengthSq() > 1e-4) {
         r.mesh.quaternion.setFromUnitVectors(_up, r.vel.clone().normalize());
       }
 
       let hit = false;
-      if (r.targetMeteor && meteors?.includes(r.targetMeteor) && !r.targetMeteor.grounded && r.targetMeteor.mesh) {
-        if (r.mesh.position.distanceTo(r.targetMeteor.mesh.position) <= Math.max(2.6, (r.targetMeteor.size || 1.5) + 1.4)) {
-          totalInterceptions++;
-          const mp = r.mesh.position.clone();
-          if (!onMeteorContact?.({ meteor: r.targetMeteor, projectile: r, point: mp, velocity: r.vel, isRocket: true, source: 'gunship' })) {
-            if (r.targetMeteor.boss) r.targetMeteor.hp = Math.max(1, (r.targetMeteor.hp || 100) - 10);
-            else { r.targetMeteor.hp = 0; onMeteorIntercept?.(r.targetMeteor, 'gunship'); }
+      if (!r.resolved && !r.deflected) {
+        if (r.targetMeteor && meteors?.includes(r.targetMeteor) && !r.targetMeteor.grounded && r.targetMeteor.mesh) {
+          if (r.mesh.position.distanceTo(r.targetMeteor.mesh.position) <= Math.max(2.6, (r.targetMeteor.size || 1.5) + 1.4)) {
+            totalInterceptions++;
+            const mp = r.mesh.position.clone();
+            if (!onMeteorContact?.({ meteor: r.targetMeteor, projectile: r, point: mp, velocity: r.vel, isRocket: true, source: 'gunship' })) {
+              if (r.targetMeteor.boss) r.targetMeteor.hp = Math.max(1, (r.targetMeteor.hp || 100) - 10);
+              else { r.targetMeteor.hp = 0; onMeteorIntercept?.(r.targetMeteor, 'gunship'); }
+            }
+            onBlast?.(mp.x, mp.y, mp.z, 2.4);
+            onImpact?.(mp.x, mp.y, mp.z, 36, 0.7);
+            r.resolved = true;
+            hit = true;
           }
-          onBlast?.(mp.x, mp.y, mp.z, 2.4);
-          onImpact?.(mp.x, mp.y, mp.z, 36, 0.7);
+        } else if (!r.targetMeteor && dragonPos && r.mesh.position.distanceTo(dragonPos) <= 2.3) {
+          onBlast?.(r.mesh.position.x, r.mesh.position.y, r.mesh.position.z, 2.0);
+          onDragonHit?.('GUNSHIP ROCKET');
+          r.resolved = true;
           hit = true;
         }
-      } else if (!r.targetMeteor && dragonPos && r.mesh.position.distanceTo(dragonPos) <= 2.3) {
-        onBlast?.(r.mesh.position.x, r.mesh.position.y, r.mesh.position.z, 2.0);
-        onDragonHit?.('GUNSHIP ROCKET');
-        hit = true;
       }
 
-      if (hit || r.life <= 0 || Math.abs(r.mesh.position.x) > 140 || r.mesh.position.y < 0.2 || r.mesh.position.y > 140) {
+      if (hit || r.life <= 0 || Math.abs(r.mesh.position.x) > 650 || r.mesh.position.y < 0.2 || r.mesh.position.y > 160) {
         r.mesh.removeFromParent();
         rockets.splice(ri, 1);
       }
+    }
+
+    for (let di = crashDebris.length - 1; di >= 0; di--) {
+      const d = crashDebris[di];
+      d.life -= dt;
+      d.vel.y -= 20 * dt;
+      d.mesh.position.addScaledVector(d.vel, dt);
+      d.mesh.rotation.x += dt * 7;
+      d.mesh.rotation.z += dt * 5;
+      if (d.mesh.position.y < 0.3) { d.mesh.position.y = 0.3; d.vel.y *= -0.25; d.vel.x *= 0.6; }
+      if (d.life <= 0) { d.mesh.removeFromParent(); crashDebris.splice(di, 1); }
     }
   }
 
@@ -422,9 +504,29 @@ export function createGunships({
     return hits;
   }
 
+  function interceptRockets(pos, radius = 2.6) {
+    if (!pos) return 0;
+    let count = 0;
+    const rSq = radius * radius;
+    for (let ri = rockets.length - 1; ri >= 0; ri--) {
+      const r = rockets[ri];
+      if (r.resolved || r.deflected) continue;
+      if (r.mesh.position.distanceToSquared(pos) <= rSq) {
+        r.resolved = true;
+        const p = r.mesh.position;
+        onBlast?.(p.x, p.y, p.z, 1.8);
+        onImpact?.(p.x, p.y, p.z, 26, 0.6);
+        r.mesh.removeFromParent();
+        rockets.splice(ri, 1);
+        count++;
+      }
+    }
+    return count;
+  }
+
   function applyBreath(pos, radius = 3.2, isMega = false, isStream = false) {
     if (!pos) return 0;
-    let hits = 0;
+    let hits = interceptRockets(pos, radius + (isMega ? 2.8 : isStream ? 1.4 : 0.6));
     const rSq = radius * radius;
     for (const g of gunships) {
       if (g.crashing || g.crashed) continue;
@@ -443,6 +545,30 @@ export function createGunships({
       }
     }
     return hits;
+  }
+
+  function deflectWind(origin, direction, dt = 0.016, isGreenGale = false) {
+    if (!origin || !direction) return 0;
+    let rocketsDeflected = 0;
+    const coneLen = isGreenGale ? 58 : 48;
+    const spreadBase = isGreenGale ? 12 : 7;
+    for (const r of rockets) {
+      if (r.resolved) continue;
+      _delta.subVectors(r.mesh.position, origin);
+      const along = _delta.dot(direction);
+      if (along <= 0 || along >= coneLen) continue;
+      _dir.copy(_delta).addScaledVector(direction, -along);
+      if (_dir.length() >= spreadBase + along * 0.34) continue;
+      r.vel.addScaledVector(direction, dt * (isGreenGale ? 68 : 44));
+      r.targetMeteor = null;
+      if (!r.deflected) {
+        r.deflected = true;
+        r.life = Math.min(r.life, 1.3);
+        rocketsDeflected++;
+        onImpact?.(r.mesh.position.x, r.mesh.position.y, r.mesh.position.z, 16, 0.45);
+      }
+    }
+    return rocketsDeflected;
   }
 
   function applyWind(origin, direction, dt = 0.016, isGreenGale = false) {
@@ -469,6 +595,9 @@ export function createGunships({
     while (gunships.length) removeGunshipAt(gunships.length - 1);
     while (rockets.length) {
       rockets.pop().mesh.removeFromParent();
+    }
+    while (crashDebris.length) {
+      crashDebris.pop().mesh.removeFromParent();
     }
     wrecks.length = 0;
     spawnTimer = 1.8;
@@ -508,10 +637,13 @@ export function createGunships({
     update,
     applyGas,
     applyBreath,
+    interceptRockets,
+    deflectWind,
     applyWind,
     reset,
     clear: reset,
     getGunships: () => gunships,
+    getRockets: () => rockets,
     stats
   };
 }

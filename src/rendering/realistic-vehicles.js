@@ -34,7 +34,48 @@ function kit(T){if(caches.has(T))return caches.get(T);const mats=new Map(),geo=n
  const oval=(g,m,x,y,z,w,h,d)=>part(g,sphere,m,x,y,z,w,h,d);
  function rod(g,m,a,b,r=.05){const av=new T.Vector3(...a),bv=new T.Vector3(...b),v=bv.clone().sub(av);const key=r+':c';if(!geo.has(key))geo.set(key,new T.CylinderGeometry(r,r,1,12));const o=part(g,geo.get(key),m,...av.clone().add(bv).multiplyScalar(.5).toArray(),1,v.length(),1);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());return o}
  function profile(g,m,points,width){const key=JSON.stringify([points,width]);if(!geo.has(key)){const shape=new T.Shape();points.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();const e=new T.ExtrudeGeometry(shape,{depth:width,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.055,bevelThickness:.055,curveSegments:12});e.translate(0,0,-width/2);geo.set(key,e)}return part(g,geo.get(key),m,0,0,0)}
- const result={mat,part,block,oval,rod,profile,geo,mats,sphere,box};caches.set(T,result);return result}
+ const beaconGlowTex=createRadialGlowTexture(T);
+ const result={mat,part,block,oval,rod,profile,geo,mats,sphere,box,beaconGlowTex};caches.set(T,result);return result}
+function createRadialGlowTexture(T){
+ const size=64;
+ const data=new Uint8Array(size*size*4);
+ for(let y=0;y<size;y++){
+  for(let x=0;x<size;x++){
+   const nx=(x+0.5)/size*2-1;
+   const ny=(y+0.5)/size*2-1;
+   const d=Math.hypot(nx,ny);
+   const i=(y*size+x)*4;
+   if(d>=1){data[i]=0;data[i+1]=0;data[i+2]=0;data[i+3]=0;continue;}
+   const core=Math.exp(-d*d*8.5);
+   const outer=Math.pow(1-d,2.6)*0.42;
+   const alpha=Math.min(1,core*0.88+outer);
+   data[i]=255;
+   data[i+1]=Math.round(255*(0.28+0.72*core));
+   data[i+2]=Math.round(255*(0.18+0.82*core));
+   data[i+3]=Math.round(alpha*255);
+  }
+ }
+ const tex=new T.DataTexture(data,size,size,T.RGBAFormat);
+ tex.needsUpdate=true;
+ return tex;
+}
+export function createRadialBeaconSprite(T,{color=0xff2418,opacity=0.72,scale=1.35}={}){
+ const {beaconGlowTex}=kit(T);
+ const mat=new T.SpriteMaterial({
+  map:beaconGlowTex,
+  color,
+  transparent:true,
+  opacity,
+  depthWrite:false,
+  blending:T.AdditiveBlending,
+  fog:false,
+  toneMapped:false
+ });
+ const sprite=new T.Sprite(mat);
+ sprite.scale.setScalar(scale);
+ sprite.renderOrder=4;
+ return sprite;
+}
 // Capture only builder-owned resources, never shared cache assets or later
 // gameplay attachments. Retain pre-bake resources until the model is retired.
 const modelResources=new WeakMap();
@@ -275,12 +316,12 @@ export function buildHelicopter(T,root,variant=0){
  // Model-accurate Bell/Airbus utility helicopter aviation lighting:
  // Port/Starboard nav lights on horizontal stabilizer wingtips, steady white aft fin light,
  // dorsal vertical-fin red anti-collision beacon, ventral belly red strobe, upper tailboom white strobe, and chin searchlight.
- const navPort=oval(root,new T.MeshBasicMaterial({color:0xff1818}),-4.85,.32,-1.04,.075,.075,.075);
- const navStarboard=oval(root,new T.MeshBasicMaterial({color:0x14ff62}),-4.85,.32,1.04,.075,.075,.075);
- const navAftWhite=oval(root,new T.MeshBasicMaterial({color:0xffffff}),-5.96,1.08,0,.07,.07,.07);
- const beacon=oval(root,new T.MeshBasicMaterial({color:0xff2418}),-5.65,1.63,0,.115,.115,.115);
- const bellyStrobe=oval(root,new T.MeshBasicMaterial({color:0xff2818}),-1.65,-.46,0,.10,.09,.10);
- const strobe=oval(root,new T.MeshBasicMaterial({color:0xffffff}),-2.35,.50,0,.095,.095,.095);
+ const navPort=oval(root,new T.MeshBasicMaterial({color:0xff1818,fog:false,toneMapped:false}),-4.85,.32,-1.04,.075,.075,.075);
+ const navStarboard=oval(root,new T.MeshBasicMaterial({color:0x14ff62,fog:false,toneMapped:false}),-4.85,.32,1.04,.075,.075,.075);
+ const navAftWhite=oval(root,new T.MeshBasicMaterial({color:0xffffff,fog:false,toneMapped:false}),-5.96,1.08,0,.07,.07,.07);
+ const beacon=oval(root,new T.MeshBasicMaterial({color:0xff2418,transparent:true,opacity:.96,fog:false,toneMapped:false}),-5.65,1.63,0,.115,.115,.115);
+ const bellyStrobe=oval(root,new T.MeshBasicMaterial({color:0xff2818,transparent:true,opacity:.92,fog:false,toneMapped:false}),-1.65,-.46,0,.10,.09,.10);
+ const strobe=oval(root,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.92,fog:false,toneMapped:false}),-2.35,.50,0,.095,.095,.095);
  const cockpitGlow=oval(root,new T.MeshBasicMaterial({color:0xaef0ff,transparent:true,opacity:.72,depthWrite:false}),1.05,.05,0,.65,.45,.55);
  const searchlightMount=new T.Group();
  searchlightMount.position.set(1.35,-.62,0);
@@ -380,23 +421,24 @@ export function buildChinookHelicopter(T,root,options={}){
  // CH-47 Chinook model-accurate aviation lighting:
  // Dorsal red beacons on forward roof spine & aft pylon fairing (clear of hubs/blades),
  // ventral keel red anti-collision strobe, port/starboard sponson navigation lights, white aft pylon light, and nose landing flood.
- const beaconFront=oval(root,new T.MeshBasicMaterial({color:0xff2018,transparent:true,opacity:0.95}),2.85,2.54,0,.22,.22,.22);
+ const beaconFront=oval(root,new T.MeshBasicMaterial({color:0xff2018,transparent:true,opacity:0.96,fog:false,toneMapped:false}),2.85,2.54,0,.22,.22,.22);
  const beaconRotor=new T.Group();beaconRotor.position.set(2.85,2.62,0);root.add(beaconRotor);
- block(beaconRotor,new T.MeshBasicMaterial({color:0xff1e1e,transparent:true,opacity:0.95}),0,0,0,.95,.16,.20);
- const beaconFlare=new T.Mesh(new T.SphereGeometry(1.05,14,10),new T.MeshBasicMaterial({color:0xff2820,transparent:true,opacity:0.42,depthWrite:false,blending:T.AdditiveBlending}));
- beaconFlare.position.set(2.85,2.56,0);root.add(beaconFlare);
- const beaconAft=oval(root,new T.MeshBasicMaterial({color:0xff2418,transparent:true,opacity:0.95}),-3.45,3.98,0,.22,.22,.22);
- const bellyStrobe=new T.Mesh(new T.SphereGeometry(.75,12,8),new T.MeshBasicMaterial({color:0xff2818,transparent:true,opacity:0.40,depthWrite:false,blending:T.AdditiveBlending}));
+ block(beaconRotor,new T.MeshBasicMaterial({color:0xff1e1e,transparent:true,opacity:0.96,fog:false,toneMapped:false}),0,0,0,.95,.16,.20);
+ const beaconFlare=createRadialBeaconSprite(T,{color:0xff2820,opacity:0.74,scale:1.28});
+ beaconFlare.position.set(2.85,2.58,0);root.add(beaconFlare);
+ const beaconAft=oval(root,new T.MeshBasicMaterial({color:0xff2418,transparent:true,opacity:0.96,fog:false,toneMapped:false}),-3.45,3.98,0,.22,.22,.22);
+ const bellyLight=oval(root,new T.MeshBasicMaterial({color:0xff2418,transparent:true,opacity:0.94,fog:false,toneMapped:false}),.35,0.34,0,.16,.13,.16);
+ const bellyStrobe=createRadialBeaconSprite(T,{color:0xff2818,opacity:0.68,scale:1.08});
  bellyStrobe.position.set(.35,0.34,0);root.add(bellyStrobe);
  const cockpitGlow=oval(root,new T.MeshBasicMaterial({color:0xffe299,transparent:true,opacity:0.85}),4.8,1.45,0,0.55,0.40,0.75);
- const landingLight=oval(root,new T.MeshBasicMaterial({color:0xfff4d8,transparent:true,opacity:0.92}),5.38,1.02,0,.18,.18,.22);
- const rampFlood=block(root,new T.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:0.65}),-4.9,.95,0,.35,.22,1.5);
+ const landingLight=oval(root,new T.MeshBasicMaterial({color:0xfff4d8,transparent:true,opacity:0.92,fog:false,toneMapped:false}),5.38,1.02,0,.18,.18,.22);
+ const rampFlood=block(root,new T.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:0.65,fog:false}),-4.9,.95,0,.35,.22,1.5);
  const lzGeo=new T.CircleGeometry(10.5,24);lzGeo.rotateX(-Math.PI/2);
  const lzPool=new T.Mesh(lzGeo,new T.MeshBasicMaterial({color:0xff2818,transparent:true,opacity:0.0,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));
  lzPool.position.set(0,-.88,0);lzPool.visible=false;root.add(lzPool);
- const navPort=oval(root,new T.MeshBasicMaterial({color:0xff1414}),1.45,0.96,-1.52,0.16,0.16,0.16);
- const navStarboard=oval(root,new T.MeshBasicMaterial({color:0x14ff62}),1.45,0.96,1.52,0.16,0.16,0.16);
- const navAftWhite=oval(root,new T.MeshBasicMaterial({color:0xffffff}),-5.22,3.35,0,0.15,0.15,0.15);
+ const navPort=oval(root,new T.MeshBasicMaterial({color:0xff1414,fog:false,toneMapped:false}),1.45,0.96,-1.52,0.16,0.16,0.16);
+ const navStarboard=oval(root,new T.MeshBasicMaterial({color:0x14ff62,fog:false,toneMapped:false}),1.45,0.96,1.52,0.16,0.16,0.16);
+ const navAftWhite=oval(root,new T.MeshBasicMaterial({color:0xffffff,fog:false,toneMapped:false}),-5.22,3.35,0,0.15,0.15,0.15);
  root.userData.aircraftVariant='chinook-evacuation';
  root.userData.lightingMounts={
   model:'chinook-tandem-rotor',
@@ -408,10 +450,10 @@ export function buildChinookHelicopter(T,root,options={}){
   beaconBelly:[0.35,0.34,0],
   landingLight:[5.38,1.02,0]
  };
- batchRigidOpaqueVehicle(T,root,{exclude:[beaconFront,beaconFlare,beaconAft,bellyStrobe,cockpitGlow,landingLight,rampFlood,lzPool,navPort,navStarboard,navAftWhite],batchName:'batched-chinook-hull'});
+ batchRigidOpaqueVehicle(T,root,{exclude:[beaconFront,beaconFlare,beaconAft,bellyLight,bellyStrobe,cockpitGlow,landingLight,rampFlood,lzPool,navPort,navStarboard,navAftWhite],batchName:'batched-chinook-hull'});
  batchRigidOpaqueVehicle(T,rotorFront,{batchName:'batched-chinook-rotor'});
  batchRigidOpaqueVehicle(T,rotorAft,{batchName:'batched-chinook-rotor'});
- return {root,rotorFront,rotorAft,rampGroup,rampDoor,beaconFront,beaconRotor,beaconFlare,beaconAft,bellyStrobe,cockpitGlow,landingLight,rampFlood,lzPool,navPort,navStarboard,navAftWhite};
+ return {root,rotorFront,rotorAft,rampGroup,rampDoor,beaconFront,beaconRotor,beaconFlare,beaconAft,bellyLight,bellyStrobe,cockpitGlow,landingLight,rampFlood,lzPool,navPort,navStarboard,navAftWhite};
 }
 
 // Tandem-seat twin-turbine military helicopter gunship (Evaluation08 Waves 15-16 + finale)

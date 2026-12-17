@@ -79,6 +79,24 @@ check(Boolean(g2 && g3), 'Wave 16 spawns 2 concurrent gunships');
 const gassed = ctrl.applyGas(g2.root.position.clone(), 5.0);
 check(gassed === 1 && g2.crashing && g2.gasHit, 'Gas cloud incapacitates turbines with green coating and descent');
 
+// Flaming rocket volley destroyable by dragon fire and deflectable by dragon breath
+const g4 = ctrl.spawnGunship(16, 40);
+g4.fireCooldown = 0;
+dragon.position.set(55, 24, 15);
+for (let i = 0; i < 16 && ctrl.stats().rockets === 0; i++) ctrl.update(0.06, 2 + i * 0.06, [], [], false);
+check(ctrl.stats().rockets >= 1, 'Gunship fires readable flaming missile volley after predictable tell');
+const rFirst = ctrl.getRockets()[0];
+check(Boolean(rFirst?.flaming), 'Gunship missile includes flame visual tail');
+const deflectedCount = ctrl.deflectWind(rFirst.mesh.position.clone().add(new THREE.Vector3(-8, 0, 0)), new THREE.Vector3(1, 0, 0), 0.1, true);
+check(deflectedCount >= 1 && rFirst.deflected === true, 'Dragon gale breath deflects gunship missile without stale hazard');
+
+// Spawn second volley and destroy via dragon fire breath
+g4.fireCooldown = 0;
+for (let i = 0; i < 16 && ctrl.getRockets().filter(r => !r.deflected).length === 0; i++) ctrl.update(0.06, 5 + i * 0.06, [], [], false);
+const rActive = ctrl.getRockets().find(r => !r.deflected);
+const destroyedSalvo = ctrl.interceptRockets(rActive.mesh.position.clone(), 2.5);
+check(destroyedSalvo >= 1 && rActive.resolved === true && !ctrl.getRockets().includes(rActive), 'Dragon fire destroys active gunship missile cleanly');
+
 ctrl.reset();
 check(ctrl.getGunships().length === 0 && ctrl.stats().rockets === 0, 'Reset cleans up gunships, rockets, and wrecks');
 

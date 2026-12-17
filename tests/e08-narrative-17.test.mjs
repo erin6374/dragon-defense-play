@@ -62,13 +62,15 @@ test('E08 17-wave 5-chapter schedule and phase rules match authoritative specifi
   for (let w = 9; w <= 12; w++) {
     const r = e08PhaseRules(w);
     assert.equal(r.chapter, 3);
-    assert.equal(r.policeDrones, false);
+    assert.equal(r.policeDrones, true);
+    assert.equal(r.militaryDrones, false);
     assert.equal(r.militaryGround, false);
   }
 
   for (let w = 13; w <= 16; w++) {
     const r = e08PhaseRules(w);
     assert.equal(r.chapter, 4);
+    assert.equal(r.militaryDrones, true);
     assert.equal(r.militaryGround, true);
     assert.equal(r.gunships, w >= 15);
     assert.equal(r.requiredRescueCount, 0);
@@ -78,6 +80,7 @@ test('E08 17-wave 5-chapter schedule and phase rules match authoritative specifi
   const f = e08PhaseRules(17);
   assert.equal(f.chapter, 5);
   assert.equal(f.orbitalFinale, true);
+  assert.equal(f.militaryDrones, true);
   assert.equal(f.militaryGround, true);
   assert.equal(f.gunships, true);
   assert.equal(e08ChapterForWave(17).chapter, 5);
@@ -163,20 +166,23 @@ test('E08 rescue fleet gates W9-12 (1/2/3/4 required) and treats W13-16 as non-g
   }
 });
 
-test('E08 drones (W6-8), military (W13-17 + breath/gas incapacitation), bg battle, orbital finale, and objective projection', () => {
+test('E08 drones (W6-12 police, W13-17 military), military (W13-17 + breath/gas incapacitation), bg battle, orbital finale, and objective projection', () => {
   const scene = new THREE.Scene();
   let wave = 5;
   const dragon = { position: new THREE.Vector3(0, 14, 15) };
 
-  const drones = createPoliceDrones({ scene, dragon, getWave: () => wave, minWave: 6 });
+  const drones = createPoliceDrones({ scene, dragon, getWave: () => wave, minWave: 6, maxWave: 17 });
   drones.update(0.1, 1.0, [], [], false);
   assert.equal(drones.stats().active, 0, 'W5 police heli only, no drones yet');
   wave = 6;
-  drones.spawnDrone(6, 12);
+  const d6 = drones.spawnDrone(6, 12);
   assert.equal(drones.stats().active, 1, 'W6 activates police drones');
-  wave = 9;
-  for (let i = 0; i < 60; i++) drones.update(0.1, 2 + i * 0.1, [], [], false);
-  assert.equal(drones.stats().active, 0, 'W9 disengages drones cleanly');
+  assert.equal(d6.variant, 'police');
+  wave = 13;
+  for (let i = 0; i < 15; i++) drones.update(0.1, 2 + i * 0.1, [], [], false);
+  const d13 = drones.spawnDrone(13, 52);
+  assert.equal(d13.variant, 'military', 'W13+ deploys stealth military drones');
+  drones.reset();
 
   wave = 12;
   const mil = createMilitaryOccupation({

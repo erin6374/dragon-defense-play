@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { stepEscortFlight, reachedSafeSky } from './escort-flight.js';
 import {aircraftImpact,sweptAircraftContact} from './rescue-fleet.js';
-import { buildChinookHelicopter, buildHelicopter, buildPerson, animatePerson, createRescueStreetWash } from '../rendering/realistic-vehicles.js';
+import { buildChinookHelicopter, buildHelicopter, buildPerson, animatePerson, createRescueStreetWash, createRadialBeaconSprite } from '../rendering/realistic-vehicles.js';
 
 // Evacuation Chapter: Operation Skyfall
 // 1. Far background: fleet of Chinook helicopters lifting off into the distance and escaping off-screen.
@@ -75,7 +75,7 @@ export function createEvacuationChapter({
   scene.add(foregroundRoot);
   const firefighter = support ? buildHelicopter(THREE,foregroundRoot,2) : null;
   const dummy = () => new THREE.Group();
-  const supportBeaconFlare = support ? new THREE.Mesh(new THREE.SphereGeometry(0.95,12,8),new THREE.MeshBasicMaterial({color:0xff2820,transparent:true,opacity:0.4,depthWrite:false,blending:THREE.AdditiveBlending})) : null;
+  const supportBeaconFlare = support ? createRadialBeaconSprite(THREE, { color: 0xff2418, opacity: 0.72, scale: 1.12 }) : null;
   // Mount dorsal flare cleanly at the single-rotor tailfin crown (clear of main rotor hub)
   if (supportBeaconFlare) { supportBeaconFlare.position.set(-5.65,1.63,0); foregroundRoot.add(supportBeaconFlare); }
   const foregroundChinook = support ? {rotorFront:firefighter.rotor,rotorAft:dummy(),rampGroup:dummy(),rampDoor:dummy(),cockpitGlow:firefighter.cockpitGlow,beaconFront:firefighter.beacon,beaconFlare:supportBeaconFlare,beaconAft:firefighter.strobe,bellyStrobe:firefighter.bellyStrobe,landingLight:firefighter.landingLight,navAftWhite:firefighter.navAftWhite} : buildChinookHelicopter(THREE, foregroundRoot);
@@ -471,7 +471,8 @@ export function createEvacuationChapter({
         streetWash.uniforms.uStrength.value = THREE.MathUtils.clamp(heightFade * phasePulse, 0, 1);
       }
     }
-    if (!active) return;
+    const departingVisible = departureTime !== null && foregroundRoot.visible;
+    if (!active && !departingVisible) return;
 
     // 1. Animate Foreground Chinook Tandem Rotors & Aviation Lights
     if (['loading','ready','escort','approach'].includes(phase)) {
@@ -492,18 +493,23 @@ export function createEvacuationChapter({
       if (foregroundChinook.beaconFront.material) foregroundChinook.beaconFront.material.opacity = strobe;
       if (foregroundChinook.beaconAft?.material) foregroundChinook.beaconAft.material.opacity = counterStrobe;
       if (foregroundChinook.beaconFlare) {
-        const sc = (phase === 'escort' ? 1.35 : 1.05) * (0.75 + strobe * 0.55);
+        const baseScale = support ? 0.96 : (phase === 'escort' || departingVisible ? 1.24 : 1.04);
+        const sc = baseScale * (0.82 + strobe * 0.42);
         foregroundChinook.beaconFlare.scale.setScalar(sc);
-        foregroundChinook.beaconFlare.material.opacity = (phase === 'escort' ? 0.50 : 0.38) * strobe;
+        foregroundChinook.beaconFlare.material.opacity = (phase === 'escort' || departingVisible ? 0.72 : 0.62) * strobe;
       }
       if (foregroundChinook.rampFlood) {
         const boarding = phase === 'loading' || phase === 'ready';
         foregroundChinook.rampFlood.material.opacity = boarding ? 0.94 : 0.22;
         foregroundChinook.rampFlood.scale.setScalar(boarding ? 1.38 : 1.0);
       }
+      if (foregroundChinook.bellyLight?.material) {
+        foregroundChinook.bellyLight.material.opacity = 0.28 + 0.68 * counterStrobe;
+      }
       if (foregroundChinook.bellyStrobe) {
-        foregroundChinook.bellyStrobe.scale.setScalar(0.88 + 0.72 * counterStrobe);
-        if (foregroundChinook.bellyStrobe.material) foregroundChinook.bellyStrobe.material.opacity = (phase === 'loading' ? 0.78 : 0.52) * counterStrobe;
+        const bellyBase = foregroundChinook.bellyStrobe.isSprite ? 0.95 : 1.0;
+        foregroundChinook.bellyStrobe.scale.setScalar(bellyBase * (0.84 + 0.48 * counterStrobe));
+        if (foregroundChinook.bellyStrobe.material) foregroundChinook.bellyStrobe.material.opacity = (phase === 'loading' ? 0.78 : 0.60) * counterStrobe;
       }
       if (foregroundChinook.landingLight?.material) {
         const landingActive = phase === 'approach' || phase === 'loading' || phase === 'ready' || (phase === 'escort' && chopperPos.y < 32);

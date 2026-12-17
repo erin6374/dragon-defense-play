@@ -20,6 +20,7 @@ import {selectMeteorWarning,selectTopEdgeThreatWarning} from './simulation/meteo
 import {createMeteorEncounter,meteorBarrageWarning,encounterFragmentPlan} from './simulation/meteor-encounters.js';
 import {admitMeteorBatch,classifyWaveGates} from './simulation/meteor-admission.js';
 import {E08_TOTAL_WAVES,E08_FINALE_WAVE,e08ChapterForWave,e08ChapterIndex,e08IsChapterEnd,e08PhaseRules,migrateCampaignStartWave} from './simulation/e08-campaign-schedule.js';
+import {createAntiStationaryTracker} from './simulation/anti-stationary.js';
 import {createPersistentRubbleSystem} from './rendering/persistent-rubble.js';
 import {CAMPAIGN_LESSONS,createCampaignOnboarding} from './core/campaign-onboarding.js';
 import {createGuardianCampaign,guardianMission,paceGuardianEncounter,guardianRecovery,GUARDIAN_ABILITIES,GUARDIAN_SPECIALTIES} from './simulation/guardian-campaign.js';
@@ -1415,14 +1416,18 @@ const flightBurst=createFlightBurst();
 let paved=false, pavementPhase=0, pavementBlend=0, landingTime=0, takeoffTime=0, groundTurnTime=0;
 let lastGroundStep=0;
 const pavementContacts=new WeakSet();
+let wingoverTime=0,wingoverStrength=0,pulloutFlareTime=0,prevDragonVelY=0,antiStationaryWarned=false;
+const antiStationary=createAntiStationaryTracker();
 function perchDragon(rest=false){
  paved=false;pavementPhase=pavementBlend=landingTime=takeoffTime=groundTurnTime=0;
+ wingoverTime=0;wingoverStrength=0;pulloutFlareTime=0;prevDragonVelY=0;antiStationaryWarned=false;
  flightBurst.brake();
  dragonLeavingRoof=false;
  dragonVelX=0;dragonVelY=0;flightRoll=0;flightYaw=0;diveEnergy=0;
  wingPhase=0;wingAmplitude=.32;wingDihedral=0;
  facing=1;turnTime=0;gasPose=0;dragonGroundImpact=false;recoveryLift=0;windActive=false;gustTime=0;pauloFirePoseUntil=0;flightPitch=0;
  dragon.position.set(0,schoolBounds.max.y+2.4,schoolBounds.max.z-1.8);
+ antiStationary.reset(dragon.position.x,dragon.position.y);
  dragon.rotation.x=-0.12;dragon.rotation.y=1.52;dragon.rotation.z=0.22;
  for(const wing of wings){wing.pivot.rotation.z=wing.sign*.55;wing.pivot.rotation.x=-wing.sign*.20;}
  pauloPoseDriver?.reset('idle');
@@ -2679,7 +2684,7 @@ const militaryOccupation=createMilitaryOccupation({scene,dragon,getWave:()=>wave
  getCollateralStructures:()=>[neighborhood.school,...neighborhood.targetBuildings],
  onCollateral:impact=>damage(impact.x,impact.z,impact.y,{size:impact.type==='structure'?1.45:1.2,kind:'flaming'})});
 const policeDrones=createPoliceDrones({scene,dragon,getWave:()=>wave,
- minWave:6,maxWave:8,
+ minWave:6,maxWave:E08_TOTAL_WAVES,
  onMeteorIntercept:(meteor,mp,pos,source='police_drone')=>handleMilitaryMeteorContact(meteor,{point:mp,source}),
  onDragonShock:(reason)=>{if(!freeFlightMode&&!chapterSettlement.active&&invulnerable<=0){dragonHealth=Math.max(0,dragonHealth-8);dragonRegenDelay=4.5;updatePowerHud();if(dragonHealth<=0)hurtDragon(reason);else{flashAt(dragon.position.x,dragon.position.y,dragon.position.z,1.2);sound('warning',{x:dragon.position.x});}}},
  onBlast:(x,y,z,r)=>blast(x,y,z,r),
@@ -4863,8 +4868,26 @@ function updateDragonWind(dt){
  }
  const rocketsDeflected=militaryOccupation.deflectWind(origin,direction,dt);
  policeDrones.applyWind(origin,direction,dt,isGreenGale);
- gunships.applyWind(origin,direction,dt,isGreenGale);
- if(rocketsDeflected.affected&&!gustMissileNotified){gustMissileNotified=true;message('PAULO DEFLECTS MILITARY ROCKETS!');}
+ const gunshipDeflected=gunships.deflectWind?.(origin,direction,dt,isGreenGale)??0;
+ const gunshipPushed=gunships.applyWind(origin,direction,dt,isGreenGale);
+ const fighterDeflected=wave>=E08_FINALE_WAVE?finalSquadron.deflectMissiles(origin,direction,galeRange(),1.2*galePowerMult):0;
+ let hostileShotDeflected=0;
+ for(const hs of shots){
+  if(!hs.hostile||hs.deflected||!hs.mesh)continue;
+  const hd=hs.mesh.position.clone().sub(origin),ha=hd.dot(direction);
+  if(ha>0&&ha<galeRange()&&hd.clone().addScaledVector(direction,-ha).length()<8+ha*0.3){
+   hs.vel.addScaledVector(direction,42*galePowerMult);
+   hs.deflected=true;hs.hostile=false;hs.life=Math.min(hs.life,1.1);
+   flashAt(hs.mesh.position.x,hs.mesh.position.y,hs.mesh.position.z,1.2);
+   hostileShotDeflected++;
+  }
+ }
+ if((rocketsDeflected.newlyDeflected||gunshipDeflected||fighterDeflected||hostileShotDeflected)&&!gustMissileNotified){
+  gustMissileNotified=true;
+  score+=15*((rocketsDeflected.newlyDeflected||0)+gunshipDeflected+fighterDeflected+hostileShotDeflected);
+  message('PAULO DEFLECTS INCOMING ROCKETS & MISSILES WITH DRAGON BREATH!');
+ }
+ else if(gunshipPushed&&!gustMissileNotified){gustMissileNotified=true;message('DRAGON BREATH KNOCKS BACK HOSTILE GUNSHIPS!');}
  const range=galeRange();
  const lift=isGreenGale?65:guardianActive()?8+14*Math.max(0,direction.y):8;
  for(const m of meteors){
@@ -5028,7 +5051,35 @@ function handleMilitaryMeteorContact(meteor,{projectile=null,point=null,velocity
   }
   return handled;
  }
- return removeMilitaryInterceptedMeteor(meteor,source);
+ if(meteor.boss){
+  meteor.hp=Math.max(1,(meteor.hp||100)-(isRocket?14:10));
+  meteor.hitFlash=0.12;
+  checkBossFracture(meteor);
+  emitMeteorShrapnel(meteor.mesh.position,Math.min(2.8,meteor.size));
+  return false;
+ }
+ const index=meteors.indexOf(meteor);
+ if(index<0)return false;
+ const dmg=isRocket?2:1;
+ meteor.hp=(meteor.hp??1)-dmg;
+ meteor.hitFlash=0.12;
+ if(meteor.baseScale)meteor.mesh.scale.copy(meteor.baseScale).multiplyScalar(1.06);
+ emitImpact(meteor.mesh.position.x,meteor.mesh.position.y,meteor.mesh.position.z,28,0.45);
+ emitMeteorShrapnel(meteor.mesh.position,Math.min(2.4,meteor.size));
+ if(meteor.hp>0){
+  flashAt(meteor.mesh.position.x,meteor.mesh.position.y,meteor.mesh.position.z,Math.max(1.4,meteor.size*0.65));
+  return true;
+ }
+ sessionStats.militaryInterceptions++;
+ if(sessionStats.militaryInterceptionsBySource){
+  const k=source in sessionStats.militaryInterceptionsBySource?source:'other';
+  sessionStats.militaryInterceptionsBySource[k]++;
+ }
+ // Military fire breaks foreground splitters via the unified fragmentation pathway (no player score/streak credit).
+ fragmentMeteor(meteor);
+ if(!meteor.fragment)blast(meteor.mesh.position.x,meteor.mesh.position.y,meteor.mesh.position.z,Math.min(5.0,Math.max(2.6,1.05*meteor.size)),true);
+ remove(meteors,index);
+ return true;
 }
 function registerIntercept(m,rally=rallyLoop){
  if(showcaseDisaster&&m.mesh&&!m.grounded&&!trainingMissions?.isActive()&&performanceLab.isEnabled('particles')){
@@ -5038,12 +5089,13 @@ function registerIntercept(m,rally=rallyLoop){
   showcaseDisaster.onBlast(x,y,z,Math.min(6,Math.max(2,m.size||1)),true,meta);
  }
  sessionStats.intercepts++;
+ const antiChargeMult=antiStationary.state().guardianChargeMultiplier||1;
  if(wave<E08_FINALE_WAVE&&!m.fragment&&!m.grounded){
-  const boost=rally?6:2.5;
+  const boost=(rally?6:2.5)*antiChargeMult;
   blockCharge=Math.min(100,blockCharge+boost);
   updateBlockButton();
  }else if(wave===E08_FINALE_WAVE&&!m.grounded){
-  blockCharge=Math.min(100,blockCharge+8);
+  blockCharge=Math.min(100,blockCharge+8*antiChargeMult);
   updateBlockButton();
   if(m.isPowerup==='mega_fire_breath'||m.isPowerup==='blue_fireball'||m.isPowerup==='green_breath'||m.boss){
    schoolShieldUntil=Math.max(schoolShieldUntil,elapsed+35);
@@ -5655,7 +5707,7 @@ function fragmentMeteor(m){
   const size=plan.size*(.94+Math.random()*.10);
   const speed=(m.opening?3.3:m.boss?1.35:1.05)+Math.random()*.75;
   const vx=Math.cos(theta)*speed,vz=Math.sin(theta)*speed*.35;
-  const vy=(m.opening?Math.min(-5,m.vel.y*.67):-.5)+Math.sin(theta)*.95+Math.random()*.65;
+  const vy=(m.opening?Math.min(-5,m.vel.y*.67):Math.min(-1.2,(m.vel?.y??-4)*0.32))+Math.sin(theta)*0.65;
   spawnFragmentMeteor(m.mesh.position.x+Math.cos(theta)*m.size*.74,
    m.mesh.position.y+Math.sin(theta)*m.size*.52,m.mesh.position.z+Math.sin(theta)*m.size*.19,size,vx,vy,vz,m);
  }
@@ -7954,6 +8006,16 @@ if(paved){
 }else if(dragonLeavingRoof&&dragonStun<=0){
  const next=stepAirFlight(flightProfile,dragonVelX,dragonVelY,diveEnergy,move,rise,isBoosting,dashDirection,dragon.position.y,dt,guardianActive(),elapsed<superSpeedUntil);
  dragonVelX=next.x;dragonVelY=next.y;diveEnergy=next.energy;
+ if(prevDragonVelY<-13&&dragonVelY>prevDragonVelY+6&&rise>=0)pulloutFlareTime=Math.max(pulloutFlareTime,0.36);
+ prevDragonVelY=dragonVelY;
+ const antiState=antiStationary.update(dt,{pos:dragon.position,speed:Math.hypot(dragonVelX,dragonVelY),airborne:true,combatActive:active&&!paused&&!freeFlightMode&&!chapterSettlement.active&&!trainingMissions?.isActive(),hasThreatPressure:remaining>0||meteors.length>0});
+ if(antiState.strain>0.02&&!rise&&!move)dragonVelY=Math.max(-9,dragonVelY+antiState.hoverDriftVy*dt*2.4);
+ if(antiState.campingWarning&&!antiStationaryWarned&&wave>=2&&!trainingMissions?.isActive()){antiStationaryWarned=true;message('HOVER FATIGUE — STAY MOBILE FOR +35% GUARDIAN CHARGE!');}
+ else if(!antiState.campingWarning)antiStationaryWarned=false;
+ if(wingoverTime>0){
+  const woPhase=Math.sin(Math.PI*(wingoverTime/0.56));
+  dragonVelY+=woPhase*wingoverStrength*14*dt;
+ }
  // Shed burst speed on recovery without locking steering or imposing a stun.
  if(flightBurst.recovering&&!guardianActive()&&elapsed>=superSpeedUntil)dragonVelX=THREE.MathUtils.clamp(dragonVelX,-38,38);
 const nextFlightX=dragon.position.x+dragonVelX*dt;
@@ -7993,16 +8055,21 @@ const nextFlightX=dragon.position.x+dragonVelX*dt;
  dragon.position.y=THREE.MathUtils.clamp(dragon.position.y+dragonVelY*dt,1.3,flightCeiling);
 }
 const previousFacing=facing;
-if(dragonVelX>1.2&&facing!==1){facing=1;turnTime=.28;}
-else if(dragonVelX<-1.2&&facing!==-1){facing=-1;turnTime=.28;}
-if(paved&&facing!==previousFacing){groundTurnTime=.36;pavementPhase=0;}
+const preFlipSpeed=Math.max(Math.abs(previousFlightX),Math.abs(dragonVelX));
+if(!paved&&move!==0&&move!==facing&&preFlipSpeed>16.5){
+ facing=move;turnTime=0.56;wingoverTime=0.56;wingoverStrength=THREE.MathUtils.clamp((preFlipSpeed-14)/22,0.35,1.0);
+}else if(dragonVelX>1.2&&facing!==1){facing=1;turnTime=0.26;}
+else if(dragonVelX<-1.2&&facing!==-1){facing=-1;turnTime=0.26;}
+if(paved&&facing!==previousFacing){groundTurnTime=.36;pavementPhase=0;wingoverTime=0;}
 groundTurnTime=Math.max(0,groundTurnTime-dt);
 landingTime=Math.max(0,landingTime-dt);
 takeoffTime=Math.max(0,takeoffTime-dt);
+wingoverTime=Math.max(0,wingoverTime-dt);
+pulloutFlareTime=Math.max(0,pulloutFlareTime-dt);
 pavementBlend=paved?1:Math.max(0,pavementBlend-dt*8);
 const groundRear=Math.sin(Math.PI*groundTurnTime/.36);
 turnTime=Math.max(0,turnTime-dt);
-const turning=turnTime>0?Math.sin(Math.PI*(turnTime/.28)):0;
+const turning=turnTime>0?Math.sin(Math.PI*(turnTime/(wingoverTime>0?0.56:0.26))):0;
 const BASE_DRAGON_SCALE=1.10; // 10% larger dragon as requested
 dragon.scale.x=THREE.MathUtils.lerp(dragon.scale.x,facing*BASE_DRAGON_SCALE,Math.min(1,dt*17));
 dragon.scale.y=THREE.MathUtils.lerp(dragon.scale.y,BASE_DRAGON_SCALE,Math.min(1,dt*8));
@@ -8086,14 +8153,16 @@ if(dragonVelY<-24.0&&!diveSonicBoomTriggered){
 }else if(dragonVelY>=-14.0){
  diveSonicBoomTriggered=false;
 }
-const isCoasting=Math.abs(move)===0&&Math.abs(dragonVelX)>3.5;
+const airspeed=Math.hypot(dragonVelX,dragonVelY);
+const turnWingover=wingoverTime>0?Math.sin(Math.PI*(wingoverTime/0.56))*wingoverStrength:0;
 const aeroBrake=flightProfile!=='classic'&&move*dragonVelX<-4;
-const aeroGlide=flightProfile!=='classic'&&!rise&&!aeroBrake&&Math.abs(dragonVelX)>11;
-const isSoaring=isBoosting||isCoasting||aeroGlide;
+const meaningfulGlide=flightProfile!=='classic'&&!rise&&!aeroBrake&&turnWingover<0.15&&(isDiving||(Math.abs(dragonVelX)>16.5&&airspeed>17.0));
+const isSoaring=isBoosting||meaningfulGlide;
 const climb=climbStroke(rise,dragonVelY);
-const flapFreq=recoveryLift>0?20:(climb.effort>0?climb.frequency:isClimbing?7.5:(isDiving?2.2:(isSoaring?3.4:5.2)));
-const flapAmp=climb.effort>0?climb.amplitude:isDiving?0.08:(isSoaring?0.16:(isClimbing?0.42:0.32));
-const soarDihedral=isDiving?0.26:(isSoaring?-0.18:0);
+const lowAirspeedHover=dragonLeavingRoof&&!paved&&!isDiving&&!isSoaring&&airspeed<12.5;
+const flapFreq=recoveryLift>0?20:(climb.effort>0?climb.frequency:turnWingover>0.1?7.4:pulloutFlareTime>0?7.0:isClimbing?7.6:(isDiving?2.2:(isSoaring?3.4:(lowAirspeedHover?6.6:5.8))));
+const flapAmp=climb.effort>0?climb.amplitude:isDiving?0.08:(isSoaring?0.16:(turnWingover>0.1?0.44:(lowAirspeedHover?0.40:(isClimbing?0.42:0.35))));
+const soarDihedral=isDiving?0.26:(pulloutFlareTime>0?-0.24:(isSoaring?-0.18:0));
 wingPhase=(wingPhase+flapFreq*dt)%(2*Math.PI);
 wingAmplitude=THREE.MathUtils.lerp(wingAmplitude,flapAmp,Math.min(1,dt*8));
 wingDihedral=THREE.MathUtils.lerp(wingDihedral,soarDihedral,Math.min(1,dt*8));
@@ -8180,9 +8249,14 @@ if(dragon.position.y<7.5&&dragonVelY<-2.0){
 if(elapsed<blueFireballUntil&&Math.random()<dt*18){
  flashAt(dragon.position.x+(Math.random()-.5)*1.8,dragon.position.y+(Math.random()-.5)*1.2,dragon.position.z+(Math.random()-.5)*1.6,.48);
 }
+const aimDeltaX=(pointer.x-dragon.position.x)*facing;
+const aimDeltaY=pointer.y-dragon.position.y;
+const aimPitch=THREE.MathUtils.clamp(Math.atan2(aimDeltaY,Math.max(4,Math.abs(aimDeltaX))),-0.52,0.52);
+const aimYaw=THREE.MathUtils.clamp(aimDeltaX<0?-0.35:0,-0.38,0.38);
 pauloPoseDriver?.update(dt,{
- burst:flightBurst.direction!==0,braking:flightBurst.recovering||aeroBrake,
+ burst:flightBurst.direction!==0,braking:flightBurst.recovering||aeroBrake||pulloutFlareTime>0,
  horizontalVelocity:dragonVelX,verticalVelocity:dragonVelY,climbEffort:climb.effort,steer:move,boosting:isBoosting,
+ wingover:turnWingover,aimPitch,aimYaw,
  ...canonicalPauloSignals({dragonHealth,dragonLives,dragonRegenDelay}),
  stunned:dragonStun>0,recovering:recoveryLift>0,windGust:gustTime>0,
  gasAttack:gasPose>0,galeSettling:gustTime<=0&&windCooldown>GALE.recharge-GALE.duration-GALE.settle,windCharging:holdStart>0&&windCooldown<=0,
@@ -8233,7 +8307,7 @@ if(!active)return;
  if(!settling)updateWaveProgress(dt);
 const shotPrevious=shotScratchPrevious;const path=shotScratchPath;const closest=shotScratchClosest;
  defenseProjectionCache.begin(camera.position);
-for(let i=shots.length-1;i>=0;i--){if(!active)return;const s=shots[i];shotPrevious.copy(s.mesh.position);s.mesh.position.addScaledVector(s.vel,dt);s.life-=dt;if(!s.hostile&&policeDrones.applyBreath(s.mesh.position,(s.isStream||s.mega)?3.4:1.6,!!s.mega)){s.life=0;score+=50;}if(!s.hostile&&gunships.applyBreath(s.mesh.position,(s.isStream||s.mega)?4.0:2.2,!!s.mega,!!s.isStream)){s.life=0;score+=90;}if(!s.hostile&&militaryOccupation.applyBreath(s.mesh.position,(s.isStream||s.mega)?4.2:2.4,!!s.mega,!!s.isStream)){s.life=0;score+=85;}if(wave>=E08_FINALE_WAVE&&!s.hostile&&finalSquadron.intercept(s.mesh.position,1.7,pos=>groundFireball(pos.x,pos.y,pos.z,1.4))){s.life=0;score+=75;}
+for(let i=shots.length-1;i>=0;i--){if(!active)return;const s=shots[i];shotPrevious.copy(s.mesh.position);s.mesh.position.addScaledVector(s.vel,dt);s.life-=dt;if(!s.hostile&&policeDrones.applyBreath(s.mesh.position,(s.isStream||s.mega)?3.4:1.6,!!s.mega)){s.life=0;score+=50;}if(!s.hostile&&gunships.applyBreath(s.mesh.position,(s.isStream||s.mega)?4.0:2.2,!!s.mega,!!s.isStream)){s.life=0;score+=90;}if(!s.hostile&&militaryOccupation.applyBreath(s.mesh.position,(s.isStream||s.mega)?4.2:2.4,!!s.mega,!!s.isStream)){s.life=0;score+=85;}if(!s.hostile&&!s.fireTarget){const milShotHit=militaryOccupation.interceptProjectiles?.(shotPrevious,s.mesh.position,(s.isStream||s.mega)?3.6:2.2)??0;if(milShotHit>0){s.life=0;score+=25*milShotHit;}for(let hi=shots.length-1;hi>=0;hi--){const hs=shots[hi];if(hi===i||!hs||!hs.hostile||hs.deflected||hs.resolved)continue;if(hs.mesh&&hs.mesh.position.distanceToSquared(s.mesh.position)<((s.isStream||s.mega)?9.0:4.8)){hs.resolved=true;hs.life=0;s.life=0;score+=20;blast(hs.mesh.position.x,hs.mesh.position.y,hs.mesh.position.z,1.4,true);break;}}}if(wave>=E08_FINALE_WAVE&&!s.hostile&&finalSquadron.intercept(s.mesh.position,1.7,pos=>groundFireball(pos.x,pos.y,pos.z,1.4))){s.life=0;score+=75;}
  if(s.isStream||s.mega){
   const progress=Math.max(0,1-(s.life/(s.maxLife||1)));
   const expand=1.0+progress*(s.mega?3.8:2.6);
@@ -8492,8 +8566,11 @@ if(m.grounded){
   // street, and the contact sweep resolves each remaining fragment.
   const terminalSpeed=m.encounterStage==='parent'?(m.encounterEasy?12:16):34;
   if(m.vel.y>-terminalSpeed)m.vel.y=Math.max(-terminalSpeed,m.vel.y-(m.encounterStage==='parent'?1.35:8)*dt);
- }else if(m.fragment){m.fragmentAge+=dt;m.ttl-=dt;m.vel.y-=1.25*dt;
-  m.vel.x*=Math.max(.0,1-.10*dt);m.vel.z*=Math.max(.0,1-.10*dt);
+ }else if(m.fragment){
+  m.fragmentAge+=dt;m.ttl-=dt;
+  const fragGravity=m.fragmentAge<0.22?6.5:14.5;
+  m.vel.y=Math.max(-42,m.vel.y-fragGravity*dt);
+  m.vel.x*=Math.max(.0,1-.14*dt);m.vel.z*=Math.max(.0,1-.14*dt);
   if(m.ttl<=0){remove(meteors,i);continue;}}
  if(wave===E08_FINALE_WAVE&&orbitalTheater&&m.mesh.position.y>290&&m.mesh.position.y<370){
   for(const sat of (orbitalTheater.satellites||[])){
@@ -9346,7 +9423,8 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
  const qaDragonCamera=new THREE.PerspectiveCamera(42,16/9,.1,250);
  window.__DD_SCENE=scene;window.__DD_RENDERER=renderer;window.__DD_CAMERA=camera;window.__DD_THREE=THREE;
 window.__DD_QA={snap,
-  dd03FlightFire:()=>({elapsed,lastShot:lastDD03Shot,superSpeed:Math.max(0,superSpeedUntil-elapsed),vx:dragonVelX,vy:dragonVelY,wingAmplitude,shots:shots.filter(s=>!s.hostile).map(s=>({speed:s.vel.length(),damage:s.damageMult,life:s.life,ordinary:!s.blue&&!s.mega&&!s.isStream&&!s.wet})),shotCount:sessionStats.shots}),
+  antiStationary:()=>antiStationary.state(),
+  dd03FlightFire:()=>({elapsed,lastShot:lastDD03Shot,superSpeed:Math.max(0,superSpeedUntil-elapsed),vx:dragonVelX,vy:dragonVelY,wingAmplitude,wingover:wingoverTime,antiStationary:antiStationary.state(),shots:shots.filter(s=>!s.hostile).map(s=>({speed:s.vel.length(),damage:s.damageMult,life:s.life,ordinary:!s.blue&&!s.mega&&!s.isStream&&!s.wet})),shotCount:sessionStats.shots}),
   showcaseDisasterStats:()=>showcaseDisaster?.stats()??null,
   disasterRealismStats:()=>showcaseDisaster?.stats()??null,
   showcaseLastContact:()=>showcaseLastContact?{...showcaseLastContact}:null,

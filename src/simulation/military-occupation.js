@@ -10,17 +10,56 @@ const meteorCenter=meteor=>meteor.mesh.position,meteorRadius=meteor=>meteor.size
 export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMeteorHit,onMeteorContact=null,onBlast,onImpact=null,onIgnite=null,onMessage,onCollateral,getCollateralStructures,minWave=11,enableFinaleWaves=false}){
  const exhaustGeo=new THREE.SphereGeometry(.32,5,4);
  const exhaustMat=new THREE.MeshBasicMaterial({color:0x879096,transparent:true,opacity:.22,depthWrite:false});
- const exhaust=[];
- function smokeTrail(position,dt){
-  if(Math.random()<Math.min(1,dt*18)&&exhaust.length<60){
-   const puff=new THREE.Mesh(exhaustGeo,exhaustMat);puff.position.copy(position);puff.scale.setScalar(.55+Math.random()*.5);scene.add(puff);
-   exhaust.push({puff,life:.7+Math.random()*.5,ttl:1.2});
+  const _dummy = new THREE.Object3D();
+  const _exhaustPoolCount = 48;
+  const _exhaustState = [];
+  const exhaustInst = new THREE.InstancedMesh(exhaustGeo, exhaustMat, _exhaustPoolCount);
+  exhaustInst.name = 'military-exhaust-puffs';
+  exhaustInst.frustumCulled = false;
+  exhaustInst.count = 0;
+  exhaustInst.instanceMatrix.setUsage?.(THREE.DynamicDrawUsage);
+  scene.add(exhaustInst);
+  function smokeTrail(position, dt) {
+    if (Math.random() < Math.min(1, dt * 18) && _exhaustState.length < _exhaustPoolCount) {
+      _exhaustState.push({ x: position.x, y: position.y, z: position.z, scale: 0.55 + Math.random() * 0.5, life: 0.7 + Math.random() * 0.5, ttl: 1.2 });
+    }
   }
- }
- function updateExhaust(dt){for(let i=exhaust.length-1;i>=0;i--){const p=exhaust[i];p.life-=dt;p.puff.position.y+=dt*.9;p.puff.scale.multiplyScalar(1+dt*.7);
-  if(p.life<=0){scene.remove(p.puff);exhaust.splice(i,1);}}}
- function clearExhaust(){for(const p of exhaust){scene.remove(p.puff);}exhaust.length=0;}
- const vehicles=[],missiles=[],wrecks=[],debris=[];
+  function updateExhaust(dt) {
+    for (let i = _exhaustState.length - 1; i >= 0; i--) {
+      const p = _exhaustState[i];
+      p.life -= dt;
+      p.y += dt * 0.9;
+      p.scale *= 1 + dt * 0.7;
+      if (p.life <= 0) _exhaustState.splice(i, 1);
+    }
+    exhaustInst.count = _exhaustState.length;
+    if (_exhaustState.length > 0) {
+      for (let i = 0; i < _exhaustState.length; i++) {
+        const p = _exhaustState[i];
+        _dummy.position.set(p.x, p.y, p.z);
+        _dummy.rotation.set(0, 0, 0);
+        _dummy.scale.setScalar(p.scale);
+        _dummy.updateMatrix();
+        exhaustInst.setMatrixAt(i, _dummy.matrix);
+      }
+      exhaustInst.instanceMatrix.clearUpdateRanges?.();
+      exhaustInst.instanceMatrix.addUpdateRange?.(0, _exhaustState.length * 16);
+      exhaustInst.instanceMatrix.needsUpdate = true;
+    }
+  }
+  function clearExhaust() { _exhaustState.length = 0; exhaustInst.count = 0; }
+  const TANK_STATIONS = [
+    { homeX: -155, minX: -245, maxX: -42 },
+    { homeX: 155, minX: 42, maxX: 255 },
+    { homeX: -335, minX: -435, maxX: -255 },
+    { homeX: 365, minX: 270, maxX: 495 }
+  ];
+  const ROCKET_STATIONS = [
+    { homeX: 72, minX: 34, maxX: 148 },
+    { homeX: -215, minX: -315, maxX: -125 },
+    { homeX: 325, minX: 225, maxX: 440 }
+  ];
+  const vehicles = [], missiles = [], wrecks = [], debris = [];
  const hullMat=new THREE.MeshStandardMaterial({color:0x48533c,roughness:.88,metalness:.12});
  const gasHullMat=hullMat.clone();gasHullMat.color.setHex(0x60b946);
  const scorchHullMat=hullMat.clone();scorchHullMat.color.setHex(0x2d2824);scorchHullMat.roughness=.95;
@@ -41,9 +80,10 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
  const searchlightUp=new THREE.Vector3(0,1,0);
  let spawnClock=0,enabled=false,collateralNotice=0;
  function box(root,mat,x,y,z,w,h,d){const mesh=new THREE.Mesh(cube,mat);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);root.add(mesh);return mesh;}
- function deploy(x,advanced=false,presentation=false,variant='tank'){
-  const isRocket=variant==='rocket_array';
-  const root=new THREE.Group();root.position.set(x,-.36,isRocket?25.5:24);
+  function deploy(x, advanced = false, presentation = false, variant = 'tank', bounds = null) {
+    const isRocket = variant === 'rocket_array';
+    const root = new THREE.Group();
+    root.position.set(x, -.36, isRocket ? 25.5 : 24);
   let hull,turret,cannonGroup,muzzleFlash,radarDish=null;
   const samTips=[];
   if(isRocket){
@@ -114,7 +154,10 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
   root.userData.vehicleVariant=isRocket?'mobile-rocket-launcher':(advanced?'advanced-tank':'m1-tank');
   if(presentation){searchlight.visible=false;return root;}
   scene.add(root);
+  const stationMinX = bounds?.minX ?? Math.max(-440, x - 95);
+  const stationMaxX = bounds?.maxX ?? Math.min(540, x + 95);
   vehicles.push({root,hull,turret,cannonGroup,muzzleFlash,radarDish,beacon,variant,isRocket,advanced,
+   minX: stationMinX, maxX: stationMaxX,
    hp:isRocket?5:(advanced?7:5),maxHp:isRocket?5:(advanced?7:5),
    cooldown:isRocket?2.6:(advanced?2.8:2.1),flash:0,
    patrolDir:Math.random()<.5?1:-1,speed:isRocket?5.6:(4.2+Math.random()*2.8),
@@ -135,17 +178,43 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
   v.searchlight.scale.y=Math.min(70,Math.max(5,desired.length()));
  }
  function deflectWind(origin,direction,dt){
-  let affected=0,homingDisrupted=0;
-  if(!origin||!direction||dt<=0)return {affected,homingDisrupted};
+  let affected=0,homingDisrupted=0,newlyDeflected=0;
+  if(!origin||!direction||dt<=0)return {affected,homingDisrupted,newlyDeflected};
   for(const rocket of missiles){
+   if(rocket.resolved)continue;
    const effect=militaryWindImpulse(rocket.mesh.position,origin,direction,dt);
    if(!effect)continue;
-   rocket.vel.x+=effect.x;rocket.vel.y+=effect.y;rocket.vel.z+=effect.z;
+   rocket.vel.x+=effect.x*1.25;rocket.vel.y+=effect.y*1.25;rocket.vel.z+=effect.z*1.25;
    rocket.disruptTime=Math.max(rocket.disruptTime||0,effect.disrupt);
-   affected++;
    if(rocket.homing)homingDisrupted++;
+   rocket.homing=false;
+   rocket.targetMeteor=null;
+   if(!rocket.deflected){
+    rocket.deflected=true;
+    rocket.life=Math.min(rocket.life,1.35);
+    newlyDeflected++;
+    onImpact?.(rocket.mesh.position.x,rocket.mesh.position.y,rocket.mesh.position.z,18,0.45);
+   }
+   affected++;
   }
-  return {affected,homingDisrupted};
+  return {affected,homingDisrupted,newlyDeflected};
+ }
+ function interceptProjectiles(startPos,endPos,radius=2.2){
+  let destroyed=0;
+  if(!startPos||!endPos)return 0;
+  const hit=nearestSegmentSphereHit(startPos,endPos,missiles,m=>m.mesh.position,()=>radius,m=>!m.resolved&&!m.deflected&&m.life>0);
+  if(hit){
+   const m=hit.target;
+   m.resolved=true;
+   m.life=0;
+   onBlast(hit.contact.x,hit.contact.y,hit.contact.z,1.8);
+   onImpact?.(hit.contact.x,hit.contact.y,hit.contact.z,32,0.72);
+   scene.remove(m.mesh);
+   const idx=missiles.indexOf(m);
+   if(idx>=0)missiles.splice(idx,1);
+   destroyed=1;
+  }
+  return destroyed;
  }
  // Shared dual-target selector: picks descending airborne meteors or Paulo for SAM & tank batteries
  function selectMilitaryTarget(v,meteors){
@@ -167,9 +236,12 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
     return {type:'meteor',meteor:best,point:best.mesh.position.clone().add(lead)};
    }
   }
-  v.targetMode='dragon';
-  return {type:'dragon',point:dragon.position.clone()};
- }
+   const horizDist = Math.abs(dragon.position.x - v.root.position.x);
+   const totalDist = dragon.position.distanceTo(v.root.position);
+   const inRange = horizDist <= 105 && totalDist <= 140;
+   v.targetMode = inRange ? 'dragon' : 'patrol';
+   return { type: 'dragon', point: dragon.position.clone(), inRange };
+  }
  function fire(v,targetInfo=null){
   const aimPoint=targetInfo?.point??dragon.position;
   v.root.updateMatrixWorld(true);
@@ -221,22 +293,41 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
  function update(dt,meteors,playerShots){const wave=getWave();collateralNotice=Math.max(0,collateralNotice-dt);
   const activeMaxWave=enableFinaleWaves?17:14;
   if(wave<minWave||wave>activeMaxWave){if(enabled)reset();return;}
-  if(!enabled){enabled=true;deploy(-25);deploy(25);deploy(wave>=minWave+1?-42:42,false,false,'rocket_array');onMessage('MILITARY OCCUPATION — TANKS & MOBILE ROCKET LAUNCHERS DEPLOYED');}
-  if(wave>=minWave+2&&!vehicles.some(v=>v.advanced)){if(!vehicles.some(v=>v.root.position.x===0)) {deploy(0,true);onMessage('WARNING: ADVANCED RADAR TANK DEPLOYED');}}
-  if(wave>=minWave+2&&vehicles.filter(v=>v.isRocket).length<2){deploy(44,false,false,'rocket_array');}
+  if(!enabled){
+   enabled=true;
+   deploy(TANK_STATIONS[0].homeX,false,false,'tank',TANK_STATIONS[0]);
+   deploy(TANK_STATIONS[1].homeX,false,false,'tank',TANK_STATIONS[1]);
+   deploy(TANK_STATIONS[2].homeX,false,false,'tank',TANK_STATIONS[2]);
+   deploy(ROCKET_STATIONS[0].homeX,false,false,'rocket_array',ROCKET_STATIONS[0]);
+   if(wave>=minWave+1)deploy(ROCKET_STATIONS[1].homeX,false,false,'rocket_array',ROCKET_STATIONS[1]);
+   onMessage('MILITARY OCCUPATION — DISTRIBUTED BROAD ST. ARMOR & SAM STATIONS DEPLOYED');
+  }
+  if(wave>=minWave+2&&!vehicles.some(v=>v.advanced)){
+   deploy(TANK_STATIONS[3].homeX,true,false,'tank',TANK_STATIONS[3]);
+   onMessage('WARNING: ADVANCED RADAR TANK DEPLOYED ALONG EAST BROAD');
+  }
+  if(wave>=minWave+2&&vehicles.filter(v=>v.isRocket).length<2){
+   deploy(ROCKET_STATIONS[2].homeX,false,false,'rocket_array',ROCKET_STATIONS[2]);
+  }
   spawnClock-=dt;
   if(spawnClock<=0){
-   for(const x of [-25,25])if(!vehicles.some(v=>Math.abs(v.root.position.x-x)<2))deploy(x);
-   if(!vehicles.some(v=>v.isRocket))deploy(-40,false,false,'rocket_array');
+   for(const st of TANK_STATIONS.slice(0,3)){
+    if(!vehicles.some(v=>!v.isRocket&&v.root.position.x>=st.minX-12&&v.root.position.x<=st.maxX+12)){deploy(st.homeX,false,false,'tank',st);break;}
+   }
+   if(vehicles.filter(v=>v.isRocket).length<(wave>=minWave+2?2:1)){
+    for(const rs of ROCKET_STATIONS){
+     if(!vehicles.some(v=>v.isRocket&&v.root.position.x>=rs.minX-12&&v.root.position.x<=rs.maxX+12)){deploy(rs.homeX,false,false,'rocket_array',rs);break;}
+    }
+   }
    spawnClock=9;
   }
   for(let i=vehicles.length-1;i>=0;i--){const v=vehicles[i];v.cooldown-=dt;v.flash=Math.max(0,v.flash-dt);v.beacon.visible=v.flash>0;if(v.muzzleFlash)v.muzzleFlash.visible=v.flash>.14;
    if(v.radarDish)v.radarDish.rotation.y+=dt*2.4;
-   // Tanks & mobile rocket arrays patrol along North Broad
+   // Distributed bounded patrol stations along North Broad (never clustering on school entrance)
    if(v.gasTime<=0){
     v.root.position.x+=v.patrolDir*v.speed*dt;
-    if(v.root.position.x>68){v.root.position.x=68;v.patrolDir=-1;}
-    else if(v.root.position.x<-68){v.root.position.x=-68;v.patrolDir=1;}
+    if(v.root.position.x>v.maxX){v.root.position.x=v.maxX;v.patrolDir=-1;}
+    else if(v.root.position.x<v.minX){v.root.position.x=v.minX;v.patrolDir=1;}
    }
    const targetInfo=selectMilitaryTarget(v,meteors);
    const aimPoint=targetInfo.point;
@@ -248,7 +339,7 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
    v.searchlight.visible=v.gasTime<=0;
    if(v.hp<v.maxHp*.55){v.smokeClock-=dt;if(v.smokeClock<=0){v.smokeClock=.18;smokeTrail(v.root.position.clone().add(new THREE.Vector3(0,1.9,0)),dt+.12);}}
    if(v.gasTime<=0)updateSearchlight(v,dt);
-   if(v.gasTime<=0&&v.cooldown<=0){fire(v,targetInfo);v.cooldown=(v.isRocket?(targetInfo.type==='meteor'?2.6:5.2):(v.advanced?3.2:4.6))*(0.85+Math.random()*.4);}
+   if(v.gasTime<=0&&v.cooldown<=0&&(targetInfo.type==='meteor'||targetInfo.inRange!==false)){fire(v,targetInfo);v.cooldown=(v.isRocket?(targetInfo.type==='meteor'?2.6:5.2):(v.advanced?3.2:4.6))*(0.85+Math.random()*.4);}
    for(const meteor of meteors){if(meteor.mesh&&!meteor.isPowerup&&meteor.mesh.position.distanceTo(v.root.position)<meteor.size+2.5){const src=v.isRocket?'rocket_array':'tank';if(!onMeteorContact?.({meteor,projectile:null,point:meteor.mesh.position,vehicle:v,source:src})){if(meteor.boss)meteor.hp=Math.max(1,(meteor.hp||100)-12);else{meteor.hp=0;onMeteorHit(meteor,src);}}destroy(v,'meteor');break;}}
    if(!vehicles.includes(v))continue;
    for(const shot of playerShots){if(shot.hostile||shot.fireTarget||shot.life<=0)continue;if(shot.mesh.position.distanceTo(v.root.position)<3.3){shot.life=0;v.hp--;if(v.hp<=0){destroy(v,'combat');break;}}}
@@ -262,26 +353,30 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
    const previousPosition=m.mesh.position.clone();
    m.mesh.position.addScaledVector(m.vel,dt);m.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),m.vel.clone().normalize());
    let hit=false;
-   // Keep established shot > meteor > dragon > collateral priority, but sweep
-   // each target so low frame rates cannot let a rocket tunnel through it.
-   const shotHit=nearestSegmentSphereHit(previousPosition,m.mesh.position,playerShots,shotCenter,shotRadius,shotEligible);
-   if(shotHit){const {target:shot,contact}=shotHit;
-    m.mesh.position.set(contact.x,contact.y,contact.z);shot.life=0;hit=true;}
-   if(!hit){const meteorHit=nearestSegmentSphereHit(previousPosition,m.mesh.position,meteors,meteorCenter,meteorRadius,met=>met&&!met.grounded&&!met.isPowerup&&!met.background&&!met.visualOnly);
-    if(meteorHit){const {target:meteor,contact}=meteorHit;
-     m.mesh.position.set(contact.x,contact.y,contact.z);const src=m.isRocket?'rocket_array':'tank';if(!onMeteorContact?.({meteor,projectile:m,point:contact,velocity:m.vel,isRocket:!!m.isRocket,source:src})){if(meteor.boss)meteor.hp=Math.max(1,(meteor.hp||100)-10);else{meteor.hp=0;onMeteorHit(meteor,src);}}hit=true;}}
-   if(!hit){const contact=segmentSphereEntry(previousPosition,m.mesh.position,dragon.position,2.2);
-    if(contact){m.mesh.position.set(contact.x,contact.y,contact.z);onDragonHit(m.isRocket?'SAM ROCKET':'HOMING MISSILE');hit=true;}}
-   // When Paulo evades, a military rocket can strike the neighborhood below.
-   let collateral=false;
-   if(!hit&&typeof onCollateral==='function'){
-    const impact=detectMilitaryCollateral(m.mesh.position,m.age,getCollateralStructures?.()||[],previousPosition);
-    if(impact){m.mesh.position.set(impact.x,impact.y,impact.z);onCollateral(impact);collateral=true;hit=true;
-     if(collateralNotice<=0){onMessage(impact.type==='structure'?'MILITARY ROCKET HITS A BUILDING!':'MILITARY STRIKE CRATERS BROAD STREET!');collateralNotice=3.4;}
+   if(m.deflected){
+    m.vel.y-=9.8*dt;
+   }else{
+    // Keep established shot > meteor > dragon > collateral priority, but sweep
+    // each target so low frame rates cannot let a rocket tunnel through it.
+    const shotHit=nearestSegmentSphereHit(previousPosition,m.mesh.position,playerShots,shotCenter,shotRadius,shotEligible);
+    if(shotHit){const {target:shot,contact}=shotHit;
+     m.mesh.position.set(contact.x,contact.y,contact.z);m.resolved=true;shot.life=0;hit=true;}
+    if(!hit){const meteorHit=nearestSegmentSphereHit(previousPosition,m.mesh.position,meteors,meteorCenter,meteorRadius,met=>met&&!met.grounded&&!met.isPowerup&&!met.background&&!met.visualOnly);
+     if(meteorHit){const {target:meteor,contact}=meteorHit;
+      m.mesh.position.set(contact.x,contact.y,contact.z);const src=m.isRocket?'rocket_array':'tank';if(!onMeteorContact?.({meteor,projectile:m,point:contact,velocity:m.vel,isRocket:!!m.isRocket,source:src})){if(meteor.boss)meteor.hp=Math.max(1,(meteor.hp||100)-10);else{meteor.hp=0;onMeteorHit(meteor,src);}}m.resolved=true;hit=true;}}
+    if(!hit){const contact=segmentSphereEntry(previousPosition,m.mesh.position,dragon.position,2.2);
+     if(contact){m.mesh.position.set(contact.x,contact.y,contact.z);m.resolved=true;onDragonHit(m.isRocket?'SAM ROCKET':'HOMING MISSILE');hit=true;}}
+    // When Paulo evades, a military rocket can strike the neighborhood below.
+    let collateral=false;
+    if(!hit&&typeof onCollateral==='function'){
+     const impact=detectMilitaryCollateral(m.mesh.position,m.age,getCollateralStructures?.()||[],previousPosition);
+     if(impact){m.mesh.position.set(impact.x,impact.y,impact.z);onCollateral(impact);collateral=true;m.resolved=true;hit=true;
+      if(collateralNotice<=0){onMessage(impact.type==='structure'?'MILITARY ROCKET HITS A BUILDING!':'MILITARY STRIKE CRATERS BROAD STREET!');collateralNotice=3.4;}
+     }
     }
+    if(hit){if(!collateral)onBlast(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,1.5);m.life=0;}
    }
-   if(hit){if(!collateral)onBlast(m.mesh.position.x,m.mesh.position.y,m.mesh.position.z,1.5);m.life=0;}
-   if(m.life<=0||Math.abs(m.mesh.position.x)>110||m.mesh.position.y<0){scene.remove(m.mesh);missiles.splice(i,1);}
+   if(m.life<=0||Math.abs(m.mesh.position.x)>650||m.mesh.position.y<0){scene.remove(m.mesh);missiles.splice(i,1);}
   }
  }
  function reset(){clearExhaust();for(const v of vehicles)scene.remove(v.root);for(const m of missiles)scene.remove(m.mesh);for(const w of wrecks)scene.remove(w.root);for(const d of debris)scene.remove(d.mesh);vehicles.length=0;missiles.length=0;wrecks.length=0;debris.length=0;spawnClock=0;collateralNotice=0;enabled=false;}
@@ -328,7 +423,7 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
   }
   return affected;
  }
- return {deploy,selectMilitaryTarget,update,reset,suppress,applyGas,applyBreath,presentVehicle:()=>deploy(0,true,true),presentRocketArray:()=>deploy(0,false,true,'rocket_array'),firstVehicle:()=>vehicles[0]?.root,gasStates:()=>vehicles.map(v=>({x:v.root.position.x,z:v.root.position.z,gasTime:v.gasTime,cooldown:v.cooldown})),deflectWind,stageWindRocket,windRocketStates,counts:()=>({batteries:vehicles.length,tanks:vehicles.filter(v=>!v.isRocket).length,rocketArrays:vehicles.filter(v=>v.isRocket).length,homingBatteries:vehicles.filter(v=>v.advanced||v.isRocket).length,missiles:missiles.length,wrecks:wrecks.length,searchlights:vehicles.filter(v=>v.searchlight.visible).length}),
+ return {deploy,selectMilitaryTarget,update,reset,suppress,applyGas,applyBreath,interceptProjectiles,presentVehicle:()=>deploy(0,true,true),presentRocketArray:()=>deploy(0,false,true,'rocket_array'),firstVehicle:()=>vehicles[0]?.root,gasStates:()=>vehicles.map(v=>({x:v.root.position.x,z:v.root.position.z,gasTime:v.gasTime,cooldown:v.cooldown})),deflectWind,stageWindRocket,windRocketStates,counts:()=>({batteries:vehicles.length,tanks:vehicles.filter(v=>!v.isRocket).length,rocketArrays:vehicles.filter(v=>v.isRocket).length,homingBatteries:vehicles.filter(v=>v.advanced||v.isRocket).length,missiles:missiles.length,wrecks:wrecks.length,searchlights:vehicles.filter(v=>v.searchlight.visible).length}),
   footprints:()=>vehicles.map(({root,hull})=>{
    root.updateWorldMatrix(true,false);
    const {min,max}=new THREE.Box3().setFromObject(hull);

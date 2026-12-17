@@ -18,23 +18,46 @@ export function createFinalSquadron(scene) {
  const sphere=new THREE.SphereGeometry(1,6,5);
 
  const exhaustGeo=new THREE.SphereGeometry(.42,6,5);
- const exhaustMat=new THREE.MeshBasicMaterial({color:0xbcc3c9,transparent:true,opacity:.38,depthWrite:false});
+ const exhaustMat=new THREE.MeshBasicMaterial({color:0xbcc3c9,transparent:true,opacity:.32,depthWrite:false});
+ const _exhaustCap=120;
  const exhaust=[];
+ const _exDummy=new THREE.Object3D();
+ const _tmpExVec=new THREE.Vector3();
+ const _tmpVelNorm=new THREE.Vector3();
+ const _xAxis=new THREE.Vector3(1,0,0);
+ const exhaustInst=new THREE.InstancedMesh(exhaustGeo,exhaustMat,_exhaustCap);
+ exhaustInst.name='fighter-exhaust-instanced';
+ exhaustInst.frustumCulled=false;
+ exhaustInst.count=0;
+ exhaustInst.instanceMatrix.setUsage?.(THREE.DynamicDrawUsage);
+ root.add(exhaustInst);
  function smokeTrail(position,dt,intense=false){
-  if(Math.random()<Math.min(1,dt*(intense?42:24))&&exhaust.length<160){
-   const puff=new THREE.Mesh(exhaustGeo,exhaustMat.clone());puff.position.copy(position);
-   puff.scale.setScalar((intense?.75:.55)+Math.random()*.8);scene.add(puff);
-   exhaust.push({puff,life:1.1+Math.random()*.7,ttl:1.8});
+  if(Math.random()<Math.min(1,dt*(intense?32:20))&&exhaust.length<_exhaustCap){
+   exhaust.push({x:position.x,y:position.y,z:position.z,scale:(intense?.75:.55)+Math.random()*.8,life:1.1+Math.random()*.7,ttl:1.8});
   }
  }
  function updateExhaust(dt){
   for(let i=exhaust.length-1;i>=0;i--){
-   const p=exhaust[i];p.life-=dt;p.puff.position.y+=dt*.7;p.puff.scale.multiplyScalar(1+dt*.95);
-   p.puff.material.opacity=Math.max(0,p.life/p.ttl)*.35;
-   if(p.life<=0){scene.remove(p.puff);p.puff.material.dispose();exhaust.splice(i,1);}
+   const p=exhaust[i];p.life-=dt;p.y+=dt*.7;p.scale*=1+dt*.95;
+   if(p.life<=0)exhaust.splice(i,1);
+  }
+  exhaustInst.count=exhaust.length;
+  if(exhaust.length>0){
+   for(let i=0;i<exhaust.length;i++){
+    const p=exhaust[i];
+    const fade=Math.max(0.05,p.life/p.ttl);
+    _exDummy.position.set(p.x,p.y,p.z);
+    _exDummy.rotation.set(0,0,0);
+    _exDummy.scale.setScalar(p.scale*(0.5+0.5*fade));
+    _exDummy.updateMatrix();
+    exhaustInst.setMatrixAt(i,_exDummy.matrix);
+   }
+   exhaustInst.instanceMatrix.clearUpdateRanges?.();
+   exhaustInst.instanceMatrix.addUpdateRange?.(0,exhaust.length*16);
+   exhaustInst.instanceMatrix.needsUpdate=true;
   }
  }
- function clearExhaust(){for(const p of exhaust){scene.remove(p.puff);p.puff.material.dispose();}exhaust.length=0;}
+ function clearExhaust(){exhaust.length=0;exhaustInst.count=0;}
 
  const fighters=[],missiles=[];
  let clock=0,spawn=0,enabled=false;
@@ -221,8 +244,8 @@ export function createFinalSquadron(scene) {
    }
 
    // Transform twin afterburner nozzle exhaust offset into world orientation
-   const exhaustWorld=new THREE.Vector3(-3.85,0,i%2===0?-.38:.38).applyQuaternion(f.g.quaternion).add(f.g.position);
-   smokeTrail(exhaustWorld,dt,true);
+   _tmpExVec.set(-3.85,0,i%2===0?-.38:.38).applyQuaternion(f.g.quaternion).add(f.g.position);
+   smokeTrail(_tmpExVec,dt,true);
 
    if(f.life<=0&&f.g.position.z<-190){
     root.remove(f.g);fighters.splice(i,1);
@@ -239,7 +262,8 @@ export function createFinalSquadron(scene) {
     if(aimDir.lengthSq()>1e-4)m.vel.lerp(aimDir.normalize().multiplyScalar(48),Math.min(1,dt*5));
    }
    m.mesh.position.addScaledVector(m.vel,dt);
-   m.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),m.vel.clone().normalize());
+   _tmpVelNorm.copy(m.vel).normalize();
+   m.mesh.quaternion.setFromUnitVectors(_xAxis,_tmpVelNorm);
    if(m.targetMeteor&&meteors?.includes(m.targetMeteor)&&!m.targetMeteor.grounded&&m.targetMeteor.mesh){
     if(m.mesh.position.distanceTo(m.targetMeteor.mesh.position)<Math.max(2.6,(m.targetMeteor.size||1.5)+1.5)){
      onExplosion?.(m.mesh.position);
@@ -247,11 +271,12 @@ export function createFinalSquadron(scene) {
      else{m.targetMeteor.hp=0;onMeteorIntercept?.(m.targetMeteor,'fighter');}
      m.life=0;
     }
-   }else if(!m.targetMeteor&&m.mesh.position.distanceTo(dragon.position)<2.6){
+   }else if(!m.targetMeteor&&!m.deflected&&!m.resolved&&m.mesh.position.distanceTo(dragon.position)<2.6){
+    m.resolved=true;
     onHit?.();
     m.life=0;
    }
-   if(m.life<=0||Math.abs(m.mesh.position.x)>340||m.mesh.position.y<-2){
+   if(m.life<=0||Math.abs(m.mesh.position.x)>650||m.mesh.position.y<-2){
     root.remove(m.mesh);missiles.splice(i,1);
    }
   }
@@ -260,7 +285,9 @@ export function createFinalSquadron(scene) {
  function intercept(position,radius,onExplosion){
   let count=0;
   for(let i=missiles.length-1;i>=0;i--){
+   if(missiles[i].resolved||missiles[i].deflected)continue;
    if(missiles[i].mesh.position.distanceTo(position)<radius){
+    missiles[i].resolved=true;
     onExplosion?.(missiles[i].mesh.position);root.remove(missiles[i].mesh);missiles.splice(i,1);count++;
    }
   }
@@ -275,12 +302,14 @@ export function createFinalSquadron(scene) {
  function deflectMissiles(origin,direction,range=18,power=1){
   let count=0;
   for(const m of missiles){
+   if(m.resolved)continue;
    const toM=m.mesh.position.clone().sub(origin);
    const dist=toM.length();
    if(dist<range&&toM.dot(direction)>0){
-    m.vel.addScaledVector(direction,power*24);
-    m.life=Math.min(m.life,1.5);
-    count++;
+    m.vel.addScaledVector(direction,power*28);
+    m.targetMeteor=null;
+    m.life=Math.min(m.life,1.4);
+    if(!m.deflected){m.deflected=true;count++;}
    }
   }
   return count;

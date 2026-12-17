@@ -1,11 +1,11 @@
 {
   "schemaVersion": "e08-rubble-utilities-video-1.0",
-  "timestampUTC": "2026-12-16T22:59:02.712Z",
-  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "timestampUTC": "2026-12-17T08:09:07.412Z",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   "errors": [],
   "rubbleUtilities": {
     "normalMode": {
-      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
       "utilityHazardsEnabled": false,
       "rowId": "district-53",
       "largeId": "district-63",
@@ -118,13 +118,13 @@
         "activeDrains": 14,
         "runoffVolume": 0.83,
         "isFlowing": true,
-        "ripplePulse": 0.57,
+        "ripplePulse": 2.29,
         "gutterWidthMeters": 0.68,
         "northGutterZ": 6.4099999999999975,
         "southGutterZ": 27.41
       },
-      "shortsCount": 3,
-      "waterParticles": 119
+      "shortsCount": 4,
+      "waterParticles": 120
     }
   },
   "narrative17": {
@@ -138,6 +138,8 @@
       5
     ],
     "finale": {
+      "bossMeteorsAtStart": 5,
+      "hasPurplePowerup": true,
       "winShown": true,
       "noElonText": true
     }
@@ -149,17 +151,17 @@
         "chapter": 1,
         "wave": 1,
         "startSec": 0,
-        "endSec": 3.06,
+        "endSec": 3,
         "onboardingActive": false,
         "drones": 0,
         "military": 0,
         "evacActive": false,
         "metrics": {
-          "fps": 43.3,
-          "p50Ms": 23.1,
-          "p95Ms": 28.1,
-          "draws": 1300,
-          "tris": 1984375,
+          "fps": 47.54,
+          "p50Ms": 20.1,
+          "p95Ms": 26.2,
+          "draws": 1305,
+          "tris": 2002622,
           "wave": 1,
           "hudWave": "1",
           "hudChapter": "CH 1 · FIRST CONTACT"
@@ -168,16 +170,16 @@
       {
         "chapter": 2,
         "wave": 5,
-        "startSec": 3.06,
-        "endSec": 6.03,
+        "startSec": 3,
+        "endSec": 5.95,
         "w5Drones": 0,
         "evacActive": false,
         "metrics": {
-          "fps": 39.59,
-          "p50Ms": 19.2,
-          "p95Ms": 24.8,
-          "draws": 1349,
-          "tris": 1909414,
+          "fps": 45.12,
+          "p50Ms": 17.9,
+          "p95Ms": 34.2,
+          "draws": 1348,
+          "tris": 1931788,
           "wave": 5,
           "hudWave": "5",
           "hudChapter": "CH 2 · AIRSPACE INTERFERENCE"
@@ -186,16 +188,16 @@
       {
         "chapter": 2,
         "wave": 7,
-        "startSec": 6.03,
-        "endSec": 8.97,
+        "startSec": 5.95,
+        "endSec": 8.89,
         "w7Drones": 2,
         "military": 0,
         "metrics": {
-          "fps": 42.22,
-          "p50Ms": 21.4,
-          "p95Ms": 26.3,
-          "draws": 1464,
-          "tris": 1978108.6666666667,
+          "fps": 49.22,
+          "p50Ms": 18.4,
+          "p95Ms": 23.1,
+          "draws": 1481,
+          "tris": 1940371.6666666667,
           "wave": 7,
           "hudWave": "7",
           "hudChapter": "CH 2 · AIRSPACE INTERFERENCE"
@@ -204,17 +206,17 @@
       {
         "chapter": 3,
         "wave": 12,
-        "startSec": 8.97,
-        "endSec": 11.95,
+        "startSec": 8.89,
+        "endSec": 11.86,
         "required": 4,
         "evacActive": true,
         "military": 0,
         "metrics": {
-          "fps": 47.94,
-          "p50Ms": 20.2,
-          "p95Ms": 24.8,
-          "draws": 1384,
-          "tris": 1971416.6666666667,
+          "fps": 53.51,
+          "p50Ms": 18.5,
+          "p95Ms": 21.4,
+          "draws": 1348,
+          "tris": 1976402.6666666667,
           "wave": 12,
           "hudWave": "12",
           "hudChapter": "CH 3 · EVACUATION"
@@ -223,17 +225,17 @@
       {
         "chapter": 4,
         "wave": 13,
-        "startSec": 11.95,
-        "endSec": 14.91,
-        "military": 3,
+        "startSec": 11.86,
+        "endSec": 14.8,
+        "military": 4,
         "drones": 0,
         "evacGating": false,
         "metrics": {
-          "fps": 47.36,
-          "p50Ms": 20.5,
-          "p95Ms": 25.2,
-          "draws": 1448,
-          "tris": 1978976.6666666667,
+          "fps": 55.72,
+          "p50Ms": 17.8,
+          "p95Ms": 20.5,
+          "draws": 1375,
+          "tris": 1932992.6666666667,
           "wave": 13,
           "hudWave": "13",
           "hudChapter": "CH 4 · MILITARY ESCALATION"
@@ -242,16 +244,16 @@
       {
         "chapter": 4,
         "wave": 16,
-        "startSec": 14.91,
-        "endSec": 17.86,
+        "startSec": 14.8,
+        "endSec": 17.74,
         "gunships": 2,
-        "military": 5,
+        "military": 6,
         "metrics": {
-          "fps": 47.23,
-          "p50Ms": 20.6,
-          "p95Ms": 26.1,
-          "draws": 1482,
-          "tris": 1981547.6666666667,
+          "fps": 53.25,
+          "p50Ms": 18.5,
+          "p95Ms": 20.8,
+          "draws": 1307,
+          "tris": 1978376.6666666667,
           "wave": 16,
           "hudWave": "16",
           "hudChapter": "CH 4 · MILITARY ESCALATION"
@@ -260,22 +262,24 @@
       {
         "chapter": 5,
         "wave": 17,
-        "startSec": 17.86,
-        "endSec": 20.8,
+        "startSec": 17.74,
+        "endSec": 20.69,
+        "bossMeteorsAtStart": 5,
+        "hasPurplePowerup": true,
         "winShown": true,
         "noElonText": true,
         "metrics": {
-          "fps": 60.09,
-          "p50Ms": 16.7,
-          "p95Ms": 17.1,
-          "draws": 327,
-          "tris": 951241,
+          "fps": 60.05,
+          "p50Ms": 16.6,
+          "p95Ms": 17.5,
+          "draws": 338,
+          "tris": 951295,
           "wave": 17,
           "hudWave": "17",
           "hudChapter": "CH 5 · FINALE"
         }
       }
     ],
-    "sizeBytes": 4632856
+    "sizeBytes": 5190982
   }
 }

@@ -403,31 +403,59 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
   let goldRedPowerupTimer = 1.5;
   let satelliteBattery = 1.0;
 
-  // 3. Evaluation08 Batch F: Commercial-spaceflight-inspired Reusable Star-Lifter Rocket Vehicles
-  // and Orbital Spacecraft Gunships opposing Paulo in high-altitude orbital defense (Waves 15-17).
+  // 3. Evaluation08 Batch F: Hostile fictional Orbital Dreadnoughts & Spacecraft Gunships
+  // opposing Paulo in high-altitude orbital defense (Waves 15-17) with telegraphed charged shockwaves.
   const orbitalCraft = [];
   const orbitalProjectiles = [];
-  const steelShellMat = new THREE.MeshStandardMaterial({ color: 0xd0d6de, metalness: 0.84, roughness: 0.22 });
-  const heatShieldMat = new THREE.MeshStandardMaterial({ color: 0x1e242b, metalness: 0.35, roughness: 0.72 });
-  const ionGlowMat = new THREE.MeshBasicMaterial({ color: 0x52dcff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
-  const plumeMat = new THREE.MeshBasicMaterial({ color: 0x6ce2ff, transparent: true, opacity: 0.90, blending: THREE.AdditiveBlending, depthWrite: false });
-  const machCoreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false });
-  const craftShieldMat = new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0, wireframe: true, side: THREE.DoubleSide });
-  const boltGeo = new THREE.ConeGeometry(0.36, 2.1, 6);
-  const boltMat = new THREE.MeshBasicMaterial({ color: 0xff623e });
+  const orbitalShockwaves = [];
+  const projectilePool = [];
+  const shockwavePool = [];
+  const _upVec = new THREE.Vector3(0, 1, 0);
+  const _tmpDir = new THREE.Vector3();
+  const _tmpOffset = new THREE.Vector3();
+
+  const obsidianHullMat = new THREE.MeshStandardMaterial({ color: 0x1b202b, metalness: 0.82, roughness: 0.24 });
+  const armorRibMat = new THREE.MeshStandardMaterial({ color: 0x2f3747, metalness: 0.72, roughness: 0.34 });
+  const crimsonCoreMat = new THREE.MeshBasicMaterial({ color: 0xff2e44, fog: false, toneMapped: false });
+  const ionGlowMat = new THREE.MeshBasicMaterial({ color: 0xd946ef, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+  const plumeMat = new THREE.MeshBasicMaterial({ color: 0xff3b5c, transparent: true, opacity: 0.90, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+  const machCoreMat = new THREE.MeshBasicMaterial({ color: 0xffe6eb, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+  const craftShieldMat = new THREE.MeshBasicMaterial({ color: 0xff4d6d, transparent: true, opacity: 0, wireframe: true, side: THREE.DoubleSide });
+  const chargeRingMat = new THREE.MeshBasicMaterial({ color: 0xff8a2b, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  const boltGeo = new THREE.ConeGeometry(0.42, 2.3, 6);
+  const boltMat = new THREE.MeshBasicMaterial({ color: 0xff4a36, fog: false, toneMapped: false });
+  const shockwaveGeo = new THREE.TorusGeometry(1.0, 0.14, 8, 32);
+
+  for (let i = 0; i < 16; i++) {
+    const bMesh = new THREE.Mesh(boltGeo, boltMat);
+    bMesh.visible = false;
+    group.add(bMesh);
+    projectilePool.push(bMesh);
+  }
+  for (let i = 0; i < 8; i++) {
+    const swMesh = new THREE.Mesh(
+      shockwaveGeo,
+      new THREE.MeshBasicMaterial({ color: 0xff4d36, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })
+    );
+    swMesh.visible = false;
+    group.add(swMesh);
+    shockwavePool.push(swMesh);
+  }
 
   const craftSpecs = [
-    { id: 'STAR-LIFTER-1', kind: 'rocket-vehicle', baseX: -95, baseY: 328, baseZ: -12, hp: 140 },
-    { id: 'STAR-LIFTER-2', kind: 'rocket-vehicle', baseX: 95, baseY: 336, baseZ: -14, hp: 140 },
+    { id: 'OBSIDIAN-DREADNOUGHT-1', kind: 'orbital-dreadnought', baseX: -92, baseY: 328, baseZ: -12, hp: 140 },
+    { id: 'OBSIDIAN-DREADNOUGHT-2', kind: 'orbital-dreadnought', baseX: 92, baseY: 336, baseZ: -14, hp: 140 },
     { id: 'ORBITAL-GUNSHIP-1', kind: 'spacecraft-gunship', baseX: -48, baseY: 344, baseZ: -20, hp: 120 },
     { id: 'ORBITAL-GUNSHIP-2', kind: 'spacecraft-gunship', baseX: 52, baseY: 342, baseZ: -18, hp: 120 }
   ];
 
-  const rocketBodyGeo = new THREE.CylinderGeometry(1.15, 1.25, 9.5, 14);
-  const rocketNoseGeo = new THREE.ConeGeometry(1.15, 2.8, 14);
-  const plumeConeGeo = new THREE.ConeGeometry(0.95, 4.4, 10);
-  const gunshipHullGeo = new THREE.BoxGeometry(7.2, 1.4, 4.2);
-  const craftShieldGeo = new THREE.SphereGeometry(5.8, 14, 10);
+  const prowConeGeo = new THREE.ConeGeometry(2.4, 7.6, 5);
+  const wingBladeGeo = new THREE.BoxGeometry(6.4, 0.34, 1.8);
+  const spineGeo = new THREE.BoxGeometry(8.8, 1.45, 3.2);
+  const plumeConeGeo = new THREE.ConeGeometry(0.88, 4.2, 10);
+  const emitterTorusGeo = new THREE.TorusGeometry(2.2, 0.18, 8, 24);
+  const gunshipHullGeo = new THREE.BoxGeometry(7.2, 1.4, 3.8);
+  const craftShieldGeo = new THREE.SphereGeometry(6.4, 14, 10);
 
   for (const spec of craftSpecs) {
     const cRoot = new THREE.Group();
@@ -435,65 +463,80 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
     cRoot.position.set(spec.baseX, spec.baseY, spec.baseZ);
     const plumes = [];
     const strobes = [];
-    if (spec.kind === 'rocket-vehicle') {
-      const hull = new THREE.Mesh(rocketBodyGeo, steelShellMat);
-      cRoot.add(hull);
-      const shieldTile = new THREE.Mesh(new THREE.BoxGeometry(0.9, 9.2, 1.9), heatShieldMat);
-      shieldTile.position.set(0, 0, 0.52);
-      cRoot.add(shieldTile);
-      const nose = new THREE.Mesh(rocketNoseGeo, steelShellMat);
-      nose.position.set(0, 6.15, 0);
-      cRoot.add(nose);
+    if (spec.kind === 'orbital-dreadnought') {
+      // Angular alien-warship wedge prow + swept armor mandibles + glowing crimson reactor core
+      const spine = new THREE.Mesh(spineGeo, obsidianHullMat);
+      cRoot.add(spine);
+      const prow = new THREE.Mesh(prowConeGeo, obsidianHullMat);
+      prow.rotation.z = -Math.PI / 2;
+      prow.position.set(6.2, 0, 0);
+      cRoot.add(prow);
+      const ridge = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.6, 1.15), armorRibMat);
+      ridge.position.set(-0.4, 1.1, 0);
+      cRoot.add(ridge);
+      const coreSlit = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.45, 3.35), crimsonCoreMat);
+      coreSlit.position.set(1.2, 0.1, 0);
+      cRoot.add(coreSlit);
       for (const side of [-1, 1]) {
-        const fin = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.25, 1.1), heatShieldMat);
-        fin.position.set(side * 1.45, 3.8, 0);
-        cRoot.add(fin);
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.9, 0.45), heatShieldMat);
-        leg.position.set(side * 1.35, -4.3, 0);
-        leg.rotation.z = side * 0.28;
-        cRoot.add(leg);
-      }
-      const exhaust = new THREE.Mesh(plumeConeGeo, plumeMat.clone());
-      exhaust.position.set(0, -7.2, 0);
-      exhaust.rotation.x = Math.PI;
-      cRoot.add(exhaust);
-      plumes.push(exhaust);
-      const innerMach = new THREE.Mesh(plumeConeGeo, machCoreMat.clone());
-      innerMach.scale.set(0.48, 0.72, 0.48);
-      innerMach.position.set(0, -6.5, 0);
-      innerMach.rotation.x = Math.PI;
-      cRoot.add(innerMach);
-      plumes.push(innerMach);
-      const st = new THREE.Mesh(new THREE.SphereGeometry(0.32, 6, 5), new THREE.MeshBasicMaterial({ color: 0xff2820 }));
-      st.position.set(0, 7.6, 0);
-      cRoot.add(st);
-      strobes.push(st);
-    } else {
-      const chassis = new THREE.Mesh(gunshipHullGeo, heatShieldMat);
-      cRoot.add(chassis);
-      const trim = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.7, 2.2), steelShellMat);
-      trim.position.set(0.4, 0.3, 0);
-      cRoot.add(trim);
-      for (const side of [-1, 1]) {
-        const wing = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 2.4), steelShellMat);
-        wing.position.set(-0.6, 0, side * 3.1);
+        const wing = new THREE.Mesh(wingBladeGeo, armorRibMat);
+        wing.position.set(-1.1, -0.1, side * 3.1);
+        wing.rotation.y = side * 0.36;
         cRoot.add(wing);
-        const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 3.8, 10), heatShieldMat);
-        pod.rotation.z = Math.PI / 2;
-        pod.position.set(-0.4, 0, side * 3.8);
-        cRoot.add(pod);
-        const exhaust = new THREE.Mesh(plumeConeGeo, ionGlowMat.clone());
-        exhaust.scale.set(0.55, 0.72, 0.55);
+        const mandible = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.55, 0.65), obsidianHullMat);
+        mandible.position.set(4.1, -0.25, side * 2.2);
+        mandible.rotation.y = -side * 0.18;
+        cRoot.add(mandible);
+        const tipGlow = new THREE.Mesh(new THREE.SphereGeometry(0.28, 6, 5), new THREE.MeshBasicMaterial({ color: 0xff2840, fog: false }));
+        tipGlow.position.set(6.3, -0.25, side * 1.8);
+        cRoot.add(tipGlow);
+        strobes.push(tipGlow);
+        const exhaust = new THREE.Mesh(plumeConeGeo, plumeMat.clone());
         exhaust.rotation.z = Math.PI / 2;
-        exhaust.position.set(-3.4, 0, side * 3.8);
+        exhaust.position.set(-6.1, 0, side * 1.35);
         cRoot.add(exhaust);
         plumes.push(exhaust);
-        const nav = new THREE.Mesh(new THREE.SphereGeometry(0.22, 6, 5), new THREE.MeshBasicMaterial({ color: side < 0 ? 0xff1818 : 0x14ff62 }));
-        nav.position.set(0.2, 0.2, side * 4.4);
+      }
+      const centerMach = new THREE.Mesh(plumeConeGeo, machCoreMat.clone());
+      centerMach.scale.set(0.62, 0.9, 0.62);
+      centerMach.rotation.z = Math.PI / 2;
+      centerMach.position.set(-5.8, 0, 0);
+      cRoot.add(centerMach);
+      plumes.push(centerMach);
+    } else {
+      const chassis = new THREE.Mesh(gunshipHullGeo, obsidianHullMat);
+      cRoot.add(chassis);
+      const canopy = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.5, 2.0), armorRibMat);
+      canopy.position.set(0.6, 0.35, 0);
+      cRoot.add(canopy);
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.48, 1.7), crimsonCoreMat);
+      visor.position.set(2.5, 0.48, 0);
+      cRoot.add(visor);
+      for (const side of [-1, 1]) {
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.24, 2.7), armorRibMat);
+        wing.position.set(-0.6, 0, side * 3.1);
+        wing.rotation.y = side * 0.22;
+        cRoot.add(wing);
+        const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 4.1, 10), obsidianHullMat);
+        pod.rotation.z = Math.PI / 2;
+        pod.position.set(-0.4, 0, side * 3.9);
+        cRoot.add(pod);
+        const exhaust = new THREE.Mesh(plumeConeGeo, ionGlowMat.clone());
+        exhaust.scale.set(0.55, 0.76, 0.55);
+        exhaust.rotation.z = Math.PI / 2;
+        exhaust.position.set(-3.7, 0, side * 3.9);
+        cRoot.add(exhaust);
+        plumes.push(exhaust);
+        const nav = new THREE.Mesh(new THREE.SphereGeometry(0.24, 6, 5), new THREE.MeshBasicMaterial({ color: side < 0 ? 0xff2238 : 0xe879f9, fog: false }));
+        nav.position.set(0.4, 0.2, side * 4.5);
         cRoot.add(nav);
         strobes.push(nav);
       }
     }
+    const chargeRing = new THREE.Mesh(emitterTorusGeo, chargeRingMat.clone());
+    chargeRing.rotation.x = Math.PI / 2;
+    chargeRing.position.set(0, -1.15, 0);
+    chargeRing.visible = false;
+    cRoot.add(chargeRing);
     const craftShield = new THREE.Mesh(craftShieldGeo, craftShieldMat.clone());
     craftShield.visible = false;
     cRoot.add(craftShield);
@@ -505,6 +548,7 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
       root: cRoot,
       plumes,
       strobes,
+      chargeRing,
       shield: craftShield,
       shieldFlash: 0,
       baseX: spec.baseX,
@@ -514,6 +558,8 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
       maxHp: spec.hp,
       destroyed: false,
       fireCd: 1.5 + Math.random() * 1.5,
+      shockCd: 2.4 + Math.random() * 1.6,
+      shockCharge: 0,
       disruptTime: 0,
       seed: spec.baseX * 0.07
     });
@@ -663,7 +709,8 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
           s.turretBase.lookAt(dragonPos);
 
           electricFrom.set(s.root.position.x, s.root.position.y - 1.0, s.root.position.z + 0.6);
-          electricTo.copy(dragonPos).add(new THREE.Vector3(0, 0.4, 0));
+          _tmpOffset.set(0, 0.4, 0);
+          electricTo.copy(dragonPos).add(_tmpOffset);
           electricDiff.subVectors(electricTo, electricFrom);
           const len = electricDiff.length();
           const segments = 14;
@@ -685,7 +732,8 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
 
           s.electricCore.position.copy(electricFrom).addScaledVector(electricDiff, 0.5);
           s.electricCore.scale.set(1, len, 1);
-          s.electricCore.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), electricDiff.clone().normalize());
+          _tmpDir.copy(electricDiff).normalize();
+          s.electricCore.quaternion.setFromUnitVectors(_upVec, _tmpDir);
 
           s.contactTime += dt;
           const progress = Math.min(1.0, s.contactTime / 2.2);
@@ -727,11 +775,13 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
         onHideSatWarning?.();
       }
 
-      // 4. Orbital Rocket Vehicles & Spacecraft Gunships confrontation
+      // 4. Hostile Fictional Orbital Dreadnoughts & Spacecraft Gunships confrontation
       const craftActive = wave >= finaleWave && group.visible && !satellites.every(s => s.destroyed);
       for (const c of orbitalCraft) {
         if (c.destroyed || !craftActive) {
           c.root.visible = false;
+          c.chargeRing.visible = false;
+          c.shockCharge = 0;
           continue;
         }
         c.root.visible = true;
@@ -744,10 +794,11 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
           c.shield.visible = false;
         }
         const phase = elapsed * 0.65 + c.seed;
-        if (c.kind === 'rocket-vehicle') {
-          c.root.position.x = c.baseX + Math.sin(phase) * 26;
-          c.root.position.y = c.baseY + Math.cos(phase * 1.4) * 7.5 - (c.disruptTime > 0 ? 4.5 : 0);
-          c.root.rotation.z = THREE.MathUtils.clamp(-Math.cos(phase) * 0.16 + (c.disruptTime > 0 ? Math.sin(elapsed * 12) * 0.25 : 0), -0.4, 0.4);
+        if (c.kind === 'orbital-dreadnought') {
+          c.root.position.x = c.baseX + Math.sin(phase) * 28;
+          c.root.position.y = c.baseY + Math.cos(phase * 1.35) * 7.5 - (c.disruptTime > 0 ? 4.5 : 0);
+          c.root.rotation.z = THREE.MathUtils.clamp(-Math.cos(phase) * 0.14 + (c.disruptTime > 0 ? Math.sin(elapsed * 12) * 0.25 : 0), -0.4, 0.4);
+          c.root.rotation.y = Math.cos(phase) >= 0 ? 0 : Math.PI;
         } else {
           c.root.position.x = c.baseX + Math.sin(phase * 1.25) * 42;
           c.root.position.y = c.baseY + Math.sin(phase * 1.9) * 8.5;
@@ -755,21 +806,87 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
           c.root.rotation.y = Math.cos(phase * 1.25) >= 0 ? 0 : Math.PI;
         }
         for (const p of c.plumes) {
-          p.scale.y = (c.kind === 'rocket-vehicle' ? 0.85 : 0.65) + Math.sin(elapsed * 26 + c.seed) * 0.24;
+          p.scale.y = (c.kind === 'orbital-dreadnought' ? 0.92 : 0.70) + Math.sin(elapsed * 26 + c.seed) * 0.24;
         }
         for (const st of c.strobes) {
           st.visible = Math.floor(elapsed * 8 + c.seed) % 2 === 0;
         }
         c.fireCd -= dt;
+        c.shockCd -= dt;
         const dDragon = c.root.position.distanceTo(dragonPos);
+        const canEngage = c.disruptTime <= 0 && dragonPos.y > 235 && dDragon < 105;
+
+        // Telegraphed charged orbital shockwave pulse
+        if (canEngage && (c.shockCharge > 0 || c.shockCd <= 0)) {
+          if (c.shockCharge === 0) sound?.('electric');
+          c.shockCharge = Math.min(1, c.shockCharge + dt / 1.25);
+          c.chargeRing.visible = true;
+          const pulseScale = 0.65 + c.shockCharge * 1.55 + Math.sin(elapsed * 28) * 0.12;
+          c.chargeRing.scale.setScalar(pulseScale);
+          c.chargeRing.material.opacity = 0.35 + c.shockCharge * 0.62;
+          c.chargeRing.material.color.setHex(c.shockCharge > 0.72 ? 0xffd27a : 0xff4638);
+          if (c.shockCharge >= 1) {
+            c.shockCharge = 0;
+            c.shockCd = c.kind === 'orbital-dreadnought' ? 3.8 : 4.6;
+            c.chargeRing.visible = false;
+            const swMesh = shockwavePool.pop();
+            if (swMesh) {
+              swMesh.visible = true;
+              swMesh.position.copy(c.root.position);
+              _tmpDir.copy(dragonPos).sub(c.root.position).normalize();
+              swMesh.scale.setScalar(2.4);
+              swMesh.material.opacity = 0.92;
+              orbitalShockwaves.push({
+                mesh: swMesh,
+                vel: _tmpDir.clone().multiplyScalar(28),
+                radius: 2.4,
+                growRate: 21,
+                life: 2.4,
+                maxLife: 2.4,
+                hit: false
+              });
+              sound?.('warning');
+            }
+          }
+        } else {
+          c.shockCharge = Math.max(0, c.shockCharge - dt * 1.8);
+          c.chargeRing.visible = c.shockCharge > 0.05;
+          c.chargeRing.material.opacity = c.shockCharge * 0.5;
+        }
+
         if (c.fireCd <= 0 && c.disruptTime <= 0 && dragonPos.y > 240 && dDragon < 88) {
-          c.fireCd = c.kind === 'rocket-vehicle' ? 2.6 : 1.9;
-          const bMesh = new THREE.Mesh(boltGeo, boltMat);
-          bMesh.position.copy(c.root.position);
-          const dir = dragonPos.clone().sub(c.root.position).normalize();
-          bMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-          group.add(bMesh);
-          orbitalProjectiles.push({ mesh: bMesh, vel: dir.multiplyScalar(c.kind === 'rocket-vehicle' ? 38 : 46), life: 3.4 });
+          const bMesh = projectilePool.pop();
+          if (bMesh) {
+            c.fireCd = c.kind === 'orbital-dreadnought' ? 2.4 : 1.9;
+            bMesh.visible = true;
+            bMesh.position.copy(c.root.position);
+            _tmpDir.copy(dragonPos).sub(c.root.position).normalize();
+            bMesh.quaternion.setFromUnitVectors(_upVec, _tmpDir);
+            orbitalProjectiles.push({
+              mesh: bMesh,
+              vel: _tmpDir.clone().multiplyScalar(c.kind === 'orbital-dreadnought' ? 38 : 46),
+              life: 3.4
+            });
+          }
+        }
+      }
+      for (let si = orbitalShockwaves.length - 1; si >= 0; si--) {
+        const sw = orbitalShockwaves[si];
+        sw.life -= dt;
+        sw.mesh.position.addScaledVector(sw.vel, dt);
+        sw.radius += sw.growRate * dt;
+        sw.mesh.scale.setScalar(sw.radius);
+        sw.mesh.lookAt(dragonPos);
+        sw.mesh.material.opacity = Math.max(0, (sw.life / sw.maxLife) * 0.90);
+        const distCenter = sw.mesh.position.distanceTo(dragonPos);
+        if (!sw.hit && Math.abs(distCenter - sw.radius) < 2.2) {
+          sw.hit = true;
+          onShockDragon?.('ORBITAL SHOCKWAVE PULSE');
+        }
+        if (sw.life <= 0) {
+          sw.mesh.visible = false;
+          shockwavePool.push(sw.mesh);
+          orbitalShockwaves.splice(si, 1);
         }
       }
       for (let pi = orbitalProjectiles.length - 1; pi >= 0; pi--) {
@@ -781,7 +898,8 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
           pr.life = 0;
         }
         if (pr.life <= 0) {
-          group.remove(pr.mesh);
+          pr.mesh.visible = false;
+          projectilePool.push(pr.mesh);
           orbitalProjectiles.splice(pi, 1);
         }
       }
@@ -793,11 +911,13 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
       craft.shieldFlash = 1.2;
       if (craft.hp <= 0) {
         craft.destroyed = true;
+        craft.shockCharge = 0;
+        craft.chargeRing.visible = false;
         craft.root.visible = false;
         sound?.('crash', { x: craft.root.position.x });
-        flashAt?.(craft.root.position.x, craft.root.position.y, craft.root.position.z, 4.8);
-        cinematicFX?.shock(craft.root.position, 8.5);
-        emitImpact?.(craft.root.position.x, craft.root.position.y, craft.root.position.z, 78, 2.0);
+        flashAt?.(craft.root.position.x, craft.root.position.y, craft.root.position.z, 6.2);
+        cinematicFX?.shock(craft.root.position, 10.5);
+        emitImpact?.(craft.root.position.x, craft.root.position.y, craft.root.position.z, 92, 2.4);
         message?.(`💥 ${craft.id} DESTROYED IN ORBIT! +750 PTS`);
         return true;
       }
@@ -888,13 +1008,25 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
         for (const bl of s.blinkingLights) bl.mesh.visible = true;
         if (!group.children.includes(s.root)) group.add(s.root);
       }
-      while (orbitalProjectiles.length) group.remove(orbitalProjectiles.pop().mesh);
+      while (orbitalProjectiles.length) {
+        const pr = orbitalProjectiles.pop();
+        pr.mesh.visible = false;
+        projectilePool.push(pr.mesh);
+      }
+      while (orbitalShockwaves.length) {
+        const sw = orbitalShockwaves.pop();
+        sw.mesh.visible = false;
+        shockwavePool.push(sw.mesh);
+      }
       for (const c of orbitalCraft) {
         c.destroyed = false;
         c.hp = c.maxHp;
         c.shieldFlash = 0;
         c.disruptTime = 0;
         c.fireCd = 1.5;
+        c.shockCd = 2.6;
+        c.shockCharge = 0;
+        c.chargeRing.visible = false;
         c.root.position.set(c.baseX, c.baseY, c.baseZ);
         c.root.rotation.set(0, 0, 0);
         c.root.visible = false;
@@ -905,9 +1037,10 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
       return {
         satellitesActive: satellites.filter(s => !s.destroyed).length,
         orbitalCraftActive: orbitalCraft.filter(c => !c.destroyed).length,
-        rocketVehicles: orbitalCraft.filter(c => !c.destroyed && c.kind === 'rocket-vehicle').length,
+        orbitalDreadnoughts: orbitalCraft.filter(c => !c.destroyed && c.kind === 'orbital-dreadnought').length,
         spacecraftGunships: orbitalCraft.filter(c => !c.destroyed && c.kind === 'spacecraft-gunship').length,
-        orbitalProjectiles: orbitalProjectiles.length
+        orbitalProjectiles: orbitalProjectiles.length,
+        orbitalShockwaves: orbitalShockwaves.length
       };
     }
   };

@@ -63,7 +63,7 @@ bgWave = 3;
 bg.update(0.1, 6.0);
 check(bg.stats().active === false, 'Background battle deactivates cleanly outside combat waves');
 
-// 3. Orbital Confrontation: Reusable Rocket Vehicles + Spacecraft Gunships alongside existing satellites
+// 3. Orbital Confrontation: Fictional Obsidian Dreadnoughts + Spacecraft Gunships with charged shockwaves
 const orbScene = new THREE.Scene();
 const orbShocks = [];
 const orb = createOrbitalTheater(
@@ -73,17 +73,20 @@ const orb = createOrbitalTheater(
   () => {}, () => {}, () => {}, () => {}, null, () => {}, () => {}
 );
 orb.group.visible = true;
-check(orb.satellites.length === 12 && orb.orbitalCraft.length === 4, 'Orbital theater preserves 12 satellites and adds 4 orbital craft');
-const rockets = orb.orbitalCraft.filter(c => c.kind === 'rocket-vehicle');
+check(orb.satellites.length === 12 && orb.orbitalCraft.length === 4, 'Orbital theater preserves 12 satellites and adds 4 fictional orbital warships');
+const dreadnoughts = orb.orbitalCraft.filter(c => c.kind === 'orbital-dreadnought');
 const gunships = orb.orbitalCraft.filter(c => c.kind === 'spacecraft-gunship');
-check(rockets.length === 2 && gunships.length === 2, 'Two reusable Star-Lifter rocket vehicles and two Orbital Gunships present');
+check(dreadnoughts.length === 2 && gunships.length === 2, 'Two Obsidian Dreadnoughts and two Orbital Gunships present');
+check(!orb.orbitalCraft.some(c => /star-lifter/i.test(c.id)), 'No commercial Star-Lifter rocket assets remain');
 
 const orbDragonPos = new THREE.Vector3(-48, 340, -15);
+for (const c of orb.orbitalCraft) c.shockCd = 0.05;
 for (let i = 0; i < 40; i++) {
   orb.update(0.1, i * 0.1, 15, orbDragonPos, false, () => false, () => {}, r => orbShocks.push(r), () => {});
 }
-check(rockets.every(r => r.root.visible) && gunships.every(g => g.root.visible), 'Orbital craft activate visibly during Wave 15+ orbital finale');
-check(orb.applyGasToOrbital(rockets[0].root.position.clone(), 12) === 1 && rockets[0].disruptTime > 0, 'Gas disrupts orbital rocket trajectory');
+check(dreadnoughts.every(r => r.root.visible) && gunships.every(g => g.root.visible), 'Orbital craft activate visibly during Wave 15+ orbital finale');
+check(orb.stats().orbitalShockwaves >= 0 && dreadnoughts.some(d => d.shockCharge > 0 || d.shockCd > 0.5), 'Orbital warships execute telegraphed charged shockwave cycle');
+check(orb.applyGasToOrbital(dreadnoughts[0].root.position.clone(), 12) === 1 && dreadnoughts[0].disruptTime > 0, 'Gas disrupts orbital dreadnought trajectory');
 check(orb.hitOrbitalCraft(gunships[0], 150, true) === true && gunships[0].destroyed, 'Player weapons destroy orbital spacecraft gunship');
 orb.reset();
 check(orb.stats().orbitalCraftActive === 4 && orb.satellites.every(s => !s.destroyed), 'Orbital theater reset restores satellites and orbital craft cleanly');

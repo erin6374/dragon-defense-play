@@ -32,6 +32,9 @@ const aftDistToRotor = Math.hypot(cMounts.beaconUpperAft[0] - (-4.2), cMounts.be
 check(fwdDistToRotor >= 0.70 && aftDistToRotor >= 0.70, 'Chinook anti-collision beacons clear of tandem rotor hubs');
 check(cMounts.navPort[2] < -1.4 && cMounts.navStarboard[2] > 1.4, 'Chinook red/green nav lights mounted on wide sponson tips');
 check(cMounts.beaconBelly[1] <= 0.4 && cMounts.landingLight[0] > 5.0, 'Chinook belly strobe and nose landing light mounted accurately');
+check(Boolean(chinook.beaconFlare?.isSprite && chinook.bellyStrobe?.isSprite && chinook.bellyLight), 'Chinook beaconFlare & bellyStrobe use soft radial sprites without spherical orb shells');
+check(chinook.beaconFront?.material?.fog === false && chinook.beaconFlare?.material?.fog === false && chinook.bellyStrobe?.material?.fog === false, 'Chinook anti-collision beacons bypass distance fog');
+check(heli.beacon?.material?.fog === false && heli.bellyStrobe?.material?.fog === false, 'Single-rotor support beacons bypass distance fog');
 
 // 3. Evaluation08 wave progression (Waves 9-12: 1, 2, 3, 4 required transports; E07 preserved)
 for (const w of [1, 3, 5, 7, 8]) {

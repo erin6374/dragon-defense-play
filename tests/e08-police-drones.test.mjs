@@ -82,4 +82,20 @@ check(ctrl.applyBreath(dBreath.model.root.position.clone(), 4.0, true) === 1 && 
 ctrl.reset();
 check(ctrl.getDrones().length === 0, 'Reset cleans up all drone meshes and state');
 
+// 4. Persistent E08 drone progression (W6-12 blue/white police, W13-17 military black, high atmospheric cap below orbital)
+let e08Wave = 9;
+const highDragon = { position: new THREE.Vector3(60, 125, 15) };
+const e08Ctrl = createPoliceDrones({ scene, dragon: highDragon, getWave: () => e08Wave, minWave: 6, maxWave: 17 });
+const w9d = e08Ctrl.spawnDrone(9);
+check(Boolean(w9d) && w9d.variant === 'police' && Math.abs(w9d.model.root.position.x) >= 28, 'W9 deploys blue/white police drone clear of school');
+e08Wave = 14;
+const w14d = e08Ctrl.spawnDrone(14, 65);
+check(Boolean(w14d) && w14d.variant === 'military' && w14d.model.root.userData.droneVariant === 'military', 'W13+ deploys military black drone visuals');
+for (let s = 0; s < 50; s++) e08Ctrl.update(0.1, 10 + s * 0.1, [], [], false);
+check(w14d.model.root.position.y > 45 && w14d.model.root.position.y <= POLICE_DRONE_CONFIG[14].maxAltitude, 'Persistent drone pursues into higher atmospheric altitudes while capped below orbital space');
+highDragon.position.y = 320;
+for (let s = 0; s < 30; s++) e08Ctrl.update(0.1, 20 + s * 0.1, [], [], false);
+check(w14d.model.root.position.y <= POLICE_DRONE_CONFIG[14].maxAltitude, 'Drones do not trespass into orbital space');
+e08Ctrl.reset();
+
 console.log(JSON.stringify({ passed, failed: 0, suite: 'e08-police-drones' }));

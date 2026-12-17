@@ -291,7 +291,7 @@ export function createUrbanLifeRealism(scene, { enabled = false, quality = 'bala
     }
     for (let i = 0; i < evacuationActors.length; i++) {
       const a = evacuationActors[i];
-      if (!a || !a.departure?.visible || !['approach', 'loading', 'ready', 'escort'].includes(a.phase)) continue;
+      if (!a || !a.departure?.visible || !['approach', 'loading', 'ready', 'escort', 'complete'].includes(a.phase)) continue;
       const [ax, ay, az] = a.chopperPos || [];
       if (!Number.isFinite(ax)) continue;
       const dx = camPos ? ax - camPos.x : 0, dy = camPos ? ay - camPos.y : 0, dz = camPos ? az - camPos.z : 0;

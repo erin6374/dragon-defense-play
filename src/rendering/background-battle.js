@@ -168,10 +168,10 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
       const idx = fighters.length;
       const side = idx % 2 === 0 ? 1 : -1;
       fighters.push({
-        x: (Math.random() - 0.5) * 320,
+        x: (Math.random() - 0.5) * 960,
         y: 78 + (idx % 4) * 14,
-        z: -145 - (idx % 3) * 38,
-        vx: side * (46 + (idx % 3) * 10),
+        z: -135 - (idx % 4) * 65,
+        vx: side * (48 + (idx % 3) * 10),
         vz: (Math.random() - 0.5) * 8,
         side,
         crashing: false,
@@ -184,10 +184,10 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
       const idx = gunships.length;
       const side = idx % 2 === 0 ? -1 : 1;
       gunships.push({
-        x: (Math.random() - 0.5) * 260,
+        x: -440 + idx * (880 / Math.max(1, wantGunships - 1)) + (Math.random() - 0.5) * 40,
         y: 42 + (idx % 3) * 9,
-        z: -120 - (idx % 2) * 28,
-        vx: side * (16 + (idx % 3) * 4),
+        z: -115 - (idx % 3) * 52,
+        vx: side * (18 + (idx % 3) * 4),
         side,
         crashing: false,
         vy: 0,
@@ -198,10 +198,10 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
     while (tanks.length < wantTanks) {
       const idx = tanks.length;
       tanks.push({
-        x: -180 + idx * 48 + Math.random() * 14,
+        x: -460 + idx * (920 / Math.max(1, wantTanks - 1)) + (Math.random() - 0.5) * 28,
         y: 0.75,
-        z: -102 - (idx % 3) * 16,
-        vx: (idx % 2 === 0 ? 1 : -1) * 4.5,
+        z: -102 - (idx % 4) * 34,
+        vx: (idx % 2 === 0 ? 1 : -1) * 5.2,
         fireCd: 0.6 + Math.random() * 1.8,
         respawn: 0
       });
@@ -217,26 +217,26 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
     root.visible = true;
     seedUnits(wave);
 
-    // Spawn falling background meteors
+    // Spawn falling background meteors across full visible city skyline pan
     meteorClock -= dt;
-    const capMeteors = Math.max(3, Math.round(MAX_METEORS * scaleFactor()));
+    const capMeteors = Math.max(4, Math.round(MAX_METEORS * scaleFactor()));
     if (meteorClock <= 0 && bgMeteors.length < capMeteors) {
-      meteorClock = wave >= 15 ? 0.42 : 0.75;
-      const mx = (Math.random() - 0.5) * 340;
-      const mz = -110 - Math.random() * 135;
+      meteorClock = wave >= 15 ? 0.34 : 0.62;
+      const mx = (Math.random() - 0.5) * 1080;
+      const mz = -105 - Math.random() * 270;
       bgMeteors.push({
         x: mx,
-        y: 155 + Math.random() * 45,
+        y: 165 + Math.random() * 55,
         z: mz,
-        vx: (Math.random() - 0.5) * 18,
+        vx: (Math.random() - 0.5) * 20,
         vy: -(32 + Math.random() * 18),
-        vz: (Math.random() - 0.5) * 8,
+        vz: (Math.random() - 0.5) * 10,
         size: 1.8 + Math.random() * 2.4,
         smokeCd: 0
       });
     }
 
-    // Update distant tanks -> fire upward SAM/tracer arcs
+    // Update distant tanks across city corridor -> fire upward SAM/tracer arcs
     for (let i = 0; i < tanks.length; i++) {
       const t = tanks[i];
       if (t.respawn > 0) {
@@ -244,21 +244,21 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
         continue;
       }
       t.x += t.vx * dt;
-      if (t.x > 210) { t.x = 210; t.vx = -Math.abs(t.vx); }
-      if (t.x < -210) { t.x = -210; t.vx = Math.abs(t.vx); }
+      if (t.x > 520) { t.x = 520; t.vx = -Math.abs(t.vx); }
+      if (t.x < -520) { t.x = -520; t.vx = Math.abs(t.vx); }
       t.fireCd -= dt;
       if (t.fireCd <= 0 && tracers.length < MAX_TRACERS) {
         t.fireCd = 1.6 + Math.random() * 2.2;
-        const targetM = bgMeteors.find(m => Math.abs(m.x - t.x) < 120 && m.y > 22);
-        const tx = targetM ? targetM.x : t.x + (Math.random() - 0.5) * 80;
-        const ty = targetM ? targetM.y : 110 + Math.random() * 40;
+        const targetM = bgMeteors.find(m => Math.abs(m.x - t.x) < 160 && m.y > 22);
+        const tx = targetM ? targetM.x : t.x + (Math.random() - 0.5) * 110;
+        const ty = targetM ? targetM.y : 110 + Math.random() * 45;
         const tz = targetM ? targetM.z : t.z - 25;
         _dir.set(tx - t.x, ty - t.y, tz - t.z).normalize().multiplyScalar(85);
         tracers.push({ x: t.x, y: t.y + 1.5, z: t.z, vx: _dir.x, vy: _dir.y, vz: _dir.z, len: 5.2, life: 1.4, fromAir: false });
       }
     }
 
-    // Update distant gunships
+    // Update distant gunships across city skyline
     for (let i = 0; i < gunships.length; i++) {
       const g = gunships[i];
       if (g.crashing) {
@@ -271,22 +271,21 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
           spawnFireball(g.x, 2.2, g.z, 7.5, 1.1);
           spawnDebrisBurst(g.x, 2.2, g.z, 6);
           spawnGroundFire(g.x, g.z);
-          // Respawn fresh distant gunship out past corridor horizon
           g.crashing = false;
           g.vy = 0;
-          g.x = (i % 2 === 0 ? -1 : 1) * 230;
+          g.x = (i % 2 === 0 ? -1 : 1) * 480;
           g.y = 44 + (i % 3) * 9;
         }
         continue;
       }
       g.x += g.vx * dt;
       g.y += Math.sin(elapsed * 1.4 + i) * dt * 2.2;
-      if (g.x > 240) { g.x = 240; g.vx = -Math.abs(g.vx); }
-      if (g.x < -240) { g.x = -240; g.vx = Math.abs(g.vx); }
+      if (g.x > 540) { g.x = 540; g.vx = -Math.abs(g.vx); }
+      if (g.x < -540) { g.x = -540; g.vx = Math.abs(g.vx); }
       g.fireCd -= dt;
       if (g.fireCd <= 0 && tracers.length < MAX_TRACERS) {
         g.fireCd = 1.4 + Math.random() * 1.8;
-        const targetM = bgMeteors[0];
+        const targetM = bgMeteors.find(m => Math.abs(m.x - g.x) < 220) || bgMeteors[0];
         if (targetM) {
           _dir.set(targetM.x - g.x, targetM.y - g.y, targetM.z - g.z).normalize().multiplyScalar(95);
           tracers.push({ x: g.x, y: g.y, z: g.z, vx: _dir.x, vy: _dir.y, vz: _dir.z, len: 4.5, life: 1.2, fromAir: true });
@@ -294,7 +293,7 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
       }
     }
 
-    // Update distant fighter squadron
+    // Update distant fighter squadron spanning skyline pan
     for (let i = 0; i < fighters.length; i++) {
       const f = fighters[i];
       if (f.crashing) {
@@ -309,19 +308,19 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
           spawnGroundFire(f.x, f.z);
           f.crashing = false;
           f.vy = 0;
-          f.x = -f.side * 270;
+          f.x = -f.side * 560;
           f.y = 84 + (i % 4) * 12;
         }
         continue;
       }
       f.x += f.vx * dt;
       f.z += Math.sin(elapsed * 0.7 + i) * 6 * dt;
-      if (f.x > 275) f.x = -275;
-      if (f.x < -275) f.x = 275;
+      if (f.x > 580) f.x = -580;
+      if (f.x < -580) f.x = 580;
       f.fireCd -= dt;
       if (f.fireCd <= 0 && tracers.length < MAX_TRACERS) {
         f.fireCd = 1.2 + Math.random() * 1.6;
-        const targetM = bgMeteors.find(m => Math.abs(m.x - f.x) < 160);
+        const targetM = bgMeteors.find(m => Math.abs(m.x - f.x) < 240);
         if (targetM) {
           _dir.set(targetM.x - f.x, targetM.y - f.y, targetM.z - f.z).normalize().multiplyScalar(115);
           tracers.push({ x: f.x, y: f.y, z: f.z, vx: _dir.x, vy: _dir.y, vz: _dir.z, len: 5.5, life: 1.1, fromAir: true });
@@ -422,8 +421,16 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
       if (sf.life <= 0) streetFires.splice(i, 1);
     }
 
-    // Sync InstancedMeshes
-    fighterMesh.count = fighters.length;
+    function uploadInstanced(mesh, count) {
+      mesh.count = count;
+      if (count > 0) {
+        mesh.instanceMatrix.clearUpdateRanges?.();
+        mesh.instanceMatrix.addUpdateRange?.(0, count * 16);
+        mesh.instanceMatrix.needsUpdate = true;
+      }
+    }
+
+    // Sync InstancedMeshes with bounded range uploads
     fighters.forEach((f, idx) => {
       _dummy.position.set(f.x, f.y, f.z);
       _dummy.rotation.set(f.crashing ? elapsed * 6 : 0, f.vx >= 0 ? 0 : Math.PI, f.crashing ? 0.5 : 0);
@@ -431,9 +438,8 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
       _dummy.updateMatrix();
       fighterMesh.setMatrixAt(idx, _dummy.matrix);
     });
-    fighterMesh.instanceMatrix.needsUpdate = true;
+    uploadInstanced(fighterMesh, fighters.length);
 
-    gunshipMesh.count = gunships.length;
     gunships.forEach((g, idx) => {
       _dummy.position.set(g.x, g.y, g.z);
       _dummy.rotation.set(g.crashing ? elapsed * 5 : 0, g.vx >= 0 ? 0 : Math.PI, g.crashing ? 0.45 : -0.06);
@@ -441,7 +447,7 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
       _dummy.updateMatrix();
       gunshipMesh.setMatrixAt(idx, _dummy.matrix);
     });
-    gunshipMesh.instanceMatrix.needsUpdate = true;
+    uploadInstanced(gunshipMesh, gunships.length);
 
     let liveTanks = 0;
     for (const t of tanks) {
@@ -452,10 +458,8 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
       _dummy.updateMatrix();
       tankMesh.setMatrixAt(liveTanks++, _dummy.matrix);
     }
-    tankMesh.count = liveTanks;
-    tankMesh.instanceMatrix.needsUpdate = true;
+    uploadInstanced(tankMesh, liveTanks);
 
-    meteorMesh.count = bgMeteors.length;
     bgMeteors.forEach((m, idx) => {
       _dummy.position.set(m.x, m.y, m.z);
       _dummy.rotation.set(elapsed * 2 + idx, elapsed * 1.5, 0);
@@ -463,9 +467,8 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
       _dummy.updateMatrix();
       meteorMesh.setMatrixAt(idx, _dummy.matrix);
     });
-    meteorMesh.instanceMatrix.needsUpdate = true;
+    uploadInstanced(meteorMesh, bgMeteors.length);
 
-    tracerMesh.count = tracers.length;
     tracers.forEach((tr, idx) => {
       _dummy.position.set(tr.x, tr.y, tr.z);
       _dir.set(tr.vx, tr.vy, tr.vz).normalize();
@@ -474,9 +477,8 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
       _dummy.updateMatrix();
       tracerMesh.setMatrixAt(idx, _dummy.matrix);
     });
-    tracerMesh.instanceMatrix.needsUpdate = true;
+    uploadInstanced(tracerMesh, tracers.length);
 
-    fireballMesh.count = fireballs.length;
     fireballs.forEach((fb, idx) => {
       _dummy.position.set(fb.x, fb.y, fb.z);
       _dummy.rotation.set(0, 0, 0);
@@ -484,9 +486,8 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
       _dummy.updateMatrix();
       fireballMesh.setMatrixAt(idx, _dummy.matrix);
     });
-    fireballMesh.instanceMatrix.needsUpdate = true;
+    uploadInstanced(fireballMesh, fireballs.length);
 
-    smokeMesh.count = smokePuffs.length;
     smokePuffs.forEach((sp, idx) => {
       _dummy.position.set(sp.x, sp.y, sp.z);
       _dummy.rotation.set(0, 0, 0);
@@ -494,9 +495,8 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
       _dummy.updateMatrix();
       smokeMesh.setMatrixAt(idx, _dummy.matrix);
     });
-    smokeMesh.instanceMatrix.needsUpdate = true;
+    uploadInstanced(smokeMesh, smokePuffs.length);
 
-    debrisMesh.count = debrisChunks.length;
     debrisChunks.forEach((d, idx) => {
       _dummy.position.set(d.x, d.y, d.z);
       _dummy.rotation.set(d.rx, 0, d.rz);
@@ -504,9 +504,8 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
       _dummy.updateMatrix();
       debrisMesh.setMatrixAt(idx, _dummy.matrix);
     });
-    debrisMesh.instanceMatrix.needsUpdate = true;
+    uploadInstanced(debrisMesh, debrisChunks.length);
 
-    fireMesh.count = streetFires.length;
     streetFires.forEach((sf, idx) => {
       _dummy.position.set(sf.x, sf.y, sf.z);
       _dummy.rotation.set(0, sf.phase, 0);
@@ -514,7 +513,7 @@ export function createBackgroundBattle(scene, { getWave = () => 1, quality = () 
       _dummy.updateMatrix();
       fireMesh.setMatrixAt(idx, _dummy.matrix);
     });
-    fireMesh.instanceMatrix.needsUpdate = true;
+    uploadInstanced(fireMesh, streetFires.length);
   }
 
   function gOrZero(v) { return Number.isFinite(v) ? v : 0; }

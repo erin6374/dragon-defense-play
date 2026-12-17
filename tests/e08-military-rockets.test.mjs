@@ -80,7 +80,15 @@ check(mil.counts().wrecks >= 1 && ignites.length >= 1 && impacts.length >= 1, 'M
 const gassed = mil.applyGas(new THREE.Vector3(mil.firstVehicle().position.x, 2, 18), 10, 5);
 check(gassed >= 1 && mil.gasStates().some(g => g.gasTime > 0), 'Gas plume stalls both tanks and rocket arrays');
 
-// 6. Reset clears all vehicles, rockets, wrecks, and debris cleanly
+// 6. Dragon breath deflection & fire interception of tank/SAM projectiles without double scoring
+const staged = mil.stageWindRocket(new THREE.Vector3(15, 22, 15));
+const res = mil.deflectWind(new THREE.Vector3(5, 22, 15), new THREE.Vector3(1, 0, 0), 0.1);
+const resSecond = mil.deflectWind(new THREE.Vector3(5, 22, 15), new THREE.Vector3(1, 0, 0), 0.1);
+check(res.newlyDeflected === 1 && resSecond.newlyDeflected === 0 && staged.deflected === true && staged.homing === false, 'Dragon breath deflects SAM/tank rocket once without double scoring');
+const fireRocket = mil.stageWindRocket(new THREE.Vector3(25, 22, 15));
+check(mil.interceptProjectiles(new THREE.Vector3(22, 22, 15), new THREE.Vector3(28, 22, 15), 2.5) === 1 && fireRocket.resolved === true, 'Dragon fire destroys active military rocket');
+
+// 7. Reset clears all vehicles, rockets, wrecks, and debris cleanly
 mil.reset();
 c = mil.counts();
 check(c.batteries === 0 && c.missiles === 0 && c.wrecks === 0, 'Reset cleans up all military assets and wrecks');
