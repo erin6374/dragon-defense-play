@@ -19,4 +19,4 @@ for(const path of git('ls-files','qa/dd06*','tests/dd06-*.test.mjs').toString().
 }
 const node=(...args)=>run(cwd,process.execPath,'--import','./qa/dd06-register.mjs',...args);
 assert.deepEqual(node('qa/dd06-coverage.mjs'),Buffer.from(readFileSync('qa/dd06-coverage.json','utf8').replaceAll('\r','')));
-console.log(node('--test','tests/dd06-*.test.mjs','tests/t01-destruction.mjs','tests/park13-integration-audit.mjs').toString());
+console.log(node('--test','tests/dd06-*.test.mjs','tests/preview13-legacy-damage.mjs','tests/t01-destruction.mjs','tests/park13-integration-audit.mjs').toString());

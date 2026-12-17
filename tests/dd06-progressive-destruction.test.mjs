@@ -98,3 +98,48 @@ test('authoritative partial loss leaves sound structure; collapse requires below
  assert.equal(a.damage, 0);
  assert.equal(a.fullCollapseReconciled, false);
 });
+
+import {fitFrontageRubble} from '../src/simulation/frontage-rubble.js';
+import {interiorProfile,interiorFurnishings} from '../src/simulation/interior-profiles.js';
+
+test('terminal rubble stays bounded through ten collapse and restart cycles',()=>{
+ const {city,a,b}=makeCity();
+ const start=city.stats();
+ for(let cycle=0;cycle<10;cycle++){
+  const hit=new THREE.Vector3(a.x,4,6.9);
+  city.impact(a,hit,4,2,{budget:0});
+  assert.equal(city.stats().activeFragments,0);
+  for(const budget of [.1,.2,.2,.3])city.impact(a,hit,4,1,{budget});
+  assert.ok(Math.abs(a.damage-.8)<1e-8);
+  city.impact(a,hit,4,1,{budget:.001});
+  assert.equal(a.damage,1);
+  assert.ok(city.stats().activeFragments<=220);
+  for(let i=0;i<600;i++)city.update(1/60);
+  assert.equal(city.stats().activeFragments,0);
+  assert.ok(a.parts.some(p=>p.state==='settled'));
+  assert.ok(b.parts.every(p=>p.state==='attached'));
+  city.restore();
+  const end=city.stats();
+  for(const key of ['attached','components','activeFragments','structuralInstancesSubmitted','activeSmallDebris','pendingSupportBuildings'])
+   assert.equal(end[key],start[key],key);
+ }
+});
+
+test('AG projection keeps piece count and owner bounds without editing input',()=>{
+ const {a}=makeCity();
+ const raw=[{x:99,z:100,w:1,h:.4,d:1,kind:'slab'}];
+ const fitted=fitFrontageRubble(a,raw,100);
+ assert.equal(fitted.length,1);
+ assert.equal(raw[0].x,99);
+ assert.ok(Math.abs(fitted[0].x)<4&&Math.abs(fitted[0].z)<7);
+ assert.ok(fitted[0].w<=1.8&&fitted[0].volume>.4);
+ assert.deepEqual(fitted,fitFrontageRubble(a,raw,100));
+});
+
+test('three-storey cafe retains occupied upper levels and faces the opposite curb',()=>{
+ const b={id:'li-1050692',name:'Tribe Cafe',geometrySource:{},x:0,z:0,w:10,d:25,h:10.47,stories:3,streetFacingZ:-1};
+ const profile=interiorProfile(b),parts=interiorFurnishings(b,profile);
+ assert.equal(profile.stories,3);
+ assert.ok(parts.some(p=>p.floor===2&&p.type==='partition'));
+ assert.ok(parts.some(p=>p.floor===0&&p.z<0));
+});

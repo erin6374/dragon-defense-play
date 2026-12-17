@@ -34,12 +34,13 @@ try{
   await page.goto('http://dd06.test/');
   const result=await page.evaluate(async()=> (await import('/qa/dd06-scene.mjs')).audit());
   assert.equal(result.owners.length,85);
+  assert.ok(result.owners.every(o=>o.slabs&&o.exposed&&o.detached&&o.sample>0));
   assert.deepEqual(errors,[]);
   writeFileSync(out+'/owners.json',JSON.stringify(result,null,2));
   console.log(result.culling);
  }else{
  const report={source:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),base:'de9f1626ecd02a16e2c44c6d28a6b4a15639f79a',mode:'Isolated Chromium SwiftShader; AG rubble projection injected in QA response only; scripted physical budgets; school gauge and collapse directed by fixture',browser:browser.version(),cases:{}};
- for(const id of (process.argv.slice(3).length?process.argv.slice(3):['1007131','1073318','1050168','li-1050692','1003073'])){
+ for(const id of (process.argv.slice(3).length?process.argv.slice(3):['1007131','1073318','1050168','li-1050692','park13-1012856','t01-1012856','1003073'])){
   await page.goto('http://dd06.test/');
   await page.evaluate(async id=>{
    const {setup}=await import('/qa/dd06-scene.mjs');
@@ -52,10 +53,15 @@ try{
    frames.push(result);
    await page.screenshot({path:out+'/'+id+'-'+stage+'.jpg',quality:92});
   }
+  if(id==='1003073'){
+   assert.equal(frames[1].schoolCollapsing,false);
+   assert.equal(frames[4].schoolCollapsing,false);
+  }
   assert.equal(frames[4].damage,.8);
   assert.equal(frames[5].damage,1);
   assert.equal(frames[7].damage,0);
   assert.equal(frames[7].rubble.owners,0);
+  assert.equal(frames[6].active,0);
   assert.equal(frames[7].active,0);
   assert.ok(frames[6].rubble.pieces>0);
   assert.equal(frames[7].triangles,frames[0].triangles);

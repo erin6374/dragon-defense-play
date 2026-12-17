@@ -24,6 +24,7 @@ export async function setup(id){
  scene.add(sun,new T.HemisphereLight(0xfffcf4,0x817668,1.85));
  const ground=new T.Mesh(new T.PlaneGeometry(500,500),mat(0x75797a));
  ground.rotation.x=-Math.PI/2;ground.position.y=-.03;scene.add(ground);
+ if(id.startsWith('park13-')||id.startsWith('t01-'))return parkReplay(id,scene,renderer,camera,ground);
  const dust=await new T.TextureLoader().loadAsync('/assets/visuals/dust.png');
  const city=createStructuralCity(T,scene,{images:{dust},getBuilding:(_,c)=>mat(c),concrete:mat(0x948e81),blackMetal:mat(0x302d29),roof:mat(0x504b48)},{sparsePresentationRestore:true});
  const rubble=createPersistentRubbleSystem(T,scene);
@@ -170,4 +171,36 @@ export async function audit(){
  camera.position.set(0,15,24);camera.lookAt(0,5,0);
  for(const layer of [a,w])layer.renderCuller.render(camera,()=>{});
  return {initial,after:city.stats(),culling:[a,w].map(l=>l.renderCuller.stats()),owners:result};
+}
+async function parkReplay(id,scene,renderer,camera,ground){
+ const {createPark13Expansion}=await import('../src/rendering/park13-expansion.js');
+ const {createT01InteriorAdapter}=await import('../src/rendering/t01-destruction-kit.js');
+ const data=preparePark13Expansion(...await Promise.all(['GIS-precise','southern','public-realm','southern-realm-full','diamond-seam','campus-links'].map(n=>json('broad-street/park13-integration/park13-'+n+'-20261127'))));
+ const t01=id.startsWith('t01'),owner='park13-1012856';
+ const rooms=t01?createT01InteriorAdapter(T,data.records):null;
+ if(rooms)scene.add(rooms.root);
+ const layer=createPark13Expansion(T,{records:data.records.filter(r=>r.id===owner),surfaces:[],held:[]},{
+  t01DestructionPreview:t01,onOwnerCommitted(snapshot,ceiling){
+   if(rooms){rooms.setCeiling(owner,ceiling);rooms.applyOwnerSnapshot(snapshot);}
+  }
+ });
+ scene.add(layer.root);
+ const b=layer.collisionParcels[0],L=Math.max(b.h,b.w,b.d*.65),height=b.h;
+ ground.position.x=b.x;ground.position.z=b.z;
+ camera.position.set(b.x+.8*L,L*1.5,b.z+L*1.75);camera.lookAt(b.x,height*.48,b.z);
+ const point=layer.targetAt(b.x,b.z);
+ if(!point)throw Error('No Park13 contact');
+ return stage=>{
+  const budget={glazing:.07,breach:.15,interior:.27,roof:.31,fall:.02}[stage];
+  if(budget&&!layer.strikeTarget(owner,1,point,budget))throw Error('Park13 strike failed');
+  if(stage==='repair')layer.repairOwner(owner);
+  for(let i=0;i<(stage==='rubble'?600:18);i++)layer.update(1/60);
+  const start=performance.now();renderer.render(scene,camera);renderer.getContext().finish();
+  const state=layer.ownerState(owner),stats=layer.stats(),pieces=state.rubble?.count??0;
+  return {stage,damage:+state.damage.toFixed(4),active:state.fragments,proxy:state.proxy,point,
+   exposed:state.interiorTriangles,missingDeckTriangles:state.missingDeckTriangles,
+   calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,frameMs:[performance.now()-start],
+   rubble:{pieces,owners:pieces?1:0},pool:stats.fragments,rooms:rooms?.describe(owner)?.instances,
+   allocations:stats.breachAllocations,source:t01?'T01':'Park13'};
+ };
 }

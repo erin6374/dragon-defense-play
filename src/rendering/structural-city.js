@@ -125,41 +125,55 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    b.hideIntactGeometry=true;
    b.exposedInteriorParts=new Set();
    const thick=.24;
-   addPart(b,'foundation','concrete',b.x,.07,b.z,b.w,.14,b.d);
-   for(let floor=0;floor<b.stories;floor++){
-    const y=floor*b.floorHeight;
-    for(const side of [-1,1]){
-     const x=b.x+side*b.w*.42,z=b.z+side*b.d*.42;
-     for(const dx of [-1,1])addPart(b,'column','concrete',b.x+dx*b.w*.42,y+b.floorHeight/2,z,thick,b.floorHeight,thick,floor);
-     // Split each elevation into independently supported masonry panels.
-     // A small breach sheds a section instead of throwing a full storey wall.
-     const depthBays=Math.min(5,Math.max(2,Math.ceil(b.d/4)));
-     const widthBays=Math.min(5,Math.max(2,Math.ceil(b.w/4)));
-     for(let bay=0;bay<depthBays;bay++){
-      const depth=b.d*.88/depthBays;
-      addPart(b,'wall','brick',x,y+b.floorHeight/2,b.z+(bay-(depthBays-1)/2)*depth,thick,b.floorHeight,depth,floor);
-     }
-     for(let bay=0;bay<widthBays;bay++){
-      const width=b.w*.88/widthBays;
-      addPart(b,'facade','brick',b.x+(bay-(widthBays-1)/2)*width,y+b.floorHeight/2,z,width,b.floorHeight,thick,floor);
-     }
-    }
-    // Narrow floor sections follow irregular wings, cutouts and courtyards.
-    // A hole can remove one section while adjacent supported slabs remain.
-    const columns=Math.min(5,Math.max(2,Math.ceil(b.w/4)));
-    const rows=Math.min(6,Math.max(2,Math.ceil(b.d/4)));
-    const width=b.w/columns,depth=b.d/rows;
-    for(let ix=0;ix<columns;ix++)for(let iz=0;iz<rows;iz++){
-     const x=b.x+(ix-(columns-1)/2)*width,z=b.z+(iz-(rows-1)/2)*depth;
-     const candidate={original:{position:{x,y,z},size:{x:width*.98,y:thick,z:depth*.98}}};
-     if(!interiorFitsParcel(b,candidate))continue;
-     if(floor===b.stories-1)addPart(b,'roof','roof',x,b.h,z,width*.98,thick,depth*.98,floor);
-     addPart(b,'slab',
-      b.interiorProfile.kind==='residential'&&floor?'wood':'concrete',
-      x,y+.12,z,width*.98,thick,depth*.98,floor);
+   // Fit each deck once in plan. Clip the span at skewed party walls
+   // instead of losing every bay along a rotated or narrow footprint.
+   const columns=Math.min(5,Math.max(2,Math.ceil(b.w/4)));
+   const rows=Math.min(6,Math.max(2,Math.ceil(b.d/4)));
+   const cells=[];
+   for(let ix=0;ix<columns;ix++)for(let iz=0;iz<rows;iz++){
+    const x=b.x+(ix-(columns-1)/2)*b.w/columns,z=b.z+(iz-(rows-1)/2)*b.d/rows;
+    for(const ratio of [.98,.86,.68,.48,.30]){
+     const w=b.w/columns*ratio,d=b.d/rows*ratio;
+     if(!interiorFitsParcel(b,{original:{position:{x,z},size:{x:w,z:d}}}))continue;
+     cells.push({x,z,w,d});break;
     }
    }
+   addPart(b,'foundation','concrete',b.x,.07,b.z,b.w,.14,b.d);
 
+   // Locate each vertical panel on its actual elevation, including setbacks.
+   // Split tall halls vertically without adding fictitious occupied floors.
+   const panels=[];
+   for(const alongX of [true,false]){
+    const span=alongX?b.w:b.d,center=alongX?b.x:b.z;
+    const bays=Math.min(9,Math.max(3,Math.ceil(span/4))),axis=alongX?0:1;
+    for(let bay=0;bay<bays;bay++){
+     const u=center+span*((bay+.5)/bays-.5),edges=[];
+     for(const [ring] of b.polys)for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+      const a=ring[j],c=ring[i];
+      if((a[axis]>u)===(c[axis]>u))continue;
+      edges.push(a[1-axis]+(c[1-axis]-a[1-axis])*(u-a[axis])/(c[axis]-a[axis]));
+     }
+     if(edges.length<2)continue;
+     for(const side of [-1,1]){
+      const v=(side<0?Math.min(...edges):Math.max(...edges))-side*thick*.5;
+      const width=span*.96/bays;
+      panels.push(alongX?['facade',u,v,width,thick]:['wall',v,u,thick,width]);
+     }
+    }
+   }
+   const bands=Math.ceil(b.floorHeight/4.8),rise=b.floorHeight/bands;
+   for(let floor=0;floor<b.stories;floor++){
+    const y=floor*b.floorHeight;
+    for(const dz of [-1,1])for(const dx of [-1,1])
+     addPart(b,'column','concrete',b.x+dx*b.w*.42,y+b.floorHeight/2,b.z+dz*b.d*.42,thick,b.floorHeight,thick,floor);
+    for(const [type,x,z,w,d] of panels)for(let band=0;band<bands;band++)
+     addPart(b,type,'brick',x,y+rise*(band+.5),z,w,rise,d,floor);
+    for(const {x,z,w,d} of cells){
+     if(floor===b.stories-1)addPart(b,'roof','roof',x,b.h,z,w,thick,d,floor);
+     addPart(b,'slab',b.interiorProfile.kind==='residential'&&floor?'wood':'concrete',
+      x,y+.12,z,w,thick,d,floor);
+    }
+   }
    // Church naves and assembly halls use an open volume, not a stack of
    // residential floors. Their seating and furnishings are non-structural.
    for(const p of interiorFurnishings(b,b.interiorProfile)){
@@ -538,7 +552,15 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   // windows; otherwise they can remain suspended after the shell disappears.
   if(target>=1){
    if(b.fullCollapseReconciled)return;
-   for(const p of b.parts)if(p.state==='attached'&&p.type!=='foundation')detach(p,p.position,.5);
+   for(const p of b.parts){
+    if(p.state==='attached'&&p.type!=='foundation')detach(p,p.position,.5);
+    // Fragments previously asleep on a suspended slab must fall with it.
+    else if(b.viewerParcel&&p.state==='settled'&&p.onDeck){
+     p.onDeck=false;
+     if(moving.size<220){p.state='falling';moving.add(p);}
+     else{p.state='removed';write(p);}
+    }
+   }
    b.fullCollapseReconciled=true;
    return;
   }
@@ -613,7 +635,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   for(const p of moving){p.age+=dt;const oldBottom=p.position.y-verticalExtent(p);const b=p.building;const insideB=b&&Math.abs(p.position.x-b.x)<b.w*0.48&&Math.abs(p.position.z-b.z)<b.d*0.48;const basementDepth=insideB&&!b.viewerParcel?1.8:0;const ground=(.08-basementDepth)+(pile.get(pileKey(p.position))||0),incoming=-p.velocity.y;const resting=integrateFragment(p,dt,ground);
    const asleep=!(b?.viewerParcel&&tipSidePanel(p,ground,verticalExtent,dt))&&resting;if(incoming>4&&p.position.y-verticalExtent(p)<ground+.03){dustBurst(p.position,Math.min(2,p.mass*.1));if(!p.fractured&&(p.mass>2.5||p.type==='partition')){p.fractured=true;fragmentBurst(p.position,b?.viewerParcel?5:18,false,.4,b?.viewerParcel?1.35:2.8);p.size.multiplyScalar(p.type==='partition'?.45:.65);p.position.y=ground+verticalExtent(p);colorPart(p,new THREE.Color(0x807367));}}
    // Floor collisions: falling heavy slabs break supports below them; furniture lands.
-   if(p.velocity.y<0&&p.age>.15){const b=p.building;for(let f=b.stories-1;f>=0;f--){const y=f*b.floorHeight+.28;if(oldBottom>=y&&p.position.y-verticalExtent(p)<y){const slab=(b.slabsByFloor?.[f]??b.slabs).find(s=>s.floor===f&&s.state==='attached'&&Math.abs(s.position.x-p.position.x)<s.size.x*.5&&Math.abs(s.position.z-p.position.z)<s.size.z*.5);if(slab){if(p.mass>2.5&&Math.abs(p.velocity.y)>3){detach(slab,p.position,.8);fragmentBurst(p.position,8)}else{p.position.y=y+verticalExtent(p);p.velocity.y*=-.12;p.velocity.x*=.5;p.velocity.z*=.5;if(Math.abs(p.velocity.y)<.3){p.state='settled';moving.delete(p)}}break}}}}
+   if(p.velocity.y<0&&p.age>.15){const b=p.building;for(let f=b.stories-1;f>=0;f--){const y=f*b.floorHeight+.28;if(oldBottom>=y&&p.position.y-verticalExtent(p)<y){const slab=(b.slabsByFloor?.[f]??b.slabs).find(s=>s.floor===f&&s.state==='attached'&&Math.abs(s.position.x-p.position.x)<s.size.x*.5&&Math.abs(s.position.z-p.position.z)<s.size.z*.5);if(slab){if(p.mass>2.5&&Math.abs(p.velocity.y)>3){detach(slab,p.position,.8);fragmentBurst(p.position,8)}else{p.position.y=y+verticalExtent(p);p.velocity.y*=-.12;p.velocity.x*=.5;p.velocity.z*=.5;if(Math.abs(p.velocity.y)<.3){p.state='settled';p.onDeck=true;moving.delete(p)}}break}}}}
    if(asleep&&p.state==='falling')settle(p);write(p);
   }
   // Sleeping rubble remains visible, but never enters the physics loop again.
@@ -638,7 +660,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   // written since the last restore can have stale presentation data.
   for(const p of parts){
    const refresh=!dirtyPresentation||dirtyPresentation.has(p);
-   p.failureAt=undefined;p.fractured=false;p.size.copy(p.original.size);
+   p.failureAt=undefined;p.fractured=false;p.onDeck=false;p.size.copy(p.original.size);
    if(refresh)colorPart(p,white,false);
    p.state='attached';p.health=p.initialHealth;p.age=0;p.spin.set(0,0,0);
    p.position.copy(p.original.position);p.rotation.copy(p.original.rotation);p.velocity.set(0,0,0);

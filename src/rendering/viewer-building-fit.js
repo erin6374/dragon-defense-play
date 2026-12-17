@@ -8,7 +8,10 @@ const masonry = new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.Doub
 // The Viewer authors most glazing as opaque color panels. Preserve their
 // explicit source palette in the merged parcel without splitting extra draws.
 const viewerGlazingColors=new Set([
-  0x465960,0x526875,0x536970,0x53747f,0x546e78,0x536d75,0x4c666c
+  0x465960,0x526875,0x536970,0x53747f,0x546e78,0x536d75,0x4c666c,
+  0x34484a,0x383d3a,0x405b64,0x435961,0x46606a,0x46616e,0x4a5960,
+  0x4d6d72,0x50616b,0x526771,0x526b75,0x536870,0x536e7a,0x537079,
+  0x55717a,0x5f7a7f,0x607378,0x647d82,0x65818e,0x52646a
 ]);
 
 // Bake opaque relief into one mesh per parcel. Keep signs, transparent
@@ -74,6 +77,11 @@ export function makeViewerBuilding(target) {
     const offset=(13.5+1.78)*Math.SQRT1_2;
     renderBereanRose(THREE,model,{x:row.x+offset,y:9.9,z:row.front-16.1+offset,angle:Math.PI/4});
   }
+  model.traverse(node=>{
+    if(node.isMesh&&(viewerGlazingColors.has(node.material?.color?.getHex())||
+       node.parent?.userData.bsvFeature==='berean-five-pointed-rose'&&node.geometry.type==='CircleGeometry'))
+      node.userData.parcelGlazing=true;
+  });
   batchOpaqueRelief(model,{parcelGlazing:true});
   model.position.set(VIEWER_TO_GAME_X,0,VIEWER_TO_GAME_Z);
   model.updateMatrixWorld(true);
