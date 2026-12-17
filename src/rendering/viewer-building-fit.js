@@ -54,7 +54,7 @@ export function batchOpaqueRelief(group,{preserveNamed=false,parcelGlazing=false
       geo.setAttribute('color',new THREE.BufferAttribute(color,3));
       if(parcelGlazing){
         const glazing=new Uint8Array(geo.attributes.position.count);
-        if(material.userData.parcelGlazing===true||viewerGlazingColors.has(material.color.getHex()))glazing.fill(1);
+        if(object.userData.parcelGlazing===true||material.userData.parcelGlazing===true||viewerGlazingColors.has(material.color.getHex()))glazing.fill(1);
         geo.setAttribute('parcelGlazing',new THREE.BufferAttribute(glazing,1));
       }
       geometries.push(geo);
@@ -81,6 +81,12 @@ export function makeViewerBuilding(target) {
     if(node.isMesh&&(viewerGlazingColors.has(node.material?.color?.getHex())||
        node.parent?.userData.bsvFeature==='berean-five-pointed-rose'&&node.geometry.type==='CircleGeometry'))
       node.userData.parcelGlazing=true;
+  });
+  // The authored 2255 window inserts and Pass 16 arch infill use
+  // owner-specific colors. Avoid interpreting other dark trim as glass.
+  const paneColor={'3000691':0x263a43,'1051327':0x2a3433}[target.id];
+  if(paneColor)model.traverse(m=>{
+    if(m.material?.color?.getHex()===paneColor)m.userData.parcelGlazing=true;
   });
   batchOpaqueRelief(model,{parcelGlazing:true});
   model.position.set(VIEWER_TO_GAME_X,0,VIEWER_TO_GAME_Z);

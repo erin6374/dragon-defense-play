@@ -1,4 +1,5 @@
-import {createSectorTemplateBucket,populateBuildingTemplates,makeInstancedBatch} from './expanded-neighborhood-layers.js';
+import {mergeColoredGeometries} from './expanded-architecture-shell.js';
+import {buildNeighborhoodLandmarksV2,isLandmarkCandidateV2,createSectorTemplateBucket,populateBuildingTemplates,makeInstancedBatch} from './expanded-neighborhood-layers.js';
 import * as THREE from 'three';
 import { binAliases, closedRing, EXPANDED_OFFSET, footprintBox } from '../simulation/expanded-architecture-intake.js';
 import { createViewerCityModels } from './viewer-city-models.js';
@@ -64,6 +65,29 @@ export function createOppositeFrontageDestruction(scene,city,owners,authoredMode
 // Caller supplies the existing materials, unit box and neighborhood helpers.
 // Never emit these transforms a second time into the static sector.
 export function addFrontageDetails(model,record,bank,unitBox,helpers){
+ if(isLandmarkCandidateV2(record)){
+  // Retain the source landmark generator, including signs and stained glass.
+  // Its output belongs to this parcel instead of the shared corridor group.
+  const group=new THREE.Group();
+  const landmark=buildNeighborhoodLandmarksV2(THREE,group,[record],{
+   ...helpers,makeBatch:makeInstancedBatch,mergeColoredGeometries,
+   mats:{marqueeGlowMat:bank.marqueeGlowMat},corridorFade:true
+  });
+  const batches=[...group.children];
+  const panes=new Set(["landmarks-glass","landmarks-glass-lit","landmarks-stained-glass"]);
+  for(const mesh of batches)mesh.userData.parcelGlazing=panes.has(mesh.name);
+  model.add(group);
+  let disposed=false;
+  return {batches,setNight:landmark.setNight,dispose(){
+   if(disposed)return;
+   disposed=true;model.remove(group);
+   for(const mesh of batches){
+    if(mesh.isInstancedMesh)mesh.dispose();
+    else mesh.geometry?.dispose();
+   }
+   landmark.dispose();batches.length=0;
+  }};
+ }
  const bucket=createSectorTemplateBucket(record.id,0,0,0,0,true);
  populateBuildingTemplates(record,bucket,helpers);
  const batches=[

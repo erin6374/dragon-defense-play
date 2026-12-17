@@ -5,6 +5,9 @@ const RETAIL_IDS=new Set(['1003022','1073318']);
 export function interiorProfile(b){
  const id=String(b.id??''),name=[b.name,b.sourceRow?.title,b.sourceRow?.name].filter(Boolean).join(' ').toLowerCase();
  const stories=Math.max(1,b.stories||Math.round(b.h/3)||1);
+ if(id==='1009021')return {kind:'open-canopy',stories:1,approximate:true};
+ if(id==='1079073')return {kind:'service-garage',stories:1,approximate:true};
+ if(id==='1051327')return {kind:'institutional',stories:1,approximate:true};
  if(b.school||id==='1003073')return {kind:'school-source',stories,approximate:null,requiresSourceVerification:true};
  if(CHURCH_IDS.has(id)||/church|chapel|cathedral|sanctuary/.test(name))return {kind:'worship',stories:1,approximate:true};
  if(/mitten hall|auditorium|theat(er|re)|performance hall|concert hall/.test(name))return {kind:'assembly',stories:1,approximate:true};
@@ -23,7 +26,7 @@ export function interiorProfile(b){
 // Low-poly furnishings are created only for compatible footprint locations.
 // Return descriptors in world coordinates for existing instanced batches.
 export function interiorFurnishings(b,profile){
- if(profile.kind==='school-source'||b.w<2.6||b.d<3)return [];
+ if(['open-canopy','service-garage','school-source'].includes(profile.kind)||b.w<2.6||b.d<3)return [];
  const pieces=[],w=b.w,d=b.d,stories=profile.stories,sh=b.h/stories;
  const add=(floor,type,mat,x,z,sx,sy,sz,base=0)=>{
   if(sx<.12||sy<.1||sz<.12)return;

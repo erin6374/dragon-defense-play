@@ -120,7 +120,7 @@
         "1079073"
       ],
       "name": "2319 N BROAD ST",
-      "profile": "commercial-open",
+      "profile": "service-garage",
       "bounds": [
         -181.99,
         -39.714999999999996,
@@ -210,7 +210,7 @@
         "1009021"
       ],
       "name": "2401-11 N BROAD ST",
-      "profile": "generic",
+      "profile": "open-canopy",
       "bounds": [
         -293.41,
         -10.690000000000001,
@@ -354,7 +354,7 @@
         "1051327"
       ],
       "name": "2331 N BROAD ST",
-      "profile": "office",
+      "profile": "institutional",
       "bounds": [
         -248.275,
         -19.225,

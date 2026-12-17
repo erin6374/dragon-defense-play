@@ -51,7 +51,7 @@ try{
   await page.goto('http://dd06.test/');
   const result=await page.evaluate(async()=> (await import('/qa/dd06-scene.mjs')).audit());
   assert.equal(result.owners.length,85);
-  assert.ok(result.owners.every(o=>o.slabs&&o.exposed&&o.detached&&o.sample>0));
+  assert.ok(result.owners.every(o=>(o.profile==='open-canopy'?o.slabs===0:o.slabs&&o.exposed)&&o.detached&&o.sample>0));
   assert.deepEqual(errors,[]);
   writeFileSync(out+'/owners.json',JSON.stringify(result,null,2));
   console.log(result.culling);

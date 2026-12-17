@@ -39,7 +39,7 @@ export async function setup(id){
   const s=b.geometrySource;
   model=new T.Group();model.position.fromArray(EXPANDED_OFFSET);
   model.add(new T.Mesh(buildColoredExtrusion(T,s.p,s.h-EXPANDED_FOUNDATION,s.c,s.roofColor,EXPANDED_FOUNDATION,s.tc,s.seed),new T.MeshLambertMaterial({vertexColors:true})));
-  addFrontageDetails(model,s,{dayGlassMat:mat(0x385566),litGlassMat:mat(0xffffff),trimMat:mat(0xffffff),awningMat:mat(0xffffff),ironRailingMat:mat(0x252525),roofUnitMat:mat(0x8b867c)},new T.BoxGeometry(),{pushTr:createTransformPusher(T),ringSignedArea,pointInRing,...buildNeighborGrid(buildings)});
+  addFrontageDetails(model,s,{marqueeGlowMat:mat(0xd9433e),dayGlassMat:mat(0x385566),litGlassMat:mat(0xffffff),trimMat:mat(0xffffff),awningMat:mat(0xffffff),ironRailingMat:mat(0x252525),roofUnitMat:mat(0x8b867c)},new T.BoxGeometry(),{pushTr:createTransformPusher(T),ringSignedArea,pointInRing,...buildNeighborGrid(buildings)});
   city.finalize();layer=createOppositeFrontageDestruction(scene,city,[b],new Map([[id,model]]));
  }else if(id===school.sourceId){
   b={...school,id,school:true,damage:0,front:school.maxZ};
@@ -128,7 +128,7 @@ export async function audit(){
  const east=viewers.filter(b=>b.sourceRow).map(city.addBuilding);
  const west=oppositeBroadStreetParcels(admitted,{minX,maxX,existingOwners:viewers}).map(city.addBuilding);
  const models=new Map(),box=new T.BoxGeometry(),helpers={pushTr:createTransformPusher(T),ringSignedArea,pointInRing,...buildNeighborGrid(buildings)};
- const bank={dayGlassMat:mat(0x385566),litGlassMat:mat(0xffffff),trimMat:mat(0xffffff),awningMat:mat(0xffffff),ironRailingMat:mat(0x252525),roofUnitMat:mat(0x8b867c)};
+ const bank={marqueeGlowMat:mat(0xd9433e),dayGlassMat:mat(0x385566),litGlassMat:mat(0xffffff),trimMat:mat(0xffffff),awningMat:mat(0xffffff),ironRailingMat:mat(0x252525),roofUnitMat:mat(0x8b867c)};
  for(const b of west){
   const s=b.geometrySource,m=new T.Group();m.position.fromArray(EXPANDED_OFFSET);
   m.add(new T.Mesh(buildColoredExtrusion(T,s.p,s.h-EXPANDED_FOUNDATION,s.c,s.roofColor,EXPANDED_FOUNDATION,s.tc,s.seed),new T.MeshLambertMaterial({vertexColors:true})));
@@ -152,7 +152,7 @@ export async function audit(){
   for(const fx of [0,.2,-.2,.35,-.35]){
    for(let i=1;i<50;i++){
     const x=b.x+fx*b.w,z=b.front-(b.streetFacingZ??1)*b.d*i/50;
-    if(containsParcel(b,x,z)){p=new T.Vector3(x,b.h*.55,z);break}
+    if(containsParcel(b,x,z)){p=new T.Vector3(x,b.id==='1009021'?5.45:b.h*.55,z);break}
    }
    if(p)break;
   }
@@ -160,7 +160,7 @@ export async function audit(){
   for(const budget of [.12,.24,.44])layer.impactBuilding(b.id,p,5,1,true,budget);
   const sample=entry.impactMask?.sample(p)??0;
   if(Math.abs(b.damage-.8)>1e-7||!entry.model.visible||city.buildings.some(o=>o!==b&&o.damage!==0))throw Error('Stage '+b.id);
-  result.push({id:b.id,triangles,glazingBatches:panes,stories:b.stories,slabs:b.slabs.length,parts:b.parts.length,
+  result.push({id:b.id,profile:b.interiorProfile.kind,triangles,glazingBatches:panes,stories:b.stories,slabs:b.slabs.length,parts:b.parts.length,
    maskBytes:entry.impactMask?.byteLength??0,sample,exposed:b.exposedInteriorParts.size,detached:b.structuralDetached});
   layer.impactBuilding(b.id,p,5,1,true,.01);
   if(b.damage!==1||entry.model.visible||entry.impactMask||city.stats().activeFragments>220)throw Error('Collapse '+b.id);

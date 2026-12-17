@@ -140,6 +140,17 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    }
    addPart(b,'foundation','concrete',b.x,.07,b.z,b.w,.14,b.d);
 
+   if(b.interiorProfile.kind==='open-canopy'){
+    // Pass 16 places three pump supports below an elevated roof, with
+    // no enclosing walls. Keep the source parcel as collision authority.
+    const eave=5.25;
+    for(const u of [-.36,0,.36])
+     addPart(b,'column','concrete',b.x+u*b.w,eave/2,b.front-2.8,.50,eave+.12,.56);
+    for(const {x,z,w,d} of cells)addPart(b,'roof','roof',x,eave+.235,z,w,.55,d);
+    b.slabs=[];
+    b.structuralParts=b.parts.filter(p=>p.type!=='foundation');
+    return b;
+   }
    // Locate each vertical panel on its actual elevation, including setbacks.
    // Split tall halls vertically without adding fictitious occupied floors.
    const panels=[];
