@@ -1,0 +1,142 @@
+{
+  "schema": "dd-e08-evidence-1",
+  "segments": [
+    {
+      "report": "report.json",
+      "chapters": [],
+      "directory": "segment-01",
+      "start_wave": 17,
+      "scope": "focused-menu-start",
+      "source_sha": "c95d56b94486fb8a90dc4229eb00fb5991a675e7"
+    },
+    {
+      "report": "report.json",
+      "chapters": [
+        {
+          "chapter": 5,
+          "observed_waves": [
+            17
+          ],
+          "gameplay_start_ms": 0,
+          "gameplay_last_sample_ms": 51057
+        }
+      ],
+      "directory": "segment-02",
+      "start_wave": 17,
+      "scope": "focused-menu-start",
+      "source_sha": "db6017cce80ea0df0ccd99897242047463ce4168"
+    },
+    {
+      "report": "report.json",
+      "chapters": [
+        {
+          "chapter": 1,
+          "observed_waves": [
+            1
+          ],
+          "gameplay_start_ms": 0,
+          "gameplay_last_sample_ms": 51139
+        }
+      ],
+      "directory": "segment-03",
+      "start_wave": 1,
+      "scope": "campaign-input",
+      "source_sha": "db6017cce80ea0df0ccd99897242047463ce4168"
+    },
+    {
+      "report": "report.json",
+      "chapters": [
+        {
+          "chapter": 1,
+          "observed_waves": [
+            1
+          ],
+          "gameplay_start_ms": 0,
+          "gameplay_last_sample_ms": 48566
+        }
+      ],
+      "directory": "segment-04",
+      "start_wave": 1,
+      "scope": "campaign-input",
+      "source_sha": "db6017cce80ea0df0ccd99897242047463ce4168"
+    },
+    {
+      "report": "report.json",
+      "chapters": [
+        {
+          "chapter": 1,
+          "observed_waves": [
+            1
+          ],
+          "gameplay_start_ms": 0,
+          "gameplay_last_sample_ms": 48731
+        }
+      ],
+      "video": {
+        "file": "play.webm",
+        "sha256": "96a91c837a8b290262dcc68f76967a30ae16b008a4a47cbc6bce11a5ea5fd0f0",
+        "bytes": 2192225,
+        "codec": "vp8",
+        "width": 480,
+        "height": 360,
+        "fps": 25.0,
+        "duration_ms": 111000,
+        "decode": "first-frame-passed"
+      },
+      "video_timebase": {
+        "kind": "approximate-browser-page-clock",
+        "gameplay_offset_ms": 49247
+      },
+      "directory": "segment-05",
+      "start_wave": 1,
+      "scope": "campaign-input",
+      "source_sha": "db6017cce80ea0df0ccd99897242047463ce4168"
+    }
+  ],
+  "files": {
+    "segment-01/report.json": {
+      "sha256": "10fd4d6091434929d0a787b4ff50af93b01dba99f3e71cbe42e08a22d3baab96",
+      "bytes": 11103
+    },
+    "segment-01/review.json": {
+      "sha256": "0500d083469fcbad912a34bc55458f7d1f85c83aa52457c1dcef6840bc868bf9",
+      "bytes": 9666
+    },
+    "segment-02/report.json": {
+      "sha256": "c2a039ac9981e29d94305375366d8337e009d764ee1975cca03a74420abf5f62",
+      "bytes": 47176
+    },
+    "segment-02/review.json": {
+      "sha256": "e99613fabb7f1d84cfa81279c9bb9b32f8fc7070bdd0b87d58ab7b722fa9f7d5",
+      "bytes": 9319
+    },
+    "segment-03/report.json": {
+      "sha256": "517f70097379706b4cbc6622d5595e54a53c27f3183ef1f0ac699a6b5c5e95d5",
+      "bytes": 37912
+    },
+    "segment-03/review.json": {
+      "sha256": "06bd87c011f3bffba2187fe91d657b620b471043ff0ea6d6f11042da3b9ca668",
+      "bytes": 8901
+    },
+    "segment-04/report.json": {
+      "sha256": "0f5b101d0d84c0947d787cbe2e82aff4421479fab4fa7174d4de99eccabc8b98",
+      "bytes": 35421
+    },
+    "segment-04/review.json": {
+      "sha256": "0a8dc352f5682f5ab6e3fb4b346825b3fad1f8ef19ce8b7ad2824cd839a595b7",
+      "bytes": 8941
+    },
+    "segment-05/report.json": {
+      "sha256": "60be57fbc17fefac5380021e5dbd0bcd86e65b3e9e23da86881cb08b7cc42988",
+      "bytes": 31221
+    },
+    "segment-05/review.json": {
+      "sha256": "0a8dc352f5682f5ab6e3fb4b346825b3fad1f8ef19ce8b7ad2824cd839a595b7",
+      "bytes": 8941
+    },
+    "segment-05/play.webm": {
+      "sha256": "96a91c837a8b290262dcc68f76967a30ae16b008a4a47cbc6bce11a5ea5fd0f0",
+      "bytes": 2192225
+    }
+  }
+}

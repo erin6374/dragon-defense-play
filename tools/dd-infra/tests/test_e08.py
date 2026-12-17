@@ -1,6 +1,7 @@
 """Synthetic fixtures for the independent gate. Browser observations are separate."""
 
 import copy
+import json
 import sys
 import tempfile
 import unittest
@@ -10,7 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from e08 import make_evidence, write_json
+from e08 import check_game_archive, fingerprint, make_evidence, summarize, write_json
 from e08_review import ENCOUNTER_SCHEDULE, SCHEMA, analyze, compare, exception_paths
 from observation import Hold
 
@@ -49,7 +50,8 @@ def campaign():
                                             "retirementReason": "outside-player-view" if finished else None}})
             samples.append({**row, "t": row["t"] + offset, "fleet": {"required": wave-8, "aircraft": aircraft}})
     final = {"active_satellites": 0, "targets": [dict(actor, alive=False, player_retired=True) for actor in targets]}
-    samples.append({"wave": 17, "t": 174, "active": False, "orbital": final})
+    samples.append({"wave": 17, "t": 174, "active": False, "orbital": final,
+                    "gates": {"bossDefeated": True, "satellitesCleared": True}})
     return {
         "schema": SCHEMA, "provenance": PIN.copy(), "initialization": copy.deepcopy(READY),
         "conditions": {"seed": 808},
@@ -119,6 +121,13 @@ class Evaluation08Test(unittest.TestCase):
         report["samples"][-1]["orbital"]["targets"][14]["player_retired"] = False
         self.assertFalse(analyze(report, PIN)["finale"]["passed"])
 
+    def test_victory_panel_cannot_replace_objective_clearance(self):
+        report = campaign()
+        report["samples"][-1]["gates"]["bossDefeated"] = False
+        result = analyze(report, PIN)
+        self.assertFalse(result["accepted"])
+        self.assertFalse(result["finale"]["finale_objectives_cleared"])
+
     def test_rescue_requires_same_visible_aircraft_until_outside_retirement(self):
         report = campaign()
         waves = [row for row in report["samples"] if row["wave"] == 9]
@@ -173,6 +182,36 @@ class Evaluation08Test(unittest.TestCase):
             clip.unlink()
             with self.assertRaises(Hold):
                 make_evidence(out / "absent.zip", [case])
+
+    def test_summary_uses_independent_pins_and_holds_focused_cases(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root)
+            report, _ = paired()
+            report["conditions"]["record"] = False
+            write_json(folder / "report.json", report)
+            with self.assertRaises(Hold):
+                summarize([folder], {})
+            rollup = summarize([folder], {PIN["source_sha"]: PIN})
+            result = rollup["runs"][folder.name]
+            self.assertFalse(result["accepted"])
+            self.assertEqual(result["observed_waves"], [1])
+            self.assertIsNone(result["video"])
+
+    def test_package_inventory_does_not_substitute_for_source_match(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root)
+            asset = folder / "index.html"
+            asset.write_text("canonical", encoding="utf-8")
+            package = folder / "game.zip"
+            with zipfile.ZipFile(package, "x") as archive:
+                archive.write(asset, asset.name)
+                archive.writestr("PACKAGE-MANIFEST.json", json.dumps({"files": {asset.name: fingerprint(asset)}}))
+            expected = {"archive_sha256": fingerprint(package)["sha256"]}
+            with patch("e08.require_git", return_value="index.html\0"):
+                self.assertEqual(check_game_archive(package, folder, expected), 1)
+                asset.write_text("unexpected", encoding="utf-8")
+                with self.assertRaisesRegex(Hold, "differ from the pinned source"):
+                    check_game_archive(package, folder, expected)
 
 
 if __name__ == "__main__":

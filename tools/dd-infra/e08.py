@@ -19,7 +19,7 @@ from urllib.parse import urlencode
 
 from artifacts import archive_members, copy_member, inventory_check, package_check, read_member_json
 from benchmark import VIDEO_FORMATS, video_metadata
-from e08_review import CHAPTERS, analyze, compare
+from e08_review import CHAPTERS, analyze, compare, metrics
 from observation import SHA, Hold, require_git, strict_json
 
 HERE = Path(__file__).resolve().parent
@@ -46,7 +46,14 @@ def fingerprint(path):
         return {"sha256": hashlib.file_digest(stream, "sha256").hexdigest(), "bytes": stream.tell()}
 
 
-def extract_game(package, root, expected):
+def verify_checkout(checkout, source):
+    if (require_git(checkout, "rev-parse", "HEAD").strip() != source
+            or require_git(checkout, "status", "--porcelain", "--untracked-files=all").strip()):
+        raise Hold("Package verification requires a clean read-only checkout at the exact source SHA")
+
+
+def check_game_archive(package, checkout, expected, root=None):
+    tracked = set(require_git(checkout, "ls-files", "-z").split("\0"))
     with package.open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != expected["archive_sha256"]:
             raise Hold("Package changed after the provenance check")
@@ -54,10 +61,17 @@ def extract_game(package, root, expected):
             members = archive_members(archive)
             manifest = next(name for name in members if name.endswith("PACKAGE-MANIFEST.json"))
             prefix = manifest.removesuffix("PACKAGE-MANIFEST.json")
+            manifest_data, _ = read_member_json(archive, members, manifest)
+            for name, declared in manifest_data["files"].items():
+                path = checkout / name
+                if name not in tracked or path.is_symlink() or not path.is_file() or fingerprint(path) != declared:
+                    raise Hold(f"Game ZIP runtime bytes differ from the pinned source: {name}")
             for name, entry in members.items():
-                destination = root / name.removeprefix(prefix)
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                copy_member(archive, entry, destination)
+                if root is not None:
+                    destination = root / name.removeprefix(prefix)
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    copy_member(archive, entry, destination)
+            return len(manifest_data["files"])
 
 
 class LocalGame(SimpleHTTPRequestHandler):
@@ -104,11 +118,46 @@ def clip_index(out, report):
     return item
 
 
+def summarize(folders, packages):
+    runs = {}
+    for folder in folders:
+        if folder.name in runs:
+            raise Hold(f"Duplicate run directory name: {folder.name}")
+        report = read_report(folder / "report.json")
+        provenance = report["provenance"]
+        expected = packages.get(provenance.get("source_sha"))
+        if expected is None:
+            raise Hold(f"Missing independent source/package pin for {folder.name}")
+        review = analyze(report, expected)
+        samples = report["samples"]
+        try:
+            video = clip_index(folder, report).get("video")
+            video_error = None
+        except Hold as exc:
+            video, video_error = None, str(exc)
+        runs[folder.name] = {
+            "provenance": provenance,
+            "conditions": report["conditions"],
+            "initialization": report["initialization"],
+            "terminal": report["terminal"],
+            "errors": [row["detail"] for row in review["issues"] if row["code"] == "runtime-error"],
+            "accepted": review["accepted"] and video_error is None,
+            "observed_waves": review["observed_waves"],
+            "observed_chapters": review["observed_chapters"],
+            "opening_finale": {key: review["finale"][key] for key in
+                               ("opening_storm_verified", "boss_meteors_peak", "powerups_seen",
+                                "satellites_initial_observed", "finale_objectives_cleared")},
+            "sample_metrics": metrics(report, samples[-1]["t"]) if len(samples) >= 2 else None,
+            "video": video,
+            "recording_error": video_error,
+            "report_sha256": fingerprint(folder / "report.json")["sha256"],
+        }
+    return {"schema": "dd-e08-run-review-1", "runs": runs}
+
+
 def run_browser(args, expected):
     checkout = args.checkout.resolve()
-    if (require_git(checkout, "rev-parse", "HEAD").strip() != args.source
-            or require_git(checkout, "status", "--porcelain", "--untracked-files=all").strip()):
-        raise Hold("Browser requires a clean read-only checkout at the exact source SHA")
+    verify_checkout(checkout, args.source)
     for name in ("qa/fc-scenario-library.mjs", "src/simulation/e08-campaign-schedule.js"):
         require_git(checkout, "ls-files", "--error-unmatch", name)
     node = shutil.which("node")
@@ -131,7 +180,7 @@ def run_browser(args, expected):
                        "package_manifest_sha256": expected["package_manifest_sha256"]})
     with tempfile.TemporaryDirectory(prefix="dd-e08-game-") as temp:
         root = Path(temp) / "game"
-        extract_game(args.package, root, expected)
+        expected["source_files_verified"] = check_game_archive(args.package, checkout, expected, root)
         server = ThreadingHTTPServer(("127.0.0.1", 0), partial(LocalGame, directory=str(root)))
         server_thread = threading.Thread(target=server.serve_forever, daemon=True)
         server_thread.start()
@@ -188,7 +237,8 @@ def make_evidence(out, inputs):
                 report = read_report(folder / "report.json")
                 segment = clip_index(folder, report)
                 segment["directory"] = f"segment-{index:02d}"
-                segment["scope"] = report["execution"]["start_wave"]
+                segment["start_wave"] = report["execution"]["start_wave"]
+                segment["scope"] = "campaign-input" if segment["start_wave"] == 1 else "focused-menu-start"
                 segment["source_sha"] = report["provenance"]["source_sha"]
                 paths = [folder / "report.json", folder / "review.json"]
                 if segment.get("video"):
@@ -213,9 +263,11 @@ def cli():
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("run", help="play the production UI and collect read-only observations")
     review = commands.add_parser("review", help="validate a saved campaign against an independently pinned ZIP")
-    for command in (run, review):
+    package = commands.add_parser("package", help="compare a release ZIP byte for byte against pinned source")
+    for command in (run, review, package):
         command.add_argument("--source", required=True)
         command.add_argument("--package", required=True, type=Path)
+    package.add_argument("--checkout", required=True, type=Path)
     review.add_argument("report", type=Path)
     run.add_argument("--checkout", required=True, type=Path)
     run.add_argument("--out", type=Path, required=True, help="new output directory")
@@ -237,9 +289,12 @@ def cli():
     evidence = commands.add_parser("bundle", help="index and validate browser evidence in a new ZIP")
     evidence.add_argument("--out", required=True, type=Path)
     evidence.add_argument("inputs", nargs="+", type=Path)
+    summary = commands.add_parser("summarize", help="produce a short machine-readable rollup of local browser runs")
+    summary.add_argument("--pin", nargs=2, action="append", required=True, metavar=("SOURCE", "PACKAGE"))
+    summary.add_argument("inputs", nargs="+", type=Path)
     args = parser.parse_args()
     try:
-        if args.command in ("run", "review"):
+        if args.command in ("run", "review", "package"):
             if not SHA.fullmatch(args.source):
                 raise Hold("Pin the exact 40-character source SHA")
             expected = package_check(args.package, args.source)
@@ -248,14 +303,27 @@ def cli():
                         or not 0 <= args.seed < 2**32 or any(not 240 <= side <= 3840 for side in args.viewport)):
                     raise Hold("Run duration, sample period, seed or viewport is outside the supported range")
                 code, result = run_browser(args, expected)
-            else:
+            elif args.command == "review":
                 result = analyze(read_report(args.report), expected)
                 code = int(not result["accepted"])
+            else:
+                checkout = args.checkout.resolve()
+                verify_checkout(checkout, args.source)
+                result = {**expected, "source_files_verified": check_game_archive(args.package, checkout, expected)}
+                code = 0
         elif args.command == "compare":
             result = compare(read_report(args.left), read_report(args.right), args.kind)
             code = int(not result["valid"])
-        else:
+        elif args.command == "bundle":
             result = make_evidence(args.out, args.inputs)
+            code = 0
+        else:
+            packages = {}
+            for source, package in args.pin:
+                if not SHA.fullmatch(source) or source in packages:
+                    raise Hold("Supply one exact source SHA and package per source")
+                packages[source] = package_check(package, source)
+            result = summarize(args.inputs, packages)
             code = 0
     except (Hold, OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile, subprocess.TimeoutExpired) as exc:
         print(json.dumps({"status": "held", "detail": str(exc)}), file=sys.stderr)

@@ -1,0 +1,661 @@
+{
+  "schema": "dd-e08-run-review-1",
+  "runs": {
+    "baseline17-verified": {
+      "provenance": {
+        "source_sha": "c95d56b94486fb8a90dc4229eb00fb5991a675e7",
+        "package_manifest_sha256": "fa04dd7a35bb7fac2bb35346972ebb3af3547a57a5ba6e21fbb952a1adff99d0",
+        "build": "preview13-c02-combined01-rc174-e07-aerial-guardian07",
+        "archive_sha256": "06f54ece8ffff06f5eefea55f2795bfda61a62d5ba1cc25887165209014e584f",
+        "version": "5.5.0-integration.13",
+        "file_count": 544,
+        "checked_runtime_paths": [
+          "index.html",
+          "build-info.json",
+          "PLAY-DRAGON-DEFENSE.cmd",
+          "tools/launch-integration-preview.py",
+          "tools/windows-preview-server.py",
+          "broad-street/park13-integration/park13-background.mjs",
+          "broad-street/park13-integration/park13-polygon-overlap.mjs",
+          "vendor/three/examples/jsm/utils/BufferGeometryUtils.js"
+        ],
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "conditions": {
+        "seed": 808,
+        "difficulty": "easy",
+        "graphics": "mobile",
+        "start_wave": 17,
+        "sample_ms": 500,
+        "strategy": "mobile",
+        "viewport": [
+          480,
+          360
+        ],
+        "horizon_seconds": 26,
+        "recording": false,
+        "record": false,
+        "source_sha": "c95d56b94486fb8a90dc4229eb00fb5991a675e7",
+        "package_manifest_sha256": "fa04dd7a35bb7fac2bb35346972ebb3af3547a57a5ba6e21fbb952a1adff99d0",
+        "browser_version": "156.0.8078.79",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "initialization": {
+        "package_verified": true,
+        "boot": true,
+        "combined_ready": true,
+        "school_overlay_ready": true,
+        "start_clicked": true,
+        "start_observed": {
+          "wave": 17,
+          "active": true,
+          "settings": {
+            "startWave": 17,
+            "difficulty": "easy"
+          },
+          "graphics": "mobile",
+          "guardian_seed": 808
+        }
+      },
+      "terminal": {
+        "kind": "error",
+        "wave": null
+      },
+      "errors": [
+        "Error: ReferenceError: purplePlasmaMaterial is not defined\n    at spawnFinalePowerup (http://127.0.0.1:40177/src/game.js?v=integration-preview-10:5737:56)\n    at spawnFinalBoss (http://127.0.0.1:40177/src/game.js?v=integration-preview-10:5749:2)\n    at newWave (http://127.0.0.1:40177/src/game.js?v=integration-preview-10:6726:3)\n    at reset (http://127.0.0.1:40177/src/game.js?v=integration-preview-10:6753:2745)\n    at safelyStart (http://127.0.0.1:40177/src/game.js?v=integration-preview-10:7801:3)\n    at HTMLButtonElement.<anonymous> (http://127.0.0.1:40177/src/game.js?v=integration-preview-10:7829:119)\n    at file:///workspace/dd-infra-e08/tools/dd-infra/e08/browser.mjs:258:27"
+      ],
+      "accepted": false,
+      "observed_waves": [],
+      "observed_chapters": [],
+      "opening_finale": {
+        "opening_storm_verified": false,
+        "boss_meteors_peak": 0,
+        "powerups_seen": [],
+        "satellites_initial_observed": null,
+        "finale_objectives_cleared": false
+      },
+      "sample_metrics": null,
+      "video": null,
+      "recording_error": null,
+      "report_sha256": "10fd4d6091434929d0a787b4ff50af93b01dba99f3e71cbe42e08a22d3baab96"
+    },
+    "ag17-final": {
+      "provenance": {
+        "source_sha": "db6017cce80ea0df0ccd99897242047463ce4168",
+        "package_manifest_sha256": "6653f95d1d0bfb4840944359d75ace3e3b3045d7d1aa199e208544951d55e0c3",
+        "build": "preview13-c02-combined01-rc174-e07-aerial-guardian07",
+        "archive_sha256": "93bc1ea96a0d51cb88d02369e708fcc9c5331d44da846e1ec4573814a48f9cfd",
+        "version": "5.5.0-integration.13",
+        "file_count": 544,
+        "checked_runtime_paths": [
+          "index.html",
+          "build-info.json",
+          "PLAY-DRAGON-DEFENSE.cmd",
+          "tools/launch-integration-preview.py",
+          "tools/windows-preview-server.py",
+          "broad-street/park13-integration/park13-background.mjs",
+          "broad-street/park13-integration/park13-polygon-overlap.mjs",
+          "vendor/three/examples/jsm/utils/BufferGeometryUtils.js"
+        ],
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "conditions": {
+        "seed": 808,
+        "difficulty": "easy",
+        "graphics": "mobile",
+        "start_wave": 17,
+        "sample_ms": 500,
+        "strategy": "mobile",
+        "viewport": [
+          480,
+          360
+        ],
+        "horizon_seconds": 48,
+        "recording": false,
+        "record": false,
+        "source_sha": "db6017cce80ea0df0ccd99897242047463ce4168",
+        "package_manifest_sha256": "6653f95d1d0bfb4840944359d75ace3e3b3045d7d1aa199e208544951d55e0c3",
+        "browser_version": "156.0.8078.79",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "initialization": {
+        "package_verified": true,
+        "boot": true,
+        "combined_ready": true,
+        "school_overlay_ready": true,
+        "start_clicked": true,
+        "start_observed": {
+          "wave": 17,
+          "active": true,
+          "settings": {
+            "startWave": 17,
+            "difficulty": "easy"
+          },
+          "graphics": "mobile",
+          "guardian_seed": 808
+        }
+      },
+      "terminal": {
+        "kind": "horizon",
+        "wave": 17
+      },
+      "errors": [],
+      "accepted": false,
+      "observed_waves": [
+        17
+      ],
+      "observed_chapters": [
+        5
+      ],
+      "opening_finale": {
+        "opening_storm_verified": true,
+        "boss_meteors_peak": 5,
+        "powerups_seen": [
+          "blue_fireball",
+          "green_breath",
+          "mega_fire_breath",
+          "purple_ram"
+        ],
+        "satellites_initial_observed": 12,
+        "finale_objectives_cleared": false
+      },
+      "sample_metrics": {
+        "samples": 4,
+        "max_wave_seen": 17,
+        "health_school_end": 100,
+        "health_block_end": 100,
+        "shots_delta": 2,
+        "intercepts_delta": 0,
+        "game_seconds": 0.31666666666666665,
+        "x_travel": 2.297,
+        "world_travel": 16.529,
+        "min_altitude": 30.4,
+        "max_altitude": 34.80393446306029,
+        "frame_count": 20,
+        "frame_ms_p50": 50,
+        "frame_ms_p95": 5199.8,
+        "frame_ms_p99": 24549.1,
+        "draw_calls_p95": 1116,
+        "resources": {
+          "geometries": {
+            "start": 0,
+            "peak": 754,
+            "end": 754
+          },
+          "textures": {
+            "start": 68,
+            "peak": 96,
+            "end": 96
+          },
+          "used_js_heap_bytes": {
+            "start": 329025542,
+            "peak": 343679317,
+            "end": 254401013
+          },
+          "browser_cpu_seconds": {
+            "start": 32.599999999999994,
+            "peak": 125.59000000000002,
+            "end": 125.59000000000002
+          }
+        },
+        "occupied_regions": {
+          "meteor": [
+            "central",
+            "north",
+            "south"
+          ],
+          "vehicle": [
+            "central",
+            "north",
+            "south"
+          ],
+          "satellite": [
+            "central",
+            "north",
+            "south"
+          ],
+          "booster": [
+            "north",
+            "south"
+          ],
+          "orbital-gunship": [
+            "central"
+          ]
+        },
+        "distinct_entities_by_region": {
+          "meteor": {
+            "north": 1,
+            "central": 8,
+            "south": 1
+          },
+          "vehicle": {
+            "north": 4,
+            "central": 5,
+            "south": 4
+          },
+          "satellite": {
+            "north": 4,
+            "central": 3,
+            "south": 5
+          },
+          "booster": {
+            "north": 1,
+            "central": 0,
+            "south": 1
+          },
+          "orbital-gunship": {
+            "north": 0,
+            "central": 2,
+            "south": 0
+          }
+        }
+      },
+      "video": null,
+      "recording_error": null,
+      "report_sha256": "c2a039ac9981e29d94305375366d8337e009d764ee1975cca03a74420abf5f62"
+    },
+    "strategy-stationary": {
+      "provenance": {
+        "source_sha": "db6017cce80ea0df0ccd99897242047463ce4168",
+        "package_manifest_sha256": "6653f95d1d0bfb4840944359d75ace3e3b3045d7d1aa199e208544951d55e0c3",
+        "build": "preview13-c02-combined01-rc174-e07-aerial-guardian07",
+        "archive_sha256": "93bc1ea96a0d51cb88d02369e708fcc9c5331d44da846e1ec4573814a48f9cfd",
+        "version": "5.5.0-integration.13",
+        "file_count": 544,
+        "checked_runtime_paths": [
+          "index.html",
+          "build-info.json",
+          "PLAY-DRAGON-DEFENSE.cmd",
+          "tools/launch-integration-preview.py",
+          "tools/windows-preview-server.py",
+          "broad-street/park13-integration/park13-background.mjs",
+          "broad-street/park13-integration/park13-polygon-overlap.mjs",
+          "vendor/three/examples/jsm/utils/BufferGeometryUtils.js"
+        ],
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "conditions": {
+        "seed": 808,
+        "difficulty": "easy",
+        "graphics": "mobile",
+        "start_wave": 1,
+        "sample_ms": 500,
+        "strategy": "stationary",
+        "viewport": [
+          480,
+          360
+        ],
+        "horizon_seconds": 48,
+        "recording": false,
+        "record": false,
+        "source_sha": "db6017cce80ea0df0ccd99897242047463ce4168",
+        "package_manifest_sha256": "6653f95d1d0bfb4840944359d75ace3e3b3045d7d1aa199e208544951d55e0c3",
+        "browser_version": "156.0.8078.79",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "initialization": {
+        "package_verified": true,
+        "boot": true,
+        "combined_ready": true,
+        "school_overlay_ready": true,
+        "start_clicked": true,
+        "start_observed": {
+          "wave": 1,
+          "active": true,
+          "settings": {
+            "startWave": 1,
+            "difficulty": "easy"
+          },
+          "graphics": "mobile",
+          "guardian_seed": 808
+        }
+      },
+      "terminal": {
+        "kind": "horizon",
+        "wave": 1
+      },
+      "errors": [],
+      "accepted": false,
+      "observed_waves": [
+        1
+      ],
+      "observed_chapters": [],
+      "opening_finale": {
+        "opening_storm_verified": false,
+        "boss_meteors_peak": 0,
+        "powerups_seen": [],
+        "satellites_initial_observed": null,
+        "finale_objectives_cleared": false
+      },
+      "sample_metrics": {
+        "samples": 8,
+        "max_wave_seen": 1,
+        "health_school_end": 100,
+        "health_block_end": 100,
+        "shots_delta": 7,
+        "intercepts_delta": 0,
+        "game_seconds": 0.6000000000000003,
+        "x_travel": 0,
+        "world_travel": 0.0,
+        "min_altitude": 30.4,
+        "max_altitude": 30.4,
+        "frame_count": 23,
+        "frame_ms_p50": 3983.3,
+        "frame_ms_p95": 4549.9,
+        "frame_ms_p99": 23899,
+        "draw_calls_p95": 1022,
+        "resources": {
+          "geometries": {
+            "start": 608,
+            "peak": 653,
+            "end": 653
+          },
+          "textures": {
+            "start": 94,
+            "peak": 96,
+            "end": 96
+          },
+          "used_js_heap_bytes": {
+            "start": 341526160,
+            "peak": 341526160,
+            "end": 244887660
+          },
+          "browser_cpu_seconds": {
+            "start": 69.73,
+            "peak": 168.77999999999997,
+            "end": 168.77999999999997
+          }
+        },
+        "occupied_regions": {
+          "vehicle": [
+            "central",
+            "north",
+            "south"
+          ]
+        },
+        "distinct_entities_by_region": {
+          "vehicle": {
+            "north": 4,
+            "central": 7,
+            "south": 8
+          }
+        }
+      },
+      "video": null,
+      "recording_error": null,
+      "report_sha256": "517f70097379706b4cbc6622d5595e54a53c27f3183ef1f0ac699a6b5c5e95d5"
+    },
+    "strategy-mobile": {
+      "provenance": {
+        "source_sha": "db6017cce80ea0df0ccd99897242047463ce4168",
+        "package_manifest_sha256": "6653f95d1d0bfb4840944359d75ace3e3b3045d7d1aa199e208544951d55e0c3",
+        "build": "preview13-c02-combined01-rc174-e07-aerial-guardian07",
+        "archive_sha256": "93bc1ea96a0d51cb88d02369e708fcc9c5331d44da846e1ec4573814a48f9cfd",
+        "version": "5.5.0-integration.13",
+        "file_count": 544,
+        "checked_runtime_paths": [
+          "index.html",
+          "build-info.json",
+          "PLAY-DRAGON-DEFENSE.cmd",
+          "tools/launch-integration-preview.py",
+          "tools/windows-preview-server.py",
+          "broad-street/park13-integration/park13-background.mjs",
+          "broad-street/park13-integration/park13-polygon-overlap.mjs",
+          "vendor/three/examples/jsm/utils/BufferGeometryUtils.js"
+        ],
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "conditions": {
+        "seed": 808,
+        "difficulty": "easy",
+        "graphics": "mobile",
+        "start_wave": 1,
+        "sample_ms": 500,
+        "strategy": "mobile",
+        "viewport": [
+          480,
+          360
+        ],
+        "horizon_seconds": 48,
+        "recording": false,
+        "record": false,
+        "source_sha": "db6017cce80ea0df0ccd99897242047463ce4168",
+        "package_manifest_sha256": "6653f95d1d0bfb4840944359d75ace3e3b3045d7d1aa199e208544951d55e0c3",
+        "browser_version": "156.0.8078.79",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "initialization": {
+        "package_verified": true,
+        "boot": true,
+        "combined_ready": true,
+        "school_overlay_ready": true,
+        "start_clicked": true,
+        "start_observed": {
+          "wave": 1,
+          "active": true,
+          "settings": {
+            "startWave": 1,
+            "difficulty": "easy"
+          },
+          "graphics": "mobile",
+          "guardian_seed": 808
+        }
+      },
+      "terminal": {
+        "kind": "horizon",
+        "wave": 1
+      },
+      "errors": [],
+      "accepted": false,
+      "observed_waves": [
+        1
+      ],
+      "observed_chapters": [],
+      "opening_finale": {
+        "opening_storm_verified": false,
+        "boss_meteors_peak": 0,
+        "powerups_seen": [],
+        "satellites_initial_observed": null,
+        "finale_objectives_cleared": false
+      },
+      "sample_metrics": {
+        "samples": 7,
+        "max_wave_seen": 1,
+        "health_school_end": 100,
+        "health_block_end": 100,
+        "shots_delta": 6,
+        "intercepts_delta": 0,
+        "game_seconds": 0.5500000000000004,
+        "x_travel": 8.583,
+        "world_travel": 25.789,
+        "min_altitude": 30.4,
+        "max_altitude": 40.478779968321604,
+        "frame_count": 24,
+        "frame_ms_p50": 33.4,
+        "frame_ms_p95": 4649.8,
+        "frame_ms_p99": 5849.7,
+        "draw_calls_p95": 1044,
+        "resources": {
+          "geometries": {
+            "start": 611,
+            "peak": 694,
+            "end": 694
+          },
+          "textures": {
+            "start": 95,
+            "peak": 96,
+            "end": 96
+          },
+          "used_js_heap_bytes": {
+            "start": 342917785,
+            "peak": 342917785,
+            "end": 247137098
+          },
+          "browser_cpu_seconds": {
+            "start": 76.52,
+            "peak": 170.01,
+            "end": 170.01
+          }
+        },
+        "occupied_regions": {
+          "vehicle": [
+            "central",
+            "north",
+            "south"
+          ]
+        },
+        "distinct_entities_by_region": {
+          "vehicle": {
+            "north": 4,
+            "central": 6,
+            "south": 8
+          }
+        }
+      },
+      "video": null,
+      "recording_error": null,
+      "report_sha256": "0f5b101d0d84c0947d787cbe2e82aff4421479fab4fa7174d4de99eccabc8b98"
+    },
+    "strategy-recorded": {
+      "provenance": {
+        "source_sha": "db6017cce80ea0df0ccd99897242047463ce4168",
+        "package_manifest_sha256": "6653f95d1d0bfb4840944359d75ace3e3b3045d7d1aa199e208544951d55e0c3",
+        "build": "preview13-c02-combined01-rc174-e07-aerial-guardian07",
+        "archive_sha256": "93bc1ea96a0d51cb88d02369e708fcc9c5331d44da846e1ec4573814a48f9cfd",
+        "version": "5.5.0-integration.13",
+        "file_count": 544,
+        "checked_runtime_paths": [
+          "index.html",
+          "build-info.json",
+          "PLAY-DRAGON-DEFENSE.cmd",
+          "tools/launch-integration-preview.py",
+          "tools/windows-preview-server.py",
+          "broad-street/park13-integration/park13-background.mjs",
+          "broad-street/park13-integration/park13-polygon-overlap.mjs",
+          "vendor/three/examples/jsm/utils/BufferGeometryUtils.js"
+        ],
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "conditions": {
+        "seed": 808,
+        "difficulty": "easy",
+        "graphics": "mobile",
+        "start_wave": 1,
+        "sample_ms": 500,
+        "strategy": "stationary",
+        "viewport": [
+          480,
+          360
+        ],
+        "horizon_seconds": 48,
+        "recording": true,
+        "record": true,
+        "source_sha": "db6017cce80ea0df0ccd99897242047463ce4168",
+        "package_manifest_sha256": "6653f95d1d0bfb4840944359d75ace3e3b3045d7d1aa199e208544951d55e0c3",
+        "browser_version": "156.0.8078.79",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "initialization": {
+        "package_verified": true,
+        "boot": true,
+        "combined_ready": true,
+        "school_overlay_ready": true,
+        "start_clicked": true,
+        "start_observed": {
+          "wave": 1,
+          "active": true,
+          "settings": {
+            "startWave": 1,
+            "difficulty": "easy"
+          },
+          "graphics": "mobile",
+          "guardian_seed": 808
+        }
+      },
+      "terminal": {
+        "kind": "horizon",
+        "wave": 1
+      },
+      "errors": [],
+      "accepted": false,
+      "observed_waves": [
+        1
+      ],
+      "observed_chapters": [],
+      "opening_finale": {
+        "opening_storm_verified": false,
+        "boss_meteors_peak": 0,
+        "powerups_seen": [],
+        "satellites_initial_observed": null,
+        "finale_objectives_cleared": false
+      },
+      "sample_metrics": {
+        "samples": 6,
+        "max_wave_seen": 1,
+        "health_school_end": 100,
+        "health_block_end": 100,
+        "shots_delta": 6,
+        "intercepts_delta": 0,
+        "game_seconds": 0.5500000000000004,
+        "x_travel": 0,
+        "world_travel": 0.0,
+        "min_altitude": 30.4,
+        "max_altitude": 30.4,
+        "frame_count": 21,
+        "frame_ms_p50": 4166.5,
+        "frame_ms_p95": 4599.8,
+        "frame_ms_p99": 4899.9,
+        "draw_calls_p95": 1022,
+        "resources": {
+          "geometries": {
+            "start": 611,
+            "peak": 653,
+            "end": 653
+          },
+          "textures": {
+            "start": 95,
+            "peak": 96,
+            "end": 96
+          },
+          "used_js_heap_bytes": {
+            "start": 344817917,
+            "peak": 344817917,
+            "end": 248882176
+          },
+          "browser_cpu_seconds": {
+            "start": 82.39,
+            "peak": 176.29000000000002,
+            "end": 176.29000000000002
+          }
+        },
+        "occupied_regions": {
+          "vehicle": [
+            "central",
+            "north",
+            "south"
+          ]
+        },
+        "distinct_entities_by_region": {
+          "vehicle": {
+            "north": 4,
+            "central": 6,
+            "south": 8
+          }
+        }
+      },
+      "video": {
+        "file": "play.webm",
+        "sha256": "96a91c837a8b290262dcc68f76967a30ae16b008a4a47cbc6bce11a5ea5fd0f0",
+        "bytes": 2192225,
+        "codec": "vp8",
+        "width": 480,
+        "height": 360,
+        "fps": 25.0,
+        "duration_ms": 111000,
+        "decode": "first-frame-passed"
+      },
+      "recording_error": null,
+      "report_sha256": "60be57fbc17fefac5380021e5dbd0bcd86e65b3e9e23da86881cb08b7cc42988"
+    }
+  }
+}

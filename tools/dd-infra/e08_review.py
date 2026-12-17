@@ -122,13 +122,18 @@ def finale_review(samples):
     boss_peak = max((row.get("boss_meteors", 0) for row in finale), default=0)
     powerups = {pickup for row in finale for pickup in row.get("powerups", [])}
     storm = boss_peak >= 5 and {"blue_fireball", "green_breath", "mega_fire_breath", "purple_ram"} <= powerups
+    complete_gates = any(
+        row.get("gates", {}).get("bossDefeated") is True and row.get("gates", {}).get("satellitesCleared") is True
+        for row in finale
+    )
     return {
         "boss_meteors_peak": boss_peak, "powerups_seen": sorted(powerups), "opening_storm_verified": storm,
+        "finale_objectives_cleared": complete_gates,
         "satellites_initial_observed": max(satellites, default=None),
         "satellites_remaining_observed": satellites[-1] if satellites else None,
         "observed_targets": {key: sorted(value) for key, value in assets.items()},
         "player_retired": {key: sorted(value) for key, value in retired.items()},
-        "passed": storm and bool(satellites and max(satellites) == 12 and satellites[-1] == 0)
+        "passed": storm and complete_gates and bool(satellites and max(satellites) == 12 and satellites[-1] == 0)
         and all(len(assets[role]) >= required and assets[role] <= retired[role]
                 for role, required in counts.items()),
     }
@@ -264,7 +269,8 @@ def metrics(report, window):
         "shots_delta": (last["shots"]-first["shots"] if is_number(last.get("shots")) and is_number(first.get("shots")) else None),
         "intercepts_delta": (last["intercepts"] - first["intercepts"]
                              if is_number(last.get("intercepts")) and is_number(first.get("intercepts")) else None),
-        "game_seconds": last.get("game_t"),
+        "game_seconds": (last["game_t"] - first["game_t"]
+                         if is_number(last.get("game_t")) and is_number(first.get("game_t")) else None),
         "x_travel": round(x_travel, 3), "world_travel": round(xyz_travel, 3),
         "min_altitude": min(altitude, default=None), "max_altitude": max(altitude, default=None),
         "frame_count": len(frames), "frame_ms_p50": quantile(frames,.5), "frame_ms_p95": quantile(frames,.95),
