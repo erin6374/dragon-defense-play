@@ -1,0 +1,57 @@
+import * as THREE from 'three';
+import { binAliases, closedRing, EXPANDED_OFFSET, EXPANDED_GRADE, footprintBox } from '../simulation/expanded-architecture-intake.js';
+import { createViewerCityModels } from './viewer-city-models.js';
+
+// Call with the host's admitted records after its reservation and route
+// checks. Center X selects the playable span. The street address and the
+// front edge identify the frontage, rather than the broader camera sector.
+export function oppositeBroadStreetParcels(admitted,{minX,maxX,existingOwners=[]}){
+ if(![minX,maxX].every(Number.isFinite)||minX>=maxX)throw Error('Invalid Broad Street span');
+ const [dx,,dz]=EXPANDED_OFFSET;
+ const reserved=new Set(existingOwners.flatMap(b=>[String(b.id),...binAliases(b)]));
+ const seen=new Set();
+ const parcels=[];
+ for(const b of admitted){
+  if(typeof b.id!=='string'||seen.has(b.id)||reserved.has(b.id)||
+   binAliases(b).some(id=>reserved.has(id))||!/^\s*\d[\d -]*\s+N(?:ORTH)?\s+BROAD\s+ST(?:REET)?\b/i.test(b.address??'')||
+   ![b.cx,b.h].every(Number.isFinite)||b.h<2.3||b.cx+dx<minX||b.cx+dx>maxX)continue;
+  const ring=closedRing(b.p).map(([x,z])=>[x+dx,z+dz]);
+  const polys=[[ring]],[x0,z0,x1,z1]=footprintBox(polys);
+  if(z0<27||z0>54||x1-x0<1||z1-z0<1)continue;
+  seen.add(b.id);
+  for(const id of binAliases(b))reserved.add(id);
+  parcels.push({
+   id:b.id,name:b.name||b.address,address:b.address,kind:b.kind,
+   x:(x0+x1)/2,z:(z0+z1)/2,w:x1-x0,d:z1-z0,h:b.h+EXPANDED_GRADE,
+   stories:Math.max(1,Math.min(12,b.stories||Math.round(b.h/3.4))),
+   viewerParcel:true,streetFacingZ:-1,polys,geometrySource:b
+  });
+ }
+ return parcels;
+}
+
+// Each supplied group already uses the admitted source geometry and its
+// world transform. The host assigns it exclusively to this layer instead of
+// including the same geometry in the static district batch.
+export function createOppositeFrontageDestruction(scene,city,owners,authoredModels){
+ const canonical=new Set(city.buildings);
+ for(const p of owners){
+  if(!canonical.has(p)||!p.viewerParcel)throw Error('Expected canonical frontage owner '+p.id);
+  const model=authoredModels.get(p.id);
+  if(!model||model.parent)throw Error('Expected independent authored frontage '+p.id);
+ }
+ const viewer=createViewerCityModels(scene,city,{
+  targets:owners,
+  makeBuilding(owner){
+   const model=authoredModels.get(owner.id);
+   model.updateMatrixWorld(true);
+   const bounds=new THREE.Box3().setFromObject(model);
+   if(bounds.isEmpty())throw Error('Empty authored frontage '+owner.id);
+   return {model,bounds,architectureSource:'Admitted expanded Broad Street architecture'};
+  }
+ });
+ return {
+  owners,root:viewer.root,findEntry:viewer.findEntry,impactBuilding:viewer.impactBuilding,
+  restore:viewer.restore,update:viewer.update,stats:viewer.getStats
+ };
+}

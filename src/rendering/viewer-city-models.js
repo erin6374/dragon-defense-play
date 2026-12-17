@@ -36,12 +36,12 @@ export function createParcelRenderCuller(T,entries) {
  return {render,stats:()=>({...stats})};
 }
 
-export function createViewerCityModels(scene,city,{onStructuralSection=null}={}) {
+export function createViewerCityModels(scene,city,{onStructuralSection=null,makeBuilding=makeViewerBuilding,targets=city.buildings}={}) {
   const root=new THREE.Group();
   root.name='Broad Street Viewer buildings';
   scene.add(root);
-  const entries=city.buildings.filter(b=>b.viewerParcel).map(targetBuilding=>{
-    const b=targetBuilding,{model,bounds}=makeViewerBuilding(b);
+  const entries=targets.filter(b=>b.viewerParcel).map(targetBuilding=>{
+    const b=targetBuilding,{model,bounds,architectureSource='Broad Street Viewer'}=makeBuilding(b);
     const def={id:b.id,name:b.name,address:b.name,gameBuilding:b.name,frontWidth:b.w,
       position:[b.x,0,b.front],isChurch:b.id==='1005656'};
     root.add(model);
@@ -55,7 +55,7 @@ export function createViewerCityModels(scene,city,{onStructuralSection=null}={})
     // A small safety margin absorbs floating-point and bounds-edge variation.
     const renderCull=staticOnly?{model,bounds:bounds.clone().expandByScalar(.5),objects,shadowNeutral}:null;
     return {def,targetBuilding,model,renderCull,loaded:true,damage:0,
-      anchor:new THREE.Vector3(b.x,0,b.z),architectureSource:'Broad Street Viewer',
+      anchor:new THREE.Vector3(b.x,0,b.z),architectureSource,
       worldBounds:{minX:bounds.min.x,maxX:bounds.max.x,minY:bounds.min.y,maxY:bounds.max.y,minZ:bounds.min.z,maxZ:bounds.max.z}};
   });
   const renderCuller=createParcelRenderCuller(THREE,entries);

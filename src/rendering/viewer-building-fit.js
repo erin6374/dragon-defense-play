@@ -5,6 +5,11 @@ import { renderBereanRose } from '../../broad-street/landmark-fidelity-21.mjs';
 import { VIEWER_TO_GAME_X, VIEWER_TO_GAME_Z } from '../simulation/viewer-parcels.js';
 
 const masonry = new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+// The Viewer authors most glazing as opaque color panels. Preserve their
+// explicit source palette in the merged parcel without splitting extra draws.
+const viewerGlazingColors=new Set([
+  0x465960,0x526875,0x536970,0x53747f,0x546e78,0x536d75,0x4c666c
+]);
 
 // Bake opaque relief into one mesh per parcel. Keep signs, transparent
 // glazing, and textured materials as authored. All pieces retain source coordinates.
@@ -24,7 +29,7 @@ export function cloneIndexedRelief(source){
   return geometry;
 }
 
-export function batchOpaqueRelief(group,{preserveNamed=false}={}) {
+export function batchOpaqueRelief(group,{preserveNamed=false,parcelGlazing=false}={}) {
   group.updateMatrixWorld(true);
   const geometries=[];
   const matrix=new THREE.Matrix4(), transform=new THREE.Matrix4();
@@ -44,6 +49,11 @@ export function batchOpaqueRelief(group,{preserveNamed=false}={}) {
       const color=new Float32Array(geo.attributes.position.count*3);
       for(let j=0;j<color.length;j+=3)material.color.toArray(color,j);
       geo.setAttribute('color',new THREE.BufferAttribute(color,3));
+      if(parcelGlazing){
+        const glazing=new Uint8Array(geo.attributes.position.count);
+        if(material.userData.parcelGlazing===true||viewerGlazingColors.has(material.color.getHex()))glazing.fill(1);
+        geo.setAttribute('parcelGlazing',new THREE.BufferAttribute(glazing,1));
+      }
       geometries.push(geo);
     }
     group.remove(object);
@@ -64,7 +74,7 @@ export function makeViewerBuilding(target) {
     const offset=(13.5+1.78)*Math.SQRT1_2;
     renderBereanRose(THREE,model,{x:row.x+offset,y:9.9,z:row.front-16.1+offset,angle:Math.PI/4});
   }
-  batchOpaqueRelief(model);
+  batchOpaqueRelief(model,{parcelGlazing:true});
   model.position.set(VIEWER_TO_GAME_X,0,VIEWER_TO_GAME_Z);
   model.updateMatrixWorld(true);
   model.matrixAutoUpdate=false;

@@ -112,7 +112,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
  }
  function addBuilding(o){
   if(finalized)throw Error('Buildings must be registered before finalize');
-  const b={...o,damage:0,pressure:0,parts:[],sections:[],windows:[],collapseClock:0,supportRevision:0,stories:o.stories||3};b.front=o.z+o.d*.5;
+  const b={...o,damage:0,pressure:0,parts:[],sections:[],windows:[],collapseClock:0,supportRevision:0,stories:o.stories||3};b.front=o.z+(o.streetFacingZ??1)*o.d*.5;
   if(o.school)b.layer='school';
   else if(o.background)b.layer=(o.z<-95?'backFar':o.z<-63?'backMid':'backNear');
   else b.layer='front';

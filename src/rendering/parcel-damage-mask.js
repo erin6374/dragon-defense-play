@@ -17,15 +17,17 @@ export function createParcelDamageMask(T,model,bounds,{progressive=false}={}){
  texture.unpackAlignment=1;
  texture.needsUpdate=true;
  const uniforms={map:{value:texture},min:{value:min},size:{value:size}};
- const originals=new Map(),clones=new Map();
+ const originals=new Map(),clones=new Map(),taggedClones=new Map();
  let strikes=0,disposed=false,unchangedStamps=0,textureUpdates=1,openedMasonry=false;
- function patch(original){
-  if(clones.has(original))return clones.get(original);
+ function patch(original,tagged){
+  const cache=tagged?taggedClones:clones;
+  if(cache.has(original))return cache.get(original);
   const mat=original.clone();
   const glazing=progressive&&(original.userData?.parcelGlazing===true||
    /\b(glass|glazing|pane)\b/i.test(original.name??'')||
    original.isMeshPhysicalMaterial&&(original.transmission>0||original.transparent));
   const cutoff=glazing?PARCEL_GLAZING_OPEN:PARCEL_MASONRY_OPEN;
+  const shaderCutoff=tagged?`mix(${PARCEL_MASONRY_OPEN},${PARCEL_GLAZING_OPEN},vParcelGlazing)`:cutoff;
   const prior=original.onBeforeCompile;
   const priorKey=original.customProgramCacheKey?.()??'';
   mat.onBeforeCompile=function(shader,renderer){
@@ -34,32 +36,36 @@ export function createParcelDamageMask(T,model,bounds,{progressive=false}={}){
    shader.uniforms.uParcelDamageMin=uniforms.min;
    shader.uniforms.uParcelDamageSize=uniforms.size;
    shader.vertexShader='varying vec3 vParcelDamageWorld;\n'+shader.vertexShader;
+   if(tagged)shader.vertexShader='attribute float parcelGlazing; varying float vParcelGlazing;\n'+shader.vertexShader;
    shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
     vec4 parcelLocal=vec4(transformed,1.0);
     #ifdef USE_INSTANCING
     parcelLocal=instanceMatrix*parcelLocal;
     #endif
-    vParcelDamageWorld=(modelMatrix*parcelLocal).xyz;`);
+    vParcelDamageWorld=(modelMatrix*parcelLocal).xyz;
+    ${tagged?'vParcelGlazing=parcelGlazing;':''}`);
    shader.fragmentShader='uniform highp sampler3D uParcelDamageMap;\nuniform vec3 uParcelDamageMin;\nuniform vec3 uParcelDamageSize;\nvarying vec3 vParcelDamageWorld;\n'+shader.fragmentShader;
+   if(tagged)shader.fragmentShader='varying float vParcelGlazing;\n'+shader.fragmentShader;
    shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
     float parcelDamage=0.0;
     vec3 parcelUv=(vParcelDamageWorld-uParcelDamageMin)/uParcelDamageSize;
     if(all(greaterThanEqual(parcelUv,vec3(0.0)))&&all(lessThanEqual(parcelUv,vec3(1.0)))){
      parcelDamage=texture(uParcelDamageMap,parcelUv).r;
-     if(parcelDamage>${cutoff})discard;
+     if(parcelDamage>${shaderCutoff})discard;
     }`);
    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
     diffuseColor.rgb*=1.0-0.55*smoothstep(0.02,0.48,parcelDamage);`);
   };
-  mat.customProgramCacheKey=()=>priorKey+'|parcel-damage-v2|'+cutoff;
+  mat.customProgramCacheKey=()=>priorKey+'|parcel-damage-v2|'+shaderCutoff;
   mat.needsUpdate=true;
-  clones.set(original,mat);
+  cache.set(original,mat);
   return mat;
  }
  model.traverse(node=>{
   if(!node.isMesh||!node.material)return;
   originals.set(node,node.material);
-  node.material=Array.isArray(node.material)?node.material.map(patch):patch(node.material);
+  const tagged=progressive&&!!node.geometry?.getAttribute?.('parcelGlazing');
+  node.material=Array.isArray(node.material)?node.material.map(mat=>patch(mat,tagged)):patch(node.material,tagged);
  });
  function sample(point){
   if(disposed||!point||![point.x,point.y,point.z].every(Number.isFinite))return 0;
@@ -108,6 +114,7 @@ export function createParcelDamageMask(T,model,bounds,{progressive=false}={}){
   if(disposed)return;disposed=true;
   for(const [node,original] of originals)node.material=original;
   for(const mat of clones.values())mat.dispose();
-  texture.dispose();originals.clear();clones.clear();
+  for(const mat of taggedClones.values())mat.dispose();
+  texture.dispose();originals.clear();clones.clear();taggedClones.clear();
  }};
 }

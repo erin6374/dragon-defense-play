@@ -6,6 +6,7 @@ import {buildPark13Breach,createPark13BreachTracer} from './park13-breach.js';
 import {renderPark13Record} from '../../broad-street/park13-integration/park13-background.mjs';
 import {VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z} from '../simulation/viewer-parcels.js';
 import {roads as districtRoads} from '../../broad-street/district.js';
+import {collapseAtIntegrity} from '../simulation/legacy-building-damage.js';
 export const SOURCE_COMMIT='8c101b70d6771ac50a0a9f7dc70af6696ff94f9e';
 const FILES=['park13-GIS-precise-20261127.json','park13-southern-20261127.json','park13-public-realm-20261127.json','park13-southern-realm-full-20261127.json','park13-diamond-seam-20261127.json','park13-campus-links-20261127.json'];
 export async function loadPark13Expansion(fetcher=fetch){
@@ -410,7 +411,15 @@ export function createPark13Expansion(T,data,{onOwnerCommitted=null,t01Destructi
  const pendingPresentation=new Set();
  // Bound decorative boxes below the worst-case roof: same cap/hinge and maximum
  // possible dent from the authoritative deformation, without inventing supports.
- function publishPresentation(){if(!onOwnerCommitted||breachBatchDepth)return;for(const id of pendingPresentation){const o=owners.get(id),h=o.record.height,d=o.damage,cap=h*(1-.75*d),hinge=Math.max(0,cap-h*.28),dent=h*.24*o.impacts.reduce((s,p)=>s+p.budget,0);const ceiling=o.ruinProfile?t01RuinCeiling(h,d):d===1?0:d===0?h:Math.max(0,cap-Math.min(dent,Math.max(0,cap-hinge)*.8));onOwnerCommitted(ownerState(id),ceiling);}pendingPresentation.clear();}
+ function publishPresentation(){
+  if(!onOwnerCommitted||breachBatchDepth)return;
+  for(const id of pendingPresentation){
+   const o=owners.get(id),h=o.record.height,d=o.damage;
+   const ceiling=d===1?0:o.ruinProfile?t01RuinCeiling(h,d):o.collision.h;
+   onOwnerCommitted(ownerState(id),ceiling);
+  }
+  pendingPresentation.clear();
+ }
  // Cache flat normals from the exact float32 positions used for collision
  // and rendering. Unchanged parcels never recompute their normals.
  function prepareBreach(b){
@@ -451,17 +460,21 @@ export function createPark13Expansion(T,data,{onOwnerCommitted=null,t01Destructi
   // Explicit active bounds keep raycasting and frustum culling correct.
   g.boundingBox=bounds;g.boundingSphere=bounds.getBoundingSphere(new T.Sphere());
  }
- function setDamage(id,value){const o=owners.get(id);if(!o||!Number.isFinite(value))return false;const d=Math.max(0,Math.min(1,value));if(d===o.damage)return true;
+ function setDamage(id,value){const o=owners.get(id);if(!o||!Number.isFinite(value))return false;const d=collapseAtIntegrity(value);if(d===o.damage)return true;
   if(d===0){o.impacts.length=0;fragments.clearOwner(id);}
   rubble.set(o.record,d===1,d);
-  o.damage=d;const h=d===1?.025:o.ruinProfile?1-.12*d:1-.75*d;o.collision.damage=d;o.collision.h=o.record.height*h;
   const height=o.record.height;
-  const deform=(y,x,z)=>o.ruinProfile?t01RuinHeight(y,x,z,height,d,o.ruinProfile,o.impacts[0]):park13DamageHeight(y,x,z,height,d,o.impacts);
+  const localized=d>0&&d<1&&!o.ruinProfile&&o.impacts.length>0;
+  const h=d===1?.025:localized?1:o.ruinProfile?1-.12*d:1-.75*d;
+  o.damage=d;o.collision.damage=d;o.collision.h=height*h;
+  const deform=localized?y=>y:(y,x,z)=>o.ruinProfile?t01RuinHeight(y,x,z,height,d,o.ruinProfile,o.impacts[0]):park13DamageHeight(y,x,z,height,d,o.impacts);
   const breach=buildPark13Breach(T,o,deform),hadBreach=breaches.has(id);
   if(breach){
    prepareBreach(breach);breaches.set(id,breach);
    if(o.ruinProfile){let top=0;for(let i=1;i<breach.positions.length;i+=3)top=Math.max(top,breach.positions[i]);o.collision.h=top;}
-   o.collision.traceBreach=createPark13BreachTracer(breach.positions,VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z);
+   // Keep collision admission on the rendered shell and decks. Schematic
+   // interior partitions are visual and do not add hit owners.
+   o.collision.traceBreach=createPark13BreachTracer(breach.positions.subarray(0,breach.collisionEnd),VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z);
   }else{
    breaches.delete(id);delete o.collision.traceBreach;
   }
@@ -520,14 +533,18 @@ export function createPark13Expansion(T,data,{onOwnerCommitted=null,t01Destructi
   finally{breachBatchDepth--;if(!breachBatchDepth&&breachDirty)syncBreaches();publishPresentation();}
  }
  function restore(){batchDamage(()=>{for(const id of [...changed])setDamage(id,0);fragments.clear();rubble.clear();});}
- function ownerState(id){const o=owners.get(id);if(!o)return null;return {id:o.id,collisionId:o.collision.id,ownerStable:collisionParcels.includes(o.collision),damage:o.damage,collisionDamage:o.collision.damage,height:o.collision.h,proxy:o.damage>=1?'terminal-disabled':o.collision.traceBreach?'breach-triangles':'intact-prism',impacts:o.impacts.length,fragments:fragments.countOwner(id),rubble:rubble.describe(id)};}
+ function ownerState(id){const o=owners.get(id);if(!o)return null;const breach=breaches.get(id);return {id:o.id,collisionId:o.collision.id,ownerStable:collisionParcels.includes(o.collision),damage:o.damage,collisionDamage:o.collision.damage,height:o.collision.h,proxy:o.damage>=1?'terminal-disabled':o.collision.traceBreach?'breach-triangles':'intact-prism',impacts:o.impacts.length,fragments:fragments.countOwner(id),interiorProfile:breach?.profile??null,interiorTriangles:breach?.interiorTriangles??0,missingDeckTriangles:breach?.missingDeckTriangles??0,rubble:rubble.describe(id)};}
  function repairOwner(id){return setDamage(id,0);}
  function inside(r,x,z){let hit=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [a,b]=r[i],[c,e]=r[j];if((b>z)!==(e>z)&&x<(c-a)*(z-b)/(e-b)+a)hit=!hit;}return hit;}
  function targetAt(x,z){if(!Number.isFinite(x)||!Number.isFinite(z))return null;const lx=x-VIEWER_TO_GAME_X,lz=z-VIEWER_TO_GAME_Z;for(const o of owners.values()){if(o.damage>=1)continue;const r=o.record;if(r.polys.some(p=>inside(p[0],lx,lz)&&!p.slice(1).some(h=>inside(h,lx,lz))))return {id:o.id,x,z,y:o.collision.h,damage:o.damage};}return null;}
- function strikeTarget(id,strength,point=null){const o=owners.get(id);if(!o||!Number.isFinite(strength)||strength<=0||o.damage>=1)return false;
-  const budget=Math.min(1-o.damage,.15,strength*.15);
+ function strikeTarget(id,strength,point=null,physicalBudget=null){const o=owners.get(id);if(!o||!Number.isFinite(strength)||strength<=0||o.damage>=1)return false;
+  const budget=Math.min(1-o.damage,physicalBudget??Math.min(.15,strength*.15));
+  if(!Number.isFinite(budget)||budget<=0)return false;
   if(point&&[point.x,point.y,point.z].every(Number.isFinite)){
-   o.impacts.push({x:point.x-VIEWER_TO_GAME_X,y:Math.max(0,Math.min(o.record.height,point.y)),z:point.z-VIEWER_TO_GAME_Z,radius:Math.max(2.5,Math.min(9,Math.max(o.collision.w,o.collision.d)*.32)),budget});
+   const site={x:point.x-VIEWER_TO_GAME_X,y:Math.max(0,Math.min(o.record.height,point.y)),z:point.z-VIEWER_TO_GAME_Z,radius:Math.max(2.5,Math.min(9,Math.max(o.collision.w,o.collision.d)*.32)),budget};
+   const prior=!o.t01&&o.impacts.find(p=>Math.hypot(p.x-site.x,p.y-site.y,p.z-site.z)<=.65);
+   if(prior)prior.budget=Math.min(.8,prior.budget+budget);
+   else o.impacts.push(site);
    if(o.impacts.length>32)o.impacts.shift();
   }
   const applied=setDamage(id,o.damage+budget);
