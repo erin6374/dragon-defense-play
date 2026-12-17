@@ -17,34 +17,35 @@
     }
   ]
 }
-✔ tests\a09-exposed-interiors.mjs (125.8002ms)
+✔ tests\a09-exposed-interiors.mjs (485.3929ms)
 {"checks":25,"passed":true,"scope":"native Three.js adapter lifecycle, no production wiring"}
-✔ tests\a10-interior-visibility.mjs (128.717ms)
-✔ roof and facade pieces start at contact, fall, retain parent and never charge damage (1.8979ms)
-✔ ground and background are distinct (0.2171ms)
-✔ school owner and recursive fragment guard (0.1664ms)
-✔ irregular bowl preserves elliptical aperture and recessed bottom (2.5042ms)
-✔ deterministic deeper profile and single fictional slot (0.9069ms)
-✔ roof and facade retain canonical owner (1.3223ms)
-✔ collapsed owner yields ground, repaired owner yields roof (0.2482ms)
-✔ school and expansion preserve ownership semantics (0.2397ms)
-✔ opposite frontage uses original expanded IDs, positions and canonical collision owners (30.6773ms)
-✔ Park13 staged roof breach keeps remote roof height and drops the struck deck (20.814ms)
-✔ one large direct school contact keeps the separate pre-collapse state (18.2445ms)
-✔ distinct contacts are not spatial duplicates; reset clears telemetry (6.8442ms)
-✔ repair below threshold permits subsequent cool damage dust; absent owners pruned (6.2026ms)
-✔ air intercepts produce no surface rings, opt-out clears stale pools (1.4809ms)
-✔ independent owner masks, repeated stamp and repair lifecycle (7.5051ms)
-✔ owner/contact/piece provenance and deterministic variation (1.4263ms)
-✔ bounded retention favors owners with fewer pieces (0.1817ms)
-✔ glazing threshold precedes masonry and repeated hits open only the struck bay (3.7014ms)
-✔ real structural batches reveal only nearby fitted parts and repair restores them (15.0196ms)
-✔ authoritative partial loss leaves sound structure; collapse requires below 20% integrity (6.1472ms)
-✔ terminal rubble stays bounded through ten collapse and restart cycles (316.0002ms)
-✔ AG projection keeps piece count and owner bounds without editing input (2.7337ms)
-✔ three-storey cafe retains occupied upper levels and faces the opposite curb (0.1369ms)
-✔ stage transitions emit once and preserve owner (0.8087ms)
-✔ school excluded; repaired owner can emit again (0.798ms)
+✔ tests\a10-interior-visibility.mjs (619.1966ms)
+✔ roof and facade pieces start at contact, fall, retain parent and never charge damage (21.0759ms)
+✔ ground and background are distinct (0.2881ms)
+✔ school owner and recursive fragment guard (4.4447ms)
+✔ irregular bowl preserves elliptical aperture and recessed bottom (23.0182ms)
+✔ deterministic deeper profile and single fictional slot (7.7661ms)
+✔ roof and facade retain canonical owner (14.8281ms)
+✔ collapsed owner yields ground, repaired owner yields roof (0.3142ms)
+✔ school and expansion preserve ownership semantics (0.366ms)
+✔ opposite frontage uses original expanded IDs, positions and canonical collision owners (73.8192ms)
+✔ Park13 staged roof breach keeps remote roof height and drops the struck deck (46.6843ms)
+✔ one large direct school contact keeps the separate pre-collapse state (39.2347ms)
+✔ distinct contacts are not spatial duplicates; reset clears telemetry (24.5411ms)
+✔ repair below threshold permits subsequent cool damage dust; absent owners pruned (17.2291ms)
+✔ air intercepts produce no surface rings, opt-out clears stale pools (4.4992ms)
+✔ independent owner masks, repeated stamp and repair lifecycle (78.8178ms)
+✔ owner/contact/piece provenance and deterministic variation (9.0754ms)
+✔ bounded retention favors owners with fewer pieces (0.2622ms)
+✔ glazing threshold precedes masonry and repeated hits open only the struck bay (7.5905ms)
+✔ real structural batches reveal only nearby fitted parts and repair restores them (39.5271ms)
+✔ authoritative partial loss leaves sound structure; collapse requires below 20% integrity (30.4907ms)
+✔ terminal rubble stays bounded through ten collapse and restart cycles (760.1822ms)
+✔ AG projection keeps piece count and owner bounds without editing input (6.8189ms)
+✔ three-storey cafe retains occupied upper levels and faces the opposite curb (0.2811ms)
+✔ the surveyed pump canopy never generates occupied floors, enclosing walls or furnishings (4.6569ms)
+✔ stage transitions emit once and preserve owner (4.5824ms)
+✔ school excluded; repaired owner can emit again (0.9452ms)
 PARK13_SURFACE_AUDIT {"surfaceChecks":326880,"conflicts":[]}
 PARK13_REAR_TIES {"ties":5,"maxRearOffset":0.6454168675113579,"rearTieArea":788.9516170286831,"provisional":true}
 PARK13_LEGACY_AXIS {"axes":3,"removedArea":819.4574000000011,"preservesOutside":true}
@@ -66,17 +67,17 @@ PARK13_FRAGMENT_POOL {"bounded":32,"motion":true,"expired":true,"repairCleared":
 PARK13_LEGACY_SEAMS {"probes":366,"pieces":1387,"maxAreaError":1.8189894035458565e-12,"maxOverlap":5.41419721896593e-13}
 PARK13_SOURCE_AUDIT {"checks":33825,"baseline":122,"stats":{"source":"8c101b70d6771ac50a0a9f7dc70af6696ff94f9e","buildings":165,"volumes":330,"details":2921,"components":3251,"triangles":48556,"architectureDrawObjects":80,"surfaceDrawObjects":4,"roadMarkings":224,"markingDrawObjects":1,"realmCounts":{"roads":343,"sidewalks":686,"pedestrianPaths":51,"campusSurfaces":78},"held":1,"damageable":false,"parcelDamagePrototype":true,"localizedDamage":true,"fragments":{"active":0,"capacity":256,"spawned":0,"evicted":0,"drawObjects":0},"rubble":{"owners":0,"pieces":0,"capacity":72,"allocatedInstances":144,"drawObjects":0,"triangles":0,"collisionBodies":0},"breached":0,"breachDrawObjects":0,"breachRebuilds":0,"breachAllocations":0,"breachCapacityVertices":0,"breachNormalTriangles":0,"breachTriangles":0,"removedTriangles":0,"interiorTriangles":0,"clippedDetails":0,"reliefRemovedTriangles":0,"impactSites":0,"damaged":0,"visible":true},"bounds":{"min":[-446.7600146484375,-0.3799999952316284,-190.94],"max":[632.8923596191406,22.470400620251894,-17.910760345458986]}}
 PARK13_RELIEF_BREACH {"openingClear":true,"unaffectedPanelPreserved":true,"removed":126,"reliefRemoved":412}
-✔ tests\park13-integration-audit.mjs (1117.0256ms)
+✔ tests\park13-integration-audit.mjs (2754.6774ms)
 Legacy damage native budgets, monotonic terminal and 30300 structural limits passed
-✔ tests\preview13-legacy-damage.mjs (94.0662ms)
+✔ tests\preview13-legacy-damage.mjs (515.8434ms)
 T01_NATIVE {"checks":2186,"report":[{"id":"park13-1012856","type":"rowhouse","levels":2,"parts":14,"rubble":54,"zones":1,"maxY":1.300763386488771},{"id":"park13-1025843","type":"rowhouse","levels":2,"parts":14,"rubble":54,"zones":1,"maxY":1.2295636775734555},{"id":"park13-1026029","type":"rowhouse","levels":2,"parts":14,"rubble":54,"zones":1,"maxY":1.2377246751688606},{"id":"park13-1000689","type":"rowhouse","levels":3,"parts":21,"rubble":54,"zones":1,"maxY":1.370919382581888},{"id":"park13-1000729","type":"rowhouse","levels":3,"parts":21,"rubble":54,"zones":1,"maxY":1.3545482577200139},{"id":"park13-1000690","type":"rowhouse","levels":3,"parts":21,"rubble":54,"zones":1,"maxY":1.3894331583468524},{"id":"park13-1000728","type":"compact-block","levels":3,"parts":21,"rubble":81,"zones":1,"maxY":2.0004943053669484},{"id":"park13-1006625","type":"compact-block","levels":3,"parts":21,"rubble":81,"zones":1,"maxY":2.01170045975253},{"id":"park13-1006626","type":"compact-block","levels":3,"parts":21,"rubble":81,"zones":1,"maxY":1.9535849023524672},{"id":"park13-1502953","type":"compact-block","levels":2,"parts":14,"rubble":81,"zones":1,"maxY":1.9241252207701096},{"id":"park13-1003184","type":"campus","levels":4,"parts":28,"rubble":336,"zones":3,"maxY":4.249091500425851},{"id":"park13-1007541","type":"campus","levels":5,"parts":35,"rubble":336,"zones":3,"maxY":4.466791271460466},{"id":"park13-1000688","type":"rowhouse","levels":3,"parts":21,"rubble":54,"zones":1,"maxY":1.3611012899045527},{"id":"park13-1003376","type":"rowhouse","levels":3,"parts":21,"rubble":54,"zones":1,"maxY":1.371796629154058},{"id":"park13-1003172","type":"rowhouse","levels":3,"parts":21,"rubble":54,"zones":1,"maxY":1.3923514133758659},{"id":"park13-1000761","type":"rowhouse","levels":3,"parts":21,"rubble":54,"zones":1,"maxY":1.3186008940112592},{"id":"park13-1002290","type":"rowhouse","levels":3,"parts":21,"rubble":54,"zones":1,"maxY":1.3365980062141827},{"id":"park13-1000710","type":"rowhouse","levels":3,"parts":21,"rubble":54,"zones":1,"maxY":1.294028277979633},{"id":"park13-1000691","type":"rowhouse","levels":3,"parts":21,"rubble":54,"zones":1,"maxY":1.3638643221494833},{"id":"park13-1000671","type":"rowhouse","levels":3,"parts":21,"rubble":54,"zones":1,"maxY":1.3319250014559925},{"id":"park13-1525356","type":"rowhouse","levels":3,"parts":21,"rubble":54,"zones":1,"maxY":1.3257193380260655},{"id":"park13-1000916","type":"compact-block","levels":3,"parts":21,"rubble":81,"zones":1,"maxY":2.2157470680424667},{"id":"park13-1053426","type":"compact-block","levels":3,"parts":21,"rubble":81,"zones":1,"maxY":1.9870094917939978},{"id":"park13-1002344","type":"campus","levels":5,"parts":35,"rubble":336,"zones":3,"maxY":3.7903604917055516}],"roads":367,"rubbleCap":2304,"interiorCap":840}
-✔ tests\t01-destruction.mjs (246.8678ms)
-ℹ tests 30
+✔ tests\t01-destruction.mjs (936.9102ms)
+ℹ tests 31
 ℹ suites 0
-ℹ pass 30
+ℹ pass 31
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1210.1962
+ℹ duration_ms 2890.1075
 

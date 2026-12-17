@@ -1,10 +1,11 @@
 diff --git a/src/rendering/opposite-frontage-destruction.js b/src/rendering/opposite-frontage-destruction.js
 new file mode 100644
-index 0000000..d1baafc
+index 0000000..8e97172
 --- /dev/null
 +++ b/src/rendering/opposite-frontage-destruction.js
-@@ -0,0 +1,85 @@
-+import {createSectorTemplateBucket,populateBuildingTemplates,makeInstancedBatch} from './expanded-neighborhood-layers.js';
+@@ -0,0 +1,109 @@
++import {mergeColoredGeometries} from './expanded-architecture-shell.js';
++import {buildNeighborhoodLandmarksV2,isLandmarkCandidateV2,createSectorTemplateBucket,populateBuildingTemplates,makeInstancedBatch} from './expanded-neighborhood-layers.js';
 +import * as THREE from 'three';
 +import { binAliases, closedRing, EXPANDED_OFFSET, footprintBox } from '../simulation/expanded-architecture-intake.js';
 +import { createViewerCityModels } from './viewer-city-models.js';
@@ -70,6 +71,29 @@ index 0000000..d1baafc
 +// Caller supplies the existing materials, unit box and neighborhood helpers.
 +// Never emit these transforms a second time into the static sector.
 +export function addFrontageDetails(model,record,bank,unitBox,helpers){
++ if(isLandmarkCandidateV2(record)){
++  // Retain the source landmark generator, including signs and stained glass.
++  // Its output belongs to this parcel instead of the shared corridor group.
++  const group=new THREE.Group();
++  const landmark=buildNeighborhoodLandmarksV2(THREE,group,[record],{
++   ...helpers,makeBatch:makeInstancedBatch,mergeColoredGeometries,
++   mats:{marqueeGlowMat:bank.marqueeGlowMat},corridorFade:true
++  });
++  const batches=[...group.children];
++  const panes=new Set(["landmarks-glass","landmarks-glass-lit","landmarks-stained-glass"]);
++  for(const mesh of batches)mesh.userData.parcelGlazing=panes.has(mesh.name);
++  model.add(group);
++  let disposed=false;
++  return {batches,setNight:landmark.setNight,dispose(){
++   if(disposed)return;
++   disposed=true;model.remove(group);
++   for(const mesh of batches){
++    if(mesh.isInstancedMesh)mesh.dispose();
++    else mesh.geometry?.dispose();
++   }
++   landmark.dispose();batches.length=0;
++  }};
++ }
 + const bucket=createSectorTemplateBucket(record.id,0,0,0,0,true);
 + populateBuildingTemplates(record,bucket,helpers);
 + const batches=[
@@ -524,7 +548,7 @@ index fd08ec8..f1bce88 100644
   return {mesh,spawn,update,clear,countOwner,clearOwner,stats:()=>({active:count,capacity,spawned,evicted,drawObjects:count?1:0})};
  }
 diff --git a/src/rendering/structural-city.js b/src/rendering/structural-city.js
-index a392af8..e38a772 100644
+index a392af8..f207de0 100644
 --- a/src/rendering/structural-city.js
 +++ b/src/rendering/structural-city.js
 @@ -1,3 +1,4 @@
@@ -541,7 +565,7 @@ index a392af8..e38a772 100644
    if(o.school)b.layer='school';
    else if(o.background)b.layer=(o.z<-95?'backFar':o.z<-63?'backMid':'backNear');
    else b.layer='front';
-@@ -122,41 +123,57 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -122,41 +123,68 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    if(o.viewerParcel){
     b.structuralDetached=0;
     b.hideIntactGeometry=true;
@@ -575,6 +599,17 @@ index a392af8..e38a772 100644
 -      const depth=b.d*.88/depthBays;
 -      addPart(b,'wall','brick',x,y+b.floorHeight/2,b.z+(bay-(depthBays-1)/2)*depth,thick,b.floorHeight,depth,floor);
 +
++   if(b.interiorProfile.kind==='open-canopy'){
++    // Pass 16 places three pump supports below an elevated roof, with
++    // no enclosing walls. Keep the source parcel as collision authority.
++    const eave=5.25;
++    for(const u of [-.36,0,.36])
++     addPart(b,'column','concrete',b.x+u*b.w,eave/2,b.front-2.8,.50,eave+.12,.56);
++    for(const {x,z,w,d} of cells)addPart(b,'roof','roof',x,eave+.235,z,w,.55,d);
++    b.slabs=[];
++    b.structuralParts=b.parts.filter(p=>p.type!=='foundation');
++    return b;
++   }
 +   // Locate each vertical panel on its actual elevation, including setbacks.
 +   // Split tall halls vertically without adding fictitious occupied floors.
 +   const panels=[];
@@ -627,7 +662,7 @@ index a392af8..e38a772 100644
     // Church naves and assembly halls use an open volume, not a stack of
     // residential floors. Their seating and furnishings are non-structural.
     for(const p of interiorFurnishings(b,b.interiorProfile)){
-@@ -373,7 +390,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -373,7 +401,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    if(track&&finalized)dirtyPresentation?.add(p);
    const {mesh,broken}=p.bucket;
    const detached=p.state==='falling'||p.state==='settled';
@@ -636,7 +671,7 @@ index a392af8..e38a772 100644
    const hidden=p.building.hideIntactGeometry&&!detached&&((p.building.viewerParcel&&!exposedInterior)||(!p.building.viewerParcel&&['wall','facade','column','foundation','roof','frame','window'].includes(p.type)));
    const attached=p.state==='attached'&&!hidden;
    if(attached||detached){
-@@ -414,14 +431,18 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -414,14 +442,18 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    return true;
   }
   function exposeInterior(b,point,radius){
@@ -659,7 +694,7 @@ index a392af8..e38a772 100644
    }
    return added;
   }
-@@ -455,13 +476,13 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -455,13 +487,13 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
     );
    }else{
     const dx=p.position.x-origin.x,dz=p.position.z-origin.z;
@@ -675,7 +710,7 @@ index a392af8..e38a772 100644
     p.velocity.y+=(Math.random()*2.2+0.8)*power;
    }
    if(moving.size>=220){p.state='removed';write(p);return 1;}
-@@ -481,6 +502,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -481,6 +513,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   }
   function impact(b,point,radius=5,strength=1,{budget=null}={}){
    if(!b||b.damage>=1)return 0;let removed=0;
@@ -683,7 +718,7 @@ index a392af8..e38a772 100644
    if(b.viewerParcel){const amount=budget===null?Math.min(.15,Math.max(0,strength)*.10):Math.max(0,Number.isFinite(budget)?budget:0);if(amount>0)commitViewerDamage(b,b.damage+amount);if(b.damage>=1)return 1;}
    const origin = (point?.isVector3 || typeof point?.clone === 'function') ? point : new THREE.Vector3(point?.x||0, point?.y||0, point?.z||0);
    const resistance=b.school?14.0:3.8;
-@@ -497,10 +519,10 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -497,10 +530,10 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
     // Localized physics: roof crumples if hit directly near roof height;
     // lower/mid hits leave roof intact overhead!
     if(isTopRoof && !isRoofHit && isLowerHit) continue;
@@ -696,7 +731,7 @@ index a392af8..e38a772 100644
       removed += detach(p, origin, strength, true);
     }
    }
-@@ -510,7 +532,10 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -510,7 +543,10 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    // Pressure changes can also trigger a previously weakened structure.
    scheduleSupport(b);
    dustBurst(origin,Math.min(3,radius*.3));
@@ -708,7 +743,7 @@ index a392af8..e38a772 100644
    return removed;
   }
   function forceDamage(b,value){
-@@ -527,7 +552,15 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -527,7 +563,15 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    // windows; otherwise they can remain suspended after the shell disappears.
    if(target>=1){
     if(b.fullCollapseReconciled)return;
@@ -725,7 +760,7 @@ index a392af8..e38a772 100644
     b.fullCollapseReconciled=true;
     return;
    }
-@@ -599,10 +632,11 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -599,10 +643,11 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
     }
     if(b.fullCollapseReconciled||(!pendingFailure&&revision===b.supportRevision))supportWork.delete(b);
    }
@@ -740,7 +775,7 @@ index a392af8..e38a772 100644
    }
    // Sleeping rubble remains visible, but never enters the physics loop again.
    // Pool slots can be reused by new fragments without accumulating stale keys.
-@@ -618,7 +652,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -618,7 +663,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    dustMesh.instanceMatrix.needsUpdate=true;
    for(const b of buildings){
     b.damage=0;b.pressure=0;b.collapseClock=0;b.supportRevision=0;b.fullCollapseReconciled=false;
@@ -749,7 +784,7 @@ index a392af8..e38a772 100644
     b.fireDamage=0;b.radiantHeat=0;b.nextFireDamageAt=0;b.fireCollapsed=false;b.roofBreached=false;
    }
    const rewritten=dirtyPresentation?.size??parts.length;
-@@ -626,7 +660,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
+@@ -626,7 +671,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    // written since the last restore can have stale presentation data.
    for(const p of parts){
     const refresh=!dirtyPresentation||dirtyPresentation.has(p);
@@ -759,7 +794,7 @@ index a392af8..e38a772 100644
     p.state='attached';p.health=p.initialHealth;p.age=0;p.spin.set(0,0,0);
     p.position.copy(p.original.position);p.rotation.copy(p.original.rotation);p.velocity.set(0,0,0);
 diff --git a/src/rendering/viewer-building-fit.js b/src/rendering/viewer-building-fit.js
-index 8498037..6fb708e 100644
+index 8498037..fb48f39 100644
 --- a/src/rendering/viewer-building-fit.js
 +++ b/src/rendering/viewer-building-fit.js
 @@ -5,6 +5,14 @@ import { renderBereanRose } from '../../broad-street/landmark-fidelity-21.mjs';
@@ -792,13 +827,13 @@ index 8498037..6fb708e 100644
        geo.setAttribute('color',new THREE.BufferAttribute(color,3));
 +      if(parcelGlazing){
 +        const glazing=new Uint8Array(geo.attributes.position.count);
-+        if(material.userData.parcelGlazing===true||viewerGlazingColors.has(material.color.getHex()))glazing.fill(1);
++        if(object.userData.parcelGlazing===true||material.userData.parcelGlazing===true||viewerGlazingColors.has(material.color.getHex()))glazing.fill(1);
 +        geo.setAttribute('parcelGlazing',new THREE.BufferAttribute(glazing,1));
 +      }
        geometries.push(geo);
      }
      group.remove(object);
-@@ -64,7 +77,12 @@ export function makeViewerBuilding(target) {
+@@ -64,7 +77,18 @@ export function makeViewerBuilding(target) {
      const offset=(13.5+1.78)*Math.SQRT1_2;
      renderBereanRose(THREE,model,{x:row.x+offset,y:9.9,z:row.front-16.1+offset,angle:Math.PI/4});
    }
@@ -807,6 +842,12 @@ index 8498037..6fb708e 100644
 +    if(node.isMesh&&(viewerGlazingColors.has(node.material?.color?.getHex())||
 +       node.parent?.userData.bsvFeature==='berean-five-pointed-rose'&&node.geometry.type==='CircleGeometry'))
 +      node.userData.parcelGlazing=true;
++  });
++  // The authored 2255 window inserts and Pass 16 arch infill use
++  // owner-specific colors. Avoid interpreting other dark trim as glass.
++  const paneColors={'3000691':[0x617b85,0x4c5350,0x263a43],'1051327':[0x2a3433]}[target.id];
++  if(paneColors)model.traverse(m=>{
++    if(paneColors.includes(m.material?.color?.getHex()))m.userData.parcelGlazing=true;
 +  });
 +  batchOpaqueRelief(model,{parcelGlazing:true});
    model.position.set(VIEWER_TO_GAME_X,0,VIEWER_TO_GAME_Z);
@@ -909,16 +950,19 @@ index 0000000..e524920
 + return true;
 +}
 diff --git a/src/simulation/interior-profiles.js b/src/simulation/interior-profiles.js
-index d751119..7512864 100644
+index d751119..a6a7581 100644
 --- a/src/simulation/interior-profiles.js
 +++ b/src/simulation/interior-profiles.js
-@@ -3,17 +3,21 @@
+@@ -3,27 +3,34 @@
  const CHURCH_IDS=new Set(['1005656','1000951']);
  const RETAIL_IDS=new Set(['1003022','1073318']);
  export function interiorProfile(b){
 - const id=String(b.id??''),name=String(b.name??'').toLowerCase();
 + const id=String(b.id??''),name=[b.name,b.sourceRow?.title,b.sourceRow?.name].filter(Boolean).join(' ').toLowerCase();
   const stories=Math.max(1,b.stories||Math.round(b.h/3)||1);
++ if(id==='1009021')return {kind:'open-canopy',stories:1,approximate:true};
++ if(id==='1079073')return {kind:'service-garage',stories:1,approximate:true};
++ if(id==='1051327')return {kind:'institutional',stories:1,approximate:true};
   if(b.school||id==='1003073')return {kind:'school-source',stories,approximate:null,requiresSourceVerification:true};
   if(CHURCH_IDS.has(id)||/church|chapel|cathedral|sanctuary/.test(name))return {kind:'worship',stories:1,approximate:true};
   if(/mitten hall|auditorium|theat(er|re)|performance hall|concert hall/.test(name))return {kind:'assembly',stories:1,approximate:true};
@@ -936,7 +980,10 @@ index d751119..7512864 100644
   return {kind:'generic',stories,approximate:true};
  }
  // Low-poly furnishings are created only for compatible footprint locations.
-@@ -23,7 +27,7 @@ export function interiorFurnishings(b,profile){
+ // Return descriptors in world coordinates for existing instanced batches.
+ export function interiorFurnishings(b,profile){
+- if(profile.kind==='school-source'||b.w<2.6||b.d<3)return [];
++ if(['open-canopy','service-garage','school-source'].includes(profile.kind)||b.w<2.6||b.d<3)return [];
   const pieces=[],w=b.w,d=b.d,stories=profile.stories,sh=b.h/stories;
   const add=(floor,type,mat,x,z,sx,sy,sz,base=0)=>{
    if(sx<.12||sy<.1||sz<.12)return;
@@ -945,7 +992,7 @@ index d751119..7512864 100644
   };
   if(profile.kind==='worship'||profile.kind==='assembly'){
    const church=profile.kind==='worship',seatW=Math.min(4.8,w*.31),rows=Math.max(2,Math.min(7,Math.floor(d/2.2)));
-@@ -37,14 +41,25 @@ export function interiorFurnishings(b,profile){
+@@ -37,14 +44,25 @@ export function interiorFurnishings(b,profile){
    return pieces;
   }
   for(let f=0;f<stories;f++){
