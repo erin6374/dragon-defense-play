@@ -1,0 +1,19 @@
+✔ Wave 17 threshold cascade uses actual transaction with unique deterministic ancestry (2.698077ms)
+✔ capacity retains lethal player input and credits exactly once on retry (1.804219ms)
+✔ failed detached mesh admission rolls back all objects and retains original contact (0.616523ms)
+✔ overflow retains detached source position and ordering after contact disappears (1.833063ms)
+✔ pair accepted once while pending; no score for physical retirement (0.40045ms)
+✔ two simultaneous boss retirements pay each input but award finale powerups once (0.48762ms)
+✔ surface impact damage is deferred until admission and zero player credit (0.508441ms)
+✔ school shield spent once only on committed surface contact (0.351907ms)
+✔ pause and reset clear pending and overflow without credit (0.33433ms)
+✔ pending lethal damage suppresses additional effective hits and attribution (0.389873ms)
+✔ actual host call sites route finale boss pathways before legacy mutation (1.517591ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.946591
