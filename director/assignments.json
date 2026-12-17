@@ -5376,6 +5376,25 @@
           "assignment": 7799101580
         },
         "policy": "Full existing isolated destruction scope only; AG retains sole E08 integration writer; DD04/DD-INFRA/DD20 unchanged. Verify actual session identity, prior cessation, exact base and exclusive scope. No automatic activation, competing claim, old branch edits, public promotion, canonical write or merge."
+      },
+      "e08_owner_away_parallel_sprint_20261217": {
+        "status": "Owner requested extended work while playtesting/away; staged for manual dispatch to existing sessions",
+        "receipt": 7812430917,
+        "frozen_playtest": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a",
+        "antigravity": {
+          "session": "c1467e4d-f270-493d-a64c-921d81ca262a",
+          "branch": "work/evaluation08-ag-rtx3060-corrective",
+          "head": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a",
+          "scope": "True 17-wave progression/telemetry, fix actual gameplay regressions, RTX3060 performance and video/audio, selective compatible DD06 host intake and exact successor package; optional preserved environment assets after critical gates"
+        },
+        "dd06": {
+          "session": "01a28306-2b8d-7370-9b94-6e29c0210931",
+          "claim": 7540497774,
+          "branch": "work/evaluation08-dd06-codex-destruction",
+          "head": "cf766067ae2d4d038de401624680b89ee7a50bc4",
+          "scope": "Early exact tested patch/evidence handoff, full foreground coverage audit, type-specific progressive architectural destruction, persistent volume-aware rubble adapters, repair/reset, budgets and browser evidence; isolated source only"
+        },
+        "policy": "Existing AG integration exclusivity and DD06 isolated ownership; DD04 claim unchanged, DD-INFRA and DD20 existing scopes, no reserve activation. Continue successive unblocked milestones, publish tested source; no implied runtime, no promotion or replacement of owner's playtest. Full assignments #7812430917; review after owner returns."
       }
     }
   },
