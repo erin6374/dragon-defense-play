@@ -19,6 +19,8 @@ from urllib.parse import urlencode
 
 from artifacts import archive_members, copy_member, inventory_check, package_check, read_member_json
 from benchmark import VIDEO_FORMATS, video_metadata
+from e08_intake import inspect_intake, run_probe
+from e08_media import inspect_video
 from e08_review import CHAPTERS, analyze, compare, metrics
 from observation import SHA, Hold, require_git, strict_json
 
@@ -52,8 +54,9 @@ def verify_checkout(checkout, source):
         raise Hold("Package verification requires a clean read-only checkout at the exact source SHA")
 
 
-def check_game_archive(package, checkout, expected, root=None):
+def check_game_archive(package, checkout, expected, root=None, diagnose=False):
     tracked = set(require_git(checkout, "ls-files", "-z").split("\0"))
+    differences = {"line_endings_only": [], "content": [], "not_in_checkout": []}
     with package.open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != expected["archive_sha256"]:
             raise Hold("Package changed after the provenance check")
@@ -64,13 +67,29 @@ def check_game_archive(package, checkout, expected, root=None):
             manifest_data, _ = read_member_json(archive, members, manifest)
             for name, declared in manifest_data["files"].items():
                 path = checkout / name
-                if name not in tracked or path.is_symlink() or not path.is_file() or fingerprint(path) != declared:
+                if name not in tracked or path.is_symlink() or not path.is_file():
+                    kind = "not_in_checkout"
+                elif fingerprint(path) == declared:
+                    continue
+                elif diagnose and declared["bytes"] < 16 * 1024 * 1024:
+                    raw = archive.read(members[prefix + name])
+                    kind = ("line_endings_only" if b"\0" not in raw and raw.replace(b"\r\n", b"\n") == path.read_bytes()
+                            else "content")
+                else:
+                    kind = "content"
+                if not diagnose:
                     raise Hold(f"Game ZIP runtime bytes differ from the pinned source: {name}")
+                differences[kind].append(name)
             for name, entry in members.items():
                 if root is not None:
                     destination = root / name.removeprefix(prefix)
                     destination.parent.mkdir(parents=True, exist_ok=True)
                     copy_member(archive, entry, destination)
+            if diagnose:
+                count = sum(len(paths) for paths in differences.values())
+                return {"byte_exact": not count, "source_files_verified": len(manifest_data["files"]) - count,
+                        "difference_counts": {key: len(value) for key, value in differences.items()},
+                        "differences": differences}
             return len(manifest_data["files"])
 
 
@@ -144,6 +163,14 @@ def summarize(folders, packages):
             "accepted": review["accepted"] and video_error is None,
             "observed_waves": review["observed_waves"],
             "observed_chapters": review["observed_chapters"],
+            "timing": review["timing"],
+            "observed_encounters": {wave: entry["observed"] for wave, entry in review["encounters"].items()
+                                    if entry["observed"]},
+            "rescue": {wave: entry for wave, entry in review["rescue"].items() if entry["seen_ids"]},
+            "military_stations_x": sorted({unit["x"] for sample in samples
+                                           for unit in sample.get("military_units", [])}),
+            "drone_variants": sorted({drone["variant"] for sample in samples
+                                      for drone in sample.get("drone_states", []) if drone.get("variant")}),
             "opening_finale": {key: review["finale"][key] for key in
                                ("opening_storm_verified", "boss_meteors_peak", "powerups_seen",
                                 "satellites_initial_observed", "finale_objectives_cleared")},
@@ -268,6 +295,7 @@ def cli():
         command.add_argument("--source", required=True)
         command.add_argument("--package", required=True, type=Path)
     package.add_argument("--checkout", required=True, type=Path)
+    package.add_argument("--diagnose", action="store_true", help="report CRLF-only and other mismatches without accepting them")
     review.add_argument("report", type=Path)
     run.add_argument("--checkout", required=True, type=Path)
     run.add_argument("--out", type=Path, required=True, help="new output directory")
@@ -292,6 +320,23 @@ def cli():
     summary = commands.add_parser("summarize", help="produce a short machine-readable rollup of local browser runs")
     summary.add_argument("--pin", nargs=2, action="append", required=True, metavar=("SOURCE", "PACKAGE"))
     summary.add_argument("inputs", nargs="+", type=Path)
+    media = commands.add_parser("media", help="decode existing video and audit timings, chapter coverage and audio")
+    media.add_argument("video", type=Path)
+    media.add_argument("--report", type=Path)
+    media.add_argument("--source")
+    media.add_argument("--sha256")
+    media.add_argument("--fps", type=float)
+    media.add_argument("--min-seconds", type=float)
+    media.add_argument("--require-audio", action="store_true")
+    finale = commands.add_parser("finale-probe", help="exercise the exact candidate victory decision in isolation")
+    finale.add_argument("--checkout", type=Path, required=True)
+    finale.add_argument("--source", required=True)
+    intake = commands.add_parser("dd06-intake", help="check isolated destruction coverage and patch compatibility")
+    intake.add_argument("--checkout", type=Path, required=True, help="read-only game candidate")
+    intake.add_argument("--source", required=True)
+    intake.add_argument("--specialist", type=Path, required=True)
+    intake.add_argument("--specialist-source", required=True)
+    intake.add_argument("--patch-base", required=True)
     args = parser.parse_args()
     try:
         if args.command in ("run", "review", "package"):
@@ -309,14 +354,36 @@ def cli():
             else:
                 checkout = args.checkout.resolve()
                 verify_checkout(checkout, args.source)
-                result = {**expected, "source_files_verified": check_game_archive(args.package, checkout, expected)}
-                code = 0
+                checked = check_game_archive(args.package, checkout, expected, diagnose=args.diagnose)
+                result = {**expected, **checked} if args.diagnose else {**expected, "source_files_verified": checked}
+                code = int(result.get("byte_exact") is False)
         elif args.command == "compare":
             result = compare(read_report(args.left), read_report(args.right), args.kind)
             code = int(not result["valid"])
         elif args.command == "bundle":
             result = make_evidence(args.out, args.inputs)
             code = 0
+        elif args.command in ("finale-probe", "dd06-intake"):
+            if not SHA.fullmatch(args.source):
+                raise Hold("Pin the exact candidate source SHA")
+            checkout = args.checkout.resolve()
+            verify_checkout(checkout, args.source)
+            if args.command == "finale-probe":
+                result = {"source_sha": args.source, **run_probe(checkout, "e08-finale-probe.mjs")}
+                code = int(not result["complete_objective_gate"])
+            else:
+                if not SHA.fullmatch(args.specialist_source) or not SHA.fullmatch(args.patch_base):
+                    raise Hold("Pin the exact specialist HEAD and patch base")
+                specialist = args.specialist.resolve()
+                verify_checkout(specialist, args.specialist_source)
+                result = inspect_intake(checkout, args.source, specialist, args.specialist_source, args.patch_base)
+                code = int(not result["reviewable_for_host_intake"])
+        elif args.command == "media":
+            if args.source and not SHA.fullmatch(args.source):
+                raise Hold("Pin the exact 40-character source SHA")
+            result = inspect_video(args.video, read_report(args.report) if args.report else {}, args.sha256,
+                                   args.fps, args.min_seconds, args.require_audio, args.source)
+            code = int(not result["passed"])
         else:
             packages = {}
             for source, package in args.pin:

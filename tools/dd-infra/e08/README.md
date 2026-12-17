@@ -38,3 +38,33 @@ The [cloud run summary](evidence/run-summary.json), [strategy comparison](eviden
 [recording comparison](evidence/recording-off-vs-on.json) and [evidence index](evidence/evidence-index.json)
 record the focused Evaluation08 tests. The matched Wave 1 cases observed about half a second of
 game time across roughly 49 wall-clock seconds under Chromium SwiftShader.
+
+## Extended candidate audit
+
+`review` now requires advancing game time, sampled recovery at wave boundaries,
+actual boarding before rescue retirement, and destruction credited to the player
+after the same target was seen alive. The `de9f1626` contract uses police drones
+in Waves 6–12, military drones in Waves 13–17, and dreadnoughts in the finale.
+The browser observer records drone variants, military positions, wingover and
+anti-stationary state, and fragment ancestry/vertical velocity when observable.
+
+```bash
+python3 -B "$tool" package --diagnose --checkout "$source_checkout" --source "$source_sha" --package "$owner_zip"
+python3 -B "$tool" finale-probe --checkout "$source_checkout" --source "$source_sha"
+python3 -B "$tool" media "$clip" --report "$producer_report" --source "$source_sha" --fps 30 --require-audio
+python3 -B "$tool" dd06-intake --checkout "$source_checkout" --source "$source_sha" \
+  --specialist "$dd06_checkout" --specialist-source "$dd06_sha" --patch-base "$dd06_patch_base"
+```
+
+`package --diagnose` reports line-ending-only differences and retains a failing
+byte match. `media` fully decodes the file, checks audio and chapter windows,
+and measures presentation gaps. Estimated frame slots come from video timestamps.
+Native dropped-frame counters require capture telemetry. A playable WebM without
+a duration header can be timed from frames and is flagged separately.
+
+`finale-probe` evaluates the pinned candidate's actual victory function with
+controlled inputs. `dd06-intake` compares runtime blob IDs, runs
+`git apply --check`, and measures the isolated owner matrix, staged collapse,
+repair and pool limits. Both probes use controlled inputs and leave the
+candidate checkout read-only. The opposite-frontage matrix records eligibility
+and controlled roof contacts, with host admission still tracked separately.

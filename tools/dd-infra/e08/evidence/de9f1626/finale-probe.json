@@ -1,0 +1,44 @@
+{
+  "source_sha": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a",
+  "method": "assisted-candidate-function-isolation",
+  "file": "src/game.js",
+  "line": 6671,
+  "cases": [
+    {
+      "satellitesDown": false,
+      "bossDefeated": true,
+      "threats": 0,
+      "liveCraft": 0,
+      "victory_called": false
+    },
+    {
+      "satellitesDown": true,
+      "bossDefeated": true,
+      "threats": 1,
+      "liveCraft": 0,
+      "victory_called": false
+    },
+    {
+      "satellitesDown": true,
+      "bossDefeated": true,
+      "threats": 0,
+      "liveCraft": 4,
+      "victory_called": true
+    },
+    {
+      "satellitesDown": true,
+      "bossDefeated": false,
+      "threats": 0,
+      "liveCraft": 0,
+      "victory_called": true
+    },
+    {
+      "satellitesDown": true,
+      "bossDefeated": true,
+      "threats": 0,
+      "liveCraft": 0,
+      "victory_called": true
+    }
+  ],
+  "complete_objective_gate": false
+}

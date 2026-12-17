@@ -57,15 +57,19 @@ function observe({ drain, aim }) {
   const stats = qa.orbitalStats?.();
   const drones = qa.policeDrones?.();
   const gunships = qa.gunships?.();
+  const military = qa.militaryCounts?.();
   const aircraft = qa.simulationDetails?.().helicopters || [];
   const fleet = qa.evacuationStats?.().fleet ?? null;
   const background = qa.backgroundBattle?.();
+  const groundUnits = window.__DD_SCENE.children.filter(node =>
+    node.visible && ['m1-tank', 'advanced-tank', 'mobile-rocket-launcher'].includes(node.userData.vehicleVariant));
   const meteors = s.meteors.filter(item => !item.grounded && item.hp > 0);
-  const actors = theater ? [...theater.satellites, ...theater.orbitalCraft] : [];
-  const orbital = actors.map(actor => ({
+  const satellites = theater?.satellites ?? [];
+  const actors = [...satellites, ...theater?.orbitalCraft ?? []];
+  const orbital = actors.map((actor, index) => ({
     id: String(actor.id ?? actor.root.id),
-    role: actor.kind === 'rocket-vehicle' ? 'booster'
-      : actor.kind === 'spacecraft-gunship' ? 'orbital-gunship' : 'satellite',
+    role: index < satellites.length ? 'satellite'
+      : ({ 'rocket-vehicle': 'booster', 'spacecraft-gunship': 'orbital-gunship' }[actor.kind] ?? actor.kind),
     alive: !actor.destroyed && actor.root.visible && theater.group.visible,
     destroyed: actor.destroyed,
     // Attribution is optional telemetry. A destroyed asset alone proves no cause.
@@ -77,6 +81,7 @@ function observe({ drain, aim }) {
     ...drones?.states?.map(row => ({ kind: 'drone', id: String(row.id), x: row.x })) || [],
     ...gunships?.units?.map(row => ({ kind: 'gunship', id: String(row.id), x: row.x })) || [],
     ...qa.getCars().map(car => ({ kind: 'vehicle', id: String(car.root.id), x: car.root.position.x })),
+    ...groundUnits.map(node => ({ kind: 'military-ground', id: String(node.id), x: node.position.x })),
     ...fleet?.aircraft?.filter(row => row.flight?.departure?.visible).map(row => ({
       kind: row.role, id: String(row.id), x: row.flight.chopperPos[0],
     })) || [],
@@ -125,11 +130,18 @@ function observe({ drain, aim }) {
   const overlay = document.querySelector('#overlay');
   const cinematic = document.querySelector('#cinematic-player');
   const intercepts = qa.combatEvidence?.().intercepts;
+  const flight = qa.dd03FlightFire?.();
+  const liveDrones = drones?.states?.filter(row => row.state !== 'crashed') ?? [];
   return {
     sample: {
       wave: s.wave, game_t: s.elapsed, active: s.active, paused: s.paused,
       school: s.hp, block: qa.neighborhoodHealth(), score: s.score, shots: motion.shots, intercepts,
-      player: { position: motion.dragon, velocity: motion.velocity, attitude: qa.dragonPose?.() },
+      player: { position: motion.dragon, velocity: motion.velocity, attitude: qa.dragonPose?.(),
+        wingover: flight?.wingover, wing_amplitude: flight?.wingAmplitude, anti_stationary: qa.antiStationary?.() },
+      school_shield: s.schoolShield,
+      progress: { pending: s.campaign.remaining, settling_or_recovering: s.campaign.between > 0 ||
+        !!s.chapterTransition.active || !!s.chapterTransition.postCutsceneWave },
+      campaign_mode: { free_flight: s.campaign.freeFlightMode },
       frame_ms: drain ? window.__ddE08Frames.splice(0) : [],
       draw_calls: s.scene.drawCalls, resources: {
         geometries: s.scene.meshes, textures: s.scene.textures, used_js_heap_bytes: performance.memory?.usedJSHeapSize,
@@ -138,13 +150,21 @@ function observe({ drain, aim }) {
         meteors: meteors.length, hunter_meteors: meteors.filter(row => row.kind === undefined && !row.fragment).length,
         police_helicopters: aircraft.filter(row => ['ice', 'police'].includes(row.role) && !row.crashing).length,
         ice: aircraft.filter(row => row.role === 'ice' && !row.crashing).length,
-        drones: drones?.active, gunships: gunships?.active, military_ground: qa.militaryCounts?.().batteries,
+        drones: drones?.active, police_drones: liveDrones.filter(row => row.variant === 'police').length,
+        military_drones: liveDrones.filter(row => row.variant === 'military').length,
+        gunships: gunships?.active, military_ground: military?.batteries,
         background_battle: background?.active ? background.fighters + background.tanks + background.gunships : 0,
         fighters: s.finalSquadron.fighters, orbital: s.wave === 17 && theater?.group.visible ? stats?.satellitesActive : 0,
       },
       occupancy, fleet, orbital: s.wave === 17 ? { active_satellites: stats?.satellitesActive, targets: orbital } : null,
       injected_meteors: s.meteors.filter(row => row.testMeteor).map(row => row.id),
       boss_meteors: s.meteors.filter(row => row.boss).length,
+      fragments: s.meteors.filter(row => row.fragment).map(row => ({
+        id: row.encounterId ?? row.id, parent_id: row.parentId, y: row.y, vy: row.vy, grounded: row.grounded,
+      })),
+      drone_states: liveDrones,
+      military_units: groundUnits.map(node => ({ id: node.id, variant: node.userData.vehicleVariant,
+        x: node.position.x, z: node.position.z })),
       powerups: s.meteors.map(row => row.powerup).filter(Boolean),
       meteor_impacts: s.meteorEncounter?.impacts ?? [], lastErrors: s.lastErrors,
       gates: s.encounterGates,

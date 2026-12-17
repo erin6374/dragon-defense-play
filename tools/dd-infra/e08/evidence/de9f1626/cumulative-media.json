@@ -1,0 +1,136 @@
+{
+  "schema": "dd-e08-media-1",
+  "file": "e08-17wave-cumulative.webm",
+  "bytes": 5190982,
+  "sha256": "573627b8423ee1163476f4203b001dc70fd2fac8937f50791d07c3df01ef080a",
+  "video": {
+    "codec": "vp9",
+    "width": 1152,
+    "height": 648,
+    "duration_ms": 20671,
+    "duration_basis": "last presentation timestamp plus median frame interval"
+  },
+  "audio": {
+    "state": "missing-stream"
+  },
+  "full_decode": "ok",
+  "timestamp_cadence": {
+    "decoded_frames": 508,
+    "first_pts_seconds": 0.0,
+    "last_pts_seconds": 20.634,
+    "nonincreasing_pts": 0,
+    "max_gap_seconds": 0.262,
+    "gaps_over_two_frame_periods": 17,
+    "estimated_unfilled_frame_slots": 179
+  },
+  "frame_rate_basis": "requested capture FPS",
+  "frame_rate": 30.0,
+  "chapters": {
+    "windows": [
+      {
+        "chapter": 1,
+        "wave": 1,
+        "start_seconds": 0,
+        "end_seconds": 3
+      },
+      {
+        "chapter": 2,
+        "wave": 5,
+        "start_seconds": 3,
+        "end_seconds": 5.95
+      },
+      {
+        "chapter": 2,
+        "wave": 7,
+        "start_seconds": 5.95,
+        "end_seconds": 8.89
+      },
+      {
+        "chapter": 3,
+        "wave": 12,
+        "start_seconds": 8.89,
+        "end_seconds": 11.86
+      },
+      {
+        "chapter": 4,
+        "wave": 13,
+        "start_seconds": 11.86,
+        "end_seconds": 14.8
+      },
+      {
+        "chapter": 4,
+        "wave": 16,
+        "start_seconds": 14.8,
+        "end_seconds": 17.74
+      },
+      {
+        "chapter": 5,
+        "wave": 17,
+        "start_seconds": 17.74,
+        "end_seconds": 20.69
+      }
+    ],
+    "observed_waves": [
+      1,
+      5,
+      7,
+      12,
+      13,
+      16,
+      17
+    ],
+    "missing_waves": [
+      2,
+      3,
+      4,
+      6,
+      8,
+      9,
+      10,
+      11,
+      14,
+      15
+    ]
+  },
+  "expected_source_sha": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a",
+  "report_source_sha": null,
+  "diagnostic": true,
+  "passed": false,
+  "issues": [
+    {
+      "code": "container-duration-missing",
+      "detail": "Decoded timestamps provide an estimate"
+    },
+    {
+      "code": "video-frame-timing-gaps",
+      "detail": 17
+    },
+    {
+      "code": "audio-unverified",
+      "detail": "missing-stream"
+    },
+    {
+      "code": "report-source-unverified",
+      "detail": null
+    },
+    {
+      "code": "chapter-wave-coverage-incomplete",
+      "detail": [
+        2,
+        3,
+        4,
+        6,
+        8,
+        9,
+        10,
+        11,
+        14,
+        15
+      ]
+    },
+    {
+      "code": "diagnostic-producer-report",
+      "detail": "QA stage coverage cannot attest continuous normal input"
+    }
+  ]
+}

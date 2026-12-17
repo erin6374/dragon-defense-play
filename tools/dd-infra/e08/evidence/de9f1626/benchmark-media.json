@@ -1,0 +1,73 @@
+{
+  "schema": "dd-e08-media-1",
+  "file": "e08-rtx3060-w15-benchmark.webm",
+  "bytes": 6568455,
+  "sha256": "ea3aa7039f158dc5e3d84d4270c89f05f7b17b5b440a8186b0ca254ac8366655",
+  "video": {
+    "codec": "vp8",
+    "width": 1152,
+    "height": 648,
+    "duration_ms": 30969,
+    "duration_basis": "last presentation timestamp plus median frame interval"
+  },
+  "audio": {
+    "state": "missing-stream"
+  },
+  "full_decode": "ok",
+  "timestamp_cadence": {
+    "decoded_frames": 676,
+    "first_pts_seconds": 0.0,
+    "last_pts_seconds": 30.922,
+    "nonincreasing_pts": 0,
+    "max_gap_seconds": 0.107,
+    "gaps_over_two_frame_periods": 2,
+    "estimated_unfilled_frame_slots": 68
+  },
+  "frame_rate_basis": "median decoded timestamp interval",
+  "frame_rate": 21.2766,
+  "chapters": {
+    "windows": [],
+    "observed_waves": [],
+    "missing_waves": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ]
+  },
+  "expected_source_sha": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a",
+  "report_source_sha": null,
+  "diagnostic": false,
+  "passed": false,
+  "issues": [
+    {
+      "code": "container-duration-missing",
+      "detail": "Decoded timestamps provide an estimate"
+    },
+    {
+      "code": "video-frame-timing-gaps",
+      "detail": 2
+    },
+    {
+      "code": "audio-unverified",
+      "detail": "missing-stream"
+    },
+    {
+      "code": "report-source-unverified",
+      "detail": null
+    }
+  ]
+}

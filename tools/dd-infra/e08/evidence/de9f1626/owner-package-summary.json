@@ -1,0 +1,25 @@
+{
+  "source_sha": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a",
+  "package_manifest_sha256": "2398103f7bd8403f6a4a5756a05b32596f001901a7d4aa256541a61d7b0b3661",
+  "build": "preview13-c02-combined01-rc174-e07-aerial-guardian07",
+  "archive_sha256": "a7de2532c0e08a6d6dae3df983f98d9ca7ed42440c0dd7377c4ba83d83f55b7e",
+  "version": "5.5.0-integration.13",
+  "file_count": 545,
+  "checked_runtime_paths": [
+    "index.html",
+    "build-info.json",
+    "PLAY-DRAGON-DEFENSE.cmd",
+    "tools/launch-integration-preview.py",
+    "tools/windows-preview-server.py",
+    "broad-street/park13-integration/park13-background.mjs",
+    "broad-street/park13-integration/park13-polygon-overlap.mjs",
+    "vendor/three/examples/jsm/utils/BufferGeometryUtils.js"
+  ],
+  "byte_exact": false,
+  "source_files_verified": 153,
+  "difference_counts": {
+    "line_endings_only": 392,
+    "content": 0,
+    "not_in_checkout": 0
+  }
+}

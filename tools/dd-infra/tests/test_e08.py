@@ -12,6 +12,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from e08 import check_game_archive, fingerprint, make_evidence, summarize, write_json
+from e08_media import cadence, chapter_check
 from e08_review import ENCOUNTER_SCHEDULE, SCHEMA, analyze, compare, exception_paths
 from observation import Hold
 
@@ -46,19 +47,27 @@ def campaign():
                                  "outcome": "escaped" if finished else None,
                                  "flight": {"phase": phase, "aircraftId": identity,
                                             "departure": {"visible": not finished},
+                                            "pickupCompleted": offset >= 2, "boardedCount": 6 if offset >= 2 else 0,
                                             "inPlayerView": not finished,
                                             "retirementReason": "outside-player-view" if finished else None}})
             samples.append({**row, "t": row["t"] + offset, "fleet": {"required": wave-8, "aircraft": aircraft}})
-    final = {"active_satellites": 0, "targets": [dict(actor, alive=False, player_retired=True) for actor in targets]}
+    final = {"active_satellites": 0, "targets": [dict(actor, alive=False, destroyed=True, player_retired=True)
+                                                for actor in targets]}
     samples.append({"wave": 17, "t": 174, "active": False, "orbital": final,
                     "gates": {"bossDefeated": True, "satellitesCleared": True}})
+    extended = []
+    for index, row in enumerate(samples):
+        extended.append({**row, "game_t": len(extended) * .5})
+        if row["active"] and (row["wave"] != samples[index+1]["wave"] or samples[index+1]["active"] is False):
+            extended.append({**row, "t": row["t"] + .5, "game_t": len(extended) * .5,
+                             "progress": {"settling_or_recovering": True}})
     return {
         "schema": SCHEMA, "provenance": PIN.copy(), "initialization": copy.deepcopy(READY),
         "conditions": {"seed": 808},
         "execution": {"method": "ordinary-browser-input", "start_wave": 1, "forced_victory": False,
                       "injected_entities": False, "mutations": [], "diagnostic_flags": [], "synthetic": False},
         "terminal": {"kind": "victory", "wave": 17, "active": False, "victory_panel": True},
-        "scheduled_rules": [{"wave": wave} for wave in range(1, 18)], "samples": samples,
+        "scheduled_rules": [{"wave": wave} for wave in range(1, 18)], "samples": extended,
     }
 
 
@@ -127,6 +136,45 @@ class Evaluation08Test(unittest.TestCase):
         result = analyze(report, PIN)
         self.assertFalse(result["accepted"])
         self.assertFalse(result["finale"]["finale_objectives_cleared"])
+
+    def test_full_wave_labels_cannot_replace_elapsed_time_or_recovery(self):
+        report = campaign()
+        for row in report["samples"]:
+            row["game_t"] = 1
+        report["samples"][1]["progress"]["settling_or_recovering"] = False
+        result = analyze(report, PIN)
+        self.assertIn("campaign-timing-incomplete", {item["code"] for item in result["issues"]})
+        self.assertEqual(result["timing"]["unverified_exit_waves"], [1])
+
+    def test_persistent_drone_candidate_requires_police_and_military_variants(self):
+        report = campaign()
+        expected = dict(PIN, campaign_revision="persistent-drones")
+        result = analyze(report, expected)
+        self.assertIn("police_drones", result["encounters"]["12"]["missing"])
+        self.assertIn("military_drones", result["encounters"]["17"]["missing"])
+
+    def test_rescue_missing_boarding_stays_held(self):
+        report = campaign()
+        for row in report["samples"]:
+            if row["wave"] == 9:
+                row["fleet"]["aircraft"][0]["flight"]["pickupCompleted"] = False
+        self.assertFalse(analyze(report, PIN)["rescue"]["9"]["passed"])
+
+    def test_media_chapter_gap_and_overrun(self):
+        problems = []
+        result = chapter_check({"cumulativeVideo": {"chapters": [
+            {"chapter": 1, "wave": 1, "startSec": 0, "endSec": 3},
+            {"chapter": 2, "wave": 7, "startSec": 3.5, "endSec": 6},
+            {"chapter": 3, "wave": 10, "startSec": 6, "endSec": 99},
+        ]}}, 6.0, problems)
+        self.assertEqual(result["observed_waves"], [1, 7])
+        self.assertEqual([row["code"] for row in problems], ["chapter-gap", "chapter-window-invalid"])
+
+    def test_media_cadence_reports_timing_gaps_without_native_frame_claim(self):
+        result = cadence([0, .033, .066, .066, .2], 30)
+        self.assertEqual(result["nonincreasing_pts"], 1)
+        self.assertEqual(result["gaps_over_two_frame_periods"], 1)
+        self.assertGreater(result["estimated_unfilled_frame_slots"], 0)
 
     def test_rescue_requires_same_visible_aircraft_until_outside_retirement(self):
         report = campaign()
