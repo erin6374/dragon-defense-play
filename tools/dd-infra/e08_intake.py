@@ -55,8 +55,8 @@ def inspect_intake(candidate, candidate_sha, specialist, specialist_sha, patch_b
         groups[name] = {"total": len(rows), "isolated_roof_trace": sum(row["independently_traceable"] for row in rows),
                         "untested_or_conflicting": [row["id"] for row in rows if not row["independently_traceable"]]}
     direct = applicability.returncode == 0 and all(row["state"] != "host-diverged" for row in files)
-    owners_ok = not evidence["duplicate_aliases"] and all(not group["untested_or_conflicting"]
-                                                         for group in groups.values())
+    owners_ok = not (evidence["duplicate_aliases"] or evidence["opposite_park13_conflicts"]) and all(
+        not group["untested_or_conflicting"] for group in groups.values())
     summary = {"schema": "dd-e08-dd06-intake-1", "candidate_sha": candidate_sha,
                "specialist_sha": specialist_sha, "patch_base_sha": patch_base, "patch_paths": files,
                "direct_apply": direct, "git_apply_check": {"exit_code": applicability.returncode,

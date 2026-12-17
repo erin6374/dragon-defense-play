@@ -1,0 +1,1929 @@
+{
+  "schema": "dd-e08-dd06-intake-1",
+  "candidate_sha": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a",
+  "specialist_sha": "cf766067ae2d4d038de401624680b89ee7a50bc4",
+  "patch_base_sha": "4a846d1b93a459359b51e67b69d51b06497159d5",
+  "patch_paths": [
+    {
+      "path": "src/rendering/opposite-frontage-destruction.js",
+      "state": "exact-base",
+      "base_blob": null,
+      "candidate_blob": null,
+      "specialist_blob": "bc1748bd5b9e3ae9de481465ed2f1a68046f5417"
+    },
+    {
+      "path": "src/rendering/parcel-damage-mask.js",
+      "state": "exact-base",
+      "base_blob": "be7c8f1f8f5ee0eb56114b7e55a144a5beead6ee",
+      "candidate_blob": "be7c8f1f8f5ee0eb56114b7e55a144a5beead6ee",
+      "specialist_blob": "59d21b0a379418f3eda8f7a562e2c517bd97f6fe"
+    },
+    {
+      "path": "src/rendering/park13-breach.js",
+      "state": "exact-base",
+      "base_blob": "ea8f6bf01646164d9261a40be945b2b3ffed0c14",
+      "candidate_blob": "ea8f6bf01646164d9261a40be945b2b3ffed0c14",
+      "specialist_blob": "46246dd0467bd3e13fdd20179d8109810bd746d6"
+    },
+    {
+      "path": "src/rendering/park13-expansion.js",
+      "state": "host-diverged",
+      "base_blob": "d9370008ea2a09d1f0495d8bd863cd356dd6ac79",
+      "candidate_blob": "3ffa23e45fb94d8a98179310f2fe05c4b6c1f5b4",
+      "specialist_blob": "be6bdac00ffc724a7cfd3ac93a4a04ee39a9dc5a"
+    },
+    {
+      "path": "src/rendering/park13-fragments.js",
+      "state": "exact-base",
+      "base_blob": "fd08ec89fa68f1732f77558748f3021cb2805fb0",
+      "candidate_blob": "fd08ec89fa68f1732f77558748f3021cb2805fb0",
+      "specialist_blob": "f1bce88ba303dc4976119035bde92d947095a12c"
+    },
+    {
+      "path": "src/rendering/structural-city.js",
+      "state": "exact-base",
+      "base_blob": "a392af813bceaf0f2484a7725ade777fadef3981",
+      "candidate_blob": "a392af813bceaf0f2484a7725ade777fadef3981",
+      "specialist_blob": "4f06cd45e1900a7c618a1d3e8313b5c156eeadd0"
+    },
+    {
+      "path": "src/rendering/viewer-building-fit.js",
+      "state": "exact-base",
+      "base_blob": "8498037519f01dea11287a0d019fcc73d9a9251d",
+      "candidate_blob": "8498037519f01dea11287a0d019fcc73d9a9251d",
+      "specialist_blob": "95635a3b6b641d1fadba06f5d49ec470335ae74c"
+    },
+    {
+      "path": "src/rendering/viewer-city-models.js",
+      "state": "exact-base",
+      "base_blob": "9e4169a16b5c0e2c352ec6529fc0ea527d682b2d",
+      "candidate_blob": "9e4169a16b5c0e2c352ec6529fc0ea527d682b2d",
+      "specialist_blob": "d760bffcb53cfe1c5816dd63ec1d0a872debf4eb"
+    },
+    {
+      "path": "src/simulation/interior-profiles.js",
+      "state": "exact-base",
+      "base_blob": "d75111948f6cd775242890018ed44294d205dc05",
+      "candidate_blob": "d75111948f6cd775242890018ed44294d205dc05",
+      "specialist_blob": "e568d3df4931ff05e953df937d2c0d1763441531"
+    },
+    {
+      "path": "src/simulation/legacy-building-damage.js",
+      "state": "exact-base",
+      "base_blob": "5ca1f8f2ef8d4535153b2405052385f710258df7",
+      "candidate_blob": "5ca1f8f2ef8d4535153b2405052385f710258df7",
+      "specialist_blob": "848f699f2fa624749306ea21fc9006946d56482f"
+    }
+  ],
+  "direct_apply": false,
+  "git_apply_check": {
+    "exit_code": 1,
+    "stderr": [
+      "error: patch failed: src/rendering/park13-expansion.js:520",
+      "error: src/rendering/park13-expansion.js: patch does not apply"
+    ]
+  },
+  "owner_groups": {
+    "viewer": {
+      "total": 39,
+      "isolated_roof_trace": 39,
+      "untested_or_conflicting": []
+    },
+    "opposite-candidate": {
+      "total": 46,
+      "isolated_roof_trace": 46,
+      "untested_or_conflicting": []
+    }
+  },
+  "opposite_admission": "isolated-candidates-only",
+  "owners": [
+    {
+      "id": "1542243",
+      "aliases": [
+        "1542243"
+      ],
+      "address": "2253 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -85.98000000000002,
+        -23.354999999999997
+      ],
+      "contact": {
+        "x": -85.98000000000002,
+        "z": -23.354999999999997,
+        "hit_id": "1542243",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1000951",
+      "aliases": [
+        "1000951"
+      ],
+      "address": "2125-29 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        154.905,
+        -16.64
+      ],
+      "contact": {
+        "x": 154.905,
+        "z": -16.64,
+        "hit_id": "1000951",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1007131",
+      "aliases": [
+        "1007131"
+      ],
+      "address": "2201-03 1/2 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        57.35499999999999,
+        -12.900000000000002
+      ],
+      "contact": {
+        "x": 57.35499999999999,
+        "z": -12.900000000000002,
+        "hit_id": "1007131",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1001197",
+      "aliases": [
+        "1001197"
+      ],
+      "address": "2205 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        52.27499999999999,
+        -13.11
+      ],
+      "contact": {
+        "x": 52.27499999999999,
+        "z": -13.11,
+        "hit_id": "1001197",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1003388",
+      "aliases": [
+        "1003388"
+      ],
+      "address": "2231 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -23.814999999999998,
+        -14.565
+      ],
+      "contact": {
+        "x": -23.814999999999998,
+        "z": -14.565,
+        "hit_id": "1003388",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1050168",
+      "aliases": [
+        "1050168"
+      ],
+      "address": "2305-07 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -130.41,
+        -23.4
+      ],
+      "contact": {
+        "x": -130.41,
+        "z": -23.4,
+        "hit_id": "1050168",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1079073",
+      "aliases": [
+        "1079073"
+      ],
+      "address": "2319 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -181.99,
+        -39.714999999999996
+      ],
+      "contact": {
+        "x": -181.99,
+        "z": -39.714999999999996,
+        "hit_id": "1079073",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1011866",
+      "aliases": [
+        "1011866"
+      ],
+      "address": "2401-11 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -289.90500000000003,
+        -26.765000000000004
+      ],
+      "contact": {
+        "x": -289.90500000000003,
+        "z": -26.765000000000004,
+        "hit_id": "1011866",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1508518",
+      "aliases": [
+        "1508518"
+      ],
+      "address": "2241 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -52.68000000000001,
+        -12.700000000000001
+      ],
+      "contact": {
+        "x": -52.68000000000001,
+        "z": -12.700000000000001,
+        "hit_id": "1508518",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1079074",
+      "aliases": [
+        "1079074"
+      ],
+      "address": "2315-17 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -172.95000000000002,
+        -43.61
+      ],
+      "contact": {
+        "x": -172.95000000000002,
+        "z": -43.61,
+        "hit_id": "1079074",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1007130",
+      "aliases": [
+        "1007130"
+      ],
+      "address": "2207 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        45.435,
+        -23.419999999999995
+      ],
+      "contact": {
+        "x": 45.435,
+        "z": -23.419999999999995,
+        "hit_id": "1007130",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1009021",
+      "aliases": [
+        "1009021"
+      ],
+      "address": "2401-11 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -293.41,
+        -10.690000000000001
+      ],
+      "contact": {
+        "x": -293.41,
+        "z": -10.690000000000001,
+        "hit_id": "1009021",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1536713",
+      "aliases": [
+        "1536713"
+      ],
+      "address": "2251 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -77.45000000000002,
+        -23.349999999999994
+      ],
+      "contact": {
+        "x": -77.45000000000002,
+        "z": -32.82599999999999,
+        "hit_id": "1536713",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1007135",
+      "aliases": [
+        "1007135"
+      ],
+      "address": "2231 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -23.710000000000008,
+        -38.415
+      ],
+      "contact": {
+        "x": -23.710000000000008,
+        "z": -38.415,
+        "hit_id": "1007135",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1005656",
+      "aliases": [
+        "1005656"
+      ],
+      "address": "2101-07 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        232.79,
+        -23.93
+      ],
+      "contact": {
+        "x": 232.79,
+        "z": -23.93,
+        "hit_id": "1005656",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1005655",
+      "aliases": [
+        "1005655"
+      ],
+      "address": "2109-21 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        190.515,
+        -17.8
+      ],
+      "contact": {
+        "x": 190.515,
+        "z": -17.8,
+        "hit_id": "1005655",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1547386",
+      "aliases": [
+        "1547386"
+      ],
+      "address": "2235-37 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -38.02000000000001,
+        -21.845000000000002
+      ],
+      "contact": {
+        "x": -38.02000000000001,
+        "z": -21.845000000000002,
+        "hit_id": "1547386",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1050169",
+      "aliases": [
+        "1050169"
+      ],
+      "address": "2315-17 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -168.685,
+        -17.345000000000002
+      ],
+      "contact": {
+        "x": -168.685,
+        "z": -17.345000000000002,
+        "hit_id": "1050169",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1007129",
+      "aliases": [
+        "1007129"
+      ],
+      "address": "2205 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        51.875,
+        -37.565
+      ],
+      "contact": {
+        "x": 51.875,
+        "z": -37.565,
+        "hit_id": "1007129",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1051327",
+      "aliases": [
+        "1051327"
+      ],
+      "address": "2331 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -248.275,
+        -19.225
+      ],
+      "contact": {
+        "x": -248.275,
+        "z": -19.225,
+        "hit_id": "1051327",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1525758",
+      "aliases": [
+        "1525758"
+      ],
+      "address": "2233 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -29.50999999999999,
+        -11.22
+      ],
+      "contact": {
+        "x": -29.50999999999999,
+        "z": -11.22,
+        "hit_id": "1525758",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1531017",
+      "aliases": [
+        "1531017"
+      ],
+      "address": "2249 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -74.81000000000003,
+        -11.36
+      ],
+      "contact": {
+        "x": -74.81000000000003,
+        "z": -11.36,
+        "hit_id": "1531017",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1519830",
+      "aliases": [
+        "1519830"
+      ],
+      "address": "2245 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -63.515000000000015,
+        -9.16
+      ],
+      "contact": {
+        "x": -63.515000000000015,
+        "z": -9.16,
+        "hit_id": "1519830",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "3000691",
+      "aliases": [
+        "3000691"
+      ],
+      "address": "2255 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -91.76500000000001,
+        -25.509999999999998
+      ],
+      "contact": {
+        "x": -91.76500000000001,
+        "z": -25.509999999999998,
+        "hit_id": "3000691",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1073318",
+      "aliases": [
+        "1073318"
+      ],
+      "address": "2431-45 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -420.935,
+        -16.730000000000004
+      ],
+      "contact": {
+        "x": -420.935,
+        "z": -16.730000000000004,
+        "hit_id": "1073318",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1003022",
+      "aliases": [
+        "1003022"
+      ],
+      "address": "2131 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        121.395,
+        -46.92
+      ],
+      "contact": {
+        "x": 121.395,
+        "z": -46.92,
+        "hit_id": "1003022",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1536712",
+      "aliases": [
+        "1536712"
+      ],
+      "address": "2247 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -68.995,
+        -17.545
+      ],
+      "contact": {
+        "x": -68.995,
+        "z": -17.545,
+        "hit_id": "1536712",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1536711",
+      "aliases": [
+        "1536711"
+      ],
+      "address": "2239 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -46.785,
+        -13.195000000000002
+      ],
+      "contact": {
+        "x": -46.785,
+        "z": -13.195000000000002,
+        "hit_id": "1536711",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1051326",
+      "aliases": [
+        "1051326"
+      ],
+      "address": "2309-13 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -148.405,
+        -23.859999999999996
+      ],
+      "contact": {
+        "x": -148.405,
+        "z": -23.859999999999996,
+        "hit_id": "1051326",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1007132",
+      "aliases": [
+        "1007132"
+      ],
+      "address": "2227 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -13.560000000000002,
+        -9.76
+      ],
+      "contact": {
+        "x": -13.560000000000002,
+        "z": -9.76,
+        "hit_id": "1007132",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1007134",
+      "aliases": [
+        "1007134"
+      ],
+      "address": "2217 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        19.875,
+        -13.42
+      ],
+      "contact": {
+        "x": 19.875,
+        "z": -13.42,
+        "hit_id": "1007134",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1544523",
+      "aliases": [
+        "1544523"
+      ],
+      "address": "2413-29 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -351.61,
+        -23.775
+      ],
+      "contact": {
+        "x": -351.61,
+        "z": -14.813,
+        "hit_id": "1544523",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1050173",
+      "aliases": [
+        "1050173"
+      ],
+      "address": "2301-03 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -115.38999999999999,
+        -23.11
+      ],
+      "contact": {
+        "x": -115.38999999999999,
+        "z": -23.11,
+        "hit_id": "1050173",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1050174",
+      "aliases": [
+        "1050174"
+      ],
+      "address": "2315-17 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -161.70000000000002,
+        -43.585
+      ],
+      "contact": {
+        "x": -161.70000000000002,
+        "z": -43.585,
+        "hit_id": "1050174",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1001196",
+      "aliases": [
+        "1001196"
+      ],
+      "address": "2201-03 1/2 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        63.94,
+        -12.61
+      ],
+      "contact": {
+        "x": 63.94,
+        "z": -12.61,
+        "hit_id": "1001196",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1050167",
+      "aliases": [
+        "1050167"
+      ],
+      "address": "2321 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -209.95000000000002,
+        -38.915
+      ],
+      "contact": {
+        "x": -209.95000000000002,
+        "z": -38.915,
+        "hit_id": "1050167",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "1007133",
+      "aliases": [
+        "1007133"
+      ],
+      "address": "2219 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        13.799999999999997,
+        -16.240000000000002
+      ],
+      "contact": {
+        "x": 13.799999999999997,
+        "z": -16.240000000000002,
+        "hit_id": "1007133",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "3000277",
+      "aliases": [
+        "3000277"
+      ],
+      "address": "2243 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        -57.495000000000005,
+        -24.495
+      ],
+      "contact": {
+        "x": -57.495000000000005,
+        "z": -24.495,
+        "hit_id": "3000277",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "photo-2209",
+      "aliases": [
+        "photo-2209"
+      ],
+      "address": "2209\u201311 N BROAD ST",
+      "frontage": "viewer",
+      "position": [
+        37.45,
+        -18.5328
+      ],
+      "contact": {
+        "x": 37.45,
+        "z": -18.5328,
+        "hit_id": "photo-2209",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1050692",
+      "aliases": [
+        "1050692",
+        "li-1050692"
+      ],
+      "address": "Tribe Cafe",
+      "frontage": "opposite-candidate",
+      "position": [
+        -136.355,
+        44.765
+      ],
+      "contact": {
+        "x": -136.355,
+        "z": 44.765,
+        "hit_id": "li-1050692",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1052295",
+      "aliases": [
+        "1052295",
+        "li-1052295"
+      ],
+      "address": "Dunkin'",
+      "frontage": "opposite-candidate",
+      "position": [
+        -237.975,
+        44.425
+      ],
+      "contact": {
+        "x": -237.975,
+        "z": 44.425,
+        "hit_id": "li-1052295",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1052296",
+      "aliases": [
+        "1052296",
+        "li-1052296"
+      ],
+      "address": "2342 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        -224.03000000000003,
+        42.46
+      ],
+      "contact": {
+        "x": -224.03000000000003,
+        "z": 42.46,
+        "hit_id": "li-1052296",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1078419",
+      "aliases": [
+        "1078419",
+        "li-1078419"
+      ],
+      "address": "2338 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        -213.56,
+        40.3
+      ],
+      "contact": {
+        "x": -213.56,
+        "z": 40.3,
+        "hit_id": "li-1078419",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1050689",
+      "aliases": [
+        "1050689",
+        "li-1050689"
+      ],
+      "address": "Tribe Cafe",
+      "frontage": "opposite-candidate",
+      "position": [
+        -144.37500000000003,
+        44.65
+      ],
+      "contact": {
+        "x": -144.37500000000003,
+        "z": 44.65,
+        "hit_id": "li-1050689",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1531016",
+      "aliases": [
+        "1531016",
+        "li-1531016"
+      ],
+      "address": "ultimate grooming salon",
+      "frontage": "opposite-candidate",
+      "position": [
+        -80.095,
+        43.63
+      ],
+      "contact": {
+        "x": -80.095,
+        "z": 43.63,
+        "hit_id": "li-1531016",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1525353",
+      "aliases": [
+        "1525353",
+        "li-1525353"
+      ],
+      "address": "ultimate grooming salon",
+      "frontage": "opposite-candidate",
+      "position": [
+        -72.92000000000002,
+        45.64
+      ],
+      "contact": {
+        "x": -72.92000000000002,
+        "z": 45.64,
+        "hit_id": "li-1525353",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1052298",
+      "aliases": [
+        "1052298",
+        "li-1052298"
+      ],
+      "address": "2316-24 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        -173.69500000000002,
+        42.93
+      ],
+      "contact": {
+        "x": -173.69500000000002,
+        "z": 42.93,
+        "hit_id": "li-1052298",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1519829",
+      "aliases": [
+        "1519829",
+        "li-1519829"
+      ],
+      "address": "2252-54 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        -64.78,
+        44.515
+      ],
+      "contact": {
+        "x": -64.78,
+        "z": 44.515,
+        "hit_id": "li-1519829",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1508752",
+      "aliases": [
+        "1508752",
+        "li-1508752"
+      ],
+      "address": "bright minds bright beginnings",
+      "frontage": "opposite-candidate",
+      "position": [
+        28.02499999999999,
+        52.989999999999995
+      ],
+      "contact": {
+        "x": 28.02499999999999,
+        "z": 52.989999999999995,
+        "hit_id": "li-1508752",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1000277",
+      "aliases": [
+        "1000277",
+        "li-1000277"
+      ],
+      "address": "Hijaaz",
+      "frontage": "opposite-candidate",
+      "position": [
+        33.224999999999994,
+        60.55
+      ],
+      "contact": {
+        "x": 33.224999999999994,
+        "z": 60.55,
+        "hit_id": "li-1000277",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1002672",
+      "aliases": [
+        "1002672",
+        "li-1002672"
+      ],
+      "address": "Temple Rainbow",
+      "frontage": "opposite-candidate",
+      "position": [
+        98.585,
+        47.824999999999996
+      ],
+      "contact": {
+        "x": 98.585,
+        "z": 47.824999999999996,
+        "hit_id": "li-1002672",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1006772",
+      "aliases": [
+        "1006772",
+        "li-1006772"
+      ],
+      "address": "7-Eleven",
+      "frontage": "opposite-candidate",
+      "position": [
+        287.11,
+        58.41
+      ],
+      "contact": {
+        "x": 287.11,
+        "z": 58.41,
+        "hit_id": "li-1006772",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1007161",
+      "aliases": [
+        "1007161",
+        "li-1007161"
+      ],
+      "address": "captain hook's",
+      "frontage": "opposite-candidate",
+      "position": [
+        2.049999999999983,
+        48.635
+      ],
+      "contact": {
+        "x": 2.049999999999983,
+        "z": 48.635,
+        "hit_id": "li-1007161",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1000272",
+      "aliases": [
+        "1000272",
+        "li-1000272"
+      ],
+      "address": "Uptown Theater",
+      "frontage": "opposite-candidate",
+      "position": [
+        -42.255000000000024,
+        59.199999999999996
+      ],
+      "contact": {
+        "x": -42.255000000000024,
+        "z": 59.199999999999996,
+        "hit_id": "li-1000272",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1052297",
+      "aliases": [
+        "1052297",
+        "li-1052297"
+      ],
+      "address": "2316-24 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        -165.98000000000002,
+        43.269999999999996
+      ],
+      "contact": {
+        "x": -165.98000000000002,
+        "z": 43.269999999999996,
+        "hit_id": "li-1052297",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1003021",
+      "aliases": [
+        "1003021",
+        "li-1003021"
+      ],
+      "address": "2016-18 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        346.88,
+        50.48
+      ],
+      "contact": {
+        "x": 346.88,
+        "z": 50.48,
+        "hit_id": "li-1003021",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1508955",
+      "aliases": [
+        "1508955",
+        "li-1508955"
+      ],
+      "address": "captain hook's",
+      "frontage": "opposite-candidate",
+      "position": [
+        7.1000000000000085,
+        48.645
+      ],
+      "contact": {
+        "x": 7.1000000000000085,
+        "z": 48.645,
+        "hit_id": "li-1508955",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1002634",
+      "aliases": [
+        "1002634",
+        "li-1002634"
+      ],
+      "address": "Temple Rainbow",
+      "frontage": "opposite-candidate",
+      "position": [
+        103.665,
+        44.584999999999994
+      ],
+      "contact": {
+        "x": 103.665,
+        "z": 44.584999999999994,
+        "hit_id": "li-1002634",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1050694",
+      "aliases": [
+        "1050694",
+        "li-1050694"
+      ],
+      "address": "Cure Discount Pharmacy",
+      "frontage": "opposite-candidate",
+      "position": [
+        -125.67500000000001,
+        44.9
+      ],
+      "contact": {
+        "x": -125.67500000000001,
+        "z": 44.9,
+        "hit_id": "li-1050694",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1000278",
+      "aliases": [
+        "1000278",
+        "li-1000278"
+      ],
+      "address": "K&L fresh donuts and coffee",
+      "frontage": "opposite-candidate",
+      "position": [
+        51.80499999999999,
+        60.605000000000004
+      ],
+      "contact": {
+        "x": 51.80499999999999,
+        "z": 60.605000000000004,
+        "hit_id": "li-1000278",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1052300",
+      "aliases": [
+        "1052300",
+        "li-1052300"
+      ],
+      "address": "2316-24 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        -160.54000000000002,
+        43.339999999999996
+      ],
+      "contact": {
+        "x": -160.54000000000002,
+        "z": 43.339999999999996,
+        "hit_id": "li-1052300",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1002496",
+      "aliases": [
+        "1002496",
+        "li-1002496"
+      ],
+      "address": "2152-54 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        108.96,
+        44.475
+      ],
+      "contact": {
+        "x": 108.96,
+        "z": 44.475,
+        "hit_id": "li-1002496",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1000286",
+      "aliases": [
+        "1000286",
+        "li-1000286"
+      ],
+      "address": "captain hook's",
+      "frontage": "opposite-candidate",
+      "position": [
+        12.71499999999999,
+        42.455
+      ],
+      "contact": {
+        "x": 12.71499999999999,
+        "z": 42.455,
+        "hit_id": "li-1000286",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1052299",
+      "aliases": [
+        "1052299",
+        "li-1052299"
+      ],
+      "address": "2316-24 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        -155.30499999999998,
+        41.725
+      ],
+      "contact": {
+        "x": -155.30499999999998,
+        "z": 41.725,
+        "hit_id": "li-1052299",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1007663",
+      "aliases": [
+        "1007663",
+        "li-1007663"
+      ],
+      "address": "Yummy Pho",
+      "frontage": "opposite-candidate",
+      "position": [
+        359.28,
+        48.515
+      ],
+      "contact": {
+        "x": 359.28,
+        "z": 48.515,
+        "hit_id": "li-1007663",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1000280",
+      "aliases": [
+        "1000280",
+        "li-1000280"
+      ],
+      "address": "city wireless",
+      "frontage": "opposite-candidate",
+      "position": [
+        17.83999999999999,
+        43.15
+      ],
+      "contact": {
+        "x": 17.83999999999999,
+        "z": 43.15,
+        "hit_id": "li-1000280",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1000279",
+      "aliases": [
+        "1000279",
+        "li-1000279"
+      ],
+      "address": "PAK auto tags insurance",
+      "frontage": "opposite-candidate",
+      "position": [
+        22.909999999999997,
+        48.705
+      ],
+      "contact": {
+        "x": 22.909999999999997,
+        "z": 48.705,
+        "hit_id": "li-1000279",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1052301",
+      "aliases": [
+        "1052301",
+        "li-1052301"
+      ],
+      "address": "2314 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        -149.845,
+        43.68
+      ],
+      "contact": {
+        "x": -149.845,
+        "z": 43.68,
+        "hit_id": "li-1052301",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1002660",
+      "aliases": [
+        "1002660",
+        "li-1002660"
+      ],
+      "address": "Temple Rainbow",
+      "frontage": "opposite-candidate",
+      "position": [
+        90.69,
+        47.825
+      ],
+      "contact": {
+        "x": 90.69,
+        "z": 47.825,
+        "hit_id": "li-1002660",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1525354",
+      "aliases": [
+        "1525354",
+        "li-1525354"
+      ],
+      "address": "Eli Chinese and American",
+      "frontage": "opposite-candidate",
+      "position": [
+        -86.19000000000003,
+        43.535
+      ],
+      "contact": {
+        "x": -86.19000000000003,
+        "z": 43.535,
+        "hit_id": "li-1525354",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1005139",
+      "aliases": [
+        "1005139",
+        "li-1005139"
+      ],
+      "address": "2004 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        397.78,
+        46.644999999999996
+      ],
+      "contact": {
+        "x": 397.78,
+        "z": 46.644999999999996,
+        "hit_id": "li-1005139",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1003053",
+      "aliases": [
+        "1003053",
+        "li-1003053"
+      ],
+      "address": "2020 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        335.41999999999996,
+        48.53999999999999
+      ],
+      "contact": {
+        "x": 335.41999999999996,
+        "z": 48.53999999999999,
+        "hit_id": "li-1003053",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1004027",
+      "aliases": [
+        "1004027",
+        "li-1004027"
+      ],
+      "address": "2002 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        404.45,
+        48.49
+      ],
+      "contact": {
+        "x": 404.45,
+        "z": 48.49,
+        "hit_id": "li-1004027",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1000365",
+      "aliases": [
+        "1000365",
+        "li-1000365"
+      ],
+      "address": "2230 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        -5.814999999999998,
+        60.400000000000006
+      ],
+      "contact": {
+        "x": -5.814999999999998,
+        "z": 60.400000000000006,
+        "hit_id": "li-1000365",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1055129",
+      "aliases": [
+        "1055129",
+        "li-1055129"
+      ],
+      "address": "2336 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        -207.985,
+        41.394999999999996
+      ],
+      "contact": {
+        "x": -207.985,
+        "z": 41.394999999999996,
+        "hit_id": "li-1055129",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1049231",
+      "aliases": [
+        "1049231",
+        "li-1049231"
+      ],
+      "address": "2332 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        -195.745,
+        44.915
+      ],
+      "contact": {
+        "x": -195.745,
+        "z": 44.915,
+        "hit_id": "li-1049231",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1050693",
+      "aliases": [
+        "1050693",
+        "li-1050693"
+      ],
+      "address": "2300-02 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        -114.125,
+        46.595
+      ],
+      "contact": {
+        "x": -114.125,
+        "z": 46.595,
+        "hit_id": "li-1050693",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1002635",
+      "aliases": [
+        "1002635",
+        "li-1002635"
+      ],
+      "address": "James S. White Hall",
+      "frontage": "opposite-candidate",
+      "position": [
+        164.43,
+        64.78
+      ],
+      "contact": {
+        "x": 164.43,
+        "z": 64.78,
+        "hit_id": "li-1002635",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1003486",
+      "aliases": [
+        "1003486",
+        "li-1003486"
+      ],
+      "address": "Messiah College",
+      "frontage": "opposite-candidate",
+      "position": [
+        310.42499999999995,
+        45.97
+      ],
+      "contact": {
+        "x": 310.42499999999995,
+        "z": 45.97,
+        "hit_id": "li-1003486",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1537115",
+      "aliases": [
+        "1537115",
+        "li-1537115"
+      ],
+      "address": "Owl's Nest",
+      "frontage": "opposite-candidate",
+      "position": [
+        366.515,
+        49.105000000000004
+      ],
+      "contact": {
+        "x": 366.515,
+        "z": 49.105000000000004,
+        "hit_id": "li-1537115",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1502951",
+      "aliases": [
+        "1502951",
+        "li-1502951"
+      ],
+      "address": "Eli Chinese and American",
+      "frontage": "opposite-candidate",
+      "position": [
+        -92.98500000000001,
+        40.815
+      ],
+      "contact": {
+        "x": -92.98500000000001,
+        "z": 40.815,
+        "hit_id": "li-1502951",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1001180",
+      "aliases": [
+        "1001180",
+        "li-1001180"
+      ],
+      "address": "2022 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        328.5,
+        48.515
+      ],
+      "contact": {
+        "x": 328.5,
+        "z": 48.515,
+        "hit_id": "li-1001180",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1007664",
+      "aliases": [
+        "1007664",
+        "li-1007664"
+      ],
+      "address": "Owl's Nest",
+      "frontage": "opposite-candidate",
+      "position": [
+        374.38,
+        52.150000000000006
+      ],
+      "contact": {
+        "x": 374.38,
+        "z": 52.150000000000006,
+        "hit_id": "li-1007664",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-1003843",
+      "aliases": [
+        "1003843",
+        "li-1003843"
+      ],
+      "address": "Alpha Epsilon Pi",
+      "frontage": "opposite-candidate",
+      "position": [
+        412.72,
+        51.67
+      ],
+      "contact": {
+        "x": 412.72,
+        "z": 51.67,
+        "hit_id": "li-1003843",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    },
+    {
+      "id": "li-2000709",
+      "aliases": [
+        "2000709",
+        "li-2000709"
+      ],
+      "address": "2008 N BROAD ST",
+      "frontage": "opposite-candidate",
+      "position": [
+        386.66499999999996,
+        65.58
+      ],
+      "contact": {
+        "x": 386.66499999999996,
+        "z": 65.58,
+        "hit_id": "li-2000709",
+        "surface": "roof"
+      },
+      "independently_traceable": true
+    }
+  ],
+  "duplicate_aliases": [],
+  "school": {
+    "source_id": "1003073",
+    "position": [
+      -0.010000000000005116,
+      -23.43
+    ]
+  },
+  "park13_collision_owners_checked": 165,
+  "opposite_park13_conflicts": [],
+  "lifecycle": {
+    "method": "assisted-two-footprint-fixture",
+    "passed": true,
+    "first": {
+      "id": "park13-audit-0",
+      "collisionId": "park13-audit-0",
+      "ownerStable": true,
+      "damage": 0,
+      "collisionDamage": 0,
+      "height": 10.5,
+      "proxy": "intact-prism",
+      "impacts": 0,
+      "fragments": 0,
+      "interiorProfile": null,
+      "interiorTriangles": 0,
+      "missingDeckTriangles": 0,
+      "rubble": {
+        "count": 0,
+        "signature": "[]",
+        "kinds": []
+      }
+    },
+    "partial": {
+      "id": "park13-audit-0",
+      "collisionId": "park13-audit-0",
+      "ownerStable": true,
+      "damage": 0.37,
+      "collisionDamage": 0.37,
+      "height": 10.5,
+      "proxy": "breach-triangles",
+      "impacts": 1,
+      "fragments": 41,
+      "interiorProfile": "residential",
+      "interiorTriangles": 158,
+      "missingDeckTriangles": 84,
+      "rubble": {
+        "count": 0,
+        "signature": "[]",
+        "kinds": []
+      }
+    },
+    "threshold": {
+      "id": "park13-audit-0",
+      "collisionId": "park13-audit-0",
+      "ownerStable": true,
+      "damage": 0.8,
+      "collisionDamage": 0.8,
+      "height": 10.5,
+      "proxy": "breach-triangles",
+      "impacts": 1,
+      "fragments": 41,
+      "interiorProfile": "residential",
+      "interiorTriangles": 158,
+      "missingDeckTriangles": 84,
+      "rubble": {
+        "count": 0,
+        "signature": "[]",
+        "kinds": []
+      }
+    },
+    "collapsed": {
+      "id": "park13-audit-0",
+      "collisionId": "park13-audit-0",
+      "ownerStable": true,
+      "damage": 1,
+      "collisionDamage": 1,
+      "height": 0.2625,
+      "proxy": "terminal-disabled",
+      "impacts": 1,
+      "fragments": 45,
+      "interiorProfile": null,
+      "interiorTriangles": 0,
+      "missingDeckTriangles": 0,
+      "rubble": {
+        "count": 0,
+        "signature": "[]",
+        "kinds": []
+      }
+    },
+    "neighbor": {
+      "id": "park13-audit-1",
+      "collisionId": "park13-audit-1",
+      "ownerStable": true,
+      "damage": 0,
+      "collisionDamage": 0,
+      "height": 10.5,
+      "proxy": "intact-prism",
+      "impacts": 0,
+      "fragments": 0,
+      "interiorProfile": null,
+      "interiorTriangles": 0,
+      "missingDeckTriangles": 0,
+      "rubble": {
+        "count": 0,
+        "signature": "[]",
+        "kinds": []
+      }
+    },
+    "repaired": {
+      "id": "park13-audit-0",
+      "collisionId": "park13-audit-0",
+      "ownerStable": true,
+      "damage": 0,
+      "collisionDamage": 0,
+      "height": 10.5,
+      "proxy": "intact-prism",
+      "impacts": 0,
+      "fragments": 0,
+      "interiorProfile": null,
+      "interiorTriangles": 0,
+      "missingDeckTriangles": 0,
+      "rubble": {
+        "count": 0,
+        "signature": "[]",
+        "kinds": []
+      }
+    },
+    "at_collapse": {
+      "fragments": {
+        "active": 45,
+        "capacity": 256,
+        "spawned": 45,
+        "evicted": 0,
+        "drawObjects": 1
+      },
+      "rubble": {
+        "owners": 0,
+        "pieces": 0,
+        "capacity": 72,
+        "allocatedInstances": 144,
+        "drawObjects": 0,
+        "triangles": 0,
+        "collisionBodies": 0
+      },
+      "breach_draws": 0
+    },
+    "after_repair": {
+      "fragments": {
+        "active": 0,
+        "capacity": 256,
+        "spawned": 45,
+        "evicted": 0,
+        "drawObjects": 0
+      },
+      "rubble": {
+        "owners": 0,
+        "pieces": 0,
+        "capacity": 72,
+        "allocatedInstances": 144,
+        "drawObjects": 0,
+        "triangles": 0,
+        "collisionBodies": 0
+      },
+      "breach_draws": 0
+    }
+  },
+  "reviewable_for_host_intake": false
+}

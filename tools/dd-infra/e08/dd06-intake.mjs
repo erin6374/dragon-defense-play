@@ -10,7 +10,8 @@ const { BROAD_EXTENTS } = await load('broad-street/broad-street-grid-data.mjs');
 const { viewerParcels, containsParcel, schoolGameEnvelope } = await load('src/simulation/viewer-parcels.js');
 const { traceMeteorCollision } = await load('src/simulation/meteor-collision.js');
 const { oppositeBroadStreetParcels } = await load('src/rendering/opposite-frontage-destruction.js');
-const { createPark13Expansion } = await load('src/rendering/park13-expansion.js');
+const { createPark13Expansion, loadPark13Expansion } = await load('src/rendering/park13-expansion.js');
+const { AREA_TOLERANCE, intersectionArea } = await load('broad-street/park13-integration/park13-polygon-overlap.mjs');
 const THREE = await load('vendor/three/build/three.module.js');
 
 const grid = await json('broad-street/mapped-data.json');
@@ -21,6 +22,10 @@ const opposite = oppositeBroadStreetParcels(expanded.buildings, {
   existingOwners: legacy,
 });
 const school = schoolGameEnvelope(grid.rows);
+const parkSource = await loadPark13Expansion(async url => ({
+  ok: true, json: async () => JSON.parse(await readFile(url, 'utf8')),
+}));
+const parkOwners = createPark13Expansion(THREE, parkSource).collisionParcels;
 const all = [...legacy, ...opposite];
 const identities = new Map();
 const duplicateAliases = [];
@@ -31,6 +36,21 @@ function reserve(alias, id) {
   else identities.set(alias, id);
 }
 reserve(school.sourceId, `school:${school.sourceId}`);
+const parkAliases = new Map();
+for (const park of parkOwners) for (const alias of [park.id, ...binAliases(park)]) parkAliases.set(alias, park.id);
+const crossLayerConflicts = [];
+for (const owner of opposite) {
+  const aliases = [owner.id, ...binAliases(owner.geometrySource)];
+  for (const park of parkOwners) {
+    const sharedAlias = aliases.find(alias => parkAliases.get(alias) === park.id);
+    const close = Math.abs(park.x - owner.x) < (park.w + owner.w) / 2 &&
+      Math.abs(park.z - owner.z) < (park.d + owner.d) / 2;
+    const overlap = close ? intersectionArea(park.polys, owner.polys) : 0;
+    if (sharedAlias || overlap > AREA_TOLERANCE) crossLayerConflicts.push({
+      owner: owner.id, park13: park.id, alias: sharedAlias ?? null, overlap: Math.round(overlap * 1e4) / 1e4,
+    });
+  }
+}
 for (const owner of [...legacy.filter(row => !row.background), ...opposite]) {
   const id = owner.id;
   const aliases = [...new Set([id, ...binAliases(owner.sourceRow ?? owner.geometrySource ?? owner)])].sort();
@@ -84,6 +104,7 @@ const lifecyclePassed = first.damage === 0 && partial.damage < .8 && partial.int
 
 console.log(JSON.stringify({
   owners, duplicate_aliases: duplicateAliases, school: { source_id: school.sourceId, position: [school.x, school.z] },
+  park13_collision_owners_checked: parkOwners.length, opposite_park13_conflicts: crossLayerConflicts,
   lifecycle: { method: 'assisted-two-footprint-fixture', passed: lifecyclePassed,
     first, partial, threshold, collapsed, neighbor, repaired,
     at_collapse: { fragments: loaded.fragments, rubble: loaded.rubble, breach_draws: loaded.breachDrawObjects },

@@ -1,0 +1,60 @@
+{
+  "schema": "dd-e08-defect-ledger-1",
+  "director_assignment": 7815538718,
+  "candidate_source": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a",
+  "specialist_source": "cf766067ae2d4d038de401624680b89ee7a50bc4",
+  "findings": [
+    {
+      "id": "E08-FINALE-01",
+      "priority": "P1",
+      "state": "reproduced-in-candidate-function",
+      "file": "src/game.js",
+      "line": 6700,
+      "description": "Wave 17 can call victory while all four orbital craft remain alive. A separate controlled case also wins with bossDefeated false.",
+      "evidence": ["finale-probe.json"],
+      "acceptance": "Keep the ordinary victory path closed until the Colossus and all required stable orbital targets have genuine player-attributed outcomes. Retain the airborne-threat gate."
+    },
+    {
+      "id": "E08-EVIDENCE-01",
+      "priority": "P1",
+      "state": "reproduced-in-producer-source-and-media",
+      "file": "qa/e08-rubble-utilities-video-qa.mjs",
+      "line": 349,
+      "description": "The cumulative montage indexes seven QA wave starts and forces the finale. Its winShown flag has no stable player-retirement record. satellitesTotal is read from a field absent from orbitalStats().",
+      "evidence": ["cumulative-media.json", "finale-probe.json"],
+      "acceptance": "Label QA stage captures as diagnostic. Record uninterrupted Wave 1 through 17 transitions, a true terminal event, and retirement cause and moment by stable target ID."
+    },
+    {
+      "id": "E08-DD06-01",
+      "priority": "P1",
+      "state": "reproduced-patch-conflict",
+      "file": "src/rendering/park13-expansion.js",
+      "line": 520,
+      "description": "The candidate's Park13 expansion diverges from the DD06 patch base and rejects direct application. Isolated traces verify 39 Viewer and 46 opposite-frontage candidate footprints. Those 46 still need host admission.",
+      "evidence": ["dd06-intake.json"],
+      "acceptance": "Reconcile the conflicting hunk with the candidate's physical-budget and presentation hooks. Admit each eligible owner once and verify canonical collision, damage, rubble and repair together."
+    },
+    {
+      "id": "E08-MEDIA-01",
+      "priority": "P2",
+      "state": "reproduced-in-both-native-clips",
+      "description": "The candidate's native montage and W15 benchmark decode fully. Both lack audio and container duration, and their decoded timestamps contain presentation gaps.",
+      "evidence": ["cumulative-media.json", "benchmark-media.json", "synthetic-short-audio.json"],
+      "acceptance": "Publish finalized media with an audible, aligned track and measured frame timestamps. Pin the exact source and settings in the producer report."
+    },
+    {
+      "id": "E08-PACKAGE-01",
+      "priority": "P2",
+      "state": "reproduced-build-variance",
+      "description": "The owner draft checksum and extracted inventory check pass. The independent Git checkout differs in 392 files by CRLF only. The clean rebuild matches 545 tracked files byte for byte.",
+      "evidence": ["owner-package-summary.json", "rebuilt-package-audit.json"],
+      "acceptance": "Produce cross-platform release ZIPs from a pinned line-ending policy or canonical export and compare final member hashes against the checkout."
+    }
+  ],
+  "observed_limits": {
+    "natural_campaign": "Held. Real browser evidence consists of menu starts at Waves 6, 9, 12, 13, 15 and 17. Full transitions, flight and anti-stationary behavior, drone persistence, deflection, fragmentation and victory remain unverified in continuous play.",
+    "rescue": "Wave 9 exposed one required transport and Wave 12 exposed four. Boarding, same-aircraft visible departure and outside-view retirement were not reached in these runs.",
+    "performance": "The Wave 12 pair used software Chromium with a 25.653 second overlap and 0.25/0.30 game seconds. The recording pair is diagnostic and native performance qualification remains held.",
+    "destruction": "The DD06 probe and Node suites exercise authored footprints and controlled destruction. Opposite-frontage admission and integrated rendered destruction remain unverified."
+  }
+}

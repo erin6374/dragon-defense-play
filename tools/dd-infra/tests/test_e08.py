@@ -209,6 +209,15 @@ class Evaluation08Test(unittest.TestCase):
         right["conditions"]["strategy"] = "stationary"
         self.assertTrue(compare(left, right, "recording")["valid"])
 
+    def test_software_performance_pair_is_readable_and_unqualified(self):
+        left, right = paired()
+        for report in (left, right):
+            report["conditions"]["renderer"] = report["provenance"]["renderer"] = "ANGLE SwiftShader"
+        comparison = compare(left, right, "strategy")
+        self.assertTrue(comparison["valid"])
+        self.assertFalse(comparison["native_performance_evidence"]["qualified"])
+        self.assertIn("software-renderer", comparison["native_performance_evidence"]["limitations"])
+
     def test_bundle_hash_and_media_validation(self):
         with tempfile.TemporaryDirectory() as root:
             out = Path(root)

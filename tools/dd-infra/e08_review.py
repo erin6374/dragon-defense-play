@@ -1,6 +1,7 @@
 """Independent reports for E08 evidence, campaign progression and matched runs."""
 
 import math
+import re
 import statistics
 from collections import defaultdict
 
@@ -256,8 +257,11 @@ def analyze(report, expected):
     if chapters != [1, 2, 3, 4, 5]:
         issue(problems, "chapter-coverage-incomplete", {"observed": chapters})
     timing = timing_review(samples)
+    period = report.get("conditions", {}).get("sample_ms", 1000)
+    limit = max(2, period / 500) if type(period) is int and 250 <= period <= 5000 else 2
+    timing["allowed_game_gap_seconds"] = limit
     if (not timing["clock_valid"] or timing["active_without_elapsed_time"] or timing["unverified_exit_waves"]
-            or timing["largest_game_gap_seconds"] > 2 or not timing["game_seconds"]):
+            or timing["largest_game_gap_seconds"] > limit or not timing["game_seconds"]):
         issue(problems, "campaign-timing-incomplete", timing)
     persistent = (expected.get("source_sha") == PERSISTENT_DRONE_SOURCE
                   or expected.get("campaign_revision") == "persistent-drones")
@@ -371,6 +375,21 @@ def compare(left, right, kind):
     x, y = metrics(left,stop), metrics(right,stop)
     diff = {key: round(y[key]-x[key],4) for key in x if is_number(x[key]) and is_number(y.get(key))}
     errors = [exception_paths(item) for item in (left, right)]
+    valid = not any(errors) and all(item.get("terminal", {}).get("kind") != "error" for item in (left, right))
+    limits = []
+    renderer = a["renderer"]
+    if re.search(r"swiftshader|llvmpipe|software|basic render", renderer, re.I):
+        limits.append("software-renderer")
+    elif not re.search(r"nvidia|radeon|intel|apple|adreno|mali|geforce|arc graphics", renderer, re.I):
+        limits.append("hardware-renderer-unverified")
+    if min(x["observed_wall_seconds"], y["observed_wall_seconds"]) < 30:
+        limits.append("observed-window-under-30-seconds")
+    if min(x["frame_count"], y["frame_count"]) < 30:
+        limits.append("fewer-than-30-frame-intervals")
+    if any(not is_number(run["game_seconds"]) or run["game_seconds"] < 1 for run in (x, y)):
+        limits.append("less-than-one-second-of-observed-gameplay")
+    if not valid:
+        limits.append("runtime-errors")
     return {"kind": kind, "common_window_seconds": stop, "left": x,"right": y,"right_minus_left": diff,
-            "valid": not any(errors) and all(item.get("terminal",{}).get("kind") != "error" for item in (left,right)),
+            "valid": valid, "native_performance_evidence": {"qualified": not limits, "limitations": limits},
             "left_runtime_errors": errors[0], "right_runtime_errors": errors[1]}

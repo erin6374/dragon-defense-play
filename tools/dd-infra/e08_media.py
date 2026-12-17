@@ -122,6 +122,19 @@ def inspect_video(path, report, expected_sha=None, expected_fps=None, minimum_se
     if audio_check["state"] == "ok":
         audio = (audio_content(path, demuxer, path.parent) if strict_json(audio_stream)["streams"]
                  else {"state": "missing-stream"})
+    if audio["state"] == "audible_signal":
+        state, packets = probe(["ffprobe", "-v", "error", *options, "-select_streams", "a:0",
+                                "-show_packets", "-show_entries", "packet=pts_time,duration_time", "-of", "json"],
+                               path.parent, timeout=45)
+        end = None
+        if state["state"] == "ok":
+            ends = [float(packet["pts_time"]) + float(packet.get("duration_time", "0"))
+                    for packet in strict_json(packets)["packets"]
+                    if packet.get("pts_time") not in (None, "N/A") and packet.get("duration_time") != "N/A"]
+            end = round(max(ends), 4) if ends else None
+        audio["last_packet_end_seconds"] = end
+        if require_audio and (end is None or seconds - end > .5):
+            issue(problems, "audio-tail-unverified", {"audio_end": end, "video_end": seconds})
     if require_audio and audio["state"] != "audible_signal":
         issue(problems, "audio-unverified", audio["state"])
     declared = report.get("cumulativeVideo", {})
@@ -142,7 +155,8 @@ def inspect_video(path, report, expected_sha=None, expected_fps=None, minimum_se
         "schema": "dd-e08-media-1", "file": path.name, "bytes": path.stat().st_size, "sha256": digest,
         "video": metadata, "audio": audio, "full_decode": decode["state"], "timestamp_cadence": frame_evidence,
         "frame_rate_basis": ("requested capture FPS" if expected_fps else
-                             "container-declared FPS" if raw_duration else "median decoded timestamp interval"),
+                             "container-declared FPS" if raw_duration not in (None, "N/A")
+                             else "median decoded timestamp interval"),
         "frame_rate": round(fps, 4), "chapters": chapters, "expected_source_sha": source_sha,
         "report_source_sha": observed_source, "diagnostic": diagnostic,
         "passed": not problems, "issues": problems,

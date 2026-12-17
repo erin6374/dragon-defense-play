@@ -1,0 +1,201 @@
+{
+  "schema": "dd-e08-evidence-1",
+  "segments": [
+    {
+      "report": "report.json",
+      "chapters": [
+        {
+          "chapter": 2,
+          "observed_waves": [
+            6
+          ],
+          "gameplay_start_ms": 0,
+          "gameplay_last_sample_ms": 33276
+        }
+      ],
+      "directory": "segment-01",
+      "start_wave": 6,
+      "scope": "focused-menu-start",
+      "source_sha": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a"
+    },
+    {
+      "report": "report.json",
+      "chapters": [
+        {
+          "chapter": 3,
+          "observed_waves": [
+            9
+          ],
+          "gameplay_start_ms": 0,
+          "gameplay_last_sample_ms": 29065
+        }
+      ],
+      "directory": "segment-02",
+      "start_wave": 9,
+      "scope": "focused-menu-start",
+      "source_sha": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a"
+    },
+    {
+      "report": "report.json",
+      "chapters": [
+        {
+          "chapter": 3,
+          "observed_waves": [
+            12
+          ],
+          "gameplay_start_ms": 0,
+          "gameplay_last_sample_ms": 25653
+        }
+      ],
+      "video": {
+        "file": "play.webm",
+        "sha256": "3147407ea6cfa74f301fc0e357a0400a4b0fcec3b5b35d750f9750f8fc3abf9b",
+        "bytes": 1086079,
+        "codec": "vp8",
+        "width": 360,
+        "height": 270,
+        "fps": 25.0,
+        "duration_ms": 74200,
+        "decode": "first-frame-passed"
+      },
+      "video_timebase": {
+        "kind": "approximate-browser-page-clock",
+        "gameplay_offset_ms": 40400
+      },
+      "directory": "segment-03",
+      "start_wave": 12,
+      "scope": "focused-menu-start",
+      "source_sha": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a"
+    },
+    {
+      "report": "report.json",
+      "chapters": [
+        {
+          "chapter": 3,
+          "observed_waves": [
+            12
+          ],
+          "gameplay_start_ms": 0,
+          "gameplay_last_sample_ms": 27117
+        }
+      ],
+      "directory": "segment-04",
+      "start_wave": 12,
+      "scope": "focused-menu-start",
+      "source_sha": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a"
+    },
+    {
+      "report": "report.json",
+      "chapters": [
+        {
+          "chapter": 4,
+          "observed_waves": [
+            13
+          ],
+          "gameplay_start_ms": 0,
+          "gameplay_last_sample_ms": 26592
+        }
+      ],
+      "directory": "segment-05",
+      "start_wave": 13,
+      "scope": "focused-menu-start",
+      "source_sha": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a"
+    },
+    {
+      "report": "report.json",
+      "chapters": [
+        {
+          "chapter": 4,
+          "observed_waves": [
+            15
+          ],
+          "gameplay_start_ms": 0,
+          "gameplay_last_sample_ms": 21352
+        }
+      ],
+      "directory": "segment-06",
+      "start_wave": 15,
+      "scope": "focused-menu-start",
+      "source_sha": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a"
+    },
+    {
+      "report": "report.json",
+      "chapters": [
+        {
+          "chapter": 5,
+          "observed_waves": [
+            17
+          ],
+          "gameplay_start_ms": 0,
+          "gameplay_last_sample_ms": 27204
+        }
+      ],
+      "directory": "segment-07",
+      "start_wave": 17,
+      "scope": "focused-menu-start",
+      "source_sha": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a"
+    }
+  ],
+  "files": {
+    "segment-01/report.json": {
+      "sha256": "8f6c46659450963fc078a565b3ff6cd589db6d0b68969346d3f395eb9c2f3025",
+      "bytes": 32598
+    },
+    "segment-01/review.json": {
+      "sha256": "004adb25c956325e972fba666a91a8071dd1bd4c6c112a81cc57487b6b0c5a4a",
+      "bytes": 9731
+    },
+    "segment-02/report.json": {
+      "sha256": "04fc7756cd914af646cc5ed38f1d16a3745f44c3ea285423bf7f97ddbc732500",
+      "bytes": 24012
+    },
+    "segment-02/review.json": {
+      "sha256": "6e69e3876b1ff8fe94398668c74e5d60e1e0b6cc8b68f0f53c6425e5e17432db",
+      "bytes": 8991
+    },
+    "segment-03/report.json": {
+      "sha256": "9be831692d13be4278ebe096119dd740568033a430c7aa41c76460b0e630c6e1",
+      "bytes": 48346
+    },
+    "segment-03/review.json": {
+      "sha256": "fa2e45da5060e1fc146e1f7c600cb0b3babe41b440ed38009635c44ca5227e59",
+      "bytes": 9851
+    },
+    "segment-03/play.webm": {
+      "sha256": "3147407ea6cfa74f301fc0e357a0400a4b0fcec3b5b35d750f9750f8fc3abf9b",
+      "bytes": 1086079
+    },
+    "segment-04/report.json": {
+      "sha256": "5611c9e4c89600993d37ab009e5de71187f8fbf7e3c6e39bb2175a57b4860ad1",
+      "bytes": 67093
+    },
+    "segment-04/review.json": {
+      "sha256": "8538744e59307e4c42bdead9e19592d9ba6c24866b1f8bbdda7843a389ffe5cc",
+      "bytes": 9852
+    },
+    "segment-05/report.json": {
+      "sha256": "210af0b54cd538e9939f0ee03f46ce750bb868a5923a5f4c939f53f754878749",
+      "bytes": 18335
+    },
+    "segment-05/review.json": {
+      "sha256": "5116383398ab9a6385fe5e5fafa1095d986b67cfbe8201af75fe52fc5dc02b15",
+      "bytes": 10066
+    },
+    "segment-06/report.json": {
+      "sha256": "45cab6e47e890e2c96d7bd9b595d46277cf8f7c6ea412b827dc7a0905075644b",
+      "bytes": 30529
+    },
+    "segment-06/review.json": {
+      "sha256": "297c946e414803b578745d8a24dd2e120eb1146b331dea646a6a72a28b20bfa1",
+      "bytes": 9647
+    },
+    "segment-07/report.json": {
+      "sha256": "391fcf6388a57df2afa7a5cb1335844fc7d16c98d92df9bf950a94362c03d606",
+      "bytes": 31803
+    },
+    "segment-07/review.json": {
+      "sha256": "d95ee5cdfc9a26e36079e7c83a92b0ecbfc59bf193956da876e1c05521094d72",
+      "bytes": 10567
+    }
+  }
+}

@@ -68,3 +68,11 @@ controlled inputs. `dd06-intake` compares runtime blob IDs, runs
 repair and pool limits. Both probes use controlled inputs and leave the
 candidate checkout read-only. The opposite-frontage matrix records eligibility
 and controlled roof contacts, with host admission still tracked separately.
+
+The `de9f1626` audit includes the
+[prioritized ledger](evidence/de9f1626/defect-ledger.json),
+[browser summaries](evidence/de9f1626/browser-summary.json),
+[matched recording comparison](evidence/de9f1626/wave12-matched-recording.json)
+and [DD06 owner matrix](evidence/de9f1626/dd06-intake.json). The
+[browser evidence index](evidence/de9f1626/browser-evidence-index.json)
+maps raw reports and the Wave 12 clip to their hashes.

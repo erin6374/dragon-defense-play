@@ -54,6 +54,21 @@ def verify_checkout(checkout, source):
         raise Hold("Package verification requires a clean read-only checkout at the exact source SHA")
 
 
+def game_provenance(package, source):
+    result = package_check(package, source)
+    with zipfile.ZipFile(package) as archive:
+        entries = archive_members(archive)
+        manifest = next(name for name in entries if name.endswith("PACKAGE-MANIFEST.json"))
+        prefix = manifest.removesuffix("PACKAGE-MANIFEST.json")
+        schedule = entries.get(prefix + "src/simulation/e08-campaign-schedule.js")
+        orbital = entries.get(prefix + "src/rendering/orbital-theater.js")
+        if (schedule and orbital and max(schedule.file_size, orbital.file_size) < 1024 * 1024
+                and b"militaryDrones:" in archive.read(schedule)
+                and b"'orbital-dreadnought'" in archive.read(orbital)):
+            result["campaign_revision"] = "persistent-drones"
+    return result
+
+
 def check_game_archive(package, checkout, expected, root=None, diagnose=False):
     tracked = set(require_git(checkout, "ls-files", "-z").split("\0"))
     differences = {"line_endings_only": [], "content": [], "not_in_checkout": []}
@@ -342,7 +357,7 @@ def cli():
         if args.command in ("run", "review", "package"):
             if not SHA.fullmatch(args.source):
                 raise Hold("Pin the exact 40-character source SHA")
-            expected = package_check(args.package, args.source)
+            expected = game_provenance(args.package, args.source)
             if args.command == "run":
                 if (not 1 <= args.seconds <= 7200 or not 250 <= args.sample_ms <= 5000
                         or not 0 <= args.seed < 2**32 or any(not 240 <= side <= 3840 for side in args.viewport)):
@@ -389,7 +404,7 @@ def cli():
             for source, package in args.pin:
                 if not SHA.fullmatch(source) or source in packages:
                     raise Hold("Supply one exact source SHA and package per source")
-                packages[source] = package_check(package, source)
+                packages[source] = game_provenance(package, source)
             result = summarize(args.inputs, packages)
             code = 0
     except (Hold, OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile, subprocess.TimeoutExpired) as exc:

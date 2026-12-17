@@ -1,0 +1,167 @@
+{
+  "kind": "recording",
+  "common_window_seconds": 25.653,
+  "left": {
+    "samples": 5,
+    "max_wave_seen": 12,
+    "health_school_end": 100,
+    "health_block_end": 100,
+    "shots_delta": 3,
+    "intercepts_delta": 0,
+    "game_seconds": 0.25,
+    "observed_wall_seconds": 19.558,
+    "game_seconds_per_wall_second": 0.01278,
+    "x_travel": 1.325,
+    "world_travel": 16.408,
+    "min_altitude": 30.4,
+    "max_altitude": 34.80393446306029,
+    "frame_count": 6,
+    "frame_ms_p50": 100,
+    "frame_ms_p95": 21715.7,
+    "frame_ms_p99": 21715.7,
+    "frame_ms_max": 21715.7,
+    "draw_calls_p95": 1044,
+    "resources": {
+      "geometries": {
+        "start": 707,
+        "peak": 727,
+        "end": 727
+      },
+      "textures": {
+        "start": 95,
+        "peak": 97,
+        "end": 97
+      },
+      "used_js_heap_bytes": {
+        "start": 339765606,
+        "peak": 339765606,
+        "end": 250702641
+      },
+      "browser_cpu_seconds": {
+        "start": 77.87,
+        "peak": 116.51,
+        "end": 116.51
+      }
+    },
+    "occupied_regions": {
+      "vehicle": [
+        "central",
+        "north",
+        "south"
+      ],
+      "evacuation": [
+        "north"
+      ]
+    },
+    "distinct_entities_by_region": {
+      "vehicle": {
+        "north": 10,
+        "central": 1,
+        "south": 3
+      },
+      "evacuation": {
+        "north": 1,
+        "central": 0,
+        "south": 0
+      }
+    }
+  },
+  "right": {
+    "samples": 4,
+    "max_wave_seen": 12,
+    "health_school_end": 100,
+    "health_block_end": 100,
+    "shots_delta": 3,
+    "intercepts_delta": 0,
+    "game_seconds": 0.3,
+    "observed_wall_seconds": 25.653,
+    "game_seconds_per_wall_second": 0.01169,
+    "x_travel": 1.325,
+    "world_travel": 17.59,
+    "min_altitude": 30.4,
+    "max_altitude": 35.918436850832926,
+    "frame_count": 10,
+    "frame_ms_p50": 100,
+    "frame_ms_p95": 22349.1,
+    "frame_ms_p99": 22349.1,
+    "frame_ms_max": 22349.1,
+    "draw_calls_p95": 1039,
+    "resources": {
+      "geometries": {
+        "start": 707,
+        "peak": 727,
+        "end": 727
+      },
+      "textures": {
+        "start": 95,
+        "peak": 97,
+        "end": 97
+      },
+      "used_js_heap_bytes": {
+        "start": 320932037,
+        "peak": 344722311,
+        "end": 250169374
+      },
+      "browser_cpu_seconds": {
+        "start": 69.88000000000001,
+        "peak": 116.46000000000002,
+        "end": 116.46000000000002
+      }
+    },
+    "occupied_regions": {
+      "vehicle": [
+        "central",
+        "north",
+        "south"
+      ],
+      "evacuation": [
+        "north"
+      ]
+    },
+    "distinct_entities_by_region": {
+      "vehicle": {
+        "north": 10,
+        "central": 1,
+        "south": 3
+      },
+      "evacuation": {
+        "north": 1,
+        "central": 0,
+        "south": 0
+      }
+    }
+  },
+  "right_minus_left": {
+    "samples": -1,
+    "max_wave_seen": 0,
+    "health_school_end": 0,
+    "health_block_end": 0,
+    "shots_delta": 0,
+    "intercepts_delta": 0,
+    "game_seconds": 0.05,
+    "observed_wall_seconds": 6.095,
+    "game_seconds_per_wall_second": -0.0011,
+    "x_travel": 0.0,
+    "world_travel": 1.182,
+    "min_altitude": 0.0,
+    "max_altitude": 1.1145,
+    "frame_count": 4,
+    "frame_ms_p50": 0,
+    "frame_ms_p95": 633.4,
+    "frame_ms_p99": 633.4,
+    "frame_ms_max": 633.4,
+    "draw_calls_p95": -5
+  },
+  "valid": true,
+  "native_performance_evidence": {
+    "qualified": false,
+    "limitations": [
+      "software-renderer",
+      "observed-window-under-30-seconds",
+      "fewer-than-30-frame-intervals",
+      "less-than-one-second-of-observed-gameplay"
+    ]
+  },
+  "left_runtime_errors": [],
+  "right_runtime_errors": []
+}
