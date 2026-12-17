@@ -1,0 +1,16 @@
+✔ legacy military callback uses contact and splits, not direct deletion (1.342668ms)
+✔ onContact forwards original arguments and credits terminal removal only once (0.375431ms)
+✔ grounded and supply records never intercepted by military (0.159569ms)
+✔ deterministic ancestry persists across multiple splits and grandchildren (0.280499ms)
+✔ existing numeric IDs shared with barrage children are preserved (0.291076ms)
+✔ first damaging projectile contact retires intro root, not unrelated or indestructible targets (0.24079ms)
+✔ boss atmospheric child inherits descent; fragment update retains gravity and no arbitrary expiry (1.922576ms)
+✔ military AoE retirement branch never calls player interception/reward (0.348501ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 136.251403
