@@ -84,9 +84,9 @@ export function makeViewerBuilding(target) {
   });
   // The authored 2255 window inserts and Pass 16 arch infill use
   // owner-specific colors. Avoid interpreting other dark trim as glass.
-  const paneColor={'3000691':0x263a43,'1051327':0x2a3433}[target.id];
-  if(paneColor)model.traverse(m=>{
-    if(m.material?.color?.getHex()===paneColor)m.userData.parcelGlazing=true;
+  const paneColors={'3000691':[0x617b85,0x4c5350,0x263a43],'1051327':[0x2a3433]}[target.id];
+  if(paneColors)model.traverse(m=>{
+    if(paneColors.includes(m.material?.color?.getHex()))m.userData.parcelGlazing=true;
   });
   batchOpaqueRelief(model,{parcelGlazing:true});
   model.position.set(VIEWER_TO_GAME_X,0,VIEWER_TO_GAME_Z);

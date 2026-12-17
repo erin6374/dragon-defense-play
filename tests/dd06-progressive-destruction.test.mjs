@@ -143,3 +143,22 @@ test('three-storey cafe retains occupied upper levels and faces the opposite cur
  assert.ok(parts.some(p=>p.floor===2&&p.type==='partition'));
  assert.ok(parts.some(p=>p.floor===0&&p.z<0));
 });
+
+test('the surveyed pump canopy never generates occupied floors, enclosing walls or furnishings',()=>{
+ const city=createStructuralCity(THREE,new THREE.Scene(),{
+  getBuilding:(_,color)=>new THREE.MeshStandardMaterial({color}),
+  concrete:shell,roof:shell,blackMetal:shell
+ });
+ const b=city.addBuilding({id:'1009021',viewerParcel:true,x:0,z:0,w:21,d:6.4,h:6.1,
+  polys:[[[[-10.5,-3.2],[10.5,-3.2],[10.5,3.2],[-10.5,3.2],[-10.5,-3.2]]]]});
+ city.finalize();
+ assert.equal(b.interiorProfile.kind,'open-canopy');
+ assert.equal(b.parts.filter(p=>p.type==='column').length,3);
+ assert.ok(b.parts.every(p=>['foundation','roof','column'].includes(p.type)));
+ const contact=new THREE.Vector3(0,5.45,2.8);
+ city.impact(b,contact,4,1,{budget:.4});
+ assert.ok(b.parts.some(p=>p.type==='roof'&&p.state==='falling'));
+ assert.ok(b.parts.some(p=>p.type==='roof'&&p.state==='attached'));
+ city.restore();
+ assert.ok(b.parts.every(p=>p.state==='attached'));
+});

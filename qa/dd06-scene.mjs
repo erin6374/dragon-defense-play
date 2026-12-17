@@ -1,3 +1,4 @@
+import {createParcelDamageMask} from '../src/rendering/parcel-damage-mask.js';
 import * as T from 'three';
 import {viewerParcels,schoolGameEnvelope,containsParcel} from '../src/simulation/viewer-parcels.js';
 import {createStructuralCity} from '../src/rendering/structural-city.js';
@@ -73,7 +74,7 @@ export async function setup(id){
  scene.updateMatrixWorld(true);
  let point;
  for(const fx of [0,-.2,.2,-.35,.35]){
-  const ray=new T.Raycaster(new T.Vector3(b.x+b.w*fx,b.h*.56,b.front+sign*6),new T.Vector3(0,0,-sign));
+  const ray=new T.Raycaster(new T.Vector3(b.x+b.w*fx,id==='1009021'?5.45:b.h*.56,b.front+sign*6),new T.Vector3(0,0,-sign));
   const hit=ray.intersectObject(model,true)[0];
   if(!hit)continue;
   point=hit.point.clone();
@@ -140,14 +141,34 @@ export async function audit(){
  const result=[],initial=city.stats();
  for(const b of city.buildings){
   const layer=models.has(b.id)?w:a,entry=layer.findEntry(b.id);
-  let panes=0,triangles=0;
+  let panes=0,triangles=0,probe=null;
   entry.model.traverse(m=>{
    if(!m.isMesh)return;
    const g=m.geometry;
    triangles+=(g.index??g.attributes.position).count/3*(m.isInstancedMesh?m.count:1);
    if(m.userData.parcelGlazing||m.material.isMeshPhysicalMaterial&&m.material.transparent)panes++;
-   if(g.attributes.parcelGlazing?.array.includes(1))panes++;
+   const index=g.attributes.parcelGlazing?.array.indexOf(1)??-1;
+   if(index>=0)panes++;
+   if(panes&&!probe){
+    probe=new T.Vector3().fromBufferAttribute(g.attributes.position,Math.max(0,index));
+    if(m.isInstancedMesh){
+     const matrix=new T.Matrix4();m.getMatrixAt(0,matrix);probe.applyMatrix4(matrix);
+    }
+    probe.applyMatrix4(m.matrixWorld);
+   }
   });
+  let glazingProbe=null;
+  if(probe){
+   const mask=createParcelDamageMask(T,entry.model,entry.worldBounds,{progressive:true});
+   try{
+    const samples=[];
+    for(let i=0;i<10&&!(samples.at(-1)>.48);i++){
+     mask.stamp(probe,7,.33);samples.push(mask.sample(probe));
+    }
+    glazingProbe={point:probe.toArray(),samples};
+    if(!samples.some(s=>s>.24&&s<=.48)||!(samples.at(-1)>.48))throw Error(b.id+" pane samples "+samples);
+   }finally{mask.dispose();}
+  }
   let p;
   for(const fx of [0,.2,-.2,.35,-.35]){
    for(let i=1;i<50;i++){
@@ -160,7 +181,7 @@ export async function audit(){
   for(const budget of [.12,.24,.44])layer.impactBuilding(b.id,p,5,1,true,budget);
   const sample=entry.impactMask?.sample(p)??0;
   if(Math.abs(b.damage-.8)>1e-7||!entry.model.visible||city.buildings.some(o=>o!==b&&o.damage!==0))throw Error('Stage '+b.id);
-  result.push({id:b.id,profile:b.interiorProfile.kind,triangles,glazingBatches:panes,stories:b.stories,slabs:b.slabs.length,parts:b.parts.length,
+  result.push({id:b.id,profile:b.interiorProfile.kind,triangles,glazingBatches:panes,glazingProbe,stories:b.stories,slabs:b.slabs.length,parts:b.parts.length,
    maskBytes:entry.impactMask?.byteLength??0,sample,exposed:b.exposedInteriorParts.size,detached:b.structuralDetached});
   layer.impactBuilding(b.id,p,5,1,true,.01);
   if(b.damage!==1||entry.model.visible||entry.impactMask||city.stats().activeFragments>220)throw Error('Collapse '+b.id);

@@ -51,13 +51,15 @@ try{
   await page.goto('http://dd06.test/');
   const result=await page.evaluate(async()=> (await import('/qa/dd06-scene.mjs')).audit());
   assert.equal(result.owners.length,85);
+  assert.deepEqual(result.owners.filter(o=>!o.glazingProbe).map(o=>o.id).sort(),
+   ['1007129','1007135','1009021','1050174','1079073','1079074']);
   assert.ok(result.owners.every(o=>(o.profile==='open-canopy'?o.slabs===0:o.slabs&&o.exposed)&&o.detached&&o.sample>0));
   assert.deepEqual(errors,[]);
   writeFileSync(out+'/owners.json',JSON.stringify(result,null,2));
   console.log(result.culling);
  }else{
  const report={source:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),base:'de9f1626ecd02a16e2c44c6d28a6b4a15639f79a',mode:'Isolated Chromium SwiftShader; AG rubble projection injected in QA response only; scripted physical budgets; school gauge and collapse directed by fixture',browser:browser.version(),cases:{}};
- for(const id of (process.argv.slice(3).length?process.argv.slice(3):['1007131','1073318','1050168','li-1050692','park13-1012856','t01-1012856','1003073'])){
+ for(const id of (process.argv.slice(3).length?process.argv.slice(3):['1007131','1073318','1050168','li-1050692','li-1000272','1009021','3000691','park13-1012856','t01-1012856','1003073'])){
   await page.goto('http://dd06.test/');
   await page.evaluate(async id=>{
    const {setup}=await import('/qa/dd06-scene.mjs');
