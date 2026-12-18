@@ -67,6 +67,11 @@ export function interiorFurnishings(b,profile){
    add(f,'furniture','furniture',-w*.18,-d*.26,Math.min(1.4,w*.32),.45,Math.min(1.95,d*.2));
    add(f,'furniture','wood',w*.23,-d*.30,.55,Math.min(1.35,sh*.45),.45);
   }else{
+   // Offset room dividers leave a passage rather than a full-width backing plane.
+   if(w>=4&&d>=6){
+    add(f,'partition','plaster',-w*.26,-d*.14,w*.38,Math.max(.1,sh-.55),.14);
+    add(f,'partition','plaster',w*.25,-d*.32,.14,Math.max(.1,sh-.55),d*.23);
+   }
    add(f,'furniture','wood',w*.2,d*.17,Math.min(1.8,w*.32),.8,.8);
    add(f,'furniture','furniture',-w*.2,-d*.21,Math.min(1.1,w*.23),Math.min(1.5,sh*.48),.6);
   }
