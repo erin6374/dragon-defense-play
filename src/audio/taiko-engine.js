@@ -455,7 +455,7 @@ export function createTaikoEngine(ctx, destinationBus, playSampleFn = null) {
       // - Dragon high-speed kinetic dive (0.10 boost)
       const waveFactor = Math.min(0.45, (wave - 1) * 0.065);
       const meteorFactor = Math.min(0.35, meteorsCount * 0.06);
-      const bossFactor = (bossActive || wave >= 15) ? 0.45 : 0.0;
+      const bossFactor = (bossActive || wave >= 17) ? 0.45 : 0.0;
       const damageFactor = Math.max(0.0, (100.0 - schoolHp) / 100.0) * 0.25;
       const diveFactor = (dragonVelY < -15.0 || isBoosting) ? 0.10 : 0.0;
 
