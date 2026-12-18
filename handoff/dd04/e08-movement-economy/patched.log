@@ -1,0 +1,12 @@
+[{"style":"stationary","seed":8301,"travel":0,"kineticHits":0,"chargeEarned":63,"spent":48,"remaining":15},{"style":"mixed","seed":8301,"travel":1321.64,"kineticHits":4,"chargeEarned":79,"spent":72,"remaining":7},{"style":"active","seed":8301,"travel":1345.58,"kineticHits":7,"chargeEarned":91,"spent":72,"remaining":19}]
+✔ contact bonus exactly once, restricted to actual interception awards and capped (1.000248ms)
+✔ host no longer applies involuntary hover drift and captures movement before delayed retirement (0.443995ms)
+✔ matched seed equal intervention schedule: mobile reward not a stationary penalty (17.32959ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23.706049
