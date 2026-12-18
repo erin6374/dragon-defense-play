@@ -312,7 +312,7 @@ layer.restore();assert.equal(layer.stats().damaged,0);assert.deepEqual(arrays(),
 assert.equal(layer.stats().architectureDrawObjects,80);
 assert.equal(layer.targetAt(NaN,0),null);assert.equal(layer.targetAt(1e6,1e6),null);
 let found=null;for(const r of expanded){const ring=r.polys[0][0];const xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);for(let i=1;i<10&&!found;i++)for(let j=1;j<10&&!found;j++){const x=Math.min(...xs)+(Math.max(...xs)-Math.min(...xs))*i/10,z=Math.min(...zs)+(Math.max(...zs)-Math.min(...zs))*j/10;const hit=layer.targetAt(x,z);if(hit?.id===r.id)found=hit;}if(found)break;}
-assert.ok(found);assert.equal(layer.strikeTarget(found.id,1,{x:found.x,y:found.y,z:found.z}),true);assert.equal(layer.stats().impactSites,1);assert.ok(normals().flat().every(Number.isFinite));assert.equal(layer.damageOf(found.id),.15);assert.ok(layer.targetAt(found.x,found.z).y<found.y);assert.equal(layer.strikeTarget(found.id,-1),false);layer.restore();assert.deepEqual(arrays(),original);
+assert.ok(found);assert.equal(layer.strikeTarget(found.id,1,{x:found.x,y:found.y,z:found.z}),true);assert.equal(layer.stats().impactSites,1);assert.ok(normals().flat().every(Number.isFinite));assert.equal(layer.damageOf(found.id),.15);assert.equal(layer.targetAt(found.x,found.z).y,found.y);assert.ok(layer.collisionParcels.find(owner=>owner.id===found.id).traceBreach);assert.equal(layer.strikeTarget(found.id,-1),false);layer.restore();assert.deepEqual(arrays(),original);
 // Exercise every imported parcel, not merely the first record. Interior samples
 // must resolve to their own polygon and damage must leave every other owner intact.
 let testedTargets=0;

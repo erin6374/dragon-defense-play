@@ -1,3 +1,5 @@
+import {createMovingFracture, createRubbleRealism} from './rubble-realism.js';
+import {tipSidePanel} from '../simulation/frontage-rubble.js';
 import {distanceToBox,supportedFloors,integrateFragment,verticalExtent,nearestSupports,createStructuralImpactIndex} from '../simulation/structural-dynamics.js';
 import {containsParcel} from '../simulation/viewer-parcels.js';
 import {interiorProfile,interiorFurnishings} from '../simulation/interior-profiles.js';
@@ -67,7 +69,7 @@ export function createDebrisRenderSlots(capacity){
  },count:()=>count,reset(){slots.fill(-1);count=0;}};
 }
 
-export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore=false}={}){
+export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore=false,componentRubble=false}={}){
  const groups={front:new THREE.Group(),backNear:new THREE.Group(),backMid:new THREE.Group(),backFar:new THREE.Group(),school:new THREE.Group()};
  for(const [name,g] of Object.entries(groups)){g.name='structural-'+name;scene.add(g)}
  const buildings=[],parts=[],buckets=new Map(),moving=new Set(),supportWork=new Set();let finalized=false,time=0,particlesEnabled=true,rubbleVisible=true,supportPasses=0,impactQueries=0,impactBaselineCandidates=0,impactCandidates=0;
@@ -75,6 +77,11 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
  const dirtyPresentation=sparsePresentationRestore?new Set():null;
  let lastPresentationRestore=null;
  const white=new THREE.Color(0xffffff);
+ const rubble=componentRubble?createRubbleRealism(THREE,scene,p=>write(p)):null;
+ const rubbleFragment=rubble?createMovingFracture(THREE):null;
+ const fracturedDeck=rubble?createMovingFracture(THREE,true):null;
+ const usesComponentRubble=b=>!!rubble?.has(b);
+ const depositRubble=(p,overflow=false)=>rubble?.deposit(p,overflow);
  const brokenGeometry=new THREE.BoxGeometry(1,1,1,2,2,2);const bp=brokenGeometry.attributes.position;for(let i=0;i<bp.count;i++){const x=bp.getX(i),y=bp.getY(i),z=bp.getZ(i),r=Math.sin(x*71+y*93+z*39)*.045;bp.setXYZ(i,x+r,y+r*.7,z-r*.8)}brokenGeometry.computeVertexNormals();
  const cube=new THREE.BoxGeometry(1,1,1),dummy=new THREE.Object3D(),zero=new THREE.Matrix4().makeScale(0,0,0);
  const materials={
@@ -112,7 +119,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
  }
  function addBuilding(o){
   if(finalized)throw Error('Buildings must be registered before finalize');
-  const b={...o,damage:0,pressure:0,parts:[],sections:[],windows:[],collapseClock:0,supportRevision:0,stories:o.stories||3};b.front=o.z+o.d*.5;
+  const b={...o,damage:0,pressure:0,parts:[],sections:[],windows:[],collapseClock:0,supportRevision:0,stories:o.stories||3};b.front=o.z+(o.streetFacingZ??1)*o.d*.5;
   if(o.school)b.layer='school';
   else if(o.background)b.layer=(o.z<-95?'backFar':o.z<-63?'backMid':'backNear');
   else b.layer='front';
@@ -122,41 +129,68 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   if(o.viewerParcel){
    b.structuralDetached=0;
    b.hideIntactGeometry=true;
-   b.exposedFloors=new Set();
+   b.exposedInteriorParts=new Set();
    const thick=.24;
-   addPart(b,'foundation','concrete',b.x,.07,b.z,b.w,.14,b.d);
-   for(let floor=0;floor<b.stories;floor++){
-    const y=floor*b.floorHeight;
-    for(const side of [-1,1]){
-     const x=b.x+side*b.w*.42,z=b.z+side*b.d*.42;
-     for(const dx of [-1,1])addPart(b,'column','concrete',b.x+dx*b.w*.42,y+b.floorHeight/2,z,thick,b.floorHeight,thick,floor);
-     // Split each elevation into independently supported masonry panels.
-     // A small breach sheds a section instead of throwing a full storey wall.
-     const depthBays=Math.min(5,Math.max(2,Math.ceil(b.d/4)));
-     const widthBays=Math.min(5,Math.max(2,Math.ceil(b.w/4)));
-     for(let bay=0;bay<depthBays;bay++){
-      const depth=b.d*.88/depthBays;
-      addPart(b,'wall','brick',x,y+b.floorHeight/2,b.z+(bay-(depthBays-1)/2)*depth,thick,b.floorHeight,depth,floor);
-     }
-     for(let bay=0;bay<widthBays;bay++){
-      const width=b.w*.88/widthBays;
-      addPart(b,'facade','brick',b.x+(bay-(widthBays-1)/2)*width,y+b.floorHeight/2,z,width,b.floorHeight,thick,floor);
-     }
-    }
-    // Narrow floor sections follow irregular wings, cutouts and courtyards.
-    // A hole can remove one section while adjacent supported slabs remain.
-    const columns=Math.min(5,Math.max(2,Math.ceil(b.w/4)));
-    const rows=Math.min(6,Math.max(2,Math.ceil(b.d/4)));
-    const width=b.w/columns,depth=b.d/rows;
-    for(let ix=0;ix<columns;ix++)for(let iz=0;iz<rows;iz++){
-     const x=b.x+(ix-(columns-1)/2)*width,z=b.z+(iz-(rows-1)/2)*depth;
-     const candidate={original:{position:{x,y,z},size:{x:width*.98,y:thick,z:depth*.98}}};
-     if(interiorFitsParcel(b,candidate))addPart(b,'slab',
-      b.interiorProfile.kind==='residential'&&floor?'wood':'concrete',
-      x,y+.12,z,width*.98,thick,depth*.98,floor);
+   // Fit each deck once in plan. Clip the span at skewed party walls
+   // instead of losing every bay along a rotated or narrow footprint.
+   const columns=Math.min(5,Math.max(2,Math.ceil(b.w/4)));
+   const rows=Math.min(6,Math.max(2,Math.ceil(b.d/4)));
+   const cells=[];
+   for(let ix=0;ix<columns;ix++)for(let iz=0;iz<rows;iz++){
+    const x=b.x+(ix-(columns-1)/2)*b.w/columns,z=b.z+(iz-(rows-1)/2)*b.d/rows;
+    for(const ratio of [.98,.86,.68,.48,.30]){
+     const w=b.w/columns*ratio,d=b.d/rows*ratio;
+     if(!interiorFitsParcel(b,{original:{position:{x,z},size:{x:w,z:d}}}))continue;
+     cells.push({x,z,w,d});break;
     }
    }
-   for(const side of [-1,1])addPart(b,'roof','roof',b.x+side*b.w*.25,b.h,b.z,b.w*.48,thick,b.d*.96,b.stories-1);
+   addPart(b,'foundation','concrete',b.x,.07,b.z,b.w,.14,b.d);
+
+   if(b.interiorProfile.kind==='open-canopy'){
+    // Pass 16 places three pump supports below an elevated roof, with
+    // no enclosing walls. Keep the source parcel as collision authority.
+    const eave=5.25;
+    for(const u of [-.36,0,.36])
+     addPart(b,'column','concrete',b.x+u*b.w,eave/2,b.front-2.8,.50,eave+.12,.56);
+    for(const {x,z,w,d} of cells)addPart(b,'roof','roof',x,eave+.235,z,w,.55,d);
+    b.slabs=[];
+    b.structuralParts=b.parts.filter(p=>p.type!=='foundation');
+    return b;
+   }
+   // Locate each vertical panel on its actual elevation, including setbacks.
+   // Split tall halls vertically without adding fictitious occupied floors.
+   const panels=[];
+   for(const alongX of [true,false]){
+    const span=alongX?b.w:b.d,center=alongX?b.x:b.z;
+    const bays=Math.min(9,Math.max(3,Math.ceil(span/4))),axis=alongX?0:1;
+    for(let bay=0;bay<bays;bay++){
+     const u=center+span*((bay+.5)/bays-.5),edges=[];
+     for(const [ring] of b.polys)for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+      const a=ring[j],c=ring[i];
+      if((a[axis]>u)===(c[axis]>u))continue;
+      edges.push(a[1-axis]+(c[1-axis]-a[1-axis])*(u-a[axis])/(c[axis]-a[axis]));
+     }
+     if(edges.length<2)continue;
+     for(const side of [-1,1]){
+      const v=(side<0?Math.min(...edges):Math.max(...edges))-side*thick*.5;
+      const width=span*.96/bays;
+      panels.push(alongX?['facade',u,v,width,thick]:['wall',v,u,thick,width]);
+     }
+    }
+   }
+   const bands=Math.ceil(b.floorHeight/4.8),rise=b.floorHeight/bands;
+   for(let floor=0;floor<b.stories;floor++){
+    const y=floor*b.floorHeight;
+    for(const dz of [-1,1])for(const dx of [-1,1])
+     addPart(b,'column','concrete',b.x+dx*b.w*.42,y+b.floorHeight/2,b.z+dz*b.d*.42,thick,b.floorHeight,thick,floor);
+    for(const [type,x,z,w,d] of panels)for(let band=0;band<bands;band++)
+     addPart(b,type,'brick',x,y+rise*(band+.5),z,w,rise,d,floor);
+    for(const {x,z,w,d} of cells){
+     if(floor===b.stories-1)addPart(b,'roof','roof',x,b.h,z,w,thick,d,floor);
+     addPart(b,'slab',b.interiorProfile.kind==='residential'&&floor?'wood':'concrete',
+      x,y+.12,z,w,thick,d,floor);
+    }
+   }
    // Church naves and assembly halls use an open volume, not a stack of
    // residential floors. Their seating and furnishings are non-structural.
    for(const p of interiorFurnishings(b,b.interiorProfile)){
@@ -348,10 +382,10 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
  const chipMaterials=[materials.brick,materials.concrete,materials.glass],chips=[],activeChips=new Set();let chipCursor=0;
  const chipRenderSlots=chipMaterials.map(()=>createDebrisRenderSlots(1600));
  const chipMeshes=chipMaterials.map((m,i)=>{const shard=new THREE.BufferGeometry();shard.setAttribute('position',new THREE.Float32BufferAttribute([-.9,-.4,0,.8,-.25,0,-.25,1,0],3));shard.computeVertexNormals();const geo=i===2?shard:new THREE.IcosahedronGeometry(1,0);const mesh=new THREE.InstancedMesh(geo,m,1600);mesh.count=0;mesh.visible=false;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(mesh);return mesh});
- function fragmentBurst(pos,count=50,glass=false,power=1,chunkScale=1){if(!particlesEnabled)return;for(let i=0;i<count;i++){
+ function fragmentBurst(pos,count=50,glass=false,power=1,chunkScale=1,transient=false){if(!particlesEnabled)return;for(let i=0;i<count;i++){
   const kind=glass?2:i%2,slot=chipCursor++%1600,key=kind*1600+slot,drawSlot=chipRenderSlots[kind].slotFor(slot);chipMeshes[kind].visible=rubbleVisible;
   const size=(glass?.05+Math.random()*.16:.06+Math.random()*.19)*chunkScale;
-  const origin=(pos?.isVector3||typeof pos?.clone==='function')?pos.clone():new THREE.Vector3(pos?.x||0,pos?.y||0,pos?.z||0);const p={position:origin.clone(),size:new THREE.Vector3(size*(glass?2:1.3),glass?size*1.5:size,glass?.008:size),rotation:new THREE.Euler(Math.random()*3,Math.random()*3,0),velocity:new THREE.Vector3((Math.random()-.5)*12*power,(2+Math.random()*7)*power,(Math.random()-.15)*9*power),spin:new THREE.Vector3(Math.random()*7,Math.random()*8,Math.random()*6),age:0,kind,slot,drawSlot,sleep:false};chips[key]=p;activeChips.add(key);
+  const origin=(pos?.isVector3||typeof pos?.clone==='function')?pos.clone():new THREE.Vector3(pos?.x||0,pos?.y||0,pos?.z||0);const p={position:origin.clone(),size:new THREE.Vector3(size*(glass?2:1.3),glass?size*1.5:size,glass?.008:size),rotation:new THREE.Euler(Math.random()*3,Math.random()*3,0),velocity:new THREE.Vector3((Math.random()-.5)*12*power,(2+Math.random()*7)*power,(Math.random()-.15)*9*power),spin:new THREE.Vector3(Math.random()*7,Math.random()*8,Math.random()*6),age:0,kind,slot,drawSlot,sleep:false,transient};chips[key]=p;activeChips.add(key);
   dummy.position.copy(p.position);dummy.rotation.copy(p.rotation);dummy.scale.copy(p.size);dummy.updateMatrix();
   const mesh=chipMeshes[kind];mesh.setMatrixAt(drawSlot,dummy.matrix);markStructuralRange(mesh.instanceMatrix,drawSlot,16);mesh.count=chipRenderSlots[kind].count();
  }}
@@ -361,10 +395,13 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
  function dustBurst(pos,power=1){if(!particlesEnabled||!pos)return;const origin=(pos.isVector3||typeof pos.clone==='function')?pos.clone():new THREE.Vector3(pos.x||0,pos.y||0,pos.z||0);for(let i=0;i<8;i++){const slot=dustCursor++%96;dust[slot]={position:origin.clone(),age:0,life:3+Math.random()*3,size:(.8+Math.random())*power,v:new THREE.Vector3((Math.random()-.5)*power*3,.3+Math.random(),(Math.random()-.5)*power)};}}
  const contact=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:bank.images?.dust||null,color:0x17130f,transparent:true,opacity:.26,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}),512);contact.count=0;contact.frustumCulled=false;scene.add(contact);let contactCursor=0;
  const pileKey=p=>Math.floor(p.x/1.5)+':'+Math.floor(p.z/1.5);
- function settle(p){dummy.position.set(p.position.x,.17,p.position.z);dummy.rotation.set(-Math.PI/2,0,p.rotation.y);dummy.scale.set(Math.max(.5,p.size.x)*1.3,Math.max(.5,p.size.z,p.size.y)*1.2,1);dummy.updateMatrix();const slot=contactCursor++%512;contact.setMatrixAt(slot,dummy.matrix);markStructuralRange(contact.instanceMatrix,slot,16);contact.count=Math.min(512,contactCursor);p.state='settled';moving.delete(p);const key=pileKey(p.position);pile.set(key,Math.min(1.8,(pile.get(key)||0)+Math.min(.12,p.size.x*p.size.y*p.size.z*.025)));}
+ function settle(p){
+  if(depositRubble(p)){p.state='settled';moving.delete(p);return;}
+  dummy.position.set(p.position.x,.17,p.position.z);dummy.rotation.set(-Math.PI/2,0,p.rotation.y);dummy.scale.set(Math.max(.5,p.size.x)*1.3,Math.max(.5,p.size.z,p.size.y)*1.2,1);dummy.updateMatrix();const slot=contactCursor++%512;contact.setMatrixAt(slot,dummy.matrix);markStructuralRange(contact.instanceMatrix,slot,16);contact.count=Math.min(512,contactCursor);p.state='settled';moving.delete(p);const key=pileKey(p.position);pile.set(key,Math.min(1.8,(pile.get(key)||0)+Math.min(.12,p.size.x*p.size.y*p.size.z*.025)));}
  function finalize(){
-  for(const p of parts){const key=p.building.layer+':'+p.mat;if(!buckets.has(key))buckets.set(key,{parts:[],material:materials[p.mat],group:groups[p.building.layer]});const bucket=buckets.get(key);p.bucket=bucket;p.index=bucket.parts.length;bucket.parts.push(p)}
-  for(const bucket of buckets.values()){const mesh=new THREE.InstancedMesh(cube,bucket.material,bucket.parts.length);mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.name='physical-components';mesh.visible=bucket.parts.some(p=>!p.building.viewerParcel);bucket.mesh=mesh;const bm=bucket.material.clone();bm.color?.multiplyScalar(.75);if(bm.emissive)bm.emissiveIntensity=0;const broken=new THREE.InstancedMesh(brokenGeometry,bm,bucket.parts.length);broken.frustumCulled=false;broken.instanceMatrix.setUsage(THREE.DynamicDrawUsage);bucket.broken=broken;broken.visible=false;bucket.group.add(mesh,broken);if(!bucket.material.transparent){bucket.intactSlots=createDenseStructuralSlots(mesh,bucket.parts.length,white);bucket.brokenSlots=createDenseStructuralSlots(broken,bucket.parts.length,white);}else{for(let i=0;i<bucket.parts.length;i++){broken.setMatrixAt(i,zero);broken.setColorAt(i,white);mesh.setColorAt(i,white);}}for(const p of bucket.parts)write(p);if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.instanceMatrix.needsUpdate=true}
+  if(rubble)for(const b of buildings)if(b.viewerParcel&&!b.school)rubble.register(b);
+  for(const p of parts){const fracture=usesComponentRubble(p.building),deck=fracture&&p.type==='slab',key=p.building.layer+':'+p.mat+(deck?':deck':fracture?':fractured':'');if(!buckets.has(key))buckets.set(key,{parts:[],material:materials[p.mat],group:groups[p.building.layer],fracture,deck});const bucket=buckets.get(key);p.bucket=bucket;p.index=bucket.parts.length;bucket.parts.push(p)}
+  for(const bucket of buckets.values()){const mesh=new THREE.InstancedMesh(bucket.deck?fracturedDeck:cube,bucket.material,bucket.parts.length);mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.name='physical-components';mesh.visible=bucket.parts.some(p=>!p.building.viewerParcel);bucket.mesh=mesh;const bm=bucket.material.clone();bm.color?.multiplyScalar(.75);if(bm.emissive)bm.emissiveIntensity=0;const broken=new THREE.InstancedMesh(bucket.fracture?rubbleFragment:brokenGeometry,bm,bucket.parts.length);broken.frustumCulled=false;broken.instanceMatrix.setUsage(THREE.DynamicDrawUsage);bucket.broken=broken;broken.visible=false;bucket.group.add(mesh,broken);if(!bucket.material.transparent){bucket.intactSlots=createDenseStructuralSlots(mesh,bucket.parts.length,white);bucket.brokenSlots=createDenseStructuralSlots(broken,bucket.parts.length,white);}else{for(let i=0;i<bucket.parts.length;i++){broken.setMatrixAt(i,zero);broken.setColorAt(i,white);mesh.setColorAt(i,white);}}for(const p of bucket.parts)write(p);if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.instanceMatrix.needsUpdate=true}
   for(const b of buildings){if(b.viewerParcel)for(const p of b.parts)if(['slab','column','partition','furniture'].includes(p.type))p.interiorFits=interiorFitsParcel(b,p);b.columns=b.parts.filter(p=>p.type==='column');const byFloor=Array.from({length:b.stories},()=>[]);for(const c of b.columns)(byFloor[c.floor]??=[]).push(c);for(const p of b.parts)p.supports=nearestSupports(p,byFloor);b.slabsByFloor=Array.from({length:b.stories},()=>[]);b.sectionsByFloor=Array.from({length:b.stories},()=>[]);for(const p of b.slabs)(b.slabsByFloor[p.floor]??=[]).push(p);for(const p of b.sections)(b.sectionsByFloor[p.floor]??=[]).push(p);impactIndexes.set(b,createStructuralImpactIndex(b.parts));}
   finalized=true;
  }
@@ -372,8 +409,8 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   if(!p.bucket?.mesh)return;
   if(track&&finalized)dirtyPresentation?.add(p);
   const {mesh,broken}=p.bucket;
-  const detached=p.state==='falling'||p.state==='settled';
-  const exposedInterior=p.building.viewerParcel&&p.interiorFits&&p.building.exposedFloors?.has(p.floor)&&['slab','column','partition','furniture'].includes(p.type);
+  const detached=(p.state==='falling'||p.state==='settled')&&!rubble?.presented(p);
+  const exposedInterior=p.building.exposedInteriorParts?.has(p);
   const hidden=p.building.hideIntactGeometry&&!detached&&((p.building.viewerParcel&&!exposedInterior)||(!p.building.viewerParcel&&['wall','facade','column','foundation','roof','frame','window'].includes(p.type)));
   const attached=p.state==='attached'&&!hidden;
   if(attached||detached){
@@ -414,14 +451,23 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   return true;
  }
  function exposeInterior(b,point,radius){
-  if(!b?.viewerParcel||!b.exposedFloors||!Number.isFinite(point.y))return 0;
+  const exposed=b?.exposedInteriorParts;
+  if(!exposed||![point?.x,point?.y,point?.z,radius].every(Number.isFinite)||radius<=0)return 0;
   const r=Math.min(2.5,Math.max(.5,radius*.45));
   const min=Math.max(0,Math.floor((point.y-r)/b.floorHeight));
   const max=Math.min(b.stories-1,Math.floor((point.y+r)/b.floorHeight));
   let added=0;
-  for(let floor=min;floor<=max;floor++)if(!b.exposedFloors.has(floor)){
-   b.exposedFloors.add(floor);added++;
-   for(const p of b.parts)if(p.floor===floor&&p.state==='attached'&&p.interiorFits&&['slab','column','partition','furniture'].includes(p.type))write(p);
+  const reach=Math.min(7,Math.max(3,radius*1.1));
+  for(const p of b.parts){
+   if(p.floor<min||p.floor>max||p.state!=='attached'||!p.interiorFits||exposed.has(p)||
+    !['slab','column','partition','furniture'].includes(p.type)||
+    distanceToBox({x:point.x,y:p.position.y,z:point.z},p)>reach)continue;
+   exposed.add(p);added++;
+   if(usesComponentRubble(b)&&!p.renderColor){
+    const depth=Math.hypot(p.position.x-point.x,p.position.z-point.z);
+    colorPart(p,new THREE.Color().setScalar(Math.max(.30,.80-depth*.083)));
+   }
+   write(p);
   }
   return added;
  }
@@ -438,7 +484,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   if(p.state!=='attached'||p.type==='foundation'||!canDetach(p))return 0;
   if(p.building.viewerParcel&&structuralPart(p))p.building.structuralDetached++;
   scheduleSupport(p.building);
-  if(p.type==='window'){p.state='removed';write(p);fragmentBurst(p.position,14,true,power);return 1}
+  if(p.type==='window'){p.state='removed';depositRubble(p);write(p);fragmentBurst(p.position,14,true,power,1,usesComponentRubble(p.building));return 1}
   p.state='falling';p.age=0;
   const weight=Math.sqrt(Math.max(1,p.mass));
   const b=p.building;
@@ -455,19 +501,32 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    );
   }else{
    const dx=p.position.x-origin.x,dz=p.position.z-origin.z;
-   p.velocity.set(blast?dx*.9*power/weight:(Math.random()-.5)*.25,blast?Math.min(.7,2*power/weight):-.25,blast?(dz*.6+2)*power/weight:(Math.random()-.5)*.25);
+   p.velocity.set(blast?dx*.9*power/weight:(Math.random()-.5)*.25,blast?Math.min(.7,2*power/weight):-.25,blast?(dz*.6+2*(b.streetFacingZ??1))*power/weight:(Math.random()-.5)*.25);
   }
   const turn=blast?.65:.18;p.spin.set((Math.random()-.5)*turn,(Math.random()-.5)*turn,(Math.random()-.5)*turn);
   if(p.size.y>p.size.z*2)p.spin.x=(Math.random()<.5?-1:1)*.28;
   if(p.type==='furniture'){
    p.spin.set((Math.random()-.5)*4.5*power,(Math.random()-.5)*3.8*power,(Math.random()-.5)*3.0*power);
-   p.velocity.z+=(Math.random()*2.8+1.4)*power;
+   p.velocity.z+=(b.streetFacingZ??1)*(Math.random()*2.8+1.4)*power;
    p.velocity.y+=(Math.random()*2.2+0.8)*power;
   }
-  if(moving.size>=220){p.state='removed';write(p);return 1;}
+  if(moving.size>=220){p.state='removed';depositRubble(p,true);write(p);return 1;}
+  if(usesComponentRubble(b)&&b.damage>=1){
+   // The existing moving bodies tip and overlap as they drop. Vary this
+   // presentation impulse so adjoining panels do not fall as a rigid sheet.
+   const side=Math.sign(p.position.x-b.x)||1, height=p.position.y/Math.max(1,b.h);
+   p.velocity.x+=side*(.25+.45*height)+(Math.random()-.5)*1.55;
+   p.velocity.z+=(Math.random()-.37)*1.5*(b.streetFacingZ??1);
+   p.velocity.y-=Math.random()*.85;
+   p.spin.x+=(Math.random()-.5)*2.25;
+   p.spin.y+=(Math.random()-.5)*1.6;
+   p.spin.z-=side*(.20+Math.random()*.7);
+  }
   moving.add(p);
-  if(['wall','facade','column'].includes(p.type))fragmentBurst(p.position,5,false,power);
-  if(p.type==='furniture')fragmentBurst(p.position,3,false,power*0.8);
+  if(!usesComponentRubble(b)){
+   if(['wall','facade','column'].includes(p.type))fragmentBurst(p.position,5,false,power);
+   if(p.type==='furniture')fragmentBurst(p.position,3,false,power*0.8);
+  }
   return 1;
  }
  function commitViewerDamage(b,value){
@@ -481,6 +540,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
  }
  function impact(b,point,radius=5,strength=1,{budget=null}={}){
   if(!b||b.damage>=1)return 0;let removed=0;
+  if(b.viewerParcel&&budget!==null&&(!Number.isFinite(budget)||budget<=0))return 0;
   if(b.viewerParcel){const amount=budget===null?Math.min(.15,Math.max(0,strength)*.10):Math.max(0,Number.isFinite(budget)?budget:0);if(amount>0)commitViewerDamage(b,b.damage+amount);if(b.damage>=1)return 1;}
   const origin = (point?.isVector3 || typeof point?.clone === 'function') ? point : new THREE.Vector3(point?.x||0, point?.y||0, point?.z||0);
   const resistance=b.school?14.0:3.8;
@@ -497,10 +557,10 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    // Localized physics: roof crumples if hit directly near roof height;
    // lower/mid hits leave roof intact overhead!
    if(isTopRoof && !isRoofHit && isLowerHit) continue;
-   const coreCrater = distance < radius * 0.65;
+   const coreCrater = distance < radius * (b.viewerParcel ? .44 : .65)&&(!b.viewerParcel||strength>=.75);
    const fragilePart = (p.type === 'window' && distance < radius * 0.90) || (p.type === 'furniture' && distance < radius * 0.80);
    p.health -= strength * (1 - distance / (radius * 1.2)) * 3.5 / resistance;
-   if (p.health <= 0 || coreCrater || fragilePart) {
+   if (p.health <= 0 || coreCrater || fragilePart&&(!b.viewerParcel||strength>=.75)) {
      removed += detach(p, origin, strength, true);
    }
   }
@@ -510,7 +570,10 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   // Pressure changes can also trigger a previously weakened structure.
   scheduleSupport(b);
   dustBurst(origin,Math.min(3,radius*.3));
-  fragmentBurst(origin,Math.min(120,Math.round(35+radius*9)),false,strength);
+  if(b.viewerParcel){
+   const glazing=strength<.65;
+   if(glazing||!usesComponentRubble(b))fragmentBurst(origin,glazing?9:16,glazing,Math.min(.68,strength),.74,usesComponentRubble(b));
+  }else fragmentBurst(origin,Math.min(120,Math.round(35+radius*9)),false,strength);
   return removed;
  }
  function forceDamage(b,value){
@@ -527,7 +590,19 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   // windows; otherwise they can remain suspended after the shell disappears.
   if(target>=1){
    if(b.fullCollapseReconciled)return;
-   for(const p of b.parts)if(p.state==='attached'&&p.type!=='foundation')detach(p,p.position,.5);
+   if(usesComponentRubble(b)){
+    rubble.retainRemnants(b);
+    dustBurst({x:b.x,y:.5,z:b.front},Math.min(2.4,1+b.w*.09));
+   }
+   for(const p of b.parts){
+    if(p.state==='attached'&&p.type!=='foundation')detach(p,p.position,.5);
+    // Fragments previously asleep on a suspended slab must fall with it.
+    else if(b.viewerParcel&&p.state==='settled'&&p.onDeck){
+     p.onDeck=false;
+     if(moving.size<220){p.state='falling';moving.add(p);}
+     else{p.state='removed';depositRubble(p,true);write(p);}
+    }
+   }
    b.fullCollapseReconciled=true;
    return;
   }
@@ -599,18 +674,21 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    }
    if(b.fullCollapseReconciled||(!pendingFailure&&revision===b.supportRevision))supportWork.delete(b);
   }
-  for(const p of moving){p.age+=dt;const oldBottom=p.position.y-p.size.y*.5;const b=p.building;const insideB=b&&Math.abs(p.position.x-b.x)<b.w*0.48&&Math.abs(p.position.z-b.z)<b.d*0.48;const basementDepth=insideB?1.8:0;const ground=(.08-basementDepth)+(pile.get(pileKey(p.position))||0),incoming=-p.velocity.y;const asleep=integrateFragment(p,dt,ground);if(incoming>4&&p.position.y-verticalExtent(p)<ground+.03){dustBurst(p.position,Math.min(2,p.mass*.1));if(!p.fractured&&(p.mass>2.5||p.type==='partition')){p.fractured=true;fragmentBurst(p.position,18,false,.4,2.8);p.size.multiplyScalar(p.type==='partition'?.45:.65);p.position.y=ground+verticalExtent(p);colorPart(p,new THREE.Color(0x807367));}}
+  for(const p of moving){p.age+=dt;const oldBottom=p.position.y-verticalExtent(p);const b=p.building;const insideB=b&&Math.abs(p.position.x-b.x)<b.w*0.48&&Math.abs(p.position.z-b.z)<b.d*0.48;const basementDepth=insideB&&!b.viewerParcel?1.8:0;const ground=(.08-basementDepth)+(pile.get(pileKey(p.position))||0),incoming=-p.velocity.y;const resting=integrateFragment(p,dt,ground);
+   const asleep=!(b?.viewerParcel&&tipSidePanel(p,ground,verticalExtent,dt))&&resting;if(incoming>4&&p.position.y-verticalExtent(p)<ground+.03){dustBurst(p.position,Math.min(2,p.mass*.1));if(!usesComponentRubble(b)&&!p.fractured&&(p.mass>2.5||p.type==='partition')){p.fractured=true;fragmentBurst(p.position,b?.viewerParcel?5:18,false,.4,b?.viewerParcel?1.35:2.8);p.size.multiplyScalar(p.type==='partition'?.45:.65);p.position.y=ground+verticalExtent(p);colorPart(p,new THREE.Color(0x807367));}}
    // Floor collisions: falling heavy slabs break supports below them; furniture lands.
-   if(p.velocity.y<0&&p.age>.15){const b=p.building;for(let f=b.stories-1;f>=0;f--){const y=f*b.floorHeight+.28;if(oldBottom>=y&&p.position.y-p.size.y*.5<y){const slab=(b.slabsByFloor?.[f]??b.slabs).find(s=>s.floor===f&&s.state==='attached'&&Math.abs(s.position.x-p.position.x)<s.size.x*.5&&Math.abs(s.position.z-p.position.z)<s.size.z*.5);if(slab){if(p.mass>2.5&&Math.abs(p.velocity.y)>3){detach(slab,p.position,.8);fragmentBurst(p.position,8)}else{p.position.y=y+p.size.y*.5;p.velocity.y*=-.12;p.velocity.x*=.5;p.velocity.z*=.5;if(Math.abs(p.velocity.y)<.3){p.state='settled';moving.delete(p)}}break}}}}
-   if(asleep)settle(p);write(p);
+   if(p.velocity.y<0&&p.age>.15){const b=p.building;for(let f=b.stories-1;f>=0;f--){const y=f*b.floorHeight+.28;if(oldBottom>=y&&p.position.y-verticalExtent(p)<y){const slab=(b.slabsByFloor?.[f]??b.slabs).find(s=>s.floor===f&&s.state==='attached'&&Math.abs(s.position.x-p.position.x)<s.size.x*.5&&Math.abs(s.position.z-p.position.z)<s.size.z*.5);if(slab){if(p.mass>2.5&&Math.abs(p.velocity.y)>3){detach(slab,p.position,.8);if(!usesComponentRubble(b))fragmentBurst(p.position,8)}else{p.position.y=y+verticalExtent(p);p.velocity.y*=-.12;p.velocity.x*=.5;p.velocity.z*=.5;if(Math.abs(p.velocity.y)<.3){p.state='settled';p.onDeck=true;moving.delete(p)}}break}}}}
+   if(asleep&&p.state==='falling')settle(p);write(p);
   }
+  rubble?.update(dt);
   // Sleeping rubble remains visible, but never enters the physics loop again.
   // Pool slots can be reused by new fragments without accumulating stale keys.
-  for(const key of activeChips){const p=chips[key];p.age+=dt;p.sleep=integrateFragment(p,dt)||p.age>6;dummy.position.copy(p.position);dummy.rotation.copy(p.rotation);dummy.scale.copy(p.size);dummy.updateMatrix();chipMeshes[p.kind].setMatrixAt(p.drawSlot,dummy.matrix);markStructuralRange(chipMeshes[p.kind].instanceMatrix,p.drawSlot,16);if(p.sleep)activeChips.delete(key)}
+  for(const key of activeChips){const p=chips[key];p.age+=dt;p.sleep=integrateFragment(p,dt)||p.age>6;dummy.position.copy(p.position);dummy.rotation.copy(p.rotation);dummy.scale.copy(p.size);dummy.updateMatrix();chipMeshes[p.kind].setMatrixAt(p.drawSlot,p.transient&&p.sleep?zero:dummy.matrix);markStructuralRange(chipMeshes[p.kind].instanceMatrix,p.drawSlot,16);if(p.sleep)activeChips.delete(key)}
   let dustChanged=false;
   for(let i=0;i<dust.length;i++){const d=dust[i];if(!d)continue;dustChanged=true;d.age+=dt;if(d.age>=d.life){dustMesh.setMatrixAt(i,zero);markStructuralRange(dustMesh.instanceMatrix,i,16);dust[i]=null;continue}d.position.addScaledVector(d.v,dt);d.v.multiplyScalar(Math.max(0,1-dt*.25));dummy.position.copy(d.position);dummy.rotation.set(-.15,.26,0);dummy.scale.setScalar(d.size*(1+d.age*.6));dummy.updateMatrix();dustMesh.setMatrixAt(i,dummy.matrix);dustAlpha.setX(i,Math.min(1,d.age*8)*(1-d.age/d.life));markStructuralRange(dustAlpha,i,1);markStructuralRange(dustMesh.instanceMatrix,i,16);}if(dustChanged){let count=dust.length;while(count>0&&!dust[count-1])count--;dustMesh.count=count;}
  }
  function restore(){
+  rubble?.reset();
   moving.clear();supportWork.clear();supportPasses=0;impactQueries=impactBaselineCandidates=impactCandidates=0;
   pile.clear();contact.count=0;contactCursor=0;
   dust.length=0;dustCursor=0;dustMesh.count=0;
@@ -618,7 +696,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   dustMesh.instanceMatrix.needsUpdate=true;
   for(const b of buildings){
    b.damage=0;b.pressure=0;b.collapseClock=0;b.supportRevision=0;b.fullCollapseReconciled=false;
-   b.structuralDetached=0;b.fallenFloors?.clear();b.exposedFloors?.clear();
+   b.structuralDetached=0;b.fallenFloors?.clear();b.exposedInteriorParts?.clear();
    b.fireDamage=0;b.radiantHeat=0;b.nextFireDamageAt=0;b.fireCollapsed=false;b.roofBreached=false;
   }
   const rewritten=dirtyPresentation?.size??parts.length;
@@ -626,7 +704,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   // written since the last restore can have stale presentation data.
   for(const p of parts){
    const refresh=!dirtyPresentation||dirtyPresentation.has(p);
-   p.failureAt=undefined;p.fractured=false;p.size.copy(p.original.size);
+   p.failureAt=undefined;p.fractured=false;p.onDeck=false;p.size.copy(p.original.size);
    if(refresh)colorPart(p,white,false);
    p.state='attached';p.health=p.initialHealth;p.age=0;p.spin.set(0,0,0);
    p.position.copy(p.original.position);p.rotation.copy(p.original.rotation);p.velocity.set(0,0,0);
@@ -649,9 +727,10 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   return true;
  }
  return {fireAnchorHeight,buildings,groups,addBuilding,finalize,impact,commitViewerDamage,forceDamage,update,restore,fragmentBurst,setIntactBuildingVisible,exposeInterior,
+  usesComponentRubble,rubbleReport:owner=>rubble?.report(owner)??null,rubbleRebuildStats:()=>rubble?.rebuildStats()??null,
   presentationRestoreStats:()=>({enabled:!!dirtyPresentation,pending:dirtyPresentation?.size??0,last:lastPresentationRestore}),
   setAtmosphere(darkness){materials.room.emissiveIntensity=.05+darkness*.55;materials.glass.color.setHex(0x7d9ea9).lerp(new THREE.Color(0xd4b184),darkness*.35)},
   setParticlesEnabled(on){particlesEnabled=!!on;dustMesh.visible=!!on},
-  setRubbleVisible(on){rubbleVisible=on;contact.visible=on;for(const [i,m] of chipMeshes.entries())m.visible=on&&chips.slice(i*1600,(i+1)*1600).some(Boolean)},
+  setRubbleVisible(on){rubbleVisible=on;if(rubble)rubble.root.visible=on;contact.visible=on;for(const [i,m] of chipMeshes.entries())m.visible=on&&chips.slice(i*1600,(i+1)*1600).some(Boolean)},
   stats:()=>({buildings:buildings.length,components:parts.length,drawBatches:buckets.size*2+5,structuralInstancesSubmitted:[...buckets.values()].reduce((n,b)=>n+(b.mesh.visible?b.mesh.count:0)+(b.broken.visible?b.broken.count:0),0),opaqueInstanceCapacity:[...buckets.values()].reduce((n,b)=>n+(b.intactSlots?b.parts.length*2:0),0),activeFragments:moving.size,smallDebris:chips.filter(Boolean).length,submittedDebrisInstances:chipMeshes.reduce((n,m)=>n+(m.visible?m.count:0),0),submittedDustInstances:dustMesh.count,submittedContactInstances:contact.count,activeSmallDebris:activeChips.size,pendingSupportBuildings:supportWork.size,supportPasses,impactQueries,impactBaselineCandidates,impactCandidates,collapsed:buildings.filter(b=>b.damage>=(b.viewerParcel?1:.97)).length,attached:parts.filter(p=>p.state==='attached').length,types:Object.fromEntries(['slab','partition','stair','furniture','window'].map(t=>[t,parts.filter(p=>p.type===t).length]))})};
 }

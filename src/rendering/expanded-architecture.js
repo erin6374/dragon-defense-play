@@ -18,6 +18,7 @@ import { roads as districtRoads } from '../../broad-street/district.js';
 import { streetPlan } from '../../broad-street/broad-street-surface-review35.mjs';
 import { GROUND_ZONES } from '../../broad-street/block-ground-review37.mjs';
 import { createMirroredNeighborhood } from './mirrored-neighborhood.js';
+import { addFrontageDetails, oppositeBroadStreetParcels } from './opposite-frontage-destruction.js';
 
 const DATASET_PACK = new URL('../../broad-street/expanded-neighborhood-data.json', import.meta.url);
 const T044_PACK = new URL('../../assets/models/t044/placements.json', import.meta.url);
@@ -130,10 +131,40 @@ function classifyGeography(buildings, parcels, protectedRoutes) {
   return { shells, excluded, admitted, reconciled, reserve, routeIndex };
 }
 
+export async function loadExpandedArchitectureSource(fetcher=fetch) {
+  const [datasetResponse, placementResponse] = await Promise.all([fetcher(DATASET_PACK), fetcher(T044_PACK)]);
+  if (!datasetResponse.ok) throw Error('Expanded dataset HTTP ' + datasetResponse.status);
+  if (!placementResponse.ok) throw Error('T04.4 placements HTTP ' + placementResponse.status);
+  const [dataset, t044] = await Promise.all([datasetResponse.json(), placementResponse.json()]);
+  if (!Array.isArray(dataset.buildings) || dataset.buildings.length !== 8681 ||
+      !Array.isArray(dataset.roads) || !Array.isArray(dataset.openSpaces)) throw Error('Expanded showcase dataset contract mismatch');
+  return {dataset, t044};
+}
+
+export function planPlayableFrontage(source, parcels, { minX, maxX }) {
+  const selected = classifyGeography(source.dataset.buildings, parcels, buildProtectedRoutes(source.t044));
+  const eligible = oppositeBroadStreetParcels(selected.admitted, {
+    minX, maxX, existingOwners:[...parcels.viewers, parcels.school, ...(parcels.park13?.records ?? [])]
+  });
+  const held = [];
+  const occupied = createFootprintIndex();
+  const owners = eligible.filter(owner => {
+    const conflicts = occupied.conflicts(owner.polys);
+    if (conflicts.length) {
+      held.push({id:owner.id,reason:'frontage-overlap',conflicts});
+      return false;
+    }
+    occupied.add({id:owner.id,kind:'frontage',polys:owner.polys});
+    return true;
+  });
+  return { selected, owners, held };
+}
+
 export function createExpandedArchitecture(parent, {
   enabled, legacyReservations, activeParcels, groundMeshes, clearanceMeshes = () => [],
   awaitPrewarm = false, showcaseAtmos = false, authoredDetails = false, authoredA02 = false,
-  adaptiveCamera = false, authoredA03 = false, authoredR02 = false, craterPatchFn = null, onActivatePlaceholders = null
+  adaptiveCamera = false, authoredA03 = false, authoredR02 = false, craterPatchFn = null, onActivatePlaceholders = null,
+  source = null, frontagePlan = null, onFrontageReady = null, onFrontageRelease = null
 }) {
   const root = new T.Group();
   root.name = 'DD-10 expanded architecture';
@@ -153,6 +184,8 @@ export function createExpandedArchitecture(parent, {
   let envLayers = null, landmarksMain = null, landmarksCorridor = null;
   let r02 = null, r02Error = null;
   let rowhousesTemplatedCount = 0, landmarksCount = 0;
+  const frontageModels = new Map(), frontageDetails = [], frontageGeometries = new Set();
+  const frontageIds = new Set(frontagePlan?.owners.map(owner=>owner.id));
 
   function release() {
     root.removeFromParent();
@@ -162,6 +195,10 @@ export function createExpandedArchitecture(parent, {
     envLayers?.disposeGeos();
     landmarksMain?.dispose();
     landmarksCorridor?.dispose();
+    onFrontageRelease?.();
+    for (const detail of frontageDetails) detail.dispose();
+    for (const geometry of frontageGeometries) geometry.dispose();
+    frontageModels.clear();frontageDetails.length=0;frontageGeometries.clear();
     for (const obj of objects) obj.geometry?.dispose?.();
     for (const mat of materials) mat.dispose();
     objects.length = materials.length = shellBatches.length = detailBatches.length = litBatches.length = outlineBatches.length = westRoofs.length = ids.length = 0;
@@ -173,19 +210,11 @@ export function createExpandedArchitecture(parent, {
 
   async function load() {
     const start = performance.now();
-    const [dsRes, t044Res] = await Promise.all([fetch(DATASET_PACK), fetch(T044_PACK)]);
-    if (!dsRes.ok) throw Error('Expanded dataset HTTP ' + dsRes.status);
-    if (!t044Res.ok) throw Error('T04.4 placements HTTP ' + t044Res.status);
-    const [dataset, t044] = await Promise.all([dsRes.json(), t044Res.json()]);
+    const {dataset, t044} = await (source ?? loadExpandedArchitectureSource());
     if (state === 'disposed') return;
 
-    if (!Array.isArray(dataset.buildings) || dataset.buildings.length !== 8681 || !Array.isArray(dataset.roads) || !Array.isArray(dataset.openSpaces)) {
-      throw Error('Expanded showcase dataset contract mismatch');
-    }
-
     const parcels = activeParcels();
-    const protectedRoutes = buildProtectedRoutes(t044);
-    const selected = classifyGeography(dataset.buildings, parcels, protectedRoutes);
+    const selected = frontagePlan?.selected ?? classifyGeography(dataset.buildings, parcels, buildProtectedRoutes(t044));
     excluded = selected.excluded;
     reconciled = selected.reconciled;
     const admittedSet = new Set(selected.admitted.map(b => b.id));
@@ -299,14 +328,21 @@ export function createExpandedArchitecture(parent, {
       root.add(mesh);
       batches.push({ mesh, bounds, nearWest: sector.nearWest });
     };
-    const stageRoles = (groups, key, sector) => {
+    const stageRoles = (groups, key, sector, frontageModel=null) => {
       for (const [role, geos] of groups) {
         const ranges = recordRanges(geos);
         const merged = mergeColoredGeometries(T, geos);
         r02?.merged(geos);
         merged.userData.visualGroupRanges = ranges;
         const materialRole = r02 ? role.split('|r02|')[0] : role;
-        stageBatch(authoredBatches, `${key}:${role}`, sector, new T.Mesh(merged, roleMaterial(materialRole, sector.nearWest)));
+        const mesh = new T.Mesh(merged, roleMaterial(materialRole, sector.nearWest));
+        if (frontageModel) {
+          mesh.name = `${key}:${role}`;
+          mesh.userData.parcelGlazing = /^(?:opaqueGlass|glass|lit)(?::|$)/.test(materialRole);
+          frontageModel.add(mesh);
+          frontageGeometries.add(merged);
+          triangles += (merged.index?.count ?? merged.attributes.position.count) / 3;
+        } else stageBatch(authoredBatches, `${key}:${role}`, sector, mesh);
       }
     };
     const clearPart = (part, f, b) => {
@@ -362,10 +398,12 @@ export function createExpandedArchitecture(parent, {
       for (const b of sector.buildings) {
         if (adaptiveCamera && sector.nearWest) {
           const [ox, , oz] = EXPANDED_OFFSET, [minX, minZ, maxX, maxZ] = footprintBox([[closedRing(b.p)]]);
-          westRoofs.push({ id: b.id, minX: minX + ox, maxX: maxX + ox, minZ: minZ + oz, maxZ: maxZ + oz, topY: EXPANDED_GRADE + b.h });
+          westRoofs.push({ id: b.id, minX: minX + ox, maxX: maxX + ox, minZ: minZ + oz, maxZ: maxZ + oz, topY: EXPANDED_GRADE + b.h, owner: null });
         }
         const roofHex = b.roofColor ?? (b.kind === 'church' ? 0x3e424a : roofShades[(b.seed ?? 0) % roofShades.length]);
         const shell = buildColoredExtrusion(T, b.p, b.h - EXPANDED_FOUNDATION, b.c, roofHex, EXPANDED_FOUNDATION, b.tc ?? null, b.seed ?? 0);
+        const frontageModel = frontageIds.has(b.id) ? new T.Group() : null;
+        const frontageRoles = frontageModel ? new Map() : groups;
         let finalShell = shell;
         let isAuthored = false;
 
@@ -378,13 +416,13 @@ export function createExpandedArchitecture(parent, {
               let fasciaMounted = false;
               for (const part of f.parts) {
                 if (part.requiresClearance && !clearPart(part, f, b)) { partCounts.projectingHeld++; continue; }
-                stagePrior(groups, roleOf(part), part, f, 'A01', sector, p=>clearPart(p,f,b));
+                stagePrior(frontageRoles, roleOf(part), part, f, 'A01', sector, p=>clearPart(p,f,b));
                 partCounts.facade++;
                 if (part.role === 'sign-fascia') fasciaMounted = true;
               }
               if (a02.enabled) {
                 const sign = matchingSign(f, fasciaMounted);
-                if (sign) { addRole(groups, 'signLettering', signGeometry(T, sign), b.id); a02.signIds.push(sign.id); a02.signTriangles += sign.indices.length / 3; }
+                if (sign) { addRole(frontageRoles, 'signLettering', signGeometry(T, sign), b.id); a02.signIds.push(sign.id); a02.signTriangles += sign.indices.length / 3; }
               }
               shell.dispose(); finalShell = cut; authored.set(b.id, f); isAuthored = true;
             }
@@ -394,23 +432,42 @@ export function createExpandedArchitecture(parent, {
               const parts = profile.parts.filter(p => !p.requiresClearance || clearPart(p, profile, b));
               if (parts.length !== profile.parts.length) a02.held.push({ id: b.id, reason: 'facade clearance', heldParts: profile.parts.length - parts.length });
               else if (parts.length) {
-                for (const part of parts) stagePrior(groups, a02Role(part), part, profile, 'A02', sector, p=>clearPart(p,profile,b));
+                for (const part of parts) stagePrior(frontageRoles, a02Role(part), part, profile, 'A02', sector, p=>clearPart(p,profile,b));
                 a02.parts += parts.length; a02.detailIds.push(b.id); authored.set(b.id, profile); isAuthored = true;
               }
             }
           }
         }
-        if (finalShell) {
+        if (frontageModel) {
+          frontageModel.position.fromArray(EXPANDED_OFFSET);
+          frontageModel.add(new T.Mesh(finalShell,mBank.vertexWallMat));
+          frontageGeometries.add(finalShell);
+          triangles += (finalShell.index?.count ?? finalShell.attributes.position.count) / 3;
+          stageRoles(frontageRoles, 'authored-frontage:'+b.id, sector, frontageModel);
+          if (!isAuthored) {
+            const detail = addFrontageDetails(frontageModel,b,{...mBank,marqueeGlowMat:mBank.marqueeGlowMat??marqueeGlowMat},{
+              unitBox,pushTr,ringSignedArea,pointInRing,isEdgeAbuttingNeighbor,
+              onPatchMaterial:atmosphere?(mat,role,corridor)=>atmosphere.patch(mat,role,corridor):null
+            });
+            frontageDetails.push(detail);
+            for (const mesh of detail.batches) {
+              triangles += (mesh.geometry.index?.count ?? mesh.geometry.attributes.position.count) / 3 * (mesh.isInstancedMesh?mesh.count:1);
+            }
+            if (detail.templatedRowhouse) rowhousesTemplatedCount++;
+            landmarksCount += detail.reconstructedCount??0;
+          }
+          frontageModels.set(b.id,frontageModel);
+        } else {
           wallGeos.push(finalShell);
           mirrored.register(b.cx+EXPANDED_OFFSET[0],b.cz+EXPANDED_OFFSET[2],b.h);
+          if (!isAuthored) {
+            const res = populateBuildingTemplates(b, sector, {pushTr,ringSignedArea,pointInRing,isEdgeAbuttingNeighbor});
+            if (res.templatedRowhouse) rowhousesTemplatedCount++;
+            if (sector.nearWest) corridorLandmarkBuildings.push(b);
+            else mainLandmarkBuildings.push(b);
+          }
         }
         ids.push(b.id);
-        if (!isAuthored) {
-          const res = populateBuildingTemplates(b, sector, { pushTr, ringSignedArea, pointInRing, isEdgeAbuttingNeighbor });
-          if (res.templatedRowhouse) rowhousesTemplatedCount++;
-          if (sector.nearWest) corridorLandmarkBuildings.push(b);
-          else mainLandmarkBuildings.push(b);
-        }
       }
 
       const mergedShellGeo = mergeColoredGeometries(T, wallGeos);
@@ -501,12 +558,15 @@ export function createExpandedArchitecture(parent, {
           });
           a03.held.push(...chosen.held);
           if (!chosen.accepted.length) continue;
+          const frontageModel=frontageModels.get(b.id);
+          const frontageRoles=frontageModel?new Map():groups;
           for (const part of chosen.accepted) {
-            stagePrior(groups, a02Role(part), part, f, 'A03', sector, p=>clearPart(p,f,b));
+            stagePrior(frontageRoles, a02Role(part), part, f, 'A03', sector, p=>clearPart(p,f,b));
             const box = partBox(part, f); addedBoxes.push({ id: b.id, box });
             const roof = roofById.get(b.id); if (roof) roof.topY = Math.max(roof.topY, box.maxY + EXPANDED_OFFSET[1]);
             a03.parts++;
           }
+          if (frontageModel) stageRoles(frontageRoles,'authored-a03:'+b.id,sector,frontageModel);
           if (enhancement) a03.enhancedIds.push(b.id);
           else { a03.newIds.push(b.id); authored.set(b.id, f); }
         }
@@ -531,7 +591,7 @@ export function createExpandedArchitecture(parent, {
           onPatchMaterial: atmosphere ? (m, role, cf) => atmosphere.patch(m, role, cf) : null, corridorFade: true
         })
       : null;
-    landmarksCount = (landmarksMain?.reconstructedCount ?? 0) + (landmarksCorridor?.reconstructedCount ?? 0);
+    landmarksCount += (landmarksMain?.reconstructedCount ?? 0) + (landmarksCorridor?.reconstructedCount ?? 0);
     for (const lg of [landmarkGroupMain, landmarkGroupCorridor]) {
       lg.traverse(m => { if (m.isMesh) objects.push(m); });
     }
@@ -555,6 +615,11 @@ export function createExpandedArchitecture(parent, {
 
   function activate() {
     if (state !== 'staged') return;
+    if (frontageModels.size) {
+      const owners = onFrontageReady(frontageModels);
+      const byId = new Map(owners.map(owner=>[owner.id,owner]));
+      for (const roof of westRoofs) roof.owner = byId.get(roof.id)??null;
+    }
     parent.add(root);
     onActivatePlaceholders?.(true);
     state = 'ready';
@@ -566,7 +631,7 @@ export function createExpandedArchitecture(parent, {
     for (let i = 0; i < westRoofs.length; i++) {
       const r = westRoofs[i];
       if (r.minX > maxX) break;
-      if (r.maxX < minX || r.maxZ < minZ || r.minZ > maxZ) continue;
+      if (r.owner?.damage>=1 || r.maxX < minX || r.maxZ < minZ || r.minZ > maxZ) continue;
       count++;
       if (r.topY > maxTopY) { maxTopY = r.topY; buildingId = r.id; }
       const bz = Math.max(zStreet + 6, Math.min(eyeZ - 6, (r.minZ + r.maxZ) * 0.5));
@@ -597,6 +662,7 @@ export function createExpandedArchitecture(parent, {
     }
     landmarksMain?.setNight(nightLevel);
     landmarksCorridor?.setNight(nightLevel);
+    for (const detail of frontageDetails) detail.setNight?.(nightLevel);
     envLayers?.setNight(darkness);
 
     const tier = PRESET_LOD[visualState?.visualPreset] || PRESET_LOD.balanced;
@@ -620,7 +686,7 @@ export function createExpandedArchitecture(parent, {
     update,
     queryWestRoofTop,
     mirrored,
-    warmupObjects: () => objects.filter(Boolean).filter(o => o.isObject3D),
+    warmupObjects: () => [...objects,...frontageModels.values()].filter(Boolean).filter(o => o.isObject3D),
     atmosphereStats: () => atmosphere ? { ...atmosphere.snapshot(), outlineBatches: outlineBatches.length, visibleOutlines: outlineBatches.filter(o => o.mesh.visible).length, westRoofs: westRoofs.length } : null,
     authoredStats: () => ({
       enabled: authoredDetails,
@@ -654,7 +720,8 @@ export function createExpandedArchitecture(parent, {
       detailBatches: detailBatches.length,
       visibleSectors: shellBatches.filter(s => s.mesh.visible).length,
       detailedSectors: detailBatches.filter(s => s.mesh.visible).length,
-      autoAssignDamageOwner: false
+      playableFrontage: {owners:[...frontageModels.keys()],held:frontagePlan?.held??[]},
+      autoAssignDamageOwner: Boolean(frontageModels.size)
     })
   };
 }

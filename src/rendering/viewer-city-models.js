@@ -36,12 +36,12 @@ export function createParcelRenderCuller(T,entries) {
  return {render,stats:()=>({...stats})};
 }
 
-export function createViewerCityModels(scene,city,{onStructuralSection=null}={}) {
+export function createViewerCityModels(scene,city,{onStructuralSection=null,makeBuilding=makeViewerBuilding,targets=city.buildings}={}) {
   const root=new THREE.Group();
   root.name='Broad Street Viewer buildings';
   scene.add(root);
-  const entries=city.buildings.filter(b=>b.viewerParcel).map(targetBuilding=>{
-    const b=targetBuilding,{model,bounds}=makeViewerBuilding(b);
+  const entries=targets.filter(b=>b.viewerParcel).map(targetBuilding=>{
+    const b=targetBuilding,{model,bounds,architectureSource='Broad Street Viewer'}=makeBuilding(b);
     const def={id:b.id,name:b.name,address:b.name,gameBuilding:b.name,frontWidth:b.w,
       position:[b.x,0,b.front],isChurch:b.id==='1005656'};
     root.add(model);
@@ -55,23 +55,28 @@ export function createViewerCityModels(scene,city,{onStructuralSection=null}={})
     // A small safety margin absorbs floating-point and bounds-edge variation.
     const renderCull=staticOnly?{model,bounds:bounds.clone().expandByScalar(.5),objects,shadowNeutral}:null;
     return {def,targetBuilding,model,renderCull,loaded:true,damage:0,
-      anchor:new THREE.Vector3(b.x,0,b.z),architectureSource:'Broad Street Viewer',
+      anchor:new THREE.Vector3(b.x,0,b.z),architectureSource,
       worldBounds:{minX:bounds.min.x,maxX:bounds.max.x,minY:bounds.min.y,maxY:bounds.max.y,minZ:bounds.min.z,maxZ:bounds.max.z}};
   });
   const renderCuller=createParcelRenderCuller(THREE,entries);
   const byId=new Map(entries.map(e=>[e.def.id,e]));
   const findEntry=id=>byId.get(id)||entries.find(e=>e.def.address===id);
   function clearImpactMask(e,{preserveHistory=false}={}){e.impactMask?.dispose();e.impactMask=null;if(!preserveHistory)e.impactHistory=[];}
+  function newImpactMask(e){
+    return createParcelDamageMask(THREE,e.model,e.worldBounds,{
+      progressive:true,fracturedEdges:city.usesComponentRubble?.(e.targetBuilding)
+    });
+  }
   function stampImpact(e,point,radius,strength){
-    if(!e.impactMask)e.impactMask=createParcelDamageMask(THREE,e.model,e.worldBounds);
+    if(!e.impactMask)e.impactMask=newImpactMask(e);
     if(e.impactMask.stamp(point,radius,strength)){
       (e.impactHistory??=[]).push({point:{x:point.x,y:point.y,z:point.z},radius,strength});
-      city.exposeInterior?.(e.targetBuilding,point,radius);
+      if(e.impactMask.openedMasonry())city.exposeInterior?.(e.targetBuilding,point,radius);
     }
   }
   function rebindImpactMask(e){
     if(e.damage>=1||!e.impactHistory?.length)return;
-    e.impactMask=createParcelDamageMask(THREE,e.model,e.worldBounds);
+    e.impactMask=newImpactMask(e);
     for(const strike of e.impactHistory)e.impactMask.stamp(strike.point,strike.radius,strike.strength);
   }
   function apply(entry,damage,repair=false) {
@@ -86,7 +91,7 @@ export function createViewerCityModels(scene,city,{onStructuralSection=null}={})
     entry.damage=damage;
     entry.model.visible=damage<1;
     if(!entry.model.visible&&entry.impactMask)clearImpactMask(entry);
-    if(!repair&&onStructuralSection&&damage>previous){
+    if(!repair&&onStructuralSection&&damage>previous&&!city.usesComponentRubble?.(entry.targetBuilding)){
       const b=entry.targetBuilding;
       const point=entry.sectionContact??{x:b.x,y:b.h,z:b.z};
       for(const section of structuralSections(b,previous,damage,point))onStructuralSection(section);
@@ -110,6 +115,7 @@ export function createViewerCityModels(scene,city,{onStructuralSection=null}={})
   function impactBuilding(id,point,radius=5,strength=1,ownsSweep=false,budget=null){
     if(!point||![point.x,point.y,point.z,radius,strength].every(Number.isFinite)||radius<=0||strength<=0)return 0;
     const e=findEntry(id);
+    if(budget!==null&&(!Number.isFinite(budget)||budget<=0))return 0;
     // A penetrating meteor retains its original parcel owner. Never redirect
     // damage to an adjacent footprint, even if geometry overlaps.
     const containsContact=ownsSweep?touchesParcel:containsParcel;
@@ -122,8 +128,15 @@ export function createViewerCityModels(scene,city,{onStructuralSection=null}={})
     if(e.damage<1)stampImpact(e,point,radius,strength);
     return 1;
   }
+  function markBuildingContact(id,point,radius,strength,swept=false){
+    const e=findEntry(id);
+    const containsContact=swept?touchesParcel:containsParcel;
+    if(!e||e.targetBuilding.damage>=1||!containsContact(e.targetBuilding,point.x,point.z))return false;
+    stampImpact(e,point,radius,strength);
+    return true;
+  }
   return {
-    root,entries,findEntry,update,impact,impactBuilding,damageBuilding,clearImpactMask,rebindImpactMask,renderCuller,
+    root,entries,findEntry,update,impact,impactBuilding,markBuildingContact,damageBuilding,clearImpactMask,rebindImpactMask,renderCuller,
     collapseBuilding(id){
       const e=findEntry(id);
       if(!e)return null;

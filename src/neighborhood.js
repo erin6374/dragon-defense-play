@@ -47,7 +47,7 @@ export function createWindPlanting(T,roots){
  };
 }
 
-export function buildNeighborhood({scene,staticGroup,block,material,visualBank,grid,park13Data=null,park13TreesPreview=false,park13InteriorPreview=false,t01DestructionPreview=false,sparsePresentationRestore=false}) {
+export function buildNeighborhood({scene,staticGroup,block,material,visualBank,grid,park13Data=null,park13TreesPreview=false,park13InteriorPreview=false,t01DestructionPreview=false,sparsePresentationRestore=false,componentRubble=false,frontageParcels=[]}) {
  const roadSurface=createBroadStreetSurface();
  const site=createBlockGround();
  const junctions=createJunctionApproaches(grid.streets);
@@ -103,12 +103,13 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
  const terrain=patchCraterDiscardShader(material(0x8d8a7e),'viewer-terrain-crater');
  const foregroundGround=block(staticGroup,...VIEWER_TERRAIN.center,...VIEWER_TERRAIN.size,terrain);
 
- const city=createStructuralCity(THREE,scene,visualBank,{sparsePresentationRestore});
+ const city=createStructuralCity(THREE,scene,visualBank,{sparsePresentationRestore,componentRubble});
  for(const parcel of viewerParcels(grid.rows))city.addBuilding(parcel);
  const school=city.addBuilding({name:'tech-freire-school',...schoolGameEnvelope(grid.rows),
   stories:5,bays:6,school:true,kind:'brick'});
- city.finalize();
  const buildings=city.buildings.filter(b=>!b.school);
+ const frontageOwners=frontageParcels.map(parcel=>city.addBuilding({...parcel,oppositeFrontage:true}));
+ city.finalize();
  const foreground=new THREE.Group();
  const activeAt=(x,z)=>buildings.find(b=>b.damage<1&&!b.fullCollapseReconciled&&containsParcel(b,x,z));
 
@@ -139,7 +140,9 @@ export function buildNeighborhood({scene,staticGroup,block,material,visualBank,g
  if(park13)staticGroup.add(park13.root);
  return {
   city,school,updateWindPlanting,vegetationPreviewStats:()=>preview?{...preview.stats,hiddenOriginalMeshes:preview.hiddenOriginalMeshes,wind:previewWind,approximate:true}:null,windPlantingCount:planting.count,windPlantingSites:planting.sites,publicLandscapeTreeCount:landscape.userData.treeCount,schoolGroup:city.groups.school,targetBuildings:buildings,buildings,windowSurfaces:[],
-  foreground,longRange,park13,activeAt,inspectionBounds,
+  foreground,longRange,park13,activeAt,inspectionBounds,frontageOwners,
+  activateFrontage(){buildings.push(...frontageOwners);},
+  deactivateFrontage(){const first=buildings.indexOf(frontageOwners[0]);if(first>=0)buildings.splice(first,frontageOwners.length);},
   architectureTerrain:()=>[foregroundGround,longRange.architectureTerrain()],
   architectureClearance:()=>{const meshes=[];nearStatic.updateWorldMatrix(true,true);nearStatic.traverse(o=>{if(o.isMesh&&o.visible)meshes.push(o);});return meshes;},
   patchCraterDiscardShader,

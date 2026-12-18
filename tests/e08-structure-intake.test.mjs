@@ -2,14 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three/build/three.module.js';
 import {createStructuralCity} from '../src/rendering/structural-city.js';
+import {rectangle} from '../src/simulation/expanded-architecture-intake.js';
 import {createStructureImpactRouting} from '../src/simulation/structure-impact-routing.js';
 
 test('DD06 intake receives the stable city owner and its contact budget once',()=>{
  const material=new THREE.MeshStandardMaterial();
  const bank={getBuilding:()=>new THREE.MeshStandardMaterial(),concrete:material,roof:material,blackMetal:material};
  const city=createStructuralCity(THREE,new THREE.Scene(),bank);
- const owner=city.addBuilding({id:'frontage',x:0,z:0,w:6,d:6,h:8,viewerParcel:true});
- const neighbor=city.addBuilding({id:'neighbor',x:8,z:0,w:6,d:6,h:8,viewerParcel:true});
+ const owner=city.addBuilding({id:'frontage',x:0,z:0,w:6,d:6,h:8,viewerParcel:true,polys:rectangle(-3,-3,3,3)});
+ const neighbor=city.addBuilding({id:'neighbor',x:8,z:0,w:6,d:6,h:8,viewerParcel:true,polys:rectangle(5,-3,11,3)});
  city.finalize();
  let calls=0;
  const viewer={impactBuilding:()=>false};
