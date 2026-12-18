@@ -505,6 +505,17 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    p.velocity.y+=(Math.random()*2.2+0.8)*power;
   }
   if(moving.size>=220){p.state='removed';depositRubble(p,true);write(p);return 1;}
+  if(usesComponentRubble(b)&&b.damage>=1){
+   // The existing moving bodies tip and overlap as they drop. Vary this
+   // presentation impulse so adjoining panels do not fall as a rigid sheet.
+   const side=Math.sign(p.position.x-b.x)||1, height=p.position.y/Math.max(1,b.h);
+   p.velocity.x+=side*(.25+.45*height)+(Math.random()-.5)*1.55;
+   p.velocity.z+=(Math.random()-.37)*1.5*(b.streetFacingZ??1);
+   p.velocity.y-=Math.random()*.85;
+   p.spin.x+=(Math.random()-.5)*2.25;
+   p.spin.y+=(Math.random()-.5)*1.6;
+   p.spin.z-=side*(.20+Math.random()*.7);
+  }
   moving.add(p);
   if(!usesComponentRubble(b)){
    if(['wall','facade','column'].includes(p.type))fragmentBurst(p.position,5,false,power);
@@ -573,6 +584,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   // windows; otherwise they can remain suspended after the shell disappears.
   if(target>=1){
    if(b.fullCollapseReconciled)return;
+   if(usesComponentRubble(b))dustBurst({x:b.x,y:.5,z:b.front},Math.min(2.4,1+b.w*.09));
    for(const p of b.parts){
     if(p.state==='attached'&&p.type!=='foundation')detach(p,p.position,.5);
     // Fragments previously asleep on a suspended slab must fall with it.

@@ -1,31 +1,37 @@
 import {createRubbleLedger, RUBBLE_MATERIALS, rubbleRandom, rubbleSeed} from '../simulation/rubble-material-ledger.js';
 
 // Closed, hard-shaded fragments with chipped shoulders and uneven fracture planes.
-function fragmentFaces(seed) {
+function fragmentFaces(seed, detail=true, block=false) {
   const rand = rubbleRandom(seed);
-  const count = 6 + Math.floor(rand() * 4);
-  const rings = [[], [], []];
+  const count = block ? 8 : (detail ? 7 : 5) + Math.floor(rand() * 2);
+  const rings = Array.from({length: detail ? 3 : 2}, () => []);
+  const last = rings.length - 1;
   for (let i = 0; i < count; i++) {
-    const a = (i + (rand() - .5) * .58) * Math.PI * 2 / count;
-    const radius = .44 + rand() * .095;
-    for (let j = 0; j < 3; j++) {
-      const r = radius * (j === 1 ? 1 : .63 + rand() * .29);
-      rings[j].push([Math.cos(a) * r, (j - 1) * .37 + (rand() - .5) * .25, Math.sin(a) * r]);
+    const a = (i + (rand() - .5) * (block ? .17 : .63)) * Math.PI * 2 / count;
+    const u = Math.cos(a), v = Math.sin(a);
+    const outline = block ? .48 / Math.max(Math.abs(u), Math.abs(v)) : .36 + rand() * .18;
+    for (let j = 0; j <= last; j++) {
+      const r = outline * (block ? .88 + rand() * .13 : .73 + rand() * .28);
+      const y = (j / last - .5) * .76 + (rand() - .5) * (block ? .13 : .30);
+      rings[j].push([u * r + (rand() - .5) * .13, y, v * r + (rand() - .5) * .13]);
     }
   }
   const faces = [];
   for (let i = 0; i < count; i++) {
     const k = (i + 1) % count;
     faces.push([[.11, -.44, -.07], rings[0][i], rings[0][k]]);
-    faces.push([[-.14, .48, .075], rings[2][k], rings[2][i]]);
-    for (let j = 0; j < 2; j++) {
+    faces.push([[-.14, block ? .40 : .48, .075], rings[last][k], rings[last][i]]);
+    for (let j = 0; j < last; j++) {
       faces.push([rings[j][i], rings[j + 1][k], rings[j][k]]);
       faces.push([rings[j][i], rings[j + 1][i], rings[j + 1][k]]);
     }
   }
   return faces;
 }
-const fragments = Array.from({length: 14}, (_, index) => fragmentFaces(index + 370));
+const templates = (length, detail, block) => Array.from({length}, (_, i) => fragmentFaces(i + 370, detail, block));
+const fragments = templates(12, true, false);
+const splinters = templates(8, true, true);
+const grit = templates(9, false, false);
 
 export function createMovingFracture(THREE) {
   const geometry = new THREE.BufferGeometry();
@@ -39,16 +45,23 @@ const targetVolume = [.62, .085, .009];
 const tierName = ['coarse', 'intermediate', 'fine'];
 
 function makeBatch(THREE) {
-  const vertices = [], colors = [];
-  function triangle(a, b, c, color) {
+  const vertices = [], colors = [], normals = [];
+  const face = new THREE.Vector3(), edge = new THREE.Vector3();
+  function triangle(a, b, c, color, smoothing) {
     vertices.push(...a, ...b, ...c);
-    for (let k = 0; k < 3; k++) colors.push(color.r, color.g, color.b);
+    face.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]).cross(edge.set(c[0]-a[0],c[1]-a[1],c[2]-a[2])).normalize();
+    for (let k = 0; k < 3; k++) {
+      const tint = Array.isArray(color) ? color[k] : color;
+      const n = smoothing?.[k] ?? face;
+      colors.push(tint.r, tint.g, tint.b);
+      normals.push(n.x,n.y,n.z);
+    }
   }
   function geometry() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    g.computeVertexNormals();
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
     g.computeBoundingSphere();
     return g;
   }
@@ -56,12 +69,13 @@ function makeBatch(THREE) {
 }
 
 function clast(THREE, batch, x, y, z, size, material, tier, random, direction) {
-  const shape = fragments[Math.floor(random() * fragments.length)];
   const plank = material === 'wood' || material === 'steel';
-  const flake = material === 'roof' || material === 'plaster' || (material === 'concrete' && random() < .55);
-  const ratios = plank ? [2.5 + random() * 2.0, .18, .48] :
-    flake ? [1.25 + random() * .62, .29 + random() * .15, 1.2] :
-    [.83 + random() * .66, .54 + random() * .65, .72 + random() * .36];
+  const flake = material === 'roof' || material === 'plaster' || (material === 'concrete' && random() < .69);
+  const family = tier === 2 ? grit : plank || material === 'brick' && random() < .64 ? splinters : fragments;
+  const shape = family[Math.floor(random() * family.length)];
+  const ratios = plank && tier !== 2 ? [1.85 + random() * 1.9, .24, .56] :
+    flake ? [1.24 + random() * .65, .21 + random() * .17, 1.23] :
+    [.92 + random() * .70, .48 + random() * .48, .72 + random() * .30];
   const stretch = size / Math.cbrt(ratios[0] * ratios[1] * ratios[2]);
   const sx = ratios[0] * stretch, sy = ratios[1] * stretch, sz = ratios[2] * stretch;
   const rotation = new THREE.Euler((random() - .5) * .75, direction + (random() - .5) * 3.1, (random() - .5) * (plank ? .58 : 1.1));
@@ -71,8 +85,9 @@ function clast(THREE, batch, x, y, z, size, material, tier, random, direction) {
   const palette = RUBBLE_MATERIALS[material];
   const tone = .84 + random() * .37;
   for (let i = 0; i < shape.length; i++) {
-    const shade = i % 6 === 1 ? 1 : random() < .24 ? 2 : 0;
-    color.setHex(palette[shade]).multiplyScalar(tone * (.83 + random() * .35));
+    const faceLevel=shape[i].reduce((sum,point)=>sum+point[1],0)/3;
+    const shade = faceLevel > .23 && random() < .37 ? 1 : random() < .12 ? 2 : 0;
+    color.setHex(palette[shade]).multiplyScalar(tone * (.88 + faceLevel * .22 + random() * .21));
     const [a, b, c] = shape[i].map(([vx, vy, vz]) => {
       v.set(vx * sx, vy * sy, vz * sz).applyQuaternion(q);
       return [v.x + x, v.y + y + sy * (tier === 0 ? .22 : .30), v.z + z];
@@ -157,38 +172,75 @@ function build(THREE, owner, ledger) {
   // A continuous low aggregate surface fills interstices and remains at far LOD.
   // Its lobes are shaped by deposited solids. The void ratio is a visual input.
   const step = cellSize / 4;
-  const groundColor = new THREE.Color();
   const heights = new Map();
   for (let z = minZ * 4; z <= maxZ * 4; z++) for (let x = minX * 4; x <= maxX * 4; x++) {
     const px = x * step, pz = z * step, y = height(px, pz);
     const rand = rubbleRandom(rubbleSeed(owner.id + '/bed/' + x + ':' + z));
-    heights.set(x + ':' + z, [px + (rand() - .5) * step * .46, .017 + y * (.88 + rand() * .23), pz + (rand() - .5) * step * .46]);
+    const point=[px + (rand() - .5) * step * .4, .017 + y * (.94 + rand() * .15), pz + (rand() - .5) * step * .4];
+    const tone = new THREE.Color(profile.colors[0]).lerp(new THREE.Color(profile.colors[2]),rand() * .83);
+    heights.set(x + ':' + z, {point,tone:tone.multiplyScalar(.72 + rand() * .25)});
+  }
+  const sample=(x,z)=>heights.get(x+':'+z);
+  for (let z=minZ*4;z<=maxZ*4;z++) for (let x=minX*4;x<=maxX*4;x++) {
+    const vert=sample(x,z);
+    vert.normal = new THREE.Vector3((sample(x-1,z)?.point[1]??.017)-(sample(x+1,z)?.point[1]??.017),
+      2*step,(sample(x,z-1)?.point[1]??.017)-(sample(x,z+1)?.point[1]??.017)).normalize();
   }
   let bedTriangles = 0;
   for (let z = minZ * 4; z < maxZ * 4; z++) for (let x = minX * 4; x < maxX * 4; x++) {
-    const rand = rubbleRandom(rubbleSeed(owner.id + '/color/' + x + ':' + z));
-    const a = heights.get(x + ':' + z), b = heights.get((x + 1) + ':' + z);
-    const c = heights.get(x + ':' + (z + 1)), d = heights.get((x + 1) + ':' + (z + 1));
+    const a=sample(x,z), b=sample(x+1,z), c=sample(x,z+1), d=sample(x+1,z+1);
     for (const triangle of [[a, c, b], [b, c, d]]) {
-      if (triangle.every(p => p[1] < .042)) continue;
-      groundColor.setHex(profile.colors[Math.floor(rand() * 3)]).multiplyScalar(.58 + rand() * .36);
-      batch.triangle(...triangle, groundColor);
+      if (triangle.every(v => v.point[1] < .042)) continue;
+      batch.triangle(...triangle.map(v=>v.point),triangle.map(v=>v.tone),triangle.map(v=>v.normal));
       bedTriangles++;
     }
   }
   return {main: batch.geometry(), fine: fine.geometry(), counts, bedTriangles};
 }
 
+function aggregateMaterial(THREE) {
+  const random=rubbleRandom(24671);
+  const data=new Uint8Array(64*64*4);
+  for (let i=0;i<data.length;i+=4) {
+    const sample=random(), tone=sample<.09?104:sample>.91?250:162+random()*68;
+    data.set([tone,tone,tone,255],i);
+  }
+  const grain=new THREE.DataTexture(data,64,64);
+  grain.wrapS=grain.wrapT=THREE.RepeatWrapping;
+  grain.generateMipmaps=true;
+  grain.minFilter=THREE.LinearMipmapLinearFilter;
+  grain.magFilter=THREE.LinearFilter;
+  grain.needsUpdate=true;
+  const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96});
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.rubbleGrain={value:grain};
+    shader.vertexShader='varying vec3 rubblePosition; varying vec3 rubbleNormal;\n'+shader.vertexShader;
+    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nrubblePosition = position; rubbleNormal = normal;');
+    shader.fragmentShader='uniform sampler2D rubbleGrain; varying vec3 rubblePosition; varying vec3 rubbleNormal;\n'+shader.fragmentShader;
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      vec3 axis = pow(abs(normalize(rubbleNormal)), vec3(5.0));
+      axis /= max(dot(axis, vec3(1.0)), 0.001);
+      vec3 p = rubblePosition * 2.7;
+      float chips = dot(axis, vec3(texture2D(rubbleGrain, p.yz).r,
+        texture2D(rubbleGrain, p.xz).r, texture2D(rubbleGrain, p.xy).r));
+      float seams = texture2D(rubbleGrain, (rubblePosition.xz + rubblePosition.xy * 0.44) * 0.71).r;
+      diffuseColor.rgb *= (0.51 + chips * 0.58) * (0.70 + seams * 0.43);
+    `);
+  };
+  return {material,grain};
+}
+
 export function createRubbleRealism(THREE, scene) {
   const root = new THREE.Group();
   root.name = 'DD06 settled component rubble';
   scene.add(root);
-  const material = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .96});
+  const {material,grain} = aggregateMaterial(THREE);
   const owners = new Map(), dirty = new Set();
-  let untilFlush = 0;
+  let time = 0;
 
   function register(owner) {
-    owners.set(owner, {ledger: createRubbleLedger(owner)});
+    owners.set(owner, {ledger: createRubbleLedger(owner), ready:0});
   }
   function deposit(part, overflow) {
     const e = owners.get(part.building);
@@ -205,11 +257,12 @@ export function createRubbleRealism(THREE, scene) {
     e.metrics = null;
   }
   function update(dt) {
-    untilFlush -= dt;
-    if (!dirty.size || untilFlush > 0) return;
-    untilFlush = .1;
+    time += dt;
+    let builds = 0;
     for (const owner of dirty) {
       const e = owners.get(owner);
+      if (e.ready>time) continue;
+      e.ready=time+.12;
       const next = build(THREE, owner, e.ledger);
       if (!e.group) {
         e.group = new THREE.Group();
@@ -231,19 +284,21 @@ export function createRubbleRealism(THREE, scene) {
       e.metrics = {pieces: next.counts, bedTriangles: next.bedTriangles,
         triangles: (next.main.attributes.position.count + next.fine.attributes.position.count) / 3,
         meshes: 2};
+      dirty.delete(owner);
+      if (++builds===2) break;
     }
-    dirty.clear();
   }
   function reset() {
     dirty.clear();
-    untilFlush = 0;
-    for (const e of owners.values()) { release(e); e.ledger.reset(); }
+    time = 0;
+    for (const e of owners.values()) { release(e); e.ledger.reset(); e.ready=0; }
   }
   function dispose() {
     reset();
     owners.clear();
     root.removeFromParent();
     material.dispose();
+    grain.dispose();
   }
   return {root, register, deposit, update, reset, dispose,
     deposited: part => !!owners.get(part.building)?.ledger.has(part),
