@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdirSync,mkdtempSync,readFileSync,writeFileSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 
 const base='de9f1626ecd02a16e2c44c6d28a6b4a15639f79a';
@@ -19,9 +19,11 @@ paths.push('src/rendering/rubble-realism.js','src/simulation/rubble-material-led
 assert.equal(paths.length,new Set(paths).size);
 console.log('Snapshot',root);
 console.log('Source',source,'AG',base,'runtime/test paths',paths.length);
-const archive=resolve(dirs,'dd06-ag-base.tar'),patch=resolve(dirs,'dd06-rubble-intake.patch');
-git('archive','--format=tar','-o',archive,base);
-run(root,'tar','-xf',archive);
+const archive=resolve(root,'.dd06-ag-base.tar'),patch=resolve(dirs,'dd06-rubble-intake.patch');
+try{
+ git('archive','--format=tar','-o',archive,base);
+ run(root,'tar','-xf',archive);
+}finally{rmSync(archive,{force:true});}
 writeFileSync(patch,git('diff','--binary',base,source,'--',...paths));
 for(const args of [['--check'],[]])execFileSync('git',['apply','--no-index',...args,patch],{
  cwd:root,env:{...process.env,GIT_CEILING_DIRECTORIES:dirs}

@@ -272,16 +272,18 @@ export function setup(profile, version) {
    maskStrikes:layer.findEntry(b.id).impactMask?.strikes()??0, exposed:b.exposedInteriorParts?.size??0,
    active:city.stats().activeFragments, peak, simulationMs:performance.now()-start,
    ledger:city.rubbleReport(b), prior:oldRubble?.stats()??null,
-   pending:city.rubbleRebuildStats?.().pending??0};
+   pending:city.rubbleRebuildStats?.()?.pending??0};
  }
  return {view,step,renderer};
 }
 
-export function stress(version){
+export function stress(version,rendered=false){
  Math.random=rubbleRandom(805);
  const renderer=new T.WebGLRenderer({antialias:true});
  renderer.setSize(810,540);
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1.5,.10,420);
+ const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
+ const graphicsRenderer=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
  const city=createStructuralCity(T,scene,matForCity,{componentRubble:version!=='v2',sparsePresentationRestore:true});
  const owners=[];
  for(let i=0;i<12;i++)owners.push(placeBuilding(city,'stress-'+i,profiles[i%profiles.length],(i%6-2.5)*26,Math.floor(i/6)*28));
@@ -316,6 +318,10 @@ export function stress(version){
  for(let f=0;f<665;f++){
   const now=performance.now();
   city.update(1/60);
+  if(rendered){
+   layer.renderCuller.render(camera,()=>renderer.render(scene,camera));
+   gl.finish();
+  }
   updates.push(performance.now()-now);
  }
  const simulationMs=performance.now()-start;
@@ -328,7 +334,7 @@ export function stress(version){
  const rebuild=city.rubbleRebuildStats?.()??null;
  city.restore();layer.restore();old?.syncBuildings(owners);
  const repaired=draw(...cameraNear);
- return {before,near,far,cameraAway,repaired,peak,activeAfter,simulationMs,burstMs,rebuild,lodNear,lodFar,simpleHullFar,
+ return {before,near,far,cameraAway,repaired,peak,activeAfter,simulationMs,burstMs,rebuild,lodNear,lodFar,simpleHullFar,graphicsRenderer,rendered,
   updateP95Ms:updates[Math.floor(updates.length*.95)],peakUpdateMs:updates.at(-1),
   settledOwners:records.filter(x=>x.settled>0).length,bypassed:records.reduce((n,x)=>n+x.bypassed,0),
   unsampledSolidResidual:records.reduce((n,x)=>n+Math.abs(x.residual),0),repairedRubbleMeshes:rubbleRoot?.children.length??0};

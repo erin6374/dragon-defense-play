@@ -10,6 +10,8 @@ const base='de9f1626ecd02a16e2c44c6d28a6b4a15639f79a';
 const prior='6b242278b71e42f20b1c216830a0ef51a02ca6cf';
 const published='6e237301fadc6263e1220c9b689fc2d257c40917';
 const refinement=process.env.DD06_GEM09==='1';
+const native=process.env.DD06_NATIVE_GPU==='1';
+const stressOnly=process.env.DD06_STRESS_ONLY==='1';
 const pair=refinement?['published','refined']:['v2','v3'];
 const publishedFiles=new Map();
 if(refinement)for(const path of ['rendering/rubble-realism.js','rendering/structural-city.js','rendering/viewer-city-models.js',
@@ -29,9 +31,10 @@ const priorCity=execFileSync('git',['show',prior+':src/rendering/structural-city
  '\nexport function createStructuralCityForComparison(...args){const city=createStructuralCity(...args);city.rubbleReport=()=>null;return city;}\n';
 const fixture=readFileSync('qa/dd06-rubble-scene.mjs','utf8');
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,
- args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling']});
+ args:[...(native?['--use-angle=d3d11','--disable-software-rasterizer']:
+  ['--enable-unsafe-swiftshader','--use-angle=swiftshader']),'--disable-background-timer-throttling']});
 const report={source,prior:refinement?published:prior,base,pair,browser:browser.version(),
- mode:'Scripted generic component replays at fixed 60 Hz on the pinned Antigravity archive. Chromium SwiftShader.',
+ mode:'Scripted generic component replays at fixed 60 Hz on the pinned Antigravity archive. '+(native?'Native ANGLE D3D11.':'Chromium SwiftShader.'),
  captures:[],cases:{},stress:{},settlement:{}};
 mkdirSync(out,{recursive:true});
 const errors=[];
@@ -83,10 +86,11 @@ try{
  }
  const profiles=['rowhouse','masonry','timber','concrete','steel','institutional'];
  const stages=['intact','75','50','25','19','settled','repaired'];
- for(const profile of profiles.filter(p=>!only.length||only.includes(p))){
+ for(const profile of profiles.filter(p=>!stressOnly&&(!only.length||only.includes(p)))){
   const selected=report.cases[profile]={};
   for(const version of pair){
    report.graphicsRenderer=await open(profile,version);
+   if(native)assert.match(report.graphicsRenderer,/RTX 3060/i);
    const frames=selected[version]=[];
    for(const stage of stages){
     const result=await page.evaluate(stage=>window.replay.step(stage),stage);
@@ -139,6 +143,17 @@ try{
   }
   assert.deepEqual(errors,[]);
   writeFileSync(resolve(out,'report.json'),JSON.stringify(report,null,2)+'\n');
+ }
+ if(native&&!only.length){
+  report.renderedStress={};
+  for(const version of pair){
+   await page.goto('http://dd06.test/');
+   const result=await page.evaluate(async ({version,path})=>(await import(path)).stress(version,true),
+    {version,path:moduleFor(version)});
+   assert.match(result.graphicsRenderer,/RTX 3060/i);
+   assert.equal(result.activeAfter,0);
+   report.renderedStress[version]=result;
+  }
  }
  if(!only.length)for(let repeat=0;repeat<(refinement?3:1);repeat++)for(const version of pair){
   await page.goto('http://dd06.test/');
