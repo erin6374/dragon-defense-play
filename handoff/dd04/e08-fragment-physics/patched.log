@@ -1,0 +1,14 @@
+336u fragment descent seconds (gravity only): 8.992
+✔ military terminal split at low or upward parent velocity gives physically descending children (1.769751ms)
+✔ retained barrage contact uses sampled velocity, not live velocity at later admission (0.242633ms)
+✔ all three boss thresholds retain eight deterministic descending children with real ancestry (0.760539ms)
+✔ ground terminal contact still retires without artificial aerial child generation (0.117456ms)
+✔ ordinary fragment trajectory under actual host gravity reaches ground, without ttl removal (6.03511ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14.116415

@@ -1,0 +1,98 @@
+336u fragment descent seconds (gravity only): 9.467
+✖ military terminal split at low or upward parent velocity gives physically descending children (1.944611ms)
+✖ retained barrage contact uses sampled velocity, not live velocity at later admission (1.619475ms)
+✖ all three boss thresholds retain eight deterministic descending children with real ancestry (8.450389ms)
+✔ ground terminal contact still retires without artificial aerial child generation (0.187751ms)
+✔ ordinary fragment trajectory under actual host gravity reaches ground, without ttl removal (2.33136ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 2
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20.249021
+
+✖ failing tests:
+
+test at delivery2/fragment-physics.test.mjs:17:1
+✖ military terminal split at low or upward parent velocity gives physically descending children (1.944611ms)
+  AssertionError [ERR_ASSERTION]: {"id":"[\"fixture\",42,\"terminal\",0]","parentId":42,"rootId":42,"position":{"x":3.96,"y":336,"z":15},"velocity":{"x":1.5,"y":-1.2,"z":0},"size":2,"hp":1}
+      at TestContext.<anonymous> (file:///workspace/scratch/1c4b4778d1fc/delivery2/fragment-physics.test.mjs:21:43)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at delivery2/fragment-physics.test.mjs:26:1
+✖ retained barrage contact uses sampled velocity, not live velocity at later admission (1.619475ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      children: [
+        {
+          encounterStage: 'shard',
+          fragmentDepth: 0,
+  ...
+            x: -1.35,
+  +         y: -17,
+  -         y: -54,
+            z: -0.9
+          }
+        },
+        {
+          encounterStage: 'shard',
+  ...
+            x: 4.050000000000001,
+  +         y: -17,
+  -         y: -54,
+            z: -0.9
+          }
+        }
+      ],
+      hp: 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/1c4b4778d1fc/delivery2/fragment-physics.test.mjs:32:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: [Object],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at delivery2/fragment-physics.test.mjs:36:1
+✖ all three boss thresholds retain eight deterministic descending children with real ancestry (8.450389ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(result.children.every(ch=>ch.velocity.y<=-8&&ch.rootId==='boss'&&ch.parentId==='boss'))
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/1c4b4778d1fc/delivery2/fragment-physics.test.mjs:41:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
