@@ -73,19 +73,24 @@ function makeBatch(THREE) {
       bounds.expandByPoint(point.fromArray(vertex));
     }
   }
-  function geometry() {
+  function* geometry() {
     const g = new THREE.BufferGeometry();
-    for(const [i,name] of ['position','color','normal','aggregate'].entries()){
-      const size=sizes[i], data=new Float32Array(count*size);
-      for(const [j,p] of pages.entries()){
-        const start=j*pageSize*size;
-        data.set(p[i].subarray(0,Math.min(p[i].length,data.length-start)),start);
+    let complete=false;
+    try {
+      for(const [i,name] of ['position','color','normal','aggregate'].entries()){
+        const size=sizes[i], data=new Float32Array(count*size);
+        for(const [j,p] of pages.entries()){
+          const start=j*pageSize*size;
+          data.set(p[i].subarray(0,Math.min(p[i].length,data.length-start)),start);
+          if(j%8===7)yield;
+        }
+        g.setAttribute(name,new THREE.BufferAttribute(data,size));
+        yield;
       }
-      g.setAttribute(name,new THREE.BufferAttribute(data,size));
-    }
-    g.boundingBox=bounds;
-    g.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere());
-    return g;
+      g.boundingBox=bounds;
+      g.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere());
+      complete=true;return g;
+    }finally{if(!complete)g.dispose();}
   }
   return {triangle, geometry};
 }
@@ -264,6 +269,7 @@ function* build(THREE, owner, ledger, cells) {
   cells.sort((a,b)=>a.key.localeCompare(b.key));
   const patches = new Map();
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  let patchWork=0;
   for (const cell of cells) {
     const cx = cell.x / cell.volume, cz = cell.z / cell.volume;
     const [ix, iz] = cell.key.split(':').map(Number);
@@ -274,6 +280,7 @@ function* build(THREE, owner, ledger, cells) {
     patches.set(cell.key, {cx, cz, rx, rz, rise, a: rng() * 6});
     minX = Math.min(minX, ix - 2); maxX = Math.max(maxX, ix + 2);
     minZ = Math.min(minZ, iz - 2); maxZ = Math.max(maxZ, iz + 2);
+    if(++patchWork%24===0)yield;
   }
   function height(x, z) {
     const ix = Math.round(x / cellSize), iz = Math.round(z / cellSize);
@@ -300,6 +307,7 @@ function* build(THREE, owner, ledger, cells) {
     const point=[px+(rand()-.5)*step*.36,.017+y+relief,pz+(rand()-.5)*step*.36];
     const tone = new THREE.Color(profile.colors[0]).lerp(new THREE.Color(profile.colors[2]),rand() * .83);
     heights.set(x + ':' + z, {point,tone:tone.multiplyScalar(.67+rand()*.24+relief*1.15)});
+    if(++patchWork%24===0)yield;
    }
    if(z%3===0)yield;
   }
@@ -309,6 +317,7 @@ function* build(THREE, owner, ledger, cells) {
     const vert=sample(x,z);
     vert.normal = new THREE.Vector3((sample(x-1,z)?.point[1]??.017)-(sample(x+1,z)?.point[1]??.017),
       2*step,(sample(x,z-1)?.point[1]??.017)-(sample(x,z+1)?.point[1]??.017)).normalize();
+    if(++patchWork%48===0)yield;
    }
    if(z%6===0)yield;
   }
@@ -330,7 +339,7 @@ function* build(THREE, owner, ledger, cells) {
       const base=distant?.85*surface(x,z):surface(x,z);
       const seat=tier===2?.041:.025-apparent*.13;
       clast(THREE,target,x,base+seat,z,apparent,material,tier,rng,direction+theta*.28,distant);
-      if(i%20===19)yield;
+      if(i%6===5)yield;
     }
     return pieces.length;
   }
@@ -348,6 +357,7 @@ function* build(THREE, owner, ledger, cells) {
         target.triangle(...triangle.map(v=>v.point),triangle.map(v=>v.tone),triangle.map(v=>v.normal));
         triangles++;
       }
+      if(++patchWork%32===0)yield;
      }
      if(z%(stride*4)===0)yield;
     }
@@ -357,7 +367,15 @@ function* build(THREE, owner, ledger, cells) {
   yield* bed(far,2);
   yield* drawRemnants(THREE,batch,owner,ledger);
   yield* drawRemnants(THREE,far,owner,ledger,true);
-  return {main:batch.geometry(),fine:fine.geometry(),far:far.geometry(),counts,bedTriangles};
+  // The final copies used to flatten all three LODs in one uninterruptible
+  // slice. Keep completed geometry private until atomic installation.
+  let main,fineMesh,farMesh,complete=false;
+  try{
+    main=yield* batch.geometry();yield;
+    fineMesh=yield* fine.geometry();yield;
+    farMesh=yield* far.geometry();
+    complete=true;return {main,fine:fineMesh,far:farMesh,counts,bedTriangles};
+  }finally{if(!complete){main?.dispose();fineMesh?.dispose();farMesh?.dispose();}}
 }
 
 function aggregateMaterial(THREE) {
@@ -529,6 +547,7 @@ export function createRubbleRealism(THREE, scene, onPresented=()=>{}) {
   }
   function reset() {
     dirty.clear();
+    job?.iterator.return();
     job=null;
     time=0;completed=0;peakSliceMs=0;
     for (const e of owners.values()) {
