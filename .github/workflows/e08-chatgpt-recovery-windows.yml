@@ -1,0 +1,99 @@
+name: Evaluation08 ChatGPT recovery Windows package
+on:
+  push:
+    branches: [work/evaluation08-chatgpt-consolidation]
+    paths:
+      - '.github/workflows/e08-chatgpt-recovery-windows.yml'
+      - 'build-info.json'
+      - 'src/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'PLAY-DRAGON-DEFENSE.cmd'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extracted-windows:
+    if: github.ref == 'refs/heads/work/evaluation08-chatgpt-consolidation'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Focused production regression
+        shell: pwsh
+        run: |
+          node --test tests/e08-environment-rescue-gate.test.mjs tests/e08-audio-lifecycle.test.mjs tests/e08-rubble-slicing.test.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify the single-extraction launcher and packaged loopback service
+        shell: pwsh
+        run: |
+          $extracted = Join-Path $env:RUNNER_TEMP 'Evaluation08 extracted playable'
+          $package = Join-Path $env:RUNNER_TEMP 'e08-package'
+          python tools/package-integration-preview.py --output $package --extract $extracted
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $source = (Get-Content "$extracted/PACKAGE-MANIFEST.json" -Raw | ConvertFrom-Json).commit
+          if ($source -ne $env:GITHUB_SHA) { throw 'Packaged source differs from workflow source' }
+          Push-Location $extracted
+          try {
+            & .\PLAY-DRAGON-DEFENSE.cmd --verify-only
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $server = Start-Process python -ArgumentList 'tools/launch-integration-preview.py --port 8871 --no-browser' -PassThru
+            try {
+              $deadline = (Get-Date).AddSeconds(45)
+              do {
+                try { $response = Invoke-RestMethod 'http://127.0.0.1:8871/PACKAGE-MANIFEST.json'; break }
+                catch { Start-Sleep -Milliseconds 500 }
+              } while ((Get-Date) -lt $deadline)
+              if ($response.commit -ne $source) { throw 'The extracted launcher did not serve the expected package' }
+              $homePage = Invoke-WebRequest 'http://127.0.0.1:8871/?c02=1&park13=1&archExp=1&perf01=1&showcase=1'
+              if ($homePage.Content -notmatch 'run-full-benchmark') { throw 'The packaged menu did not expose the benchmark' }
+            } finally {
+              if (!$server.HasExited) { Stop-Process -Id $server.Id }
+            }
+          } finally { Pop-Location }
+      - name: Record exact ZIP identity
+        shell: pwsh
+        run: |
+          $package = Join-Path $env:RUNNER_TEMP 'e08-package'
+          Get-ChildItem $package -Filter '*.zip' | ForEach-Object { [PSCustomObject]@{ file=$_.Name; bytes=$_.Length; sha256=(Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(); commit=$env:GITHUB_SHA } } | ConvertTo-Json | Set-Content (Join-Path $package 'PACKAGE-SHA256.json')
+          Get-Content (Join-Path $package 'PACKAGE-SHA256.json')
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: evaluation08-chatgpt-recovery-windows-${{ github.sha }}
+          path: ${{ runner.temp }}/e08-package/
+          compression-level: 0
+          retention-days: 14
+
+  broad-regression:
+    if: github.ref == 'refs/heads/work/evaluation08-chatgpt-consolidation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run all checked-in Node test files
+        shell: bash
+        run: |
+          set -o pipefail
+          node --import ./tests/three-vendor-hook.mjs --test tests/*.test.mjs 2>&1 | tee e08-node-regression.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e08-node-regression-${{ github.sha }}
+          path: e08-node-regression.txt
+          retention-days: 14
