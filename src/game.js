@@ -6535,7 +6535,7 @@ function updateGuardianHud(){
  const mission=guardianMission(wave,{campaign:'e08'});
  setHudText(document.getElementById('guardian-objective'),mission.title+' · '+mission.objective);
  setHudText(guardianChargeText,'Guardian '+guardian.charge+' / 100');
- const readyAbilities=guardianButtons.filter(button=>{const key=button.dataset.guardianAbility;return !paused&&guardian.available(key,elapsed)&&(key!=='flight'||flightBurst.cooldown<=0);});
+ const readyAbilities=Array.from(guardianButtons).filter(button=>{const key=button.dataset.guardianAbility;return !paused&&guardian.available(key,elapsed)&&(key!=='flight'||flightBurst.cooldown<=0);});
  const hint=readyAbilities.length?'Charge ready — '+readyAbilities.map(button=>{const key=button.dataset.guardianAbility;return guardianHotkeys[key]+' '+GUARDIAN_ABILITIES[key].label;}).join(' · '):'';
  setHudText(document.getElementById('guardian-benefit'),guardianBriefing?.until>elapsed?guardianBriefing.text:hint);
  for(const button of guardianButtons){
