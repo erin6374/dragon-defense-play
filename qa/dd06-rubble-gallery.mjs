@@ -4,6 +4,11 @@ import {resolve} from 'node:path';
 
 const dir=resolve(process.argv[2]||'qa/dd06-rubble-evidence');
 const report=JSON.parse(readFileSync(resolve(dir,'report.json'),'utf8'));
+const pair=report.pair??['v2','v3'];
+const [beforeVersion,afterVersion]=pair;
+const refined=afterVersion==='refined';
+const versionNames=refined?['Published V3','Refined V3']:['V2','V3'];
+const handoff=refined?'DD06-GEM09-HANDOFF.md':'DD06-RUBBLE-HANDOFF.md';
 const names={rowhouse:'Brick rowhouse',masonry:'Commercial masonry',timber:'Timber workshop',concrete:'Concrete office',steel:'Steel-frame loft',institutional:'Institutional hall'};
 const stages=[['intact','Intact'],['75','75%'],['50','50%'],['25','25%'],['19','Collapse triggered at 19%'],['settled','Settled'],['repaired','Repaired']];
 const formats={ground:'Street level',elevated:'Elevated',detail:'Close-up'};
@@ -14,22 +19,37 @@ function frame(profile,version,stage,view,label){
  assert.ok(images.has(path),path);
  return `<figure><a href="${path}"><img src="${path}" width="810" height="540" loading="lazy" alt="${names[profile]}, ${label}"></a><figcaption>${label}</figcaption></figure>`;
 }
-const compare=(p,stage,view)=>`<div class="comparison">${['v2','v3'].map(ver=>frame(p,ver,stage,view,ver.toUpperCase()+' · '+formats[view])).join('')}</div>`;
+const labels={...formats,breach:'Breach close-up','night-breach':'Night breach','night-detail':'Night close-up',opposite:'Opposite side'};
+const compare=(p,stage,view)=>`<div class="comparison">${pair.map((ver,i)=>frame(p,ver,stage,view,versionNames[i]+' · '+labels[view])).join('')}</div>`;
+function sequence(profile,version,view){
+ return `<div class="sequence">${stages.map(([id,title])=>frame(profile,version,id,view,title)).join('')}</div>`;
+}
+function settlement(profile){
+ if(!report.settlement?.[profile])return '';
+ return `<h2>Settlement at half-second intervals</h2>${pair.map((version,i)=>`
+ <h3>${versionNames[i]}</h3><div class="sequence">${report.settlement[profile][version].map((_,index)=>
+  frame(profile,version,'settlement',index,(index*.5).toFixed(1)+' s')).join('')}</div>`).join('')}`;
+}
 const cases=Object.entries(report.cases);
 const body=cases.map(([profile,versions],index)=>{
- const settled=versions.v3.find(row=>row.stage==='settled');
- const before=versions.v2.find(row=>row.stage==='settled');
+ const settled=versions[afterVersion].find(row=>row.stage==='settled');
+ const before=versions[beforeVersion].find(row=>row.stage==='settled');
  const r=settled.ledger,p=r.render.pieces;
  return `<details name="cases" ${index===0?'open':''}>
  <summary>${names[profile]}</summary>
  <article>
    ${compare(profile,'settled','detail')}
    <p>${r.settled.toFixed(1)} m³ solid component proxy · ${p.coarse} coarse · ${p.intermediate} intermediate · ${p.fine} fine · ${before.views.ground.calls} to ${settled.views.ground.calls} settled street-level draw calls</p>
-   <h2>V3 progression</h2>
-   ${Object.entries(formats).filter(([key])=>key!=='detail').map(([key,label])=>`<h3>${label}</h3><div class="sequence">${stages.map(([id,title])=>frame(profile,'v3',id,key,title)).join('')}</div>`).join('')}
-   <h2>Matched 50% stage</h2>${compare(profile,'50','ground')}
+   <h2>${versionNames[1]} progression</h2>
+   ${Object.entries(formats).filter(([key])=>key!=='detail').map(([key,label])=>`<h3>${label}</h3>${sequence(profile,afterVersion,key)}`).join('')}
+   ${refined?`<h2>${versionNames[0]} progression</h2>${sequence(profile,beforeVersion,'ground')}`:''}
+   <h2>Matched 50% stage</h2>${compare(profile,'50',refined?'breach':'ground')}
+   ${refined?`<h3>Opposite side at 50%</h3>${compare(profile,'50','opposite')}
+      <h3>Night breach at 25%</h3>${compare(profile,'25','night-breach')}`:''}
    <h2>Matched collapse onset</h2>${compare(profile,'19','elevated')}
    <h2>Matched settled piles</h2>${compare(profile,'settled','elevated')}
+   ${refined?`<h3>Night close-up</h3>${compare(profile,'settled','night-detail')}`:''}
+   ${settlement(profile)}
  </article></details>`;
 }).join('\n');
 writeFileSync(resolve(dir,'index.html'),`<!doctype html>
@@ -59,17 +79,17 @@ footer {padding-top:20px;font-size:.88rem}
 <header><h1>DD06 rubble comparisons</h1>
 <p>Matched Chromium renders of six generic game buildings. The 19% input triggers complete collapse under the existing integrity rule.</p></header>
 ${body}
-<footer><a href="report.json">Replay and performance data</a> · <a href="../DD06-RUBBLE-HANDOFF.md">Integration handoff</a></footer>
+<footer><a href="report.json">Replay and performance data</a> · <a href="../${handoff}">Integration handoff</a></footer>
 </main></html>\n`);
-const rows=cases.map(([key])=>`| ${names[key]} | [Close-up](${pathFor(key,'v2','settled','detail')}) | [Close-up](${pathFor(key,'v3','settled','detail')}) | [Street level](${pathFor(key,'v3','settled','ground')}) · [Elevated](${pathFor(key,'v3','settled','elevated')}) |`);
+const rows=cases.map(([key])=>`| ${names[key]} | [Close-up](${pathFor(key,beforeVersion,'settled','detail')}) | [Close-up](${pathFor(key,afterVersion,'settled','detail')}) | [Street level](${pathFor(key,afterVersion,'settled','ground')}) · [Elevated](${pathFor(key,afterVersion,'settled','elevated')}) |`);
 writeFileSync(resolve(dir,'README.md'),`# DD06 rubble render gallery
 
 Open [index.html](index.html) from the checkout to browse the two-camera
 progressions. The verified replay data is in [report.json](report.json).
 
-| Archetype | V2 settled | V3 settled | V3 camera pair |
+| Archetype | ${versionNames[0]} settled | ${versionNames[1]} settled | After camera pair |
 |---|---|---|---|
 ${rows.join('\n')}
 
-[Review and integration handoff](../DD06-RUBBLE-HANDOFF.md)
+[Review and integration handoff](../${handoff})
 `);

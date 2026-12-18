@@ -111,7 +111,7 @@ function beam(THREE,batch,start,end,width,depth,color,taper=.88) {
   }
 }
 
-function drawRemnants(THREE,batch,owner,ledger) {
+function* drawRemnants(THREE,batch,owner,ledger,distant=false) {
   for(const [part,fraction] of ledger.remnants){
     const {position,size}=part.original;
     const x=position.x-owner.x,z=position.z-owner.z,y=position.y-size.y*.5;
@@ -129,15 +129,37 @@ function drawRemnants(THREE,batch,owner,ledger) {
     const span=Math.max(size.x,size.z),depth=Math.min(size.x,size.z);
     const side=size.z>size.x;
     const random=rubbleRandom(rubbleSeed(owner.id+'/remnant/'+part.id));
-    const courses=Math.max(4,Math.min(15,Math.round(height/.16)));
-    const at=(u,v)=>[x+(side?0:u),y+v,z+(side?u:0)];
+    const at=(u,v,offset=0)=>[x+(side?offset:u),y+v,z+(side?u:offset)];
+    if(ledger.archetype==='timber'){
+      for(const u of [-.34,.22]){
+        const h=height*(.59+random()*.45);
+        beam(THREE,batch,at(u*span,0),at(u*span+.14,h,.03),depth*.68,depth*.72,color,.57);
+      }
+      beam(THREE,batch,at(-span*.42,height*.17),at(span*.38,height*.31,.07),depth*.65,depth*.50,color,.88);
+      continue;
+    }
+    const brick=ledger.archetype==='rowhouse'||ledger.archetype==='masonry';
+    const courses=Math.max(5,Math.min(24,Math.round(height/(brick?.105:.19))));
+    const mortar=new THREE.Color(brick?0x847460:0x736d60);
+    const face=(owner.streetFacingZ??1)*depth*.43;
     for(let i=0;i<courses;i++){
       const rise=(i+.5)/courses;
-      const length=span*(1-.64*rise*rise)*(.86+random()*.14);
-      const mid=-span*.32*(1-length/span);
+      const length=span*(1-.66*rise*rise)*(.84+random()*.16);
+      const mid=-span*.32*(1-length/span)+(random()-.5)*span*.14*rise;
       const course=height/courses;
-      beam(THREE,batch,at(mid-length*.5,rise*height),at(mid+length*.5,rise*height+course*.12),
-        depth*(.90+random()*.14),course*.94,color.clone().multiplyScalar(.71+random()*.46),.9);
+      const left=mid-length*.5,right=mid+length*.5,h=rise*height;
+      beam(THREE,batch,at(left,h),at(right,h),depth*.87,course*1.035,
+        distant?color:mortar,1);
+      if(distant)continue;
+      const brickWidth=brick?.24:.38;
+      for(let t=left-(i%2)*brickWidth*.42;t<right-.04;t+=brickWidth){
+        const a=Math.max(t+.012,left),b=Math.min(t+brickWidth-.011,right);
+        if(b-a<.033)continue;
+        const chip=i>courses*.66&&(a-left<brickWidth||right-b<brickWidth);
+        beam(THREE,batch,at(a,h,face),at(b,h+(chip?(random()-.6)*course*.45:0),face),
+          depth*(.28+random()*.30),course*(.78+random()*.12),color.clone().multiplyScalar(.66+random()*.53),chip?.63:1);
+      }
+      if(i%3===2)yield;
     }
   }
 }
@@ -304,7 +326,7 @@ function* build(THREE, owner, ledger, cells) {
       const theta = rng() * Math.PI * 2, radius = Math.sqrt(rng()) * cellSize * (tier === 2 ? 1.54 : 1.01);
       const x = cell.x / cell.volume + Math.cos(theta) * radius;
       const z = cell.z / cell.volume + Math.sin(theta) * radius;
-      const apparent=size*(.46+rng()**.82*.96);
+      const apparent=size*(tier===2?1.19:1)*(.46+rng()**.82*.96);
       const base=distant?.85*surface(x,z):surface(x,z);
       const seat=tier===2?.041:.025-apparent*.13;
       clast(THREE,target,x,base+seat,z,apparent,material,tier,rng,direction+theta*.28,distant);
@@ -333,8 +355,8 @@ function* build(THREE, owner, ledger, cells) {
   }
   const bedTriangles=yield* bed(batch,1);
   yield* bed(far,2);
-  drawRemnants(THREE,batch,owner,ledger);
-  drawRemnants(THREE,far,owner,ledger);
+  yield* drawRemnants(THREE,batch,owner,ledger);
+  yield* drawRemnants(THREE,far,owner,ledger,true);
   return {main:batch.geometry(),fine:fine.geometry(),far:far.geometry(),counts,bedTriangles};
 }
 
@@ -374,11 +396,13 @@ function aggregateMaterial(THREE) {
       vec3 p = rubblePosition * 2.7;
       float chips = dot(axis, vec3(texture2D(rubbleGrain, p.yz).r,
         texture2D(rubbleGrain, p.xz).r, texture2D(rubbleGrain, p.xy).r));
-      float grit = texture2D(rubbleGrain, (rubblePosition.xz + rubblePosition.xy * 0.44) * 0.92).g;
-      diffuseColor.rgb *= (0.51 + chips * 0.58) * mix(0.83 + grit * 0.23, 0.40 + grit * 0.82, rubbleAggregate);
+      vec3 q = rubblePosition * 1.2;
+      float grit = dot(axis, vec3(texture2D(rubbleGrain,q.yz).g,
+        texture2D(rubbleGrain,q.xz).g,texture2D(rubbleGrain,q.xy).g));
+      diffuseColor.rgb *= (0.55 + chips * 0.54) * mix(0.83 + grit * 0.23, 0.31 + grit * 0.97, rubbleAggregate);
     `);
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-      float rubbleRelief=(grit*0.77+chips*0.23)*mix(0.009,0.046,rubbleAggregate);
+      float rubbleRelief=(grit*0.89+chips*0.11)*mix(0.006,0.023,rubbleAggregate);
       vec3 dPosX=dFdx(-vViewPosition),dPosY=dFdy(-vViewPosition);
       vec3 axisX=cross(dPosY,normal),axisY=cross(normal,dPosX);
       float det=dot(dPosX,axisX);

@@ -50,11 +50,12 @@ export function createParcelDamageMask(T,model,bounds,{progressive=false,fractur
    const opaque=tagged?'(1.0 - vParcelGlazing)':glazing?'0.0':'1.0';
    const fracture=fracturedEdges?`
      vec3 p = vParcelDamageWorld - uParcelDamageMin;
-     float course = floor(p.y / 0.094);
-     float tooth = sin(floor((p.x + p.z) * 10.2 + mod(course,2.0)) * 3.7 + course * 1.31);
+     float course = floor(p.y / 0.135);
+     float tooth = sin((p.x+p.z)*12.3+course*2.32);
+     float chip = sin(p.x*25.1+p.y*9.8-p.z*18.2)*sin(p.y*22.0+p.z*13.4);
      float fracturePlane = sin(p.x*4.91 - p.y*7.36 + p.z*4.40) * sin(p.y*3.93 + p.z*5.14);
-     cut += ${opaque} * (0.065 * tooth + 0.105 * fracturePlane);
-     parcelFracture = ${opaque} * smoothstep(cut - 0.11,cut - 0.017,parcelDamage);
+     cut += ${opaque} * (0.038*tooth + 0.037*chip + 0.094*fracturePlane);
+     parcelFracture = ${opaque} * smoothstep(cut - 0.075,cut - 0.025,parcelDamage);
    `:'';
    shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
     float parcelDamage=0.0;
@@ -66,7 +67,7 @@ export function createParcelDamageMask(T,model,bounds,{progressive=false,fractur
     }`);
    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
     diffuseColor.rgb*=1.0-0.55*smoothstep(0.02,0.48,parcelDamage);
-    ${fracturedEdges?`diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*0.71+vec3(0.13,0.096,0.071),parcelFracture*0.82);`:''}`);
+    ${fracturedEdges?`diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*0.71+vec3(0.085,0.066,0.051),parcelFracture*0.76);`:''}`);
   };
   mat.customProgramCacheKey=()=>priorKey+'|parcel-damage-v2|'+shaderCutoff+(fracturedEdges?'|fractured':'');
   mat.needsUpdate=true;
