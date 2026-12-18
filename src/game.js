@@ -2299,7 +2299,7 @@ function syncRescueLightPool(camPos,clockSec,darknessVal){
   .sort((u,v)=>u.dist-v.dist);
  const pulse=.78+.22*Math.sin(clockSec*10.5);
  const nightGain=7.2+darknessVal*14.5;
- for(const {a} of candidates){
+ for(const [index,{a}] of candidates.entries()){
   if(activeRescueLights.length>=spareSlots)break;
   const light=explosionLightPool.acquire();
   if(!light)break;
@@ -2314,7 +2314,7 @@ function syncRescueLightPool(camPos,clockSec,darknessVal){
   light.distance=68;light.decay=0.95;
   light.position.set(lx,Math.min(6.4,Math.max(3.6,a.chopperPos[1]+2.2)),lz);
   light.intensity=nightGain*pulse*heightFade*(isHold?1.45:1.10);
-  if((isHold||a.phase==='approach')&&activeRescueLights.length<spareSlots){
+  if((isHold||a.phase==='approach')&&activeRescueLights.length+Math.min(candidates.length-index-1,spareSlots)<spareSlots){
    const facadeLight=explosionLightPool.acquire();
    if(facadeLight){
     activeRescueLights.push(facadeLight);
@@ -6535,8 +6535,8 @@ function updateGuardianHud(){
  const mission=guardianMission(wave,{campaign:'e08'});
  setHudText(document.getElementById('guardian-objective'),mission.title+' · '+mission.objective);
  setHudText(guardianChargeText,'Guardian '+guardian.charge+' / 100');
- const hasSpent=guardian.snapshot().events.some(e=>e.event==='spent');
- const hint=!hasSpent&&guardian.charge>=40?'Charge ready — press 1 Fire, 2 Shield, or 3 Burst':'';
+ const readyAbilities=guardianButtons.filter(button=>{const key=button.dataset.guardianAbility;return !paused&&guardian.available(key,elapsed)&&(key!=='flight'||flightBurst.cooldown<=0);});
+ const hint=readyAbilities.length?'Charge ready — '+readyAbilities.map(button=>{const key=button.dataset.guardianAbility;return guardianHotkeys[key]+' '+GUARDIAN_ABILITIES[key].label;}).join(' · '):'';
  setHudText(document.getElementById('guardian-benefit'),guardianBriefing?.until>elapsed?guardianBriefing.text:hint);
  for(const button of guardianButtons){
   const key=button.dataset.guardianAbility;
@@ -9523,7 +9523,7 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
   vehicleLighting:cars.filter(c=>c.root.userData.headlightBeam).map(c=>({visible:c.root.userData.headlightBeam.visible,strength:c.root.userData.headlightBeam.material.uniforms.strength.value,emissive:c.root.userData.headlightMaterial.emissiveIntensity})),
   neighborhood:{damaged:neighborhood.targetBuildings.filter(b=>b.damage>.001).length,damageSum:+neighborhood.targetBuildings.reduce((sum,b)=>sum+b.damage,0).toFixed(3),targets:neighborhood.targetBuildings.filter(b=>!b.background).slice(0,12).map(b=>({name:b.name,x:b.x,y:Math.min(b.h-2,7),front:b.front,w:b.w,damage:+b.damage.toFixed(3)}))},
   schoolDamage:+schoolDamage.toFixed(3),scene:{meshes:renderer.info.memory.geometries,textures:renderer.info.memory.textures,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderScale:adaptiveResolution},
-  lighting:{explosionSlots:explosionLightPool.lights.length,activeExplosions:explosionLightPool.activeCount,helicopterSlots:helicopterLightPool.lights.length,activeHelicopters:helicopterLightPool.activeCount,rescueSlots:Math.min(3,explosionLightPool.lights.length),activeRescues:activeRescueLightsCount},
+  lighting:{explosionSlots:explosionLightPool.lights.length,activeExplosions:explosionLightPool.activeCount,helicopterSlots:helicopterLightPool.lights.length,activeHelicopters:helicopterLightPool.activeCount,rescueSlots:Math.min(4,Math.max(0,explosionLightPool.lights.length-1)),activeRescues:activeRescueLightsCount},
   finalSquadron:finalSquadron.stats(),counts:{meteors:meteors.length,fragmentMeteors:meteors.filter(m=>m.fragment).length,bossMeteors:meteors.filter(m=>m.boss).length,shots:shots.length,blasts:blasts.length,debris:debris.length,cars:cars.length,helicopters:helicopters.length,skylineFires:skylineBackdrop.towers.filter(t=>skylineBackdrop.fireState(t).active).length},
   meteors:meteors.slice(0,60).map(m=>({x:m.mesh.position.x,y:m.mesh.position.y,z:m.mesh.position.z,size:m.size,hp:m.hp,kind:m.kind,testMeteor:!!m.testMeteor,fragment:!!m.fragment,boss:!!m.boss,generation:m.generation||0,grace:m.fragmentGrace||0,
    id:m.mesh.id,encounterId:m.id??null,finaleId:m.finaleId??null,parentId:m.parentId??null,rootId:m.rootId??null,stage:m.encounterStage??null,barrage:m.barrage??null,grounded:!!m.grounded,vx:m.vel?.x,vy:m.vel?.y,vz:m.vel?.z,powerup:m.isPowerup??null,patrolRegion:m.patrolRegion??null,
