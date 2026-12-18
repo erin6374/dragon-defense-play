@@ -1,9 +1,10 @@
 import {craterHolesUniform} from './crater-holes.js';
+import {E08_TOTAL_WAVES} from '../simulation/e08-campaign-schedule.js';
 
 // Distant catastrophe atmosphere is a screen-space shader treatment, not a
 // new light, draw call or collision effect. Damage remains a separate system.
 export function disasterSkyIntensity(wave=1,skylineDamage=0){
- const chapter=Number.isFinite(wave)?Math.max(0,Math.min(1,(wave-1)/14)):0;
+ const chapter=Number.isFinite(wave)?Math.max(0,Math.min(1,(wave-1)/(E08_TOTAL_WAVES-1))):0;
  const damage=Number.isFinite(skylineDamage)?Math.max(0,Math.min(1,skylineDamage)):0;
  return (chapter*0.35+damage*0.55);
 }
@@ -35,12 +36,12 @@ export function createCinematicSky(THREE,scene){
  vec2 cloudUV=uv*vec2(2.6,8.5)+vec2(time*.0015,0.);
  float cloud=0.,weight=.5;
  for(int octave=0;octave<5;octave++){cloud+=noise(cloudUV)*weight;cloudUV=cloudUV*2.03+vec2(17.1,9.2);weight*=.5;}
- float sheet=smoothstep(.43,.71,cloud)*smoothstep(.12,.52,vUv.y)*(1.-altFactor*.85);
+ float sheet=smoothstep(.43,.71,cloud)*smoothstep(.12,.52,vUv.y)*(1.-altFactor);
  float rim=smoothstep(.48,.58,cloud)*(1.-smoothstep(.58,.72,cloud));
  vec3 cloudColor=mix(vec3(.82,.85,.88),vec3(.09,.12,.19),night);
  cloudColor=mix(cloudColor,vec3(1.0,.62,.48),dusk*rim*.75);
  col=mix(col,cloudColor,sheet*(.38+.25*dusk));
- col=mix(col,mix(vec3(.38,.45,.53),vec3(.58,.65,.71),1.-vUv.y),storm*.62*(1.-altFactor*.65));
+ col=mix(col,mix(vec3(.38,.45,.53),vec3(.58,.65,.71),1.-vUv.y),storm*.62*(1.-altFactor));
  vec2 moonUV=(vUv-vec2(.82,.86))*vec2(aspect,1.);float md=length(moonUV);float disc=1.-smoothstep(.025,.026,md);
  if(night>0.){
   col+=vec3(.42,.49,.68)*exp(-md*55.)*night*.3;
