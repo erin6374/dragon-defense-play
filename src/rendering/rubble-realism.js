@@ -17,16 +17,22 @@ function fragmentFaces(seed, detail=true, block=false) {
     }
   }
   const faces = [];
+  const bottom=[.11,-.44,-.07],top=[-.14,block?.40:.48,.075];
   for (let i = 0; i < count; i++) {
     const k = (i + 1) % count;
-    faces.push([[.11, -.44, -.07], rings[0][i], rings[0][k]]);
-    faces.push([[-.14, block ? .40 : .48, .075], rings[last][k], rings[last][i]]);
+    faces.push([bottom, rings[0][i], rings[0][k]]);
+    faces.push([top, rings[last][k], rings[last][i]]);
     for (let j = 0; j < last; j++) {
       faces.push([rings[j][i], rings[j + 1][k], rings[j][k]]);
       faces.push([rings[j][i], rings[j + 1][i], rings[j + 1][k]]);
     }
   }
-  return faces;
+  const points=[bottom,top,...rings.flat()];
+  const indices=new Map(points.map((point,index)=>[point,index]));
+  return {points,faces:faces.map(face=>({
+    indices:face.map(point=>indices.get(point)),
+    level:(face[0][1]+face[1][1]+face[2][1])/3,
+  }))};
 }
 const templates = (length, detail, block) => Array.from({length}, (_, i) => fragmentFaces(i + 370, detail, block));
 const fragments = templates(12, true, false);
@@ -35,7 +41,9 @@ const grit = templates(9, false, false);
 
 export function createMovingFracture(THREE) {
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(fragments[5].flat(2), 3));
+  const shape=fragments[5];
+  const points=shape.faces.flatMap(face=>face.indices.flatMap(i=>shape.points[i]));
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
   geometry.computeVertexNormals();
   return geometry;
 }
@@ -45,7 +53,7 @@ const targetVolume = [.62, .085, .009];
 const tierName = ['coarse', 'intermediate', 'fine'];
 
 function makeBatch(THREE) {
-  const vertices = [], colors = [], normals = [];
+  const vertices = [], colors = [], normals = [], aggregate=[];
   const face = new THREE.Vector3(), edge = new THREE.Vector3();
   function triangle(a, b, c, color, smoothing) {
     vertices.push(...a, ...b, ...c);
@@ -55,6 +63,7 @@ function makeBatch(THREE) {
       const n = smoothing?.[k] ?? face;
       colors.push(tint.r, tint.g, tint.b);
       normals.push(n.x,n.y,n.z);
+      aggregate.push(smoothing?1:0);
     }
   }
   function geometry() {
@@ -62,6 +71,7 @@ function makeBatch(THREE) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    g.setAttribute('aggregate',new THREE.Float32BufferAttribute(aggregate,1));
     g.computeBoundingSphere();
     return g;
   }
@@ -84,15 +94,14 @@ function clast(THREE, batch, x, y, z, size, material, tier, random, direction, d
   const color = new THREE.Color();
   const palette = RUBBLE_MATERIALS[material];
   const tone = .84 + random() * .37;
-  for (let i = 0; i < shape.length; i++) {
-    const faceLevel=shape[i].reduce((sum,point)=>sum+point[1],0)/3;
-    const shade = faceLevel > .23 && random() < .37 ? 1 : random() < .12 ? 2 : 0;
-    color.setHex(palette[shade]).multiplyScalar(tone * (.88 + faceLevel * .22 + random() * .21));
-    const [a, b, c] = shape[i].map(([vx, vy, vz]) => {
-      v.set(vx * sx, vy * sy, vz * sz).applyQuaternion(q);
-      return [v.x + x, v.y + y + sy * (tier === 0 ? .22 : .30), v.z + z];
-    });
-    batch.triangle(a, b, c, color);
+  const points=shape.points.map(([vx,vy,vz])=>{
+    v.set(vx*sx,vy*sy,vz*sz).applyQuaternion(q);
+    return [v.x+x,v.y+y+sy*(tier===0?.22:.30),v.z+z];
+  });
+  for (const {indices:[a,b,c],level} of shape.faces) {
+    const shade = level > .23 && random() < .37 ? 1 : random() < .12 ? 2 : 0;
+    color.setHex(palette[shade]).multiplyScalar(tone * (.88 + level * .22 + random() * .21));
+    batch.triangle(points[a],points[b],points[c],color);
   }
 }
 
@@ -187,7 +196,8 @@ function build(THREE, owner, ledger) {
       const z = cell.z / cell.volume + Math.sin(theta) * radius;
       const apparent=size*(.46+rng()**.82*.96);
       const base=distant?.85*surface(x,z):surface(x,z);
-      clast(THREE,target,x,base + .025 - apparent*.13,z,apparent,material,tier,rng,direction+theta*.28,distant);
+      const seat=tier===2?.041:.025-apparent*.13;
+      clast(THREE,target,x,base+seat,z,apparent,material,tier,rng,direction+theta*.28,distant);
     }
     return pieces.length;
   }
@@ -219,6 +229,16 @@ function aggregateMaterial(THREE) {
     const sample=random(), tone=sample<.09?104:sample>.91?250:162+random()*68;
     data.set([tone,tone,tone,255],i);
   }
+  for(let i=0;i<119;i++){
+    const x=Math.floor(random()*64),y=Math.floor(random()*64),r=1+random()*5;
+    const color=110+random()*136;
+    for(let dz=-Math.ceil(r);dz<=r;dz++)for(let dx=-Math.ceil(r);dx<=r;dx++){
+      if(Math.hypot(dx,dz*1.22)>r*(.91+random()*.2))continue;
+      const k=(((y+dz+64)%64)*64+(x+dx+64)%64)*4;
+      const tint=Math.max(15,Math.min(255,color-dz*8+random()*43));
+      data[k+1]=tint;
+    }
+  }
   const grain=new THREE.DataTexture(data,64,64);
   grain.wrapS=grain.wrapT=THREE.RepeatWrapping;
   grain.generateMipmaps=true;
@@ -228,18 +248,18 @@ function aggregateMaterial(THREE) {
   const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96});
   material.onBeforeCompile=shader=>{
     shader.uniforms.rubbleGrain={value:grain};
-    shader.vertexShader='varying vec3 rubblePosition; varying vec3 rubbleNormal;\n'+shader.vertexShader;
+    shader.vertexShader='attribute float aggregate; varying float rubbleAggregate; varying vec3 rubblePosition; varying vec3 rubbleNormal;\n'+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nrubblePosition = position; rubbleNormal = normal;');
-    shader.fragmentShader='uniform sampler2D rubbleGrain; varying vec3 rubblePosition; varying vec3 rubbleNormal;\n'+shader.fragmentShader;
+      '#include <begin_vertex>\nrubblePosition = position; rubbleNormal = normal; rubbleAggregate = aggregate;');
+    shader.fragmentShader='uniform sampler2D rubbleGrain; varying float rubbleAggregate; varying vec3 rubblePosition; varying vec3 rubbleNormal;\n'+shader.fragmentShader;
     shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       vec3 axis = pow(abs(normalize(rubbleNormal)), vec3(5.0));
       axis /= max(dot(axis, vec3(1.0)), 0.001);
       vec3 p = rubblePosition * 2.7;
       float chips = dot(axis, vec3(texture2D(rubbleGrain, p.yz).r,
         texture2D(rubbleGrain, p.xz).r, texture2D(rubbleGrain, p.xy).r));
-      float seams = texture2D(rubbleGrain, (rubblePosition.xz + rubblePosition.xy * 0.44) * 0.71).r;
-      diffuseColor.rgb *= (0.51 + chips * 0.58) * (0.70 + seams * 0.43);
+      float grit = texture2D(rubbleGrain, (rubblePosition.xz + rubblePosition.xy * 0.44) * 0.92).g;
+      diffuseColor.rgb *= (0.51 + chips * 0.58) * mix(0.83 + grit * 0.23, 0.40 + grit * 0.82, rubbleAggregate);
     `);
   };
   return {material,grain};
