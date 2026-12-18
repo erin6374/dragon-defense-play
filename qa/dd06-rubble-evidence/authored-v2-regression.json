@@ -1,0 +1,2052 @@
+{
+  "initial": {
+    "buildings": 85,
+    "components": 15518,
+    "drawBatches": 17,
+    "structuralInstancesSubmitted": 0,
+    "opaqueInstanceCapacity": 31036,
+    "activeFragments": 0,
+    "smallDebris": 0,
+    "submittedDebrisInstances": 0,
+    "submittedDustInstances": 0,
+    "submittedContactInstances": 0,
+    "activeSmallDebris": 0,
+    "pendingSupportBuildings": 0,
+    "supportPasses": 0,
+    "impactQueries": 0,
+    "impactBaselineCandidates": 0,
+    "impactCandidates": 0,
+    "collapsed": 0,
+    "attached": 15518,
+    "types": {
+      "slab": 4082,
+      "partition": 408,
+      "stair": 0,
+      "furniture": 1357,
+      "window": 0
+    }
+  },
+  "after": {
+    "buildings": 85,
+    "components": 15518,
+    "drawBatches": 17,
+    "structuralInstancesSubmitted": 0,
+    "opaqueInstanceCapacity": 31036,
+    "activeFragments": 0,
+    "smallDebris": 0,
+    "submittedDebrisInstances": 0,
+    "submittedDustInstances": 0,
+    "submittedContactInstances": 0,
+    "activeSmallDebris": 0,
+    "pendingSupportBuildings": 0,
+    "supportPasses": 0,
+    "impactQueries": 0,
+    "impactBaselineCandidates": 0,
+    "impactCandidates": 0,
+    "collapsed": 0,
+    "attached": 15518,
+    "types": {
+      "slab": 4082,
+      "partition": 408,
+      "stair": 0,
+      "furniture": 1357,
+      "window": 0
+    }
+  },
+  "culling": [
+    {
+      "eligible": 39,
+      "culled": 30,
+      "skippedObjects": 149,
+      "enabled": true
+    },
+    {
+      "eligible": 46,
+      "culled": 46,
+      "skippedObjects": 380,
+      "enabled": true
+    }
+  ],
+  "owners": [
+    {
+      "id": "1542243",
+      "profile": "residential",
+      "triangles": 1838,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -88.01999389648438,
+          6.497500419616699,
+          0.7250009155273425
+        ],
+        "samples": [
+          0.27058823529411763,
+          0.5411764705882353
+        ]
+      },
+      "stories": 5,
+      "slabs": 50,
+      "parts": 221,
+      "maskBytes": 35520,
+      "sample": 1,
+      "exposed": 6,
+      "detached": 9
+    },
+    {
+      "id": "1000951",
+      "profile": "worship",
+      "triangles": 8744,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          148.76288116455078,
+          5.800000190734863,
+          0.6299996948242175
+        ],
+        "samples": [
+          0.3254901960784314,
+          0.6509803921568628
+        ]
+      },
+      "stories": 1,
+      "slabs": 26,
+      "parts": 126,
+      "maskBytes": 50688,
+      "sample": 1,
+      "exposed": 6,
+      "detached": 4
+    },
+    {
+      "id": "1007131",
+      "profile": "residential",
+      "triangles": 308,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          59.28617370605468,
+          2.865000009536743,
+          -0.02499908447265753
+        ],
+        "samples": [
+          0.3254901960784314,
+          0.6509803921568628
+        ]
+      },
+      "stories": 2,
+      "slabs": 24,
+      "parts": 95,
+      "maskBytes": 14112,
+      "sample": 1,
+      "exposed": 9,
+      "detached": 14
+    },
+    {
+      "id": "1001197",
+      "profile": "residential",
+      "triangles": 3448,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          51.702509765624995,
+          7.081700325012207,
+          0.6099992370605456
+        ],
+        "samples": [
+          0.3176470588235294,
+          0.6352941176470588
+        ]
+      },
+      "stories": 4,
+      "slabs": 36,
+      "parts": 154,
+      "maskBytes": 26784,
+      "sample": 1,
+      "exposed": 8,
+      "detached": 8
+    },
+    {
+      "id": "1003388",
+      "profile": "residential",
+      "triangles": 1850,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -24.60501586914063,
+          5.862500190734863,
+          0.8450017547607409
+        ],
+        "samples": [
+          0.3176470588235294,
+          0.6352941176470588
+        ]
+      },
+      "stories": 4,
+      "slabs": 48,
+      "parts": 185,
+      "maskBytes": 25296,
+      "sample": 1,
+      "exposed": 10,
+      "detached": 8
+    },
+    {
+      "id": "1050168",
+      "profile": "office",
+      "triangles": 2320,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -135.2536669921875,
+          8.425000190734863,
+          1.0699983215332018
+        ],
+        "samples": [
+          0.2627450980392157,
+          0.5254901960784314
+        ]
+      },
+      "stories": 6,
+      "slabs": 120,
+      "parts": 411,
+      "maskBytes": 76608,
+      "sample": 1,
+      "exposed": 8,
+      "detached": 10
+    },
+    {
+      "id": "1079073",
+      "profile": "service-garage",
+      "triangles": 780,
+      "glazingBatches": 0,
+      "glazingProbe": null,
+      "stories": 1,
+      "slabs": 10,
+      "parts": 39,
+      "maskBytes": 12432,
+      "sample": 1,
+      "exposed": 8,
+      "detached": 5
+    },
+    {
+      "id": "1011866",
+      "profile": "commercial-open",
+      "triangles": 398,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -297.14716064453125,
+          3.325000047683716,
+          -21.775002899169923
+        ],
+        "samples": [
+          0.3254901960784314,
+          0.6509803921568628
+        ]
+      },
+      "stories": 1,
+      "slabs": 15,
+      "parts": 73,
+      "maskBytes": 19968,
+      "sample": 1,
+      "exposed": 7,
+      "detached": 4
+    },
+    {
+      "id": "1508518",
+      "profile": "residential",
+      "triangles": 2656,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -53.64499389648438,
+          6.455000400543213,
+          0.7500005340576159
+        ],
+        "samples": [
+          0.3411764705882353,
+          0.6823529411764706
+        ]
+      },
+      "stories": 5,
+      "slabs": 60,
+      "parts": 218,
+      "maskBytes": 28560,
+      "sample": 1,
+      "exposed": 14,
+      "detached": 11
+    },
+    {
+      "id": "1079074",
+      "profile": "commercial-open",
+      "triangles": 184,
+      "glazingBatches": 0,
+      "glazingProbe": null,
+      "stories": 1,
+      "slabs": 6,
+      "parts": 31,
+      "maskBytes": 7392,
+      "sample": 1,
+      "exposed": 9,
+      "detached": 5
+    },
+    {
+      "id": "1007130",
+      "profile": "residential",
+      "triangles": 984,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          47.47339904785156,
+          2.75,
+          0.769999084472655
+        ],
+        "samples": [
+          0.2901960784313726,
+          0.5803921568627451
+        ]
+      },
+      "stories": 5,
+      "slabs": 60,
+      "parts": 238,
+      "maskBytes": 31104,
+      "sample": 1,
+      "exposed": 8,
+      "detached": 10
+    },
+    {
+      "id": "1009021",
+      "profile": "open-canopy",
+      "triangles": 364,
+      "glazingBatches": 0,
+      "glazingProbe": null,
+      "stories": 1,
+      "slabs": 0,
+      "parts": 14,
+      "maskBytes": 15504,
+      "sample": 1,
+      "exposed": 1,
+      "detached": 1
+    },
+    {
+      "id": "1536713",
+      "profile": "generic",
+      "triangles": 1348,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -81.03629028320313,
+          2.9499998092651367,
+          0.6380010223388659
+        ],
+        "samples": [
+          0.27058823529411763,
+          0.5411764705882353
+        ]
+      },
+      "stories": 5,
+      "slabs": 45,
+      "parts": 200,
+      "maskBytes": 51504,
+      "sample": 1,
+      "exposed": 6,
+      "detached": 5
+    },
+    {
+      "id": "1007135",
+      "profile": "residential",
+      "triangles": 188,
+      "glazingBatches": 0,
+      "glazingProbe": null,
+      "stories": 2,
+      "slabs": 20,
+      "parts": 81,
+      "maskBytes": 14960,
+      "sample": 1,
+      "exposed": 11,
+      "detached": 8
+    },
+    {
+      "id": "1005656",
+      "profile": "worship",
+      "triangles": 7695,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          243.60307689790469,
+          9.9,
+          -4.43692310209532
+        ],
+        "samples": [
+          0.2549019607843137,
+          0.5098039215686274
+        ]
+      },
+      "stories": 1,
+      "slabs": 28,
+      "parts": 213,
+      "maskBytes": 110592,
+      "sample": 1,
+      "exposed": 3,
+      "detached": 4
+    },
+    {
+      "id": "1005655",
+      "profile": "restaurant",
+      "triangles": 9170,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          186.1501187133789,
+          2.7750000953674316,
+          -0.6049990081787122
+        ],
+        "samples": [
+          0.3137254901960784,
+          0.6274509803921569
+        ]
+      },
+      "stories": 1,
+      "slabs": 24,
+      "parts": 112,
+      "maskBytes": 48384,
+      "sample": 1,
+      "exposed": 6,
+      "detached": 4
+    },
+    {
+      "id": "1547386",
+      "profile": "generic",
+      "triangles": 2828,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -41.112614746093755,
+          7.556113243103027,
+          2.49000030517578
+        ],
+        "samples": [
+          0.32941176470588235,
+          0.6588235294117647
+        ]
+      },
+      "stories": 7,
+      "slabs": 168,
+      "parts": 417,
+      "maskBytes": 71424,
+      "sample": 1,
+      "exposed": 6,
+      "detached": 6
+    },
+    {
+      "id": "1050169",
+      "profile": "office",
+      "triangles": 3128,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -174.314091796875,
+          2.2750000953674316,
+          0.2649999237060534
+        ],
+        "samples": [
+          0.2784313725490196,
+          0.5568627450980392
+        ]
+      },
+      "stories": 5,
+      "slabs": 105,
+      "parts": 342,
+      "maskBytes": 76752,
+      "sample": 1,
+      "exposed": 8,
+      "detached": 8
+    },
+    {
+      "id": "1007129",
+      "profile": "residential",
+      "triangles": 224,
+      "glazingBatches": 0,
+      "glazingProbe": null,
+      "stories": 2,
+      "slabs": 20,
+      "parts": 81,
+      "maskBytes": 16606,
+      "sample": 1,
+      "exposed": 12,
+      "detached": 8
+    },
+    {
+      "id": "1051327",
+      "profile": "institutional",
+      "triangles": 4392,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -252.2795458984375,
+          7.7885284423828125,
+          -5.950000228881837
+        ],
+        "samples": [
+          0.3333333333333333,
+          0.6666666666666666
+        ]
+      },
+      "stories": 1,
+      "slabs": 28,
+      "parts": 161,
+      "maskBytes": 73728,
+      "sample": 1,
+      "exposed": 6,
+      "detached": 4
+    },
+    {
+      "id": "1525758",
+      "profile": "residential",
+      "triangles": 2878,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -30.59500610351563,
+          5.8125,
+          0.8050008392333972
+        ],
+        "samples": [
+          0.3176470588235294,
+          0.6352941176470588
+        ]
+      },
+      "stories": 4,
+      "slabs": 44,
+      "parts": 164,
+      "maskBytes": 26784,
+      "sample": 1,
+      "exposed": 12,
+      "detached": 8
+    },
+    {
+      "id": "1531017",
+      "profile": "residential",
+      "triangles": 3260,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -75.53714477539063,
+          8.371000289916992,
+          0.61500030517578
+        ],
+        "samples": [
+          0.34509803921568627,
+          0.6901960784313725
+        ]
+      },
+      "stories": 5,
+      "slabs": 60,
+      "parts": 208,
+      "maskBytes": 26880,
+      "sample": 1,
+      "exposed": 17,
+      "detached": 11
+    },
+    {
+      "id": "1519830",
+      "profile": "residential",
+      "triangles": 1156,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -64.18320190429688,
+          6.26669979095459,
+          0.6500001525878893
+        ],
+        "samples": [
+          0.32941176470588235,
+          0.6588235294117647
+        ]
+      },
+      "stories": 4,
+      "slabs": 28,
+      "parts": 132,
+      "maskBytes": 21504,
+      "sample": 1,
+      "exposed": 17,
+      "detached": 11
+    },
+    {
+      "id": "3000691",
+      "profile": "residential",
+      "triangles": 1376,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -91.09760009765625,
+          6.635000228881836,
+          -1.1500009918212903
+        ],
+        "samples": [
+          0.2901960784313726,
+          0.5803921568627451
+        ]
+      },
+      "stories": 6,
+      "slabs": 72,
+      "parts": 283,
+      "maskBytes": 36288,
+      "sample": 1,
+      "exposed": 6,
+      "detached": 12
+    },
+    {
+      "id": "1073318",
+      "profile": "retail",
+      "triangles": 654,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -411.33337890625,
+          2.8499999046325684,
+          -23.382649841308595
+        ],
+        "samples": [
+          0.29411764705882354,
+          0.5882352941176471
+        ]
+      },
+      "stories": 1,
+      "slabs": 30,
+      "parts": 120,
+      "maskBytes": 36096,
+      "sample": 1,
+      "exposed": 8,
+      "detached": 6
+    },
+    {
+      "id": "1003022",
+      "profile": "retail",
+      "triangles": 3260,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          111.33417785644531,
+          2.8299999237060547,
+          -23.179997863769533
+        ],
+        "samples": [
+          0.27450980392156865,
+          0.5490196078431373
+        ]
+      },
+      "stories": 1,
+      "slabs": 26,
+      "parts": 128,
+      "maskBytes": 41472,
+      "sample": 1,
+      "exposed": 4,
+      "detached": 6
+    },
+    {
+      "id": "1536712",
+      "profile": "residential",
+      "triangles": 1212,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -69.92160522460938,
+          6.888899803161621,
+          0.6399999237060534
+        ],
+        "samples": [
+          0.30980392156862746,
+          0.6196078431372549
+        ]
+      },
+      "stories": 4,
+      "slabs": 40,
+      "parts": 183,
+      "maskBytes": 26784,
+      "sample": 1,
+      "exposed": 4,
+      "detached": 8
+    },
+    {
+      "id": "1536711",
+      "profile": "residential",
+      "triangles": 2620,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -47.59000122070313,
+          6.567500114440918,
+          0.7850003814697253
+        ],
+        "samples": [
+          0.2901960784313726,
+          0.5803921568627451
+        ]
+      },
+      "stories": 4,
+      "slabs": 32,
+      "parts": 149,
+      "maskBytes": 27648,
+      "sample": 1,
+      "exposed": 10,
+      "detached": 8
+    },
+    {
+      "id": "1051326",
+      "profile": "office",
+      "triangles": 3664,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -155.21417724609375,
+          4.159999847412109,
+          -0.06500000000000128
+        ],
+        "samples": [
+          0.27450980392156865,
+          0.5490196078431373
+        ]
+      },
+      "stories": 7,
+      "slabs": 154,
+      "parts": 513,
+      "maskBytes": 108288,
+      "sample": 1,
+      "exposed": 3,
+      "detached": 7
+    },
+    {
+      "id": "1007132",
+      "profile": "residential",
+      "triangles": 968,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -14.32462036132813,
+          7.280600070953369,
+          0.15000015258788935
+        ],
+        "samples": [
+          0.3215686274509804,
+          0.6431372549019608
+        ]
+      },
+      "stories": 4,
+      "slabs": 28,
+      "parts": 128,
+      "maskBytes": 25296,
+      "sample": 1,
+      "exposed": 12,
+      "detached": 8
+    },
+    {
+      "id": "1007134",
+      "profile": "residential",
+      "triangles": 3112,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          19.004588012695308,
+          7.864999771118164,
+          -0.09999984741211065
+        ],
+        "samples": [
+          0.3058823529411765,
+          0.611764705882353
+        ]
+      },
+      "stories": 4,
+      "slabs": 32,
+      "parts": 149,
+      "maskBytes": 28512,
+      "sample": 1,
+      "exposed": 10,
+      "detached": 8
+    },
+    {
+      "id": "1544523",
+      "profile": "office",
+      "triangles": 6722,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -375.38605224609375,
+          3.180000066757202,
+          -1.4850000762939466
+        ],
+        "samples": [
+          0.28627450980392155,
+          0.5725490196078431
+        ]
+      },
+      "stories": 6,
+      "slabs": 126,
+      "parts": 448,
+      "maskBytes": 99072,
+      "sample": 1,
+      "exposed": 2,
+      "detached": 4
+    },
+    {
+      "id": "1050173",
+      "profile": "office",
+      "triangles": 6748,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -121.20648681640625,
+          3.0199999809265137,
+          0.45999961853027216
+        ],
+        "samples": [
+          0.3333333333333333,
+          0.6666666666666666
+        ]
+      },
+      "stories": 6,
+      "slabs": 102,
+      "parts": 366,
+      "maskBytes": 74592,
+      "sample": 1,
+      "exposed": 5,
+      "detached": 10
+    },
+    {
+      "id": "1050174",
+      "profile": "generic",
+      "triangles": 144,
+      "glazingBatches": 0,
+      "glazingProbe": null,
+      "stories": 1,
+      "slabs": 4,
+      "parts": 27,
+      "maskBytes": 4389,
+      "sample": 1,
+      "exposed": 7,
+      "detached": 7
+    },
+    {
+      "id": "1001196",
+      "profile": "residential",
+      "triangles": 926,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          61.66239440917968,
+          2.7100000381469727,
+          0.8399987792968737
+        ],
+        "samples": [
+          0.3176470588235294,
+          0.6352941176470588
+        ]
+      },
+      "stories": 3,
+      "slabs": 54,
+      "parts": 160,
+      "maskBytes": 27456,
+      "sample": 1,
+      "exposed": 21,
+      "detached": 10
+    },
+    {
+      "id": "1050167",
+      "profile": "office",
+      "triangles": 10412,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -223.57498657226563,
+          10.550000190734863,
+          -30.805039825439454
+        ],
+        "samples": [
+          0.28627450980392155,
+          0.5725490196078431
+        ]
+      },
+      "stories": 4,
+      "slabs": 60,
+      "parts": 256,
+      "maskBytes": 67200,
+      "sample": 1,
+      "exposed": 9,
+      "detached": 7
+    },
+    {
+      "id": "1007133",
+      "profile": "residential",
+      "triangles": 3104,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          12.919901733398433,
+          7.864999771118164,
+          -0.13499969482422003
+        ],
+        "samples": [
+          0.3137254901960784,
+          0.6274509803921569
+        ]
+      },
+      "stories": 4,
+      "slabs": 32,
+      "parts": 157,
+      "maskBytes": 28512,
+      "sample": 1,
+      "exposed": 10,
+      "detached": 8
+    },
+    {
+      "id": "3000277",
+      "profile": "residential",
+      "triangles": 3736,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -57.078496093750005,
+          6.477200031280518,
+          -0.8835005187988294
+        ],
+        "samples": [
+          0.32941176470588235,
+          0.6588235294117647
+        ]
+      },
+      "stories": 6,
+      "slabs": 54,
+      "parts": 256,
+      "maskBytes": 33456,
+      "sample": 1,
+      "exposed": 7,
+      "detached": 13
+    },
+    {
+      "id": "photo-2209",
+      "profile": "residential",
+      "triangles": 852,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          35.77671325683593,
+          6.510666370391846,
+          0.7949987030029284
+        ],
+        "samples": [
+          0.27450980392156865,
+          0.5490196078431373
+        ]
+      },
+      "stories": 5,
+      "slabs": 90,
+      "parts": 274,
+      "maskBytes": 51600,
+      "sample": 1,
+      "exposed": 6,
+      "detached": 10
+    },
+    {
+      "id": "li-1050692",
+      "profile": "restaurant",
+      "triangles": 1056,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -132.09003785445123,
+          2.4133520460128786,
+          32.06656504556537
+        ],
+        "samples": [
+          0.3333333333333333,
+          0.6666666666666666
+        ]
+      },
+      "stories": 3,
+      "slabs": 54,
+      "parts": 162,
+      "maskBytes": 43152,
+      "sample": 1,
+      "exposed": 14,
+      "detached": 6
+    },
+    {
+      "id": "li-1052295",
+      "profile": "mixed-use",
+      "triangles": 1832,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -232.93960701197386,
+          2.244031939506531,
+          51.49300205667038
+        ],
+        "samples": [
+          0.3215686274509804,
+          0.6431372549019608
+        ]
+      },
+      "stories": 2,
+      "slabs": 30,
+      "parts": 102,
+      "maskBytes": 29184,
+      "sample": 1,
+      "exposed": 15,
+      "detached": 8
+    },
+    {
+      "id": "li-1052296",
+      "profile": "mixed-use",
+      "triangles": 2844,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -222.495,
+          2.670320067405701,
+          31.969999921917914
+        ],
+        "samples": [
+          0.30980392156862746,
+          0.6196078431372549
+        ]
+      },
+      "stories": 3,
+      "slabs": 24,
+      "parts": 110,
+      "maskBytes": 32256,
+      "sample": 1,
+      "exposed": 12,
+      "detached": 8
+    },
+    {
+      "id": "li-1078419",
+      "profile": "mixed-use",
+      "triangles": 1824,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -212.05486390262843,
+          2.6364559268951417,
+          31.13488678768277
+        ],
+        "samples": [
+          0.3176470588235294,
+          0.6352941176470588
+        ]
+      },
+      "stories": 3,
+      "slabs": 30,
+      "parts": 118,
+      "maskBytes": 28272,
+      "sample": 1,
+      "exposed": 12,
+      "detached": 9
+    },
+    {
+      "id": "li-1050689",
+      "profile": "restaurant",
+      "triangles": 716,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          -142.71987455775263,
+          2.4531920289993288,
+          31.94840196561068
+        ],
+        "samples": [
+          0.32941176470588235,
+          0.6588235294117647
+        ]
+      },
+      "stories": 4,
+      "slabs": 48,
+      "parts": 179,
+      "maskBytes": 30192,
+      "sample": 1,
+      "exposed": 10,
+      "detached": 8
+    },
+    {
+      "id": "li-1531016",
+      "profile": "residential",
+      "triangles": 1648,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -82.20823877200485,
+          2.489048037528992,
+          44.08523322228808
+        ],
+        "samples": [
+          0.3176470588235294,
+          0.6352941176470588
+        ]
+      },
+      "stories": 4,
+      "slabs": 44,
+      "parts": 168,
+      "maskBytes": 34656,
+      "sample": 1,
+      "exposed": 12,
+      "detached": 8
+    },
+    {
+      "id": "li-1525353",
+      "profile": "mixed-use",
+      "triangles": 988,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -70.01504637681239,
+          2.3217200374603273,
+          32.453301280681046
+        ],
+        "samples": [
+          0.3137254901960784,
+          0.6274509803921569
+        ]
+      },
+      "stories": 3,
+      "slabs": 54,
+      "parts": 162,
+      "maskBytes": 34560,
+      "sample": 1,
+      "exposed": 24,
+      "detached": 10
+    },
+    {
+      "id": "li-1052298",
+      "profile": "mixed-use",
+      "triangles": 2080,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -169.5400291178422,
+          2.58466402053833,
+          31.660877992808818
+        ],
+        "samples": [
+          0.30980392156862746,
+          0.6196078431372549
+        ]
+      },
+      "stories": 3,
+      "slabs": 54,
+      "parts": 156,
+      "maskBytes": 45936,
+      "sample": 1,
+      "exposed": 17,
+      "detached": 7
+    },
+    {
+      "id": "li-1519829",
+      "profile": "mixed-use",
+      "triangles": 2496,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -64.66496552815545,
+          2.3217200374603273,
+          31.698305351370944
+        ],
+        "samples": [
+          0.3137254901960784,
+          0.6274509803921569
+        ]
+      },
+      "stories": 4,
+      "slabs": 28,
+      "parts": 146,
+      "maskBytes": 36960,
+      "sample": 1,
+      "exposed": 7,
+      "detached": 7
+    },
+    {
+      "id": "li-1508752",
+      "profile": "retail",
+      "triangles": 428,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          26.37489028565585,
+          2.9989999866485597,
+          65.87994676261093
+        ],
+        "samples": [
+          0.2980392156862745,
+          0.596078431372549
+        ]
+      },
+      "stories": 1,
+      "slabs": 11,
+      "parts": 81,
+      "maskBytes": 13056,
+      "sample": 1,
+      "exposed": 6,
+      "detached": 9
+    },
+    {
+      "id": "li-1000277",
+      "profile": "mixed-use",
+      "triangles": 1312,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          35.05008626341703,
+          2.53884795665741,
+          33.192569467648866
+        ],
+        "samples": [
+          0.2980392156862745,
+          0.596078431372549
+        ]
+      },
+      "stories": 3,
+      "slabs": 36,
+      "parts": 150,
+      "maskBytes": 32256,
+      "sample": 1,
+      "exposed": 4,
+      "detached": 9
+    },
+    {
+      "id": "li-1002672",
+      "profile": "mixed-use",
+      "triangles": 304,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          99.99504238576162,
+          2.704183969497681,
+          34.03772846883163
+        ],
+        "samples": [
+          0.3137254901960784,
+          0.6274509803921569
+        ]
+      },
+      "stories": 3,
+      "slabs": 36,
+      "parts": 138,
+      "maskBytes": 24576,
+      "sample": 1,
+      "exposed": 10,
+      "detached": 8
+    },
+    {
+      "id": "li-1006772",
+      "profile": "mixed-use",
+      "triangles": 3424,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          278.67645067453384,
+          2.6743039226531984,
+          51.980066621270964
+        ],
+        "samples": [
+          0.3176470588235294,
+          0.6352941176470588
+        ]
+      },
+      "stories": 3,
+      "slabs": 75,
+      "parts": 190,
+      "maskBytes": 76704,
+      "sample": 1,
+      "exposed": 13,
+      "detached": 5
+    },
+    {
+      "id": "li-1007161",
+      "profile": "mixed-use",
+      "triangles": 588,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          0.4099662085162663,
+          2.7579679822921754,
+          64.37220022193156
+        ],
+        "samples": [
+          0.3333333333333333,
+          0.6666666666666666
+        ]
+      },
+      "stories": 3,
+      "slabs": 36,
+      "parts": 144,
+      "maskBytes": 25344,
+      "sample": 1,
+      "exposed": 10,
+      "detached": 9
+    },
+    {
+      "id": "li-1000272",
+      "profile": "assembly",
+      "triangles": 10730,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -52.979046289697294,
+          13.031949553489685,
+          41.660063763035
+        ],
+        "samples": [
+          0.2901960784313726,
+          0.5803921568627451
+        ]
+      },
+      "stories": 1,
+      "slabs": 19,
+      "parts": 296,
+      "maskBytes": 110592,
+      "sample": 1,
+      "exposed": 3,
+      "detached": 4
+    },
+    {
+      "id": "li-1052297",
+      "profile": "mixed-use",
+      "triangles": 1320,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -164.5948619236052,
+          2.714144024848938,
+          31.715000486411153
+        ],
+        "samples": [
+          0.32941176470588235,
+          0.6588235294117647
+        ]
+      },
+      "stories": 3,
+      "slabs": 36,
+      "parts": 130,
+      "maskBytes": 26112,
+      "sample": 1,
+      "exposed": 12,
+      "detached": 8
+    },
+    {
+      "id": "li-1003021",
+      "profile": "office",
+      "triangles": 6492,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          352.9548883098713,
+          2.2404463624954225,
+          34.734735026434066
+        ],
+        "samples": [
+          0.3254901960784314,
+          0.6509803921568628
+        ]
+      },
+      "stories": 5,
+      "slabs": 80,
+      "parts": 302,
+      "maskBytes": 84480,
+      "sample": 1,
+      "exposed": 16,
+      "detached": 8
+    },
+    {
+      "id": "li-1508955",
+      "profile": "mixed-use",
+      "triangles": 1312,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          8.740042328917184,
+          2.654384050369263,
+          32.90764951327816
+        ],
+        "samples": [
+          0.30980392156862746,
+          0.6196078431372549
+        ]
+      },
+      "stories": 3,
+      "slabs": 36,
+      "parts": 144,
+      "maskBytes": 29760,
+      "sample": 1,
+      "exposed": 8,
+      "detached": 9
+    },
+    {
+      "id": "li-1002634",
+      "profile": "residential",
+      "triangles": 1656,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          105.6434098008275,
+          2.6802800035476686,
+          54.67003584970604
+        ],
+        "samples": [
+          0.32941176470588235,
+          0.6588235294117647
+        ]
+      },
+      "stories": 4,
+      "slabs": 48,
+      "parts": 169,
+      "maskBytes": 33456,
+      "sample": 1,
+      "exposed": 12,
+      "detached": 8
+    },
+    {
+      "id": "li-1050694",
+      "profile": "retail",
+      "triangles": 1056,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -121.51003458467778,
+          2.375504050254822,
+          32.18700697407127
+        ],
+        "samples": [
+          0.33725490196078434,
+          0.6745098039215687
+        ]
+      },
+      "stories": 3,
+      "slabs": 54,
+      "parts": 166,
+      "maskBytes": 41664,
+      "sample": 1,
+      "exposed": 25,
+      "detached": 6
+    },
+    {
+      "id": "li-1000278",
+      "profile": "mixed-use",
+      "triangles": 5464,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          63.71434186130762,
+          2.5926319694519044,
+          33.534801391363146
+        ],
+        "samples": [
+          0.2627450980392157,
+          0.5254901960784314
+        ]
+      },
+      "stories": 3,
+      "slabs": 54,
+      "parts": 200,
+      "maskBytes": 78336,
+      "sample": 1,
+      "exposed": 5,
+      "detached": 5
+    },
+    {
+      "id": "li-1052300",
+      "profile": "mixed-use",
+      "triangles": 1312,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -162.40653591498733,
+          2.7021919822692873,
+          42.32497919476242
+        ],
+        "samples": [
+          0.3215686274509804,
+          0.6431372549019608
+        ]
+      },
+      "stories": 3,
+      "slabs": 36,
+      "parts": 130,
+      "maskBytes": 26112,
+      "sample": 1,
+      "exposed": 12,
+      "detached": 8
+    },
+    {
+      "id": "li-1002496",
+      "profile": "residential",
+      "triangles": 3160,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          110.28499877929687,
+          2.6728101110458375,
+          33.1500002270937
+        ],
+        "samples": [
+          0.3333333333333333,
+          0.6666666666666666
+        ]
+      },
+      "stories": 4,
+      "slabs": 32,
+      "parts": 145,
+      "maskBytes": 37392,
+      "sample": 1,
+      "exposed": 12,
+      "detached": 8
+    },
+    {
+      "id": "li-1000286",
+      "profile": "mixed-use",
+      "triangles": 584,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          14.114913226653584,
+          2.712151918411255,
+          32.89505370188505
+        ],
+        "samples": [
+          0.3176470588235294,
+          0.6352941176470588
+        ]
+      },
+      "stories": 3,
+      "slabs": 21,
+      "parts": 104,
+      "maskBytes": 26112,
+      "sample": 1,
+      "exposed": 12,
+      "detached": 8
+    },
+    {
+      "id": "li-1052299",
+      "profile": "mixed-use",
+      "triangles": 1184,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -153.8748610540689,
+          2.714144024848938,
+          31.828221804872154
+        ],
+        "samples": [
+          0.3137254901960784,
+          0.6274509803921569
+        ]
+      },
+      "stories": 3,
+      "slabs": 30,
+      "parts": 118,
+      "maskBytes": 26112,
+      "sample": 1,
+      "exposed": 12,
+      "detached": 8
+    },
+    {
+      "id": "li-1007663",
+      "profile": "residential",
+      "triangles": 2080,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          360.95000038493424,
+          2.5054819917678834,
+          34.700234850347044
+        ],
+        "samples": [
+          0.3058823529411765,
+          0.611764705882353
+        ]
+      },
+      "stories": 4,
+      "slabs": 36,
+      "parts": 158,
+      "maskBytes": 38304,
+      "sample": 1,
+      "exposed": 8,
+      "detached": 8
+    },
+    {
+      "id": "li-1000280",
+      "profile": "mixed-use",
+      "triangles": 324,
+      "glazingBatches": 1,
+      "glazingProbe": {
+        "point": [
+          19.575142451557326,
+          2.696215901374817,
+          32.9429571697861
+        ],
+        "samples": [
+          0.30980392156862746,
+          0.6196078431372549
+        ]
+      },
+      "stories": 3,
+      "slabs": 36,
+      "parts": 132,
+      "maskBytes": 27648,
+      "sample": 1,
+      "exposed": 10,
+      "detached": 9
+    },
+    {
+      "id": "li-1000279",
+      "profile": "industrial",
+      "triangles": 2412,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          23.985329467565748,
+          2.966600093841553,
+          33.046423203721645
+        ],
+        "samples": [
+          0.3176470588235294,
+          0.6352941176470588
+        ]
+      },
+      "stories": 3,
+      "slabs": 36,
+      "parts": 139,
+      "maskBytes": 27648,
+      "sample": 1,
+      "exposed": 8,
+      "detached": 9
+    },
+    {
+      "id": "li-1052301",
+      "profile": "residential",
+      "triangles": 1680,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -151.90648496046663,
+          2.445722017288208,
+          42.48498026031535
+        ],
+        "samples": [
+          0.3058823529411765,
+          0.611764705882353
+        ]
+      },
+      "stories": 4,
+      "slabs": 48,
+      "parts": 169,
+      "maskBytes": 31968,
+      "sample": 1,
+      "exposed": 12,
+      "detached": 8
+    },
+    {
+      "id": "li-1002660",
+      "profile": "mixed-use",
+      "triangles": 2060,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          92.49495023271709,
+          2.600600037574768,
+          60.671817050725224
+        ],
+        "samples": [
+          0.2823529411764706,
+          0.5647058823529412
+        ]
+      },
+      "stories": 3,
+      "slabs": 54,
+      "parts": 162,
+      "maskBytes": 49104,
+      "sample": 1,
+      "exposed": 15,
+      "detached": 5
+    },
+    {
+      "id": "li-1525354",
+      "profile": "residential",
+      "triangles": 1400,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -84.76990795613267,
+          2.6533879375457765,
+          31.579499213434755
+        ],
+        "samples": [
+          0.30980392156862746,
+          0.6196078431372549
+        ]
+      },
+      "stories": 4,
+      "slabs": 44,
+      "parts": 160,
+      "maskBytes": 36480,
+      "sample": 1,
+      "exposed": 12,
+      "detached": 8
+    },
+    {
+      "id": "li-1005139",
+      "profile": "residential",
+      "triangles": 2440,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          399.1750848219625,
+          2.4337699747085573,
+          34.3021125471592
+        ],
+        "samples": [
+          0.33725490196078434,
+          0.6745098039215687
+        ]
+      },
+      "stories": 4,
+      "slabs": 48,
+      "parts": 177,
+      "maskBytes": 35520,
+      "sample": 1,
+      "exposed": 10,
+      "detached": 8
+    },
+    {
+      "id": "li-1003053",
+      "profile": "residential",
+      "triangles": 2696,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          338.34006933096214,
+          2.2213232254981996,
+          34.605714439824226
+        ],
+        "samples": [
+          0.29411764705882354,
+          0.5882352941176471
+        ]
+      },
+      "stories": 5,
+      "slabs": 40,
+      "parts": 184,
+      "maskBytes": 45264,
+      "sample": 1,
+      "exposed": 9,
+      "detached": 9
+    },
+    {
+      "id": "li-1004027",
+      "profile": "residential",
+      "triangles": 1960,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          406.97005764403264,
+          2.5084699726104738,
+          34.33671929262579
+        ],
+        "samples": [
+          0.2823529411764706,
+          0.5647058823529412
+        ]
+      },
+      "stories": 4,
+      "slabs": 32,
+      "parts": 161,
+      "maskBytes": 38304,
+      "sample": 1,
+      "exposed": 10,
+      "detached": 8
+    },
+    {
+      "id": "li-1000365",
+      "profile": "mixed-use",
+      "triangles": 2968,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -11.252106246426706,
+          2.211163971424103,
+          72.94016145183065
+        ],
+        "samples": [
+          0.2901960784313726,
+          0.5803921568627451
+        ]
+      },
+      "stories": 2,
+      "slabs": 36,
+      "parts": 123,
+      "maskBytes": 33264,
+      "sample": 1,
+      "exposed": 8,
+      "detached": 8
+    },
+    {
+      "id": "li-1055129",
+      "profile": "mixed-use",
+      "triangles": 2252,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -205.89485025417991,
+          2.654384050369263,
+          31.13432741858065
+        ],
+        "samples": [
+          0.2980392156862745,
+          0.596078431372549
+        ]
+      },
+      "stories": 3,
+      "slabs": 27,
+      "parts": 118,
+      "maskBytes": 32736,
+      "sample": 1,
+      "exposed": 12,
+      "detached": 8
+    },
+    {
+      "id": "li-1049231",
+      "profile": "mixed-use",
+      "triangles": 1992,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -199.12661059468985,
+          2.590639982223511,
+          34.604174183742145
+        ],
+        "samples": [
+          0.30980392156862746,
+          0.6196078431372549
+        ]
+      },
+      "stories": 3,
+      "slabs": 33,
+      "parts": 134,
+      "maskBytes": 35712,
+      "sample": 1,
+      "exposed": 8,
+      "detached": 8
+    },
+    {
+      "id": "li-1050693",
+      "profile": "mixed-use",
+      "triangles": 2836,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -111.25504318229389,
+          2.917327914237976,
+          32.30046475812793
+        ],
+        "samples": [
+          0.2980392156862745,
+          0.596078431372549
+        ]
+      },
+      "stories": 3,
+      "slabs": 57,
+      "parts": 178,
+      "maskBytes": 62160,
+      "sample": 1,
+      "exposed": 8,
+      "detached": 6
+    },
+    {
+      "id": "li-1002635",
+      "profile": "institutional",
+      "triangles": 35404,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          159.35152496129274,
+          2.6059999799728395,
+          68.78428840585053
+        ],
+        "samples": [
+          0.27058823529411763,
+          0.5411764705882353
+        ]
+      },
+      "stories": 5,
+      "slabs": 100,
+      "parts": 361,
+      "maskBytes": 103680,
+      "sample": 1,
+      "exposed": 1,
+      "detached": 3
+    },
+    {
+      "id": "li-1003486",
+      "profile": "institutional",
+      "triangles": 11324,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          297.6252070303261,
+          2.473700020313263,
+          49.16021523694741
+        ],
+        "samples": [
+          0.29411764705882354,
+          0.5882352941176471
+        ]
+      },
+      "stories": 5,
+      "slabs": 150,
+      "parts": 401,
+      "maskBytes": 110592,
+      "sample": 1,
+      "exposed": 11,
+      "detached": 5
+    },
+    {
+      "id": "li-1537115",
+      "profile": "residential",
+      "triangles": 1764,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          369.14421490870416,
+          5.575839970111847,
+          38.98026629718021
+        ],
+        "samples": [
+          0.30980392156862746,
+          0.6196078431372549
+        ]
+      },
+      "stories": 5,
+      "slabs": 65,
+      "parts": 229,
+      "maskBytes": 45264,
+      "sample": 1,
+      "exposed": 8,
+      "detached": 6
+    },
+    {
+      "id": "li-1502951",
+      "profile": "mixed-use",
+      "triangles": 1908,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          -95.63266110129655,
+          2.949199948310852,
+          41.484957899856965
+        ],
+        "samples": [
+          0.30980392156862746,
+          0.6196078431372549
+        ]
+      },
+      "stories": 3,
+      "slabs": 27,
+      "parts": 114,
+      "maskBytes": 38640,
+      "sample": 1,
+      "exposed": 9,
+      "detached": 6
+    },
+    {
+      "id": "li-1001180",
+      "profile": "residential",
+      "triangles": 2664,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          326.53431361831724,
+          2.2189328408241273,
+          46.04495426977752
+        ],
+        "samples": [
+          0.3215686274509804,
+          0.6431372549019608
+        ]
+      },
+      "stories": 5,
+      "slabs": 40,
+      "parts": 184,
+      "maskBytes": 39360,
+      "sample": 1,
+      "exposed": 8,
+      "detached": 10
+    },
+    {
+      "id": "li-1007664",
+      "profile": "residential",
+      "triangles": 5384,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          371.5249966430664,
+          2.282876048088074,
+          70.16999862849713
+        ],
+        "samples": [
+          0.3137254901960784,
+          0.6274509803921569
+        ]
+      },
+      "stories": 6,
+      "slabs": 42,
+      "parts": 230,
+      "maskBytes": 48384,
+      "sample": 1,
+      "exposed": 6,
+      "detached": 8
+    },
+    {
+      "id": "li-1003843",
+      "profile": "residential",
+      "triangles": 4396,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          409.27740162342786,
+          2.4322759246826173,
+          52.16150443890598
+        ],
+        "samples": [
+          0.3333333333333333,
+          0.6666666666666666
+        ]
+      },
+      "stories": 4,
+      "slabs": 44,
+      "parts": 188,
+      "maskBytes": 48672,
+      "sample": 1,
+      "exposed": 7,
+      "detached": 7
+    },
+    {
+      "id": "li-2000709",
+      "profile": "office",
+      "triangles": 15732,
+      "glazingBatches": 2,
+      "glazingProbe": {
+        "point": [
+          378.3149414279277,
+          2.580680046081543,
+          71.67070322990418
+        ],
+        "samples": [
+          0.33725490196078434,
+          0.6745098039215687
+        ]
+      },
+      "stories": 6,
+      "slabs": 120,
+      "parts": 393,
+      "maskBytes": 103680,
+      "sample": 1,
+      "exposed": 2,
+      "detached": 5
+    }
+  ]
+}
