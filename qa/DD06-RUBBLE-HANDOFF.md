@@ -1,5 +1,7 @@
 # DD06 rubble realism handoff
 
+The [GEM-09 follow-up](DD06-GEM09-HANDOFF.md) documents the refined visual geometry, native comparison, accounting corrections and current Antigravity intake patch.
+
 DD-00 designated Codex thread `01a28705-6408-7ad0-ae92-df1875b3f133` as the successor under claim #7540497774. The [succession acknowledgment](https://github.com/erin6374/dragon-defense-play/issues/8#issuecomment-7828363665) records the change from `01a2860f-daf9-7301-8d78-0368b4731513`. The previous session's execution status remains unverified. The v2 [delivery receipt](https://github.com/erin6374/dragon-defense-play/issues/8#issuecomment-7824944023) and [handoff](DD06-HANDOFF.md) document the recovered implementation.
 
 | Pin | Role |

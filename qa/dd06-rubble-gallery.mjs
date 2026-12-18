@@ -81,7 +81,7 @@ footer {padding-top:20px;font-size:.88rem}
 <p>Matched Chromium renders of six generic game buildings. The 19% input triggers complete collapse under the existing integrity rule.</p></header>
 ${body}
 <footer><a href="report.json">Replay and performance data</a> · <a href="../${handoff}">Integration handoff</a></footer>
-</main></html>\n`);
+</main></html>\n`.replace(/[ \t]+$/gm,''));
 const rows=cases.map(([key])=>`| ${names[key]} | [Close-up](${pathFor(key,beforeVersion,'settled','detail')}) | [Close-up](${pathFor(key,afterVersion,'settled','detail')}) | [Street level](${pathFor(key,afterVersion,'settled','ground')}) · [Elevated](${pathFor(key,afterVersion,'settled','elevated')}) |`);
 writeFileSync(resolve(dir,'README.md'),`# DD06 rubble render gallery
 
