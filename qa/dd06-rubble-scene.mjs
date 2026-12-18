@@ -296,15 +296,23 @@ export function stress(version){
  old?.syncBuildings(owners);
  const peak=city.stats().activeFragments;
  const start=performance.now();
- for(let f=0;f<665;f++)city.update(1/60);
+ const updates=[];
+ for(let f=0;f<665;f++){
+  const now=performance.now();
+  city.update(1/60);
+  updates.push(performance.now()-now);
+ }
  const simulationMs=performance.now()-start;
+ updates.sort((a,b)=>a-b);
  const near=draw(...cameraNear),lodNear=rubbleRoot?.children.filter(g=>g.children[1].getCurrentLevel()===0).length??0;
  const far=draw([0,32,190],[0,0,8]),lodFar=rubbleRoot?.children.filter(g=>g.children[1].getCurrentLevel()===0).length??0;
+ const simpleHullFar=rubbleRoot?.children.filter(g=>g.children[0].getCurrentLevel()===1).length??0;
  const cameraAway=draw([0,32,190],[0,42,230]);
  const records=owners.map(b=>city.rubbleReport(b)).filter(Boolean),activeAfter=city.stats().activeFragments;
  city.restore();layer.restore();old?.syncBuildings(owners);
  const repaired=draw(...cameraNear);
- return {before,near,far,cameraAway,repaired,peak,activeAfter,simulationMs,lodNear,lodFar,
+ return {before,near,far,cameraAway,repaired,peak,activeAfter,simulationMs,lodNear,lodFar,simpleHullFar,
+  updateP95Ms:updates[Math.floor(updates.length*.95)],peakUpdateMs:updates.at(-1),
   settledOwners:records.filter(x=>x.settled>0).length,bypassed:records.reduce((n,x)=>n+x.bypassed,0),
   unsampledSolidResidual:records.reduce((n,x)=>n+Math.abs(x.residual),0),repairedRubbleMeshes:rubbleRoot?.children.length??0};
 }

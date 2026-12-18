@@ -68,10 +68,10 @@ function makeBatch(THREE) {
   return {triangle, geometry};
 }
 
-function clast(THREE, batch, x, y, z, size, material, tier, random, direction) {
+function clast(THREE, batch, x, y, z, size, material, tier, random, direction, distant=false) {
   const plank = material === 'wood' || material === 'steel';
   const flake = material === 'roof' || material === 'plaster' || (material === 'concrete' && random() < .69);
-  const family = tier === 2 ? grit : plank || material === 'brick' && random() < .64 ? splinters : fragments;
+  const family = distant || tier === 2 ? grit : plank || material === 'brick' && random() < .64 ? splinters : fragments;
   const shape = family[Math.floor(random() * family.length)];
   const ratios = plank && tier !== 2 ? [1.85 + random() * 1.9, .24, .56] :
     flake ? [1.24 + random() * .65, .21 + random() * .17, 1.23] :
@@ -96,7 +96,7 @@ function clast(THREE, batch, x, y, z, size, material, tier, random, direction) {
   }
 }
 
-function samples(ledger, tier, groups) {
+function samples(ledger, tier, groups, limit=LIMITS[tier]) {
   const fraction = material => material === 'glass' ? [0, .2, .8][tier] :
     [ledger.profile.tiers[0], ledger.profile.tiers[1], 1 - ledger.profile.tiers[0] - ledger.profile.tiers[1]][tier];
   let total = 0;
@@ -109,7 +109,7 @@ function samples(ledger, tier, groups) {
       fields.push({cell, material, end: total});
     }
   }
-  const count = Math.min(LIMITS[tier], Math.ceil(total / targetVolume[tier]));
+  const count = Math.min(limit, Math.ceil(total / targetVolume[tier]));
   const pieces = [];
   let index = 0;
   const ranks = new Map();
@@ -125,7 +125,7 @@ function samples(ledger, tier, groups) {
 }
 
 function build(THREE, owner, ledger) {
-  const batch = makeBatch(THREE), fine = makeBatch(THREE);
+  const batch = makeBatch(THREE), fine = makeBatch(THREE), far=makeBatch(THREE);
   const {profile, cellSize} = ledger;
   const cells = [...ledger.cells.values()].filter(cell => cell.volume > 0).sort((a, b) => a.key.localeCompare(b.key));
   const patches = new Map();
@@ -134,9 +134,9 @@ function build(THREE, owner, ledger) {
     const cx = cell.x / cell.volume, cz = cell.z / cell.volume;
     const [ix, iz] = cell.key.split(':').map(Number);
     const rng = rubbleRandom(rubbleSeed(owner.id + '/' + cell.key));
-    const rx = cellSize * (.85 + rng() * .48);
-    const rz = cellSize * (.83 + rng() * .56);
-    const rise = Math.pow(cell.volume / (profile.compact * cellSize ** 2), .80) * .66;
+    const rx = cellSize * (1.11 + rng() * .58);
+    const rz = cellSize * (1.08 + rng() * .64);
+    const rise = Math.pow(cell.volume / (profile.compact * cellSize ** 2), .62) * .47;
     patches.set(cell.key, {cx, cz, rx, rz, rise, a: rng() * 6});
     minX = Math.min(minX, ix - 2); maxX = Math.max(maxX, ix + 2);
     minZ = Math.min(minZ, iz - 2); maxZ = Math.max(maxZ, iz + 2);
@@ -150,24 +150,9 @@ function build(THREE, owner, ledger) {
       const dx = (x - p.cx) / p.rx, dz = (z - p.cz) / p.rz;
       const r = Math.hypot(dx, dz);
       const edge = .95 + .12 * Math.sin(Math.atan2(dz, dx) * 5 + p.a);
-      if (r < edge) y += p.rise * (1 - (r / edge) ** 1.45) ** 1.6;
+      if (r < edge) y += p.rise * (.5 + .5*Math.cos(Math.PI*r/edge));
     }
     return y;
-  }
-  const direction = (rubbleSeed(owner.id) % 100) * .061;
-  const counts = {};
-  for (let tier = 0; tier < 3; tier++) {
-    const pieces = samples(ledger, tier, cells);
-    for (const {cell, material, size, rank} of pieces) {
-      const rng = rubbleRandom(rubbleSeed(owner.id + '/' + cell.key + '/' + material + '/' + tier + '/' + rank));
-      const theta = rng() * Math.PI * 2, radius = Math.sqrt(rng()) * cellSize * (tier === 2 ? 1.04 : .86);
-      const x = cell.x / cell.volume + Math.cos(theta) * radius;
-      const z = cell.z / cell.volume + Math.sin(theta) * radius;
-      const ground = height(x, z);
-      const apparent = size * (.52 + rng() ** .65 * .95);
-      clast(THREE, tier === 2 ? fine : batch, x, .04 + ground * (.83 + rng() * .18), z, apparent, material, tier, rng, direction + theta * .28);
-    }
-    counts[tierName[tier]] = pieces.length;
   }
   // A continuous low aggregate surface fills interstices and remains at far LOD.
   // Its lobes are shaped by deposited solids. The void ratio is a visual input.
@@ -176,7 +161,7 @@ function build(THREE, owner, ledger) {
   for (let z = minZ * 4; z <= maxZ * 4; z++) for (let x = minX * 4; x <= maxX * 4; x++) {
     const px = x * step, pz = z * step, y = height(px, pz);
     const rand = rubbleRandom(rubbleSeed(owner.id + '/bed/' + x + ':' + z));
-    const point=[px + (rand() - .5) * step * .4, .017 + y * (.94 + rand() * .15), pz + (rand() - .5) * step * .4];
+    const point=[px + (rand() - .5) * step * .24, .017 + y * (.97 + rand() * .08), pz + (rand() - .5) * step * .24];
     const tone = new THREE.Color(profile.colors[0]).lerp(new THREE.Color(profile.colors[2]),rand() * .83);
     heights.set(x + ':' + z, {point,tone:tone.multiplyScalar(.72 + rand() * .25)});
   }
@@ -186,16 +171,45 @@ function build(THREE, owner, ledger) {
     vert.normal = new THREE.Vector3((sample(x-1,z)?.point[1]??.017)-(sample(x+1,z)?.point[1]??.017),
       2*step,(sample(x,z-1)?.point[1]??.017)-(sample(x,z+1)?.point[1]??.017)).normalize();
   }
-  let bedTriangles = 0;
-  for (let z = minZ * 4; z < maxZ * 4; z++) for (let x = minX * 4; x < maxX * 4; x++) {
-    const a=sample(x,z), b=sample(x+1,z), c=sample(x,z+1), d=sample(x+1,z+1);
-    for (const triangle of [[a, c, b], [b, c, d]]) {
-      if (triangle.every(v => v.point[1] < .042)) continue;
-      batch.triangle(...triangle.map(v=>v.point),triangle.map(v=>v.tone),triangle.map(v=>v.normal));
-      bedTriangles++;
-    }
+  function surface(x,z) {
+    const u=Math.floor(x/step),v=Math.floor(z/step),dx=x/step-u,dz=z/step-v;
+    const h=(i,j)=>sample(i,j)?.point[1]??.017;
+    const a=h(u,v),b=h(u+1,v),c=h(u,v+1),d=h(u+1,v+1);
+    return dx+dz<=1?a+(b-a)*dx+(c-a)*dz:d+(c-d)*(1-dx)+(b-d)*(1-dz);
   }
-  return {main: batch.geometry(), fine: fine.geometry(), counts, bedTriangles};
+  const direction = (rubbleSeed(owner.id) % 100) * .061;
+  function addClasts(target,tier,limit,distant=false) {
+    const pieces=samples(ledger,tier,cells,limit);
+    for (const {cell, material, size, rank} of pieces) {
+      const rng = rubbleRandom(rubbleSeed(owner.id + '/' + cell.key + '/' + material + '/' + tier + '/' + rank));
+      const theta = rng() * Math.PI * 2, radius = Math.sqrt(rng()) * cellSize * (tier === 2 ? 1.14 : .84);
+      const x = cell.x / cell.volume + Math.cos(theta) * radius;
+      const z = cell.z / cell.volume + Math.sin(theta) * radius;
+      const apparent=size*(.46+rng()**.82*.96);
+      const base=distant?.85*surface(x,z):surface(x,z);
+      clast(THREE,target,x,base + .025 - apparent*.13,z,apparent,material,tier,rng,direction+theta*.28,distant);
+    }
+    return pieces.length;
+  }
+  const counts={};
+  for(let tier=0;tier<3;tier++)counts[tierName[tier]]=addClasts(tier===2?fine:batch,tier,LIMITS[tier]);
+  addClasts(far,0,24,true);
+  addClasts(far,1,22,true);
+  function bed(target,stride) {
+    let triangles=0;
+    for (let z = minZ * 4; z < maxZ * 4; z+=stride) for (let x = minX * 4; x < maxX * 4; x+=stride) {
+      const a=sample(x,z),b=sample(x+stride,z),c=sample(x,z+stride),d=sample(x+stride,z+stride);
+      for (const triangle of [[a, c, b], [b, c, d]]) {
+        if (triangle.every(v => v.point[1] < .042)) continue;
+        target.triangle(...triangle.map(v=>v.point),triangle.map(v=>v.tone),triangle.map(v=>v.normal));
+        triangles++;
+      }
+    }
+    return triangles;
+  }
+  const bedTriangles=bed(batch,1);
+  bed(far,2);
+  return {main:batch.geometry(),fine:fine.geometry(),far:far.geometry(),counts,bedTriangles};
 }
 
 function aggregateMaterial(THREE) {
@@ -253,7 +267,8 @@ export function createRubbleRealism(THREE, scene) {
     root.remove(e.group);
     e.main.geometry.dispose();
     e.detail.geometry.dispose();
-    e.group = e.main = e.detail = null;
+    e.far.geometry.dispose();
+    e.group = e.main = e.detail = e.far = null;
     e.metrics = null;
   }
   function update(dt) {
@@ -262,7 +277,7 @@ export function createRubbleRealism(THREE, scene) {
     for (const owner of dirty) {
       const e = owners.get(owner);
       if (e.ready>time) continue;
-      e.ready=time+.12;
+      e.ready=time+.22;
       const next = build(THREE, owner, e.ledger);
       if (!e.group) {
         e.group = new THREE.Group();
@@ -270,20 +285,26 @@ export function createRubbleRealism(THREE, scene) {
         e.group.name = 'settled-rubble:' + owner.id;
         e.main = new THREE.Mesh(next.main, material);
         e.detail = new THREE.Mesh(next.fine, material);
+        e.far = new THREE.Mesh(next.far,material);
+        const hull=new THREE.LOD();
+        hull.addLevel(e.main,0);
+        hull.addLevel(e.far,Math.max(61,e.ledger.cellSize*24),.10);
         const lod = new THREE.LOD();
         lod.addLevel(e.detail, 0);
         lod.addLevel(new THREE.Object3D(), Math.max(33, e.ledger.cellSize * 13), .10);
-        e.group.add(e.main, lod);
+        e.group.add(hull, lod);
         root.add(e.group);
       } else {
         e.main.geometry.dispose();
         e.detail.geometry.dispose();
+        e.far.geometry.dispose();
         e.main.geometry = next.main;
         e.detail.geometry = next.fine;
+        e.far.geometry=next.far;
       }
       e.metrics = {pieces: next.counts, bedTriangles: next.bedTriangles,
         triangles: (next.main.attributes.position.count + next.fine.attributes.position.count) / 3,
-        meshes: 2};
+        farTriangles:next.far.attributes.position.count/3,meshes:3};
       dirty.delete(owner);
       if (++builds===2) break;
     }

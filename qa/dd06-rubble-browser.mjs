@@ -26,6 +26,7 @@ const report={source,prior,base,browser:browser.version(),
  captures:[],cases:{},stress:{}};
 mkdirSync(out,{recursive:true});
 const errors=[];
+const images=new Set();
 try{
  const page=await browser.newPage({viewport:{width:810,height:540}});
  page.on('pageerror',e=>errors.push(String(e)));
@@ -34,6 +35,11 @@ try{
   const url=new URL(route.request().url()),path=url.pathname;
   if(url.hostname!=='dd06.test')return route.abort();
   if(path==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><style>body{margin:0;overflow:hidden}</style><script type=importmap>{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>'});
+  if(path.startsWith('/render/')){
+   const file=path.slice('/render/'.length);
+   if(!images.has(file))return route.abort();
+   return route.fulfill({body:readFileSync(resolve(out,file)),contentType:'image/jpeg'});
+  }
   const file=resolve(root,'.'+path);
   if(!file.startsWith(root+sep))return route.abort();
   let body;
@@ -77,6 +83,7 @@ try{
       assert.equal(jpeg.readUInt16BE(0),0xffd8);
       assert.equal(jpeg.readUInt16BE(jpeg.length-2),0xffd9);
       report.captures.push(image);
+      images.add(image);
      }
     }
     frames.push(result);
@@ -111,11 +118,24 @@ try{
   assert.equal(r.before.triangles,r.repaired.triangles);
   if(version==='v3'){
    assert.equal(r.settledOwners,12);
-   assert.ok(r.bypassed>0 && r.lodNear>0 && r.lodFar===0);
+   assert.ok(r.bypassed>0 && r.lodNear>0 && r.lodFar===0 && r.simpleHullFar===12);
    assert.equal(r.repairedRubbleMeshes,0);
   }
   console.log('Stress',version,r);
  }
+ await page.goto('http://dd06.test/');
+ report.decoded=await page.evaluate(async files=>{
+  let decoded=0;
+  for(const file of files){
+   const img=new Image();
+   img.src='/render/'+file;
+   await img.decode();
+   if(img.naturalWidth!==810||img.naturalHeight!==540)throw Error('Unexpected capture dimensions '+file);
+   decoded++;
+  }
+  return decoded;
+ },report.captures);
+ assert.equal(report.decoded,report.captures.length);
  assert.deepEqual(errors,[]);
  writeFileSync(resolve(out,'report.json'),JSON.stringify(report,null,2)+'\n');
 }finally{await browser.close();}

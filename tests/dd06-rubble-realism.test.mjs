@@ -88,9 +88,10 @@ test('localized damage accumulates settled solids, preserves neighbors, and tran
   const r=city.rubbleReport(owner);
   check(r);
   assert.ok(r.settled>0&&r.attached>0&&r.moving===0&&r.onDeck===0);
-  assert.equal(r.render.meshes,2);
+  assert.equal(r.render.meshes,3);
   assert.ok(r.render.pieces.coarse<=90&&r.render.pieces.intermediate<=210&&r.render.pieces.fine<=680);
   assert.ok(r.render.bedTriangles>0&&r.render.triangles>r.render.bedTriangles);
+  assert.ok(r.render.farTriangles<r.render.triangles);
  }
  close(city.rubbleReport(a).attached,a.w*a.d*.14);
  const root=scene.getObjectByName('DD06 settled component rubble');
@@ -118,15 +119,16 @@ test('repeat collapse is deterministic at fixed inputs and reset frees the curre
    city.forceDamage(a,1);
    advance(city,550);
    const group=root.children[0];
-   const geometry=group.children[0].geometry;
+   const geometry=group.children[0].levels[0].object.geometry;
    const snapshot={report:city.rubbleReport(a),positions:geometry.attributes.position.array.slice()};
    if(previous)assert.deepEqual(snapshot,previous);
    previous=snapshot;
    let disposed=0;
    geometry.addEventListener('dispose',()=>disposed++);
+   group.children[0].levels[1].object.geometry.addEventListener('dispose',()=>disposed++);
    group.children[1].levels[0].object.geometry.addEventListener('dispose',()=>disposed++);
    city.restore();
-   assert.equal(disposed,2);
+   assert.equal(disposed,3);
    assert.equal(root.children.length,0);
   }
  }finally{Math.random=originalRandom;}
@@ -143,11 +145,14 @@ test('settled renderer computes real culling bounds and switches off fine debris
  rubble.update(.2);
  scene.updateMatrixWorld(true);
  const camera=new THREE.PerspectiveCamera(40,1,.1,240);
- const group=rubble.root.children[0], [mesh,lod]=group.children;
+ const group=rubble.root.children[0], [hull,lod]=group.children;
+ const mesh=hull.levels[0].object;
  camera.position.set(80,4,15);camera.lookAt(80,0,0);camera.updateMatrixWorld(true);lod.update(camera);
  assert.equal(lod.levels[0].object.visible,true);
  camera.position.set(0,4,60);camera.lookAt(0,0,0);camera.updateMatrixWorld(true);lod.update(camera);
+ hull.update(camera);
  assert.equal(lod.levels[0].object.visible,false);
+ assert.equal(hull.levels[1].object.visible,true);
  const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
  assert.equal(frustum.intersectsObject(mesh),false);
  let disposed=0;
