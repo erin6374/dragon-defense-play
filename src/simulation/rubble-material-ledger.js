@@ -82,7 +82,13 @@ export function rubbleRandom(seed) {
 }
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
-const makeTotals = () => ({original: 0, attached: 0, moving: 0, onDeck: 0, coarse: 0, intermediate: 0, fine: 0});
+const makeTotals = () => ({original: 0, attached: 0, remnant: 0, moving: 0, onDeck: 0, coarse: 0, intermediate: 0, fine: 0});
+
+// Packing is the fraction of a settled envelope occupied by solid material.
+export function pileVolumes(solid, packing) {
+  const apparentPileProxy = solid / packing;
+  return {apparentPileProxy, voidProxy: apparentPileProxy - solid, voidFraction: 1 - packing, bulkingFactor: 1 / packing};
+}
 
 export function createRubbleLedger(owner) {
   const archetype = rubbleArchetype(owner);
@@ -91,7 +97,15 @@ export function createRubbleLedger(owner) {
   const cells = new Map();
   const cellSize = Math.max(1.35, owner.w / 13, owner.d / 13);
   const deposited = new Set();
+  const remnants = new Map();
   let bypassed = 0;
+
+  function retain(part, fraction) {
+    if (!components.has(part) || part.state !== 'attached' || remnants.has(part) ||
+        !(fraction > 0 && fraction < 1)) return false;
+    remnants.set(part, fraction);
+    return true;
+  }
 
   function deposit(part, overflow = false) {
     const source = components.get(part);
@@ -119,7 +133,7 @@ export function createRubbleLedger(owner) {
         cells.set(key, cell);
       }
       for (const {material, volume} of source.materials) {
-        const v = volume * weight;
+        const v = volume * weight * (1 - (remnants.get(part) ?? 0));
         cell.volume += v;
         cell.x += px * v;
         cell.z += pz * v;
@@ -132,9 +146,12 @@ export function createRubbleLedger(owner) {
     const totals = makeTotals();
     const materials = {};
     for (const [part, source] of components) {
-      for (const {material, volume} of source.materials) {
+      for (const {material, volume: original} of source.materials) {
         const m = materials[material] ??= makeTotals();
-        m.original += volume;
+        const remnant = original * (remnants.get(part) ?? 0);
+        const volume = original - remnant;
+        m.original += original;
+        m.remnant += remnant;
         if (deposited.has(part)) {
           const coarse = material === 'glass' ? 0 : volume * profile.tiers[0];
           const intermediate = volume * (material === 'glass' ? .2 : profile.tiers[1]);
@@ -150,11 +167,11 @@ export function createRubbleLedger(owner) {
     }
     for (const m of Object.values(materials)) for (const field of Object.keys(totals)) totals[field] += m[field];
     const settled = totals.coarse + totals.intermediate + totals.fine;
-    const residual = totals.original - totals.attached - totals.moving - totals.onDeck - settled;
+    const residual = totals.original - totals.attached - totals.remnant - totals.moving - totals.onDeck - settled;
     const cellSolid = [...cells.values()].reduce((sum, cell) => sum + cell.volume, 0);
-    return {archetype, ...totals, settled, residual, cellSolid, apparentPileProxy: settled / profile.compact,
+    return {archetype, ...totals, settled, residual, cellSolid, ...pileVolumes(settled, profile.compact),
       materials, deposits: deposited.size, bypassed};
   }
-  function reset() { cells.clear(); deposited.clear(); bypassed = 0; }
-  return {archetype, profile, cellSize, cells, deposit, has: part => deposited.has(part), report, reset};
+  function reset() { cells.clear(); deposited.clear(); remnants.clear(); bypassed = 0; }
+  return {archetype, profile, cellSize, cells, remnants, deposit, retain, report, reset};
 }

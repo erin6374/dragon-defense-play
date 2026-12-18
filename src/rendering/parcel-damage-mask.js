@@ -4,7 +4,7 @@
 export const PARCEL_MASONRY_OPEN = .48;
 export const PARCEL_GLAZING_OPEN = .24;
 
-export function createParcelDamageMask(T,model,bounds,{progressive=false}={}){
+export function createParcelDamageMask(T,model,bounds,{progressive=false,fracturedEdges=false}={}){
  const pad=.8;
  const min=new T.Vector3(bounds.minX-pad,bounds.minY-pad,bounds.minZ-pad);
  const size=new T.Vector3(bounds.maxX-bounds.minX+pad*2,bounds.maxY-bounds.minY+pad*2,bounds.maxZ-bounds.minZ+pad*2);
@@ -47,17 +47,28 @@ export function createParcelDamageMask(T,model,bounds,{progressive=false}={}){
     ${tagged?'vParcelGlazing=parcelGlazing;':''}`);
    shader.fragmentShader='uniform highp sampler3D uParcelDamageMap;\nuniform vec3 uParcelDamageMin;\nuniform vec3 uParcelDamageSize;\nvarying vec3 vParcelDamageWorld;\n'+shader.fragmentShader;
    if(tagged)shader.fragmentShader='varying float vParcelGlazing;\n'+shader.fragmentShader;
+   const opaque=tagged?'(1.0 - vParcelGlazing)':glazing?'0.0':'1.0';
+   const fracture=fracturedEdges?`
+     vec3 p = vParcelDamageWorld - uParcelDamageMin;
+     float course = floor(p.y / 0.094);
+     float tooth = sin(floor((p.x + p.z) * 10.2 + mod(course,2.0)) * 3.7 + course * 1.31);
+     float fracturePlane = sin(p.x*4.91 - p.y*7.36 + p.z*4.40) * sin(p.y*3.93 + p.z*5.14);
+     cut += ${opaque} * (0.065 * tooth + 0.105 * fracturePlane);
+     parcelFracture = ${opaque} * smoothstep(cut - 0.11,cut - 0.017,parcelDamage);
+   `:'';
    shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
     float parcelDamage=0.0;
+    float parcelFracture=0.0;
     vec3 parcelUv=(vParcelDamageWorld-uParcelDamageMin)/uParcelDamageSize;
     if(all(greaterThanEqual(parcelUv,vec3(0.0)))&&all(lessThanEqual(parcelUv,vec3(1.0)))){
      parcelDamage=texture(uParcelDamageMap,parcelUv).r;
-     if(parcelDamage>${shaderCutoff})discard;
+     ${fracturedEdges?`float cut=${shaderCutoff};${fracture} if(parcelDamage>cut)discard;`:`if(parcelDamage>${shaderCutoff})discard;`}
     }`);
    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-    diffuseColor.rgb*=1.0-0.55*smoothstep(0.02,0.48,parcelDamage);`);
+    diffuseColor.rgb*=1.0-0.55*smoothstep(0.02,0.48,parcelDamage);
+    ${fracturedEdges?`diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*0.71+vec3(0.13,0.096,0.071),parcelFracture*0.82);`:''}`);
   };
-  mat.customProgramCacheKey=()=>priorKey+'|parcel-damage-v2|'+shaderCutoff;
+  mat.customProgramCacheKey=()=>priorKey+'|parcel-damage-v2|'+shaderCutoff+(fracturedEdges?'|fractured':'');
   mat.needsUpdate=true;
   cache.set(original,mat);
   return mat;

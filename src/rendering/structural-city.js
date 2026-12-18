@@ -77,8 +77,9 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
  const dirtyPresentation=sparsePresentationRestore?new Set():null;
  let lastPresentationRestore=null;
  const white=new THREE.Color(0xffffff);
- const rubble=componentRubble?createRubbleRealism(THREE,scene):null;
+ const rubble=componentRubble?createRubbleRealism(THREE,scene,p=>write(p)):null;
  const rubbleFragment=rubble?createMovingFracture(THREE):null;
+ const fracturedDeck=rubble?createMovingFracture(THREE,true):null;
  const usesComponentRubble=b=>!!rubble?.has(b);
  const depositRubble=(p,overflow=false)=>rubble?.deposit(p,overflow);
  const brokenGeometry=new THREE.BoxGeometry(1,1,1,2,2,2);const bp=brokenGeometry.attributes.position;for(let i=0;i<bp.count;i++){const x=bp.getX(i),y=bp.getY(i),z=bp.getZ(i),r=Math.sin(x*71+y*93+z*39)*.045;bp.setXYZ(i,x+r,y+r*.7,z-r*.8)}brokenGeometry.computeVertexNormals();
@@ -399,8 +400,8 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   dummy.position.set(p.position.x,.17,p.position.z);dummy.rotation.set(-Math.PI/2,0,p.rotation.y);dummy.scale.set(Math.max(.5,p.size.x)*1.3,Math.max(.5,p.size.z,p.size.y)*1.2,1);dummy.updateMatrix();const slot=contactCursor++%512;contact.setMatrixAt(slot,dummy.matrix);markStructuralRange(contact.instanceMatrix,slot,16);contact.count=Math.min(512,contactCursor);p.state='settled';moving.delete(p);const key=pileKey(p.position);pile.set(key,Math.min(1.8,(pile.get(key)||0)+Math.min(.12,p.size.x*p.size.y*p.size.z*.025)));}
  function finalize(){
   if(rubble)for(const b of buildings)if(b.viewerParcel&&!b.school)rubble.register(b);
-  for(const p of parts){const fracture=usesComponentRubble(p.building),key=p.building.layer+':'+p.mat+(fracture?':fractured':'');if(!buckets.has(key))buckets.set(key,{parts:[],material:materials[p.mat],group:groups[p.building.layer],fracture});const bucket=buckets.get(key);p.bucket=bucket;p.index=bucket.parts.length;bucket.parts.push(p)}
-  for(const bucket of buckets.values()){const mesh=new THREE.InstancedMesh(cube,bucket.material,bucket.parts.length);mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.name='physical-components';mesh.visible=bucket.parts.some(p=>!p.building.viewerParcel);bucket.mesh=mesh;const bm=bucket.material.clone();bm.color?.multiplyScalar(.75);if(bm.emissive)bm.emissiveIntensity=0;const broken=new THREE.InstancedMesh(bucket.fracture?rubbleFragment:brokenGeometry,bm,bucket.parts.length);broken.frustumCulled=false;broken.instanceMatrix.setUsage(THREE.DynamicDrawUsage);bucket.broken=broken;broken.visible=false;bucket.group.add(mesh,broken);if(!bucket.material.transparent){bucket.intactSlots=createDenseStructuralSlots(mesh,bucket.parts.length,white);bucket.brokenSlots=createDenseStructuralSlots(broken,bucket.parts.length,white);}else{for(let i=0;i<bucket.parts.length;i++){broken.setMatrixAt(i,zero);broken.setColorAt(i,white);mesh.setColorAt(i,white);}}for(const p of bucket.parts)write(p);if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.instanceMatrix.needsUpdate=true}
+  for(const p of parts){const fracture=usesComponentRubble(p.building),deck=fracture&&p.type==='slab',key=p.building.layer+':'+p.mat+(deck?':deck':fracture?':fractured':'');if(!buckets.has(key))buckets.set(key,{parts:[],material:materials[p.mat],group:groups[p.building.layer],fracture,deck});const bucket=buckets.get(key);p.bucket=bucket;p.index=bucket.parts.length;bucket.parts.push(p)}
+  for(const bucket of buckets.values()){const mesh=new THREE.InstancedMesh(bucket.deck?fracturedDeck:cube,bucket.material,bucket.parts.length);mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.name='physical-components';mesh.visible=bucket.parts.some(p=>!p.building.viewerParcel);bucket.mesh=mesh;const bm=bucket.material.clone();bm.color?.multiplyScalar(.75);if(bm.emissive)bm.emissiveIntensity=0;const broken=new THREE.InstancedMesh(bucket.fracture?rubbleFragment:brokenGeometry,bm,bucket.parts.length);broken.frustumCulled=false;broken.instanceMatrix.setUsage(THREE.DynamicDrawUsage);bucket.broken=broken;broken.visible=false;bucket.group.add(mesh,broken);if(!bucket.material.transparent){bucket.intactSlots=createDenseStructuralSlots(mesh,bucket.parts.length,white);bucket.brokenSlots=createDenseStructuralSlots(broken,bucket.parts.length,white);}else{for(let i=0;i<bucket.parts.length;i++){broken.setMatrixAt(i,zero);broken.setColorAt(i,white);mesh.setColorAt(i,white);}}for(const p of bucket.parts)write(p);if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.instanceMatrix.needsUpdate=true}
   for(const b of buildings){if(b.viewerParcel)for(const p of b.parts)if(['slab','column','partition','furniture'].includes(p.type))p.interiorFits=interiorFitsParcel(b,p);b.columns=b.parts.filter(p=>p.type==='column');const byFloor=Array.from({length:b.stories},()=>[]);for(const c of b.columns)(byFloor[c.floor]??=[]).push(c);for(const p of b.parts)p.supports=nearestSupports(p,byFloor);b.slabsByFloor=Array.from({length:b.stories},()=>[]);b.sectionsByFloor=Array.from({length:b.stories},()=>[]);for(const p of b.slabs)(b.slabsByFloor[p.floor]??=[]).push(p);for(const p of b.sections)(b.sectionsByFloor[p.floor]??=[]).push(p);impactIndexes.set(b,createStructuralImpactIndex(b.parts));}
   finalized=true;
  }
@@ -408,7 +409,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   if(!p.bucket?.mesh)return;
   if(track&&finalized)dirtyPresentation?.add(p);
   const {mesh,broken}=p.bucket;
-  const detached=(p.state==='falling'||p.state==='settled')&&!rubble?.deposited(p);
+  const detached=(p.state==='falling'||p.state==='settled')&&!rubble?.presented(p);
   const exposedInterior=p.building.exposedInteriorParts?.has(p);
   const hidden=p.building.hideIntactGeometry&&!detached&&((p.building.viewerParcel&&!exposedInterior)||(!p.building.viewerParcel&&['wall','facade','column','foundation','roof','frame','window'].includes(p.type)));
   const attached=p.state==='attached'&&!hidden;
@@ -461,7 +462,12 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    if(p.floor<min||p.floor>max||p.state!=='attached'||!p.interiorFits||exposed.has(p)||
     !['slab','column','partition','furniture'].includes(p.type)||
     distanceToBox({x:point.x,y:p.position.y,z:point.z},p)>reach)continue;
-   exposed.add(p);added++;write(p);
+   exposed.add(p);added++;
+   if(usesComponentRubble(b)&&!p.renderColor){
+    const depth=Math.hypot(p.position.x-point.x,p.position.z-point.z);
+    colorPart(p,new THREE.Color().setScalar(Math.max(.30,.80-depth*.083)));
+   }
+   write(p);
   }
   return added;
  }
@@ -584,7 +590,10 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   // windows; otherwise they can remain suspended after the shell disappears.
   if(target>=1){
    if(b.fullCollapseReconciled)return;
-   if(usesComponentRubble(b))dustBurst({x:b.x,y:.5,z:b.front},Math.min(2.4,1+b.w*.09));
+   if(usesComponentRubble(b)){
+    rubble.retainRemnants(b);
+    dustBurst({x:b.x,y:.5,z:b.front},Math.min(2.4,1+b.w*.09));
+   }
    for(const p of b.parts){
     if(p.state==='attached'&&p.type!=='foundation')detach(p,p.position,.5);
     // Fragments previously asleep on a suspended slab must fall with it.
@@ -718,7 +727,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   return true;
  }
  return {fireAnchorHeight,buildings,groups,addBuilding,finalize,impact,commitViewerDamage,forceDamage,update,restore,fragmentBurst,setIntactBuildingVisible,exposeInterior,
-  usesComponentRubble,rubbleReport:owner=>rubble?.report(owner)??null,
+  usesComponentRubble,rubbleReport:owner=>rubble?.report(owner)??null,rubbleRebuildStats:()=>rubble?.rebuildStats()??null,
   presentationRestoreStats:()=>({enabled:!!dirtyPresentation,pending:dirtyPresentation?.size??0,last:lastPresentationRestore}),
   setAtmosphere(darkness){materials.room.emissiveIntensity=.05+darkness*.55;materials.glass.color.setHex(0x7d9ea9).lerp(new THREE.Color(0xd4b184),darkness*.35)},
   setParticlesEnabled(on){particlesEnabled=!!on;dustMesh.visible=!!on},

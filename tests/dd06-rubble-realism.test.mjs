@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three/build/three.module.js';
 import {createStructuralCity} from '../src/rendering/structural-city.js';
 import {createRubbleRealism} from '../src/rendering/rubble-realism.js';
-import {createRubbleLedger, componentRubble} from '../src/simulation/rubble-material-ledger.js';
+import {createRubbleLedger, componentRubble, pileVolumes} from '../src/simulation/rubble-material-ledger.js';
 
 const archetypes = ['rowhouse','masonry','timber','concrete','steel','institutional'];
 const building = (id, x, rubbleArchetype, w=10, d=16, h=9, stories=3) => ({
@@ -13,11 +13,11 @@ const building = (id, x, rubbleArchetype, w=10, d=16, h=9, stories=3) => ({
 const close = (a,b) => assert.ok(Math.abs(a-b)<1e-7, `${a} ≠ ${b}`);
 const check = r => {
  close(r.residual,0);
- close(r.original,r.attached+r.moving+r.onDeck+r.settled);
+ close(r.original,r.attached+r.remnant+r.moving+r.onDeck+r.settled);
  close(r.settled,r.coarse+r.intermediate+r.fine);
  close(r.settled,r.cellSolid);
  for(const m of Object.values(r.materials))
-  close(m.original,m.attached+m.moving+m.onDeck+m.coarse+m.intermediate+m.fine);
+  close(m.original,m.attached+m.remnant+m.moving+m.onDeck+m.coarse+m.intermediate+m.fine);
 };
 function world() {
  const scene = new THREE.Scene();
@@ -88,6 +88,7 @@ test('localized damage accumulates settled solids, preserves neighbors, and tran
   const r=city.rubbleReport(owner);
   check(r);
   assert.ok(r.settled>0&&r.attached>0&&r.moving===0&&r.onDeck===0);
+  assert.ok(r.remnant>0);
   assert.equal(r.render.meshes,3);
   assert.ok(r.render.pieces.coarse<=90&&r.render.pieces.intermediate<=210&&r.render.pieces.fine<=680);
   assert.ok(r.render.bedTriangles>0&&r.render.triangles>r.render.bedTriangles);
@@ -96,6 +97,7 @@ test('localized damage accumulates settled solids, preserves neighbors, and tran
  close(city.rubbleReport(a).attached,a.w*a.d*.14);
  const root=scene.getObjectByName('DD06 settled component rubble');
  assert.equal(root.children.length,2);
+ assert.equal(city.rubbleRebuildStats().pending,0);
  city.setRubbleVisible(false);
  assert.equal(root.visible,false);
  city.setRubbleVisible(true);
@@ -142,7 +144,7 @@ test('settled renderer computes real culling bounds and switches off fine debris
  owner.parts=[p];
  rubble.register(owner);
  rubble.deposit(p);
- rubble.update(.2);
+ for(let i=0;i<120&&rubble.rebuildStats().pending;i++)rubble.update(1/60);
  scene.updateMatrixWorld(true);
  const camera=new THREE.PerspectiveCamera(40,1,.1,240);
  const group=rubble.root.children[0], [hull,lod]=group.children;
@@ -160,4 +162,52 @@ test('settled renderer computes real culling bounds and switches off fine debris
  rubble.dispose();
  assert.equal(disposed,1);
  assert.equal(scene.getObjectByName(rubble.root.name),undefined);
+});
+
+test('bulk, air and retained fragments reconcile on independent bases',()=>{
+ const solid=18625*.85, packing=1/1.38;
+ const {apparentPileProxy,voidProxy,voidFraction}=pileVolumes(solid,packing);
+ close(solid,15831.25);
+ close(apparentPileProxy,21847.125);
+ close(voidProxy,6015.875);
+ close(voidFraction,voidProxy/apparentPileProxy);
+ assert.ok(apparentPileProxy/(45*35)>10);
+ const part={type:'facade',state:'attached',position:{x:0,y:4,z:0},
+  original:{size:{x:4,y:3,z:.24},position:{x:0,y:4,z:0}}};
+ const ledger=createRubbleLedger({...building('reserved',0,'rowhouse'),parts:[part]});
+ assert.equal(ledger.retain(part,.25),true);
+ assert.equal(ledger.retain(part,.25),false);
+ part.state='falling';
+ close(ledger.report().moving,ledger.report().original*.75);
+ assert.equal(ledger.deposit(part),true);
+ const report=ledger.report();
+ close(report.remnant,report.original*.25);
+ close(report.apparentPileProxy,report.settled+report.voidProxy);
+ check(report);
+});
+
+test('settled parts retain presentation until their captured deposits commit; reset cancels unfinished work',()=>{
+ const changed=[];
+ const scene=new THREE.Scene(),rubble=createRubbleRealism(THREE,scene,p=>changed.push(p));
+ const owner=building('handover',0,'masonry');
+ const make=x=>({type:'slab',building:owner,state:'falling',position:{x,y:0,z:0},
+   original:{size:{x:6,y:.24,z:5},position:{x,y:6,z:0}}});
+ const a=make(-1),b=make(1);
+ owner.parts=[a,b];rubble.register(owner);
+ rubble.deposit(a);
+ rubble.update(1/60);
+ assert.equal(rubble.presented(a),false);
+ rubble.deposit(b);
+ for(let i=0;i<180&&rubble.rebuildStats().pending;i++)rubble.update(1/60);
+ assert.deepEqual(changed,[a,b]);
+ assert.ok(rubble.presented(a)&&rubble.presented(b));
+ rubble.reset();
+ rubble.deposit(a);
+ rubble.update(1/60);
+ rubble.reset();
+ rubble.update(2);
+ assert.equal(rubble.root.children.length,0);
+ assert.equal(rubble.presented(a),false);
+ assert.deepEqual(changed,[a,b]);
+ rubble.dispose();
 });

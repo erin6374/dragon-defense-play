@@ -62,8 +62,13 @@ export function createViewerCityModels(scene,city,{onStructuralSection=null,make
   const byId=new Map(entries.map(e=>[e.def.id,e]));
   const findEntry=id=>byId.get(id)||entries.find(e=>e.def.address===id);
   function clearImpactMask(e,{preserveHistory=false}={}){e.impactMask?.dispose();e.impactMask=null;if(!preserveHistory)e.impactHistory=[];}
+  function newImpactMask(e){
+    return createParcelDamageMask(THREE,e.model,e.worldBounds,{
+      progressive:true,fracturedEdges:city.usesComponentRubble?.(e.targetBuilding)
+    });
+  }
   function stampImpact(e,point,radius,strength){
-    if(!e.impactMask)e.impactMask=createParcelDamageMask(THREE,e.model,e.worldBounds,{progressive:true});
+    if(!e.impactMask)e.impactMask=newImpactMask(e);
     if(e.impactMask.stamp(point,radius,strength)){
       (e.impactHistory??=[]).push({point:{x:point.x,y:point.y,z:point.z},radius,strength});
       if(e.impactMask.openedMasonry())city.exposeInterior?.(e.targetBuilding,point,radius);
@@ -71,7 +76,7 @@ export function createViewerCityModels(scene,city,{onStructuralSection=null,make
   }
   function rebindImpactMask(e){
     if(e.damage>=1||!e.impactHistory?.length)return;
-    e.impactMask=createParcelDamageMask(THREE,e.model,e.worldBounds,{progressive:true});
+    e.impactMask=newImpactMask(e);
     for(const strike of e.impactHistory)e.impactMask.stamp(strike.point,strike.radius,strike.strength);
   }
   function apply(entry,damage,repair=false) {

@@ -205,7 +205,7 @@ function dustMap(){
  return new T.CanvasTexture(canvas);
 }
 export function setup(profile, version) {
- const spec=ARCHITECTURE[profile],isV3=version==='v3';
+ const spec=ARCHITECTURE[profile],isV3=version!=='v2';
  const rnd=rubbleRandom(3500);
  Math.random=rnd;
  const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -214,6 +214,8 @@ export function setup(profile, version) {
  document.body.appendChild(renderer.domElement);
  const camera=new T.PerspectiveCamera(43,1.5,.09,240), scene=new T.Scene();
  environment(scene,spec);
+ const lights=scene.children.filter(o=>o.isLight).map(light=>[light,light.intensity]);
+ const daylight=scene.background.clone(),night=new T.Color(0x273447);
  const city=createStructuralCity(T,scene,{...matForCity,images:{dust:dustMap()}},{componentRubble:isV3,sparsePresentationRestore:true});
  const b=placeBuilding(city,'fixture-'+profile,profile);
  city.finalize();
@@ -221,9 +223,20 @@ export function setup(profile, version) {
  const oldRubble=isV3?null:createPersistentRubbleSystem(T,scene);
  function view(name){
   const span=Math.max(b.h,b.w*.93,b.d*.85);
+  const dark=name.startsWith('night-');
+  if(dark)name=name.slice(6);
+  scene.background.copy(dark?night:daylight);
+  scene.fog.color.copy(scene.background);
+  for(const [light,intensity] of lights)light.intensity=intensity*(dark?.24:1);
   if(name==='detail'){
    camera.position.set(b.w*.55,2.1,b.front+span*.42);
    camera.lookAt(-b.w*.11,.64,b.front-b.d*.26);
+  }else if(name==='breach'){
+   camera.position.set(b.w*.39,b.h*.27,b.front+span*.68);
+   camera.lookAt(-b.w*.13,b.h*.34,b.front-.5);
+  }else if(name==='opposite'){
+   camera.position.set(-span*.53,2.0,b.z-span*1.63);
+   camera.lookAt(0,b.h*.43,b.z);
   }else if(name==='ground'){
    camera.position.set(span*.53,1.72,b.front+span*1.52);
    camera.lookAt(0,b.h*.43,b.front-b.d*.29);
@@ -239,8 +252,8 @@ export function setup(profile, version) {
   return {submittedMs:submitted,drawAndSyncMs:performance.now()-start,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
    memory:{...renderer.info.memory}};
  }
- function step(stage){
-  const s=stageData[stage];
+ function step(stage,steps){
+  const s=stageData[stage]??{steps:30};
   if(s.budget){
    const point=new T.Vector3(b.w*s.u,b.h*s.y,b.front-.14);
    if(s.roof)point.set(b.w*.04,b.h-.06,b.front-b.d*.37);
@@ -250,7 +263,7 @@ export function setup(profile, version) {
   if(stage==='repaired'){city.restore();layer.restore();oldRubble?.syncBuildings([b]);}
   let peak=city.stats().activeFragments;
   const start=performance.now();
-  for(let i=0;i<s.steps;i++){
+  for(let i=0;i<(steps??s.steps);i++){
    city.update(1/60);
    if(i%6===0)peak=Math.max(peak,city.stats().activeFragments);
   }
@@ -258,7 +271,8 @@ export function setup(profile, version) {
   return {stage,requestedIntegrity:s.integrity,integrity:1-b.damage,standing:layer.findEntry(b.id).model.visible,
    maskStrikes:layer.findEntry(b.id).impactMask?.strikes()??0, exposed:b.exposedInteriorParts?.size??0,
    active:city.stats().activeFragments, peak, simulationMs:performance.now()-start,
-   ledger:city.rubbleReport(b), prior:oldRubble?.stats()??null};
+   ledger:city.rubbleReport(b), prior:oldRubble?.stats()??null,
+   pending:city.rubbleRebuildStats?.().pending??0};
  }
  return {view,step,renderer};
 }
@@ -268,7 +282,7 @@ export function stress(version){
  const renderer=new T.WebGLRenderer({antialias:true});
  renderer.setSize(810,540);
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1.5,.10,420);
- const city=createStructuralCity(T,scene,matForCity,{componentRubble:version==='v3',sparsePresentationRestore:true});
+ const city=createStructuralCity(T,scene,matForCity,{componentRubble:version!=='v2',sparsePresentationRestore:true});
  const owners=[];
  for(let i=0;i<12;i++)owners.push(placeBuilding(city,'stress-'+i,profiles[i%profiles.length],(i%6-2.5)*26,Math.floor(i/6)*28));
  city.finalize();
@@ -291,7 +305,9 @@ export function stress(version){
  }
  const cameraNear=[[-13,8,33],[-13,1,8]];
  const before=draw(...cameraNear);
+ const burstStart=performance.now();
  for(const b of owners)city.forceDamage(b,1);
+ const burstMs=performance.now()-burstStart;
  layer.update();
  old?.syncBuildings(owners);
  const peak=city.stats().activeFragments;
@@ -309,9 +325,10 @@ export function stress(version){
  const simpleHullFar=rubbleRoot?.children.filter(g=>g.children[0].getCurrentLevel()===1).length??0;
  const cameraAway=draw([0,32,190],[0,42,230]);
  const records=owners.map(b=>city.rubbleReport(b)).filter(Boolean),activeAfter=city.stats().activeFragments;
+ const rebuild=city.rubbleRebuildStats?.()??null;
  city.restore();layer.restore();old?.syncBuildings(owners);
  const repaired=draw(...cameraNear);
- return {before,near,far,cameraAway,repaired,peak,activeAfter,simulationMs,lodNear,lodFar,simpleHullFar,
+ return {before,near,far,cameraAway,repaired,peak,activeAfter,simulationMs,burstMs,rebuild,lodNear,lodFar,simpleHullFar,
   updateP95Ms:updates[Math.floor(updates.length*.95)],peakUpdateMs:updates.at(-1),
   settledOwners:records.filter(x=>x.settled>0).length,bypassed:records.reduce((n,x)=>n+x.bypassed,0),
   unsampledSolidResidual:records.reduce((n,x)=>n+Math.abs(x.residual),0),repairedRubbleMeshes:rubbleRoot?.children.length??0};

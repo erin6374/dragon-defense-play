@@ -39,9 +39,9 @@ const fragments = templates(12, true, false);
 const splinters = templates(8, true, true);
 const grit = templates(9, false, false);
 
-export function createMovingFracture(THREE) {
+export function createMovingFracture(THREE, deck=false) {
   const geometry = new THREE.BufferGeometry();
-  const shape=fragments[5];
+  const shape=deck?splinters[2]:fragments[5];
   const points=shape.faces.flatMap(face=>face.indices.flatMap(i=>shape.points[i]));
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
   geometry.computeVertexNormals();
@@ -53,29 +53,93 @@ const targetVolume = [.62, .085, .009];
 const tierName = ['coarse', 'intermediate', 'fine'];
 
 function makeBatch(THREE) {
-  const vertices = [], colors = [], normals = [], aggregate=[];
+  const pageSize=2048, pages=[];
+  const bounds=new THREE.Box3(), point=new THREE.Vector3();
   const face = new THREE.Vector3(), edge = new THREE.Vector3();
+  let count=0, page;
+  const sizes=[3,3,3,1];
   function triangle(a, b, c, color, smoothing) {
-    vertices.push(...a, ...b, ...c);
     face.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]).cross(edge.set(c[0]-a[0],c[1]-a[1],c[2]-a[2])).normalize();
     for (let k = 0; k < 3; k++) {
+      const i=count++%pageSize;
+      if(i===0){page=sizes.map(size=>new Float32Array(size*pageSize));pages.push(page);}
       const tint = Array.isArray(color) ? color[k] : color;
       const n = smoothing?.[k] ?? face;
-      colors.push(tint.r, tint.g, tint.b);
-      normals.push(n.x,n.y,n.z);
-      aggregate.push(smoothing?1:0);
+      const vertex=k===0?a:k===1?b:c, j=i*3;
+      page[0][j]=vertex[0];page[0][j+1]=vertex[1];page[0][j+2]=vertex[2];
+      page[1][j]=tint.r;page[1][j+1]=tint.g;page[1][j+2]=tint.b;
+      page[2][j]=n.x;page[2][j+1]=n.y;page[2][j+2]=n.z;
+      page[3][i]=smoothing?1:0;
+      bounds.expandByPoint(point.fromArray(vertex));
     }
   }
   function geometry() {
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-    g.setAttribute('aggregate',new THREE.Float32BufferAttribute(aggregate,1));
-    g.computeBoundingSphere();
+    for(const [i,name] of ['position','color','normal','aggregate'].entries()){
+      const size=sizes[i], data=new Float32Array(count*size);
+      for(const [j,p] of pages.entries()){
+        const start=j*pageSize*size;
+        data.set(p[i].subarray(0,Math.min(p[i].length,data.length-start)),start);
+      }
+      g.setAttribute(name,new THREE.BufferAttribute(data,size));
+    }
+    g.boundingBox=bounds;
+    g.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere());
     return g;
   }
   return {triangle, geometry};
+}
+
+// Short, tapered cross-sections for split framing, bent metal and masonry courses.
+function beam(THREE,batch,start,end,width,depth,color,taper=.88) {
+  const a=new THREE.Vector3().fromArray(start),b=new THREE.Vector3().fromArray(end);
+  const axis=b.clone().sub(a).normalize();
+  if(!axis.lengthSq())return;
+  const across=axis.clone().cross(Math.abs(axis.y)<.86?new THREE.Vector3(0,1,0):new THREE.Vector3(0,0,1)).normalize();
+  const up=across.clone().cross(axis);
+  const ring=(point,scale)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>
+    point.clone().addScaledVector(across,u*width*scale*.5).addScaledVector(up,v*depth*scale*.5).toArray());
+  const left=ring(a,1),right=ring(b,taper);
+  batch.triangle(left[0],left[1],left[2],color);
+  batch.triangle(left[0],left[2],left[3],color);
+  batch.triangle(right[0],right[2],right[1],color);
+  batch.triangle(right[0],right[3],right[2],color);
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4;
+    batch.triangle(left[i],right[i],right[j],color);
+    batch.triangle(left[i],right[j],left[j],color);
+  }
+}
+
+function drawRemnants(THREE,batch,owner,ledger) {
+  for(const [part,fraction] of ledger.remnants){
+    const {position,size}=part.original;
+    const x=position.x-owner.x,z=position.z-owner.z,y=position.y-size.y*.5;
+    const height=size.y*fraction;
+    const color=new THREE.Color(ledger.profile.colors[0]);
+    if(part.type==='column'){
+      const width=Math.min(size.x,size.z),steel=ledger.archetype==='steel';
+      const middle=[x+width*.24,y+height*.67,z];
+      const tip=[x+width*(steel?1.7:.73),y+height,z+width*.38];
+      beam(THREE,batch,[x,y,z],middle,width,width,color,1);
+      beam(THREE,batch,middle,tip,width,width,color,.38);
+      if(ledger.archetype==='concrete')beam(THREE,batch,tip,[tip[0]+.08,tip[1]+.43,tip[2]+.08],.025,.025,new THREE.Color(0x5d4132),1);
+      continue;
+    }
+    const span=Math.max(size.x,size.z),depth=Math.min(size.x,size.z);
+    const side=size.z>size.x;
+    const random=rubbleRandom(rubbleSeed(owner.id+'/remnant/'+part.id));
+    const courses=Math.max(4,Math.min(15,Math.round(height/.16)));
+    const at=(u,v)=>[x+(side?0:u),y+v,z+(side?u:0)];
+    for(let i=0;i<courses;i++){
+      const rise=(i+.5)/courses;
+      const length=span*(1-.64*rise*rise)*(.86+random()*.14);
+      const mid=-span*.32*(1-length/span);
+      const course=height/courses;
+      beam(THREE,batch,at(mid-length*.5,rise*height),at(mid+length*.5,rise*height+course*.12),
+        depth*(.90+random()*.14),course*.94,color.clone().multiplyScalar(.71+random()*.46),.9);
+    }
+  }
 }
 
 function clast(THREE, batch, x, y, z, size, material, tier, random, direction, distant=false) {
@@ -94,10 +158,49 @@ function clast(THREE, batch, x, y, z, size, material, tier, random, direction, d
   const color = new THREE.Color();
   const palette = RUBBLE_MATERIALS[material];
   const tone = .84 + random() * .37;
-  const points=shape.points.map(([vx,vy,vz])=>{
+  const transform=([vx,vy,vz])=>{
     v.set(vx*sx,vy*sy,vz*sz).applyQuaternion(q);
     return [v.x+x,v.y+y+sy*(tier===0?.22:.30),v.z+z];
-  });
+  };
+  // Represent some coarse samples with recognizable silhouettes. Their
+  // trim and reinforcement use the sample's existing material allocation.
+  if(tier===0&&!distant){
+    const style=random();
+    const timbers=material==='wood'&&style<.64;
+    const girders=material==='steel'&&style<.72;
+    const roofSheet=material==='roof'&&style<.54;
+    const member=(a,b,w,d,tint,taper)=>beam(THREE,batch,transform(a),transform(b),w,d,color.setHex(tint),taper);
+    if(timbers||girders||roofSheet){
+      if(roofSheet){
+        for(let j=-2;j<=2;j++)member([-.56,0,j*.16],[.45+j*.06,j*.06,j*.16],sz*.17,Math.max(.014,sy*.14),palette[j%2?0:1],.85);
+      }else if(girders){
+        for(const side of [-1,1])member([-.59,side*.61,0],[.43,side*.61+.27,.16],sz*.73,sy*.28,palette[0],.9);
+        member([-.59,0,0],[.43,.27,.16],sz*.22,sy*1.24,palette[2],.88);
+      }else{
+        member([-.66,.08,0],[.58,.16,.065],sz*.53,sy*.68,palette[0],.61);
+        member([-.46,.21,.05],[.78,.28,.20],sz*.19,sy*.33,palette[1],.15);
+        if(style<.20)member([-.33,.23,0],[-.21,.33,1.8],sz*.28,sy*.48,palette[2],.62);
+      }
+      return;
+    }
+    if(material==='concrete'&&style<.38){
+      for(const offset of [-.29,.22]){
+        const start=transform([.29,-.06,offset]), bend=transform([.59,.24,offset+.08]);
+        const tip=transform([.77,.64,offset+.25]);
+        const width=Math.max(.016,size*.025);
+        beam(THREE,batch,start,bend,width,width,new THREE.Color(0x8b5340),1);
+        beam(THREE,batch,bend,tip,width,width,new THREE.Color(0x684235),.8);
+      }
+    }
+    if(material==='brick'&&style<.24){
+      for(let i=0;i<3;i++){
+        const course=(i-1)*.26, length=.45-i*.13;
+        member([-length,course,.36],[length+.14,course+.02,.36],sz*.41,sy*.244,palette[i===1?2:0],.88);
+        member([-length,course+.12,.37],[length,course+.15,.37],sz*.41,sy*.043,0xb9a187,.85);
+      }
+    }
+  }
+  const points=shape.points.map(transform);
   for (const {indices:[a,b,c],level} of shape.faces) {
     const shade = level > .23 && random() < .37 ? 1 : random() < .12 ? 2 : 0;
     color.setHex(palette[shade]).multiplyScalar(tone * (.88 + level * .22 + random() * .21));
@@ -133,10 +236,10 @@ function samples(ledger, tier, groups, limit=LIMITS[tier]) {
   return pieces;
 }
 
-function build(THREE, owner, ledger) {
+function* build(THREE, owner, ledger, cells) {
   const batch = makeBatch(THREE), fine = makeBatch(THREE), far=makeBatch(THREE);
   const {profile, cellSize} = ledger;
-  const cells = [...ledger.cells.values()].filter(cell => cell.volume > 0).sort((a, b) => a.key.localeCompare(b.key));
+  cells.sort((a,b)=>a.key.localeCompare(b.key));
   const patches = new Map();
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
   for (const cell of cells) {
@@ -167,18 +270,25 @@ function build(THREE, owner, ledger) {
   // Its lobes are shaped by deposited solids. The void ratio is a visual input.
   const step = cellSize / 4;
   const heights = new Map();
-  for (let z = minZ * 4; z <= maxZ * 4; z++) for (let x = minX * 4; x <= maxX * 4; x++) {
+  for (let z = minZ * 4; z <= maxZ * 4; z++) {
+   for (let x = minX * 4; x <= maxX * 4; x++) {
     const px = x * step, pz = z * step, y = height(px, pz);
     const rand = rubbleRandom(rubbleSeed(owner.id + '/bed/' + x + ':' + z));
-    const point=[px + (rand() - .5) * step * .24, .017 + y * (.97 + rand() * .08), pz + (rand() - .5) * step * .24];
+    const relief=Math.min(.16,y*.46)*(rand()-.5);
+    const point=[px+(rand()-.5)*step*.36,.017+y+relief,pz+(rand()-.5)*step*.36];
     const tone = new THREE.Color(profile.colors[0]).lerp(new THREE.Color(profile.colors[2]),rand() * .83);
-    heights.set(x + ':' + z, {point,tone:tone.multiplyScalar(.72 + rand() * .25)});
+    heights.set(x + ':' + z, {point,tone:tone.multiplyScalar(.67+rand()*.24+relief*1.15)});
+   }
+   if(z%3===0)yield;
   }
   const sample=(x,z)=>heights.get(x+':'+z);
-  for (let z=minZ*4;z<=maxZ*4;z++) for (let x=minX*4;x<=maxX*4;x++) {
+  for (let z=minZ*4;z<=maxZ*4;z++) {
+   for (let x=minX*4;x<=maxX*4;x++) {
     const vert=sample(x,z);
     vert.normal = new THREE.Vector3((sample(x-1,z)?.point[1]??.017)-(sample(x+1,z)?.point[1]??.017),
       2*step,(sample(x,z-1)?.point[1]??.017)-(sample(x,z+1)?.point[1]??.017)).normalize();
+   }
+   if(z%6===0)yield;
   }
   function surface(x,z) {
     const u=Math.floor(x/step),v=Math.floor(z/step),dx=x/step-u,dz=z/step-v;
@@ -187,38 +297,44 @@ function build(THREE, owner, ledger) {
     return dx+dz<=1?a+(b-a)*dx+(c-a)*dz:d+(c-d)*(1-dx)+(b-d)*(1-dz);
   }
   const direction = (rubbleSeed(owner.id) % 100) * .061;
-  function addClasts(target,tier,limit,distant=false) {
+  function* addClasts(target,tier,limit,distant=false) {
     const pieces=samples(ledger,tier,cells,limit);
-    for (const {cell, material, size, rank} of pieces) {
+    for (const [i,{cell, material, size, rank}] of pieces.entries()) {
       const rng = rubbleRandom(rubbleSeed(owner.id + '/' + cell.key + '/' + material + '/' + tier + '/' + rank));
-      const theta = rng() * Math.PI * 2, radius = Math.sqrt(rng()) * cellSize * (tier === 2 ? 1.14 : .84);
+      const theta = rng() * Math.PI * 2, radius = Math.sqrt(rng()) * cellSize * (tier === 2 ? 1.54 : 1.01);
       const x = cell.x / cell.volume + Math.cos(theta) * radius;
       const z = cell.z / cell.volume + Math.sin(theta) * radius;
       const apparent=size*(.46+rng()**.82*.96);
       const base=distant?.85*surface(x,z):surface(x,z);
       const seat=tier===2?.041:.025-apparent*.13;
       clast(THREE,target,x,base+seat,z,apparent,material,tier,rng,direction+theta*.28,distant);
+      if(i%20===19)yield;
     }
     return pieces.length;
   }
   const counts={};
-  for(let tier=0;tier<3;tier++)counts[tierName[tier]]=addClasts(tier===2?fine:batch,tier,LIMITS[tier]);
-  addClasts(far,0,24,true);
-  addClasts(far,1,22,true);
-  function bed(target,stride) {
+  for(let tier=0;tier<3;tier++)counts[tierName[tier]]=yield* addClasts(tier===2?fine:batch,tier,LIMITS[tier]);
+  yield* addClasts(far,0,24,true);
+  yield* addClasts(far,1,22,true);
+  function* bed(target,stride) {
     let triangles=0;
-    for (let z = minZ * 4; z < maxZ * 4; z+=stride) for (let x = minX * 4; x < maxX * 4; x+=stride) {
+    for (let z = minZ * 4; z < maxZ * 4; z+=stride) {
+     for (let x = minX * 4; x < maxX * 4; x+=stride) {
       const a=sample(x,z),b=sample(x+stride,z),c=sample(x,z+stride),d=sample(x+stride,z+stride);
       for (const triangle of [[a, c, b], [b, c, d]]) {
         if (triangle.every(v => v.point[1] < .042)) continue;
         target.triangle(...triangle.map(v=>v.point),triangle.map(v=>v.tone),triangle.map(v=>v.normal));
         triangles++;
       }
+     }
+     if(z%(stride*4)===0)yield;
     }
     return triangles;
   }
-  const bedTriangles=bed(batch,1);
-  bed(far,2);
+  const bedTriangles=yield* bed(batch,1);
+  yield* bed(far,2);
+  drawRemnants(THREE,batch,owner,ledger);
+  drawRemnants(THREE,far,owner,ledger);
   return {main:batch.geometry(),fine:fine.geometry(),far:far.geometry(),counts,bedTriangles};
 }
 
@@ -261,26 +377,62 @@ function aggregateMaterial(THREE) {
       float grit = texture2D(rubbleGrain, (rubblePosition.xz + rubblePosition.xy * 0.44) * 0.92).g;
       diffuseColor.rgb *= (0.51 + chips * 0.58) * mix(0.83 + grit * 0.23, 0.40 + grit * 0.82, rubbleAggregate);
     `);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      float rubbleRelief=(grit*0.77+chips*0.23)*mix(0.009,0.046,rubbleAggregate);
+      vec3 dPosX=dFdx(-vViewPosition),dPosY=dFdy(-vViewPosition);
+      vec3 axisX=cross(dPosY,normal),axisY=cross(normal,dPosX);
+      float det=dot(dPosX,axisX);
+      if(abs(det)>1e-9){
+        normal=normalize(abs(det)*normal-sign(det)*(dFdx(rubbleRelief)*axisX+dFdy(rubbleRelief)*axisY));
+      }
+    `);
   };
   return {material,grain};
 }
 
-export function createRubbleRealism(THREE, scene) {
+export function createRubbleRealism(THREE, scene, onPresented=()=>{}) {
   const root = new THREE.Group();
   root.name = 'DD06 settled component rubble';
   scene.add(root);
   const {material,grain} = aggregateMaterial(THREE);
   const owners = new Map(), dirty = new Set();
-  let time = 0;
+  let time=0, job=null, completed=0, peakSliceMs=0;
 
   function register(owner) {
-    owners.set(owner, {ledger: createRubbleLedger(owner), ready:0});
+    owners.set(owner, {ledger:createRubbleLedger(owner), ready:0, pending:[], presented:new Set()});
   }
   function deposit(part, overflow) {
     const e = owners.get(part.building);
     if (!e?.ledger.deposit(part, overflow)) return false;
+    if(!overflow&&part.state==='falling')e.pending.push(part);
     dirty.add(part.building);
     return true;
+  }
+  function retainRemnants(owner) {
+    const e=owners.get(owner);
+    if(!e||owner.interiorProfile?.kind==='open-canopy')return;
+    const {archetype}=e.ledger;
+    const preferred=archetype==='steel'||archetype==='concrete'?'column':'facade';
+    const sign=owner.streetFacingZ??1;
+    const candidates=owner.parts.filter(p=>p.floor===0&&p.state==='attached'&&['column','wall','facade'].includes(p.type));
+    const quality=p=>{
+      const {x,z}=p.original.position;
+      return (p.type===preferred?1.1:0)+(x-owner.x)/owner.w+(z-owner.z)*sign/owner.d*.7;
+    };
+    candidates.sort((a,b)=>quality(b)-quality(a));
+    const first=candidates[0];
+    if(!first)return;
+    const second=candidates.find(p=>p!==first&&p.type!==first.type&&
+      p.original.position.distanceTo(first.original.position)<Math.max(4,owner.w*.42));
+    for(const [index,part] of [first,second].entries()){
+      if(!part)continue;
+      const fraction=Math.min(index===0?.88:.57,(owner.h*(index===0?.26:.16)+.30)/part.original.size.y);
+      if(e.ledger.retain(part,fraction)){
+        const remaining=part.size.y*fraction;
+        part.size.y-=remaining;
+        part.position.y+=remaining*.5;
+      }
+    }
   }
   function release(e) {
     if (!e.group) return;
@@ -291,14 +443,7 @@ export function createRubbleRealism(THREE, scene) {
     e.group = e.main = e.detail = e.far = null;
     e.metrics = null;
   }
-  function update(dt) {
-    time += dt;
-    let builds = 0;
-    for (const owner of dirty) {
-      const e = owners.get(owner);
-      if (e.ready>time) continue;
-      e.ready=time+.22;
-      const next = build(THREE, owner, e.ledger);
+  function install({owner,e,pending},next) {
       if (!e.group) {
         e.group = new THREE.Group();
         e.group.position.set(owner.x, 0, owner.z);
@@ -325,14 +470,46 @@ export function createRubbleRealism(THREE, scene) {
       e.metrics = {pieces: next.counts, bedTriangles: next.bedTriangles,
         triangles: (next.main.attributes.position.count + next.fine.attributes.position.count) / 3,
         farTriangles:next.far.attributes.position.count/3,meshes:3};
-      dirty.delete(owner);
-      if (++builds===2) break;
+      for(const p of pending){
+        e.presented.add(p);
+        onPresented(p);
+      }
+      completed++;
+  }
+  function update(dt) {
+    time+=dt;
+    if(!job&&!dirty.size)return;
+    const begin=performance.now();
+    for(let i=0;i<12&&(i===0||performance.now()-begin<2.5);i++){
+      if(!job){
+        for(const owner of dirty){
+          const e=owners.get(owner);
+          if(e.ready>time)continue;
+          const cells=[...e.ledger.cells.values()].map(cell=>({...cell,materials:new Map(cell.materials)}));
+          const snapshot={profile:e.ledger.profile,cellSize:e.ledger.cellSize,remnants:[...e.ledger.remnants],archetype:e.ledger.archetype};
+          job={owner,e,pending:e.pending.splice(0),iterator:build(THREE,owner,snapshot,cells)};
+          e.ready=time+.20;
+          dirty.delete(owner);
+          break;
+        }
+        if(!job)break;
+      }
+      const result=job.iterator.next();
+      if(result.done){
+        install(job,result.value);
+        job=null;
+        break;
+      }
     }
+    peakSliceMs=Math.max(peakSliceMs,performance.now()-begin);
   }
   function reset() {
     dirty.clear();
-    time = 0;
-    for (const e of owners.values()) { release(e); e.ledger.reset(); e.ready=0; }
+    job=null;
+    time=0;completed=0;peakSliceMs=0;
+    for (const e of owners.values()) {
+      release(e);e.ledger.reset();e.ready=0;e.pending.length=0;e.presented.clear();
+    }
   }
   function dispose() {
     reset();
@@ -341,8 +518,9 @@ export function createRubbleRealism(THREE, scene) {
     material.dispose();
     grain.dispose();
   }
-  return {root, register, deposit, update, reset, dispose,
-    deposited: part => !!owners.get(part.building)?.ledger.has(part),
+  return {root, register, deposit, retainRemnants, update, reset, dispose,
+    presented: part => !!owners.get(part.building)?.presented.has(part),
+    rebuildStats:()=>({pending:dirty.size+(job?1:0),completed,peakSliceMs}),
     has: owner => owners.has(owner),
     report(owner) {
       const e = owners.get(owner);
