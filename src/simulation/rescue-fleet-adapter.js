@@ -36,6 +36,7 @@ export function createFleetEvacuationChapter(options) {
   update(dt,elapsed,meteors){legacy.update(dt,elapsed,meteors);fleet?.update(dt,elapsed,meteors);for(const f of retained)f.update(dt,elapsed,meteors);},
   observePlayerView(camera){legacy.observePlayerView(camera);fleet?.observePlayerView(camera);for(const f of retained)f.observePlayerView(camera);return view().inPlayerView();},
   getStats(){const s=view().getStats(),f=fleet?.snapshot();const extra=options.supportStats?.()??null;if(!f)return extra?{...s,supportStats:extra}:s;return {...s,active:fleet.isActive()&&f.required>0,optionalSupportActive:f.aircraft.some(a=>a.role==='support'&&a.state!=='retired'),TOTAL_RUNS:f.required,totalEscaped:f.escaped,totalCrashed:f.crashed,fleet:f,events:events.slice(),...(extra?{supportStats:extra}:{})};},
+  requiredProgress:()=>fleet?.requiredProgress()??null,
   actorFor:id=>[fleet,...retained].filter(Boolean).map(f=>f.actorFor(id)).find(Boolean)??null,
   activeAircraft(){return [fleet,...retained].filter(Boolean).flatMap(f=>f.activeActors().map(({spec,actor})=>({...actor.getStats(),role:spec.role,id:spec.id})));},
   isActive:()=>legacy.isActive()||!!(fleet?.isActive()&&fleet.snapshot().required>0),
