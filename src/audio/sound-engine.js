@@ -194,32 +194,13 @@ export function createSoundEngine() {
 
       taikoEngine = createTaikoEngine(ctx, percussionBus, playSample);
       taikoEngine.setMuted(muted || musicMuted);
-      taikoEngine.start();
 
       roarEngine = createDragonRoarEngine(ctx, sfxBus, playSample);
       roarEngine.setMuted(muted || sfxMuted);
 
       loadAllAudioBuffers();
 
-      const onUserGesture = () => {
-        if (ctx && ctx.state === 'suspended') {
-          ctx.resume().then(() => {
-            startTitanCelestialRumble();
-          }).catch(() => {});
-        } else {
-          startTitanCelestialRumble();
-        }
-        ['pointerdown', 'keydown', 'touchstart'].forEach(evt => {
-          window.removeEventListener(evt, onUserGesture, true);
-        });
-      };
-      if (ctx.state === 'suspended') {
-        ['pointerdown', 'keydown', 'touchstart'].forEach(evt => {
-          window.addEventListener(evt, onUserGesture, { capture: true, once: true });
-        });
-      } else {
-        startTitanCelestialRumble();
-      }
+
     } catch (e) {
       console.warn('SoundEngine AudioContext init failed', e);
     }
@@ -270,8 +251,9 @@ export function createSoundEngine() {
       source.connect(gain);
 
       // Cinematic Stereo Panning based on horizontal world coordinate
+      let panner = null;
       if (ctx.createStereoPanner && typeof pan === 'number' && pan !== 0) {
-        const panner = ctx.createStereoPanner();
+        panner = ctx.createStereoPanner();
         panner.pan.setValueAtTime(Math.max(-0.95, Math.min(0.95, pan)), now);
         gain.connect(panner);
         panner.connect(bus || sfxBus || masterGain);
@@ -282,6 +264,7 @@ export function createSoundEngine() {
       source.onended = () => {
         activeVoiceCount = Math.max(0, activeVoiceCount - 1);
         if (category && categoryCounts[category] > 0) categoryCounts[category]--;
+        source.disconnect();gain.disconnect();panner?.disconnect();
       };
       source.start(now);
       activeVoiceCount++;
@@ -292,99 +275,68 @@ export function createSoundEngine() {
     }
   }
 
-  function startTitanCelestialRumble() {
-    if (!ctx || titanDroneDeepSource) return;
-    try {
-      titanRumbleGain = ctx.createGain();
-      titanRumbleGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-
-      titanRumbleFilter = ctx.createBiquadFilter();
-      titanRumbleFilter.type = 'lowpass';
-      titanRumbleFilter.frequency.setValueAtTime(120, ctx.currentTime);
-      titanRumbleFilter.Q.setValueAtTime(1.8, ctx.currentTime);
-
-      titanRumbleFilter.connect(titanRumbleGain);
-      titanRumbleGain.connect(ambientBus || masterGain);
-
-      // We hook up the deep drone loop once buffers are decoded
-      const checkAndStartDrone = () => {
-        if (!ctx) return;
-        const deepBuf = buffers.get('titan_drone_deep');
-        const subBuf = buffers.get('titan_drone_sub');
-        if (deepBuf && !titanDroneDeepSource) {
-          titanDroneDeepSource = ctx.createBufferSource();
-          titanDroneDeepSource.buffer = deepBuf;
-          titanDroneDeepSource.loop = true;
-          titanDroneDeepSource.playbackRate.setValueAtTime(0.85, ctx.currentTime);
-          titanDroneDeepSource.connect(titanRumbleFilter);
-          titanDroneDeepSource.start();
-        }
-        if (subBuf && !titanDroneSubSource) {
-          titanDroneSubSource = ctx.createBufferSource();
-          titanDroneSubSource.buffer = subBuf;
-          titanDroneSubSource.loop = true;
-          titanDroneSubSource.playbackRate.setValueAtTime(0.92, ctx.currentTime);
-          titanDroneSubSource.connect(titanRumbleFilter);
-          titanDroneSubSource.start();
-        }
-        if (!titanDroneDeepSource || !titanDroneSubSource) {
-          setTimeout(checkAndStartDrone, 300);
-        }
-      };
-      checkAndStartDrone();
-    } catch (e) {}
+  function disconnect(node) { try { node?.disconnect(); } catch {} }
+  function stopLoop(source) { try { source?.stop(); } catch {} disconnect(source); }
+  function stopTitanCelestialRumble() {
+    stopLoop(titanDroneDeepSource);stopLoop(titanDroneSubSource);
+    disconnect(titanRumbleFilter);disconnect(titanRumbleGain);
+    titanDroneDeepSource=titanDroneSubSource=titanRumbleGain=titanRumbleFilter=null;
   }
-
-  function setFlameStreamAudio(active, isMega = false) {
-    if (!ctx || muted || sfxMuted) return;
+  function startTitanCelestialRumble() {
+    if (!ctx || ctx.state !== 'running' || titanRumbleGain) return;
+    const deepBuf=buffers.get('titan_drone_deep'),subBuf=buffers.get('titan_drone_sub');
+    if(!deepBuf&&!subBuf)return; // no recursive timer on missing or undecodable assets
     try {
-      const now = ctx.currentTime;
-      if (active) {
-        if (!flameLoopSource) {
-          const buf = buffers.get(isMega ? 'fire_thruster_1' : 'fire_thruster_0');
-          if (buf) {
-            flameLoopSource = ctx.createBufferSource();
-            flameLoopSource.buffer = buf;
-            flameLoopSource.loop = true;
-            flameLoopSource.playbackRate.setValueAtTime(isMega ? 0.92 : 1.05, now);
-
-            flameLoopFilter = ctx.createBiquadFilter();
-            flameLoopFilter.type = 'lowpass';
-            flameLoopFilter.frequency.setValueAtTime(isMega ? 1800 : 2600, now);
-            flameLoopFilter.Q.setValueAtTime(1.2, now);
-
-            flameLoopGain = ctx.createGain();
-            flameLoopGain.gain.setValueAtTime(0.0001, now);
-            flameLoopGain.gain.exponentialRampToValueAtTime(isMega ? 0.48 : 0.38, now + 0.08);
-
-            flameLoopSource.connect(flameLoopFilter);
-            flameLoopFilter.connect(flameLoopGain);
-            flameLoopGain.connect(sfxBus || masterGain);
-            flameLoopSource.start();
-          }
-        } else if (flameLoopGain && flameLoopFilter) {
-          flameLoopFilter.frequency.setTargetAtTime(isMega ? 1800 : 2600, now, 0.05);
-          flameLoopGain.gain.setTargetAtTime(isMega ? 0.48 : 0.38, now, 0.05);
-        }
-      } else {
-        if (flameLoopGain && flameLoopSource) {
-          flameLoopGain.gain.setTargetAtTime(0.0001, now, 0.08);
-          setTimeout(() => {
-            try {
-              if (flameLoopSource) {
-                flameLoopSource.stop();
-                flameLoopSource.disconnect();
-                flameLoopSource = null;
-              }
-              if (flameLoopGain) {
-                flameLoopGain.disconnect();
-                flameLoopGain = null;
-              }
-            } catch (err) {}
-          }, 120);
-        }
+      titanRumbleGain=ctx.createGain();titanRumbleGain.gain.setValueAtTime(.0001,ctx.currentTime);
+      titanRumbleFilter=ctx.createBiquadFilter();titanRumbleFilter.type='lowpass';
+      titanRumbleFilter.frequency.setValueAtTime(120,ctx.currentTime);
+      titanRumbleFilter.Q.setValueAtTime(1.8,ctx.currentTime);
+      titanRumbleFilter.connect(titanRumbleGain);titanRumbleGain.connect(ambientBus||masterGain);
+      const start=(buffer,rate)=>{
+        if(!buffer)return null;
+        const source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;
+        source.playbackRate.setValueAtTime(rate,ctx.currentTime);
+        source.connect(titanRumbleFilter);source.start();return source;
+      };
+      titanDroneDeepSource=start(deepBuf,.85);titanDroneSubSource=start(subBuf,.92);
+    } catch(e) {stopTitanCelestialRumble();}
+  }
+  function stopFlameStreamAudio(immediate=false) {
+    const source=flameLoopSource,gain=flameLoopGain,filter=flameLoopFilter;
+    flameLoopSource=flameLoopGain=flameLoopFilter=null;
+    if(!source){disconnect(gain);disconnect(filter);return;}
+    if(immediate){stopLoop(source);disconnect(gain);disconnect(filter);return;}
+    // One scheduled release per source. A new press cannot stop a new loop.
+    source.onended=()=>{disconnect(source);disconnect(gain);disconnect(filter);};
+    try{
+      const now=ctx.currentTime;
+      gain.gain.setTargetAtTime(.0001,now,.025);
+      source.stop(now+.085);
+    }catch{source.onended();}
+  }
+  function setFlameStreamAudio(active,isMega=false) {
+    if(!active||muted||sfxMuted){stopFlameStreamAudio();return;}
+    if(!ctx||ctx.state!=='running')return;
+    const now=ctx.currentTime;
+    try{
+      if(!flameLoopSource){
+        const buf=buffers.get(isMega?'fire_thruster_1':'fire_thruster_0');if(!buf)return;
+        flameLoopSource=ctx.createBufferSource();flameLoopSource.buffer=buf;flameLoopSource.loop=true;
+        flameLoopSource.playbackRate.setValueAtTime(isMega?.92:1.05,now);
+        flameLoopFilter=ctx.createBiquadFilter();flameLoopFilter.type='lowpass';
+        flameLoopFilter.frequency.setValueAtTime(isMega?1800:2600,now);flameLoopFilter.Q.setValueAtTime(1.2,now);
+        flameLoopGain=ctx.createGain();flameLoopGain.gain.setValueAtTime(.0001,now);
+        flameLoopGain.gain.exponentialRampToValueAtTime(isMega?.48:.38,now+.08);
+        flameLoopSource.connect(flameLoopFilter);flameLoopFilter.connect(flameLoopGain);
+        flameLoopGain.connect(sfxBus||masterGain);flameLoopSource.start();
+      }else{
+        flameLoopFilter.frequency.setTargetAtTime(isMega?1800:2600,now,.05);
+        flameLoopGain.gain.setTargetAtTime(isMega?.48:.38,now,.05);
       }
-    } catch (e) {}
+    }catch{stopFlameStreamAudio(true);}
+  }
+  function releaseCampaignAudio(){
+    stopFlameStreamAudio(true);stopTitanCelestialRumble();taikoEngine?.stop();
   }
 
   // Master Sound Dispatch: 100% Real Acoustic Samples & Multi-Layered Foley
@@ -756,7 +708,10 @@ export function createSoundEngine() {
     if (taikoEngine && battleTelemetry) {
       taikoEngine.update(dt, battleTelemetry);
     }
-    if (!ctx || muted || sfxMuted || !titanRumbleGain) return;
+    if(!battleTelemetry?.active){releaseCampaignAudio();return;}
+    if(!ctx||muted||sfxMuted||battleTelemetry.wave!==17){stopTitanCelestialRumble();return;}
+    startTitanCelestialRumble();
+    if(!titanRumbleGain)return;
     try {
       const now = ctx.currentTime;
       // Rumble intensifies as altitude approaches orbit (y > 70) and Titan is on screen
@@ -774,6 +729,7 @@ export function createSoundEngine() {
 
   function setMuted(val) {
     muted = !!val;
+    if(muted){stopFlameStreamAudio(true);stopTitanCelestialRumble();}
     if (masterGain && ctx) {
       masterGain.gain.setValueAtTime(muted ? 0 : 0.88, ctx.currentTime);
     }
@@ -820,6 +776,7 @@ export function createSoundEngine() {
 
   function setSfxMuted(val) {
     sfxMuted = !!val;
+    if(sfxMuted){stopFlameStreamAudio(true);stopTitanCelestialRumble();}
     if (sfxBus && ctx) {
       sfxBus.gain.setValueAtTime(sfxMuted || muted ? 0 : 0.78, ctx.currentTime);
     }
@@ -899,6 +856,7 @@ export function createSoundEngine() {
     sound,
     setListenerX,
     setFlameStreamAudio,
+    releaseCampaignAudio,
     update,
     setMuted,
     isMuted,
@@ -910,6 +868,8 @@ export function createSoundEngine() {
     getRoarStats,
     getMixStats: () => ({
       activeVoices: activeVoiceCount,
+      flameLoopActive: !!flameLoopSource,
+      titanLoopsActive: Number(!!titanDroneDeepSource)+Number(!!titanDroneSubSource),
       maxActiveVoices: MAX_ACTIVE_VOICES,
       categoryCounts: { ...categoryCounts },
       cooldowns: { ...SOUND_COOLDOWN_MS },
