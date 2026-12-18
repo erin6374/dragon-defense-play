@@ -758,6 +758,10 @@ export function createEvacuationChapter({
   }
 
   function observePlayerView(camera) {
+    if (retirementReason !== null && departureTime === null) {
+      inPlayerView = false;
+      return false;
+    }
     updateViewFrustum(camera);
     inPlayerView = intersectsView(chopperPos);
     if (departureTime !== null && departureTime >= 2 && !inPlayerView) {
