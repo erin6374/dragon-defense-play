@@ -1,0 +1,63 @@
+name: Evaluation08 isolated Windows package
+on:
+  push:
+    branches: [work/evaluation08-codex-consolidation]
+    paths:
+      - '.github/workflows/e08-isolated-windows.yml'
+      - 'build-info.json'
+      - 'src/**'
+      - 'tools/**'
+      - 'PLAY-DRAGON-DEFENSE.cmd'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extracted-windows:
+    if: github.ref == 'refs/heads/work/evaluation08-codex-consolidation'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the single-extraction launcher and packaged loopback service
+        shell: pwsh
+        run: |
+          $extracted = Join-Path $env:RUNNER_TEMP 'Evaluation08 extracted playable'
+          $package = Join-Path $env:RUNNER_TEMP 'e08-package'
+          python tools/package-integration-preview.py --output $package --extract $extracted
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $source = (Get-Content "$extracted/PACKAGE-MANIFEST.json" -Raw | ConvertFrom-Json).commit
+          if ($source -ne $env:GITHUB_SHA) { throw 'Packaged source differs from workflow source' }
+          Push-Location $extracted
+          try {
+            & .\PLAY-DRAGON-DEFENSE.cmd --verify-only
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $server = Start-Process python -ArgumentList 'tools/launch-integration-preview.py --port 8871 --no-browser' -PassThru
+            try {
+              $deadline = (Get-Date).AddSeconds(45)
+              do {
+                try { $response = Invoke-RestMethod 'http://127.0.0.1:8871/PACKAGE-MANIFEST.json'; break }
+                catch { Start-Sleep -Milliseconds 500 }
+              } while ((Get-Date) -lt $deadline)
+              if ($response.commit -ne $source) { throw 'The extracted launcher did not serve the expected package' }
+              $homePage = Invoke-WebRequest 'http://127.0.0.1:8871/?c02=1&park13=1&archExp=1&perf01=1&showcase=1'
+              if ($homePage.Content -notmatch 'run-full-benchmark') { throw 'The packaged menu did not expose the benchmark' }
+            } finally {
+              if (!$server.HasExited) { Stop-Process -Id $server.Id }
+            }
+          } finally { Pop-Location }
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: evaluation08-isolated-windows-${{ github.sha }}
+          path: ${{ runner.temp }}/e08-package/
+          compression-level: 0
+          retention-days: 14
