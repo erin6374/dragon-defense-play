@@ -1,0 +1,12 @@
+{"profile":"assisted","flips":1,"restarts":1,"facing":-1,"finalVx":-36,"remaining":0,"max":0.5516666666666667}
+{"profile":"momentum","flips":1,"restarts":1,"facing":-1,"finalVx":-17.383333333333365,"remaining":0,"max":0.5516666666666667}
+{"profile":"classic","flips":1,"restarts":1,"facing":-1,"finalVx":-22,"remaining":0,"max":0.5516666666666667}
+✔ high-speed reversal does not flip facing back and forth or continually restart the wingover (2.243045ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.485983

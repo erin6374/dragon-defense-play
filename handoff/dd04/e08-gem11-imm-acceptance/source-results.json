@@ -1,0 +1,196 @@
+{
+  "schema": "DD04-IMM-source-audit/v1",
+  "mode": "source-execution-and-static-contracts",
+  "sourceBlob": "ff5b8c4c4e7f11f1972eb355d9b88c98ffa92d70",
+  "node": "v24.24.0",
+  "rows": [
+    {
+      "id": "IMM-01",
+      "functional": "FAIL",
+      "evidence": {
+        "waves": [
+          {
+            "wave": 1,
+            "phase": 0,
+            "darkness": 0,
+            "stormEnabled": true
+          },
+          {
+            "wave": 2,
+            "phase": 0.125,
+            "darkness": 0,
+            "stormEnabled": true
+          },
+          {
+            "wave": 3,
+            "phase": 0.25,
+            "darkness": 0,
+            "stormEnabled": true
+          },
+          {
+            "wave": 4,
+            "phase": 0.375,
+            "darkness": 0.2968749999999999,
+            "stormEnabled": true
+          },
+          {
+            "wave": 5,
+            "phase": 0.5,
+            "darkness": 0.6874999999999999,
+            "stormEnabled": false
+          },
+          {
+            "wave": 6,
+            "phase": 0.625,
+            "darkness": 1,
+            "stormEnabled": false
+          },
+          {
+            "wave": 7,
+            "phase": 0.75,
+            "darkness": 0.7916666666666665,
+            "stormEnabled": false
+          },
+          {
+            "wave": 8,
+            "phase": 0.875,
+            "darkness": 0.27083333333333315,
+            "stormEnabled": false
+          },
+          {
+            "wave": 9,
+            "phase": 0,
+            "darkness": 0,
+            "stormEnabled": false
+          },
+          {
+            "wave": 10,
+            "phase": 0.125,
+            "darkness": 0,
+            "stormEnabled": false
+          },
+          {
+            "wave": 11,
+            "phase": 0.25,
+            "darkness": 0,
+            "stormEnabled": false
+          },
+          {
+            "wave": 12,
+            "phase": 0.375,
+            "darkness": 0.2968749999999999,
+            "stormEnabled": false
+          },
+          {
+            "wave": 13,
+            "phase": 0.55,
+            "darkness": 0.88,
+            "stormEnabled": false
+          },
+          {
+            "wave": 14,
+            "phase": 0.55,
+            "darkness": 0.88,
+            "stormEnabled": false
+          },
+          {
+            "wave": 15,
+            "phase": 0.55,
+            "darkness": 0.88,
+            "stormEnabled": false
+          },
+          {
+            "wave": 16,
+            "phase": 0.55,
+            "darkness": 0.88,
+            "stormEnabled": false
+          },
+          {
+            "wave": 17,
+            "phase": 0.55,
+            "darkness": 0.88,
+            "stormEnabled": false
+          }
+        ],
+        "backwardsPhaseTransitions": [
+          9
+        ],
+        "stormDisabledWaves": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "legacyDisasterDenominator": true
+      },
+      "rendered": "NOT_RUN",
+      "subjective": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "IMM-02",
+      "functional": "NOT_RUN",
+      "evidence": {
+        "note": "HUD-off screenshots and blinded chapter recognition require an actual rendered campaign."
+      },
+      "rendered": "NOT_RUN",
+      "subjective": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "IMM-03",
+      "functional": "PARTIAL",
+      "evidence": {
+        "note": "Use sibling e08-wingover-reversal test; camera visibility and obstacle occlusion still require actual normal-input capture."
+      },
+      "rendered": "NOT_RUN",
+      "subjective": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "IMM-04",
+      "functional": "PARTIAL",
+      "evidence": {
+        "configuredCapacityAt8Lights": 4,
+        "retiredViewGuard": true,
+        "bossTaikoWave17": true,
+        "note": "These are source contracts, not observed simultaneous wash beams, departure or audio."
+      },
+      "rendered": "NOT_RUN",
+      "subjective": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "IMM-05",
+      "functional": "PARTIAL",
+      "evidence": {
+        "backgroundNonAuthoritativeDeclaration": true,
+        "backgroundOwnDisposal": true,
+        "note": "No live radar separation, scene contrast or peak-load isolation measurement."
+      },
+      "rendered": "NOT_RUN",
+      "subjective": "NOT_RUN",
+      "native": "NOT_RUN"
+    },
+    {
+      "id": "IMM-06",
+      "functional": "NOT_RUN",
+      "evidence": {
+        "existingRunnerSelectsOnlyLeadWave": true,
+        "note": "Existing runner reports renderer but this is not a hardware qualification. Need 30s sampled windows, 5 collapse/repair and reset buffer accounting on each tier."
+      },
+      "rendered": "NOT_RUN",
+      "subjective": "NOT_RUN",
+      "native": "NOT_RUN"
+    }
+  ]
+}

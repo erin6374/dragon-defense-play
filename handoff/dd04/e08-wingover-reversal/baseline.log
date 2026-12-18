@@ -1,0 +1,33 @@
+{"profile":"assisted","flips":29,"restarts":14,"facing":-1,"finalVx":-36,"remaining":0,"max":0.5516666666666667}
+{"profile":"momentum","flips":55,"restarts":27,"facing":-1,"finalVx":-17.383333333333365,"remaining":0,"max":0.5516666666666667}
+{"profile":"classic","flips":21,"restarts":10,"facing":-1,"finalVx":-22,"remaining":0,"max":0.5516666666666667}
+✖ high-speed reversal does not flip facing back and forth or continually restart the wingover (2.842466ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.770821
+
+✖ failing tests:
+
+test at delivery4/wingover-reversal.test.mjs:28:1
+✖ high-speed reversal does not flip facing back and forth or continually restart the wingover (2.842466ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  29 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/1c4b4778d1fc/delivery4/wingover-reversal.test.mjs:32:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 29,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
