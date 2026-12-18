@@ -70,6 +70,7 @@ export function installEvaluationPanel(panel,host){
    await host.loadProvenance();
    host.setAudioPreferences(benchmarkMix);
    audio=host.recordAudio();
+   await audio?.resume();
    if(boot?.finish){
     const clip=await boot.finish();
     if(clip.blob.size){

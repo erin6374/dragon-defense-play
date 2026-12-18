@@ -34,6 +34,13 @@ const MIME = {
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://127.0.0.1');
+    if (req.method==='POST'&&u.pathname==='/__qa_upload'&&u.searchParams.get('name')==='e08-17wave-cumulative.webm') {
+      const output=fsSync.createWriteStream(path.join(outDir,'e08-17wave-cumulative.webm'));
+      const {pipeline}=await import('node:stream/promises');
+      await pipeline(req,output);
+      res.writeHead(204).end();
+      return;
+    }
     if (u.pathname === '/__qa_upload' || u.pathname === '/__game_telemetry' || u.pathname === '/favicon.ico') {
       req.resume();
       res.writeHead(204).end();
@@ -58,9 +65,10 @@ const baseUrl = `http://127.0.0.1:${server.address().port}/`;
 
 const edgePath = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const browser = await chromium.launch({
-  executablePath: edgePath,
+  executablePath: process.env.CHROMIUM_EXECUTABLE||edgePath,
   headless: true,
-  args: ['--headless=new', '--enable-webgl', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=d3d11']
+  args: process.env.CHROMIUM_EXECUTABLE?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:
+    ['--headless=new', '--enable-webgl', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=d3d11']
 });
 
 const REPORT = {
@@ -70,7 +78,7 @@ const REPORT = {
   errors: [],
   rubbleUtilities: {},
   narrative17: {},
-  cumulativeVideo: { file: 'e08-17wave-cumulative.webm', chapters: [] }
+  cumulativeVideo: {file:'e08-17wave-cumulative.webm',scope:'Sampled QA wave starts and held-finale negative control',chapters:[]}
 };
 
 async function openGamePage(ctx, query) {
@@ -82,6 +90,7 @@ async function openGamePage(ctx, query) {
   return page;
 }
 
+let recordingPage=null;
 try {
   // 1. MATCHED UTILITY + RUBBLE COMPARISON (Utility Hazards OFF vs ON + Multi-Building Rubble Persistence)
   {
@@ -217,15 +226,14 @@ try {
       serviceWorkers: 'block'
     });
     const page = await openGamePage(ctxVid, '?qa=1&benchmark=1&fps=0&graphics=balanced');
-    await page.evaluate(() => {
-      const canvas = window.__DD_RENDERER.domElement;
-      const stream = canvas.captureStream(30);
-      const chunks = [];
-      const rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm', videoBitsPerSecond: 3500000 });
-      rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-      window.__E08_REC = { rec, chunks, stop() { return new Promise(resolve => { rec.onstop = async () => { const blob = new Blob(chunks, { type: 'video/webm' }); const ab = await blob.arrayBuffer(); const bytes = new Uint8Array(ab); let bin = ''; const step = 0x8000; for (let i = 0; i < bytes.length; i += step) bin += String.fromCharCode(...bytes.subarray(i, i + step)); resolve(btoa(bin)); }; rec.stop(); }); } };
-      rec.start(250);
+    await page.locator('#start').click({noWaitAfter:true});
+    REPORT.cumulativeVideo.capture=await page.evaluate(async()=>{
+      const q=window.__DD_QA;
+      q.setMusicMuted(false);q.setSfxMuted(false);window.__DD_AUDIO.setMuted(false);
+      return window.__DD_BENCHMARK.videoStart('e08-17wave-cumulative.webm',{fps:30});
     });
+    recordingPage=page;
+    assert.equal(REPORT.cumulativeVideo.capture.audioAttached,true);
     const t0 = Date.now();
     const sec = () => +((Date.now() - t0) / 1000).toFixed(2);
 
@@ -278,8 +286,6 @@ try {
     // Ch 1 (Wave 1): First Contact - zero auto-tutorial, first meteor splits, zero police/drones/evac/military
     await pushChapter(1, 1, w => {
       const q = window.__DD_QA;
-      q.setMusicMuted(true);
-      q.setSfxMuted(true);
       q.start(w);
       q.closeCinematic?.();
       q.qaSettleAtmosphere();
@@ -343,7 +349,7 @@ try {
       return { gunships: q.gunships().active, military: q.militaryCounts().batteries };
     });
 
-    // Ch 5 (Wave 17): Finale Colossus + orbital + mega fire + victory text check
+    // Ch 5 (Wave 17): staged removal must leave the actual victory gate closed.
     const ch5 = await pushChapter(5, 17, w => {
       const q = window.__DD_QA;
       const startRes = q.start(w);
@@ -366,28 +372,38 @@ try {
       const toastText = document.getElementById('toast')?.textContent || '';
       const panelText = document.getElementById('panel')?.textContent || '';
       return {
-        satellitesTotal: orbitalBefore.totalSatellites,
+        satellitesTotal: orbitalBefore.objectives.satellites.total,
         bossMeteorsAtStart: sInit.counts.bossMeteors,
         hasPurplePowerup: hasPurple,
-        winShown: document.getElementById('overlay')?.style?.display === 'grid',
+        gate: q.progressionGate().gate,
+        winShown: Boolean(document.getElementById('ending-block')),
         noElonText: !/\belon\b/i.test(toastText + ' ' + panelText)
       };
     });
 
+    assert.equal(ch5.result.winShown,false,'Staged removal bypassed finale objectives');
     REPORT.narrative17 = { chaptersVerified: REPORT.cumulativeVideo.chapters.map(c => c.chapter), finale: ch5.result };
-    const b64Vid = await page.evaluate(() => window.__E08_REC.stop());
-    await page.screenshot({ path: path.join(outDir, 'ch5-finale-w17-victory.png') });
+    REPORT.cumulativeVideo.finalized=await page.evaluate(()=>window.__DD_BENCHMARK.videoStop());
+    recordingPage=null;
+    assert.equal(REPORT.cumulativeVideo.finalized.ok,true,REPORT.cumulativeVideo.finalized.error);
+    await page.screenshot({ path: path.join(outDir, 'ch5-finale-w17-held.png') });
     await ctxVid.close();
     const destVid = path.join(outDir, 'e08-17wave-cumulative.webm');
-    await fs.writeFile(destVid, Buffer.from(b64Vid, 'base64'));
     const stat = await fs.stat(destVid);
     REPORT.cumulativeVideo.sizeBytes = stat.size;
   }
 
+  if (REPORT.errors.length > 0) process.exitCode = 1;
+} catch(error) {
+  REPORT.errors.push(String(error));
+  process.exitCode=1;
+} finally {
+  if(recordingPage){
+    try{REPORT.cumulativeVideo.partial=await recordingPage.evaluate(()=>window.__DD_BENCHMARK.videoStop());}
+    catch(error){REPORT.errors.push('Partial recording export: '+String(error));}
+  }
   await fs.writeFile(path.join(outDir, 'e08-rubble-utilities-video-report.json'), JSON.stringify(REPORT, null, 2));
   console.log(JSON.stringify(REPORT, null, 2));
-  if (REPORT.errors.length > 0) process.exitCode = 1;
-} finally {
   await browser.close();
   server.close();
 }

@@ -861,6 +861,14 @@ export function createSoundEngine() {
     return {
       track: destination.stream.getAudioTracks()[0],
       state: () => ctx.state,
+      async resume() {
+        if (ctx.state !== 'suspended' || !userGestureUnlocked) return ctx.state === 'running';
+        let timer;
+        try {
+          await Promise.race([ctx.resume(), new Promise(resolve => { timer=setTimeout(resolve,2500); })]);
+        } finally { clearTimeout(timer); }
+        return ctx.state === 'running';
+      },
       async prepareCues() {
         await Promise.all(referenceCues.map(key => bufferLoads?.get(key)));
         const missing = referenceCues.filter(key => !buffers.has(key));

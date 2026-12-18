@@ -6,6 +6,8 @@ import {verifyRescueFrame} from './evaluation-rescue-trace.js';
 import {createFleetDefenseDriver} from './evaluation-fleet-defense.js';
 import {CAMERA_MODES,CAMERA_MODE_ORDER} from '../rendering/adaptive-camera.js';
 import {CAMPAIGN_LESSONS} from './campaign-onboarding.js';
+import {E08_TOTAL_WAVES,E08_FINALE_WAVE} from '../simulation/e08-campaign-schedule.js';
+import {ORDINARY_FIRE} from '../dragon/paulo-fire.js';
 
 const assert=(condition,message)=>{if(!condition)throw Error(message);};
 const element=id=>document.getElementById(id);
@@ -51,7 +53,7 @@ export function createEvaluationDrills(host){
   }));
   return true;
  }
- function aimAtMeteor(meteor,speed=64){
+ function aimAtMeteor(meteor,speed=ORDINARY_FIRE.speed){
   const point=camera.position.clone();
   return leadDefenseTarget(meteor,host.breathMuzzle(),camera.position,point,speed,speed===120?1.2:3.8)&&aim(point.toArray());
  }
@@ -98,12 +100,12 @@ export function createEvaluationDrills(host){
  }
 
  async function defendedFleet(wave,required,{show,mark,trace}){
-  const seed=wave===13?20261213:evaluationSeed;
-  reset(wave,wave===7?'easy':'normal',false,seed,true);
+  const seed=wave===12?20261213:evaluationSeed;
+  reset(wave,wave===10?'easy':'normal',false,seed,true);
   qa.patrolDiagnostic('block');
   const software=telemetry().provenance.renderer.software===true,fps=software?12:30;
   const driver=createFleetDefenseDriver({qa,camera,renderer,onAction:action=>trace('assistance',action)});
-  const dt=wave===13?.15:.18;
+  const dt=wave===12?.15:.18;
   let fleet=null,peak=0;
   try{
    mark('Wave '+wave+' · '+required+' passenger transports · assisted defense');
@@ -666,22 +668,22 @@ export function createEvaluationDrills(host){
    return {civilian:before,military:after};
   },
   async progression({show,mark,trace}){
-   reset(3);
+   reset(12);
    const samples=[];
    let last=null,hold=false,observedMeteor=false;
-   const wave3=()=>telemetry().waves.find(w=>w.wave===3)?.progression??telemetry().waves.at(-1)?.progression??null;
-   // Match the existing independent Wave 3 lifecycle regression: suppress only
+   const wave12=()=>telemetry().waves.find(w=>w.wave===12)?.progression??telemetry().waves.at(-1)?.progression??null;
+   // Match the existing independent Wave 12 lifecycle regression: suppress only
    // block defeat for this diagnostic, not damage, scheduling, or escort gates.
    // Ordinary no-assistance defeat is exercised by the separate balance matrix.
    qa.patrolDiagnostic('block');
    trace('assistance',{suppressedDefeat:'block',meteorDamage:true,escortCompletion:'production only'});
    try{
-    mark('Wave 3 warning and incoming entries · block defeat diagnostic');
+    mark('Wave 12 warning and incoming entries · block defeat diagnostic');
     const software=telemetry().provenance.renderer.software===true;
     await show(software?23:17,{dt:software?.30:.18,after:({index})=>{
      const state=qa.progressionGate(),snap=qa.snap();
      observedMeteor||=snap.meteors.some(m=>!m.grounded);
-     const genuineHold=snap.active&&snap.wave===3&&state.gate==='live-objects-or-escort'&&state.evacuationActive&&snap.campaign.remaining===0&&snap.campaign.between===0;
+     const genuineHold=snap.active&&snap.wave===12&&state.gate==='live-objects-or-escort'&&state.evacuationActive&&snap.campaign.remaining===0&&snap.campaign.between===0;
      if(index%3===0||last!==state.gate||genuineHold&&!hold){
       samples.push({...state,elapsed:snap.elapsed,between:snap.campaign.between,block:qa.stormState().patrol.health});
       trace('progression',samples.at(-1));
@@ -691,15 +693,15 @@ export function createEvaluationDrills(host){
       hold=true;
      }
      last=state.gate;
-    },until:()=>hold||!qa.snap().active||qa.snap().wave!==3});
-    assert(samples.some(s=>s.gate==='entries'),'No Wave 3 entries observed');
-    assert(hold&&samples.some(s=>s.gate==='live-objects-or-escort'&&s.evacuationActive&&s.between===0),'No real Wave 3 evacuation hold observed');
+    },until:()=>hold||!qa.snap().active||qa.snap().wave!==12});
+    assert(samples.some(s=>s.gate==='entries'),'No Wave 12 entries observed');
+    assert(hold&&samples.some(s=>s.gate==='live-objects-or-escort'&&s.evacuationActive&&s.between===0),'No real Wave 12 evacuation hold observed');
     assert(observedMeteor,'No live barrage observed');
-    return {samples,intervals:wave3(),assistance:'block defeat suppressed only; damage and escort gates live'};
+    return {samples,intervals:wave12(),assistance:'block defeat suppressed only; damage and escort gates live'};
    }finally{qa.patrolDiagnostic(false);}
   },
   async rescue({show,mark,trace}){
-   reset(7,'easy');
+   reset(9,'easy',false);
    const samples=[],phases=new Set(),escortTracks=new Map();
    let measuredEscortSteps=0;
    let crewId=null,previous=null,nextPower=0;
@@ -725,7 +727,7 @@ export function createEvaluationDrills(host){
        threats.sort((a,b)=>risk(a)-risk(b));
        for(const m of threats){
         if(m.y<chopperPos[1]-2)continue;
-        if(aimAtMeteor(m,phase==='escort'?120:64)){tap('Space');break;}
+        if(aimAtMeteor(m,phase==='escort'?120:ORDINARY_FIRE.speed)){tap('Space');break;}
        }
       }
      }else if(departure.active)release();
@@ -778,13 +780,13 @@ export function createEvaluationDrills(host){
    const results=[];
    const advance=(seconds,options={})=>show(seconds/(.40*fps),{dt:.40,...options});
    const skipLesson=()=>{if(qa.campaignLesson().current)tap('Enter');};
-   for(const [wave,required,supportCount] of [[7,2,1],[9,3,1],[13,6,3]]){
-    reset(wave,wave===13?'normal':'easy',false);
+   for(const [wave,required,supportCount] of [[10,2,1],[11,3,1],[12,4,2]]){
+    reset(wave,wave===12?'normal':'easy',false);
     // This is an explicit lifecycle diagnostic, not an unassisted survival
     // claim. Neither physical impact damage nor escort progression is bypassed.
     qa.patrolDiagnostic('block');
     let latest=null,activePeak=0,redSeen=false,targets=new Set(),staged=[],contacts=[],supportFramed=false;
-    const requiredPeak=wave===13?3:2;
+    const requiredPeak=wave===12?3:2;
     const snapshots=[];
     const capture=()=>{
      const stats=qa.evacuationStats().fleet;
@@ -824,7 +826,7 @@ export function createEvaluationDrills(host){
        unwrap(qa.move(red.chopperPos[0],Math.max(14,red.chopperPos[1]+7)));supportFramed=true;
        mark('Red firefighting helicopter · live aircraft in normal view');
       }
-      if(wave!==9||activePeak<requiredPeak)return;
+      if(wave!==11||activePeak<requiredPeak)return;
       for(const role of ['evacuation','support']){
        if(staged.some(a=>a.role===role))continue;
        const actor=actors.find(a=>a.role===role&&a.phase==='escort');
@@ -836,13 +838,13 @@ export function createEvaluationDrills(host){
         break;
        }
       }
-     },after:capture,until:()=>latest?.release&&activePeak>=requiredPeak&&redSeen&&(wave!==9||contacts.some(c=>c.role==='support')&&contacts.some(c=>c.role==='evacuation'))&&targets.size>0});
+     },after:capture,until:()=>latest?.release&&activePeak>=requiredPeak&&redSeen&&(wave!==11||contacts.some(c=>c.role==='support')&&contacts.some(c=>c.role==='evacuation'))&&targets.size>0});
      assert(activePeak>=requiredPeak&&redSeen&&targets.size>0,'Missing actual fleet concurrency, red support or escort speed evidence');
      const launched=latest?.release,formation=latest?.aircraft.filter(a=>launched?.ids.includes(a.id));
      assert(launched&&formation.length>=2&&new Set(formation.map(a=>a.flight.takeoffAt)).size===1&&
       formation.every(a=>a.flight.pickupCompleted&&a.flight.direction===launched.direction),'No synchronized passenger fleet');
      assert(new Set(formation.map(a=>a.flight.departureZ)).size===formation.length,'Departure lanes overlap');
-     if(wave===9){
+     if(wave===11){
       assert(contacts.some(c=>c.role==='evacuation'&&c.impact.fatal)&&contacts.some(c=>c.role==='support'&&c.impact.fatal),'Missing two fatal physical contact outcomes');
       assert(new Set(contacts.filter(c=>c.impact.fatal).map(c=>c.impact.mode)).size>=2,'Crash outcomes not differentiated');
       mark('Actual damaged descent and wreck contact');
@@ -853,12 +855,12 @@ export function createEvaluationDrills(host){
     }finally{qa.patrolDiagnostic(false);release();}
    }
    assert(results.every((row,index)=>index===0||row.latest.release.span>results[index-1].latest.release.span),'The defended area did not widen');
-   return {results,assistance:'Easy W7 and W9, Normal W13; block defeat suppressed for observation; player inspection positions and two moving-rock fixtures disclosed; production aircraft flight, contacts and wrecks unchanged'};
+   return {results,assistance:'Easy W10 and W11, Normal W12; block defeat suppressed for observation; player inspection positions and two moving-rock fixtures disclosed; production aircraft flight, contacts and wrecks unchanged'};
   },
-  'rescue-success':context=>defendedFleet(7,2,context),
-  'rescue-wide':context=>defendedFleet(13,6,context),
+  'rescue-success':context=>defendedFleet(10,2,context),
+  'rescue-wide':context=>defendedFleet(12,4,context),
   async 'rescue-failure'({show,mark}){
-   reset(7);qa.startSecondaryEscort();
+   reset(9,'easy',false);
    await show(25,{until:()=>qa.evacuationStats().phase==='escort'});
    assert(qa.triggerChopperCrash(),'The transport did not reach escort for the crash fixture');
    mark('Crash trajectory, contact and evacuation');await show(6.5);
@@ -870,7 +872,7 @@ export function createEvaluationDrills(host){
   async campaign({show,mark}){
    reset(1);
    const waves=[1],boundaries=new Set(qa.campaignBoundaries().map(item=>item.start-1));
-   for(let wave=1;wave<15;wave++){
+   for(let wave=1;wave<E08_TOTAL_WAVES;wave++){
     const end=boundaries.has(wave);
     mark('Campaign transition '+wave+' to '+(wave+1));
     host.finishWave();
@@ -887,10 +889,28 @@ export function createEvaluationDrills(host){
    return {waves};
   },
   async finale({show,mark,trace}){
-   reset(15,'normal',false,evaluationSeed,true);
-   qa.clearMeteors();unwrap(qa.activatePowerup('mega_fire_breath'));
-   const satellites=window.__DD_ORBITAL_THEATER.satellites;
-   assert(satellites.length===12,'Unexpected satellite array');
+   reset(E08_FINALE_WAVE,'normal',false,evaluationSeed,true);
+   const {satellites,orbitalCraft}=window.__DD_ORBITAL_THEATER;
+   assert(satellites.length===12&&orbitalCraft.length===4,'Unexpected orbital roster');
+   const fps=telemetry().provenance.renderer.software===true?12:30;
+   let previousTarget=null;
+   mark('Intercept the central Colossus and its armada');
+   unwrap(qa.activatePowerup('mega_fire_breath'));
+   await show(42/(fps*.12),{dt:.12,before:()=>{
+    const state=qa.snap();
+    const targets=state.meteors.filter(m=>m.boss&&!m.grounded&&m.hp>0);
+    const target=targets.find(m=>m.finaleId==='central-colossus')??targets[0];
+    if(!target||!state.active)return;
+    if(target.id!==previousTarget||Math.abs(target.y-state.dragon.y)>46){
+     unwrap(qa.rescueDefenseView(target.x-12,Math.max(18,target.y-27)));previousTarget=target.id;
+    }
+    const speed=state.elapsed<15?120:ORDINARY_FIRE.speed;
+    if(aimAtMeteor(target,speed))tap('Space');
+   },until:()=>qa.snap().encounterGates.bossDefeated||!qa.snap().active});
+   const armada=qa.orbitalStats().objectives;
+   assert(armada.armada.resolved===5&&armada.targets.find(target=>target.id==='central-colossus')?.outcome.player,
+    'The central Colossus and armada did not resolve through real contacts');
+   trace('armada',armada);
    const impacts=[];
    for(const [index,satellite] of satellites.entries()){
     if(satellite.destroyed)continue;
@@ -916,7 +936,11 @@ export function createEvaluationDrills(host){
        future.y=satellite.baseY+Math.cos((elapsed+travel)*3.5+satellite.baseX)*14;
        travel=muzzle.distanceTo(future)/120;
       }
-      host.fireAt(future.x,future.y,future.z);
+      if(!aim(p.toArray()))return;
+      // Use the depth picked by the normal orbital crosshair when the
+      // projected lead falls beyond the currently visible target.
+      if(p.distanceTo(future)<7)aim(future.toArray());
+      tap('Space');
      }});
      const attemptResult={index,attempt,start:hp,end:satellite.hp,elapsed:qa.snap().elapsed};
      if(satellite.hp<hp)impacts.push(attemptResult);
@@ -924,20 +948,33 @@ export function createEvaluationDrills(host){
     }
     assert(satellite.destroyed,'Satellite '+(index+1)+' survived all aimed attack runs with '+satellite.hp+' HP');
    }
+   for(const craft of orbitalCraft){
+    mark('Intercept '+craft.id);
+    for(let attempt=0;attempt<6&&!craft.destroyed&&qa.snap().active;attempt++){
+     const p=craft.root.position;
+     unwrap(qa.rescueDefenseView(p.x-18,p.y-6));
+     unwrap(qa.activatePowerup('mega_fire_breath'));
+     await show(.55,{dt:.10,until:()=>craft.destroyed||!qa.snap().active,before:()=>{
+      if(aim(craft.root.position.toArray()))tap('Space');
+     }});
+    }
+    assert(craft.destroyed,craft.id+' survived the aimed projectile passes');
+   }
    mark('Airborne threat retirement and victory');
-   const fps=telemetry().provenance.renderer.software===true?12:30;
    // Titan ejecta enter at the world ceiling. Some have a real flight time
    // around thirty seconds, so a capture frame rate must not set the clock.
    await show(48/(fps*.32),{dt:.32,until:()=>Boolean(element('ending-block'))||!qa.snap().active,
     after:()=>trace('finale-drain',qa.progressionGate())});
    const gate=qa.progressionGate();
    trace('finale-gate',gate);
-   assert(satellites.every(s=>s.destroyed)&&element('ending-block'),'Satellite victory did not trigger: '+JSON.stringify(gate));
+   const objectives=qa.orbitalStats().objectives;
+   assert(objectives.targets.every(target=>target.outcome&&(!target.requiresPlayer||target.outcome.player))&&element('ending-block'),
+    'Victory did not follow the complete player-attributed finale: '+JSON.stringify(gate));
    const chapter=qa.guardianEvidence().chapters.at(-1);
    assert(chapter?.chapter===5,'Guardian campaign did not record The Final Storm as complete');
    button('ending-block');await show(1.3,{dt:0});
    assert(/ACCOUNTABILITY VICTORY/i.test(element('panel')?.textContent??''),'Ending did not open');
-   return {satellites:satellites.map(s=>s.destroyed),impacts,gate,chapter,outcome:telemetry().provenance.outcome};
+   return {objectives,impacts,gate,chapter,outcome:telemetry().provenance.outcome};
   },
   async audio({show,mark,trace,audio,recordingMs}){
    reset(1);await show(.5);
