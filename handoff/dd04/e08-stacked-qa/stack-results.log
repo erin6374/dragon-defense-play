@@ -1,0 +1,83 @@
+v24.24.0
+stack/src/simulation/dd04/meteor-contact-transaction.js 6801abefa629876def722a4f2072f256458304dd
+stack/src/game.js 64e324dd50cc61eb707499ea0934cfc2369e8705
+stack/src/game.js 39e44753e97b0cbd91088e8d647f4cc80e8776ab
+stack/src/game.js 565cf9e434543dafa4c00ec1d1086b3cd6e07356
+stack/src/simulation/guardian-campaign.js e222c02154eca11f26e790c0bb98586d0a11f978
+stack/src/game.js f614fdc0e67bf2bdbea4a641b83409a3f5b47c8a
+stack/src/simulation/police-drones.js 0da439c38ec74b9d93b737986b3df7a8779c8782
+✔ capacity exhaustion: ninth independent retirement frees slots; no blocked child or parent is deleted (2.453616ms)
+✔ same-parent contacts never overtake; independent later contact can progress (0.317208ms)
+✔ reset clears rotation and preserves exact once identity (0.302747ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8.838846
+336u fragment descent seconds (gravity only): 8.992
+✔ military terminal split at low or upward parent velocity gives physically descending children (1.776366ms)
+✔ retained barrage contact uses sampled velocity, not live velocity at later admission (0.479072ms)
+✔ all three boss thresholds retain eight deterministic descending children with real ancestry (0.719404ms)
+✔ ground terminal contact still retires without artificial aerial child generation (0.115353ms)
+✔ ordinary fragment trajectory under actual host gravity reaches ground, without ttl removal (3.526583ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12.062451
+[{"style":"stationary","seed":8301,"travel":0,"kineticHits":0,"chargeEarned":63,"spent":48,"remaining":15},{"style":"mixed","seed":8301,"travel":1321.64,"kineticHits":4,"chargeEarned":79,"spent":72,"remaining":7},{"style":"active","seed":8301,"travel":1345.58,"kineticHits":7,"chargeEarned":91,"spent":72,"remaining":19}]
+✔ contact bonus exactly once, restricted to actual interception awards and capped (1.018575ms)
+✔ host no longer applies involuntary hover drift and captures movement before delayed retirement (0.449117ms)
+✔ matched seed equal intervention schedule: mobile reward not a stationary penalty (18.357886ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26.289995
+{"profile":"assisted","flips":1,"restarts":1,"facing":-1,"finalVx":-36,"remaining":0,"max":0.5516666666666667}
+{"profile":"momentum","flips":1,"restarts":1,"facing":-1,"finalVx":-17.383333333333365,"remaining":0,"max":0.5516666666666667}
+{"profile":"classic","flips":1,"restarts":1,"facing":-1,"finalVx":-22,"remaining":0,"max":0.5516666666666667}
+✔ high-speed reversal does not flip facing back and forth or continually restart the wingover (2.660498ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8.209848
+[{"id":1,"t":0.65},{"id":2,"t":2.45},{"id":3,"t":4.25},{"id":4,"t":6.05},{"id":1,"t":7.85},{"id":2,"t":9.65}]
+✔ four simultaneously charging drones stagger damage and all get a turn (2.684584ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8.385584
+✔ refuses absent coverage and unqualified source-only report (1.104464ms)
+✔ software renderer cannot be passed off with three nominal card tier labels (0.457249ms)
+✔ partial campaign and false light/audio pass rejected (0.191289ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126.965738
+f614fdc0e67bf2bdbea4a641b83409a3f5b47c8a
+6801abefa629876def722a4f2072f256458304dd
+e222c02154eca11f26e790c0bb98586d0a11f978
+0da439c38ec74b9d93b737986b3df7a8779c8782
+STACK_ACCEPTANCE_EXIT=0
