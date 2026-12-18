@@ -11,7 +11,7 @@ export function createWorldStorm(THREE, scene) {
   const layers = stormCloudHeights.map((height, index) => {
     const wakes = Array.from({length:wakeCount}, () => new THREE.Vector4(0, 0, 0, 0));
     const uniforms = {
-      density:{value:0}, time:{value:0}, band:{value:index}, wakes:{value:wakes}
+      density:{value:0}, darkness:{value:0}, time:{value:0}, band:{value:index}, wakes:{value:wakes}
     };
     const material = new THREE.ShaderMaterial({
       uniforms, transparent:true, depthWrite:false, side:THREE.DoubleSide,
@@ -21,7 +21,7 @@ export function createWorldStorm(THREE, scene) {
           mapXZ = world.xz;
           gl_Position = projectionMatrix * viewMatrix * world;
         }`,
-      fragmentShader:`uniform float density, time, band;
+      fragmentShader:`uniform float density, darkness, time, band;
         uniform vec4 wakes[${wakeCount}];
         varying vec2 mapXZ;
         float hash(vec2 p) {
@@ -54,6 +54,7 @@ export function createWorldStorm(THREE, scene) {
           }
           float edge=1.-smoothstep(.72,1.,max(abs(mapXZ.x/1130.),abs((mapXZ.y+200.)/750.)));
           vec3 shade = mix(vec3(.25,.31,.38),vec3(.69,.75,.81),field);
+          shade = mix(shade,shade*vec3(.29,.36,.48),darkness);
           shade += vec3(.94,.48,.16)*light*.88 + vec3(.32,.38,.44)*wisp*.32;
           float opacity = min(.78,(cloud*.69+wisp*.23)*density*edge);
           if(opacity < .012) discard;
@@ -72,12 +73,19 @@ export function createWorldStorm(THREE, scene) {
 
   let intensity = 0, time = 0, crossings = 0, last = null;
   return {
-    update(dt, enabled, quality) {
-      intensity = enabled ? Math.min(1,intensity+dt*1.7) : Math.max(0,intensity-dt);
+    setIntensity(target) {
+      intensity = Number.isFinite(target)?Math.max(0,Math.min(1,target)):0;
+    },
+    update(dt, enabled, quality, target=1, darkness=0) {
+      const goal=enabled?Math.max(0,Math.min(1,Number.isFinite(target)?target:1)):0;
+      const safeDt=Number.isFinite(dt)?Math.max(0,dt):0;
+      intensity += (goal-intensity)*(1-Math.exp(-safeDt*.75));
+      if(Math.abs(goal-intensity)<.001)intensity=goal;
       time += dt;
       for (const [index,layer] of layers.entries()) {
         layer.mesh.visible = intensity > .01 && (quality !== 'mobile' || index !== 1);
         layer.uniforms.density.value = intensity;
+        layer.uniforms.darkness.value = Math.max(0,Math.min(1,darkness));
         layer.uniforms.time.value = time;
         for (const wake of layer.wakes) wake.w = Math.max(0,wake.w-dt/wakeLifetime);
       }
@@ -99,9 +107,11 @@ export function createWorldStorm(THREE, scene) {
     reset() {
       intensity = 0;
       crossings = 0;
+      time = 0;
       last = null;
       for (const layer of layers) {
         layer.mesh.visible = false;
+        layer.next = 0;
         for (const wake of layer.wakes) wake.w = 0;
       }
     },
