@@ -204,12 +204,12 @@ function dustMap(){
  ctx.fillStyle=fade;ctx.fillRect(0,0,64,64);
  return new T.CanvasTexture(canvas);
 }
-export function setup(profile, version) {
+export function setup(profile, version, {width=810,height=540}={}) {
  const spec=ARCHITECTURE[profile],isV3=version!=='v2';
  const rnd=rubbleRandom(3500);
  Math.random=rnd;
  const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
- renderer.setSize(810,540);
+ renderer.setSize(width,height);
  renderer.toneMapping=T.NeutralToneMapping;
  document.body.appendChild(renderer.domElement);
  const camera=new T.PerspectiveCamera(43,1.5,.09,240), scene=new T.Scene();

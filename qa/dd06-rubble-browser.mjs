@@ -13,6 +13,7 @@ const refinement=process.env.DD06_GEM09==='1';
 const native=process.env.DD06_NATIVE_GPU==='1';
 const stressOnly=process.env.DD06_STRESS_ONLY==='1';
 const pair=refinement?['published','refined']:['v2','v3'];
+const dimensions=refinement?{width:1290,height:860}:{width:810,height:540};
 const publishedFiles=new Map();
 if(refinement)for(const path of ['rendering/rubble-realism.js','rendering/structural-city.js','rendering/viewer-city-models.js',
  'rendering/parcel-damage-mask.js','simulation/rubble-material-ledger.js']){
@@ -33,14 +34,14 @@ const fixture=readFileSync('qa/dd06-rubble-scene.mjs','utf8');
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,
  args:[...(native?['--use-angle=d3d11','--disable-software-rasterizer']:
   ['--enable-unsafe-swiftshader','--use-angle=swiftshader']),'--disable-background-timer-throttling']});
-const report={source,prior:refinement?published:prior,base,pair,browser:browser.version(),
+const report={source,prior:refinement?published:prior,base,pair,dimensions,browser:browser.version(),
  mode:'Scripted generic component replays at fixed 60 Hz on the pinned Antigravity archive. '+(native?'Native ANGLE D3D11.':'Chromium SwiftShader.'),
  captures:[],cases:{},stress:{},settlement:{}};
 mkdirSync(out,{recursive:true});
 const errors=[];
 const images=new Set();
 try{
- const page=await browser.newPage({viewport:{width:810,height:540}});
+ const page=await browser.newPage({viewport:dimensions});
  page.on('pageerror',e=>errors.push(String(e)));
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  await page.route('**/*',async route=>{
@@ -70,11 +71,11 @@ try{
   version==='published'?'/published/qa/dd06-rubble-scene.mjs':'/qa/dd06-rubble-scene.mjs';
  async function open(profile,version){
   await page.goto('http://dd06.test/');
-  return page.evaluate(async ({profile,version,path})=>{
-   window.replay=(await import(path)).setup(profile,version);
+  return page.evaluate(async ({profile,version,path,dimensions})=>{
+   window.replay=(await import(path)).setup(profile,version,dimensions);
    const gl=window.replay.renderer.getContext(), extension=gl.getExtension('WEBGL_debug_renderer_info');
    return extension?gl.getParameter(extension.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
-  },{profile,version,path:moduleFor(version)});
+  },{profile,version,path:moduleFor(version),dimensions});
  }
  async function capture(image){
   await page.screenshot({path:resolve(out,image),type:'jpeg',quality:87});
@@ -174,17 +175,17 @@ try{
   console.log('Stress',version,r);
  }
  await page.goto('http://dd06.test/');
- report.decoded=await page.evaluate(async files=>{
+ report.decoded=await page.evaluate(async ({files,width,height})=>{
   let decoded=0;
   for(const file of files){
    const img=new Image();
    img.src='/render/'+file;
    await img.decode();
-   if(img.naturalWidth!==810||img.naturalHeight!==540)throw Error('Unexpected capture dimensions '+file);
+   if(img.naturalWidth!==width||img.naturalHeight!==height)throw Error('Unexpected capture dimensions '+file);
    decoded++;
   }
   return decoded;
- },report.captures);
+ },{files:report.captures,...dimensions});
  assert.equal(report.decoded,report.captures.length);
  assert.deepEqual(errors,[]);
  writeFileSync(resolve(out,'report.json'),JSON.stringify(report,null,2)+'\n');

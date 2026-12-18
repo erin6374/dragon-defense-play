@@ -9,6 +9,7 @@ const [beforeVersion,afterVersion]=pair;
 const refined=afterVersion==='refined';
 const versionNames=refined?['Published V3','Refined V3']:['V2','V3'];
 const handoff=refined?'DD06-GEM09-HANDOFF.md':'DD06-RUBBLE-HANDOFF.md';
+const {width,height}=report.dimensions??{width:810,height:540};
 const names={rowhouse:'Brick rowhouse',masonry:'Commercial masonry',timber:'Timber workshop',concrete:'Concrete office',steel:'Steel-frame loft',institutional:'Institutional hall'};
 const stages=[['intact','Intact'],['75','75%'],['50','50%'],['25','25%'],['19','Collapse triggered at 19%'],['settled','Settled'],['repaired','Repaired']];
 const formats={ground:'Street level',elevated:'Elevated',detail:'Close-up'};
@@ -17,7 +18,7 @@ const pathFor=(profile,version,stage,view)=>[profile,version,stage,view].join('-
 function frame(profile,version,stage,view,label){
  const path=pathFor(profile,version,stage,view);
  assert.ok(images.has(path),path);
- return `<figure><a href="${path}"><img src="${path}" width="810" height="540" loading="lazy" alt="${names[profile]}, ${label}"></a><figcaption>${label}</figcaption></figure>`;
+ return `<figure><a href="${path}"><img src="${path}" width="${width}" height="${height}" loading="lazy" alt="${names[profile]}, ${label}"></a><figcaption>${label}</figcaption></figure>`;
 }
 const labels={...formats,breach:'Breach close-up','night-breach':'Night breach','night-detail':'Night close-up',opposite:'Opposite side'};
 const compare=(p,stage,view)=>`<div class="comparison">${pair.map((ver,i)=>frame(p,ver,stage,view,versionNames[i]+' · '+labels[view])).join('')}</div>`;
