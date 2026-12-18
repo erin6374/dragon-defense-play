@@ -150,7 +150,12 @@ export function createRescueFleet({makeActor,plan,onComplete=()=>{},onEvent=()=>
   aborted:transports.filter(r=>r.outcome==='aborted').length,
   supportEscaped:records.filter(r=>r.spec.role==='support'&&r.outcome==='escaped').length,
   supportCrashed:records.filter(r=>r.spec.role==='support'&&r.outcome==='crashed').length};}
- return {start,update,observePlayerView,reset,snapshot,isActive:()=>started&&!completed,
+ function requiredProgress(){
+  let escaped=0,retired=0;
+  for(const r of transports){if(r.outcome==='escaped')escaped++;if(r.state==='retired'&&r.outcome)retired++;}
+  return {required:transports.length,escaped,retired,completed,started};
+ }
+ return {start,update,observePlayerView,reset,snapshot,requiredProgress,isActive:()=>started&&!completed,
   actorFor:id=>records.find(r=>r.spec.id===id)?.actor??null,
   activeActors:()=>records.filter(r=>r.state==='live').map(r=>({spec:r.spec,actor:r.actor})),
   focus:()=>records.find(r=>r.state==='live'&&r.spec.role==='evacuation')?.actor??records.find(r=>r.actor&&r.spec.role==='evacuation')?.actor??null};
