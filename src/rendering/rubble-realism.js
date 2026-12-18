@@ -73,15 +73,17 @@ function makeBatch(THREE) {
       bounds.expandByPoint(point.fromArray(vertex));
     }
   }
-  function geometry() {
+  function* geometry() {
     const g = new THREE.BufferGeometry();
     for(const [i,name] of ['position','color','normal','aggregate'].entries()){
       const size=sizes[i], data=new Float32Array(count*size);
       for(const [j,p] of pages.entries()){
         const start=j*pageSize*size;
         data.set(p[i].subarray(0,Math.min(p[i].length,data.length-start)),start);
+        if(j%8===7)yield;
       }
       g.setAttribute(name,new THREE.BufferAttribute(data,size));
+      yield;
     }
     g.boundingBox=bounds;
     g.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere());
@@ -166,11 +168,11 @@ function* drawRemnants(THREE,batch,owner,ledger,distant=false) {
 
 function clast(THREE, batch, x, y, z, size, material, tier, random, direction, distant=false) {
   const plank = material === 'wood' || material === 'steel';
-  const flake = material === 'roof' || material === 'plaster' || (material === 'concrete' && random() < .69);
+  const flake = material === 'glass' || material === 'roof' || material === 'plaster' || (material === 'concrete' && random() < .69);
   const family = distant || tier === 2 ? grit : plank || material === 'brick' && random() < .64 ? splinters : fragments;
   const shape = family[Math.floor(random() * family.length)];
   const ratios = plank && tier !== 2 ? [1.85 + random() * 1.9, .24, .56] :
-    flake ? [1.24 + random() * .65, .21 + random() * .17, 1.23] :
+    flake ? [1.24 + random() * .65, material==='glass'?.065:.14 + random() * .22, .88+random()*.65] :
     [.92 + random() * .70, .48 + random() * .48, .72 + random() * .30];
   const stretch = size / Math.cbrt(ratios[0] * ratios[1] * ratios[2]);
   const sx = ratios[0] * stretch, sy = ratios[1] * stretch, sz = ratios[2] * stretch;
@@ -180,9 +182,17 @@ function clast(THREE, batch, x, y, z, size, material, tier, random, direction, d
   const color = new THREE.Color();
   const palette = RUBBLE_MATERIALS[material];
   const tone = .84 + random() * .37;
+  // Grounding is a rigid vertical translation, never per-vertex clipping.
+  // A conservative member allowance covers protruding beams/reinforcement.
+  let low=Infinity;
+  for(const [vx,vy,vz] of shape.points){
+    v.set(vx*sx,vy*sy,vz*sz).applyQuaternion(q);low=Math.min(low,v.y);
+  }
+  const bottom=Math.max(.018,y-(tier===0?size*.15:size*.07));
+  const lift=Math.max(y+sy*(tier===0?.22:.30),bottom-low);
   const transform=([vx,vy,vz])=>{
     v.set(vx*sx,vy*sy,vz*sz).applyQuaternion(q);
-    return [v.x+x,v.y+y+sy*(tier===0?.22:.30),v.z+z];
+    return [v.x+x,v.y+lift,v.z+z];
   };
   // Represent some coarse samples with recognizable silhouettes. Their
   // trim and reinforcement use the sample's existing material allocation.
@@ -230,30 +240,45 @@ function clast(THREE, batch, x, y, z, size, material, tier, random, direction, d
   }
 }
 
-function samples(ledger, tier, groups, limit=LIMITS[tier]) {
+// Highest marginal allocation first: an unchanged cell retains its ranked
+// samples when a separate cell gains volume, except at the shared detail cap.
+// The aggregate bed carries the complete volume; visual clasts are accents.
+function* samples(ledger, tier, groups, limit=LIMITS[tier]) {
   const fraction = material => material === 'glass' ? [0, .2, .8][tier] :
     [ledger.profile.tiers[0], ledger.profile.tiers[1], 1 - ledger.profile.tiers[0] - ledger.profile.tiers[1]][tier];
   let total = 0;
-  const fields = [];
-  for (const cell of groups) {
-    for (const [material, solid] of [...cell.materials.entries()].sort(([a], [b]) => a.localeCompare(b))) {
-      const volume = solid * fraction(material);
-      if (volume <= 0) continue;
-      total += volume;
-      fields.push({cell, material, end: total});
-    }
+  const heap = [];
+  const higher=(a,b)=>a.volume/(a.rank+.5)>b.volume/(b.rank+.5);
+  function push(field){
+    let i=heap.length;heap.push(field);
+    while(i){const parent=(i-1)>>1;if(!higher(heap[i],heap[parent]))break;
+      [heap[i],heap[parent]]=[heap[parent],heap[i]];i=parent;}
   }
-  const count = Math.min(limit, Math.ceil(total / targetVolume[tier]));
-  const pieces = [];
-  let index = 0;
-  const ranks = new Map();
-  for (let i = 0; i < count; i++) {
-    while (fields[index].end < total * (i + .5) / count) index++;
-    const field = fields[index];
-    const key = field.cell.key + ':' + field.material;
-    const rank = ranks.get(key) ?? 0;
-    ranks.set(key, rank + 1);
-    pieces.push({...field, size: Math.cbrt(Math.min(total / count, targetVolume[tier] * 4) * 1.1), rank});
+  function pop(){
+    const top=heap[0],tail=heap.pop();
+    if(heap.length){heap[0]=tail;let i=0;
+      for(;;){const l=i*2+1,r=l+1;if(l>=heap.length)break;
+        const best=r<heap.length&&higher(heap[r],heap[l])?r:l;
+        if(!higher(heap[best],heap[i]))break;
+        [heap[best],heap[i]]=[heap[i],heap[best]];i=best;}}
+    return top;
+  }
+  for(const [index,cell] of groups.entries()){
+    for(const [material,solid] of cell.materials){
+      const volume=solid*fraction(material);
+      if(volume<=0)continue;
+      total+=volume;push({cell,material,volume,rank:0});
+    }
+    if(index%16===15)yield;
+  }
+  const count=Math.min(limit,Math.ceil(total/targetVolume[tier]));
+  const pieces=[];
+  for(let i=0;i<count;i++){
+    const field=pop();
+    const size=Math.cbrt(targetVolume[tier]*1.3);
+    pieces.push({...field,size});
+    push({...field,rank:field.rank+1});
+    if(i%48===47)yield;
   }
   return pieces;
 }
@@ -265,12 +290,13 @@ function* build(THREE, owner, ledger, cells) {
   const patches = new Map();
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
   for (const cell of cells) {
-    const cx = cell.x / cell.volume, cz = cell.z / cell.volume;
+    // Anchor lobes to stable cell coordinates instead of their changing centroid.
+    const cx = Number(cell.key.split(':')[0])*cellSize, cz = Number(cell.key.split(':')[1])*cellSize;
     const [ix, iz] = cell.key.split(':').map(Number);
     const rng = rubbleRandom(rubbleSeed(owner.id + '/' + cell.key));
     const rx = cellSize * (1.11 + rng() * .58);
     const rz = cellSize * (1.08 + rng() * .64);
-    const rise = Math.pow(cell.volume / (profile.compact * cellSize ** 2), .62) * .47;
+    const rise = cell.volume / (profile.compact * rx * rz);
     patches.set(cell.key, {cx, cz, rx, rz, rise, a: rng() * 6});
     minX = Math.min(minX, ix - 2); maxX = Math.max(maxX, ix + 2);
     minZ = Math.min(minZ, iz - 2); maxZ = Math.max(maxZ, iz + 2);
@@ -283,8 +309,12 @@ function* build(THREE, owner, ledger, cells) {
       if (!p) continue;
       const dx = (x - p.cx) / p.rx, dz = (z - p.cz) / p.rz;
       const r = Math.hypot(dx, dz);
-      const edge = .95 + .12 * Math.sin(Math.atan2(dz, dx) * 5 + p.a);
-      if (r < edge) y += p.rise * (.5 + .5*Math.cos(Math.PI*r/edge));
+      const angle=Math.atan2(dz,dx);
+      const edge=.91+.19*Math.sin(angle*3+p.a)+.11*Math.cos(angle*7-p.a);
+      if(r<edge){
+        const t=r/edge;
+        y+=p.rise*(1-t)**1.35*(.90+.16*Math.cos(angle*5+p.a)*t);
+      }
     }
     return y;
   }
@@ -296,14 +326,37 @@ function* build(THREE, owner, ledger, cells) {
    for (let x = minX * 4; x <= maxX * 4; x++) {
     const px = x * step, pz = z * step, y = height(px, pz);
     const rand = rubbleRandom(rubbleSeed(owner.id + '/bed/' + x + ':' + z));
-    const relief=Math.min(.16,y*.46)*(rand()-.5);
-    const point=[px+(rand()-.5)*step*.36,.017+y+relief,pz+(rand()-.5)*step*.36];
+    const relief=Math.min(.40,y*.60)*(rand()-.5);
+    const point=[px,.017+Math.max(0,y+relief),pz];
     const tone = new THREE.Color(profile.colors[0]).lerp(new THREE.Color(profile.colors[2]),rand() * .83);
     heights.set(x + ':' + z, {point,tone:tone.multiplyScalar(.67+rand()*.24+relief*1.15)});
    }
    if(z%3===0)yield;
   }
   const sample=(x,z)=>heights.get(x+':'+z);
+  // Integrate the same height-field triangles we submit (area × mean height).
+  // Normalize to the snapshot's displaced solid / packing volume. This is a
+  // bulk envelope, NOT a sum of overlapping decorative clast mesh volumes.
+  const solid=cells.reduce((sum,c)=>sum+c.volume,0);
+  const targetBulk=solid/profile.compact;
+  let rawBulk=0;
+  for(let z=minZ*4;z<maxZ*4;z++){
+    for(let x=minX*4;x<maxX*4;x++){
+      const a=sample(x,z),b=sample(x+1,z),c=sample(x,z+1),d=sample(x+1,z+1);
+      rawBulk+=step*step/6*(a.point[1]+2*b.point[1]+2*c.point[1]+d.point[1]-6*.017);
+    }
+    if(z%3===0)yield;
+  }
+  const scale=rawBulk>0?targetBulk/rawBulk:0;
+  let maxHeight=0;
+  for(let z=minZ*4;z<=maxZ*4;z++){
+    for(let x=minX*4;x<=maxX*4;x++){
+      const {point}=sample(x,z);point[1]=.017+(point[1]-.017)*scale;
+      maxHeight=Math.max(maxHeight,point[1]-.017);
+    }
+    if(z%4===0)yield;
+  }
+
   for (let z=minZ*4;z<=maxZ*4;z++) {
    for (let x=minX*4;x<=maxX*4;x++) {
     const vert=sample(x,z);
@@ -320,17 +373,18 @@ function* build(THREE, owner, ledger, cells) {
   }
   const direction = (rubbleSeed(owner.id) % 100) * .061;
   function* addClasts(target,tier,limit,distant=false) {
-    const pieces=samples(ledger,tier,cells,limit);
+    const pieces=yield* samples(ledger,tier,cells,limit);
     for (const [i,{cell, material, size, rank}] of pieces.entries()) {
       const rng = rubbleRandom(rubbleSeed(owner.id + '/' + cell.key + '/' + material + '/' + tier + '/' + rank));
       const theta = rng() * Math.PI * 2, radius = Math.sqrt(rng()) * cellSize * (tier === 2 ? 1.54 : 1.01);
-      const x = cell.x / cell.volume + Math.cos(theta) * radius;
-      const z = cell.z / cell.volume + Math.sin(theta) * radius;
-      const apparent=size*(tier===2?1.19:1)*(.46+rng()**.82*.96);
-      const base=distant?.85*surface(x,z):surface(x,z);
-      const seat=tier===2?.041:.025-apparent*.13;
+      const [ix,iz]=cell.key.split(':').map(Number);
+      const x = ix*cellSize + Math.cos(theta) * radius;
+      const z = iz*cellSize + Math.sin(theta) * radius;
+      const apparent=size*(tier===2?1.32:1)*(.40+rng()**1.2*1.52)*(distant?1.28:1);
+      const base=surface(x,z);
+      const seat=tier===2?.021:-apparent*.10;
       clast(THREE,target,x,base+seat,z,apparent,material,tier,rng,direction+theta*.28,distant);
-      if(i%20===19)yield;
+      if(i%6===5)yield;
     }
     return pieces.length;
   }
@@ -344,7 +398,7 @@ function* build(THREE, owner, ledger, cells) {
      for (let x = minX * 4; x < maxX * 4; x+=stride) {
       const a=sample(x,z),b=sample(x+stride,z),c=sample(x,z+stride),d=sample(x+stride,z+stride);
       for (const triangle of [[a, c, b], [b, c, d]]) {
-        if (triangle.every(v => v.point[1] < .042)) continue;
+        if (triangle.every(v => v.point[1] <= .017000001)) continue;
         target.triangle(...triangle.map(v=>v.point),triangle.map(v=>v.tone),triangle.map(v=>v.normal));
         triangles++;
       }
@@ -357,7 +411,11 @@ function* build(THREE, owner, ledger, cells) {
   yield* bed(far,2);
   yield* drawRemnants(THREE,batch,owner,ledger);
   yield* drawRemnants(THREE,far,owner,ledger,true);
-  return {main:batch.geometry(),fine:fine.geometry(),far:far.geometry(),counts,bedTriangles};
+  const main=yield* batch.geometry();
+  const detail=yield* fine.geometry();
+  const farGeometry=yield* far.geometry();
+  return {main,fine:detail,far:farGeometry,counts,bedTriangles,
+    envelope:{solid,targetBulk,bedBulk:rawBulk*scale,maxHeight}};
 }
 
 function aggregateMaterial(THREE) {
@@ -399,10 +457,10 @@ function aggregateMaterial(THREE) {
       vec3 q = rubblePosition * 1.2;
       float grit = dot(axis, vec3(texture2D(rubbleGrain,q.yz).g,
         texture2D(rubbleGrain,q.xz).g,texture2D(rubbleGrain,q.xy).g));
-      diffuseColor.rgb *= (0.55 + chips * 0.54) * mix(0.83 + grit * 0.23, 0.31 + grit * 0.97, rubbleAggregate);
+      diffuseColor.rgb *= (0.55 + chips * 0.54) * mix(0.72 + grit * 0.40, 0.20 + grit * 1.17, rubbleAggregate);
     `);
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-      float rubbleRelief=(grit*0.89+chips*0.11)*mix(0.006,0.023,rubbleAggregate);
+      float rubbleRelief=(grit*0.89+chips*0.11)*mix(0.010,0.034,rubbleAggregate);
       vec3 dPosX=dFdx(-vViewPosition),dPosY=dFdy(-vViewPosition);
       vec3 axisX=cross(dPosY,normal),axisY=cross(normal,dPosX);
       float det=dot(dPosX,axisX);
@@ -492,6 +550,7 @@ export function createRubbleRealism(THREE, scene, onPresented=()=>{}) {
         e.far.geometry=next.far;
       }
       e.metrics = {pieces: next.counts, bedTriangles: next.bedTriangles,
+        envelope:next.envelope,
         triangles: (next.main.attributes.position.count + next.fine.attributes.position.count) / 3,
         farTriangles:next.far.attributes.position.count/3,meshes:3};
       for(const p of pending){
