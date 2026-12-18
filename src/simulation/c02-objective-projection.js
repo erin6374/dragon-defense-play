@@ -1,5 +1,5 @@
 // G07 presentation projection over M01 and H01 state; never owns scheduling, gates, damage or scoring.
-export function objectiveProjection({wave,finaleWave=15,pendingEntries=[],liveMeteors=[],escortPending=false,escort=null,recovery=false,settlement=false,satellites=[],satellitesCleared=false}){
+export function objectiveProjection({wave,finaleWave=15,pendingEntries=[],liveMeteors=[],escortPending=false,escort=null,recovery=false,settlement=false,satellites=[],satellitesCleared=false,finale=null}){
  const pendingParents=pendingEntries.filter(e=>e.stage==='parent').length;
  const pendingSupplies=pendingEntries.filter(e=>e.stage==='supply').length;
  const airborne=liveMeteors.filter(m=>!m.grounded);
@@ -8,7 +8,12 @@ export function objectiveProjection({wave,finaleWave=15,pendingEntries=[],liveMe
  const escaped=escort?.totalEscaped??0,crashed=escort?.totalCrashed??0;
  const detail=`Incoming: ${pendingParents} · Airborne: ${threats} · Fragments: ${fragments}`;
  let phase,title,description;
- if(wave===finaleWave){
+ if(wave===finaleWave&&finale){
+  const {armada,satellites,warships}=finale;
+  phase='FINALE';title='Break the orbital blockade';
+  description=`Armada ${armada.resolved}/${armada.total} · Satellites ${satellites.resolved}/${satellites.total} · Warships ${warships.resolved}/${warships.total} · Airborne ${threats}`;
+ }
+ else if(wave===finaleWave){
   phase=satellitesCleared&&!threats?'VICTORY':'FINALE';
   title=satellitesCleared?(threats?'Defend against remaining meteors':'Satellite array destroyed'):'Destroy the satellite array';
   description=satellitesCleared&&threats?`${threats} airborne threats`:`${satellites.filter(s=>s.destroyed).length}/${satellites.length||12} satellites · Mega Fire Breath`;

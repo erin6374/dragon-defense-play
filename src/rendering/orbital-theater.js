@@ -372,6 +372,7 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
     group.add(satGroup);
 
     satellites.push({
+      id: `satellite-${s+1}`,
       root: satGroup,
       bus: busMain,
       turretBase,
@@ -776,7 +777,7 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
       }
 
       // 4. Hostile Fictional Orbital Dreadnoughts & Spacecraft Gunships confrontation
-      const craftActive = wave >= finaleWave && group.visible && !satellites.every(s => s.destroyed);
+      const craftActive = wave >= finaleWave && group.visible;
       for (const c of orbitalCraft) {
         if (c.destroyed || !craftActive) {
           c.root.visible = false;
@@ -923,6 +924,17 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
       }
       return false;
     },
+    aimPoint(ray,point) {
+      let nearest=Infinity;
+      for(const actors of [satellites,orbitalCraft])for(const actor of actors){
+        if(actor.destroyed||!actor.root.visible)continue;
+        const center=actor.root.position;
+        const depth=_tmpOffset.copy(center).sub(ray.origin).dot(ray.direction);
+        if(depth<=0||depth>=nearest||ray.distanceSqToPoint(center)>8**2)continue;
+        nearest=depth;
+      }
+      return Number.isFinite(nearest)?ray.at(nearest,point):null;
+    },
     applyGasToOrbital(pos, radius = 8) {
       if (!pos) return 0;
       let count = 0;
@@ -936,7 +948,7 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
       }
       return count;
     },
-    applyBreathToOrbital(pos, radius = 9, isMegaFire = false) {
+    applyBreathToOrbital(pos, radius = 9, isMegaFire = false, onRetired) {
       if (!pos) return 0;
       let count = 0;
       const rSq = radius * radius;
@@ -944,7 +956,7 @@ export function createOrbitalTheater(scene, camera, visualBank, flashAt, sound, 
         if (c.destroyed || !c.root.visible) continue;
         if (c.root.position.distanceToSquared(pos) <= rSq) {
           c.disruptTime = Math.max(c.disruptTime, isMegaFire ? 3.5 : 1.8);
-          this.hitOrbitalCraft(c, isMegaFire ? 65 : 22, isMegaFire);
+          if(this.hitOrbitalCraft(c, isMegaFire ? 65 : 22, isMegaFire))onRetired?.(c);
           count++;
         }
       }

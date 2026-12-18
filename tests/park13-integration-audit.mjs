@@ -6,6 +6,7 @@ import {viewerParcels,schoolGameEnvelope,VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z} from
 import {buildPark13Breach,createPark13BreachTracer} from '../src/rendering/park13-breach.js';
 import {createPark13Fragments} from '../src/rendering/park13-fragments.js';
 import {traceMeteorCollision} from '../src/simulation/meteor-collision.js';
+import {createStructureImpactRouting} from '../src/simulation/structure-impact-routing.js';
 import {intersectionArea,AREA_TOLERANCE} from '../broad-street/park13-integration/park13-polygon-overlap.mjs';
 import {selectPark13NativeTargets} from '../qa/park13-native-targets.mjs';
 import {renderPark13Record} from '../broad-street/park13-integration/park13-background.mjs';
@@ -315,6 +316,7 @@ assert.ok(found);assert.equal(layer.strikeTarget(found.id,1,{x:found.x,y:found.y
 // Exercise every imported parcel, not merely the first record. Interior samples
 // must resolve to their own polygon and damage must leave every other owner intact.
 let testedTargets=0;
+const intake=createStructureImpactRouting({expansion:layer});
 for(const r of expanded){
  let hit=null;
  for(const poly of r.polys){
@@ -328,7 +330,9 @@ for(const r of expanded){
  assert.ok(hit,'No interior target for '+r.id);
  const sweep=traceMeteorCollision({x:hit.x,y:hit.y+40,z:hit.z},{x:hit.x,y:0,z:hit.z},baseline,null,false,layer.collisionParcels);
  assert.equal(sweep.kind,'expansion');assert.equal(sweep.building.id,r.id);assert.ok(Math.abs(sweep.point.y-hit.y)<1e-6);
- assert.ok(layer.strikeTarget(r.id,1));assert.equal(layer.damageOf(r.id),.15);
+ assert.equal(layer.collisionOwner(r.id),sweep.building);
+ assert.equal(intake.strike(sweep.building,sweep.point,{strength:1,budget:Infinity}),false);
+ assert.ok(intake.strike(sweep.building,null,{strength:1,budget:.15}));assert.equal(layer.damageOf(r.id),.15);
  assert.equal(layer.stats().damaged,1);
  for(const other of expanded)if(other.id!==r.id)assert.equal(layer.damageOf(other.id),0);
  assert.ok(layer.targetAt(hit.x,hit.z).y<hit.y);
