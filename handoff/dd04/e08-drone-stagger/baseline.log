@@ -1,0 +1,28 @@
+[{"id":4,"t":0.65},{"id":3,"t":0.65},{"id":2,"t":0.65},{"id":1,"t":0.65},{"id":4,"t":4.85},{"id":3,"t":4.85},{"id":2,"t":4.85},{"id":1,"t":4.85},{"id":4,"t":9.05},{"id":3,"t":9.05},{"id":2,"t":9.05},{"id":1,"t":9.05}]
+✖ four simultaneously charging drones stagger damage and all get a turn (2.959178ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.944584
+
+✖ failing tests:
+
+test at delivery6/drone-stagger.test.mjs:21:1
+✖ four simultaneously charging drones stagger damage and all get a turn (2.959178ms)
+  AssertionError [ERR_ASSERTION]: overlapping shock pulses
+      at TestContext.<anonymous> (file:///workspace/scratch/1c4b4778d1fc/delivery6/drone-stagger.test.mjs:24:41)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
