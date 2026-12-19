@@ -70,12 +70,13 @@ export function createGuardianCampaign(){
  function reset(value=0){
   seed=value>>>0;charge=0;specialty=null;seen=new Set();cooldowns={};events=[];chapters=[];phase=null;lastWave=0;
  }
- function award(id,kind,at,details=null){
+ function award(id,kind,at,details=null,{kinetic=false}={}){
   const value=AWARDS[kind];
   if(!value||typeof id!=='string'||!id||seen.has(id))return false;
   seen.add(id);
-  const amount=Math.min(value,100-charge);charge+=amount;
-  events.push({event:'earned',id,kind,at,amount,charge,details});
+  const bonus=kinetic===true&&(kind==='intercept'||kind==='early-intercept')?4:0;
+  const amount=Math.min(value+bonus,100-charge);charge+=amount;
+  events.push({event:'earned',id,kind,at,amount,charge,details,...(bonus?{kineticBonus:Math.max(0,amount-value)}:{})});
   return true;
  }
  function cost(key){return GUARDIAN_ABILITIES[key]?.cost-(key==='flight'&&specialty==='flight'?6:0);}

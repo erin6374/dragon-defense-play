@@ -163,6 +163,7 @@ export function createPoliceDrones({
   let totalCrashed = 0;
   let totalEvasions = 0;
   let introMessageWave = 0;
+  let nextShockAt = 0;
 
   const _from = new THREE.Vector3();
   const _to = new THREE.Vector3();
@@ -299,6 +300,7 @@ export function createPoliceDrones({
 
     const dragonPos = dragon?.position;
     const obstacles = getObstacleBounds?.() ?? [];
+    const readyShocks = [];
 
     for (let i = drones.length - 1; i >= 0; i--) {
       const d = drones[i];
@@ -487,19 +489,8 @@ export function createPoliceDrones({
         d.model.telegraphRing.visible = true;
         d.model.telegraphRing.scale.setScalar(0.55 + pct * 1.15);
         d.model.telegraphRing.material.opacity = 0.25 + pct * 0.65;
-        if (d.chargeTime >= chargeDur) {
-          d.chargeTime = 0;
-          d.shockCooldown = cfg ? cfg.shockCooldown : 4.5;
-          d.model.telegraphRing.visible = false;
-          _from.set(pos.x, pos.y - 0.18, pos.z);
-          _to.copy(dragonPos).add(new THREE.Vector3(0, 0.4, 0));
-          updateShockArc(d, _from, _to, elapsed);
-          totalShocks++;
-          onSound?.('warning', { x: pos.x });
-          onDragonShock?.('POLICE DRONE SHOCK PULSE', d);
-        } else {
-          d.model.arcLines.visible = false;
-        }
+        if (d.chargeTime >= chargeDur) readyShocks.push({d,pos});
+        d.model.arcLines.visible = false;
       } else {
         d.chargeTime = Math.max(0, d.chargeTime - dt * 2.5);
         d.model.telegraphRing.visible = d.chargeTime > 0.05;
@@ -507,6 +498,22 @@ export function createPoliceDrones({
           d.model.arcLines.visible = false;
         }
       }
+    }
+    // One telegraphed pulse across the fleet per 1.8 simulation seconds.
+    // Longest-ready drone first, deterministic ID tie-break; not loop order.
+    if(readyShocks.length&&elapsed+1e-9>=nextShockAt){
+      readyShocks.sort((a,b)=>b.d.chargeTime-a.d.chargeTime||a.d.id-b.d.id);
+      const {d,pos}=readyShocks[0];
+      nextShockAt=elapsed+1.8;
+      d.chargeTime=0;
+      d.shockCooldown=cfg?cfg.shockCooldown:4.5;
+      d.model.telegraphRing.visible=false;
+      _from.set(pos.x,pos.y-0.18,pos.z);
+      _to.copy(dragonPos).add(new THREE.Vector3(0,0.4,0));
+      updateShockArc(d,_from,_to,elapsed);
+      totalShocks++;
+      onSound?.('warning',{x:pos.x});
+      onDragonShock?.('POLICE DRONE SHOCK PULSE',d);
     }
   }
 
@@ -567,6 +574,7 @@ export function createPoliceDrones({
     totalCrashed = 0;
     totalEvasions = 0;
     introMessageWave = 0;
+    nextShockAt = 0;
   }
 
   function stats() {

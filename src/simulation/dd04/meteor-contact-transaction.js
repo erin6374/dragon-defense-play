@@ -7,7 +7,7 @@ export function createMeteorContactTransactions({runId,capacity,maxPending=128,m
   if(!runId || !Number.isSafeInteger(capacity)||capacity<1 ||
      !Number.isSafeInteger(maxPending)||maxPending<1 ||
      !Number.isSafeInteger(maxRetained)||maxRetained<maxPending)throw new RangeError('invalid limits');
-  let run=runId;
+  let run=runId, nextSequence=0, lastAttemptSequence=0;
   const queue=new Map(), committed=new Set();
   const identity=c=>keyOf(run,c.id);
   function submit(input) {
@@ -24,7 +24,7 @@ export function createMeteorContactTransactions({runId,capacity,maxPending=128,m
     // later pose. Keep the real parent reference for staleness and numeric IDs.
     const sampled=contacts.map(c=>Object.freeze({...c,position:Object.freeze({...c.position}),
       velocity:Object.freeze({...c.velocity}),source:c.source??'physical'}));
-    queue.set(keys[0],{contacts:sampled,keys});
+    queue.set(keys[0],{contacts:sampled,keys,sequence:++nextSequence,status:null});
     return {status:queue.size>maxPending?'retained-overflow':'queued',accepted:true};
   }
   function attempt(group) {
@@ -83,19 +83,30 @@ export function createMeteorContactTransactions({runId,capacity,maxPending=128,m
   return {submit,
     pump({maxAttempts=8}={}) {
       if(!Number.isSafeInteger(maxAttempts)||maxAttempts<1)throw new RangeError('invalid attempts');
-      const blocked=new Set(),results=[];let attempts=0;
-      for(const [key,g] of queue){
+      const results=[];let attempts=0;
+      // Round-robin across independent groups, retaining strict FIFO per parent.
+      // Otherwise a prefix of eight capacity-blocked split requests can starve
+      // every later zero-net/negative-net retirement that would free capacity.
+      const ordered=[...queue.entries()];
+      const pivot=ordered.findIndex(([,g])=>g.sequence>lastAttemptSequence);
+      const visit=pivot>0?[...ordered.slice(pivot),...ordered.slice(0,pivot)]:ordered;
+      for(const [key,g] of visit){
         if(attempts>=maxAttempts)break;
-        if(g.contacts.some(c=>blocked.has(c.parent))) {g.contacts.forEach(c=>blocked.add(c.parent));continue;}
-        attempts++;
-        const result=attempt(g);results.push({key,...result});
+        const parents=new Set(g.contacts.map(c=>c.parent));
+        let older=false;
+        for(const prior of queue.values()){
+          if(prior.sequence>=g.sequence)break;
+          if(prior.contacts.some(c=>parents.has(c.parent))){older=true;break;}
+        }
+        if(older)continue;
+        attempts++;lastAttemptSequence=g.sequence;
+        const result=attempt(g);g.status=result.status;results.push({key,...result});
         if(result.status==='committed'||result.status==='stale')queue.delete(key);
-        else g.contacts.forEach(c=>blocked.add(c.parent));
       }
-      return {attempts,results,pending:queue.size};
+      return {attempts,results,pending:queue.size,pendingCapacity:[...queue.values()].some(g=>g.status==='capacity')};
     },
     hasPending(parent){return [...queue.values()].some(g=>g.contacts.some(c=>c.parent===parent));},
     get size(){return queue.size;}, get runId(){return run;},
-    reset(nextRun){if(!nextRun||nextRun===run)throw new RangeError('new run required');const dropped=queue.size;queue.clear();committed.clear();run=nextRun;return dropped;}
+    reset(nextRun){if(!nextRun||nextRun===run)throw new RangeError('new run required');const dropped=queue.size;queue.clear();committed.clear();run=nextRun;nextSequence=lastAttemptSequence=0;return dropped;}
   };
 }
