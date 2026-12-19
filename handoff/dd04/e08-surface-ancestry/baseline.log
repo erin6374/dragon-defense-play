@@ -1,0 +1,255 @@
+✖ ordinary impact retains sampled physical point; failed retirement rolls back without damage or effects; commit exactly once (1.646971ms)
+✖ shielded terminal school impact spends shield exactly once after scene commitment (0.657591ms)
+✖ heavy basement penetration settles to persistent slag, not below-street grounded active meteor; no duplicate structural damage (0.621727ms)
+✖ hunter contact retires once without military/player credit, and no airborne TTL cull (0.620264ms)
+✖ genuine sampled ground height, not proximity to an approximate target, controls fallback impact (0.64373ms)
+✖ ordinary orbital and escort creation paths eagerly tag ancestry, diagnostic parentless root is not a fragment (1.041689ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11.806372
+
+✖ failing tests:
+
+test at resume/surface/surface.test.mjs:46:1
+✖ ordinary impact retains sampled physical point; failed retirement rolls back without damage or effects; commit exactly once (1.646971ms)
+  AssertionError [ERR_ASSERTION]: missing host block function dd04OfferGround(
+      at grab (file:///workspace/scratch/1c4b4778d1fc/resume/surface/surface.test.mjs:13:69)
+      at setup (file:///workspace/scratch/1c4b4778d1fc/resume/surface/surface.test.mjs:24:17)
+      at TestContext.<anonymous> (file:///workspace/scratch/1c4b4778d1fc/resume/surface/surface.test.mjs:47:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at resume/surface/surface.test.mjs:58:1
+✖ shielded terminal school impact spends shield exactly once after scene commitment (0.657591ms)
+  AssertionError [ERR_ASSERTION]: missing host block function dd04OfferGround(
+      at grab (file:///workspace/scratch/1c4b4778d1fc/resume/surface/surface.test.mjs:13:69)
+      at setup (file:///workspace/scratch/1c4b4778d1fc/resume/surface/surface.test.mjs:24:17)
+      at TestContext.<anonymous> (file:///workspace/scratch/1c4b4778d1fc/resume/surface/surface.test.mjs:59:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at resume/surface/surface.test.mjs:66:1
+✖ heavy basement penetration settles to persistent slag, not below-street grounded active meteor; no duplicate structural damage (0.621727ms)
+  AssertionError [ERR_ASSERTION]: missing host block function dd04OfferGround(
+      at grab (file:///workspace/scratch/1c4b4778d1fc/resume/surface/surface.test.mjs:13:69)
+      at setup (file:///workspace/scratch/1c4b4778d1fc/resume/surface/surface.test.mjs:24:17)
+      at TestContext.<anonymous> (file:///workspace/scratch/1c4b4778d1fc/resume/surface/surface.test.mjs:67:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at resume/surface/surface.test.mjs:75:1
+✖ hunter contact retires once without military/player credit, and no airborne TTL cull (0.620264ms)
+  AssertionError [ERR_ASSERTION]: missing host block function dd04OfferGround(
+      at grab (file:///workspace/scratch/1c4b4778d1fc/resume/surface/surface.test.mjs:13:69)
+      at setup (file:///workspace/scratch/1c4b4778d1fc/resume/surface/surface.test.mjs:24:17)
+      at TestContext.<anonymous> (file:///workspace/scratch/1c4b4778d1fc/resume/surface/surface.test.mjs:76:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at resume/surface/surface.test.mjs:82:1
+✖ genuine sampled ground height, not proximity to an approximate target, controls fallback impact (0.64373ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/1c4b4778d1fc/resume/surface/surface.test.mjs:86:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at resume/surface/surface.test.mjs:88:1
+✖ ordinary orbital and escort creation paths eagerly tag ancestry, diagnostic parentless root is not a fragment (1.041689ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /meteors\.push\(dd04LegacyIdentity\(\{kind,mesh,bornAt:elapsed,origin:'orbital bombardment'/. Input:
+  
+  "import {PAVEMENT_HEIGHT,stepGroundSpeed,advanceGroundPhase} from './dragon/paulo-ground.js';\n" +
+    "﻿import {GALE,GAS_WAKE,canLayGasWake,createFlightBurst,resolveFlightProfile,stepAirFlight,climbStroke} from './dragon/paulo-flight.js';\n" +
+    "import {createSoundEngine} from './audio/sound-engine.js';\n" +
+    "import {renderPixelRatio} from './rendering/render-budget.js';\n" +
+    "import {createChapterStaging} from './simulation/chapter-staging.js';\n" +
+    "import {createFinalSquadron} from './simulation/final-squadron.js';\n" +
+    "import {createMilitaryOccupation} from './simulation/military-occupation.js';\n" +
+    "import {createCinematicEffects} from './rendering/cinematic-effects.js';\n" +
+    "import {impactProfile,openingMoltenHeat,structuralImpactProfile,shockDamage,CAR_COLORS} from './simulation/impact-profiles.js';\n" +
+    "import {updatePedestrianPose} from './simulation/pedestrian-motion.js';\n" +
+    "import {DEFENSE_REAR_Z,projectDefensePoint,createDefenseProjectionCache,projectedMeteorHit} from './simulation/defense-zone.js';\n" +
+    "import {createWorldStorm,stormSurfaceWetness} from './rendering/world-storm.js';\n" +
+    "import {e08Environment,approachEnvironment} from './simulation/e08-environment.js';\n" +
+    "import {constantStormLaunch,crossEntryHeight,meteorWorldTop,pendingStorm,stormRegion} from './simulation/meteor-storm-plan.js';\n" +
+    "import {planEscortMeteor} from './simulation/escort-flight.js';\n" +
+    "import {campaignBreathReach,createPatrolDefense,patrolShieldAward,selectPatrolRoof} from './simulation/patrol-defense.js';\n" +
+    "import {createPhysicalBlock,foregroundImpactBudget,foregroundOwners} from './simulation/physical-block.js';\n" +
+    "import {createStructureImpactRouting} from './simulation/structure-impact-routing.js';\n" +
+    "import {createMeteorContactTransactions} from './simulation/dd04/meteor-contact-transaction.js';\n" +
+    "import {proposeColossusBreakup} from './simulation/dd04/recovered/meteor-finale-contracts.js';\n" +
+    "import {chooseMeteorTarget} from './simulation/meteor-target.js';\n" +
+    "import {fireballMeteorDamage,meteorSplitPlan,openingMeteorWave,getWave1SpawnConfig,MAX_PLAYABLE_METEORS} from './simulation/fireball-balance.js';\n" +
+    "import {selectMeteorWarning,selectTopEdgeThreatWarning} from './simulation/meteor-warning.js';\n" +
+    "import {createMeteorEncounter,meteorBarrageWarning,encounterFragmentPlan} from './simulation/meteor-encounters.js';\n" +
+    "import {admitMeteorBatch,classifyWaveGates} from './simulation/meteor-admission.js';\n" +
+    "import {createFinaleObjectives} from './simulation/e08-finale-objectives.js';\n" +
+    "import {E08_TOTAL_WAVES,E08_FINALE_WAVE,e08ChapterForWave,e08ChapterIndex,e08IsChapterEnd,e08PhaseRules,migrateCampaignStartWave} from './simulation/e08-campaign-schedule.js';\n" +
+    "import {createAntiStationaryTracker} from './simulation/anti-stationary.js';\n" +
+    "import {createPersistentRubbleSystem} from './rendering/persistent-rubble.js';\n" +
+    "import {CAMPAIGN_LESSONS,createCampaignOnboarding} from './core/campaign-onboarding.js';\n" +
+    "import {createGuardianCampaign,guardianMission,paceGuardianEncounter,guardianRecovery,GUARDIAN_ABILITIES,GUARDIAN_SPECIALTIES} from './simulation/guardian-campaign.js';\n" +
+    "import {createBuildingCombustion} from './rendering/building-combustion.js';\n" +
+    "import {occupiesCrossStreet,CROSS_STREET_X,CROSS_STREETS,BROAD_LANES,BROAD_CENTER,BROAD_X,isBroadRoad} from './simulation/road-corridors.js';\n" +
+    "import {loadViewerGrid,containsParcel,ownsSchoolFootprint,viewerParcels,schoolGameEnvelope} from './simulation/viewer-parcels.js';\n" +
+    "import {T01_BAYS} from './rendering/t01-destruction-kit.js';\n" +
+    "import {rubbleRecord,rubbleEviction} from './simulation/owner-rubble.js';\n" +
+    "import {t01InspectionPose,chooseT01Strike,installT01Controls} from './rendering/t01-sandbox.js';\n" +
+    "import {forecastImpact} from './simulation/meteor-geometry-helpers.js';\n" +
+    "import {barrageLaunchArguments} from './simulation/meteor-dd04-adapter.js';\n" +
+    "import {progressionGate} from './simulation/meteor-progression-diagnostic.js';\n" +
+    "import {traceMeteorCollision} from './simulation/meteor-collision.js';\n" +
+    "import {contactOutcome} from './simulation/contact-outcome.js';\n" +
+    "import {buildRoadVehicle,setRoadVehicleNight,buildHelicopter,buildChinookHelicopter,buildPerson,animatePerson,captureVehicleResources,releaseVehicleResources} from './rendering/realistic-vehicles.js';\n" +
+    "import {advanceSpeed,trafficTarget,trafficNeighborCandidates,maximumTrafficLength} from './simulation/traffic-dynamics.js';\n" +
+    "import {forcedVehicleRole,planResponderRoute,hoseReach} from './simulation/responder-routing.js';\n" +
+    "import {freezeResponderForGas,releaseResponderFreeze,advanceResponderFreeze,applyGasPlumeToResponder} from './simulation/responder-freeze.js';\n" +
+    "import {GAME_VERSION,BUILD_ID} from './core/build-info.js';\n" +
+    'window.__DD_BUILD_INFO = { version: GAME_VERSION, build: BUILD_ID };\n' +
+    "import {clampWave,waveBudget,hunterSteering} from './core/balance.js';\n" +
+    "import {choosePassingLane, laneChangeYaw, laneChangeSpeedCap} from './simulation/lane-safety.js';\n" +
+    "import * as THREE from 'three';\n" +
+    "import {createStableLightPool,syncHelicopterSearchlight} from './rendering/stable-light-pool.js?v=rc169';\n" +
+    "console.info('Tech Freire Dragon Defense '+GAME_VERSION);\n" +
+    "console.log('%c Broad Street Subway Chasm & Progressive Gravity Collapse Loaded ', 'background: #223344; color: #ffcc44; font-size: 12px; padding: 2px 6px;');\n" +
+    "import {createDefeatAftermath} from './simulation/defeat-aftermath.js';\n" +
+    'const defeatAftermath=createDefeatAftermath();\n' +
+    'let defeatPose=null;\n' +
+    "import {createFixedStep} from './core/fixed-step.js';\n" +
+    "import {ACTIONS,KEY_BINDINGS,createInputState} from './input/actions.js';\n" +
+    "import {createGamepadInput,GAMEPAD_MAPPING} from './input/gamepad.js';\n" +
+    "import {shotProfile,shotLifetime} from './dragon/paulo-fire.js';\n" +
+    "import {hitVehicleWithWind,advanceVehicleWind,hitPedestrianWithWind,advancePedestrianWind} from './simulation/ground-wind.js';\n" +
+    "import {createPauloRig} from './dragon/paulo-rig.js';\n" +
+    "import {createPauloPoseDriver} from './dragon/paulo-pose-driver.js';\n" +
+    "import {canonicalPauloSignals} from './dragon/paulo-presentation.js';\n" +
+    "import {shieldEnergyPresentation} from './rendering/dd12-shield-presentation.js';\n" +
+    "import {createBreakupPresenter} from './rendering/dd12-admitted-breakup.js';\n" +
+    "import {createProfiler} from './rendering/profiler.js';\n" +
+    "import {InstancedParticlePool} from './rendering/instanced-particles.js';\n" +
+    "import {AdaptiveQuality} from './rendering/adaptive-quality.js';\n" +
+    "import {AdaptiveFramebuffer} from './rendering/frame-governor.js';\n" +
+    "import {loadSchoolPlayMesh} from './rendering/school-play-mesh.js';\n" +
+    "import {batchSchoolSource} from './rendering/school-source-batch.js';\n" +
+    "import {createSchoolSourceDamage} from './rendering/school-source-damage.js';\n" +
+    "import {snapshotSchoolMesh,captureSchoolComparison,captureSchoolViews} from './rendering/school-comparison.js';\n" +
+    "import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';\n" +
+    "import {ArchitecturalVoxels} from './architectural-voxels.js';\n" +
+    "import {createCinematicLighting} from './rendering/cinematic-lighting.js';\n" +
+    "import {visualWorldProfile} from './rendering/visual-world.js';\n" +
+    "import {createPowerGrid} from './rendering/power-grid.js';\n" +
+    "import {createBuildingElectricalShorts} from './rendering/building-electrical-shorts.js';\n" +
+    "import {createOrbitalTheater} from './rendering/orbital-theater.js';\n" +
+    "import {createCinematicSky,disasterSkyIntensity} from './rendering/cinematic-environment.js';\n" +
+    "import {createPhiladelphiaSkyline} from './rendering/philadelphia-geometry-skyline.js';\n" +
+    "import {skylineCameraRayX,skylineParallaxX} from './core/skyline-position.js';\n" +
+    "import {batchVehicleVisuals,batchVehicleArticulations,batchStaticParkedCar} from './rendering/vehicle-batch.js';\n" +
+    "import {batchRigidOpaqueVehicle} from './rendering/rigid-batch.js';\n" +
+    "import {createFrameHealth} from './core/frame-health.js';\n" +
+    "import {installWebGLResourceAudit} from './core/webgl-resource-audit.js';\n" +
+    "import {createDistantMeteorVisual} from './rendering/distant-meteors.js';\n" +
+    "import {createForegroundMeteors} from './rendering/foreground-meteors.js';\n" +
+    "import {createPoliceDrones} from './simulation/police-drones.js';\n" +
+    "import {createGunships} from './simulation/gunships.js';\n" +
+    "import {createBackgroundBattle} from './rendering/background-battle.js';\n" +
+    "import {createTrainingMissions} from './simulation/training-missions.js';\n" +
+    "import {createFleetEvacuationChapter} from './simulation/rescue-fleet-adapter.js';\n" +
+    "import {requiredRescueGate} from './simulation/e08-rescue-gate.js';\n" +
+    "import {createHelicopterRescue,releaseHelicopterWreck} from './simulation/helicopter-crash.js';\n" +
+    "import {createPerformanceLab} from './core/performance-lab.js';\n" +
+    "import {createPerf01} from './rendering/perf01/startup.js';\n" +
+    "import {createDisasterRealism} from './rendering/disaster-realism-exp.js';\n" +
+    "import {createAdaptiveCameraController,normalizeCameraMode} from './rendering/adaptive-camera.js';\n" +
+    "import {objectiveProjection} from './simulation/c02-objective-projection.js';\n" +
+    "import {createUrbanLifeRealism} from './rendering/showcase-urban-halos.js';\n" +
+    "import {getExtraParkedVehicleSpecs} from './rendering/urban-life-realism-exp.js';\n" +
+    "import {createVehicleGeometryCache} from './rendering/perf01/vehicle-geometry.js';\n" +
+    "import {createCorridorDrawAdapter} from './rendering/perf01/corridor-draw-adapter.js';\n" +
+    "import {collectStartupInputs} from './rendering/c02-startup.js';\n" +
+    "import {createStartupTrace,rendererIdentity} from './core/startup-trace.js';\n" +
+    "import {launchProvenance,clientProvenance,createPackageProvenance,sessionTiming} from './core/session-provenance.js';\n" +
+    "import {createCaptureLab} from './core/capture-lab.js';\n" +
+    "import {batchStaticBim} from './rendering/static-bim-batch.js';\n" +
+    "import {createCrowdRenderer} from './rendering/crowd-renderer.js';\n" +
+    "import {createDebrisRenderBatch} from './rendering/debris-render-batch.js';\n" +
+    "import {batchStaticStreetProps} from './rendering/static-prop-batch.js';\n" +
+    "import {installSchoolFlankingHouses} from './rendering/school-flanking-houses.js';\n" +
+    "import {batchOpaqueRelief} from './rendering/viewer-building-fit.js';\n" +
+    "import {createViewerCityModels} from './rendering/viewer-city-models.js';\n" +
+    "import {createT044Architecture} from './rendering/t044-architecture.js';\n" +
+    'import {createExpandedArchitect'... 682038 more characters
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/1c4b4778d1fc/resume/surface/surface.test.mjs:89:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "import {PAVEMENT_HEIGHT,stepGroundSpeed,advanceGroundPhase} from './dragon/paulo-ground.js';\n﻿import {GALE,GAS_WAKE,canLayGasWake,createFlightBurst,resolveFlightProfile,stepAirFlight,climbStroke} from './dragon/paulo-flight.js';\nimport {createSoundEngine} from './audio/sound-engine.js';\nimport {renderPixelRatio} from './rendering/render-budget.js';\nimport {createChapterStaging} from './simulation/chapter-staging.js';\nimport {createFinalSquadron} from './simulation/final-squadron.js';\nimport {createMilitaryOccupation} from './simulation/military-occupation.js';\nimport {createCinematicEffects} from './rendering/cinematic-effects.js';\nimport {impactProfile,openingMoltenHeat,structuralImpactProfile,shockDamage,CAR_COLORS} from './simulation/impact-profiles.js';\nimport {updatePedestrianPose} from './simulation/pedestrian-motion.js';\n...",
+    expected: /meteors\.push\(dd04LegacyIdentity\(\{kind,mesh,bornAt:elapsed,origin:'orbital bombardment'/,
+    operator: 'match',
+    diff: 'simple'
+  }

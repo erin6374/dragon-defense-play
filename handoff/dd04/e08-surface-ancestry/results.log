@@ -1,0 +1,14 @@
+✔ ordinary impact retains sampled physical point; failed retirement rolls back without damage or effects; commit exactly once (3.49911ms)
+✔ shielded terminal school impact spends shield exactly once after scene commitment (1.265186ms)
+✔ heavy basement penetration settles to persistent slag, not below-street grounded active meteor; no duplicate structural damage (2.717103ms)
+✔ hunter contact retires once without military/player credit, and no airborne TTL cull (1.124975ms)
+✔ genuine sampled ground height, not proximity to an approximate target, controls fallback impact (0.393924ms)
+✔ ordinary orbital and escort creation paths eagerly tag ancestry, diagnostic parentless root is not a fragment (0.520704ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15.648689
