@@ -10,8 +10,8 @@ const phases=[
  {phase:2,threshold:.32,parts:[[-2.8,-1,0,2.2,-2.6,-4.2,-1.2],[2.8,-1,0,2.2,2.6,-4.2,1.2],[0,-1,2.8,2.2,0,-4.5,-2]]},
  {phase:3,threshold:0,parts:[[-2,-1,0,2,-3,-5,0],[2,-1,0,2,3,-5,0],[0,-1,2,1.8,0,-6,2]]}
 ];
-export function proposeColossusBreakup({parent,contact,admittedKeys=[],availableSlots}){
- valid(parent&&parent.wave===15&&parent.boss===true&&parent.layer==='foreground'&&id(parent.id)&&id(parent.runId)&&vector(parent.position)&&vector(parent.velocity)&&Number.isFinite(parent.maxHp)&&parent.maxHp>0&&Number.isFinite(parent.hp)&&parent.hp>=0&&parent.hp<=parent.maxHp&&Number.isInteger(parent.fracturePhase)&&parent.fracturePhase>=0&&parent.fracturePhase<=3,'invalid boss');
+export function proposeColossusBreakup({parent,contact,admittedKeys=[],availableSlots,finaleWave=15}){
+ valid(Number.isInteger(finaleWave)&&finaleWave>0&&parent&&parent.wave===finaleWave&&parent.boss===true&&parent.layer==='foreground'&&id(parent.id)&&id(parent.runId)&&vector(parent.position)&&vector(parent.velocity)&&Number.isFinite(parent.maxHp)&&parent.maxHp>0&&Number.isFinite(parent.hp)&&parent.hp>=0&&parent.hp<=parent.maxHp&&Number.isInteger(parent.fracturePhase)&&parent.fracturePhase>=0&&parent.fracturePhase<=3,'invalid boss');
  valid(contact&&contact.authoritative===true&&contact.runId===parent.runId&&contact.parentId===parent.id&&id(contact.id)&&vector(contact.position)&&['laser','intercept','roof','facade'].includes(contact.kind)&&Number.isFinite(contact.hpAfter)&&contact.hpAfter>=0&&contact.hpAfter<=parent.hp,'invalid contact');
  valid(contact.kind!=='laser'||id(contact.satelliteId),'missing satellite');
  valid(Array.isArray(admittedKeys)&&admittedKeys.every(id)&&Number.isInteger(availableSlots)&&availableSlots>=0,'invalid admission');

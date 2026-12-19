@@ -256,7 +256,10 @@ export function createChapterStaging(scene){
   }else if(chapter===3){
    for(const x of [-72,-38,15,72]){vehicle(x,-29,true,false);vehicle(x,-23,true,false);} for(let i=0;i<28;i++)person(-80+i*6,-18+(i%3)*2,true,false,false); for(const x of [-70,70])box(group,x,1,-26,.5,1.8,14,armor);
   }else if(chapter===4){
-   // Chapter 4: Climactic neighborhood defense & community solidarity against the final orbital colossus!
+   // Military escalation: keep sidewalks marked while leaving the road open to patrols.
+   for(const x of [-142,-92,92,142]){barrier(x,16.5);coneProp(x-1.5,16.2);coneProp(x+1.5,16.2);}
+  }else if(chapter===5){
+   // Chapter 5: Climactic neighborhood defense & community solidarity against the final orbital colossus!
    // 1. Defiant perimeter barriers along Broad Street curb
    for(const x of [-72,-48,-24,0,24,48,72]){barrier(x,16.5);coneProp(x-1.5,16.2);coneProp(x+1.5,16.2);}
    for(const x of [-70,70]){box(group,x,1,-26,.5,1.8,14,gold);box(group,x,1,16.5,.5,1.8,12,gold);}
@@ -472,7 +475,7 @@ export function createChapterStaging(scene){
    if(item.kind==='person'){
     g.rotation.y=Math.sin(elapsed*.9+g.position.x*.08)*.025;
     g.position.y=Math.sin(elapsed*2+g.position.x*.13)*.03;
-    if(chapter===4&&mode==='chapter'){
+    if(chapter===5&&mode==='chapter'){
      // Enthusiastic community rallying motion
      g.position.y+=Math.abs(Math.sin(elapsed*5.2+g.position.x*.35))*.10;
      if(g.children[0])g.children[0].rotation.z=Math.sin(elapsed*6+g.position.x)*.14;

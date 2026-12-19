@@ -17,7 +17,7 @@ import {campaignBreathReach,createPatrolDefense,patrolShieldAward,selectPatrolRo
 import {createPhysicalBlock,foregroundImpactBudget,foregroundOwners} from './simulation/physical-block.js';
 import {createStructureImpactRouting} from './simulation/structure-impact-routing.js';
 import {createMeteorContactTransactions} from './simulation/dd04/meteor-contact-transaction.js';
-import {proposeColossusBreakup} from './simulation/dd04/recovered/meteor-finale-contracts.js';
+import {proposeColossusBreakup} from './simulation/meteor-finale-contracts.js';
 import {chooseMeteorTarget} from './simulation/meteor-target.js';
 import {fireballMeteorDamage,meteorSplitPlan,openingMeteorWave,getWave1SpawnConfig,MAX_PLAYABLE_METEORS} from './simulation/fireball-balance.js';
 import {selectMeteorWarning,selectTopEdgeThreatWarning} from './simulation/meteor-warning.js';
@@ -2112,7 +2112,7 @@ function fireTruckService(c,dt){
   if(c.root.userData.fireCrew)c.root.userData.fireCrew.visible=false;
  }
 }
-function updateCars(dt){if(!trafficActive)return;carTimer-=dt;if(carTimer<=0){spawnCar();const chapter=Math.min(4,e08ChapterIndex(wave));const activeFireTrucks=cars.filter(c=>c.fireTruck).length;carTimer=schoolFire.length&&activeFireTrucks<Math.min(5,schoolFire.length)?0.5:(chapter<=2?0.20+Math.random()*0.24:0.55+Math.random()*0.75);if(hp<55||schoolFire.length>3)carTimer*=.65;}
+function updateCars(dt){if(!trafficActive)return;carTimer-=dt;if(carTimer<=0){spawnCar();const chapter=e08ChapterIndex(wave);const activeFireTrucks=cars.filter(c=>c.fireTruck).length;carTimer=schoolFire.length&&activeFireTrucks<Math.min(5,schoolFire.length)?0.5:(chapter<=2?0.20+Math.random()*0.24:0.55+Math.random()*0.75);if(hp<55||schoolFire.length>3)carTimer*=.65;}
  const maxTrafficLength=maximumTrafficLength(cars);
  for(let i=cars.length-1;i>=0;i--){const c=cars[i];if(c.destroyed){recycleCar(c);cars.splice(i,1);continue;}if(c.burning)continue;
   if(advanceResponderFreeze(c,dt))continue;
@@ -2536,7 +2536,6 @@ function updateIceStream(h,dt){
  if(h.contactTime>=3){h.contactTime=0;h.iceCooldown=6;stunDragon('THREE-SECOND ICE ELECTRICAL SHOCK');h.electric.visible=false;iceWarning.style.display='none';}
 }
 function spawnCrowd(forcedX=null,forcedZ=null){
- const chapter=Math.min(4,e08ChapterIndex(wave));
  const crowdCap=e08Environment(wave).crowdCap;
  if(crowd.length>=crowdCap&&forcedX===null)return;
  const count=forcedX!==null?1:Math.min(4,crowdCap-crowd.length);
@@ -2859,7 +2858,7 @@ function escalateBackgroundNeighborhood(dt,random=Math.random){
 function updateDistantMeteors(dt){
  const chapter=currentChapter();
  const chapterIndex=CAMPAIGN_CHAPTERS.indexOf(chapter);
- const nextChapterStart=CAMPAIGN_CHAPTERS[chapterIndex+1]?.start||16;
+ const nextChapterStart=CAMPAIGN_CHAPTERS[chapterIndex+1]?.start??(E08_TOTAL_WAVES+1);
  const waveSpan=Math.max(1,nextChapterStart-chapter.start);
  const waveProgress=THREE.MathUtils.clamp((wave-chapter.start)/waveSpan,0,1);
  // Distant disaster intensity follows the player's actual neighborhood damage
@@ -4268,7 +4267,7 @@ function updateMeteorRadar(dt){
   setHudText(meteorAlertTiming,barrage.eta>0?`ARRIVAL IN ${Math.ceil(barrage.eta)}s`:'LOOK UP · INTERCEPT THE CORE');
  }
  const canForecast=active&&!paused&&!freeFlightMode&&!tacticalTrialActive&&!trainingMissions?.isActive();
- const nextWave=between>0&&wave<16?wave+1:null;
+ const nextWave=between>0&&wave<E08_FINALE_WAVE?wave+1:null;
  const recovery=isChapterEnd(wave)?2.6:rallyLoop&&!rallyRecoveryChoice?2.4:2.8;
  const forecast=canForecast?(nextWave?
   pendingStorm(createMeteorEncounter(nextWave,readCampaignDifficulty(),{campaign:'e08',opening:!referenceCampaignFixture&&!rallyLoop,physical:Boolean(patrolDefense.isDestroyed)}),nextWave,Math.max(0,recovery-between)):
@@ -5490,10 +5489,10 @@ function dd04PlanContact(m,c,hp){
  if(m.boss){
   // Reuse the recovered DD07/DD04 multi-threshold proposal, with a view of the
   // actual host record. Keep numeric host IDs and guardian root objects intact.
-  const parent={...m,id:String(m.id),runId:c.runId,wave:15,layer:'foreground',
+  const parent={...m,id:String(m.id),runId:c.runId,wave,layer:'foreground',
    position:c.position,velocity:c.velocity,fracturePhase:m.fracturePhase??0};
   const p=proposeColossusBreakup({parent,contact:{id:c.id,runId:c.runId,parentId:parent.id,
-   authoritative:true,position:c.position,kind:'intercept',hpAfter:hp},availableSlots:100000});
+   authoritative:true,position:c.position,kind:'intercept',hpAfter:hp},availableSlots:100000,finaleWave:tacticalTrialActive?wave:E08_FINALE_WAVE});
   return {hp,phase:p.nextPhase,children:p.children.map(s=>({...s,velocity:{...s.velocity,y:Math.min(-8,s.velocity.y)},parentId:m.id,rootId:m.rootId??m.id}))};
  }
  if(hp>0)return {hp,children:[]};
@@ -6002,7 +6001,7 @@ function winGame(){
  if(wave!==E08_FINALE_WAVE||between<=2.2||currentFinaleGate()!=='final-recovery')return;
  let campaignSummary='';
  if(guardianActive()){
-  const last=guardian.finish(wave,elapsed,{school:hp,block:neighborhoodHealth()});
+  const last=guardian.finish(wave,elapsed,{school:hp,block:neighborhoodHealth()},{campaign:'e08'});
   const results=guardian.snapshot().chapters;
   const passengers=results.reduce((sum,chapter)=>sum+chapter.passengers,0);
   campaignSummary=`<p>${last.title} complete · Broad Street ${last.block}% intact · ${passengers} passengers reached safety.</p>`;
@@ -6592,7 +6591,7 @@ function closeChapterTransition(generation=cinematicGeneration){
   const next=postCutsceneWave;postCutsceneWave=null;
   applyResidualChapterDamage();
   wave=next;resetChapterTrafficAndCrowd();updateHud();
-  chapterStaging.beginNextChapter(Math.min(4,e08ChapterIndex(wave)));
+  chapterStaging.beginNextChapter(e08ChapterIndex(wave));
   chapterFade.innerHTML=`<div>A NEW CHAPTER BEGINS<br><small style="font-size:15px;letter-spacing:.08em">CREWS PACK UP · THE STREET RESETS</small></div>`;
   setChapterFade(true);
   chapterSettlement={active:true,phase:'departure',timer:5.5,nextWave:next,fromChapter:null,firesCleared:true};
@@ -6629,7 +6628,7 @@ document.getElementById('cinematic-skip')?.addEventListener('click',closeChapter
 window.addEventListener('message',e=>{if(!cinematicActive||e.origin!==location.origin||e.source!==document.getElementById('cinematic-frame').contentWindow)return;const type=e.data?.type;if(type==='dragon-cinematic-ready'){if(cinematicTimeout!==null){clearTimeout(cinematicTimeout);cinematicTimeout=null;}}else if(type==='dragon-cinematic-complete'||type==='dragon-cinematic-skip')closeChapterTransition();});
 document.addEventListener('keydown',e=>{if(cinematicActive&&e.key==='Escape'){e.preventDefault();closeChapterTransition();}});
 document.getElementById('campaign-continue')?.addEventListener('click',closeChapterTransition);
-function resetChapterTrafficAndCrowd(immediate=false){for(let i=helicopters.length-1;i>=0;i--){if(helicopters[i].crashing)continue;retireHelicopter(helicopters[i]);helicopters.splice(i,1);}helicopterLightPool.reset();if(immediate){for(const c of cars)recycleCar(c);cars.length=0;}else{for(const c of cars){c.exiting=true;c.speed=Math.max(c.speed,22);}}for(const p of crowd)scene.remove(p.g);crowd.length=0;carTimer=.2;crowdTimer=1.0;helicopterTimer=7;seedChapterTrafficAndCrowd(Math.min(4,e08ChapterIndex(wave)));}
+function resetChapterTrafficAndCrowd(immediate=false){for(let i=helicopters.length-1;i>=0;i--){if(helicopters[i].crashing)continue;retireHelicopter(helicopters[i]);helicopters.splice(i,1);}helicopterLightPool.reset();if(immediate){for(const c of cars)recycleCar(c);cars.length=0;}else{for(const c of cars){c.exiting=true;c.speed=Math.max(c.speed,22);}}for(const p of crowd)scene.remove(p.g);crowd.length=0;carTimer=.2;crowdTimer=1.0;helicopterTimer=7;seedChapterTrafficAndCrowd(e08ChapterIndex(wave));}
 function applyResidualChapterDamage(){
  if(guardianActive()){
   patrolDefense.closeWave('chapter-resolution');
@@ -6680,7 +6679,7 @@ function updateChapterSettlement(dt){
  }
  if(chapterSettlement.phase==='calm'){
   resetChapterTrafficAndCrowd();
-  chapterStaging.setSettlement(Math.min(3,e08ChapterIndex(wave)));
+  chapterStaging.setSettlement(e08ChapterIndex(wave));
   chapterSettlement.phase='cleanup';chapterSettlement.timer=12.5;chapterSettlement.firesCleared=false;
   message('CONSTRUCTION CREWS ARRIVE TO CLEAR THE RUBBLE');
  }else if(chapterSettlement.phase==='cleanup'){
@@ -6956,7 +6955,7 @@ function updateWaveProgress(dt,rally=rallyLoop){
   message((isGuardian?'NEXT OBJECTIVE IN ':'WAVE CLEAR — NEXT WAVE IN ')+Math.max(1,Math.ceil(recovery-between))+'s');
  }
 }
-function newWave(){waveClearZoomBlend=0.0;const chapterIndex=Math.min(4,e08ChapterIndex(wave));if(chapterStaging.mode!=='leaving'&&chapterStaging.mode!=='settlement'&&chapterStaging.chapter!==chapterIndex)chapterStaging.setChapter(chapterIndex);if(CAMPAIGN_CHAPTERS.some(c=>c.start===wave)&&wave>1&&!skipChapterIntroCinematic)resetChapterTrafficAndCrowd();
+function newWave(){waveClearZoomBlend=0.0;const chapterIndex=e08ChapterIndex(wave);if(chapterStaging.mode!=='leaving'&&chapterStaging.mode!=='settlement'&&chapterStaging.chapter!==chapterIndex)chapterStaging.setChapter(chapterIndex);if(CAMPAIGN_CHAPTERS.some(c=>c.start===wave)&&wave>1&&!skipChapterIntroCinematic)resetChapterTrafficAndCrowd();
  if(impactMarker)impactMarker.visible=false;
  for(let i=cars.length-1;i>=0;i--)if(cars[i].frozen){recycleCar(cars[i]);cars.splice(i,1)}
  updateAtmosphere();sessionStats.highestWave=Math.max(sessionStats.highestWave,wave);
@@ -6987,9 +6986,6 @@ function newWave(){waveClearZoomBlend=0.0;const chapterIndex=Math.min(4,e08Chapt
  if(wave>=9&&wave<=12){const reqCount=e08PhaseRules(wave).requiredRescueCount;message(`🚨 CHAPTER 3 EVACUATION WAVE ${wave} — PROTECT ${reqCount} CHINOOK TRANSPORT${reqCount===1?'':'S'}!`);evacuationChapter?.start();}
  if(wave>=13&&wave<=16){secondaryEscortTimer=5.5;}
  if(!skipChapterIntroCinematic&&CAMPAIGN_CHAPTERS.some(c=>c.start===wave))showChapterTransition();
- if(wave>=6&&!schoolFire.some(f=>Math.abs(f.root.position.x-20.2)<2&&Math.abs(f.root.position.y-8.8)<2))ignite(20.2,8.8,-1.0);
- if(wave>=6&&!craters.some(cr=>cr.isSubway))addCrater(FICTIONAL_TRAIN_SLOT.x,FICTIONAL_TRAIN_SLOT.z,5.5,{designatedReveal:true,size:6.8,isMassive:true});
- if(wave>=6)addStorefrontSpiderwebCrack();
  if(wave===5)message('CHAPTER 2: AIRSPACE INTERFERENCE — POLICE CHOPPERS RESPOND');
  if(wave===6)message('ICE PURSUIT & DRONES — AVOID ELECTRICAL BEAMS');
  if(wave===13)message('CHAPTER 4: MILITARY ESCALATION — DODGE OR INCAPACITATE TANKS & ROCKETS');
@@ -6998,7 +6994,7 @@ function newWave(){waveClearZoomBlend=0.0;const chapterIndex=Math.min(4,e08Chapt
 function reset(){soundEngine.releaseCampaignAudio();finaleObjectives.reset();dd04ResetContacts();dd04LegacyRootSequence=0;lastDD03Shot=null;gamepad.clear();input.clear();cancelGasHold();activeMouseButtons=0;campaignOnboarding.reset();nextCampaignLessonAt=0;radarLastAlertAt=-99;radarLastAlertKey='';radarCanvas.classList.remove('radar-threat-pulse','radar-rescue-pulse');lastTopEdgeWarning=null;if(topEdgeWarningEl)topEdgeWarningEl.hidden=true;releaseRescueLights();Object.assign(supportStats,{assists:0,interceptions:0,firesSuppressed:0});supportActionAt.clear();worldStorm.reset();patrolDefense=referenceCampaignFixture||rallyLoop?legacyPatrolDefense:physicalBlock;patrolDefense.reset();patrolDiagnosticDefeat=null;sessionOutcome=null;defeatAftermath.reset();defeatPose=null;dragon.rotation.set(0,0,0);meteorEncounter=null;meteorAlert.hidden=true;flightBurst.reset();gasWakePose=0;if(adaptiveCamera.enabled)adaptiveCamera.configure({immediate:true});readCampaignStartWave();readCampaignDifficulty();trainingMissions?.reset();cancelChapterCinematic();clearPendingBarrages();setInspectionCamera('street');tacticalTrialActive=false;trialCompleted=false;trialTimer=0;rallyShieldQueued=false;schoolReconstruction?.reset();finalSquadron.clear();backgroundBattle.reset();militaryOccupation.reset();policeDrones.reset();gunships.reset();cinematicFX.reset();resetShowcaseDisaster();frameHealth.reset();playtestFrameMs.length=0;peakDrawCalls=0;stallEvents.length=0;for(const a of Object.values(detailedTimings))a.length=0;frameGovernor.reset();adaptiveResolution=1;adaptiveAdjustments=0;applyVisualPreset();nextLaneByDirection.east=0;nextLaneByDirection.west=0;resetParkedCars();settledRubble.length=0;rubbleDirty=false;rubblePool.clear();persistentRubble.clear();helicopterRescue.clear();skylineEventTimer=3;distantTimer=3;backgroundDamageTimer=2.5;for(const h of helicopters)retireHelicopter(h);helicopters.length=0;helicopterLightPool.reset();for(const p of crowd)scene.remove(p.g);crowd.length=0;clearGasClouds();
  while(skyBursts.length)releaseSkyObject(skyBursts.pop());for(const m of distantStreaks)m.sprite.removeFromParent();distantStreaks.length=0;expandedArchitecture.mirrored.reset();mirroredFires.reset();mirroredFireEnds.fill(0);mirroredFireSlot=0;pursuerIntroDeployed=false;dangerZones.length=0;
  for(const crack of windowDamage){scene.remove(crack);crack.geometry.dispose()}windowDamage.length=0;for(const w of nightWindows){w.broken=false;w.mesh.visible=true;}helicopterTimer=7;crowdTimer=0;dragonLives=3;dragonHealth=100;dragonRegenDelay=0;invulnerable=0;dragonStun=0;iceGroundHits=0;blockCharge=0;blockShield=0;blockScene=0;gasCooldown=0;waterDisable=0;windCooldown=0;gustTime=0;cancelBreathHold();windActive=false;gustRoadNotified=false;gustMissileNotified=false;windVisual.visible=false;clearWindDebris();updateWindPlanting(1);cinematicFX.setWind(null,null,0);chapterSettlement={active:false,phase:'idle',timer:0,nextWave:null,fromChapter:null};postCutsceneWave=null;skipChapterIntroCinematic=false;setChapterFade(false);iceWarning.style.display='none';policeBlockadeGroup.visible=false;chapterStaging.setChapter(0);for(const b of burningVehicles){if(b.driver)scene.remove(b.driver)}burningVehicles.length=0;facing=1;turnTime=0;recoveryLift=0;dragonGroundImpact=false;gasPose=0;dragon.scale.set(1,1,1);explosionLightPool.reset();explosionLights.length=0;for(const c of cars)recycleCar(c);cars.length=0;carTimer=0;damageHoles.length=0;resetSchoolDamageMasks();schoolDamage=0;schoolFragments.count=0;schoolFragments.instanceMatrix.needsUpdate=true;clearFires();syncDamageHoles();neighborhood.restore();restoreBuildingModels();
- if(architecturalModel){architecturalModel.visible=false;syncStructuralDamage()}if(voxelReady)architecture.restore();for(const e of effectObjects)releaseImpactFlash(e);effectObjects.length=0;impactParticles.length=0;trailParticles.length=0;for(const pool of impactPools)pool.clear();trailSmokePool.clear();trailEmberPool.clear();quality.reset();for(const arr of [meteors,shots,blasts,debris]){while(arr.length)remove(arr,arr.length-1)}if(!architecturalReady)buildSchool();setMode(viewMode);score=0;hp=100;wave=playTrainingMode?1:readCampaignStartWave();bossSpawned=false;bossDefeated=false;skylineDamage=0;schoolRubblePlaced=false;schoolDamage=0;damageHoles.length=0;syncDamageHoles();syncStructuralDamage();skylineBackdrop.reset();Object.assign(sessionStats,{start:Date.now(),shots:0,intercepts:0,schoolFireDamage:0,militaryInterceptions:0,militaryInterceptionsBySource:{tank:0,rocket_array:0,police_heli:0,police_drone:0,gunship:0,fighter:0,other:0},hunters:0,damage:0,highestWave:wave,deaths:0,powerups:0,frames:0,frameTimeTotal:0,galeConvergences:0,combos:0,lastSecondSaves:0,nearMisses:0,wetShots:0});waveStats.length=0;dragonMeteorTimer=7;interceptionStreak=0;rapidFireUntil=0;schoolShieldUntil=0;blueFireballUntil=0;greenBreathUntil=0;superSpeedUntil=0;fireStreamUntil=0;megaFireBreathUntil=0;purpleRamUntil=0;waveBlueMeteorsRemaining=2;waveGreenMeteorRemaining=1;waveFireStreamRemaining=1;wavePurpleRemaining=1;purpleRamShieldMesh.visible=false;satellitesCleared=false;finaleAscentPrompted=false;lastWingFlapTime=0;lastDiveWhooshTime=0;diveSonicBoomTriggered=false;introZoomProgress=(wave===1?1.0:0.0);waveClearZoomBlend=0.0;orbitalTheater?.reset();foregroundMeteors?.reset();if(wave>1)trainingMissions?.reset();evacuationChapter?.reset();secondaryEscortTimer=0;busterRamCollided=false;powerGrid?.reset?.();shieldMesh.visible=false;streetStop=0;for(const c of craters)disposeCrater(c);craters.length=0;neighborhood.syncCraterHoles?.([]);cinematicFX.syncSubwayCraters?.([]);streetWaterRunoff.reset();updateAtmosphere();displayedPhase=dayPhase(wave);displayedDarkness=dayDarkness(wave);scene.background.copy(skyTarget);elapsed=0;cooldown=0;between=0;paused=false;active=true;worldStorm.setIntensity(campaignStormTarget());updateNight(0);perchDragon(wave===1);cameraScrollX=0;cameraFollowY=null;qaCameraScrollX=null;skyline.position.x=skylineAnchor;celestial.position.x=0;if(actualSchoolOverlay)syncStructuralDamage();document.getElementById('overlay').style.display='none';document.getElementById('campaign-transition').hidden=true;if(cinematicActive)closeChapterTransition();document.getElementById('pause').textContent='Pause';updateHud();if(playTrainingMode){remaining=0;spawnTimer=9999;dragon.position.set(0,16,15);dragonLeavingRoof=true;trainingMissions.start();updateHud();}else{newWave();seedChapterTrafficAndCrowd(Math.min(4,e08ChapterIndex(wave)));}for(const [k,on] of Object.entries(performanceLab.states()))applyDiagnosticSystem(k,on);if(trainingMissions.isActive())setCitySceneVisible(false);}
+ if(architecturalModel){architecturalModel.visible=false;syncStructuralDamage()}if(voxelReady)architecture.restore();for(const e of effectObjects)releaseImpactFlash(e);effectObjects.length=0;impactParticles.length=0;trailParticles.length=0;for(const pool of impactPools)pool.clear();trailSmokePool.clear();trailEmberPool.clear();quality.reset();for(const arr of [meteors,shots,blasts,debris]){while(arr.length)remove(arr,arr.length-1)}if(!architecturalReady)buildSchool();setMode(viewMode);score=0;hp=100;wave=playTrainingMode?1:readCampaignStartWave();bossSpawned=false;bossDefeated=false;skylineDamage=0;schoolRubblePlaced=false;schoolDamage=0;damageHoles.length=0;syncDamageHoles();syncStructuralDamage();skylineBackdrop.reset();Object.assign(sessionStats,{start:Date.now(),shots:0,intercepts:0,schoolFireDamage:0,militaryInterceptions:0,militaryInterceptionsBySource:{tank:0,rocket_array:0,police_heli:0,police_drone:0,gunship:0,fighter:0,other:0},hunters:0,damage:0,highestWave:wave,deaths:0,powerups:0,frames:0,frameTimeTotal:0,galeConvergences:0,combos:0,lastSecondSaves:0,nearMisses:0,wetShots:0});waveStats.length=0;dragonMeteorTimer=7;interceptionStreak=0;rapidFireUntil=0;schoolShieldUntil=0;blueFireballUntil=0;greenBreathUntil=0;superSpeedUntil=0;fireStreamUntil=0;megaFireBreathUntil=0;purpleRamUntil=0;waveBlueMeteorsRemaining=2;waveGreenMeteorRemaining=1;waveFireStreamRemaining=1;wavePurpleRemaining=1;purpleRamShieldMesh.visible=false;satellitesCleared=false;finaleAscentPrompted=false;lastWingFlapTime=0;lastDiveWhooshTime=0;diveSonicBoomTriggered=false;introZoomProgress=(wave===1?1.0:0.0);waveClearZoomBlend=0.0;orbitalTheater?.reset();foregroundMeteors?.reset();if(wave>1)trainingMissions?.reset();evacuationChapter?.reset();secondaryEscortTimer=0;busterRamCollided=false;powerGrid?.reset?.();shieldMesh.visible=false;streetStop=0;for(const c of craters)disposeCrater(c);craters.length=0;neighborhood.syncCraterHoles?.([]);cinematicFX.syncSubwayCraters?.([]);streetWaterRunoff.reset();updateAtmosphere();displayedPhase=dayPhase(wave);displayedDarkness=dayDarkness(wave);scene.background.copy(skyTarget);elapsed=0;cooldown=0;between=0;paused=false;active=true;worldStorm.setIntensity(campaignStormTarget());updateNight(0);perchDragon(wave===1);cameraScrollX=0;cameraFollowY=null;qaCameraScrollX=null;skyline.position.x=skylineAnchor;celestial.position.x=0;if(actualSchoolOverlay)syncStructuralDamage();document.getElementById('overlay').style.display='none';document.getElementById('campaign-transition').hidden=true;if(cinematicActive)closeChapterTransition();document.getElementById('pause').textContent='Pause';updateHud();if(playTrainingMode){remaining=0;spawnTimer=9999;dragon.position.set(0,16,15);dragonLeavingRoof=true;trainingMissions.start();updateHud();}else{newWave();seedChapterTrafficAndCrowd(e08ChapterIndex(wave));}for(const [k,on] of Object.entries(performanceLab.states()))applyDiagnosticSystem(k,on);if(trainingMissions.isActive())setCitySceneVisible(false);}
 function gameOver(reason=hp<=0?'school':dragonLives<=0?'dragon':'defense'){
  if(freeFlightMode||!active)return;
  if(reason===patrolDiagnosticDefeat)return;
@@ -10483,7 +10479,7 @@ window.__DD_QA={snap,
    if(guardianActive())saveGuardianCheckpoint();
    return snap();
   }),
-  guardianEvidence:()=>({enabled:guardianActive(),mission:guardianMission(wave),...guardian.snapshot()}),
+  guardianEvidence:()=>({enabled:guardianActive(),mission:guardianMission(wave,{campaign:'e08'}),...guardian.snapshot()}),
   move:(x,y=10)=>run('move',()=>{paved=false;pavementBlend=0;dragon.position.set(clampDragonX(x),THREE.MathUtils.clamp(y,1.35,flightCeiling),15);dragonVelX=0;dragonVelY=0;diveEnergy=0;dragonLeavingRoof=true;return snap()}),
   campaignBoundaries:()=>CAMPAIGN_CHAPTERS.map(c=>({start:c.start,title:c.title,previousIsChapterEnd:c.start>1&&isChapterEnd(c.start-1)})),
   advanceOrdinaryWave:()=>run('advanceOrdinaryWave',()=>{if(!active||wave>=E08_FINALE_WAVE||isChapterEnd(wave))throw Error('QA ordinary-wave transition requires active non-chapter boundary wave');const before=snap();wave++;between=0;updateHud();newWave();return {before,after:snap()}}),

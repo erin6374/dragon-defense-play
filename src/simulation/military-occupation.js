@@ -78,7 +78,7 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
  const searchlightMat=new THREE.MeshBasicMaterial({color:0xd4e6ff,transparent:true,opacity:.075,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
  const searchlightLensMat=new THREE.MeshBasicMaterial({color:0xeef6ff});
  const searchlightUp=new THREE.Vector3(0,1,0);
- let spawnClock=0,enabled=false,collateralNotice=0;
+ let spawnClock=0,enabled=false,collateralNotice=0,stationWave=0;
  function box(root,mat,x,y,z,w,h,d){const mesh=new THREE.Mesh(cube,mat);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);root.add(mesh);return mesh;}
   function deploy(x, advanced = false, presentation = false, variant = 'tank', bounds = null) {
     const isRocket = variant === 'rocket_array';
@@ -148,16 +148,17 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
   const searchLens=new THREE.Mesh(ball,searchlightLensMat);
   searchLens.scale.setScalar(.20);searchLens.position.set(.5,1.15,-.65);turret.add(searchLens);
   // Harmonized with Perf f571baf1: batch rigid static opaque geometry while keeping hull tintable & radar/muzzle/tips live
-  batchRigidOpaqueVehicle(THREE,root,{exclude:[hull],batchName:isRocket?'batched-rocket-hull':'batched-tank-hull'});
-  batchRigidOpaqueVehicle(THREE,turret,{exclude:[beacon,searchlight,searchLens,radarDish],batchName:isRocket?'batched-rocket-turret':'batched-tank-turret'});
-  batchRigidOpaqueVehicle(THREE,cannonGroup,{exclude:[muzzleFlash,...samTips],batchName:isRocket?'batched-rocket-pod':'batched-tank-cannon'});
+  const baked=[batchRigidOpaqueVehicle(THREE,root,{exclude:[hull],batchName:isRocket?'batched-rocket-hull':'batched-tank-hull'}),
+  batchRigidOpaqueVehicle(THREE,turret,{exclude:[beacon,searchlight,searchLens,radarDish],batchName:isRocket?'batched-rocket-turret':'batched-tank-turret'}),
+  batchRigidOpaqueVehicle(THREE,cannonGroup,{exclude:[muzzleFlash,...samTips],batchName:isRocket?'batched-rocket-pod':'batched-tank-cannon'})];
+  root.userData.ownedMilitaryGeometry=baked.map(part=>part.mergedMesh?.geometry).filter(Boolean);
   root.userData.vehicleVariant=isRocket?'mobile-rocket-launcher':(advanced?'advanced-tank':'m1-tank');
   if(presentation){searchlight.visible=false;return root;}
   scene.add(root);
   const stationMinX = bounds?.minX ?? Math.max(-440, x - 95);
   const stationMaxX = bounds?.maxX ?? Math.min(540, x + 95);
   vehicles.push({root,hull,turret,cannonGroup,muzzleFlash,radarDish,beacon,variant,isRocket,advanced,
-   minX: stationMinX, maxX: stationMaxX,
+   minX: stationMinX, maxX: stationMaxX, station:bounds,
    hp:isRocket?5:(advanced?7:5),maxHp:isRocket?5:(advanced?7:5),
    cooldown:isRocket?2.6:(advanced?2.8:2.1),flash:0,
    patrolDir:Math.random()<.5?1:-1,speed:isRocket?5.6:(4.2+Math.random()*2.8),
@@ -263,6 +264,11 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
   }
   v.flash=.28;if(v.muzzleFlash)v.muzzleFlash.visible=true;
  }
+ function retireVehicle(root){
+  scene.remove(root);
+  for(const geometry of root.userData.ownedMilitaryGeometry??[])geometry.dispose();
+  root.userData.ownedMilitaryGeometry=[];
+ }
  function destroy(v,cause='combat'){
   const p=v.root.position;
   onBlast(p.x,2.2,p.z,v.isRocket?4.8:4.2);
@@ -270,7 +276,7 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
   // Varied vehicle destruction: blast turret/pod debris + lingering charred hull wreck + street fire
   const idx=vehicles.indexOf(v);
   if(idx>=0)vehicles.splice(idx,1);
-  scene.remove(v.root);
+  retireVehicle(v.root);
   const wreckType=cause==='meteor'?((wrecks.length)%3):((wrecks.length+1)%3);
   const wreck=new THREE.Group();
   wreck.position.set(p.x,-.36,p.z);
@@ -293,32 +299,26 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
  function update(dt,meteors,playerShots){const wave=getWave();collateralNotice=Math.max(0,collateralNotice-dt);
   const activeMaxWave=enableFinaleWaves?17:14;
   if(wave<minWave||wave>activeMaxWave){if(enabled)reset();return;}
-  if(!enabled){
-   enabled=true;
-   deploy(TANK_STATIONS[0].homeX,false,false,'tank',TANK_STATIONS[0]);
-   deploy(TANK_STATIONS[1].homeX,false,false,'tank',TANK_STATIONS[1]);
-   deploy(TANK_STATIONS[2].homeX,false,false,'tank',TANK_STATIONS[2]);
-   deploy(ROCKET_STATIONS[0].homeX,false,false,'rocket_array',ROCKET_STATIONS[0]);
-   if(wave>=minWave+1)deploy(ROCKET_STATIONS[1].homeX,false,false,'rocket_array',ROCKET_STATIONS[1]);
-   onMessage('MILITARY OCCUPATION — DISTRIBUTED BROAD ST. ARMOR & SAM STATIONS DEPLOYED');
-  }
-  if(wave>=minWave+2&&!vehicles.some(v=>v.advanced)){
-   deploy(TANK_STATIONS[3].homeX,true,false,'tank',TANK_STATIONS[3]);
-   onMessage('WARNING: ADVANCED RADAR TANK DEPLOYED ALONG EAST BROAD');
-  }
-  if(wave>=minWave+2&&vehicles.filter(v=>v.isRocket).length<2){
-   deploy(ROCKET_STATIONS[2].homeX,false,false,'rocket_array',ROCKET_STATIONS[2]);
+  // Admit newly unlocked stations on natural wave transitions, not only when
+  // starting directly at a later wave. Destroyed stations refill at a bounded cadence.
+  const stationsFor=w=>[
+   ...TANK_STATIONS.slice(0,w>=minWave+2?4:3).map((station,index)=>({station,advanced:index===3,variant:'tank'})),
+   ...ROCKET_STATIONS.slice(0,Math.min(3,w-minWave+1)).map(station=>({station,advanced:false,variant:'rocket_array'}))
+  ];
+  const occupied=({station,variant})=>vehicles.some(v=>v.station===station&&v.variant===variant);
+  const deployStation=({station,advanced,variant})=>deploy(station.homeX,advanced,false,variant,station);
+  const desired=stationsFor(wave);
+  if(!enabled||stationWave!==wave){
+   const previous=enabled?stationsFor(stationWave):[];
+   for(const entry of desired)if(!previous.some(p=>p.station===entry.station)&&!occupied(entry))deployStation(entry);
+   if(!enabled)onMessage('MILITARY OCCUPATION — DISTRIBUTED BROAD ST. ARMOR & SAM STATIONS DEPLOYED');
+   if(wave>=minWave+2&&(!enabled||stationWave<minWave+2))onMessage('WARNING: ADVANCED RADAR TANK DEPLOYED ALONG EAST BROAD');
+   enabled=true;stationWave=wave;spawnClock=9;
   }
   spawnClock-=dt;
   if(spawnClock<=0){
-   for(const st of TANK_STATIONS.slice(0,3)){
-    if(!vehicles.some(v=>!v.isRocket&&v.root.position.x>=st.minX-12&&v.root.position.x<=st.maxX+12)){deploy(st.homeX,false,false,'tank',st);break;}
-   }
-   if(vehicles.filter(v=>v.isRocket).length<(wave>=minWave+2?2:1)){
-    for(const rs of ROCKET_STATIONS){
-     if(!vehicles.some(v=>v.isRocket&&v.root.position.x>=rs.minX-12&&v.root.position.x<=rs.maxX+12)){deploy(rs.homeX,false,false,'rocket_array',rs);break;}
-    }
-   }
+   const missing=desired.find(entry=>!occupied(entry));
+   if(missing)deployStation(missing);
    spawnClock=9;
   }
   for(let i=vehicles.length-1;i>=0;i--){const v=vehicles[i];v.cooldown-=dt;v.flash=Math.max(0,v.flash-dt);v.beacon.visible=v.flash>0;if(v.muzzleFlash)v.muzzleFlash.visible=v.flash>.14;
@@ -379,7 +379,7 @@ export function createMilitaryOccupation({scene,dragon,getWave,onDragonHit,onMet
    if(m.life<=0||Math.abs(m.mesh.position.x)>650||m.mesh.position.y<0){scene.remove(m.mesh);missiles.splice(i,1);}
   }
  }
- function reset(){clearExhaust();for(const v of vehicles)scene.remove(v.root);for(const m of missiles)scene.remove(m.mesh);for(const w of wrecks)scene.remove(w.root);for(const d of debris)scene.remove(d.mesh);vehicles.length=0;missiles.length=0;wrecks.length=0;debris.length=0;spawnClock=0;collateralNotice=0;enabled=false;}
+ function reset(){clearExhaust();for(const v of vehicles)retireVehicle(v.root);for(const m of missiles)scene.remove(m.mesh);for(const w of wrecks)scene.remove(w.root);for(const d of debris)scene.remove(d.mesh);vehicles.length=0;missiles.length=0;wrecks.length=0;debris.length=0;spawnClock=0;collateralNotice=0;enabled=false;stationWave=0;}
  function suppress(seconds=10){for(const v of vehicles)v.cooldown=Math.max(v.cooldown,seconds);for(const m of missiles)scene.remove(m.mesh);missiles.length=0;}
  // A production-model rocket, staged only by the ?qa=1 bridge; the normal
  // gameplay creates identical objects in fire(). This never awards player score.
