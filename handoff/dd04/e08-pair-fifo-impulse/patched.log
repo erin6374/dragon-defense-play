@@ -1,0 +1,13 @@
+✔ caller overflow preserves global per-parent contact FIFO across reusable carriers (2.438222ms)
+✔ retained physical pair survives separation, samples pose, and resolves once as a group (0.671641ms)
+✔ pair collision resolves strong closing motion rather than applying a fixed weak impulse (0.488155ms)
+✔ already separating pair is not accelerated or energized (0.117176ms)
+✔ unequal mass impulse conserves momentum and changes smaller rock more (0.148494ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11.471377

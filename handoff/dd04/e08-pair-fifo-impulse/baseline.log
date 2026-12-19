@@ -1,0 +1,107 @@
+✖ caller overflow preserves global per-parent contact FIFO across reusable carriers (3.071808ms)
+✔ retained physical pair survives separation, samples pose, and resolves once as a group (0.753545ms)
+✖ pair collision resolves strong closing motion rather than applying a fixed weak impulse (0.27178ms)
+✖ already separating pair is not accelerated or energized (0.337488ms)
+✖ unequal mass impulse conserves momentum and changes smaller rock more (6.068271ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18.123161
+
+✖ failing tests:
+
+test at resume/pair/pair-contact.test.mjs:20:1
+✖ caller overflow preserves global per-parent contact FIFO across reusable carriers (3.071808ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'fill',
+      'a1',
+  +   'a2',
+      'b1',
+  -   'a2'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/1c4b4778d1fc/resume/pair/pair-contact.test.mjs:28:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at resume/pair/pair-contact.test.mjs:60:1
+✖ pair collision resolves strong closing motion rather than applying a fixed weak impulse (0.27178ms)
+  AssertionError [ERR_ASSERTION]: should separate after impact
+      at TestContext.<anonymous> (file:///workspace/scratch/1c4b4778d1fc/resume/pair/pair-contact.test.mjs:61:33)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at resume/pair/pair-contact.test.mjs:64:1
+✖ already separating pair is not accelerated or energized (0.337488ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   21.6,
+  +   -17.6
+  -   12,
+  -   -8
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/1c4b4778d1fc/resume/pair/pair-contact.test.mjs:64:76)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at resume/pair/pair-contact.test.mjs:65:1
+✖ unequal mass impulse conserves momentum and changes smaller rock more (6.068271ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Math.abs(a*27+b-(-10*27+15))<1e-8)
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/1c4b4778d1fc/resume/pair/pair-contact.test.mjs:66:37)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
