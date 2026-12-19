@@ -1,0 +1,28 @@
+✔ actual aggregate triangle envelope reconciles modeled displaced solid and packing across scales and repeated damage (681.419046ms)
+✔ simultaneous deposits retain all owners and drain cooperative builds without duplicate material (534.720302ms)
+✔ generic rooms retain offset partitions and bounded height (2.243469ms)
+✔ glazing threshold precedes masonry and repeated hits open only the struck bay (4.991048ms)
+✔ real structural batches reveal only nearby fitted parts and repair restores them (23.272754ms)
+✔ authoritative partial loss leaves sound structure; collapse requires below 20% integrity (13.575107ms)
+✔ terminal rubble stays bounded through ten collapse and restart cycles (501.96154ms)
+✔ AG projection keeps piece count and owner bounds without editing input (3.57219ms)
+✔ three-storey cafe retains occupied upper levels and faces the opposite curb (0.224468ms)
+✔ the surveyed pump canopy never generates occupied floors, enclosing walls or furnishings (2.628389ms)
+✔ component inventory uses panel fill, partitions and material profiles; a deposit is exact-once (4.289801ms)
+✔ localized damage accumulates settled solids, preserves neighbors, and transfers overflow without double counting (806.889509ms)
+✔ repeat collapse is deterministic at fixed inputs and reset frees the current meshes (529.128854ms)
+✔ settled renderer computes real culling bounds and switches off fine debris with distance (7.572826ms)
+✔ bulk, air and retained fragments reconcile on independent bases (0.312631ms)
+✔ settled parts retain presentation until their captured deposits commit; reset cancels unfinished work (10.898105ms)
+✔ architecture-specific fitted columns, deck materials, and facade glazing conserve proxy inventory (885.270297ms)
+✔ irregular footprint accounts for solid foundation only; steel columns stay within the parcel (10.066342ms)
+✔ component settlement repeats across unrelated random streams and repair (376.684874ms)
+✔ a real sleeping deck rider is reactivated on partial deck loss rather than left floating (23.027504ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1572.49322

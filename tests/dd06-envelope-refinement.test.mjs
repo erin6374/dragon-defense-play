@@ -14,8 +14,8 @@ function make(id, x, archetype, size=12) {
 }
 const drain=r=>{for(let i=0;i<5000&&r.rebuildStats().pending;i++)r.update(1/60);
  assert.equal(r.rebuildStats().pending,0);};
-function meshBulk(r,owner){
- const mesh=r.root.getObjectByName('settled-rubble:'+owner.id).children[0].levels[0].object;
+function meshBulk(r,owner,lod=0){
+ const mesh=r.root.getObjectByName('settled-rubble:'+owner.id).children[0].levels[lod].object;
  const {position:p,aggregate:a}=mesh.geometry.attributes;
  let v=0;
  for(let i=0;i<p.count;i+=3){
@@ -38,6 +38,8 @@ test('actual aggregate triangle envelope reconciles modeled displaced solid and 
    assert.ok(rep.settled>old);old=rep.settled;
    assert.ok(Math.abs(mesh-rep.apparentPileProxy)<Math.max(.00003,mesh*.00001),type+' actual triangles '+mesh+' target '+rep.apparentPileProxy);
    assert.ok(Math.abs(env.bedBulk-env.targetBulk)<1e-8);
+   const far=meshBulk(r,b,1);
+   assert.ok(Math.abs(far-rep.apparentPileProxy)<Math.max(.00003,far*.00001),type+' far mesh '+far+' target '+rep.apparentPileProxy);
    assert.ok(env.maxHeight>0&&Number.isFinite(env.maxHeight));
    assert.ok(rep.render.pieces.coarse<=90&&rep.render.pieces.intermediate<=210&&rep.render.pieces.fine<=680);
   }
