@@ -30,6 +30,10 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/?qa=1&motion=1&benchmark=1&graphics=low',{waitUntil:'domcontentloaded',timeout:120000});
  await page.waitForFunction(()=>window.__DD_COMBINED_READY===true&&!!window.__DD_QA,null,{timeout:180000});
  report.renderer=await page.evaluate(()=>{const gl=__DD_RENDERER.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');return ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);});
+ report.startup=await page.evaluate(()=>({navigation:performance.getEntriesByType('navigation')[0]?.toJSON(),trace:window.__DD_STARTUP_TRACE?.(),rendererMemory:{...__DD_RENDERER.info.memory}}));
+ // Preserve production rendering; record wall-clock CPU submission plus
+ // resource counts without asserting any native-GPU FPS from SwiftShader.
+ report.renderSamples=[];
  const capture=new Set([1,5,9,13,17]);let lastDark=-1,lastPhase=-1;
  for(let wave=1;wave<=17;wave++){
   const row=await page.evaluate(w=>{
@@ -52,17 +56,23 @@ try{
    assert.equal(row.objectiveRoster.warships.total,4);assert.ok(row.objectiveRoster.targets.every(t=>t.outcome===null));
   }
   if(capture.has(wave)){
-   await page.evaluate(()=>__DD_QA.renderFrame(null,1/60));
+   const timing=await page.evaluate(w=>{
+    const begin=performance.now();__DD_QA.renderFrame(null,1/60);const wallMs=performance.now()-begin;
+    const info=__DD_RENDERER.info;
+    return {wave:w,wallMs,drawCalls:info.render.calls,triangles:info.render.triangles,memory:{...info.memory},contextLost:__DD_RENDERER.getContext().isContextLost()};
+   },wave);
+   report.renderSamples.push(timing);assert.equal(timing.contextLost,false);
    row.guardianHud=await page.evaluate(()=>{
     const evidence=__DD_QA.guardianEvidence(),panel=document.getElementById('guardian-controls'),meter=document.getElementById('guardian-charge-meter');
     const rect=node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};};
     return {enabled:evidence.enabled,charge:evidence.charge,meter:meter.value,hidden:panel.hidden,visible:getComputedStyle(panel).display!=='none',
-     panel:rect(panel),leftRail:rect(document.getElementById('hud')),rightRail:rect(document.getElementById('hud-controls')),threat:rect(document.getElementById('top-edge-threat-pill'))};
+     panel:rect(panel),leftRail:rect(document.getElementById('hud')),rightRail:rect(document.getElementById('hud-controls')),threat:rect(document.getElementById('top-edge-threat-pill')),toast:rect(document.getElementById('toast'))};
    });
    assert.ok(row.guardianHud.enabled&&!row.guardianHud.hidden&&row.guardianHud.visible,'Guardian HUD must be visible in Guardian play W'+wave);
    assert.equal(row.guardianHud.meter,row.guardianHud.charge);
    assert.ok(row.guardianHud.panel.left>=row.guardianHud.leftRail.right&&row.guardianHud.panel.right<=row.guardianHud.rightRail.left,'Guardian panel overlaps a side rail');
    assert.ok(row.guardianHud.panel.top>=row.guardianHud.threat.bottom,'Guardian panel overlaps threat warning');
+   assert.ok(row.guardianHud.toast.bottom===0||row.guardianHud.toast.top>=row.guardianHud.panel.bottom,'Guardian panel overlaps the campaign announcement');
    const name='wave-'+String(wave).padStart(2,'0')+'.png';await page.screenshot({path:path.join(out,name)});report.screenshots.push(name);
   }
   await page.evaluate(()=>__DD_QA.advanceSimulation(60));
@@ -109,11 +119,24 @@ try{
  assert.equal(report.orbitalContact.scoreDelta,1000);assert.equal(report.orbitalContact.secondScoreDelta,0);assert.equal(report.orbitalContact.remaining,20);
  report.retry=await page.evaluate(()=>{const q=__DD_QA,r=q.start(17,{guardian:true,seed:20261219});return {ok:r.ok,remaining:q.orbitalStats().objectives.targets.filter(t=>!t.outcome).length};});
  assert.ok(report.retry.ok);assert.equal(report.retry.remaining,21);
+ report.resetSamples=[];
+ for(let i=0;i<3;i++){
+  const sample=await page.evaluate(()=>{
+   const q=__DD_QA;q.start(13,{guardian:true,seed:20261219});q.qaSettleAtmosphere();q.advanceSimulation(60);q.renderFrame(null,0);
+   const info=__DD_RENDERER.info,s=q.snap();return {wave:s.wave,memory:{...info.memory},calls:info.render.calls,triangles:info.render.triangles,rescueLights:s.lighting.activeRescues,contextLost:__DD_RENDERER.getContext().isContextLost()};
+  });
+  report.resetSamples.push(sample);assert.equal(sample.wave,13);assert.equal(sample.rescueLights,0);assert.equal(sample.contextLost,false);
+ }
+ // Do not treat cache warmup or one software renderer's resource counts as
+ // proof of a native leak (or absence of a leak). Retain comparable samples.
  // Real canvas MediaRecorder: exercise start, overlapping stop rejection,
  // final-data download and browser decode (no audio track in this capture).
  await page.evaluate(()=>{const q=__DD_QA;q.start(1,{guardian:true,seed:20261219});q.qaSettleAtmosphere();q.renderFrame(null,1/60);});
  await page.bringToFront();
- await page.locator('#performance-lab-btn').click();
+ // Cinematic HUD deliberately hides the legacy toolbar button. Invoke the
+ // same opener the Settings modal uses, then click the real visible Record.
+ await page.evaluate(()=>document.getElementById('performance-lab-btn').click());
+ await page.locator('#performance-lab-panel').waitFor({state:'visible'});
  const downloads=[];page.on('download',download=>downloads.push(download));
  await page.locator('[data-lab-video]').click();
  assert.equal(await page.evaluate(()=>__DD_CAPTURE.recording()),true);

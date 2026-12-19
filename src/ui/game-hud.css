@@ -213,7 +213,7 @@ body {
   max-width: var(--hud-rail);
 }
 :is(body, body.cinematic-hud) #toast { top: 5.5vh !important; max-width: 54vw; text-align: center; }
-:is(body, body.cinematic-hud):has(#guardian-controls:not([hidden])) #toast { top: max(155px, 22vh) !important; }
+:is(body, body.cinematic-hud):has(#guardian-controls:not([hidden])) #toast { top: max(180px, 22vh) !important; }
 :is(body, body.cinematic-hud) #hunter-warning { top: 16vh !important; max-width: 54vw; text-align: center; }
 :is(body, body.cinematic-hud) #dd-inspector-card { bottom: calc(25vh + 8px) !important; }
 #mobile-controls #mobile-hint { display: none; }
@@ -356,6 +356,6 @@ body #guardian-controls button.guardian-ready { color:#14281f; background:linear
   body #guardian-controls { top:29px; padding:4px 6px; gap:3px; }
   #guardian-objective { display:none; }
   #guardian-benefit { font-size:10px; }
-  body:has(#guardian-controls:not([hidden])) #toast { top:110px !important; font-size:15px !important; }
+  body:has(#guardian-controls:not([hidden])) #toast { top:125px !important; font-size:15px !important; }
 }
 @media(prefers-reduced-motion:reduce) { #guardian-charge-meter::-webkit-progress-value { transition:none; } }

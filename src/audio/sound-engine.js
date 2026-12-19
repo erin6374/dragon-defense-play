@@ -90,6 +90,7 @@ export function createSoundEngine() {
   let percussionBus = null;
   let taikoEngine = null;
   let roarEngine = null;
+  const recordingMeters = new Set();
 
   // Buffer cache: Map<string, AudioBuffer>
   const buffers = new Map();
@@ -705,6 +706,9 @@ export function createSoundEngine() {
 
   // Update dynamic atmospheric audio parameters (Sub-Bass Titan celestial rumble & Taiko war drums)
   function update(dt, cameraAltitude, titanAltitude, titanOnScreen, battleTelemetry) {
+    // Sample only while an opt-in recording is open, including its paused or
+    // quiet periods. This measures the actual post-limiter mix, not cue gains.
+    for (const sample of recordingMeters) sample();
     if (taikoEngine && battleTelemetry) {
       taikoEngine.update(dt, battleTelemetry);
     }
@@ -809,11 +813,39 @@ export function createSoundEngine() {
   function recordOutput() {
     if (!initContext() || !masterOutput || !ctx.createMediaStreamDestination) return null;
     const destination = ctx.createMediaStreamDestination();
-    masterOutput.connect(destination);
     const meter = ctx.createAnalyser();
     meter.fftSize = 4096;
     const samples = new Float32Array(meter.fftSize);
-    masterOutput.connect(meter);
+    try {
+      masterOutput.connect(destination);
+      masterOutput.connect(meter);
+    } catch (error) {
+      try { masterOutput.disconnect(destination); } catch {}
+      try { masterOutput.disconnect(meter); } catch {}
+      for (const track of destination.stream.getTracks()) track.stop();
+      throw error;
+    }
+    let stopped = false, peak = 0, sampledWindows = 0, clippedWindows = 0, lastSampleAt = -Infinity;
+    function sample(force = false) {
+      if (stopped || ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+      if (now === lastSampleAt || (!force && now - lastSampleAt < 1 / 30)) return;
+      lastSampleAt = now;
+      try {
+        meter.getFloatTimeDomainData(samples);
+        let windowPeak = 0;
+        for (const value of samples) windowPeak = Math.max(windowPeak, Math.abs(value));
+        sampledWindows++;
+        if (windowPeak >= 1) clippedWindows++;
+        peak = Math.max(peak, windowPeak);
+      } catch {}
+    }
+    function meterStats() {
+      sample(true);
+      return { peak, sampledWindows, clippedWindows, windowSamples: samples.length,
+        scope: 'sampled post-limiter mix; overlapping windows; not true-peak or full waveform certification' };
+    }
+    recordingMeters.add(sample);
     const referenceCues = ['fireball_blast', 'whoosh_launch', 'victory_fanfare_0'];
     return {
       track: destination.stream.getAudioTracks()[0],
@@ -831,16 +863,17 @@ export function createSoundEngine() {
         const missing = referenceCues.filter(key => !buffers.has(key));
         if (missing.length) throw Error('Gameplay audio cues unavailable: ' + missing.join(', '));
       },
-      peak() {
-        meter.getFloatTimeDomainData(samples);
-        let peak = 0;
-        for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
-        return peak;
-      },
+      peak: () => meterStats().peak,
+      meterStats,
       stop() {
-        masterOutput.disconnect(destination);
-        masterOutput.disconnect(meter);
-        for (const track of destination.stream.getTracks()) track.stop();
+        if (stopped) return false;
+        sample(true);
+        stopped = true;
+        recordingMeters.delete(sample);
+        try { masterOutput.disconnect(destination); } catch {}
+        try { masterOutput.disconnect(meter); } catch {}
+        for (const track of destination.stream.getTracks()) { try { track.stop(); } catch {} }
+        return true;
       }
     };
   }
@@ -874,6 +907,7 @@ export function createSoundEngine() {
       categoryCounts: { ...categoryCounts },
       cooldowns: { ...SOUND_COOLDOWN_MS },
       limiterEnabled: mixStats.limiterEnabled,
+      recordingMeters: recordingMeters.size,
       throttledByCooldown: mixStats.throttledByCooldown,
       throttledByPolyphony: mixStats.throttledByPolyphony
     }),

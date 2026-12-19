@@ -11124,11 +11124,12 @@ if(new URLSearchParams(location.search).get('benchmark')==='1'&&window.__DD_QA){
     current.recorder.onstop=async()=>{clearTimeout(timeout);try{
      const durationMs=Math.max(1,+(performance.now()-current.startPerf).toFixed(1));
      const renderedFrames=Math.max(0,diagnosticFrames.rendered-current.framesAtStart);
-     const audioPeak=current.audioRecorder?+current.audioRecorder.peak().toFixed(4):null;
+     const audioMeter=current.audioRecorder?.meterStats?.()??null;
+     const audioPeak=audioMeter?+audioMeter.peak.toFixed(4):null;
      const blob=new Blob(current.chunks,{type:current.recorder.mimeType});
      if(blob.size<64){finish({ok:false,error:'No usable encoded frames; the graphics loop may be stalled',bytes:blob.size,name:current.name,durationMs,renderedFrames});return;}
      const res=await fetch('/__qa_upload?name='+encodeURIComponent(current.name),{method:'POST',headers:{'Content-Type':'video/webm'},body:blob});
-     const summary={ok:res.ok,status:res.status,bytes:blob.size,name:current.name,durationMs,renderedFrames,finalFrameFlushed:true,audioAttached:Boolean(current.audioRecorder),audioPeak,audioVideoDeltaMs:current.audioRecorder?0:null};
+     const summary={ok:res.ok,status:res.status,bytes:blob.size,name:current.name,durationMs,renderedFrames,finalFrameFlushed:true,finalFrameEncoded:null,audioAttached:Boolean(current.audioRecorder),audioPeak,audioMeter,audioVideoDeltaMs:null};
      captureLab.retainEvidence?.({kind:'benchmark-video',timestamp:Date.now(),...summary});
      finish(summary);
     }catch(e){finish({ok:false,error:String(e),name:current.name});}};
