@@ -5527,9 +5527,17 @@
           },
           "dd20": {
             "scope": "External independent research and acceptance only",
-            "state": "GEM09/10/11 delivered archives located by title; GEM12 assigned by Owner, no delivery receipt or archive located",
-            "next": "Complete GEM12 exact candidate feature reconciliation, evidence matrix and prioritized defects; distinguish implemented/integrated/tested/accepted; no duplicate runtime implementation.",
-            "activation": "existing external assignment; no direct execution control"
+            "state": "GEM09/10/11 delivered archives located; GEM12 exact named Owner-supplied Library attachment received, materialization blocked, no content acceptance or source/test verification",
+            "next": "Inspect delivered GEM12 exact archive when accessible; reconcile feature evidence, real failing tests, outstanding gaps vs live successor, and avoid duplication.",
+            "activation": "existing external assignment; no direct execution control",
+            "gem12_delivery": {
+              "filename": "GEM-12-Evaluation08-Acceptance-and-Regression-Audit-Pack.zip",
+              "receipt": 7863190831,
+              "date_et": "2026-12-19",
+              "status": "received_review_pending",
+              "blocker": "Cannot reserve a fresh workspace directory for this read; do not retry",
+              "next": "Recover same archive via Owner-provided local workspace path or original extracted manifest and audit reports; inspect exact source pin, executable evidence and current relevance before assigning corrective work."
+            }
           },
           "dd_infra": {
             "claim_receipt": 7592967282,
@@ -5667,9 +5675,10 @@
           {
             "id": "E08-GEM12",
             "priority": "P1",
-            "state": "assigned; no verified delivery",
+            "state": "Owner-delivered archive received; archive materialization blocker, content review pending",
             "owner": "DD20",
-            "gate": "Exact source, matrix, failed/partial/unrun features, reproducible evidence, no broad review repetition."
+            "gate": "Exact source, matrix, failed/partial/unrun features, reproducible evidence, no broad review repetition.",
+            "evidence": "Issue #8 delivery receipt 7863190831; filename confirmed; no audit findings inferred"
           },
           {
             "id": "E08-PERF-UTILITIES",
@@ -5695,7 +5704,14 @@
         ],
         "next_trigger": "DD03 publishes corrected broad green CI plus guarded DD04 intake and a new playable artifact; DD06 and DD04 continue independent milestones. Director rechecks exact heads and logs, routes final compatible candidate to AG native qualification, then Owner playtest."
       },
-      "latest_current_note": "director_succession_20261219"
+      "latest_current_note": "director_succession_20261219",
+      "gem12_intake_20261219": {
+        "receipt": 7863190831,
+        "status": "received_review_pending",
+        "precedence": "Updates previous no-delivery status only; no new authority or release acceptance.",
+        "filename": "GEM-12-Evaluation08-Acceptance-and-Regression-Audit-Pack.zip",
+        "blocker": "Cannot reserve a fresh workspace directory for this read; do not retry"
+      }
     }
   },
   "progress_baseline": {
