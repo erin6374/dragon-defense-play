@@ -8089,6 +8089,22 @@ window.addEventListener('blur',()=>gamepad.clear());
 window.addEventListener('gamepaddisconnected',()=>gamepad.clear());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)gamepad.clear();});
 function readGamepads(){try{return navigator.getGamepads?.()??[];}catch{return [];}}
+function updateSatelliteRam(){
+ if(wave===E08_FINALE_WAVE&&dragonEnabled&&elapsed<purpleRamUntil&&orbitalTheater&&dragon.position.y>280){
+  for(const sat of (orbitalTheater.satellites||[])){
+   if(!sat.destroyed&&dragon.position.distanceTo(sat.root.position)<10.5){
+    if(!orbitalTheater.hitSatellite(sat,100,true))continue;
+    finaleObjectives.retire(sat.id,'ram',true,elapsed);
+    purpleShieldImpact=1.0;
+    sound('purpleRamHit',{x:sat.root.position.x});
+    flashAt(sat.root.position.x,sat.root.position.y,sat.root.position.z,5.0);
+    cinematicFX.shock(sat.root.position,9.0);
+    score+=1000;
+    message('💜 PURPLE RAM CRUSHES ORBITAL SATELLITE! +1,000 PTS');
+   }
+  }
+ }
+}
 function update(dt){
  const padConnected=gamepad.poll(readGamepads(),canUsePauloManeuvers()&&!document.hidden&&document.hasFocus());
  gamepadStatus.hidden=!padConnected;
@@ -8527,8 +8543,9 @@ for(let i=shots.length-1;i>=0;i--){if(!active)return;const s=shots[i];shotPrevio
    }
   }
   if(firstContact){
-   if(orbitalTheater.hitSatellite(firstContact,s.mega?60:10,s.mega))
-    finaleObjectives.retire(firstContact.id,'projectile',true,elapsed);
+   if(orbitalTheater.hitSatellite(firstContact,s.mega?60:10,s.mega)){
+    finaleObjectives.retire(firstContact.id,'projectile',true,elapsed);score+=1000;
+   }
    s.life=0;
   }else if(orbitalTheater.orbitalCraft){
    if(s.isStream||s.mega){
@@ -8585,6 +8602,7 @@ for(let i=shots.length-1;i>=0;i--){if(!active)return;const s=shots[i];shotPrevio
  }if(s.mesh.position.distanceTo(s.target)<1.2||s.life<=0){if(s.fireTarget&&schoolFire.includes(s.fireTarget)&&s.mesh.position.distanceTo(s.target)<1.2){s.fireTarget.suppression+=.045;if(s.fireTarget.suppression>=1){fireGroup.remove(s.fireTarget.root);schoolFire.splice(schoolFire.indexOf(s.fireTarget),1);}}
  if(s.hostile){if(s.mesh.position.distanceTo(dragon.position)<3.2){if(s.water){waterDisable=3.0;message('SOAKED BY WATER — BREATH STEAMING / 50% DAMAGE');}else if(s.iceHelicopter)iceHit('ICE ELECTRICAL BEAM',true);else if(s.iceGround)iceHit('ICE GROUND PROJECTILE');else hurtDragon('POLICE FIRE');}}else if(!s.fireTarget){blast(s.mesh.position.x,s.mesh.position.y,s.mesh.position.z,s.blue?6.5:4,true);emitImpact(s.mesh.position.x,s.mesh.position.y,s.mesh.position.z,s.blue?64:42,.45);}remove(shots,i)}}
 dd04PumpContacts();
+updateSatelliteRam();
 const meteorColNormal=new THREE.Vector3(),meteorColRelVel=new THREE.Vector3();
 for(let i=meteors.length-1;i>=0;i--){if(!active)return;const m=meteors[i];
  if(m.flightPractice){
@@ -8671,19 +8689,6 @@ if(m.grounded){
     if(result.accepted)continue;
    }
   }
- if(elapsed<purpleRamUntil&&orbitalTheater&&dragon.position.y>280){
-  for(const sat of (orbitalTheater.satellites||[])){
-   if(!sat.destroyed&&dragon.position.distanceTo(sat.root.position)<10.5){
-    if(orbitalTheater.hitSatellite(sat,100,true))finaleObjectives.retire(sat.id,'ram',true,elapsed);
-    purpleShieldImpact=1.0;
-    sound('purpleRamHit',{x:sat.root.position.x});
-    flashAt(sat.root.position.x,sat.root.position.y,sat.root.position.z,5.0);
-    cinematicFX.shock(sat.root.position,9.0);
-    score+=1000;
-    message('💜 PURPLE RAM CRUSHES ORBITAL SATELLITE! +1,000 PTS');
-   }
-  }
- }
  const entryCrossing=crossEntryHeight(m.mesh.position.y,m.vel.y,dt,m.entryTransit);
  if(entryCrossing){m.vel.y=entryCrossing.velocity;m.entryTransit=null;}
  else if(m.encounterStage&&!m.constantFlight){

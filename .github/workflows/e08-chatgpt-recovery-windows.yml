@@ -97,3 +97,34 @@ jobs:
           name: e08-node-regression-${{ github.sha }}
           path: e08-node-regression.txt
           retention-days: 14
+
+  campaign-webgl-smoke:
+    if: github.ref == 'refs/heads/work/evaluation08-chatgpt-consolidation'
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser driver
+        shell: pwsh
+        run: |
+          npm install --prefix "$env:RUNNER_TEMP/e08-browser" --no-save --package-lock=false playwright-core@1.56.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Render and inspect all 17 wave starts
+        shell: pwsh
+        run: |
+          $env:PLAYWRIGHT_MODULE = Join-Path $env:RUNNER_TEMP 'e08-browser/node_modules/playwright-core/index.mjs'
+          $env:E08_BROWSER = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+          node qa/e08-campaign-webgl-smoke.mjs . "$env:RUNNER_TEMP/e08-webgl-smoke"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e08-campaign-webgl-smoke-${{ github.sha }}
+          path: ${{ runner.temp }}/e08-webgl-smoke/
+          retention-days: 14

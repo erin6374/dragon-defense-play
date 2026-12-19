@@ -66,3 +66,17 @@ test('military natural W13–15 transitions unlock distributed stations and disp
  mil.reset();mil.reset();assert.equal(disposed,owned);assert.equal(sharedDisposed,0);
  mil.update(.01,[],[]);assert.equal(mil.counts().batteries,7);mil.reset();assert.equal(sharedDisposed,0);
 });
+
+test('purple satellite ram resolves genuine contact once even with zero meteors',()=>{
+ const start=source.indexOf('function updateSatelliteRam('),end=source.indexOf('\nfunction update(dt)',start);
+ assert.ok(start>=0&&end>start);
+ const position=new THREE.Vector3(10,340,15),sat={id:'sat',root:{position},destroyed:false};
+ let calls=0,retire=0;
+ const ctx={wave:17,E08_FINALE_WAVE:17,dragonEnabled:true,elapsed:1,purpleRamUntil:10,dragon:{position:position.clone()},
+  orbitalTheater:{satellites:[sat],hitSatellite(target){calls++;target.destroyed=true;return true;}},
+  finaleObjectives:{retire(id,reason,player){assert.equal(id,'sat');assert.equal(reason,'ram');assert.equal(player,true);retire++;}},
+  score:0,purpleShieldImpact:0,sound(){},flashAt(){},cinematicFX:{shock(){}},message(){}};
+ runInNewContext(source.slice(start,end)+'\nupdateSatelliteRam();updateSatelliteRam();',ctx);
+ assert.equal(calls,1);assert.equal(retire,1);assert.equal(ctx.score,1000);
+ assert.match(source,/dd04PumpContacts\(\);\nupdateSatelliteRam\(\);\nconst meteorColNormal/);
+});

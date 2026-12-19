@@ -156,6 +156,7 @@ export function createPoliceDrones({
   getObstacleBounds = () => []
 } = {}) {
   const drones = [];
+  const operational=d=>!['crashing','crashed','disengage'].includes(d.state);
   let spawnTimer = 2.0;
   let nextId = 1;
   let totalInterceptions = 0;
@@ -182,7 +183,7 @@ export function createPoliceDrones({
 
   function spawnDrone(waveNum = getWave(), forcedX = null) {
     const cfg = waveNum >= minWave && waveNum <= maxWave ? POLICE_DRONE_CONFIG[waveNum] : null;
-    if (!cfg || drones.filter(d => d.state !== 'crashing' && d.state !== 'crashed').length >= cfg.maxCount) return null;
+    if (!cfg || drones.filter(d => operational(d) && d.variant===cfg.variant).length >= cfg.maxCount) return null;
     const id = nextId++;
     const variant = cfg.variant || droneVariantForWave(waveNum);
     const model = buildPoliceDrone(THREE, id, { variant });
@@ -204,7 +205,8 @@ export function createPoliceDrones({
       model,
       state: 'patrol', // patrol | pursuit | evade | intercept | disengage | crashing | crashed
       vel: new THREE.Vector3(-side * cfg.patrolSpeed * 0.65, 0, 0),
-      loiterTime: 22 + Math.random() * 8,
+      loiterTime: 34 + Math.random() * 12,
+      engagementReserve: 18,
       evadeTimer: 0,
       evadeDir: -side,
       disorientTime: 0,
@@ -290,9 +292,16 @@ export function createPoliceDrones({
     const desiredVariant = cfg?.variant || droneVariantForWave(wave);
 
     if (activeWave) {
+      // Retain same-variant actors across wave boundaries. When the rescue
+      // chapter lowers the cap, keep the closest actors and let surplus depart.
+      const matching=drones.filter(d=>operational(d)&&d.variant===desiredVariant);
+      if(matching.length>cfg.maxCount){
+        matching.sort((a,b)=>a.model.root.position.distanceToSquared(dragon.position)-b.model.root.position.distanceToSquared(dragon.position)||a.id-b.id);
+        for(const d of matching.slice(cfg.maxCount))d.loiterTime=0;
+      }
       spawnTimer -= dt;
       if (spawnTimer <= 0) {
-        const live = drones.filter(d => d.state !== 'crashing' && d.state !== 'crashed' && d.state !== 'disengage').length;
+        const live = drones.filter(d => operational(d)&&d.variant===desiredVariant&&d.loiterTime>0).length;
         if (live < cfg.maxCount) spawnDrone(wave);
         spawnTimer = cfg.spawnInterval;
       }
@@ -335,6 +344,11 @@ export function createPoliceDrones({
       for (const r of d.model.rotors) r.rotation.y += dt * 26;
 
       // Disengagement when leaving active wave range, visual variant transition, or loiter ends
+      // A finite engagement reserve avoids abandoning a live pursuit at the
+      // patrol clock boundary, but never extends a surplus departing actor.
+      if(activeWave&&d.variant===desiredVariant&&d.loiterTime>0&&d.loiterTime<8&&['pursuit','evade'].includes(d.state)&&d.engagementReserve>0){
+        const keep=Math.min(dt,d.engagementReserve);d.engagementReserve-=keep;d.loiterTime+=keep;
+      }
       d.loiterTime -= dt;
       if (d.variant && d.variant !== desiredVariant) {
         d.loiterTime = Math.min(d.loiterTime, 0.2);
@@ -569,6 +583,7 @@ export function createPoliceDrones({
   function reset() {
     while (drones.length) removeDroneAt(drones.length - 1);
     spawnTimer = 2.0;
+    nextId = 1;
     totalInterceptions = 0;
     totalShocks = 0;
     totalCrashed = 0;
