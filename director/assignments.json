@@ -4228,29 +4228,37 @@
     },
     "operating_system_v3": {
       "status": "active",
-      "revision": "v3-014",
+      "revision": "v3-015",
       "owner_approval": "Owner approved consolidation and suspension of all five scheduled tasks in successor Director conversation on 2026-12-11.",
       "precedence": "V3 controls activation and resource allocation over older instructions. V2 handbook remains standing authority and continuity reference except conflicting activation instructions. Existing branch ownership, claims, read-only restrictions, resource holds, rollback and acceptance gates unchanged. No authority transfers or merges. Exception: owner-approved Evaluation08 authority transfer #7782879770 supersedes earlier conflicting DD03/Antigravity writer restrictions within E08 only; see e08_owner_authority_transfer_20261216.",
       "active_roster": [
         {
-          "worker": "DD-00",
-          "role": "On-demand Director, incremental reconciliation, low-overhead administrative work"
+          "worker": "DD-00 / DD-000",
+          "role": "Sole Owner-designated regular ChatGPT Director; coordination, registry and release gate; Owner final acceptance"
         },
         {
           "worker": "DD-03",
-          "role": "Sole routine Codex developer, canonical integration and playable delivery; owner-confirmed quota and activation required; E08 campaign/consolidation source writes suspended under #7782879770, read-only handoff only."
+          "role": "Regular ChatGPT isolated E08 recovery/consolidation executor under existing #7370358579; no AG canonical writes; Codex predecessor held"
+        },
+        {
+          "worker": "DD-06",
+          "role": "Regular ChatGPT isolated destruction/rubble and frontage specialist under existing #7540497774; no host consolidation writes"
         },
         {
           "worker": "DD-04",
-          "role": "Selective targeted gameplay implementation, existing isolated scope"
+          "role": "Regular ChatGPT isolated gameplay/physics fragmentation and QA specialist under existing #7470560751"
         },
         {
           "worker": "DD-20",
-          "role": "External Gemini independent portable engineering and QA; avoid overlapping DD03/DD04 assignments"
+          "role": "Independent Gemini GEM-12 feature reconciliation; no runtime writer"
         },
         {
           "worker": "Antigravity",
-          "role": "Owner-designated new local Antigravity sole E08 campaign/consolidation executor; original remote integration session held; separate remote rubble/utility scope unaffected; acknowledgment pending. DD00 retains release gate."
+          "role": "Preserved sole final E08 combined-game integration authority; reserve native hardware qualification and compatible final intake"
+        },
+        {
+          "worker": "DD-INFRA",
+          "role": "Existing isolated tooling and independent acceptance scope; no new Codex activation absent Owner authorization"
         }
       ],
       "reserve_policy": "All other workers and independent projects paused from routine activation; preserve code, conversations, exact ownership and unfinished queues. Existing tasks that are running are not remotely terminated by this policy. DD00 may propose targeted activation when justified by release-critical deliverable and available resources; owner activation required. No standing automatic resumption.",
@@ -4369,7 +4377,7 @@
         ],
         "rules": "Record reset events separately; no attribution of account-wide usage to specific worker without evidence. Compare observed output and usage, not commit counts alone. No automatic reactivation at 24 hours; assess on owner return."
       },
-      "release_target": "Evaluation06: full real automatic cumulative video benchmark, verified decoder and playback, scenario timeouts resolved, continuous normal-view rescue plus police egress correction, package/startup integrity and compatible specialist intake. Preserve Evaluation04 rollback and protected staging.",
+      "release_target": "Evaluation08: green isolated consolidated 17-wave Windows candidate, compatible DD04/DD06 intake, strict normal progression/rescue/finale, actual cumulative media and native GPU qualification, Owner playtest. Preserve bf370be rollback and e32202a Windows evaluation artifact; no promotion.",
       "continuity": "Successor Directors must read director/OPERATING-SYSTEM-V2.md and this v3 note before dispatch. Do not reactivate reserve by reading legacy ready flags alone; activation_mode is controlling.",
       "preservation": {
         "inventory": "director/PRESERVED-WORK-INVENTORY.md",
@@ -5415,7 +5423,279 @@
           "scope": "Existing isolated advanced fragmentation and shared projectile contracts, actual tested implementation; Section D"
         },
         "preserve": "AG sole integration, owner playtest de9f1626, DD06 assignment posted and unchanged, DD20 read-only, no other reserves, no promotion or automatic activation."
-      }
+      },
+      "director_succession_20261219": {
+        "status": "active_owner_authorized_succession",
+        "revision": "v3-015",
+        "date_et": "2026-12-19",
+        "director": "DD-00 / DD-000, owner-designated sole regular ChatGPT successor; prior Director retired from future authority",
+        "owner": "Erin Sieber; final creative, resource, release and acceptance authority retained",
+        "authorization": "Owner formal succession instruction in current regular ChatGPT session; public issue #8 receipt records designation without exposing private session links.",
+        "succession_receipt": 7863051166,
+        "source_verification": {
+          "registry_commit": "9778811bfbec86b64de109e5e428768aa5a964ec",
+          "registry_blob": "5f25213b9d6bfcb4a8ba1073c91b7fcd9ded2bd5",
+          "issue_comments_inspected": 704,
+          "latest_receipt_before_succession": 7862618326,
+          "handbook": "director/OPERATING-SYSTEM-V2.md",
+          "principal": "erin6374",
+          "access": "pull/push/admin verified",
+          "branch_comparisons": "DD03 +14/-0 from owner 6ea7ec7; DD06 +2/-0 from 421dae2; DD04 +8/-0 from eac1e4b; exact live refs fetched before succession publication"
+        },
+        "precedence": "Current succession snapshot controls current worker pins, isolated recovery continuation and release target over stale historical roster/heads. All prior substantive requirements, claims, branch isolation, receipt protocol, v2/v3 resource holds and acceptance gates remain. DD03 regular ChatGPT recovery branch may continue isolated consolidation per #7834538521 and Owner directive, not canonical AG authority. No transfer of AG final integration; no competing canonical writers, automatic launches, merges, release promotion, paid escalation or reserve reactivation.",
+        "previous_operating_snapshot": {
+          "revision": "v3-014",
+          "active_roster": [
+            {
+              "worker": "DD-00",
+              "role": "On-demand Director, incremental reconciliation, low-overhead administrative work"
+            },
+            {
+              "worker": "DD-03",
+              "role": "Sole routine Codex developer, canonical integration and playable delivery; owner-confirmed quota and activation required; E08 campaign/consolidation source writes suspended under #7782879770, read-only handoff only."
+            },
+            {
+              "worker": "DD-04",
+              "role": "Selective targeted gameplay implementation, existing isolated scope"
+            },
+            {
+              "worker": "DD-20",
+              "role": "External Gemini independent portable engineering and QA; avoid overlapping DD03/DD04 assignments"
+            },
+            {
+              "worker": "Antigravity",
+              "role": "Owner-designated new local Antigravity sole E08 campaign/consolidation executor; original remote integration session held; separate remote rubble/utility scope unaffected; acknowledgment pending. DD00 retains release gate."
+            }
+          ],
+          "release_target": "Evaluation06: full real automatic cumulative video benchmark, verified decoder and playback, scenario timeouts resolved, continuous normal-view rescue plus police egress correction, package/startup integrity and compatible specialist intake. Preserve Evaluation04 rollback and protected staging."
+        },
+        "workers": {
+          "dd03": {
+            "claim": 7370358579,
+            "branch": "work/evaluation08-chatgpt-consolidation",
+            "head": "e32202a568e5ab2183e9ecd55199f5979ae5e830",
+            "delivery_receipts": [
+              7834538521,
+              7846858169
+            ],
+            "state": "published isolated source, Windows launcher/focused tests pass; broad CI fail; not integrated into AG or accepted",
+            "activation": "existing owner-designated regular ChatGPT continuation; actual process status unobserved; manual activation as applicable",
+            "next": "Fix finale VM fixture; hash-guard and integrate DD04 rebased stack plus pair correction on this branch; coordinate DD06 minimal overlay, not full conflicting merge; broad+focused tests, build and publish green Windows checkpoint. Continue missing normal 17-wave, rescue/finale, movement/animation/camera, distributed encounters/GEM10/11 and lifetime tests."
+          },
+          "dd06": {
+            "claim": 7540497774,
+            "branch": "work/evaluation08-dd06-chatgpt-rubble-refinement",
+            "head": "1762fbabc0b5e31ae2f52645e1e22bb200eeb293",
+            "receipt": 7846844865,
+            "prior_codex_head": "55e1411377e7c6089798594e8ac65cab4b5ecc39",
+            "state": "published isolated renderer/test; 9/9 worker-reported Node; exact test source observed; no combined/native rendered acceptance",
+            "activation": "existing owner-designated sequential regular ChatGPT successor; no predecessor reactivation",
+            "next": "Progressive typology material/interior exposure; reconcile held parcel geographies without duplicate owner, both sides coverage; measured bounded owner rubble and repair/reset; matched visuals, narrow hash-guarded intake relative to current DD03; preserve school and utility boundaries. GEM09 already integrated, do not reapply."
+          },
+          "dd04": {
+            "claim": 7470560751,
+            "branch": "work/evaluation08-dd04-chatgpt-gameplay-qa",
+            "head": "5d5bb5aa998cb3142af1e8fce3bcea85b4775904",
+            "receipts": [
+              7862594257,
+              7862618326
+            ],
+            "target_dd03": "e32202a568e5ab2183e9ecd55199f5979ae5e830",
+            "handoff_order": [
+              "handoff/dd04/e08-successor-e32202a/",
+              "handoff/dd04/e08-pair-fifo-impulse/"
+            ],
+            "state": "published hash-guarded source/fixtures; stack 16/16 reported, actual latest pair log 5/5 observed; no integrated browser/native acceptance",
+            "activation": "existing sole isolated owner; direct source/branch verified, actual process status unobserved",
+            "next": "Saturated net-positive admission/retained contacts without artificial deletion; all contact paths and exact-once attribution, military and breath projectile compatibility; successive independent guarded/regression handoffs. Old E07 archive recovered/superseded, no reapplication."
+          },
+          "antigravity": {
+            "authority": [
+              7782879770,
+              7797988255,
+              7798639609
+            ],
+            "branch": "work/evaluation08-ag-rtx3060-corrective",
+            "head": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a",
+            "support": {
+              "branch": "work/evaluation08-ag-integration-support",
+              "head": "2cc133a80cae85fbb6865c39434945b82cf10692"
+            },
+            "state": "published prior native evidence; final successor integration and real native qualification held; authority preserved",
+            "activation": "reserve remaining AG capacity for final compatible intake/native qualification, owner station activation",
+            "next": "After green isolated package/intake, verify exact live branch; select compatible source, preserve actual contributions, normal W1→17/rescue/finale/defeat/retry, matched native RTX3060 off/on frame/resource/audio/video; GTX1070 when available. Do not repeat isolated implementation."
+          },
+          "dd20": {
+            "scope": "External independent research and acceptance only",
+            "state": "GEM09/10/11 delivered archives located by title; GEM12 assigned by Owner, no delivery receipt or archive located",
+            "next": "Complete GEM12 exact candidate feature reconciliation, evidence matrix and prioritized defects; distinguish implemented/integrated/tested/accepted; no duplicate runtime implementation.",
+            "activation": "existing external assignment; no direct execution control"
+          },
+          "dd_infra": {
+            "claim_receipt": 7592967282,
+            "branch": "work/preview13-codex-infrastructure",
+            "head": "a31a230e307ab0ae0aed85c957495d8df4c7c18a",
+            "receipt": 7817962460,
+            "state": "published independent tooling and old AG defect ledger; read-only verification pending for successor",
+            "next": "Use existing gates rather than duplicate tools; reserve Codex and no activation absent Owner approval/resources",
+            "activation": "held from new Codex activation"
+          }
+        },
+        "preserved": {
+          "codex_consolidation": "bf370be392b10d506b6674d872e5a59a16b2b65c",
+          "protected_candidate": "35a6bdf942e8f17d86c71763924caa20ff262145",
+          "previous_e07": "cd89f855f09295c18dd9bebc5a4387dc28ecebf9",
+          "principle": "Existing historical claims, Classic, owner build, predecessor source, rollback artifacts, independent reserve scopes and prior evidence remain unchanged."
+        },
+        "latest_windows_evaluation": {
+          "source": "e32202a568e5ab2183e9ecd55199f5979ae5e830",
+          "branch": "work/evaluation08-chatgpt-consolidation",
+          "run": 50341237842,
+          "artifact": 17245668784,
+          "artifact_digest": "sha256:1e54b9d46b1e4a50d3d89a9c38ade92a31e9918bb258170e850dc4a3031b30e3",
+          "artifact_expiry_utc": "2027-01-01T16:44:16Z",
+          "inner_zip": "Dragon-Defense-5.5.0-integration.14-e32202a568e5.zip",
+          "inner_bytes": 41750907,
+          "inner_sha256": "360e627222539e371edff49b34efcb4ea61fac7177bf7e2bfe4866062e908468",
+          "windows_job": 155294060992,
+          "windows": "success; 37/37 focused tests, 563-file package and launcher loopback/menu",
+          "broad_job": 155294061503,
+          "broad": "failure; 109/110; e08-finale-objectives.test.mjs:32 extracted function VM missing referenceCampaignFixture",
+          "broad_log_artifact": 17246995897,
+          "status": "downloadable evaluation only, no promotion or native/owner acceptance"
+        },
+        "rollback_windows": {
+          "source": "bf370be392b10d506b6674d872e5a59a16b2b65c",
+          "run": 50253242856,
+          "artifact": 17206453922,
+          "artifact_digest": "sha256:5c3da55cbb848d7b6c134453df5e24d24c88ff95db8314eb115dc7e75b886d1f",
+          "expiry_utc": "2027-01-01T08:03:44Z",
+          "status": "successful Windows packaging; preserve previous playable rollback"
+        },
+        "outstanding_ledger": [
+          {
+            "id": "E08-CI-01",
+            "priority": "P0",
+            "state": "reproduced in CI",
+            "owner": "DD03",
+            "evidence": "50341237842 broad job 155294061503 109/110; test VM undefined referenceCampaignFixture",
+            "gate": "Fixture and actual runtime assertions pass, no weakened gates; broad and focused green."
+          },
+          {
+            "id": "E08-NARRATIVE-17",
+            "priority": "P0",
+            "state": "partly implemented, continuous normal progression unverified",
+            "owner": "DD03 isolated / AG final",
+            "gate": "Normal input waves 1–17, complete chapter gates, save/retry, no QA forced victory."
+          },
+          {
+            "id": "E08-RESCUE-01",
+            "priority": "P0",
+            "state": "strict normal-play gate implemented in isolated DD03, focused tests passed, actual rescue completion unverified",
+            "owner": "DD03 / AG",
+            "gate": "1/2/3/4 actual escapes W9–12, visible lifecycle, lights and retirement; fail/retry."
+          },
+          {
+            "id": "E08-FINALE-01",
+            "priority": "P0",
+            "state": "AG baseline false victory reproduced; Codex corrected at bf370be with scripted positive and negative browser evidence; broad VM regression in successor",
+            "owner": "DD03 / AG",
+            "gate": "Real attribution central Colossus, 12 satellites, four craft and producer drain, legitimate victory/retry without forced or timed deletion."
+          },
+          {
+            "id": "E08-FRAG-PAIR",
+            "priority": "P0",
+            "state": "DD04 published tested isolated later overlays; not integrated",
+            "owner": "DD04 + DD03",
+            "gate": "Hash-guard stack + pair intake; full actual pathway/seeds, saturation, exact-once, no artificial deletion."
+          },
+          {
+            "id": "E08-GPU-MEDIA",
+            "priority": "P0",
+            "state": "held; prior native montage selected waves/forced ending and absent audio; successor not qualified",
+            "owner": "AG final",
+            "gate": "Matched native GPU performance off/on; authentic cumulative indexed 17-wave gameplay, audio and video decode, no hidden forced ending."
+          },
+          {
+            "id": "E08-FRONTAGE",
+            "priority": "P1",
+            "state": "42/46 admitted, four held; real software rendered damage/repair on one parcel",
+            "owner": "DD06 + DD03",
+            "held": [
+              "li-1002496",
+              "li-1052299",
+              "li-1537115",
+              "li-1003843"
+            ],
+            "gate": "Resolve exact geometry or documented legitimate overlap hold, canonical IDs/coverage all foreground, no duplicate owner."
+          },
+          {
+            "id": "E08-RUBBLE",
+            "priority": "P1",
+            "state": "partial integrated GEM09; 43.8ms prior rebuild; renderer/mesh and slicing refinements isolated",
+            "owner": "DD06 + DD03",
+            "gate": "Staged breach/interiors across archetypes, under-20% terminal threshold, substantial persistent material-aware rubble, multi-owner, repair/reset, measured near/far bounded work."
+          },
+          {
+            "id": "E08-DRAGON-MOVE",
+            "priority": "P1",
+            "state": "existing flight baseline and experimental tested output, DD04 movement and wingover stack not integrated",
+            "owner": "DD03 / DD04",
+            "gate": "Responsive input and uninterrupted weapons, stable wingover, asymmetric sensible animation, camera visibility, matched movement incentives without arbitrary stationary punishment."
+          },
+          {
+            "id": "E08-ENCOUNTERS",
+            "priority": "P1",
+            "state": "partial published AG and isolated drone-stagger/physics fixes",
+            "owner": "DD03 / DD04 / AG",
+            "gate": "Distributed corridor and background encounters across scheduled chapter; police/drones/military/evacuation and real meteor/dragon/projectile interactions; bounded resources."
+          },
+          {
+            "id": "E08-IMM-GEM11",
+            "priority": "P1",
+            "state": "DD03 isolated environment source changes address W9 daylight and old storm/disaster wave limits; other recommendations not reconciled",
+            "owner": "DD03 / DD20",
+            "gate": "Actual runtime cinematic weather, phase, progression, audio and readable cinematic storytelling; match approved GEM11 and render evidence."
+          },
+          {
+            "id": "E08-GEM10",
+            "priority": "P1",
+            "state": "partial experimental movement/balance handoffs, not complete",
+            "owner": "DD03 / DD04 / DD20",
+            "gate": "Trace every approved item to exact current source, tested evidence and remaining work."
+          },
+          {
+            "id": "E08-GEM12",
+            "priority": "P1",
+            "state": "assigned; no verified delivery",
+            "owner": "DD20",
+            "gate": "Exact source, matrix, failed/partial/unrun features, reproducible evidence, no broad review repetition."
+          },
+          {
+            "id": "E08-PERF-UTILITIES",
+            "priority": "P1",
+            "state": "AG existing native optimizations and isolated DD03 audio/slicing changes; successor lifecycle/performance unverified",
+            "owner": "DD03 / AG",
+            "gate": "Native matched frame p50/p95/max, draw and allocation counters; destruction/repair/retry, utility suppression without disabling ordinary fire/combat audio, no loop leaks."
+          },
+          {
+            "id": "E08-OWNER",
+            "priority": "P0",
+            "state": "not accepted",
+            "owner": "Owner",
+            "gate": "Direct downloadable green consolidated candidate, native qualification, Owner playtest/acceptance."
+          }
+        ],
+        "dispatch_policy": "Existing regular ChatGPT workers should continue previously authorized substantive work in their exact isolated claims. Registry and issue assignment do not activate an external process. Manual activation only where required; no new workers or spending; no activity inferred. Director verifies actual remote/source/test receipts and next candidate after each delivery.",
+        "blockers": [
+          "codex_app/list_threads and read_thread returned MCP -32000 on ChatGPT and Codex history, so cross-chat live activation, titles/links and unpublished worktrees cannot be confirmed.",
+          "Library title inventory confirms GEM09/10/11 and DD04 reference ZIP; no GEM12 delivery located; contents not independently unpacked here, specialist receipts describe their intake.",
+          "Current session did not execute game tests/native GPU. CI logs verified and specialist source/test/evidence read; distinguish worker reports from independently observed CI.",
+          "No native workstation or worker process access established. No paid escalation."
+        ],
+        "next_trigger": "DD03 publishes corrected broad green CI plus guarded DD04 intake and a new playable artifact; DD06 and DD04 continue independent milestones. Director rechecks exact heads and logs, routes final compatible candidate to AG native qualification, then Owner playtest."
+      },
+      "latest_current_note": "director_succession_20261219"
     }
   },
   "progress_baseline": {
