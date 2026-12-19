@@ -1,0 +1,12 @@
+✔ separate untagged orbital/hunter roots get distinct ram contact ids and terminal commits (1.672086ms)
+✔ non-gale upward collision does not retire a threat or claim player credit (0.43892ms)
+✔ genuine gale escape goes through retained authority, not direct retirement or immediate scoring (0.728857ms)
+✔ redirect terminal commit awards exactly once and retires finale objective without intercept powerups (0.818713ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9.796724
