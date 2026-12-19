@@ -39,11 +39,11 @@ try{
    return {requested:w,wave:s.wave,active:s.active,hp:s.hp,schoolDamage:s.schoolDamage,damage:s.neighborhood.damageSum,
     fires:q.getFires().length,craters:q.getCraters().length,phase:s.atmosphere.phase,darkness:s.atmosphere.darkness,
     rescueRequired:evac?.fleet?.required??0,boss:s.encounterGates.bossSpawned,objectiveRoster:orbital?.objectives,
-    chapter:q.guardianEvidence().mission.chapter,started:start.ok,atmosphereResolved:atmosphere.ok,errors:s.lastErrors.filter(e=>!e.ok)};
+    chapter:q.guardianEvidence().mission.chapter,hudWave:document.getElementById('wave').textContent,started:start.ok,atmosphereResolved:atmosphere.ok,errors:s.lastErrors.filter(e=>!e.ok)};
   },wave);
   report.waves.push(row);console.log(JSON.stringify({wave:row.wave,chapter:row.chapter,health:row.hp,fires:row.fires,craters:row.craters,rescue:row.rescueRequired,boss:row.boss}));
   assert.ok(row.started&&row.active&&row.atmosphereResolved,'start failed W'+wave);
-  assert.equal(row.wave,wave);assert.equal(row.chapter,Math.min(5,Math.floor((wave-1)/4)+1));assert.deepEqual(row.errors,[]);
+  assert.equal(row.wave,wave);assert.equal(row.chapter,Math.min(5,Math.floor((wave-1)/4)+1));assert.equal(row.hudWave,wave+'/17');assert.deepEqual(row.errors,[]);
   assert.ok(row.phase>=lastPhase&&row.darkness>=lastDark,'atmospheric discontinuity W'+wave);lastPhase=row.phase;lastDark=row.darkness;
   assert.equal(row.rescueRequired,wave>=9&&wave<=12?wave-8:0);
   if(wave===6){assert.equal(row.fires,0);assert.equal(row.craters,0);assert.equal(row.schoolDamage,0);assert.equal(row.damage,0);}
@@ -57,21 +57,75 @@ try{
   }
   await page.evaluate(()=>__DD_QA.advanceSimulation(60));
  }
- // Record actual Wave 12 light concurrency and actor phases without forced boarding.
- report.rescueObservation=await page.evaluate(()=>{
-  const q=__DD_QA;q.start(12,{guardian:true,seed:20261219});q.qaSettleAtmosphere();
-  let peak=0,peakActors=0,seconds=0;const states=[];
-  for(let i=0;i<12;i++){
-   q.advanceSimulation(120);seconds+=2;
-   const s=q.snap(),actors=q.rescueFleetActors?.()??[];
-   peak=Math.max(peak,s.lighting.activeRescues);peakActors=Math.max(peakActors,actors.length);
-   states.push({seconds,lights:s.lighting.activeRescues,actors:actors.map(a=>({id:a.id,phase:a.phase})),active:s.active});if(!s.active)break;
+ // Record actual Wave 12 light concurrency after rendering (the pool is
+ // synchronized inside renderFrame, never in fixed-step simulation alone).
+ await page.evaluate(()=>{const q=__DD_QA;q.start(12,{guardian:true,seed:20261219});q.qaSettleAtmosphere();});
+ report.rescueObservation={seconds:0,peak:0,peakPrimaryEvacuation:0,peakActors:0,states:[]};
+ for(let i=0;i<14;i++){
+  const sample=await page.evaluate(()=>{
+   const q=__DD_QA;q.advanceSimulation(120);q.advanceSimulation(120);q.renderFrame(null,0);
+   const s=q.snap(),actors=q.rescueFleetActors?.()??[],stats=q.evacuationStats();
+   const owners=s.lighting.rescueOwners;
+   return {seconds:s.elapsed,lights:s.lighting.activeRescues,owners,primaryEvacuation:owners.filter(l=>l.kind==='primary'&&l.role==='evacuation').length,
+    actors:actors.map(a=>({id:a.id,phase:a.phase,role:a.role,pos:a.chopperPos})),active:s.active,escaped:stats.escapedCount??stats.fleet?.escaped??null,crashed:stats.fleet?.crashed??null,defeat:s.defeatAftermath};
+  });
+  const r=report.rescueObservation;r.states.push(sample);r.seconds=sample.seconds;r.peakActors=Math.max(r.peakActors,sample.actors.length);
+  assert.ok(sample.lights<=4);assert.equal(new Set(sample.owners.filter(l=>l.kind==='primary').map(l=>l.id)).size,sample.owners.filter(l=>l.kind==='primary').length);
+  const eligible=sample.actors.filter(a=>a.role==='evacuation'&&['approach','loading','ready','escort'].includes(a.phase)&&a.pos?.[1]<36).length;
+  if(eligible===4&&sample.lights===4)assert.equal(sample.primaryEvacuation,4,'support/facade must not displace required transport lights');
+  if(sample.lights>r.peak||sample.primaryEvacuation>r.peakPrimaryEvacuation){
+   await page.screenshot({path:path.join(out,'wave-12-rescue-observation.png')});
+   if(!report.screenshots.includes('wave-12-rescue-observation.png'))report.screenshots.push('wave-12-rescue-observation.png');
   }
-  q.renderFrame(null,0);return {seconds,peak,peakActors,states};
+  r.peak=Math.max(r.peak,sample.lights);r.peakPrimaryEvacuation=Math.max(r.peakPrimaryEvacuation,sample.primaryEvacuation);
+  if(!sample.active)break;
+ }
+ console.log('Rescue render observation',JSON.stringify({lights:report.rescueObservation.peak,primaryEvacuation:report.rescueObservation.peakPrimaryEvacuation,actors:report.rescueObservation.peakActors,seconds:report.rescueObservation.seconds}));
+ // Stage only Paulo's position and power-up; the real physical collision
+ // destroys a satellite and writes the actual objective ledger. No forced
+ // retirement, no victory simulation. Verify no duplicate award on another step.
+ report.orbitalContact=await page.evaluate(()=>{
+  const q=__DD_QA;q.start(17,{guardian:true,seed:20261219});q.qaSettleAtmosphere();
+  const before=q.snap(),target=q.orbitalTargets().filter(t=>!t.destroyed&&Math.abs(t.position[2]-15)<8).sort((a,b)=>Math.abs(a.position[0])-Math.abs(b.position[0]))[0];
+  if(!target)throw new Error('No satellite within normal flight depth');
+  const power=q.activatePowerup('purple_ram'),move=q.move(target.position[0],target.position[1]);
+  if(!power.ok||!move.ok)throw new Error('Unable to stage Paulo');
+  q.advanceSimulation(1);const contact=q.orbitalStats().objectives.targets.find(t=>t.id===target.id),after=q.snap();
+  q.advanceSimulation(1);const second=q.orbitalStats().objectives.targets.find(t=>t.id===target.id);
+  return {target,contact,second,scoreDelta:after.score-before.score,secondScoreDelta:q.snap().score-after.score,remaining:q.orbitalStats().objectives.targets.filter(t=>!t.outcome).length};
  });
- await page.screenshot({path:path.join(out,'wave-12-rescue-observation.png')});report.screenshots.push('wave-12-rescue-observation.png');
+ console.log('Real satellite contact',JSON.stringify(report.orbitalContact));
+ assert.equal(report.orbitalContact.contact.outcome?.source,'ram');assert.equal(report.orbitalContact.contact.outcome?.player,true);assert.deepEqual(report.orbitalContact.contact,report.orbitalContact.second);
+ assert.equal(report.orbitalContact.scoreDelta,1000);assert.equal(report.orbitalContact.secondScoreDelta,0);assert.equal(report.orbitalContact.remaining,20);
  report.retry=await page.evaluate(()=>{const q=__DD_QA,r=q.start(17,{guardian:true,seed:20261219});return {ok:r.ok,remaining:q.orbitalStats().objectives.targets.filter(t=>!t.outcome).length};});
- assert.ok(report.retry.ok);assert.equal(report.retry.remaining,21);assert.deepEqual(report.pageErrors,[]);
+ assert.ok(report.retry.ok);assert.equal(report.retry.remaining,21);
+ // Real canvas MediaRecorder: exercise start, overlapping stop rejection,
+ // final-data download and browser decode (no audio track in this capture).
+ await page.evaluate(()=>{const q=__DD_QA;q.start(1,{guardian:true,seed:20261219});q.qaSettleAtmosphere();q.renderFrame(null,1/60);});
+ const pendingDownload=page.waitForEvent('download',{predicate:d=>d.suggestedFilename().endsWith('.webm'),timeout:60000});
+ const began=await page.evaluate(()=>__DD_CAPTURE.start());assert.equal(began,true);
+ for(let i=0;i<4;i++){await page.evaluate(()=>__DD_QA.renderFrame(null,1/60));await page.waitForTimeout(150);}
+ const overlap=await page.evaluate(()=>{
+  const c=__DD_CAPTURE,stop=c.stop(),repeat=c.stop(),busyStart=c.start();return {stop,repeat,busyStart,finalizing:c.finalizing()};
+ });
+ assert.deepEqual(overlap,{stop:true,repeat:false,busyStart:false,finalizing:true});
+ const video=await pendingDownload;const videoPath=path.join(out,'capture-finalization.webm');await video.saveAs(videoPath);
+ await page.waitForFunction(()=>!__DD_CAPTURE.recording(),null,{timeout:20000});
+ const captureMeta=await page.evaluate(()=>__DD_CAPTURE.history().filter(row=>row.kind==='video').at(-1));
+ const bytes=await fs.readFile(videoPath);
+ const decode=await page.evaluate(async encoded=>{
+  const raw=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([raw],{type:'video/webm'}));
+  const video=document.createElement('video');video.muted=true;video.preload='auto';
+  try{return await new Promise((resolve,reject)=>{
+   const timeout=setTimeout(()=>reject(new Error('Video decode timed out')),10000);
+   video.onloadeddata=()=>{clearTimeout(timeout);resolve({width:video.videoWidth,height:video.videoHeight,readyState:video.readyState});};
+   video.onerror=()=>{clearTimeout(timeout);reject(new Error(video.error?.message||'Video decode failed'));};
+   video.src=url;
+  });}finally{video.removeAttribute('src');video.load();URL.revokeObjectURL(url);}
+ },bytes.toString('base64'));
+ report.recording={overlap,bytes:bytes.length,metadata:captureMeta,decode};
+ assert.ok(bytes.length>0&&decode.width>0&&decode.height>0);assert.equal(captureMeta.encodedBytes,bytes.length);assert.ok(captureMeta.renderedFrames>0);
+ assert.deepEqual(report.pageErrors,[]);
 }catch(error){report.failures.push(String(error?.stack||error));process.exitCode=1;}
 finally{
  await fs.writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2));

@@ -2283,6 +2283,7 @@ function releaseRescueLights(){
  while(activeRescueLights.length){
   const light=activeRescueLights.pop();
   light.intensity=0;light.distance=50;light.decay=1.5;
+  delete light.userData.rescueOwner;delete light.userData.rescueRole;delete light.userData.rescueKind;
   explosionLightPool.release(light);
  }
  activeRescueLightsCount=0;
@@ -2294,7 +2295,7 @@ function syncRescueLightPool(camPos,clockSec,darknessVal){
  if(!spareSlots)return;
  const candidates=actors.filter(a=>['approach','loading','ready','escort'].includes(a.phase)&&a.chopperPos&&a.chopperPos[1]<36)
   .map(a=>({a,dist:camPos?Math.abs(a.chopperPos[0]-camPos.x):Math.abs(a.chopperPos[0])}))
-  .sort((u,v)=>u.dist-v.dist);
+  .sort((u,v)=>Number(v.a.role==='evacuation')-Number(u.a.role==='evacuation')||u.dist-v.dist);
  const pulse=.78+.22*Math.sin(clockSec*10.5);
  const nightGain=7.2+darknessVal*14.5;
  for(const [index,{a}] of candidates.entries()){
@@ -2302,6 +2303,7 @@ function syncRescueLightPool(camPos,clockSec,darknessVal){
   const light=explosionLightPool.acquire();
   if(!light)break;
   activeRescueLights.push(light);
+  light.userData.rescueOwner=a.id??a.aircraftId;light.userData.rescueRole=a.role;light.userData.rescueKind='primary';
   const isHold=a.phase==='loading'||a.phase==='ready';
   const lx=isHold||a.phase==='approach'?a.landingPoint[0]:a.chopperPos[0];
   const rawZ=isHold||a.phase==='approach'?a.landingPoint[2]:a.chopperPos[2];
@@ -2316,6 +2318,7 @@ function syncRescueLightPool(camPos,clockSec,darknessVal){
    const facadeLight=explosionLightPool.acquire();
    if(facadeLight){
     activeRescueLights.push(facadeLight);
+    facadeLight.userData.rescueOwner=a.id??a.aircraftId;facadeLight.userData.rescueRole=a.role;facadeLight.userData.rescueKind='facade';
     facadeLight.color.setHex(0xff2416);
     facadeLight.distance=74;facadeLight.decay=0.85;
     // Hug the North Broad brick facade/rooftop plane (z ~ 4.8, y ~ 11.4) so 2nd-4th floor masonry & rooftops catch red beacon light
@@ -6730,7 +6733,7 @@ function updateHud(){
  const isTr=trainingMissions?.isActive();
  setHudText(document.getElementById('score'),score.toLocaleString());
  const mission=guardianActive()?guardianMission(wave,{campaign:'e08'}):null;
- setHudText(document.getElementById('wave'),freeFlightMode?'∞ SANDBOX':(isTr?'TRAIN':mission?mission.mission+'/'+mission.missions:wave));
+ setHudText(document.getElementById('wave'),freeFlightMode?'∞ SANDBOX':(isTr?'TRAIN':wave+'/'+E08_TOTAL_WAVES));
  const chapterLabel=document.getElementById('campaign-chapter-label');
  setHudText(document.getElementById('campaign-chapter-title')||chapterLabel,freeFlightMode?'🛠️ DIRECTOR SANDBOX (INFINITE)':(isTr?'🥋 ASTRAL SIMULATION VOID':mission?'CH '+mission.chapter+' · '+mission.title:'CH '+(CAMPAIGN_CHAPTERS.indexOf(currentChapter())+1)+' · '+currentChapter().title));
  setHudText(document.getElementById('hp'),isTr?'100%':hp+'%');
@@ -9155,7 +9158,7 @@ const captureLab=createCaptureLab({canvas:renderer.domElement,maxVideoSeconds:25
   recentStalls:stallEvents.slice(-8),bimBatch:window.__DD_BIM_BATCH||null,frameHealth:frameHealth?.summary?.()||null}),
  onStatus:(msg)=>{const el=document.querySelector('[data-capture-status]');if(el)el.textContent=msg;}
 });
-window.__DD_CAPTURE={screenshot:()=>captureLab.requestScreenshot('manual'),start:()=>captureLab.startRecording(),stop:()=>captureLab.stopRecording(),recording:()=>captureLab.isRecording(),history:()=>captureLab.history(),evidence:()=>captureLab.history()};
+window.__DD_CAPTURE={screenshot:()=>captureLab.requestScreenshot('manual'),start:()=>captureLab.startRecording(),stop:()=>captureLab.stopRecording(),recording:()=>captureLab.isRecording(),finalizing:()=>captureLab.isFinalizing(),history:()=>captureLab.history(),evidence:()=>captureLab.history()};
 const frameHealth=createFrameHealth({isRecording:()=>captureLab.isRecording()});
 window.__DD_FRAME_HEALTH={summary:()=>frameHealth.summary()};
 const fixedStep=createFixedStep({step:1/60,maxSteps:3,maxFrame:.1});
@@ -9545,7 +9548,7 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
   vehicleLighting:cars.filter(c=>c.root.userData.headlightBeam).map(c=>({visible:c.root.userData.headlightBeam.visible,strength:c.root.userData.headlightBeam.material.uniforms.strength.value,emissive:c.root.userData.headlightMaterial.emissiveIntensity})),
   neighborhood:{damaged:neighborhood.targetBuildings.filter(b=>b.damage>.001).length,damageSum:+neighborhood.targetBuildings.reduce((sum,b)=>sum+b.damage,0).toFixed(3),targets:neighborhood.targetBuildings.filter(b=>!b.background).slice(0,12).map(b=>({name:b.name,x:b.x,y:Math.min(b.h-2,7),front:b.front,w:b.w,damage:+b.damage.toFixed(3)}))},
   schoolDamage:+schoolDamage.toFixed(3),scene:{meshes:renderer.info.memory.geometries,textures:renderer.info.memory.textures,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,renderScale:adaptiveResolution},
-  lighting:{explosionSlots:explosionLightPool.lights.length,activeExplosions:explosionLightPool.activeCount,helicopterSlots:helicopterLightPool.lights.length,activeHelicopters:helicopterLightPool.activeCount,rescueSlots:Math.min(4,Math.max(0,explosionLightPool.lights.length-1)),activeRescues:activeRescueLightsCount},
+  lighting:{explosionSlots:explosionLightPool.lights.length,activeExplosions:explosionLightPool.activeCount,helicopterSlots:helicopterLightPool.lights.length,activeHelicopters:helicopterLightPool.activeCount,rescueSlots:Math.min(4,Math.max(0,explosionLightPool.lights.length-1)),activeRescues:activeRescueLightsCount,rescueOwners:activeRescueLights.map(light=>({id:light.userData.rescueOwner,role:light.userData.rescueRole,kind:light.userData.rescueKind,intensity:light.intensity,position:light.position.toArray()}))},
   finalSquadron:finalSquadron.stats(),counts:{meteors:meteors.length,fragmentMeteors:meteors.filter(m=>m.fragment).length,bossMeteors:meteors.filter(m=>m.boss).length,shots:shots.length,blasts:blasts.length,debris:debris.length,cars:cars.length,helicopters:helicopters.length,skylineFires:skylineBackdrop.towers.filter(t=>skylineBackdrop.fireState(t).active).length},
   meteors:meteors.slice(0,60).map(m=>({x:m.mesh.position.x,y:m.mesh.position.y,z:m.mesh.position.z,size:m.size,hp:m.hp,kind:m.kind,testMeteor:!!m.testMeteor,fragment:!!m.fragment,boss:!!m.boss,generation:m.generation||0,grace:m.fragmentGrace||0,
    id:m.mesh.id,encounterId:m.id??null,finaleId:m.finaleId??null,parentId:m.parentId??null,rootId:m.rootId??null,stage:m.encounterStage??null,barrage:m.barrage??null,grounded:!!m.grounded,vx:m.vel?.x,vy:m.vel?.y,vz:m.vel?.z,powerup:m.isPowerup??null,patrolRegion:m.patrolRegion??null,
@@ -10452,6 +10455,7 @@ window.__DD_QA={snap,
   gunships:()=>gunships.stats(),
   backgroundBattle:()=>backgroundBattle.stats(),
   orbitalStats:()=>({...orbitalTheater.stats(),objectives:finaleObjectives.snapshot()}),
+  orbitalTargets:()=>orbitalTheater.satellites.map(s=>({id:s.id,position:s.root.position.toArray(),destroyed:s.destroyed})),
   militaryCounts:()=>militaryOccupation.counts(),
   spawnPoliceDrone:(waveNum=wave,x=null)=>run('spawnPoliceDrone',()=>({spawned:Boolean(policeDrones.spawnDrone(waveNum,x)),drones:policeDrones.stats()})),
   spawnGunship:(waveNum=wave,x=null)=>run('spawnGunship',()=>({spawned:Boolean(gunships.spawnGunship(waveNum,x)),gunships:gunships.stats()})),
@@ -10788,7 +10792,7 @@ window.__DD_QA={snap,
  const videoButton=panel.querySelector('[data-lab-video]');
  panel.querySelector('[data-lab-shot]').addEventListener('click',()=>captureLab.requestScreenshot(`wave-${wave}`));
  videoButton?.addEventListener('click',()=>{
-  if(captureLab.isRecording()){captureLab.stopRecording();videoButton.textContent='⏺ Record 25s WebM';return;}
+  if(captureLab.isRecording()){captureLab.stopRecording();videoButton.textContent='Finalizing video…';return;}
   if(captureLab.startRecording()){
    videoButton.textContent='⏹ Stop recording';
    if(active&&!paused&&!performanceLab.progress()){
@@ -10809,11 +10813,11 @@ window.__DD_QA={snap,
   reset:()=>{performanceLab.restore();refresh();return performanceLab.states();},
   exportReport:()=>{panel.querySelector('[data-lab-export]').click();return {ok:true};},
   screenshot:(name=`wave-${wave}`)=>{captureLab.requestScreenshot(name);return {ok:true};},
-  recordToggle:()=>{if(captureLab.isRecording()){captureLab.stopRecording();return {recording:false};}const ok=captureLab.startRecording();if(ok&&active&&!paused&&!performanceLab.progress())performanceLab.begin('25s visual recording',25,{wave,graphics:visualPreset,build:BUILD_ID,capture:'webm'});return {recording:Boolean(ok)};},
+  recordToggle:()=>{if(captureLab.isRecording()){captureLab.stopRecording();return {recording:true,finalizing:true};}const ok=captureLab.startRecording();if(ok&&active&&!paused&&!performanceLab.progress())performanceLab.begin('25s visual recording',25,{wave,graphics:visualPreset,build:BUILD_ID,capture:'webm'});return {recording:Boolean(ok)};},
   systemCSV:()=>{const a=document.createElement('a');a.href='./__system_csv';a.download='system-performance.csv';document.body.append(a);a.click();a.remove();return {ok:true};},
   state:()=>({panelHidden:panel.hidden,recording:captureLab.isRecording(),captures:performanceLab.captures().length,progress:performanceLab.progress(),states:performanceLab.states()})
  };
- setInterval(()=>{if(!panel.hidden){if(performanceLab.progress())refresh();if(videoButton)videoButton.textContent=captureLab.isRecording()?'⏹ Stop recording':'⏺ Record 25s WebM';}},350);
+ setInterval(()=>{if(!panel.hidden){if(performanceLab.progress())refresh();if(videoButton)videoButton.textContent=captureLab.isFinalizing()?'Finalizing video…':captureLab.isRecording()?'⏹ Stop recording':'⏺ Record 25s WebM';}},350);
  refresh();
  if(motionQA&&previewOptions.get('benchmark')==='1'){
   import('./core/evaluation-panel.js').then(({installEvaluationPanel})=>{

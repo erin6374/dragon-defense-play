@@ -9,8 +9,7 @@ function downloadBlob(blob,name){
 function safeInfo(fn){try{return fn()}catch(e){return {error:String(e)}}}
 export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},maxVideoSeconds=25}={}){
  if(!canvas)throw new TypeError('CaptureLab requires the renderer canvas');
- let screenshotRequested=false,screenshotLabel='inspection',recorder=null,stream=null,chunks=[],timer=null;
- let recordedAt=0,recordingName='',framesDuringVideo=0;
+ let screenshotRequested=false,screenshotLabel='inspection',recording=null;
  const history=[];
  const status=(text)=>onStatus(text);
  function snapshot(){return safeInfo(getMetadata)}
@@ -19,7 +18,7 @@ export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},ma
   status('Screenshot queued for the next rendered frame.');
  }
  function afterRender(){
-  if(recorder?.state==='recording')framesDuringVideo++;
+  if(recording?.media.state==='recording')recording.frames++;
   if(!screenshotRequested)return;
   screenshotRequested=false;
   // Drawing onto 2D canvas immediately after the WebGL render avoids the
@@ -38,50 +37,82 @@ export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},ma
   const filename=`dragon-defense-v${meta.version||'unknown'}-${screenshotLabel}-${Date.now()}.png`;
   cap.toBlob(blob=>{if(blob){downloadBlob(blob,filename);history.push({kind:'screenshot',file:filename,sizeBytes:blob.size,timestamp:Date.now(),metadata:meta});status(`PNG saved (${Math.round(blob.size/1024)} KB).`);}else status('PNG capture failed.');},'image/png');
  }
+ function cleanup(session){
+  if(session.closed)return;
+  session.closed=true;
+  clearTimeout(session.timer);clearTimeout(session.stopTimer);clearTimeout(session.watchdog);
+  session.stream.getTracks().forEach(t=>{try{t.stop()}catch{}});
+  if(recording===session)recording=null;
+ }
+ function fail(session,error){
+  if(session.closed)return;
+  cleanup(session);
+  status('Video capture error: '+error);
+ }
  function finishRecording(){
-  clearTimeout(timer);timer=null;
-  if(recorder?.state==='recording'){
-   stream?.getVideoTracks?.().forEach(t=>t.requestFrame?.());
-   try{recorder.requestData?.();}catch{}
-   setTimeout(()=>{if(recorder?.state==='recording')recorder.stop();},30);
+  const session=recording;
+  if(!session||session.stopping||session.closed)return false;
+  session.stopping=true;
+  clearTimeout(session.timer);
+  status('Finalizing video…');
+  if(session.media.state==='recording'){
+   session.stream.getVideoTracks?.().forEach(t=>t.requestFrame?.());
+   try{session.media.requestData?.();}catch{}
+   session.stopTimer=setTimeout(()=>{
+    try{if(!session.closed&&session.media.state==='recording')session.media.stop();}
+    catch(error){fail(session,error.message||String(error));}
+   },30);
   }
+  // A browser may fail to dispatch stop after its graphics/encoder context
+  // is lost. Release the exact session, rather than invalidating a later one.
+  session.watchdog=setTimeout(()=>fail(session,'recorder stop timed out'),12000);
+  return true;
  }
  function startRecording(){
-  if(recorder?.state==='recording')return false;
+  // The MediaRecorder can be inactive while its final data/stop event is
+  // still pending. Never permit a replacement until finalization is complete.
+  if(recording)return false;
   if(typeof canvas.captureStream!=='function'||typeof window.MediaRecorder==='undefined'){
    status('This browser does not support WebM canvas recording. PNG still works.');return false;
   }
+  let stream,session;
   try{
    stream=canvas.captureStream(12);
    const types=['video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm'];
    const mime=types.find(t=>MediaRecorder.isTypeSupported(t));
    if(!mime){stream.getTracks().forEach(t=>t.stop());status('No supported WebM codec. Try Chrome/Edge on Windows.');return false;}
-   chunks=[];framesDuringVideo=0;recordedAt=performance.now();
-   const before=snapshot();recordingName=`dragon-defense-v${before.version||'unknown'}-qa-${Date.now()}`;
-   const media=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1500000});recorder=media;
-   media.addEventListener('dataavailable',e=>{if(e.data?.size)chunks.push(e.data)});
-   media.addEventListener('error',e=>status('Video capture error: '+(e.error?.message||'recorder error')));
+   const before=snapshot(),recordingName='dragon-defense-v'+(before.version||'unknown')+'-qa-'+Date.now();
+   const media=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1500000});
+   session={media,stream,chunks:[],frames:0,recordedAt:performance.now(),recordingName,before,stopping:false,closed:false};
+   recording=session;
+   media.addEventListener('dataavailable',e=>{if(!session.closed&&e.data?.size)session.chunks.push(e.data)});
+   media.addEventListener('error',e=>fail(session,e.error?.message||'recorder error'));
    media.addEventListener('stop',()=>{
-    const blob=new Blob(chunks,{type:media.mimeType||'video/webm'}),after=snapshot();
-    const elapsedMs=Math.max(1,+(performance.now()-recordedAt).toFixed(1));
-    const seconds=Math.round(elapsedMs/100)/10;
-    const actualFps=+(framesDuringVideo/(elapsedMs/1000)).toFixed(1);
-    const metadata={kind:'video',file:recordingName+'.webm',format:media.mimeType,seconds,elapsedMs,actualFps,
-     finalFrameDelivered:framesDuringVideo>0,
-     renderedFrames:framesDuringVideo,sizeBytes:blob.size,before,after,recordedAt:new Date(Date.now()-elapsedMs).toISOString(),
-     note:'Video contains the game canvas only; recording uses VP8 at 12 FPS when supported to reduce encoder load. DOM HUD is supplied in metadata. Recording may change measured performance.'};
-    if(blob.size){downloadBlob(blob,metadata.file);downloadBlob(new Blob([JSON.stringify(metadata,null,2)],{type:'application/json'}),recordingName+'.json');
-     history.push(metadata);if(history.length>64)history.shift();status(`Video saved: ${seconds}s, ${(blob.size/1048576).toFixed(1)} MB + JSON metadata.`);
-    }else status('No video frames captured. Recording failed.');
-    stream?.getTracks().forEach(t=>t.stop());stream=null;recorder=null;chunks=[];
+    if(session.closed)return;
+    try{
+     const blob=new Blob(session.chunks,{type:media.mimeType||'video/webm'}),after=snapshot();
+     const elapsedMs=Math.max(1,+(performance.now()-session.recordedAt).toFixed(1));
+     const seconds=Math.round(elapsedMs/100)/10,actualFps=+(session.frames/(elapsedMs/1000)).toFixed(1);
+     const metadata={kind:'video',file:recordingName+'.webm',format:media.mimeType,seconds,elapsedMs,actualFps,
+      renderedFrames:session.frames,encodedBytes:blob.size,sizeBytes:blob.size,before,after,recordedAt:new Date(Date.now()-elapsedMs).toISOString(),
+      note:'Canvas-only video; VP8 at 12 FPS when supported. Rendered frame count is not proof that the final rendered frame was encoded.'};
+     if(blob.size&&session.frames>0){
+      downloadBlob(blob,metadata.file);downloadBlob(new Blob([JSON.stringify(metadata,null,2)],{type:'application/json'}),recordingName+'.json');
+      history.push(metadata);if(history.length>64)history.shift();status('Video saved: '+seconds+'s, '+(blob.size/1048576).toFixed(1)+' MB + JSON metadata.');
+     }else status('No video frames captured. Recording failed.');
+    }catch(error){status('Video capture error: '+(error.message||String(error)));}
+    finally{cleanup(session);}
    });
-   media.start(1000);timer=setTimeout(finishRecording,maxVideoSeconds*1000);
-   status(`Recording gameplay canvas at 12 FPS (up to ${maxVideoSeconds}s). Recording may reduce FPS.`);
+   media.start(1000);session.timer=setTimeout(finishRecording,maxVideoSeconds*1000);
+   status('Recording gameplay canvas at 12 FPS (up to '+maxVideoSeconds+'s). Recording may reduce FPS.');
    return true;
-  }catch(e){stream?.getTracks().forEach(t=>t.stop());stream=null;recorder=null;status('Video unavailable: '+(e.message||String(e)));return false;}
+  }catch(e){
+   if(session)cleanup(session);else stream?.getTracks().forEach(t=>t.stop());
+   status('Video unavailable: '+(e.message||String(e)));return false;
+  }
  }
  function retainEvidence(entry){if(entry){history.push(entry);if(history.length>64)history.shift();}return history.length;}
  return {requestScreenshot,afterRender,startRecording,stopRecording:finishRecording,retainEvidence,
-  isRecording:()=>recorder?.state==='recording',supported:()=>typeof canvas.captureStream==='function'&&typeof window.MediaRecorder!=='undefined',
+  isRecording:()=>Boolean(recording),isFinalizing:()=>Boolean(recording?.stopping),supported:()=>typeof canvas.captureStream==='function'&&typeof window.MediaRecorder!=='undefined',
   history:()=>history.map(v=>({...v})),maxVideoSeconds};
 }
