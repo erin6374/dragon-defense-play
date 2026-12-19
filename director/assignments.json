@@ -5527,16 +5527,51 @@
           },
           "dd20": {
             "scope": "External independent research and acceptance only",
-            "state": "GEM09/10/11 delivered archives located; GEM12 exact named Owner-supplied Library attachment received, materialization blocked, no content acceptance or source/test verification",
-            "next": "Inspect delivered GEM12 exact archive when accessible; reconcile feature evidence, real failing tests, outstanding gaps vs live successor, and avoid duplication.",
+            "state": "GEM12 delivery metadata read; baseline c95d56b9 verified outdated; actual audit report/register/gates pending access; no successor acceptance",
+            "next": "Recover listed original extracted report/register/matrix/gates, then reconcile each against candidate and subsequent isolated deliveries; no rerun of completed work and no new worker. DD20 source audit c95 does not qualify bf370be or e32202a.",
             "activation": "existing external assignment; no direct execution control",
             "gem12_delivery": {
               "filename": "GEM-12-Evaluation08-Acceptance-and-Regression-Audit-Pack.zip",
               "receipt": 7863190831,
               "date_et": "2026-12-19",
-              "status": "received_review_pending",
+              "status": "metadata_reviewed_detailed_review_pending",
               "blocker": "Cannot reserve a fresh workspace directory for this read; do not retry",
-              "next": "Recover same archive via Owner-provided local workspace path or original extracted manifest and audit reports; inspect exact source pin, executable evidence and current relevance before assigning corrective work."
+              "next": "Recover same archive via Owner-provided local workspace path or original extracted manifest and audit reports; inspect exact source pin, executable evidence and current relevance before assigning corrective work.",
+              "metadata": {
+                "metadata_receipt": 7863234118,
+                "content_state": "receipt, README, manifest and checksum table read; primary audit report, defect register, matrix, rubric and protocol contents inaccessible; exact archive bytes not validated",
+                "audited_source": "c95d56b94486fb8a90dc4229eb00fb5991a675e7",
+                "unverified_worker_latest": "bf370be392b10d506b6674d872e5a59a16b2b65c",
+                "live_dd03": "e32202a568e5ab2183e9ecd55199f5979ae5e830",
+                "verified_compare": {
+                  "ahead": 25,
+                  "behind": 0,
+                  "changed_files": 106
+                },
+                "package_version": "1.0.0",
+                "worker_reported_counts": {
+                  "preservedArchivesVerified": 34,
+                  "consolidatedRegisterItems": 36,
+                  "destructionDimensionsScored": 9,
+                  "c95DestructionMeanScore": 1,
+                  "wavesInAcceptanceMatrix": 17,
+                  "rtx3060Workloads": 8,
+                  "directorDecisionGates": 11,
+                  "pdfPages": 10
+                },
+                "manifest_member_count": 26,
+                "hash_table_consistency": "26/26 manifest file digests match corresponding checksum table entries; no actual archive or binary digest verification",
+                "decision": "HOLD / DO NOT PROMOTE; already held pending integration, broad regression, native GPU and Owner acceptance. Do not extrapolate c95 destruction score or unverified legacy defects to successor. Full item-by-item reconciliation pending.",
+                "requested_extracted": [
+                  "reports/GEM-12-Evaluation08-Acceptance-and-Regression-Audit-Report.md",
+                  "registers/consolidated-defect-and-recommendation-register.json",
+                  "matrices/17-wave-acceptance-matrix.json",
+                  "readiness/director-decision-matrix.json",
+                  "rubric/destruction-visual-assessment-rubric.json",
+                  "protocols/rtx3060-native-benchmark-protocol.json",
+                  "protocols/gameplay-balance-stationary-vs-active-protocol.json"
+                ]
+              }
             }
           },
           "dd_infra": {
@@ -5675,10 +5710,10 @@
           {
             "id": "E08-GEM12",
             "priority": "P1",
-            "state": "Owner-delivered archive received; archive materialization blocker, content review pending",
+            "state": "GEM12 metadata explicitly audits c95d56b9, 25 commits/106 changed files behind live DD03; detailed defect and gate contents unavailable",
             "owner": "DD20",
             "gate": "Exact source, matrix, failed/partial/unrun features, reproducible evidence, no broad review repetition.",
-            "evidence": "Issue #8 delivery receipt 7863190831; filename confirmed; no audit findings inferred"
+            "evidence": "Issue #8 #7863190831 delivery and #7863234118 metadata reconciliation; four source documents read; declared checksums consistent but actual archive not validated."
           },
           {
             "id": "E08-PERF-UTILITIES",
@@ -5707,10 +5742,45 @@
       "latest_current_note": "director_succession_20261219",
       "gem12_intake_20261219": {
         "receipt": 7863190831,
-        "status": "received_review_pending",
+        "status": "metadata_reviewed_detailed_review_pending",
         "precedence": "Updates previous no-delivery status only; no new authority or release acceptance.",
         "filename": "GEM-12-Evaluation08-Acceptance-and-Regression-Audit-Pack.zip",
-        "blocker": "Cannot reserve a fresh workspace directory for this read; do not retry"
+        "blocker": "Cannot reserve a fresh workspace directory for this read; do not retry",
+        "metadata": {
+          "metadata_receipt": 7863234118,
+          "content_state": "receipt, README, manifest and checksum table read; primary audit report, defect register, matrix, rubric and protocol contents inaccessible; exact archive bytes not validated",
+          "audited_source": "c95d56b94486fb8a90dc4229eb00fb5991a675e7",
+          "unverified_worker_latest": "bf370be392b10d506b6674d872e5a59a16b2b65c",
+          "live_dd03": "e32202a568e5ab2183e9ecd55199f5979ae5e830",
+          "verified_compare": {
+            "ahead": 25,
+            "behind": 0,
+            "changed_files": 106
+          },
+          "package_version": "1.0.0",
+          "worker_reported_counts": {
+            "preservedArchivesVerified": 34,
+            "consolidatedRegisterItems": 36,
+            "destructionDimensionsScored": 9,
+            "c95DestructionMeanScore": 1,
+            "wavesInAcceptanceMatrix": 17,
+            "rtx3060Workloads": 8,
+            "directorDecisionGates": 11,
+            "pdfPages": 10
+          },
+          "manifest_member_count": 26,
+          "hash_table_consistency": "26/26 manifest file digests match corresponding checksum table entries; no actual archive or binary digest verification",
+          "decision": "HOLD / DO NOT PROMOTE; already held pending integration, broad regression, native GPU and Owner acceptance. Do not extrapolate c95 destruction score or unverified legacy defects to successor. Full item-by-item reconciliation pending.",
+          "requested_extracted": [
+            "reports/GEM-12-Evaluation08-Acceptance-and-Regression-Audit-Report.md",
+            "registers/consolidated-defect-and-recommendation-register.json",
+            "matrices/17-wave-acceptance-matrix.json",
+            "readiness/director-decision-matrix.json",
+            "rubric/destruction-visual-assessment-rubric.json",
+            "protocols/rtx3060-native-benchmark-protocol.json",
+            "protocols/gameplay-balance-stationary-vs-active-protocol.json"
+          ]
+        }
       }
     }
   },
