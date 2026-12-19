@@ -140,20 +140,35 @@ try{
  const downloads=[];page.on('download',download=>downloads.push(download));
  await page.locator('[data-lab-video]').click();
  assert.equal(await page.evaluate(()=>__DD_CAPTURE.recording()),true);
- await page.locator('[data-lab-close]').click();
- // Give the real compositor/encoder time across separate animation frames.
- // Manual fixed-step QA deliberately doesn't have a perpetual render loop.
- for(let i=0;i<10;i++){
-  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>{__DD_QA.renderFrame(null,1/30);resolve();})));
-  await page.waitForTimeout(180);
+ // UI chrome is not in the canvas stream; leave the lab open so a
+ // second Playwright click/scroll cannot spend the recording time budget.
+ const clipBegin=Date.now();const frameSamples=[];
+ const recorderStatus=()=>page.evaluate(()=>({active:__DD_CAPTURE.recording(),finalizing:__DD_CAPTURE.finalizing(),status:document.querySelector('[data-capture-status]')?.textContent,history:__DD_CAPTURE.history(),visibility:document.visibilityState,focused:document.hasFocus()}));
+ // Slow software renders can each consume several real seconds. Never
+ // require ten frames regardless of wall time: the manual recorder itself
+ // auto-stops at 25s. Bound the test and retain actual state before asserting.
+ for(let i=0;i<5&&Date.now()-clipBegin<8500;i++){
+  const frame=await page.evaluate(()=>new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(new Error('Capture render callback timed out')),15000);
+   requestAnimationFrame(()=>{try{
+    const begin=performance.now();__DD_QA.renderFrame(null,1/30);
+    resolve({renderMs:performance.now()-begin,active:__DD_CAPTURE.recording(),finalizing:__DD_CAPTURE.finalizing()});
+   }catch(error){reject(error);}finally{clearTimeout(timer);}});
+  }));
+  frameSamples.push(frame);
+  if(!frame.active||frame.finalizing)break;
+  await page.waitForTimeout(120);
  }
+ report.recording={...(await recorderStatus()),frameSamples,wallBeforeStopMs:Date.now()-clipBegin};
+ console.log('Recorder before explicit stop',JSON.stringify({status:report.recording.status,active:report.recording.active,finalizing:report.recording.finalizing,frames:frameSamples,wallBeforeStopMs:report.recording.wallBeforeStopMs}));
+ assert.ok(report.recording.active&&!report.recording.finalizing,'Recording ended before manual stop: '+report.recording.status);
  const overlap=await page.evaluate(()=>{
   const c=__DD_CAPTURE,stop=c.stop(),repeat=c.stop(),busyStart=c.start();return {stop,repeat,busyStart,finalizing:c.finalizing()};
  });
+ report.recording.overlap=overlap;
  assert.deepEqual(overlap,{stop:true,repeat:false,busyStart:false,finalizing:true});
  await page.waitForFunction(()=>!__DD_CAPTURE.recording(),null,{timeout:20000});
- report.recording=await page.evaluate(()=>({status:document.querySelector('[data-capture-status]')?.textContent,history:__DD_CAPTURE.history(),visibility:document.visibilityState,focused:document.hasFocus()}));
- report.recording.overlap=overlap;
+ Object.assign(report.recording,await recorderStatus());
  console.log('Recorder finalization',JSON.stringify({status:report.recording.status,history:report.recording.history.map(r=>({file:r.file,bytes:r.encodedBytes,frames:r.renderedFrames}))}));
  const captureMeta=report.recording.history.filter(row=>row.kind==='video').at(-1);
  assert.ok(captureMeta,'No finalized video: '+report.recording.status);
