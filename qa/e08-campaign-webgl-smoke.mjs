@@ -53,6 +53,16 @@ try{
   }
   if(capture.has(wave)){
    await page.evaluate(()=>__DD_QA.renderFrame(null,1/60));
+   row.guardianHud=await page.evaluate(()=>{
+    const evidence=__DD_QA.guardianEvidence(),panel=document.getElementById('guardian-controls'),meter=document.getElementById('guardian-charge-meter');
+    const rect=node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};};
+    return {enabled:evidence.enabled,charge:evidence.charge,meter:meter.value,hidden:panel.hidden,visible:getComputedStyle(panel).display!=='none',
+     panel:rect(panel),leftRail:rect(document.getElementById('hud')),rightRail:rect(document.getElementById('hud-controls')),threat:rect(document.getElementById('top-edge-threat-pill'))};
+   });
+   assert.ok(row.guardianHud.enabled&&!row.guardianHud.hidden&&row.guardianHud.visible,'Guardian HUD must be visible in Guardian play W'+wave);
+   assert.equal(row.guardianHud.meter,row.guardianHud.charge);
+   assert.ok(row.guardianHud.panel.left>=row.guardianHud.leftRail.right&&row.guardianHud.panel.right<=row.guardianHud.rightRail.left,'Guardian panel overlaps a side rail');
+   assert.ok(row.guardianHud.panel.top>=row.guardianHud.threat.bottom,'Guardian panel overlaps threat warning');
    const name='wave-'+String(wave).padStart(2,'0')+'.png';await page.screenshot({path:path.join(out,name)});report.screenshots.push(name);
   }
   await page.evaluate(()=>__DD_QA.advanceSimulation(60));
@@ -102,16 +112,30 @@ try{
  // Real canvas MediaRecorder: exercise start, overlapping stop rejection,
  // final-data download and browser decode (no audio track in this capture).
  await page.evaluate(()=>{const q=__DD_QA;q.start(1,{guardian:true,seed:20261219});q.qaSettleAtmosphere();q.renderFrame(null,1/60);});
- const pendingDownload=page.waitForEvent('download',{predicate:d=>d.suggestedFilename().endsWith('.webm'),timeout:60000});
- const began=await page.evaluate(()=>__DD_CAPTURE.start());assert.equal(began,true);
- for(let i=0;i<4;i++){await page.evaluate(()=>__DD_QA.renderFrame(null,1/60));await page.waitForTimeout(150);}
+ await page.bringToFront();
+ await page.locator('#performance-lab-btn').click();
+ const downloads=[];page.on('download',download=>downloads.push(download));
+ await page.locator('[data-lab-video]').click();
+ assert.equal(await page.evaluate(()=>__DD_CAPTURE.recording()),true);
+ await page.locator('[data-lab-close]').click();
+ // Give the real compositor/encoder time across separate animation frames.
+ // Manual fixed-step QA deliberately doesn't have a perpetual render loop.
+ for(let i=0;i<10;i++){
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>{__DD_QA.renderFrame(null,1/30);resolve();})));
+  await page.waitForTimeout(180);
+ }
  const overlap=await page.evaluate(()=>{
   const c=__DD_CAPTURE,stop=c.stop(),repeat=c.stop(),busyStart=c.start();return {stop,repeat,busyStart,finalizing:c.finalizing()};
  });
  assert.deepEqual(overlap,{stop:true,repeat:false,busyStart:false,finalizing:true});
- const video=await pendingDownload;const videoPath=path.join(out,'capture-finalization.webm');await video.saveAs(videoPath);
  await page.waitForFunction(()=>!__DD_CAPTURE.recording(),null,{timeout:20000});
- const captureMeta=await page.evaluate(()=>__DD_CAPTURE.history().filter(row=>row.kind==='video').at(-1));
+ report.recording=await page.evaluate(()=>({status:document.querySelector('[data-capture-status]')?.textContent,history:__DD_CAPTURE.history(),visibility:document.visibilityState,focused:document.hasFocus()}));
+ report.recording.overlap=overlap;
+ console.log('Recorder finalization',JSON.stringify({status:report.recording.status,history:report.recording.history.map(r=>({file:r.file,bytes:r.encodedBytes,frames:r.renderedFrames}))}));
+ const captureMeta=report.recording.history.filter(row=>row.kind==='video').at(-1);
+ assert.ok(captureMeta,'No finalized video: '+report.recording.status);
+ const video=downloads.find(d=>d.suggestedFilename().endsWith('.webm'))??await page.waitForEvent('download',{predicate:d=>d.suggestedFilename().endsWith('.webm'),timeout:15000});
+ const videoPath=path.join(out,'capture-finalization.webm');await video.saveAs(videoPath);
  const bytes=await fs.readFile(videoPath);
  const decode=await page.evaluate(async encoded=>{
   const raw=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([raw],{type:'video/webm'}));
@@ -123,7 +147,7 @@ try{
    video.src=url;
   });}finally{video.removeAttribute('src');video.load();URL.revokeObjectURL(url);}
  },bytes.toString('base64'));
- report.recording={overlap,bytes:bytes.length,metadata:captureMeta,decode};
+ Object.assign(report.recording,{bytes:bytes.length,metadata:captureMeta,decode});
  assert.ok(bytes.length>0&&decode.width>0&&decode.height>0);assert.equal(captureMeta.encodedBytes,bytes.length);assert.ok(captureMeta.renderedFrames>0);
  assert.deepEqual(report.pageErrors,[]);
 }catch(error){report.failures.push(String(error?.stack||error));process.exitCode=1;}

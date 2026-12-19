@@ -18,7 +18,18 @@ export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},ma
   status('Screenshot queued for the next rendered frame.');
  }
  function afterRender(){
-  if(recording?.media.state==='recording')recording.frames++;
+  if(recording?.media.state==='recording'){
+   const session=recording;
+   session.frames++;
+   // Explicitly request a frame from the completed draw when supported.
+   // Space requests at the normal 12 FPS capture rate; do not add a draw
+   // or CPU readback. This also helps manually stepped WebGL contexts.
+   const now=performance.now();
+   if(now-session.lastFrameRequestAt>=1000/12){
+    session.lastFrameRequestAt=now;
+    try{session.stream.getVideoTracks?.().forEach(t=>t.requestFrame?.());}catch{}
+   }
+  }
   if(!screenshotRequested)return;
   screenshotRequested=false;
   // Drawing onto 2D canvas immediately after the WebGL render avoids the
@@ -83,7 +94,7 @@ export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},ma
    if(!mime){stream.getTracks().forEach(t=>t.stop());status('No supported WebM codec. Try Chrome/Edge on Windows.');return false;}
    const before=snapshot(),recordingName='dragon-defense-v'+(before.version||'unknown')+'-qa-'+Date.now();
    const media=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1500000});
-   session={media,stream,chunks:[],frames:0,recordedAt:performance.now(),recordingName,before,stopping:false,closed:false};
+   session={media,stream,chunks:[],frames:0,recordedAt:performance.now(),recordingName,before,stopping:false,closed:false,lastFrameRequestAt:-Infinity};
    recording=session;
    media.addEventListener('dataavailable',e=>{if(!session.closed&&e.data?.size)session.chunks.push(e.data)});
    media.addEventListener('error',e=>fail(session,e.error?.message||'recorder error'));

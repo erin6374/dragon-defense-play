@@ -213,7 +213,7 @@ body {
   max-width: var(--hud-rail);
 }
 :is(body, body.cinematic-hud) #toast { top: 5.5vh !important; max-width: 54vw; text-align: center; }
-:is(body, body.cinematic-hud):has(#guardian-hud:not([hidden])) #toast { top: max(98px, 14vh) !important; }
+:is(body, body.cinematic-hud):has(#guardian-controls:not([hidden])) #toast { top: max(155px, 22vh) !important; }
 :is(body, body.cinematic-hud) #hunter-warning { top: 16vh !important; max-width: 54vw; text-align: center; }
 :is(body, body.cinematic-hud) #dd-inspector-card { bottom: calc(25vh + 8px) !important; }
 #mobile-controls #mobile-hint { display: none; }
@@ -316,3 +316,46 @@ body.campaign-lesson-active :is(#mobile-controls, #dd-evac-notice, #toast) { vis
 #campaign-lesson:is([data-lesson="radar"], [data-lesson="patrol"]) {
   bottom: calc(var(--radar-height) + var(--hud-foot) + 8px);
 }
+
+/* Guardian controls belong below the top-edge threat pill, not over the alert
+   or the flight corridor. The meter communicates earned/spendable charge. */
+body #guardian-controls {
+  top: 32px; bottom: auto;
+  width: min(410px, calc(100vw - 2 * var(--hud-rail) - 4 * var(--hud-edge)));
+  max-width: calc(100vw - 2 * var(--hud-edge));
+  min-width: 0; padding: 7px 10px; gap: 4px; justify-items: stretch;
+  color: #edf8fb; background: #071b29ee;
+  border: 1px solid #5d9cafd1; border-radius: 8px;
+  font: 650 12px/1.25 system-ui, sans-serif;
+  text-shadow: none; box-shadow: 0 4px 14px #030d1588;
+}
+#guardian-objective { text-align: center; color: #f5dca4; font-size: 12px; }
+#guardian-charge-row { display:flex; align-items:baseline; justify-content:space-between; gap:6px; color:#bfe2eb; }
+#guardian-charge { color:#fff1c1; font-variant-numeric:tabular-nums; }
+#guardian-charge-meter {
+  appearance:none; display:block; width:100%; height:8px; border:0; border-radius:8px; overflow:hidden; background:#1a3b4c;
+}
+#guardian-charge-meter::-webkit-progress-bar { background:#1a3b4c; border-radius:8px; }
+#guardian-charge-meter::-webkit-progress-value { background:linear-gradient(90deg,#54c7ca,#94dfc1,#f5cb75); border-radius:8px; transition:width .18s ease; }
+#guardian-charge-meter::-moz-progress-bar { background:linear-gradient(90deg,#54c7ca,#94dfc1,#f5cb75); border-radius:8px; }
+#guardian-abilities { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
+body #guardian-controls button { padding:5px 3px; min-height:32px; min-width:0; font:650 11px/1.15 system-ui,sans-serif; background:#163345; border-color:#47778a; box-shadow:none; overflow-wrap:anywhere; }
+body #guardian-controls button:disabled { opacity:.66; }
+body #guardian-controls button.guardian-ready { color:#14281f; background:linear-gradient(145deg,#b3efc8,#7ce3b0); border-color:#b6ffd0; box-shadow:0 0 8px #75dfa95c; opacity:1; }
+#guardian-benefit { text-align:center; color:#b5edd0; font-size:11px; }
+#guardian-controls button:focus-visible { outline:2px solid #fff1ae; outline-offset:2px; }
+@media (max-width:850px), (pointer:coarse) {
+  body #guardian-controls { width:min(350px,calc(100vw - 2 * var(--hud-rail) - 4 * var(--hud-edge))); padding:5px 6px; }
+  body #guardian-controls button { min-height:36px; }
+}
+@media(max-width:620px) and (orientation:portrait) {
+  body #guardian-controls { top:auto; bottom:calc(var(--radar-height) + var(--hud-foot) + 9px); width:min(310px,calc(100vw - 16px)); }
+  body:has(#guardian-controls:not([hidden])) #toast { top:32px !important; }
+}
+@media(max-height:480px) and (orientation:landscape) {
+  body #guardian-controls { top:29px; padding:4px 6px; gap:3px; }
+  #guardian-objective { display:none; }
+  #guardian-benefit { font-size:10px; }
+  body:has(#guardian-controls:not([hidden])) #toast { top:110px !important; font-size:15px !important; }
+}
+@media(prefers-reduced-motion:reduce) { #guardian-charge-meter::-webkit-progress-value { transition:none; } }

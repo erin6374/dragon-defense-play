@@ -6442,6 +6442,7 @@ let guardianRun=false, guardianCheckpoint=null;
 let guardianBriefing=null;
 const guardianPanel=document.getElementById('guardian-controls');
 const guardianChargeText=document.getElementById('guardian-charge');
+const guardianChargeMeter=document.getElementById('guardian-charge-meter');
 const guardianButtons=[...document.querySelectorAll('[data-guardian-ability]')];
 function guardianActive(){return guardianRun&&!referenceCampaignFixture&&!freeFlightMode&&!rallyLoop&&!tacticalTrialActive;}
 function startGuardianRun(enabled,seed){
@@ -6461,11 +6462,14 @@ function guardianEndangersBlock(x,z){
   physicalBlock.targetOwners().some(owner=>owner.damage<1&&containsParcel(owner,x,z));
 }
 function guardianAward(id,kind,details,kinetic=false){
+ const before=guardian.charge;
  if(!guardianActive()||!guardian.award(id,kind,elapsed,details,{kinetic}))return;
  sound('bonus');
  const outcome=kind==='rescue'?details.passengers+' passengers reached safety':
   kind==='redirect'?'Meteor redirected to safety':kind==='fire'?'Building fire contained':'Threat prevented';
- guardianBriefing={text:outcome,until:elapsed+3.25};
+ const earned=guardian.charge-before;
+ guardianBriefing={text:(earned>0?'+'+earned+' charge · ':'Charge full · ')+outcome,until:elapsed+3.25};
+ updateGuardianHud();
 }
 function saveGuardianCheckpoint(){
  guardianCheckpoint={wave,elapsed,schoolDamage,score,dragonHealth,dragonLives,blockCharge,guardian:guardian.snapshot(),
@@ -6540,10 +6544,11 @@ function updateGuardianHud(){
  guardianPanel.hidden=!(guardianActive()&&active&&!playTrainingMode&&!cinematicActive&&!campaignOnboarding.current);
  if(guardianPanel.hidden)return;
  const mission=guardianMission(wave,{campaign:'e08'});
- setHudText(document.getElementById('guardian-objective'),mission.title+' · '+mission.objective);
- setHudText(guardianChargeText,'Guardian '+guardian.charge+' / 100');
+ setHudText(document.getElementById('guardian-objective'),mission.objective);
+ setHudText(guardianChargeText,guardian.charge+' / 100');
+ setHudProperty(guardianChargeMeter,'value',guardian.charge);
  const readyAbilities=Array.from(guardianButtons).filter(button=>{const key=button.dataset.guardianAbility;return !paused&&guardian.available(key,elapsed)&&(key!=='flight'||flightBurst.cooldown<=0);});
- const hint=readyAbilities.length?'Charge ready — '+readyAbilities.map(button=>{const key=button.dataset.guardianAbility;return guardianHotkeys[key]+' '+GUARDIAN_ABILITIES[key].label;}).join(' · '):'';
+ const hint=readyAbilities.length?'Charge ready — choose an ability':guardian.charge===0?'Protect the block to earn charge':'';
  setHudText(document.getElementById('guardian-benefit'),guardianBriefing?.until>elapsed?guardianBriefing.text:hint);
  for(const button of guardianButtons){
   const key=button.dataset.guardianAbility;
@@ -6600,6 +6605,7 @@ function closeChapterTransition(generation=cinematicGeneration){
   chapterSettlement={active:true,phase:'departure',timer:5.5,nextWave:next,fromChapter:null,firesCleared:true};
   message('REPAIRS WIND DOWN — CREWS PACK UP AND DEPART');
  }
+ updateGuardianHud();
  return true;
 }
 function playChapterCinematic(chapter){
@@ -6741,6 +6747,7 @@ function updateHud(){
  updateNeighborhoodGauge();
  setHudText(document.getElementById('lives'),dragonLives);
  setHudProperty(document.getElementById('school-wire').style,'opacity',String(Math.max(.15,hp/100)));
+ updateGuardianHud();
 }
 let toastTimer=0;function message(t){document.getElementById('toast').textContent=t;toastTimer=1.8}
 function isChapterEnd(wave){return CAMPAIGN_CHAPTERS.some(chapter=>chapter.start===wave+1);}
