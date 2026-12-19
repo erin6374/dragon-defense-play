@@ -1,0 +1,72 @@
+v24.24.0
+✔ capacity exhaustion: ninth independent retirement frees slots; no blocked child or parent is deleted (3.134823ms)
+✔ same-parent contacts never overtake; independent later contact can progress (0.454595ms)
+✔ reset clears rotation and preserves exact once identity (0.328045ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10.40865
+336u fragment descent seconds (gravity only): 8.992
+✔ military terminal split at low or upward parent velocity gives physically descending children (1.864089ms)
+✔ retained barrage contact uses sampled velocity, not live velocity at later admission (0.280753ms)
+✔ all three boss thresholds retain eight deterministic descending children with real ancestry (0.620975ms)
+✔ ground terminal contact still retires without artificial aerial child generation (0.110516ms)
+✔ ordinary fragment trajectory under actual host gravity reaches ground, without ttl removal (2.483231ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10.321288
+[{"style":"stationary","seed":8301,"travel":0,"kineticHits":0,"chargeEarned":63,"spent":48,"remaining":15},{"style":"mixed","seed":8301,"travel":1321.64,"kineticHits":4,"chargeEarned":79,"spent":72,"remaining":7},{"style":"active","seed":8301,"travel":1345.58,"kineticHits":7,"chargeEarned":91,"spent":72,"remaining":19}]
+✔ contact bonus exactly once, restricted to actual interception awards and capped (1.063081ms)
+✔ host no longer applies involuntary hover drift and captures movement before delayed retirement (0.419923ms)
+✔ matched seed equal intervention schedule: mobile reward not a stationary penalty (17.129634ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24.865488
+{"profile":"assisted","flips":1,"restarts":1,"facing":-1,"finalVx":-36,"remaining":0,"max":0.5516666666666667}
+{"profile":"momentum","flips":1,"restarts":1,"facing":-1,"finalVx":-17.383333333333365,"remaining":0,"max":0.5516666666666667}
+{"profile":"classic","flips":1,"restarts":1,"facing":-1,"finalVx":-22,"remaining":0,"max":0.5516666666666667}
+✔ high-speed reversal does not flip facing back and forth or continually restart the wingover (2.232834ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.310012
+[{"id":1,"t":0.65},{"id":2,"t":2.45},{"id":3,"t":4.25},{"id":4,"t":6.05},{"id":1,"t":7.85},{"id":2,"t":9.65}]
+✔ four simultaneously charging drones stagger damage and all get a turn (2.725096ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8.356018
+✔ refuses absent coverage and unqualified source-only report (1.065825ms)
+✔ software renderer cannot be passed off with three nominal card tier labels (0.593545ms)
+✔ partial campaign and false light/audio pass rejected (0.226151ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.90053
+EXIT=0

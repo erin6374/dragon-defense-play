@@ -1,0 +1,267 @@
+--- a/src/game.js
++++ b/src/game.js
+@@ -5090,7 +5090,7 @@
+   showcaseDisaster.onBlast(x,y,z,Math.min(6,Math.max(2,m.size||1)),true,meta);
+  }
+  sessionStats.intercepts++;
+- const antiChargeMult=antiStationary.state().guardianChargeMultiplier||1;
++ const antiChargeMult=m.guardianMobile===true?1.35:1;
+  if(wave<E08_FINALE_WAVE&&!m.fragment&&!m.grounded){
+   const boost=(rally?6:2.5)*antiChargeMult;
+   blockCharge=Math.min(100,blockCharge+boost);
+@@ -5145,7 +5145,7 @@
+  else if(guardianActive()&&!m.isPowerup&&!m.grounded&&!m.fragment&&!m.testMeteor&&!m.isTrainingTarget&&!m.boss&&
+     !(m.encounterStage?encounterFragmentPlan(m):meteorSplitPlan(m,meteors.length).count)&&(m.escortThreat||m.dragonHunter||m.impactOwner?.kind==='school'||
+     (timeToImpact>0&&timeToImpact<90&&guardianEndangersBlock(m.target.x,m.target.z)))){
+-  guardianAward('meteor:'+(m.id??m.mesh.id),timeToImpact>=5&&timeToImpact<90?'early-intercept':'intercept');
++  guardianAward('meteor:'+(m.id??m.mesh.id),timeToImpact>=5&&timeToImpact<90?'early-intercept':'intercept',null,m.guardianKinetic===true);
+  }
+  if(timeToImpact<=1.2&&m.mesh.position.y<14&&!m.fragment){
+   sessionStats.lastSecondSaves++;
+@@ -5478,7 +5478,9 @@
+ function dd04Contact(m,damage,source,input=null,extra={}){
+  dd04LegacyIdentity(m);
+  return {runId:dd04Contacts.runId,id:`${dd04InputId(input,source)}:${m.id}`,
+-  parent:m,damage,source,position:{...m.mesh.position},velocity:{...m.vel},...extra};
++  parent:m,damage,source,position:{...m.mesh.position},velocity:{...m.vel},
++  kinetic:extra.player===true&&dragonLeavingRoof&&!paved&&dragonStun<=0&&(Math.hypot(dragonVelX,dragonVelY)>=26||diveEnergy>=8),
++  mobile:extra.player===true&&dragonLeavingRoof&&!paved&&dragonStun<=0&&Math.hypot(dragonVelX,dragonVelY)>=8.5,...extra};
+ }
+ function dd04PlanContact(m,c,hp){
+  if(m.indestructible&&c.source!=='ground')hp=m.hp;
+@@ -5490,10 +5492,10 @@
+    position:c.position,velocity:c.velocity,fracturePhase:m.fracturePhase??0};
+   const p=proposeColossusBreakup({parent,contact:{id:c.id,runId:c.runId,parentId:parent.id,
+    authoritative:true,position:c.position,kind:'intercept',hpAfter:hp},availableSlots:100000});
+-  return {hp,phase:p.nextPhase,children:p.children.map(s=>({...s,parentId:m.id,rootId:m.rootId??m.id}))};
++  return {hp,phase:p.nextPhase,children:p.children.map(s=>({...s,velocity:{...s.velocity,y:Math.min(-8,s.velocity.y)},parentId:m.id,rootId:m.rootId??m.id}))};
+  }
+  if(hp>0)return {hp,children:[]};
+- const enc=m.encounterStage?encounterFragmentPlan(m):null;
++ const enc=m.encounterStage?encounterFragmentPlan({...m,vel:c.velocity}):null;
+  const plan=m.encounterStage?{count:enc?.spread.length??0,size:enc?.size}:meteorSplitPlan(m,0);
+  const children=[];
+  for(let k=0;k<plan.count;k++){
+@@ -5502,7 +5504,7 @@
+   const position=enc?{x:c.position.x+side*m.size*.63,y:c.position.y,z:c.position.z}:
+    {x:c.position.x+Math.cos(theta)*m.size*.74,y:c.position.y+Math.sin(theta)*m.size*.52,z:c.position.z+Math.sin(theta)*m.size*.19};
+   const velocity=enc?{x:c.velocity.x*.45+side*2.7,y:-enc.speed,z:c.velocity.z*.45}:
+-   {x:Math.cos(theta)*(m.opening?3.7:1.5),y:Math.min(-1.2,c.velocity.y*.32)+Math.sin(theta)*.65,z:Math.sin(theta)*.5};
++   {x:Math.cos(theta)*(m.opening?3.7:1.5),y:Math.min(-8.65,c.velocity.y*.32)+Math.sin(theta)*.65,z:Math.sin(theta)*.5};
+   children.push({id:JSON.stringify([c.runId,m.id,'terminal',k]),parentId:m.id,rootId:m.rootId??m.id,
+    position,velocity,size,hp:enc?.hp??(size>=3?2:1),encounterStage:enc?.stage,
+    fragmentDepth:m.fragmentDepth===undefined?undefined:m.fragmentDepth-1});
+@@ -5534,8 +5536,8 @@
+   children.forEach(child=>root.live.add(child));
+   if(terminal){
+    root.live.delete(m);root.failed||=!c.player;
+-   if(c.player&&!root.kind)root.kind='intercept';
+-   if(!root.failed&&!root.live.size&&root.kind)guardianAward(root.id,root.kind,root.redirection??null);
++   if(c.player){root.kinetic||=c.kinetic;if(!root.kind)root.kind='intercept';}
++   if(!root.failed&&!root.live.size&&root.kind)guardianAward(root.id,root.kind,root.redirection??null,root.kinetic===true);
+   }
+  }
+  emitMeteorShrapnel(new THREE.Vector3(c.position.x,c.position.y,c.position.z),Math.min(5,m.size));
+@@ -5547,6 +5549,7 @@
+   if(!shielded)damage(c.position.x,c.position.z,c.position.y,m);
+  }else if(c.player){
+   if(c.ram){hurtDragon('PHYSICAL METEOR CONTACT',Math.min(65,12+m.size*4));flightBurst.brake('contact');dragonVelX*=.62;dragonVelY*=.65;}
++  m.guardianKinetic=c.kinetic===true;m.guardianMobile=c.mobile===true;
+   registerIntercept(m);score+=c.reward??(m.isMassive?500:100+wave*10);
+   if(m.isPowerup==='purple_ram')purpleRamUntil=elapsed+10;
+   if(c.blast){
+@@ -5575,7 +5578,7 @@
+  meteors,scene,plan:dd04PlanContact,createChild:dd04CreateChild,onCommit:dd04CommittedContact});
+ let dd04WaitingForCapacity=false;
+ function dd04ResetContacts(){dd04Contacts.reset(`dd04-contact-${++dd04ContactRun}`);dd04ContactSequence=0;dd04WaitingForCapacity=false;dd04PairEpisodes.clear();for(const carrier of dd04DeferredInputs)carrier.dd04Contacts.clear();dd04DeferredInputs.clear();}
+-function dd04PumpContacts(){if(active&&!paused){dd04RetryInputs();const batch=dd04Contacts.pump();dd04WaitingForCapacity=batch.results.some(r=>r.status==='capacity');for(const r of batch.results)if(r.errors?.length)console.error('DD04 post-commit callback',r.errors);for(const [key,pair] of dd04PairEpisodes)if(!meteors.includes(pair.left)||!meteors.includes(pair.right))dd04PairEpisodes.delete(key);}}
++function dd04PumpContacts(){if(active&&!paused){dd04RetryInputs();const batch=dd04Contacts.pump();dd04WaitingForCapacity=batch.pendingCapacity;for(const r of batch.results)if(r.errors?.length)console.error('DD04 post-commit callback',r.errors);for(const [key,pair] of dd04PairEpisodes)if(!meteors.includes(pair.left)||!meteors.includes(pair.right))dd04PairEpisodes.delete(key);}}
+ 
+ function canAdmitOrbitalMeteor(){
+  if(dd04WaitingForCapacity)return false;
+@@ -6453,8 +6456,8 @@
+  return ownsSchoolFootprint(schoolBounds,neighborhood.targetBuildings,x,z)||
+   physicalBlock.targetOwners().some(owner=>owner.damage<1&&containsParcel(owner,x,z));
+ }
+-function guardianAward(id,kind,details){
+- if(!guardianActive()||!guardian.award(id,kind,elapsed,details))return;
++function guardianAward(id,kind,details,kinetic=false){
++ if(!guardianActive()||!guardian.award(id,kind,elapsed,details,{kinetic}))return;
+  sound('bonus');
+  const outcome=kind==='rescue'?details.passengers+' passengers reached safety':
+   kind==='redirect'?'Meteor redirected to safety':kind==='fire'?'Building fire contained':'Threat prevented';
+@@ -8192,8 +8195,8 @@
+  if(prevDragonVelY<-13&&dragonVelY>prevDragonVelY+6&&rise>=0)pulloutFlareTime=Math.max(pulloutFlareTime,0.36);
+  prevDragonVelY=dragonVelY;
+  const antiState=antiStationary.update(dt,{pos:dragon.position,speed:Math.hypot(dragonVelX,dragonVelY),airborne:true,combatActive:active&&!paused&&!freeFlightMode&&!chapterSettlement.active&&!trainingMissions?.isActive(),hasThreatPressure:remaining>0||meteors.length>0});
+- if(antiState.strain>0.02&&!rise&&!move)dragonVelY=Math.max(-9,dragonVelY+antiState.hoverDriftVy*dt*2.4);
+- if(antiState.campingWarning&&!antiStationaryWarned&&wave>=2&&!trainingMissions?.isActive()){antiStationaryWarned=true;message('HOVER FATIGUE — STAY MOBILE FOR +35% GUARDIAN CHARGE!');}
++ // Deliberate stationary aiming retains baseline controls; encourage movement through earned charge.
++ if(antiState.campingWarning&&!antiStationaryWarned&&guardianActive()&&wave>=2&&!trainingMissions?.isActive()){antiStationaryWarned=true;message('SWOOP INTERCEPTS EARN BONUS GUARDIAN CHARGE');}
+  else if(!antiState.campingWarning)antiStationaryWarned=false;
+  if(wingoverTime>0){
+   const woPhase=Math.sin(Math.PI*(wingoverTime/0.56));
+@@ -8241,8 +8244,12 @@
+ const preFlipSpeed=Math.max(Math.abs(previousFlightX),Math.abs(dragonVelX));
+ if(!paved&&move!==0&&move!==facing&&preFlipSpeed>16.5){
+  facing=move;turnTime=0.56;wingoverTime=0.56;wingoverStrength=THREE.MathUtils.clamp((preFlipSpeed-14)/22,0.35,1.0);
+-}else if(dragonVelX>1.2&&facing!==1){facing=1;turnTime=0.26;}
+-else if(dragonVelX<-1.2&&facing!==-1){facing=-1;turnTime=0.26;}
++}else if(!(!paved&&move!==0&&move===facing&&move*dragonVelX<0)){
++ // During the commanded wingover, momentum still points in the old direction.
++ // Do not let the velocity-facing fallback reverse the visual heading every tick.
++ if(dragonVelX>1.2&&facing!==1){facing=1;turnTime=0.26;}
++ else if(dragonVelX<-1.2&&facing!==-1){facing=-1;turnTime=0.26;}
++}
+ if(paved&&facing!==previousFacing){groundTurnTime=.36;pavementPhase=0;wingoverTime=0;}
+ groundTurnTime=Math.max(0,groundTurnTime-dt);
+ landingTime=Math.max(0,landingTime-dt);
+--- a/src/simulation/guardian-campaign.js
++++ b/src/simulation/guardian-campaign.js
+@@ -70,12 +70,13 @@
+  function reset(value=0){
+   seed=value>>>0;charge=0;specialty=null;seen=new Set();cooldowns={};events=[];chapters=[];phase=null;lastWave=0;
+  }
+- function award(id,kind,at,details=null){
++ function award(id,kind,at,details=null,{kinetic=false}={}){
+   const value=AWARDS[kind];
+   if(!value||typeof id!=='string'||!id||seen.has(id))return false;
+   seen.add(id);
+-  const amount=Math.min(value,100-charge);charge+=amount;
+-  events.push({event:'earned',id,kind,at,amount,charge,details});
++  const bonus=kinetic===true&&(kind==='intercept'||kind==='early-intercept')?4:0;
++  const amount=Math.min(value+bonus,100-charge);charge+=amount;
++  events.push({event:'earned',id,kind,at,amount,charge,details,...(bonus?{kineticBonus:Math.max(0,amount-value)}:{})});
+   return true;
+  }
+  function cost(key){return GUARDIAN_ABILITIES[key]?.cost-(key==='flight'&&specialty==='flight'?6:0);}
+--- a/src/simulation/police-drones.js
++++ b/src/simulation/police-drones.js
+@@ -163,6 +163,7 @@
+   let totalCrashed = 0;
+   let totalEvasions = 0;
+   let introMessageWave = 0;
++  let nextShockAt = 0;
+ 
+   const _from = new THREE.Vector3();
+   const _to = new THREE.Vector3();
+@@ -299,6 +300,7 @@
+ 
+     const dragonPos = dragon?.position;
+     const obstacles = getObstacleBounds?.() ?? [];
++    const readyShocks = [];
+ 
+     for (let i = drones.length - 1; i >= 0; i--) {
+       const d = drones[i];
+@@ -487,19 +489,8 @@
+         d.model.telegraphRing.visible = true;
+         d.model.telegraphRing.scale.setScalar(0.55 + pct * 1.15);
+         d.model.telegraphRing.material.opacity = 0.25 + pct * 0.65;
+-        if (d.chargeTime >= chargeDur) {
+-          d.chargeTime = 0;
+-          d.shockCooldown = cfg ? cfg.shockCooldown : 4.5;
+-          d.model.telegraphRing.visible = false;
+-          _from.set(pos.x, pos.y - 0.18, pos.z);
+-          _to.copy(dragonPos).add(new THREE.Vector3(0, 0.4, 0));
+-          updateShockArc(d, _from, _to, elapsed);
+-          totalShocks++;
+-          onSound?.('warning', { x: pos.x });
+-          onDragonShock?.('POLICE DRONE SHOCK PULSE', d);
+-        } else {
+-          d.model.arcLines.visible = false;
+-        }
++        if (d.chargeTime >= chargeDur) readyShocks.push({d,pos});
++        d.model.arcLines.visible = false;
+       } else {
+         d.chargeTime = Math.max(0, d.chargeTime - dt * 2.5);
+         d.model.telegraphRing.visible = d.chargeTime > 0.05;
+@@ -507,6 +498,22 @@
+           d.model.arcLines.visible = false;
+         }
+       }
++    }
++    // One telegraphed pulse across the fleet per 1.8 simulation seconds.
++    // Longest-ready drone first, deterministic ID tie-break; not loop order.
++    if(readyShocks.length&&elapsed+1e-9>=nextShockAt){
++      readyShocks.sort((a,b)=>b.d.chargeTime-a.d.chargeTime||a.d.id-b.d.id);
++      const {d,pos}=readyShocks[0];
++      nextShockAt=elapsed+1.8;
++      d.chargeTime=0;
++      d.shockCooldown=cfg?cfg.shockCooldown:4.5;
++      d.model.telegraphRing.visible=false;
++      _from.set(pos.x,pos.y-0.18,pos.z);
++      _to.copy(dragonPos).add(new THREE.Vector3(0,0.4,0));
++      updateShockArc(d,_from,_to,elapsed);
++      totalShocks++;
++      onSound?.('warning',{x:pos.x});
++      onDragonShock?.('POLICE DRONE SHOCK PULSE',d);
+     }
+   }
+ 
+@@ -567,6 +574,7 @@
+     totalCrashed = 0;
+     totalEvasions = 0;
+     introMessageWave = 0;
++    nextShockAt = 0;
+   }
+ 
+   function stats() {
+--- a/src/simulation/dd04/meteor-contact-transaction.js
++++ b/src/simulation/dd04/meteor-contact-transaction.js
+@@ -7,7 +7,7 @@
+   if(!runId || !Number.isSafeInteger(capacity)||capacity<1 ||
+      !Number.isSafeInteger(maxPending)||maxPending<1 ||
+      !Number.isSafeInteger(maxRetained)||maxRetained<maxPending)throw new RangeError('invalid limits');
+-  let run=runId;
++  let run=runId, nextSequence=0, lastAttemptSequence=0;
+   const queue=new Map(), committed=new Set();
+   const identity=c=>keyOf(run,c.id);
+   function submit(input) {
+@@ -24,7 +24,7 @@
+     // later pose. Keep the real parent reference for staleness and numeric IDs.
+     const sampled=contacts.map(c=>Object.freeze({...c,position:Object.freeze({...c.position}),
+       velocity:Object.freeze({...c.velocity}),source:c.source??'physical'}));
+-    queue.set(keys[0],{contacts:sampled,keys});
++    queue.set(keys[0],{contacts:sampled,keys,sequence:++nextSequence,status:null});
+     return {status:queue.size>maxPending?'retained-overflow':'queued',accepted:true};
+   }
+   function attempt(group) {
+@@ -83,19 +83,30 @@
+   return {submit,
+     pump({maxAttempts=8}={}) {
+       if(!Number.isSafeInteger(maxAttempts)||maxAttempts<1)throw new RangeError('invalid attempts');
+-      const blocked=new Set(),results=[];let attempts=0;
+-      for(const [key,g] of queue){
++      const results=[];let attempts=0;
++      // Round-robin across independent groups, retaining strict FIFO per parent.
++      // Otherwise a prefix of eight capacity-blocked split requests can starve
++      // every later zero-net/negative-net retirement that would free capacity.
++      const ordered=[...queue.entries()];
++      const pivot=ordered.findIndex(([,g])=>g.sequence>lastAttemptSequence);
++      const visit=pivot>0?[...ordered.slice(pivot),...ordered.slice(0,pivot)]:ordered;
++      for(const [key,g] of visit){
+         if(attempts>=maxAttempts)break;
+-        if(g.contacts.some(c=>blocked.has(c.parent))) {g.contacts.forEach(c=>blocked.add(c.parent));continue;}
+-        attempts++;
+-        const result=attempt(g);results.push({key,...result});
++        const parents=new Set(g.contacts.map(c=>c.parent));
++        let older=false;
++        for(const prior of queue.values()){
++          if(prior.sequence>=g.sequence)break;
++          if(prior.contacts.some(c=>parents.has(c.parent))){older=true;break;}
++        }
++        if(older)continue;
++        attempts++;lastAttemptSequence=g.sequence;
++        const result=attempt(g);g.status=result.status;results.push({key,...result});
+         if(result.status==='committed'||result.status==='stale')queue.delete(key);
+-        else g.contacts.forEach(c=>blocked.add(c.parent));
+       }
+-      return {attempts,results,pending:queue.size};
++      return {attempts,results,pending:queue.size,pendingCapacity:[...queue.values()].some(g=>g.status==='capacity')};
+     },
+     hasPending(parent){return [...queue.values()].some(g=>g.contacts.some(c=>c.parent===parent));},
+     get size(){return queue.size;}, get runId(){return run;},
+-    reset(nextRun){if(!nextRun||nextRun===run)throw new RangeError('new run required');const dropped=queue.size;queue.clear();committed.clear();run=nextRun;return dropped;}
++    reset(nextRun){if(!nextRun||nextRun===run)throw new RangeError('new run required');const dropped=queue.size;queue.clear();committed.clear();run=nextRun;nextSequence=lastAttemptSequence=0;return dropped;}
+   };
+ }
