@@ -1,0 +1,221 @@
+TAP version 13
+# Subtest: capacity exhaustion: ninth independent retirement frees slots; no blocked child or parent is deleted
+ok 1 - capacity exhaustion: ninth independent retirement frees slots; no blocked child or parent is deleted
+  ---
+  duration_ms: 4.663893
+  type: 'test'
+  ...
+# Subtest: same-parent contacts never overtake; independent later contact can progress
+ok 2 - same-parent contacts never overtake; independent later contact can progress
+  ---
+  duration_ms: 0.703148
+  type: 'test'
+  ...
+# Subtest: reset clears rotation and preserves exact once identity
+ok 3 - reset clears rotation and preserves exact once identity
+  ---
+  duration_ms: 0.458771
+  type: 'test'
+  ...
+# PACING_TELEMETRY [{"wave":2,"difficulty":"easy","seed":20261201,"clearDelay":1.5,"maxEmptyInterfrontSeconds":5.55,"lastAdmission":25.8,"idleRecovered":28.2,"admitted":6,"warnings":3},{"wave":2,"difficulty":"easy","seed":20261201,"clearDelay":3,"maxEmptyInterfrontSeconds":5.55,"lastAdmission":28.8,"idleRecovered":25.2,"admitted":6,"warnings":3},{"wave":2,"difficulty":"easy","seed":20261201,"clearDelay":8,"maxEmptyInterfrontSeconds":5.6,"lastAdmission":38.8,"idleRecovered":15.25,"admitted":6,"warnings":3},{"wave":2,"difficulty":"normal","seed":20261201,"clearDelay":1.5,"maxEmptyInterfrontSeconds":4.55,"lastAdmission":23.8,"idleRecovered":28.2,"admitted":6,"warnings":3},{"wave":2,"difficulty":"normal","seed":20261201,"clearDelay":3,"maxEmptyInterfrontSeconds":4.55,"lastAdmission":26.8,"idleRecovered":25.2,"admitted":6,"warnings":3},{"wave":2,"difficulty":"normal","seed":20261201,"clearDelay":8,"maxEmptyInterfrontSeconds":4.55,"lastAdmission":36.8,"idleRecovered":15.25,"admitted":6,"warnings":3},{"wave":2,"difficulty":"hard","seed":20261201,"clearDelay":1.5,"maxEmptyInterfrontSeconds":4.05,"lastAdmission":22.8,"idleRecovered":29.2,"admitted":6,"warnings":3},{"wave":2,"difficulty":"hard","seed":20261201,"clearDelay":3,"maxEmptyInterfrontSeconds":4.05,"lastAdmission":25.8,"idleRecovered":26.2,"admitted":6,"warnings":3},{"wave":2,"difficulty":"hard","seed":20261201,"clearDelay":8,"maxEmptyInterfrontSeconds":4.05,"lastAdmission":35.8,"idleRecovered":16.25,"admitted":6,"warnings":3},{"wave":2,"difficulty":"easy","seed":20261207,"clearDelay":1.5,"maxEmptyInterfrontSeconds":5.55,"lastAdmission":25.8,"idleRecovered":28.2,"admitted":6,"warnings":3},{"wave":2,"difficulty":"easy","seed":20261207,"clearDelay":3,"maxEmptyInterfrontSeconds":5.55,"lastAdmission":28.8,"idleRecovered":25.2,"admitted":6,"warnings":3},{"wave":2,"difficulty":"easy","seed":20261207,"clearDelay":8,"maxEmptyInterfrontSeconds":5.6,"lastAdmission":38.8,"idleRecovered":15.25,"admitted":6,"warnings":3},{"wave":2,"difficulty":"normal","seed":20261207,"clearDelay":1.5,"maxEmptyInterfrontSeconds":4.55,"lastAdmission":23.8,"idleRecovered":28.2,"admitted":6,"warnings":3},{"wave":2,"difficulty":"normal","seed":20261207,"clearDelay":3,"maxEmptyInterfrontSeconds":4.55,"lastAdmission":26.8,"idleRecovered":25.2,"admitted":6,"warnings":3},{"wave":2,"difficulty":"normal","seed":20261207,"clearDelay":8,"maxEmptyInterfrontSeconds":4.55,"lastAdmission":36.8,"idleRecovered":15.25,"admitted":6,"warnings":3},{"wave":2,"difficulty":"hard","seed":20261207,"clearDelay":1.5,"maxEmptyInterfrontSeconds":4.05,"lastAdmission":22.8,"idleRecovered":29.2,"admitted":6,"warnings":3},{"wave":2,"difficulty":"hard","seed":20261207,"clearDelay":3,"maxEmptyInterfrontSeconds":4.05,"lastAdmission":25.8,"idleRecovered":26.2,"admitted":6,"warnings":3},{"wave":2,"difficulty":"hard","seed":20261207,"clearDelay":8,"maxEmptyInterfrontSeconds":4.05,"lastAdmission":35.8,"idleRecovered":16.25,"admitted":6,"warnings":3},{"wave":2,"difficulty":"easy","seed":20261213,"clearDelay":1.5,"maxEmptyInterfrontSeconds":5.55,"lastAdmission":25.8,"idleRecovered":28.2,"admitted":6,"warnings":3},{"wave":2,"difficulty":"easy","seed":20261213,"clearDelay":3,"maxEmptyInterfrontSeconds":5.55,"lastAdmission":28.8,"idleRecovered":25.2,"admitted":6,"warnings":3},{"wave":2,"difficulty":"easy","seed":20261213,"clearDelay":8,"maxEmptyInterfrontSeconds":5.6,"lastAdmission":38.8,"idleRecovered":15.25,"admitted":6,"warnings":3},{"wave":2,"difficulty":"normal","seed":20261213,"clearDelay":1.5,"maxEmptyInterfrontSeconds":4.55,"lastAdmission":23.8,"idleRecovered":28.2,"admitted":6,"warnings":3},{"wave":2,"difficulty":"normal","seed":20261213,"clearDelay":3,"maxEmptyInterfrontSeconds":4.55,"lastAdmission":26.8,"idleRecovered":25.2,"admitted":6,"warnings":3},{"wave":2,"difficulty":"normal","seed":20261213,"clearDelay":8,"maxEmptyInterfrontSeconds":4.55,"lastAdmission":36.8,"idleRecovered":15.25,"admitted":6,"warnings":3},{"wave":2,"difficulty":"hard","seed":20261213,"clearDelay":1.5,"maxEmptyInterfrontSeconds":4.05,"lastAdmission":22.8,"idleRecovered":29.2,"admitted":6,"warnings":3},{"wave":2,"difficulty":"hard","seed":20261213,"clearDelay":3,"maxEmptyInterfrontSeconds":4.05,"lastAdmission":25.8,"idleRecovered":26.2,"admitted":6,"warnings":3},{"wave":2,"difficulty":"hard","seed":20261213,"clearDelay":8,"maxEmptyInterfrontSeconds":4.05,"lastAdmission":35.8,"idleRecovered":16.25,"admitted":6,"warnings":3}]
+# Subtest: Wave 2 matched seed rapid-clear scheduler: no >6s empty interfront gap, unchanged roster and warnings
+ok 4 - Wave 2 matched seed rapid-clear scheduler: no >6s empty interfront gap, unchanged roster and warnings
+  ---
+  duration_ms: 29.692439
+  type: 'test'
+  ...
+# Subtest: opening initial telegraph/within-front timing and occupied, pending, reference, escort and later-wave schedules remain unchanged
+ok 5 - opening initial telegraph/within-front timing and occupied, pending, reference, escort and later-wave schedules remain unchanged
+  ---
+  duration_ms: 1.750126
+  type: 'test'
+  ...
+# [{"id":1,"t":0.65},{"id":2,"t":2.45},{"id":3,"t":4.25},{"id":4,"t":6.05},{"id":1,"t":7.85},{"id":2,"t":9.65}]
+# Subtest: four simultaneously charging drones stagger damage and all get a turn
+ok 6 - four simultaneously charging drones stagger damage and all get a turn
+  ---
+  duration_ms: 3.87213
+  type: 'test'
+  ...
+# [{"style":"stationary","seed":8301,"travel":0,"kineticHits":0,"chargeEarned":63,"spent":48,"remaining":15},{"style":"mixed","seed":8301,"travel":1352.5,"kineticHits":4,"chargeEarned":79,"spent":72,"remaining":7},{"style":"active","seed":8301,"travel":1363.97,"kineticHits":7,"chargeEarned":91,"spent":72,"remaining":19}]
+# Subtest: contact bonus exactly once, restricted to actual interception awards and capped
+ok 7 - contact bonus exactly once, restricted to actual interception awards and capped
+  ---
+  duration_ms: 1.013816
+  type: 'test'
+  ...
+# Subtest: host no longer applies involuntary hover drift and captures movement before delayed retirement
+ok 8 - host no longer applies involuntary hover drift and captures movement before delayed retirement
+  ---
+  duration_ms: 0.459562
+  type: 'test'
+  ...
+# Subtest: matched seed equal intervention schedule: mobile reward not a stationary penalty
+ok 9 - matched seed equal intervention schedule: mobile reward not a stationary penalty
+  ---
+  duration_ms: 14.165325
+  type: 'test'
+  ...
+# Subtest: forward carry caps without changing range, cooldown or special weapons
+ok 10 - forward carry caps without changing range, cooldown or special weapons
+  ---
+  duration_ms: 1.687601
+  type: 'test'
+  ...
+# Subtest: Guardian brake, dive and reversal across tick rates
+ok 11 - Guardian brake, dive and reversal across tick rates
+  ---
+  duration_ms: 0.567975
+  type: 'test'
+  ...
+# Subtest: ordinary orbital sweep crosses endpoints, selects nearest visible defender and credits once
+ok 12 - ordinary orbital sweep crosses endpoints, selects nearest visible defender and credits once
+  ---
+  duration_ms: 1.452758
+  type: 'test'
+  ...
+# Subtest: orbital prompt follows verified counts and altitude, diagnostic retirement fails closed
+ok 13 - orbital prompt follows verified counts and altitude, diagnostic retirement fails closed
+  ---
+  duration_ms: 0.80315
+  type: 'test'
+  ...
+# Subtest: separate untagged orbital/hunter roots get distinct ram contact ids and terminal commits
+ok 14 - separate untagged orbital/hunter roots get distinct ram contact ids and terminal commits
+  ---
+  duration_ms: 3.383305
+  type: 'test'
+  ...
+# Subtest: non-gale upward collision does not retire a threat or claim player credit
+ok 15 - non-gale upward collision does not retire a threat or claim player credit
+  ---
+  duration_ms: 0.658251
+  type: 'test'
+  ...
+# Subtest: genuine gale escape goes through retained authority, not direct retirement or immediate scoring
+ok 16 - genuine gale escape goes through retained authority, not direct retirement or immediate scoring
+  ---
+  duration_ms: 2.332032
+  type: 'test'
+  ...
+# Subtest: redirect terminal commit awards exactly once and retires finale objective without intercept powerups
+ok 17 - redirect terminal commit awards exactly once and retires finale objective without intercept powerups
+  ---
+  duration_ms: 1.513098
+  type: 'test'
+  ...
+# 336u fragment descent seconds (gravity only): 8.992
+# Subtest: military terminal split at low or upward parent velocity gives physically descending children
+ok 18 - military terminal split at low or upward parent velocity gives physically descending children
+  ---
+  duration_ms: 2.135455
+  type: 'test'
+  ...
+# Subtest: retained barrage contact uses sampled velocity, not live velocity at later admission
+ok 19 - retained barrage contact uses sampled velocity, not live velocity at later admission
+  ---
+  duration_ms: 1.151854
+  type: 'test'
+  ...
+# Subtest: all three boss thresholds retain eight deterministic descending children with real ancestry
+ok 20 - all three boss thresholds retain eight deterministic descending children with real ancestry
+  ---
+  duration_ms: 0.971422
+  type: 'test'
+  ...
+# Subtest: ground terminal contact still retires without artificial aerial child generation
+ok 21 - ground terminal contact still retires without artificial aerial child generation
+  ---
+  duration_ms: 0.123716
+  type: 'test'
+  ...
+# Subtest: ordinary fragment trajectory under actual host gravity reaches ground, without ttl removal
+ok 22 - ordinary fragment trajectory under actual host gravity reaches ground, without ttl removal
+  ---
+  duration_ms: 2.206943
+  type: 'test'
+  ...
+# Subtest: caller overflow preserves global per-parent contact FIFO across reusable carriers
+ok 23 - caller overflow preserves global per-parent contact FIFO across reusable carriers
+  ---
+  duration_ms: 5.583427
+  type: 'test'
+  ...
+# Subtest: retained physical pair survives separation, samples pose, and resolves once as a group
+ok 24 - retained physical pair survives separation, samples pose, and resolves once as a group
+  ---
+  duration_ms: 1.891238
+  type: 'test'
+  ...
+# Subtest: pair collision resolves strong closing motion rather than applying a fixed weak impulse
+ok 25 - pair collision resolves strong closing motion rather than applying a fixed weak impulse
+  ---
+  duration_ms: 0.354343
+  type: 'test'
+  ...
+# Subtest: already separating pair is not accelerated or energized
+ok 26 - already separating pair is not accelerated or energized
+  ---
+  duration_ms: 0.229475
+  type: 'test'
+  ...
+# Subtest: unequal mass impulse conserves momentum and changes smaller rock more
+ok 27 - unequal mass impulse conserves momentum and changes smaller rock more
+  ---
+  duration_ms: 0.247042
+  type: 'test'
+  ...
+# Subtest: ordinary impact retains sampled physical point; failed retirement rolls back without damage or effects; commit exactly once
+ok 28 - ordinary impact retains sampled physical point; failed retirement rolls back without damage or effects; commit exactly once
+  ---
+  duration_ms: 4.09084
+  type: 'test'
+  ...
+# Subtest: shielded terminal school impact spends shield exactly once after scene commitment
+ok 29 - shielded terminal school impact spends shield exactly once after scene commitment
+  ---
+  duration_ms: 1.470504
+  type: 'test'
+  ...
+# Subtest: heavy basement penetration settles to persistent slag, not below-street grounded active meteor; no duplicate structural damage
+ok 30 - heavy basement penetration settles to persistent slag, not below-street grounded active meteor; no duplicate structural damage
+  ---
+  duration_ms: 0.827366
+  type: 'test'
+  ...
+# Subtest: hunter contact retires once without military/player credit, and no airborne TTL cull
+ok 31 - hunter contact retires once without military/player credit, and no airborne TTL cull
+  ---
+  duration_ms: 0.680845
+  type: 'test'
+  ...
+# Subtest: genuine sampled ground height, not proximity to an approximate target, controls fallback impact
+ok 32 - genuine sampled ground height, not proximity to an approximate target, controls fallback impact
+  ---
+  duration_ms: 0.344669
+  type: 'test'
+  ...
+# Subtest: ordinary orbital and escort creation paths eagerly tag ancestry, diagnostic parentless root is not a fragment
+ok 33 - ordinary orbital and escort creation paths eagerly tag ancestry, diagnostic parentless root is not a fragment
+  ---
+  duration_ms: 0.479362
+  type: 'test'
+  ...
+# {"profile":"assisted","flips":1,"restarts":1,"facing":-1,"finalVx":-36,"remaining":0,"max":0.5516666666666667}
+# {"profile":"momentum","flips":1,"restarts":1,"facing":-1,"finalVx":-17.383333333333365,"remaining":0,"max":0.5516666666666667}
+# {"profile":"classic","flips":1,"restarts":1,"facing":-1,"finalVx":-22,"remaining":0,"max":0.5516666666666667}
+# Subtest: high-speed reversal does not flip facing back and forth or continually restart the wingover
+ok 34 - high-speed reversal does not flip facing back and forth or continually restart the wingover
+  ---
+  duration_ms: 2.414546
+  type: 'test'
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 241.254821

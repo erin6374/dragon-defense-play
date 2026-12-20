@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf-8><title>DD04 • Guardian flight range</title>
+<style>body{margin:4vh auto;background:#061326;color:#aceaff;font:16px system-ui;width:min(94vw,960px)}canvas{width:100%;border:1px solid #295377}strong{color:white}</style>
+<h2>GUARDIAN &nbsp; / &nbsp; Flight range</h2><canvas width="960" height="480"></canvas>
+<p><strong>WASD</strong> fly &nbsp; · &nbsp; <strong>Space</strong> fire along heading &nbsp; · &nbsp; Isolated module exercise</p>
+<script type=module>
+import {stepAirFlight} from '../../../src/dragon/paulo-flight.js';
+import {shotProfile,shotLifetime} from '../../../src/dragon/paulo-fire.js';
+const c=document.querySelector('canvas').getContext('2d'),keys=new Set();
+onkeydown=e=>{keys.add(e.code);if(e.code==='Space')e.preventDefault()};onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear();
+let x=70,h=72,v=0,w=0,e=0,face=1,cd=0,shots=[],count=0;
+function tick(){
+ const dt=1/60,m=+keys.has('KeyD')-keys.has('KeyA'),r=+keys.has('KeyW')-keys.has('KeyS');
+ const f=stepAirFlight('assisted',v,w,e,m,r,false,0,h,dt,true);
+ v=f.x;w=f.y;e=f.energy;face=m||face;x=(x+320+v*dt)%320;h=Math.max(5,Math.min(135,h+w*dt));cd-=dt;
+ if(keys.has('Space')&&cd<=0){const p=shotProfile({forwardSpeed:v*face});shots.push({x,h,v:p.speed*face,t:shotLifetime(p)});cd=p.cooldown;count++}
+ shots=shots.filter(s=>{s.x+=s.v*dt;return (s.t-=dt)>0});
+ window.state={x,h,v,w,count};
+}
+function draw(){
+ const bg=c.createLinearGradient(0,0,0,480);bg.addColorStop(0,'#101530');bg.addColorStop(1,'#23688a');c.fillStyle=bg;c.fillRect(0,0,960,480);
+ c.fillStyle='#73c6e6';for(let i=0;i<95;i++)c.fillRect(i*157%960,i*i*37%430,2,2);
+ c.fillStyle='#0c2239';for(let i=0;i<48;i++)c.fillRect(i*20,443-i*31%49,19,100);
+ c.fillStyle='#ffcc61';for(const s of shots)c.fillRect(s.x*3-7,450-s.h*3,14,5);
+ c.save();c.translate(x*3,450-h*3);c.scale(face,1);c.rotate(-Math.atan2(w,Math.abs(v)+18));c.fillStyle='#5dffe2';c.fill(new Path2D('M24 0L-17 -15L-7 0L-17 15Z'));c.restore();
+ c.fillStyle='white';c.font='bold 16px monospace';c.fillText('ALT '+h.toFixed(1)+'    VX '+v.toFixed(1)+'    VY '+w.toFixed(1)+'    SHOTS '+count,26,32);
+ requestAnimationFrame(draw)
+}
+setInterval(tick,1000/60);draw()
+</script>
