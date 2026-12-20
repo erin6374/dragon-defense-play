@@ -5,7 +5,7 @@ import {createEvacuationChapter as createSingle} from './evacuation-chapter.js';
 // Normal campaign uses a fleet of the same actors, not a second flight simulation.
 export function createFleetEvacuationChapter(options) {
  const legacy=createSingle(options);
- let fleet=null, events=[], retained=[];
+ let fleet=null, fleetWave=null, events=[], retained=[];
  const view=()=>fleet?.focus()??legacy;
  const retire=()=>{if(fleet){retained.push(fleet);fleet=null;}};
  function campaignMode(){return options.campaign?.()??'e07';}
@@ -13,8 +13,8 @@ export function createFleetEvacuationChapter(options) {
  function isSecondaryWave(wave){return campaignMode()==='e08'?wave>=13&&wave<=16:[5,7,9,11,12,13].includes(wave);}
  function startFleet(wave){
   const plan=rescueFleetPlan(wave,options.difficulty?.()??'normal',{campaign:campaignMode()});
-  if(!plan.length||fleet?.isActive())return false;
-  retire();events=[];
+  if(!plan.length||(fleet&&fleetWave===wave)||(fleet?.isActive()&&fleet.requiredProgress().required>0))return false;
+  retire();events=[];fleetWave=wave;
   fleet=createRescueFleet({plan,resolveSite:options.resolveSite,onEvent:e=>{events.push(e);if(events.length>256)events.shift();},
    onComplete:result=>{
     options.message(`EVACUATION ENDED · ${result.escaped} SAFE · ${result.crashed} DOWN · ${result.aborted} DIVERTED`);
@@ -26,7 +26,7 @@ export function createFleetEvacuationChapter(options) {
     onChopperEscaped:(run,secondary,rescue)=>{cb.escaped();if(spec.role==='evacuation')options.onChopperEscaped?.(run,secondary,rescue);else options.onSupportEscaped?.(spec);},
     onChopperCrashed:(run,secondary)=>{cb.crashed();if(spec.role==='evacuation')options.onChopperCrashed?.(run,secondary);else options.onSupportCrashed?.(spec);},
     supportFire:spec.role==='support'?(pos,dt,meteors,ctx)=>options.supportFire?.(pos,dt,meteors,{...ctx,fleet:fleet?.snapshot?.()}):undefined,
-    spawnEscortThreat:spec.role==='support'?undefined:options.spawnEscortThreat
+    spawnEscortThreat:campaignMode()==='e08'||spec.role==='support'?undefined:options.spawnEscortThreat
    })});
   fleet.start();return true;
  }
@@ -45,7 +45,7 @@ export function createFleetEvacuationChapter(options) {
   presentApproach:dt=>view().presentApproach(dt),
   crashChopper:()=>view().crashChopper(),safeEscape:allow=>view().safeEscape(allow),
   inPlayerView:()=>view().inPlayerView(),
-  reset(){legacy.reset();fleet?.reset();for(const f of retained)f.reset();fleet=null;retained=[];events=[];},
+  reset(){legacy.reset();fleet?.reset();for(const f of retained)f.reset();fleet=null;fleetWave=null;retained=[];events=[];},
   get foregroundRoot(){return view().foregroundRoot;},get bgFleetGroup(){return legacy.bgFleetGroup;}
  };
 }

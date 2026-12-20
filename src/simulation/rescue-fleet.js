@@ -98,7 +98,11 @@ export function createRescueFleet({makeActor,plan,onComplete=()=>{},onEvent=()=>
   }
   if(!transports.every(r=>r.outcome||['ready','crashing'].includes(stats(r)?.phase)))return;
   const ready=transports.filter(r=>!r.outcome&&stats(r)?.phase==='ready');
-  if(!ready.length)return;
+  if(!ready.length){
+   // No surviving transport needs a formation: support still proceeds.
+   for(const r of records)if(r.spec.role==='support'&&r.state==='live'&&!r.outcome&&stats(r)?.phase==='ready')r.actor.releaseTakeoff?.(elapsed);
+   return;
+  }
   const dir=ready[0].spec.direction<0?-1:1;
   const ordered=[...ready].sort((a,b)=>(stats(b).landingPoint[0]-stats(a).landingPoint[0])*dir);
   const anchorX=stats(ordered[0]).landingPoint[0];
@@ -155,7 +159,7 @@ export function createRescueFleet({makeActor,plan,onComplete=()=>{},onEvent=()=>
   for(const r of transports){if(r.outcome==='escaped')escaped++;if(r.state==='retired'&&r.outcome)retired++;}
   return {required:transports.length,escaped,retired,completed,started};
  }
- return {start,update,observePlayerView,reset,snapshot,requiredProgress,isActive:()=>started&&!completed,
+ return {start,update,observePlayerView,reset,snapshot,requiredProgress,isActive:()=>started&&(transports.length?!completed:records.some(r=>r.state!=='retired')),
   actorFor:id=>records.find(r=>r.spec.id===id)?.actor??null,
   activeActors:()=>records.filter(r=>r.state==='live').map(r=>({spec:r.spec,actor:r.actor})),
   focus:()=>records.find(r=>r.state==='live'&&r.spec.role==='evacuation')?.actor??records.find(r=>r.actor&&r.spec.role==='evacuation')?.actor??null};

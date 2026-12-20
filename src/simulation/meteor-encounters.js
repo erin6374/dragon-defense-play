@@ -25,19 +25,17 @@ export function createMeteorEncounter(wave, difficulty, {opening = true, physica
     if (opening && wave <= 4) return createE08OpeningEncounter(wave, difficulty);
     const easy = difficulty === 'easy';
     const hard = difficulty === 'hard';
-    // Evacuation (W9-12) uses a reduced, readable stream so convoy defense is primary.
-    const isEvacuation = wave >= 9 && wave <= 12;
-    const count = isEvacuation ? (wave <= 10 ? 2 : 3) : (wave <= 4 ? 2 : wave <= 8 ? 3 : hard ? 5 : 4);
-    const interval = isEvacuation
-      ? (easy ? 19 : hard ? 14.5 : 16.5)
-      : (easy ? 16 : hard ? 12.2 : 14.2) - (physical ? Math.min(1.6, Math.max(0, wave - 6) * .16) : 0);
+    // E08 rescue chapter has its own sparse, independent corridor fronts.
+    if (wave >= 9 && wave <= 12) return createEvacuationEncounter(wave, difficulty);
+    const count = wave <= 4 ? 2 : wave <= 8 ? 3 : hard ? 5 : 4;
+    const interval = (easy ? 16 : hard ? 12.2 : 14.2) - (physical ? Math.min(1.6, Math.max(0, wave - 6) * .16) : 0);
     const barrages = [];
     const entries = [];
     for (let index = 0; index < count; index++) {
       const time = FIRST_ENTRY + index * interval;
-      const size = (isEvacuation ? 9.6 : 10.6) + Math.min(2.6, (wave - 1) * .17) + index * .32;
-      const originalParents = isEvacuation ? 2 : (easy && wave === 1 ? 2 : hard && wave >= 5 ? 4 : 3);
-      const parents = originalParents + (physical && !isEvacuation && wave >= 8 && index < (wave >= 13 ? 2 : 1) ? 1 : 0);
+      const size = 10.6 + Math.min(2.6, (wave - 1) * .17) + index * .32;
+      const originalParents = easy && wave === 1 ? 2 : hard && wave >= 5 ? 4 : 3;
+      const parents = originalParents + (physical && wave >= 8 && index < (wave >= 13 ? 2 : 1) ? 1 : 0);
       const side = (wave + index) % 2 === 1 ? 1 : -1;
       const regionalFinale = !hard && count > 2 && index === count - 1;
       const lanes = originalParents === 2 ? ['school', 'block'] : [regionalFinale ? 'street' : 'school', 'street', 'block', 'street'];
@@ -113,6 +111,35 @@ export function createMeteorEncounter(wave, difficulty, {opening = true, physica
     }
   }
   return {entries, barrages, clock: 0, announced: 0};
+}
+
+// Fixed airspace geography, not a transport's landing site, heading or predicted position.
+// Successive single large rocks leave time to intercept before the next front.
+const EVACUATION_REGIONS = [
+  {label:'North Broad / Dauphin',offset:-145,z:-4},
+  {label:'South Broad / Diamond',offset:216,z:3},
+  {label:'North Broad / York',offset:-310,z:4},
+  {label:'South Broad / Susquehanna',offset:69,z:-3},
+  {label:'South Broad / Norris',offset:370,z:0}
+];
+function createEvacuationEncounter(wave,difficulty){
+ const tier=wave-9,easy=difficulty==='easy',hard=difficulty==='hard';
+ const count=[3,4,4,5][tier];
+ const interval=(easy?18:hard?14:16)-tier*.6;
+ const entries=[],barrages=[];
+ for(let i=0;i<count;i++){
+  const time=5+i*interval,region=EVACUATION_REGIONS[(i+tier)%EVACUATION_REGIONS.length];
+  const side=(i+tier)%2?1:-1;
+  barrages.push({time,parents:1});
+  entries.push({time,barrage:i+1,stage:'parent',lane:'evacuation',side,
+   corridorOffset:region.offset,corridorLabel:region.label,corridorZ:region.z,
+   size:11.5+tier*.65+i*.22,height:375,flightSpeed:(easy?19:hard?23:21)+tier*.65,
+   speed:21+tier*.65,drift:10+tier*2,hp:(hard?4.5:easy?2.5:3)+tier*.25,fragmentDepth:1});
+ }
+ // One ordinary pickup, outside the main parent arrivals.
+ entries.push({time:12,barrage:1,stage:'supply',lane:'street',side:-1,size:2.8,height:375,speed:24,hp:2,powerup:POWERUPS[tier]});
+ entries.sort((a,b)=>a.time-b.time);
+ return {entries,barrages,clock:0,announced:0,evacuationCorridor:true,warningLead:9};
 }
 
 function createOpeningEncounter(wave, difficulty) {

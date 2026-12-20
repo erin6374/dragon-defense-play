@@ -117,7 +117,7 @@ export function e08PhaseRules(wave) {
     backgroundBattle: w >= 13 && w <= 17,
     fighters: w === 17,
     orbitalFinale: w === 17,
-    hunterMeteors: w >= 5 && w <= 16
+    hunterMeteors: w >= 5 && w <= 16 && !(w >= 9 && w <= 12)
   });
 }
 

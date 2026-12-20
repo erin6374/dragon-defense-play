@@ -15,6 +15,7 @@ const OPENING_REGIONS = {
 };
 
 export function stormRegion(wave, entry) {
+  if(entry.lane==='evacuation')return {label:entry.corridorLabel,offset:entry.corridorOffset,radius:28};
   if (entry.lane === 'school') return { label: 'Tech Freire', offset: 0, radius: 20 };
   const opening=OPENING_REGIONS[entry.openingWave];
   if(opening){

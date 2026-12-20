@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {createEvacuationChapter} from '../src/simulation/evacuation-chapter.js';
 import {createRescueFleet,rescueFleetPlanE08} from '../src/simulation/rescue-fleet.js';
+import {createHelicopterRescue} from '../src/simulation/helicopter-crash.js';
 import {requiredRescueGate} from '../src/simulation/e08-rescue-gate.js';
 
 // Real production aircraft/boarding/formation/frustum lifecycle in a protected
@@ -18,7 +19,7 @@ for(let wave=9;wave<=12;wave++)test('E08 W'+wave+' completes '+(wave-8)+' real p
   onChopperCrashed:cb.crashed,onChopperAborted:cb.aborted,
   spawnEscortThreat:spec.role==='evacuation'?((p,d,g,id)=>threats.add(id)):undefined
  })});
- assert.equal(requiredRescueGate(wave,fleet.requiredProgress()),'failed');
+ assert.equal(requiredRescueGate(wave,fleet.requiredProgress()),'pending');
  fleet.start();
  const dt=1/30;let sawPendingAfterEscape=false;
  for(let i=1;i<=3600;i++){
@@ -50,5 +51,40 @@ for(let wave=9;wave<=12;wave++)test('E08 W'+wave+' completes '+(wave-8)+' real p
   assert.ok(proof.departureFrames>0,'no continuous visible departure for '+actor.id);
  }
  assert.equal(events.filter(e=>e.event==='formation-takeoff').length,1);
- fleet.reset();assert.equal(requiredRescueGate(wave,fleet.requiredProgress()),'failed');assert.equal(fleet.snapshot().escaped,0);
+ fleet.reset();assert.equal(requiredRescueGate(wave,fleet.requiredProgress()),'pending');assert.equal(fleet.snapshot().escaped,0);
+});
+
+// Physical, swept meteor contact drives the production crash/debris lifecycle;
+// do not force crash callbacks or settle the fleet manually.
+for(const losses of [1,4])test('W12 real physical collisions permit '+losses+' transport losses and resolve the operation',()=>{
+ const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-470,470,150,-150,.1,1600);
+ camera.position.set(0,100,600);camera.lookAt(0,100,0);camera.updateMatrixWorld();
+ const completion=[],hitIds=new Set(),escaped=[],crashes=[];
+ const rescue=createHelicopterRescue({scene,roofAt:()=>0,groundBlocked:()=>false,trafficBlocked:()=>false,particlesEnabled:()=>false});
+ const fleet=createRescueFleet({plan:rescueFleetPlanE08(12),onComplete:r=>completion.push(r),
+  makeActor:(spec,cb)=>createEvacuationChapter({scene,fleetSpec:spec,sound(){},message(){},ignite(){},flashAt(){},emitImpact(){},
+   beginCrash:(root,velocity,damage,support)=>rescue.begin(root,velocity,{escort:!support,role:support?'fire-support':'escort-chinook',variant:support?2:0,damage}),
+   flyCrash:(...args)=>rescue.fly(...args),landCrash:(plan,wreck,exits)=>rescue.land(plan,wreck,{exits,people:9}),
+   onChopperEscaped:(run,secondary,rescue)=>{if(spec.role==='evacuation')escaped.push(rescue);cb.escaped();},
+   onChopperCrashed:()=>{if(spec.role==='evacuation')crashes.push(spec.id);cb.crashed();},onChopperAborted:cb.aborted})});
+ fleet.start();
+ for(let tick=1;tick<=4200&&!fleet.requiredProgress().completed;tick++){
+  const rocks=[];
+  for(const {spec,actor} of fleet.activeActors()){
+   const s=actor.getStats();
+   if(spec.role!=='evacuation'||spec.index>=losses||s.phase!=='escort'||hitIds.has(spec.id))continue;
+   // One physical contact deliberately staged through the rotor; exactly the
+   // same swept collision pathway as an independent meteor in ordinary play.
+   const position=new THREE.Vector3(...s.chopperPos).add(new THREE.Vector3(0,2,0));
+   rocks.push({mesh:{position},vel:new THREE.Vector3(0,-40,0),size:12});
+   hitIds.add(spec.id);
+  }
+  fleet.update(1/30,tick/30,rocks);fleet.observePlayerView(camera);
+ }
+ const s=fleet.snapshot();
+ assert.equal(hitIds.size,losses);assert.equal(s.crashed,losses);assert.equal(s.escaped,4-losses);
+ assert.equal(crashes.length,losses);assert.equal(escaped.length,4-losses);assert.ok(escaped.every(r=>r.passengers>0));
+ assert.deepEqual(completion,[{escaped:4-losses,crashed:losses,aborted:0}]);assert.equal(requiredRescueGate(12,fleet.requiredProgress()),'complete');
+ assert.ok(s.aircraft.filter(a=>a.role==='evacuation').every(a=>a.state==='retired'));
+ rescue.clear();fleet.reset();
 });

@@ -439,6 +439,9 @@ const evacuationChapter=createFleetEvacuationChapter({
   between=remaining===0&&!meteors.some(m=>!m.grounded)?1:0;
  },
  spawnEscortThreat:(aircraft,direction,gust,aircraftId=null,laneZ=null,convoy=null)=>{
+  // Only the historical explicit fixture may request intercept courses. E08
+  // uses independent scheduled corridor meteors, never aircraft coordinates.
+  if(!referenceCampaignFixture&&!rallyLoop)return;
   if(!active||paused||reservedMeteorSlots()>=MAX_PLAYABLE_METEORS)return;
   const introductoryEscort=!referenceCampaignFixture&&!rallyLoop&&wave===3&&evacuationChapter.getStats().currentRun===1;
   if(introductoryEscort&&meteors.some(m=>m.escortThreat&&!m.grounded))return;
@@ -5625,7 +5628,9 @@ function launchBarrageRock(entry){
  const schoolX=(schoolBounds.min.x+schoolBounds.max.x)/2;
  const centerX=schoolX+region.offset;
  const target=new THREE.Vector3(centerX+entry.side*(entry.lane==='street'?9:3),.7,BROAD_CENTER);
- if(entry.lane==='school'){
+ if(entry.lane==='evacuation'){
+  target.set(centerX,.7,BROAD_CENTER+entry.corridorZ);
+ }else if(entry.lane==='school'){
   schoolBounds.getCenter(target);
   target.x+=entry.side*(entry.barrage+1);
   target.y=schoolBounds.max.y;
@@ -5714,7 +5719,7 @@ function updateMeteorEncounter(dt){
  spawnTimer=Math.max(0,entry.time-encounter.clock);
  if(spawnTimer>0)return;
  if(guardianActive()&&entry.stage==='parent'){
-  const limit=readCampaignDifficulty()==='easy'?2:readCampaignDifficulty()==='hard'?4:3;
+  const limit=encounter.evacuationCorridor?2:readCampaignDifficulty()==='easy'?2:readCampaignDifficulty()==='hard'?4:3;
   if(meteors.filter(m=>m.encounterStage==='parent'&&!m.grounded&&!m.crunching).length>=limit)return;
  }
  // Reserve a second slot per parent so every planned shard can enter play.
@@ -6885,7 +6890,6 @@ function updateWaveProgress(dt,rally=rallyLoop){
  if(tacticalTrialActive){updateTacticalTrial(dt);return;}
  const rescueRequired=!referenceCampaignFixture&&!rallyLoop&&wave>=9&&wave<=12;
  const rescueGate=rescueRequired?requiredRescueGate(wave,evacuationChapter.requiredProgress()):'not-required';
- if(rescueGate==='failed'){gameOver('evacuation');return;}
  const isGuardian=guardianActive();
  if(isGuardian)guardian.observe(wave,elapsed,{pending:remaining,
   live:meteors.filter(m=>!m.grounded&&!m.isPowerup).length,escort:evacuationChapter?.isActive(),
@@ -6993,7 +6997,7 @@ function newWave(){waveClearZoomBlend=0.0;const chapterIndex=e08ChapterIndex(wav
   sound('siren');
   sound('dragonRoar',{variant:'challenge'});
  }
- if(wave>=9&&wave<=12){const reqCount=e08PhaseRules(wave).requiredRescueCount;message(`🚨 CHAPTER 3 EVACUATION WAVE ${wave} — PROTECT ${reqCount} CHINOOK TRANSPORT${reqCount===1?'':'S'}!`);evacuationChapter?.start();}
+ if(wave>=9&&wave<=12){const reqCount=e08PhaseRules(wave).requiredRescueCount;message(`🚨 CHAPTER 3 EVACUATION WAVE ${wave} — CLEAR THE FLIGHT PATH · ${reqCount} TRANSPORT${reqCount===1?'':'S'} IN OPERATION`);evacuationChapter?.start();}
  if(wave>=13&&wave<=16){secondaryEscortTimer=5.5;}
  if(!skipChapterIntroCinematic&&CAMPAIGN_CHAPTERS.some(c=>c.start===wave))showChapterTransition();
  if(wave===5)message('CHAPTER 2: AIRSPACE INTERFERENCE — POLICE CHOPPERS RESPOND');
@@ -7020,7 +7024,7 @@ function gameOver(reason=hp<=0?'school':dragonLives<=0?'dragon':'defense'){
  updateShowcaseObjective(0,true);sound('dragonMourn',{x:dragon.position.x});
  message(reason==='school'?'TECH FREIRE LOST':reason==='block'?'BROAD STREET BLOCK LOST':reason==='finale'?'THE CENTRAL COLOSSUS BROKE THROUGH':reason==='evacuation'?'EVACUATION FAILED — TRANSPORTS LOST':'PAULO DOWN');
 }
-function showDefeatResults(){const result=defeatAftermath.snapshot;if(new URLSearchParams(location.search).get('benchmark')!=='1')exportTelemetry();document.getElementById('overlay').style.display='grid';document.getElementById('panel').innerHTML=`<h1>GAME OVER</h1><p>${showcaseOptIn('g07')?(result.reason==='school'?'Tech Freire could not withstand the attack.<br>':result.reason==='dragon'?'Paulo has no lives remaining.<br>':result.reason==='block'?'The Broad Street block was lost.<br>':result.reason==='finale'?'The central Colossus was not intercepted.<br>':result.reason==='evacuation'?'Not all required evacuation transports reached safety.<br>':'Defense failed.<br>'):''}School defense score: <strong>${result.score.toLocaleString()}</strong><br>Reached wave ${result.wave}</p><button id="again">${showcaseOptIn('g07')?'RETRY FROM WAVE '+readCampaignStartWave():'PLAY AGAIN'}</button><button id="settings-again">SETTINGS</button>`;document.getElementById('settings-again').onclick=()=>{openUnifiedSettings();};const retry=document.getElementById('again');if(guardianActive()&&guardianCheckpoint){retry.textContent='RETRY CHAPTER FROM CHECKPOINT';retry.onclick=retryGuardianChapter;}else retry.onclick=safelyStart}
+function showDefeatResults(){const result=defeatAftermath.snapshot;if(new URLSearchParams(location.search).get('benchmark')!=='1')exportTelemetry();document.getElementById('overlay').style.display='grid';document.getElementById('panel').innerHTML=`<h1>GAME OVER</h1><p>${showcaseOptIn('g07')?(result.reason==='school'?'Tech Freire could not withstand the attack.<br>':result.reason==='dragon'?'Paulo has no lives remaining.<br>':result.reason==='block'?'The Broad Street block was lost.<br>':result.reason==='finale'?'The central Colossus was not intercepted.<br>':'Defense failed.<br>'):''}School defense score: <strong>${result.score.toLocaleString()}</strong><br>Reached wave ${result.wave}</p><button id="again">${showcaseOptIn('g07')?'RETRY FROM WAVE '+readCampaignStartWave():'PLAY AGAIN'}</button><button id="settings-again">SETTINGS</button>`;document.getElementById('settings-again').onclick=()=>{openUnifiedSettings();};const retry=document.getElementById('again');if(guardianActive()&&guardianCheckpoint){retry.textContent='RETRY CHAPTER FROM CHECKPOINT';retry.onclick=retryGuardianChapter;}else retry.onclick=safelyStart}
 function togglePause(){if(document.getElementById('guardian-results')?.hidden===false)return;if((!active&&!defeatAftermath.pending)||cinematicActive)return;paused=!paused;if(paused){soundEngine.releaseCampaignAudio();gamepad.clear();meteorAlert.hidden=true;lastTopEdgeWarning=null;if(topEdgeWarningEl)topEdgeWarningEl.hidden=true;input.clear();cancelGasHold();activeMouseButtons=0;cancelBreathHold();flightBurst.brake();}else updateTopEdgeWarning();document.getElementById('pause').textContent=document.getElementById('campaign-lesson-pause').textContent=paused?'Resume':'Pause';message(paused?'PAUSED':'RESUMED')}
 // Live, reversible performance-isolation switches. Render-only toggles do not
 // remove game entities; simulation toggles pause the named subsystem for A/B tests.
@@ -8173,7 +8177,7 @@ if(targetingReticle){targetingReticle.rotation.z+=dt*1.2;const pulse=1+Math.sin(
  const isFiringContinuous=(elapsed<rapidFireUntil||elapsed<fireStreamUntil||elapsed<megaFireBreathUntil);const keyFireHeld=input.isDown(ACTIONS.FIRE);const mouseFireHeld=(activeMouseButtons&1)!==0;const firePressed=keyFireHeld||(isFiringContinuous&&mouseFireHeld);if(cooldown<=0&&firePressed&&dragonEnabled&&!sandboxBlocksWeapons())shoot();soundEngine.setFlameStreamAudio(isFiringContinuous&&(keyFireHeld||mouseFireHeld),elapsed<megaFireBreathUntil);updateMeteorRadar(dt);
  // Mouse right button, F key or the GAS HUD button activate gas; prolonged fire never does.
 
- dragonMeteorTimer-=dt;if(!freeFlightMode&&!settling&&wave>4&&wave<E08_FINALE_WAVE&&dragonMeteorTimer<=0&&remaining>0){spawnDragonMeteor();dragonMeteorTimer=waveBudget(wave,readCampaignDifficulty()).hunterMinInterval+Math.random()*3;}
+ dragonMeteorTimer-=dt;if(!freeFlightMode&&!settling&&wave>4&&wave<E08_FINALE_WAVE&&(referenceCampaignFixture||rallyLoop||wave<9||wave>12)&&dragonMeteorTimer<=0&&remaining>0){spawnDragonMeteor();dragonMeteorTimer=waveBudget(wave,readCampaignDifficulty()).hunterMinInterval+Math.random()*3;}
  cooldown=Math.max(0,cooldown-dt);const move=dragonStun>0?0:Number(input.isDown(ACTIONS.RIGHT))-Number(input.isDown(ACTIONS.LEFT));const rise=dragonStun>0?0:Number(input.isDown(ACTIONS.UP))-Number(input.isDown(ACTIONS.DOWN));
 if(!canUsePauloManeuvers())flightBurst.brake();
 const previousFlightX=dragonVelX;

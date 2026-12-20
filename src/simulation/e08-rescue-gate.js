@@ -1,11 +1,10 @@
 import {e08PhaseRules} from './e08-campaign-schedule.js';
 
-// Retirement, not simply departure initiation, must be observed for every
-// required transport. Optional support cannot count toward this objective.
+// All scheduled transports must reach a terminal, retired outcome. A crash or
+// diversion is a valid result, never an independent campaign defeat.
 export function requiredRescueGate(wave,progress){
  const expected=e08PhaseRules(wave).requiredRescueCount;
  if(!expected)return 'not-required';
- if(!progress||!progress.started||progress.required!==expected)return 'failed';
- if(!progress.completed)return 'pending';
- return progress.retired===expected&&progress.escaped===expected?'complete':'failed';
+ if(!progress||!progress.started||progress.required!==expected)return 'pending';
+ return progress.completed&&progress.retired===expected?'complete':'pending';
 }

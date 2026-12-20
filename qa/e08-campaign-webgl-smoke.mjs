@@ -87,9 +87,12 @@ try{
    const s=q.snap(),actors=q.rescueFleetActors?.()??[],stats=q.evacuationStats();
    const owners=s.lighting.rescueOwners;
    return {seconds:s.elapsed,lights:s.lighting.activeRescues,owners,primaryEvacuation:owners.filter(l=>l.kind==='primary'&&l.role==='evacuation').length,
-    actors:actors.map(a=>({id:a.id,phase:a.phase,role:a.role,pos:a.chopperPos})),active:s.active,escaped:stats.escapedCount??stats.fleet?.escaped??null,crashed:stats.fleet?.crashed??null,defeat:s.defeatAftermath};
+    actors:actors.map(a=>({id:a.id,phase:a.phase,role:a.role,pos:a.chopperPos})),active:s.active,escaped:stats.escapedCount??stats.fleet?.escaped??null,crashed:stats.fleet?.crashed??null,defeat:s.defeatAftermath,parents:s.meteors.filter(m=>!m.grounded&&m.stage==='parent').length,
+    targeted:s.meteors.filter(m=>m.escortThreat||m.escortAircraftId!==null).length,admittedParents:s.meteorEncounter?.admittedParents??0,fleetCompleted:stats.fleet?.completed??false};
   });
   const r=report.rescueObservation;r.states.push(sample);r.seconds=sample.seconds;r.peakActors=Math.max(r.peakActors,sample.actors.length);
+  assert.equal(sample.targeted,0,'E08 must not generate helicopter-intercept meteors');assert.notEqual(sample.defeat.reason,'evacuation');
+  assert.ok(sample.parents<=2,'evacuation parent density cap');
   assert.ok(sample.lights<=4);assert.equal(new Set(sample.owners.filter(l=>l.kind==='primary').map(l=>l.id)).size,sample.owners.filter(l=>l.kind==='primary').length);
   const eligible=sample.actors.filter(a=>a.role==='evacuation'&&['approach','loading','ready','escort'].includes(a.phase)&&a.pos?.[1]<36).length;
   if(eligible===4&&sample.lights===4)assert.equal(sample.primaryEvacuation,4,'support/facade must not displace required transport lights');

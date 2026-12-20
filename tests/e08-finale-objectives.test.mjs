@@ -76,7 +76,11 @@ test('Production progression distinguishes required normal rescue from reference
   const required=wave-8;
   const complete={started:true,completed:true,required,retired:required,escaped:required};
   assert.equal(run(wave,{...complete,completed:false,retired:required-1}).wave,wave);
-  assert.equal(run(wave,{...complete,escaped:required-1}).reason,'evacuation');
+  for(const escaped of new Set([0,required-1,required])){
+   const result=run(wave,{...complete,escaped});
+   assert.equal(result.reason,null);assert.equal(result.wave,wave+1);
+  }
+  assert.equal(run(wave,null).wave,wave);
   assert.equal(run(wave,complete).wave,wave+1);
   assert.equal(run(wave,null,{reference:true}).wave,wave+1);
   assert.equal(run(wave,null,{reference:true,live:true}).wave,wave);

@@ -55,51 +55,66 @@ test('actual storm layer controller retains cloud wakes after W4, settles, reset
  storm.setIntensity(.95);storm.update(0,true,'desktop',.95,.95);
  assert.ok(clouds.every(m=>m.visible));
 });
-function fleetHarness(wave,{crash=false,blocked=false,supportCrash=false}={}){
+function fleetHarness(wave,{crash=false,allCrash=false,blocked=false,supportCrash=false}={}){
  const done=[],events=[];
  const fleet=createRescueFleet({plan:rescueFleetPlanE08(wave),onComplete:r=>done.push(r),onEvent:e=>events.push(e),
   resolveSite:spec=>blocked&&spec.role==='evacuation'&&spec.index===0?null:spec,
   makeActor(spec,callbacks){
    let phase='queued',active=false,departure=false,age=0;
    return {start(){phase='ready';active=true;},releaseTakeoff(){phase='escort';departure=true;return true;},
-    update(){if(phase!=='escort')return;if(!age++){if((crash&&spec.role==='evacuation'&&spec.index===0)||(supportCrash&&spec.role==='support'))callbacks.crashed();else callbacks.escaped();}else{active=false;departure=false;phase='retired';}},
+    update(){if(phase!=='escort')return;if(!age++){if(((crash||allCrash)&&spec.role==='evacuation'&&(allCrash||spec.index===0))||(supportCrash&&spec.role==='support'))callbacks.crashed();else callbacks.escaped();}else{active=false;departure=false;phase='retired';}},
     getStats(){return {active,phase,departure:{active:departure},landingPoint:[spec.landingX,0,18]};},reset(){active=false;departure=false;phase='queued';}};
   }});
  fleet.start();return {fleet,done,events};
 }
 for(let w=9;w<=12;w++){
- test('Wave '+w+' only clears after '+(w-8)+' required escapes AND retirements',()=>{
+ test('Wave '+w+' only clears after '+(w-8)+' required transport retirements',()=>{
   const {fleet,done}=fleetHarness(w,{supportCrash:true});
   assert.equal(requiredRescueGate(w,fleet.requiredProgress()),'pending');
   for(let i=0;i<80;i++){fleet.update(1,i,[]);const p=fleet.requiredProgress();if(p.escaped===p.required&&!p.completed)assert.equal(requiredRescueGate(w,p),'pending');}
   assert.equal(done.length,1);assert.equal(done[0].escaped,w-8);
   assert.equal(requiredRescueGate(w,fleet.requiredProgress()),'complete');
-  fleet.reset();assert.equal(requiredRescueGate(w,fleet.requiredProgress()),'failed');
+  fleet.reset();assert.equal(requiredRescueGate(w,fleet.requiredProgress()),'pending');
  });
- test('Wave '+w+' cannot clear a completed but crashed fleet',()=>{
+ test('Wave '+w+' clears a completed fleet with a crash',()=>{
   const {fleet,done}=fleetHarness(w,{crash:true});
   for(let i=0;i<80;i++)fleet.update(1,i,[]);
   assert.equal(done.length,1);assert.equal(done[0].crashed,1);
-  assert.equal(requiredRescueGate(w,fleet.requiredProgress()),'failed');
+  assert.equal(requiredRescueGate(w,fleet.requiredProgress()),'complete');
  });
- test('Wave '+w+' cannot clear a completed but diverted fleet',()=>{
+ test('Wave '+w+' clears a completed fleet with a diversion',()=>{
   const {fleet,done}=fleetHarness(w,{blocked:true});
   for(let i=0;i<80;i++)fleet.update(1,i,[]);
   assert.equal(done.length,1);assert.equal(done[0].aborted,1);
-  assert.equal(requiredRescueGate(w,fleet.requiredProgress()),'failed');
+  assert.equal(requiredRescueGate(w,fleet.requiredProgress()),'complete');
  });
 }
-test('non-rescue waves and malformed fleet plans fail closed where applicable',()=>{
+test('non-rescue waves and malformed fleet plans stay pending where applicable',()=>{
  for(let w=1;w<=17;w++)if(w<9||w>12)assert.equal(requiredRescueGate(w,null),'not-required');
- assert.equal(requiredRescueGate(12,null),'failed');
- assert.equal(requiredRescueGate(12,{required:3,escaped:3,retired:3,completed:true,started:true}),'failed');
+ assert.equal(requiredRescueGate(12,null),'pending');
+ assert.equal(requiredRescueGate(12,{required:3,escaped:3,retired:3,completed:true,started:true}),'pending');
 });
 test('host uses deterministic progression and rescue gate without bypass in normal campaign',()=>{
  const host=readFileSync(new URL('../src/game.js',import.meta.url),'utf8');
  assert.doesNotMatch(host,/DAY_PHASE_WAVES|stormEnabled&&active&&wave<=4/);
  assert.match(host,/requiredRescueGate\(wave,evacuationChapter\.requiredProgress\(\)\)/);
- assert.match(host,/rescueGate==='failed'\)\{gameOver\('evacuation'\)/);
+ assert.doesNotMatch(host,/gameOver\('evacuation'\)/);
  assert.match(host,/rescueRequired\?rescueGate!=='complete'/);
  assert.match(host,/worldStorm\.setIntensity\(campaignStormTarget\(\)\)/);
  assert.doesNotMatch(host,/purplePlasmaMaterial|\bfireStreamMaterial\b/);
+});
+
+test('all four lost transports conclude without blocking supports or campaign',()=>{
+ const {fleet,done}=fleetHarness(12,{allCrash:true});
+ for(let i=0;i<80;i++)fleet.update(1,i,[]);
+ assert.deepEqual(done,[{escaped:0,crashed:4,aborted:0}]);
+ assert.equal(requiredRescueGate(12,fleet.requiredProgress()),'complete');
+ assert.ok(fleet.snapshot().aircraft.every(a=>a.state==='retired'));
+});
+test('support-only fleet launches and retires independently',()=>{
+ const {fleet,done}=fleetHarness(15);
+ for(let i=0;i<80;i++)fleet.update(1,i,[]);
+ assert.equal(done.length,0);
+ assert.equal(fleet.snapshot().supportEscaped,2);
+ assert.equal(fleet.isActive(),false);
 });

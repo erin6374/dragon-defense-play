@@ -46,6 +46,8 @@ export function paceGuardianEncounter(encounter,wave,difficulty,seed){
  if(!encounter)return encounter;
  const easy=difficulty==='easy',hard=difficulty==='hard';
  const mixed=((seed>>>0)^Math.imul(wave,0x9e3779b1))>>>0;
+ // The evacuation schedule already supplies independent staggered fronts.
+ if(encounter.evacuationCorridor)return {...encounter,seed:seed>>>0,warningLead:easy?10:hard?7:9};
  const separation=wave<=2?0:(easy?5:hard?3:4)+(mixed%3)*.5;
  const setup=wave===1?2:wave===2?3.5:wave<=5?6:7;
  const first=encounter.barrages[0].time;
