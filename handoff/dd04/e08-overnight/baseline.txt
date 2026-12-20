@@ -1,0 +1,13 @@
+not ok 4 - Wave 2 matched seed rapid-clear scheduler: no >6s empty interfront gap, unchanged roster and warnings
+not ok 10 - separate untagged orbital/hunter roots get distinct ram contact ids and terminal commits
+not ok 11 - non-gale upward collision does not retire a threat or claim player credit
+not ok 12 - genuine gale escape goes through retained authority, not direct retirement or immediate scoring
+not ok 13 - redirect terminal commit awards exactly once and retires finale objective without intercept powerups
+not ok 24 - ordinary impact retains sampled physical point; failed retirement rolls back without damage or effects; comm
+not ok 25 - shielded terminal school impact spends shield exactly once after scene commitment
+not ok 26 - heavy basement penetration settles to persistent slag, not below-street grounded active meteor; no duplicate
+not ok 27 - hunter contact retires once without military/player credit, and no airborne TTL cull
+not ok 28 - genuine sampled ground height, not proximity to an approximate target, controls fallback impact
+not ok 29 - ordinary orbital and escort creation paths eagerly tag ancestry, diagnostic parentless root is not a fragmen
+# pass 19
+# fail 11
