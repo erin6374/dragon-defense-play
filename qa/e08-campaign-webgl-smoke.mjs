@@ -51,6 +51,7 @@ try{
   assert.equal(row.wave,wave);assert.equal(row.chapter,Math.min(5,Math.floor((wave-1)/4)+1));assert.equal(row.hudWave,wave+'/17');assert.deepEqual(row.errors,[]);
   assert.ok(row.phase>=lastPhase&&row.darkness>=lastDark,'atmospheric discontinuity W'+wave);lastPhase=row.phase;lastDark=row.darkness;
   assert.equal(row.rescueRequired,wave>=9&&wave<=12?wave-8:0);
+  assert.ok(row.powerHud.startsWith("FIRE STREAK"),"Power HUD must initialize immediately");
   assert.equal(row.powerHud.includes("SATS"),wave===17,"Satellite indicator must be exclusive to finale");
   if(wave===6){assert.equal(row.fires,0);assert.equal(row.craters,0);assert.equal(row.schoolDamage,0);assert.equal(row.damage,0);}
   if(wave===17){

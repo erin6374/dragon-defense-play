@@ -13,11 +13,11 @@ test('production newWave performs no scripted damage on any ordinary or finale w
  const start=source.indexOf('function newWave('),end=source.indexOf('\nfunction reset(',start);
  assert.ok(start>=0&&end>start);
  for(let wave=1;wave<=17;wave++){
-  let chapter=null,finale=0,rescue=0;
+  let chapter=null,finale=0,rescue=0,powerHud=0;
   const ctx={wave, e08ChapterIndex,e08PhaseRules,E08_FINALE_WAVE,CAMPAIGN_CHAPTERS:E08_CHAPTERS,
     waveClearZoomBlend:0,chapterStaging:{mode:'chapter',chapter:0,setChapter(c){chapter=c}},
     skipChapterIntroCinematic:true,resetChapterTrafficAndCrowd(){},impactMarker:null,cars:[],
-    updateAtmosphere(){},sessionStats:{highestWave:0},elapsed:0,score:0,waveStats:[],rallyLoop:false,
+    updateAtmosphere(){},updatePowerHud(){powerHud++},sessionStats:{highestWave:0},elapsed:0,score:0,waveStats:[],rallyLoop:false,
     guardianActive:()=>true,guardianMission:()=>({title:'chapter'}),
     stormTimer:0,waveBlueMeteorsRemaining:0,waveGreenMeteorRemaining:0,waveFireStreamRemaining:0,wavePurpleRemaining:0,
     orbitalTheater:{setBattery(){},group:{}},beginMeteorEncounter(){},
@@ -29,7 +29,7 @@ test('production newWave performs no scripted damage on any ordinary or finale w
     addStorefrontSpiderwebCrack(){throw Error('scripted crack')}};
   runInNewContext(source.slice(start,end)+'\nnewWave()',ctx,{timeout:1000});
   assert.equal(chapter,e08ChapterIndex(wave));assert.equal(finale,Number(wave===17));
-  assert.equal(rescue,Number(wave>=9&&wave<=12));
+  assert.equal(rescue,Number(wave>=9&&wave<=12));assert.equal(powerHud,1);
  }
 });
 test('chapter 4 military perimeter and chapter 5 solidarity are distinct, and chapter geometry is retired',()=>{
