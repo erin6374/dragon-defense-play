@@ -17,7 +17,8 @@ export function createFleetEvacuationChapter(options) {
   retire();events=[];fleetWave=wave;
   fleet=createRescueFleet({plan,resolveSite:options.resolveSite,onEvent:e=>{events.push(e);if(events.length>256)events.shift();},
    onComplete:result=>{
-    options.message(`EVACUATION ENDED · ${result.escaped} SAFE · ${result.crashed} DOWN · ${result.aborted} DIVERTED`);
+    const headline=result.escaped===plan.filter(s=>s.requiredGate).length?'EVACUATION COMPLETE':result.escaped?'PARTIAL EVACUATION':'AIRLIFT CONCLUDED';
+    options.message(`${headline} · ${result.escaped} SAFE · ${result.crashed} DOWN · ${result.aborted} DIVERTED`);
     if(isEvacuationWave(wave))options.onComplete?.();
    },
    makeActor:(spec,cb)=>createSingle({...options,

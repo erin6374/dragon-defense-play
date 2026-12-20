@@ -4041,12 +4041,13 @@ function updatePowerHud(){const e=document.getElementById('power-status');if(!e)
  if(green>0)extra+=`  |  💚 GALE ${green.toFixed(1)}s`;
  const satBat=orbitalTheater?Math.round(orbitalTheater.getBattery()*100):100;
  const satStatus=satBat>0?`⚡ SATS ${satBat}%`:'⚡ SATS RECHARGING';
+ const orbitalStatus=wave===E08_FINALE_WAVE?` · ${satStatus}`:'';
  const percent=Math.min(100,Math.ceil(shield/25*100));
  setHudProperty(document.getElementById('dd04-dragon-hp'),'value',Math.ceil(dragonHealth));
  setHudProperty(document.getElementById('dd04-school-shield'),'value',percent);
  setHudText(document.getElementById('dd-paulo-percent'),Math.ceil(dragonHealth)+'%');
  setHudText(document.getElementById('dd-shield-percent'),shield>0?percent+'% · '+Math.ceil(shield)+'s':'0%');
- setHudText(e,`INTERCEPT ${interceptionStreak}/5 · ${satStatus}${rapid>0?' · RAPID '+Math.ceil(rapid)+'s':''}${extra}`);
+ setHudText(e,`FIRE STREAK ${interceptionStreak}/5${orbitalStatus}${rapid>0?' · RAPID '+Math.ceil(rapid)+'s':''}${extra}`);
 }
 const hunterWarnings=[];
 function warnHunter(){const el=document.getElementById('hunter-warning');if(el){el.textContent='⚠ FLAMING METEOR INBOUND — DODGE OR INTERCEPT';el.style.opacity='1';setTimeout(()=>{el.style.opacity='0'},1800)}}
@@ -4269,7 +4270,7 @@ function updateMeteorRadar(dt){
   meteorBarrageWarning(meteorEncounter):null;
  meteorAlert.hidden=!barrage;
  if(barrage){
-  setHudText(meteorAlertTitle,`${barrage.parents} GIANT ${barrage.parents===1?'METEOR':'METEORS'} · BARRAGE ${barrage.number}/${barrage.total}`);
+  setHudText(meteorAlertTitle,`${barrage.parents} LARGE ${barrage.parents===1?'METEOR':'METEORS'} · ${barrage.number}/${barrage.total}`);
   setHudText(meteorAlertTiming,barrage.eta>0?`ARRIVAL IN ${Math.ceil(barrage.eta)}s`:meteorEncounter?.evacuationCorridor?'CLEAR THE AIRSPACE · INTERCEPT THE CORE':'LOOK UP · INTERCEPT THE CORE');
  }
  const canForecast=active&&!paused&&!freeFlightMode&&!tacticalTrialActive&&!trainingMissions?.isActive();

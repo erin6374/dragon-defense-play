@@ -1,6 +1,7 @@
 // Dragon Defense 4.9: opt-in, on-device screen capture for reproducible visual QA.
-// PNGs are composited *after* a completed WebGL frame; WebM recording uses the
-// existing renderer canvas stream to avoid a second draw / re-render loop.
+// PNGs and opt-in WebM frames are copied immediately after a completed WebGL
+// draw. A stable 2D recording surface avoids discarded WebGL back buffers;
+// no extra scene render or capture copy occurs during ordinary gameplay.
 // Browser MediaRecorder/captureStream support varies. No uploads or network calls.
 function downloadBlob(blob,name){
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;
@@ -21,13 +22,17 @@ export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},ma
   if(recording?.media.state==='recording'){
    const session=recording;
    session.frames++;
-   // Explicitly request a frame from the completed draw when supported.
-   // Space requests at the normal 12 FPS capture rate; do not add a draw
-   // or CPU readback. This also helps manually stepped WebGL contexts.
+   // Copy only at capture cadence, synchronously while the completed WebGL
+   // buffer is still valid (preserveDrawingBuffer=false). The encoder owns a
+   // stable 2D canvas rather than depending on the WebGL compositor.
    const now=performance.now();
    if(now-session.lastFrameRequestAt>=1000/12){
     session.lastFrameRequestAt=now;
-    try{session.stream.getVideoTracks?.().forEach(t=>t.requestFrame?.());}catch{}
+    if(!session.stopping)try{
+     session.stream.getVideoTracks?.().forEach(t=>t.requestFrame?.());
+     session.context.drawImage(canvas,0,0,session.surface.width,session.surface.height);
+     session.copiedFrames++;
+    }catch(error){fail(session,error.message||String(error));}
    }
   }
   if(!screenshotRequested)return;
@@ -53,6 +58,7 @@ export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},ma
   session.closed=true;
   clearTimeout(session.timer);clearTimeout(session.stopTimer);clearTimeout(session.watchdog);
   session.stream.getTracks().forEach(t=>{try{t.stop()}catch{}});
+  if(session.surface){session.surface.width=0;session.surface.height=0;}
   if(recording===session)recording=null;
  }
  function fail(session,error){
@@ -67,12 +73,12 @@ export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},ma
   clearTimeout(session.timer);
   status('Finalizing video…');
   if(session.media.state==='recording'){
-   session.stream.getVideoTracks?.().forEach(t=>t.requestFrame?.());
+   // Allow the last copied frame to be presented before closing the encoder.
    try{session.media.requestData?.();}catch{}
    session.stopTimer=setTimeout(()=>{
     try{if(!session.closed&&session.media.state==='recording')session.media.stop();}
     catch(error){fail(session,error.message||String(error));}
-   },30);
+   },150);
   }
   // A browser may fail to dispatch stop after its graphics/encoder context
   // is lost. Release the exact session, rather than invalidating a later one.
@@ -86,15 +92,20 @@ export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},ma
   if(typeof canvas.captureStream!=='function'||typeof window.MediaRecorder==='undefined'){
    status('This browser does not support WebM canvas recording. PNG still works.');return false;
   }
-  let stream,session;
+  let stream,session,surface;
   try{
-   stream=canvas.captureStream(12);
+   surface=document.createElement('canvas');
+   const scale=Math.min(1,1280/Math.max(1,canvas.width));
+   surface.width=Math.max(1,Math.round(canvas.width*scale));surface.height=Math.max(1,Math.round(canvas.height*scale));
+   const context=surface.getContext('2d',{alpha:false});
+   if(!context)throw Error('Recording canvas unavailable');
+   stream=surface.captureStream(12);
    const types=['video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm'];
    const mime=types.find(t=>MediaRecorder.isTypeSupported(t));
    if(!mime){stream.getTracks().forEach(t=>t.stop());status('No supported WebM codec. Try Chrome/Edge on Windows.');return false;}
    const before=snapshot(),recordingName='dragon-defense-v'+(before.version||'unknown')+'-qa-'+Date.now();
    const media=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1500000});
-   session={media,stream,chunks:[],frames:0,recordedAt:performance.now(),recordingName,before,stopping:false,closed:false,lastFrameRequestAt:-Infinity};
+   session={media,stream,surface,context,chunks:[],frames:0,copiedFrames:0,recordedAt:performance.now(),recordingName,before,stopping:false,closed:false,lastFrameRequestAt:-Infinity};
    recording=session;
    media.addEventListener('dataavailable',e=>{if(!session.closed&&e.data?.size)session.chunks.push(e.data)});
    media.addEventListener('error',e=>fail(session,e.error?.message||'recorder error'));
@@ -105,9 +116,9 @@ export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},ma
      const elapsedMs=Math.max(1,+(performance.now()-session.recordedAt).toFixed(1));
      const seconds=Math.round(elapsedMs/100)/10,actualFps=+(session.frames/(elapsedMs/1000)).toFixed(1);
      const metadata={kind:'video',file:recordingName+'.webm',format:media.mimeType,seconds,elapsedMs,actualFps,
-      renderedFrames:session.frames,encodedBytes:blob.size,sizeBytes:blob.size,before,after,recordedAt:new Date(Date.now()-elapsedMs).toISOString(),
-      note:'Canvas-only video; VP8 at 12 FPS when supported. Rendered frame count is not proof that the final rendered frame was encoded.'};
-     if(blob.size&&session.frames>0){
+      renderedFrames:session.frames,copiedFrames:session.copiedFrames,encodedBytes:blob.size,sizeBytes:blob.size,before,after,recordedAt:new Date(Date.now()-elapsedMs).toISOString(),
+      note:'Canvas-only video; copied from completed gameplay renders at up to 12 FPS and 1280px width. Copied frame count is not proof that the final frame was encoded.'};
+     if(blob.size&&session.copiedFrames>0){
       downloadBlob(blob,metadata.file);downloadBlob(new Blob([JSON.stringify(metadata,null,2)],{type:'application/json'}),recordingName+'.json');
       history.push(metadata);if(history.length>64)history.shift();status('Video saved: '+seconds+'s, '+(blob.size/1048576).toFixed(1)+' MB + JSON metadata.');
      }else status('No video frames captured. Recording failed.');
@@ -118,7 +129,7 @@ export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},ma
    status('Recording gameplay canvas at 12 FPS (up to '+maxVideoSeconds+'s). Recording may reduce FPS.');
    return true;
   }catch(e){
-   if(session)cleanup(session);else stream?.getTracks().forEach(t=>t.stop());
+   if(session)cleanup(session);else{stream?.getTracks().forEach(t=>t.stop());if(surface){surface.width=0;surface.height=0;}}
    status('Video unavailable: '+(e.message||String(e)));return false;
   }
  }

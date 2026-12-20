@@ -359,3 +359,9 @@ body #guardian-controls button.guardian-ready { color:#14281f; background:linear
   body:has(#guardian-controls:not([hidden])) #toast { top:125px !important; font-size:15px !important; }
 }
 @media(prefers-reduced-motion:reduce) { #guardian-charge-meter::-webkit-progress-value { transition:none; } }
+
+/* Keep the live warning visible instead of stacking the static legend under it. */
+:is(body, body.cinematic-hud):has(#meteor-barrage-alert:not([hidden])) #meteor-zone-key { visibility: hidden; }
+@media (min-width: 851px) and (min-height: 481px) {
+  :is(body, body.cinematic-hud):has(#guardian-controls:not([hidden])) #hunter-warning { top: max(150px, 28vh) !important; }
+}

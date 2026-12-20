@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { stepEscortFlight, reachedSafeSky } from './escort-flight.js';
 import {aircraftImpact,sweptAircraftContact} from './rescue-fleet.js';
-import { buildChinookHelicopter, buildHelicopter, buildPerson, animatePerson, createRescueStreetWash, createRadialBeaconSprite } from '../rendering/realistic-vehicles.js';
+import { buildChinookHelicopter, buildHelicopter, buildPerson, animatePerson, createRescueStreetWash, createRadialBeaconSprite, captureVehicleResources, releaseVehicleResources } from '../rendering/realistic-vehicles.js';
 
 // Evacuation Chapter: Operation Skyfall
 // 1. Far background: fleet of Chinook helicopters lifting off into the distance and escaping off-screen.
@@ -79,6 +79,8 @@ export function createEvacuationChapter({
   // Mount dorsal flare cleanly at the single-rotor tailfin crown (clear of main rotor hub)
   if (supportBeaconFlare) { supportBeaconFlare.position.set(-5.65,1.63,0); foregroundRoot.add(supportBeaconFlare); }
   const foregroundChinook = support ? {rotorFront:firefighter.rotor,rotorAft:dummy(),rampGroup:dummy(),rampDoor:dummy(),cockpitGlow:firefighter.cockpitGlow,beaconFront:firefighter.beacon,beaconFlare:supportBeaconFlare,beaconAft:firefighter.strobe,bellyStrobe:firefighter.bellyStrobe,landingLight:firefighter.landingLight,navAftWhite:firefighter.navAftWhite} : buildChinookHelicopter(THREE, foregroundRoot);
+  // Capture private baked geometry and lighting materials, not shared kit assets.
+  captureVehicleResources(THREE,foregroundRoot);
   const streetWash = createRescueStreetWash(THREE);
   scene.add(streetWash.mesh);
   const crashRotors = support ? [[firefighter.rotor,'y',1],[firefighter.tail,'z',1]] : [[foregroundChinook.rotorFront, 'y', 1], [foregroundChinook.rotorAft, 'y', -1]];
@@ -118,6 +120,7 @@ export function createEvacuationChapter({
     const bgRoot = new THREE.Group();
     bgFleetGroup.add(bgRoot);
     const bgData = buildChinookHelicopter(THREE, bgRoot);
+    captureVehicleResources(THREE,bgRoot);
     bgRoot.scale.setScalar(0.28); // Far distance silhouette scale
     bgRoot.visible = false;
     bgChinooks.push({
@@ -777,6 +780,7 @@ export function createEvacuationChapter({
     return inPlayerView;
   }
 
+  let disposed=false;
   return {
     start,
     startSecondaryEscort,
@@ -794,6 +798,15 @@ export function createEvacuationChapter({
     inPlayerView: () => inPlayerView,
     foregroundRoot,
     bgFleetGroup,
-    dispose:()=>{foregroundRoot.removeFromParent();civilianGroup.removeFromParent();bgFleetGroup.removeFromParent();streetWash?.dispose?.();}
+    dispose:()=>{
+      if(disposed)return;
+      disposed=true;
+      foregroundRoot.removeFromParent();civilianGroup.removeFromParent();bgFleetGroup.removeFromParent();
+      streetWash?.dispose?.();
+      // Fleet retirement itself retains visible wreck geometry until reset;
+      // the host clears the crash-rescue wrecks before disposing fleet actors.
+      releaseVehicleResources(foregroundRoot);
+      for(const bg of bgChinooks)releaseVehicleResources(bg.root);
+    }
   };
 }

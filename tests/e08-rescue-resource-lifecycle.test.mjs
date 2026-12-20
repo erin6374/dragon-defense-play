@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {createEvacuationChapter} from '../src/simulation/evacuation-chapter.js';
+import {rescueFleetPlanE08} from '../src/simulation/rescue-fleet.js';
+import {readFileSync} from 'node:fs';
+const plan=rescueFleetPlanE08(12);
+test('reset/dispose releases private rescue hull, wash, lights exactly once without disposing shared resources',()=>{
+ const scene=new THREE.Scene(),options={scene,message(){},sound(){},ignite(){},flashAt(){},emitImpact(){}};
+ const first=createEvacuationChapter({...options,fleetSpec:plan[0]});
+ const second=createEvacuationChapter({...options,fleetSpec:plan.find(s=>s.role==='evacuation'&&s.index===1)});
+ const nodes=actor=>{const all=[];actor.foregroundRoot.traverse(o=>{if(o.isMesh||o.isSprite)all.push(o);});return all;};
+ const a=nodes(first),b=nodes(second);
+ const hull=a.find(o=>o.name==='batched-chinook-hull'),secondHull=b.find(o=>o.name==='batched-chinook-hull');
+ assert.ok(hull&&secondHull);assert.notEqual(hull.geometry,secondHull.geometry);assert.equal(hull.material,secondHull.material);
+ const sprite=a.find(o=>o.isSprite),wash=scene.children.find(o=>o.name==='rescue-lz-street-wash');
+ const privateResources=[hull.geometry,sprite.material,wash.geometry,wash.material];
+ const sharedResources=[hull.material,sprite.geometry];
+ const counts=new Map([...privateResources,...sharedResources].map(r=>[r,0]));
+ for(const r of counts.keys())r.addEventListener('dispose',()=>counts.set(r,counts.get(r)+1));
+ first.reset();first.dispose();first.dispose();
+ assert.ok(privateResources.every(r=>counts.get(r)===1));assert.ok(sharedResources.every(r=>counts.get(r)===0));
+ assert.equal(first.foregroundRoot.parent,null);assert.equal(second.foregroundRoot.parent,scene);
+ second.reset();second.dispose();assert.ok(sharedResources.every(r=>counts.get(r)===0));
+ assert.equal(scene.children.length,0);
+});
+test('normal host reset clears borrowed wreck clones before actor-owned resource disposal',()=>{
+ const source=readFileSync(new URL('../src/game.js',import.meta.url),'utf8');
+ const body=source.slice(source.indexOf('function reset(){soundEngine.releaseCampaignAudio()'),source.indexOf('function gameOver('));
+ assert.ok(body.indexOf('helicopterRescue.clear()')>=0);
+ assert.ok(body.indexOf('helicopterRescue.clear()')<body.indexOf('evacuationChapter?.reset()'));
+ assert.match(source,/orbitalStatus=wave===E08_FINALE_WAVE/);
+});

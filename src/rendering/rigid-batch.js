@@ -1,6 +1,8 @@
 // Dependency-free rigid opaque vertex-color batcher (receives T = THREE).
 // Avoids 'three/addons/*' imports so Node ESM tests with three-vendor-hook work seamlessly.
 const rigidMatCache = new WeakMap();
+// Vehicle retirement must not dispose this renderer-wide shared material.
+export const isRigidBatchMaterial = (T,material) => rigidMatCache.get(T) === material;
 
 export function mergePlainGeometries(T, geometries) {
   if (!geometries.length) return null;

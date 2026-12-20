@@ -1,6 +1,6 @@
 // Original procedural assets: curved bodywork, fitted glazing and mechanical detail.
 // Generic silhouettes and liveries; no third-party model downloads.
-import {batchRigidOpaqueVehicle} from './rigid-batch.js';
+import {batchRigidOpaqueVehicle,isRigidBatchMaterial} from './rigid-batch.js';
 const ROTOR_DISC_VERT='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
 const ROTOR_DISC_FRAG=`varying vec2 vUv;uniform float uOpacity;
  void main(){float r=length((vUv-0.5)*2.0);if(r>1.0||r<0.12)discard;
@@ -85,8 +85,8 @@ export function captureVehicleResources(T,root,isBorrowed){
  if(!owned){owned=new Set();modelResources.set(root,owned);}
  root.traverse(node=>{
   if(!node.isMesh&&!node.isLine&&!node.isSprite)return;
-  if(node.geometry&&!shared.has(node.geometry)&&!isBorrowed?.(node.geometry))owned.add(node.geometry);
-  for(const m of [node.material].flat())if(m&&!shared.has(m))owned.add(m);
+  if(!node.isSprite&&node.geometry&&!shared.has(node.geometry)&&!isBorrowed?.(node.geometry))owned.add(node.geometry);
+  for(const m of [node.material].flat())if(m&&!shared.has(m)&&!isRigidBatchMaterial(T,m))owned.add(m);
  });
  return owned.size;
 }
