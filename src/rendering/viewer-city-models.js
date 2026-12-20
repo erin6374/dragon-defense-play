@@ -91,7 +91,7 @@ export function createViewerCityModels(scene,city,{onStructuralSection=null,make
     entry.damage=damage;
     entry.model.visible=damage<1;
     if(!entry.model.visible&&entry.impactMask)clearImpactMask(entry);
-    if(!repair&&onStructuralSection&&damage>previous){
+    if(!repair&&onStructuralSection&&damage>previous&&!city.usesComponentRubble?.(entry.targetBuilding)){
       const b=entry.targetBuilding;
       const point=entry.sectionContact??{x:b.x,y:b.h,z:b.z};
       for(const section of structuralSections(b,previous,damage,point))onStructuralSection(section);
@@ -128,8 +128,15 @@ export function createViewerCityModels(scene,city,{onStructuralSection=null,make
     if(e.damage<1)stampImpact(e,point,radius,strength);
     return 1;
   }
+  function markBuildingContact(id,point,radius,strength,swept=false){
+    const e=findEntry(id);
+    const containsContact=swept?touchesParcel:containsParcel;
+    if(!e||e.targetBuilding.damage>=1||!containsContact(e.targetBuilding,point.x,point.z))return false;
+    stampImpact(e,point,radius,strength);
+    return true;
+  }
   return {
-    root,entries,findEntry,update,impact,impactBuilding,damageBuilding,clearImpactMask,rebindImpactMask,renderCuller,
+    root,entries,findEntry,update,impact,impactBuilding,markBuildingContact,damageBuilding,clearImpactMask,rebindImpactMask,renderCuller,
     collapseBuilding(id){
       const e=findEntry(id);
       if(!e)return null;

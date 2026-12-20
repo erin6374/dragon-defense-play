@@ -1,0 +1,53 @@
+{
+  "target": "af5e0cf264285c91e6c20443bf3ce32a4383037d",
+  "sourceParent": "b5d5be02cc4dd40a183fe3690e3243d68acc7f1f",
+  "patchSha256": "97bb507c5334af5b207e1ab22b4f43c9ceee2fbfde20421b64e1225d61dcb138",
+  "unchangedRequired": [
+    {
+      "path": "src/rendering/viewer-city-models.js",
+      "sha": "3b1b115f6b1ef9c05da9f8c14776cdef7369ba97"
+    }
+  ],
+  "files": [
+    {
+      "path": "src/rendering/rubble-realism.js",
+      "input": "7b01065cc1b921a331c3bce928a40105c3271d34",
+      "output": "3673641bdff68feedfda7eb70c3b811df7052dfc"
+    },
+    {
+      "path": "src/rendering/structural-city.js",
+      "input": "5fe046210365899af64a440f92f9820722666d0f",
+      "output": "ecaf578fe2a0f6b16bf7975c1748da251e808ed4"
+    },
+    {
+      "path": "src/simulation/rubble-material-ledger.js",
+      "input": "dc26499556d3fdd195292b62509ca75f43677cd8",
+      "output": "8d185a2d030f1dbab8ec86939c6d1f2e64645b7b"
+    },
+    {
+      "path": "src/simulation/interior-profiles.js",
+      "input": "a6a7581c8c23dbb28e174bec671eb7e75b722646",
+      "output": "79358f026c89f14b51e3563e88efba256cbbc0b6"
+    },
+    {
+      "path": "tests/dd06-envelope-refinement.test.mjs",
+      "input": "6289fc8056ef210b67a4211ea465ef397ddb7408",
+      "output": "9741a3b826d52868583849d1e190382f8c4b1be9"
+    },
+    {
+      "path": "tests/dd06-interior-refinement.test.mjs",
+      "input": null,
+      "output": "e50a2cad3426240db6ff268b674bbafec1f8da61"
+    },
+    {
+      "path": "tests/dd06-typology-reconstruction.test.mjs",
+      "input": null,
+      "output": "da17e12cc1f35ca3df827a654a91a1fc2baf3778"
+    },
+    {
+      "path": "tests/dd06-material-dust.test.mjs",
+      "input": null,
+      "output": "1aa1671659eaddec8a7c18199e62618dcd2323fd"
+    }
+  ]
+}

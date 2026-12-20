@@ -1,0 +1,1730 @@
+{
+  "node": "v24.24.0",
+  "fixtures": 12,
+  "frames": 2580,
+  "updateMs": {
+    "p50": 0.24118399999997564,
+    "p95": 1.4302739999998266,
+    "p99": 2.615236999999979,
+    "max": 21.19623200000001
+  },
+  "peaks": {
+    "activeFragments": 217,
+    "activeSmallDebris": 0,
+    "structuralInstancesSubmitted": 224,
+    "submittedDebrisInstances": 0,
+    "submittedDustInstances": 96,
+    "dustPendingEvents": 40
+  },
+  "phase": [
+    {
+      "damage": 0.15,
+      "admissionMs": 4.107685000000004,
+      "stats": {
+        "buildings": 12,
+        "components": 2540,
+        "drawBatches": 27,
+        "structuralInstancesSubmitted": 77,
+        "opaqueInstanceCapacity": 5080,
+        "activeFragments": 0,
+        "smallDebris": 0,
+        "submittedDebrisInstances": 0,
+        "submittedDustInstances": 96,
+        "dustPendingEvents": 0,
+        "dustDroppedEvents": 24,
+        "dustEmitted": 372,
+        "dustEventCount": 124,
+        "submittedContactInstances": 0,
+        "activeSmallDebris": 0,
+        "pendingSupportBuildings": 0,
+        "supportPasses": 24,
+        "impactQueries": 12,
+        "impactBaselineCandidates": 2540,
+        "impactCandidates": 972,
+        "collapsed": 0,
+        "attached": 2434,
+        "types": {
+          "slab": 704,
+          "partition": 160,
+          "stair": 0,
+          "furniture": 432,
+          "window": 0
+        }
+      },
+      "rebuild": {
+        "pending": 10,
+        "completed": 5,
+        "peakSliceMs": 6.444082999999978
+      }
+    },
+    {
+      "damage": 0.35,
+      "admissionMs": 2.3144250000000284,
+      "stats": {
+        "buildings": 12,
+        "components": 2540,
+        "drawBatches": 27,
+        "structuralInstancesSubmitted": 39,
+        "opaqueInstanceCapacity": 5080,
+        "activeFragments": 0,
+        "smallDebris": 0,
+        "submittedDebrisInstances": 0,
+        "submittedDustInstances": 96,
+        "dustPendingEvents": 0,
+        "dustDroppedEvents": 24,
+        "dustEmitted": 624,
+        "dustEventCount": 208,
+        "submittedContactInstances": 0,
+        "activeSmallDebris": 0,
+        "pendingSupportBuildings": 0,
+        "supportPasses": 36,
+        "impactQueries": 24,
+        "impactBaselineCandidates": 5080,
+        "impactCandidates": 1944,
+        "collapsed": 0,
+        "attached": 2390,
+        "types": {
+          "slab": 704,
+          "partition": 160,
+          "stair": 0,
+          "furniture": 432,
+          "window": 0
+        }
+      },
+      "rebuild": {
+        "pending": 9,
+        "completed": 13,
+        "peakSliceMs": 6.444082999999978
+      }
+    },
+    {
+      "damage": 0.65,
+      "admissionMs": 1.3913649999999507,
+      "stats": {
+        "buildings": 12,
+        "components": 2540,
+        "drawBatches": 27,
+        "structuralInstancesSubmitted": 5,
+        "opaqueInstanceCapacity": 5080,
+        "activeFragments": 0,
+        "smallDebris": 0,
+        "submittedDebrisInstances": 0,
+        "submittedDustInstances": 93,
+        "dustPendingEvents": 0,
+        "dustDroppedEvents": 24,
+        "dustEmitted": 672,
+        "dustEventCount": 224,
+        "submittedContactInstances": 0,
+        "activeSmallDebris": 0,
+        "pendingSupportBuildings": 0,
+        "supportPasses": 48,
+        "impactQueries": 36,
+        "impactBaselineCandidates": 7620,
+        "impactCandidates": 2916,
+        "collapsed": 0,
+        "attached": 2382,
+        "types": {
+          "slab": 704,
+          "partition": 160,
+          "stair": 0,
+          "furniture": 432,
+          "window": 0
+        }
+      },
+      "rebuild": {
+        "pending": 2,
+        "completed": 22,
+        "peakSliceMs": 6.444082999999978
+      }
+    },
+    {
+      "damage": 1,
+      "admissionMs": 17.076472999999964,
+      "stats": {
+        "buildings": 12,
+        "components": 2540,
+        "drawBatches": 27,
+        "structuralInstancesSubmitted": 0,
+        "opaqueInstanceCapacity": 5080,
+        "activeFragments": 0,
+        "smallDebris": 0,
+        "submittedDebrisInstances": 0,
+        "submittedDustInstances": 0,
+        "dustPendingEvents": 0,
+        "dustDroppedEvents": 2051,
+        "dustEmitted": 1305,
+        "dustEventCount": 435,
+        "submittedContactInstances": 0,
+        "activeSmallDebris": 0,
+        "pendingSupportBuildings": 0,
+        "supportPasses": 60,
+        "impactQueries": 36,
+        "impactBaselineCandidates": 7620,
+        "impactCandidates": 2916,
+        "collapsed": 12,
+        "attached": 12,
+        "types": {
+          "slab": 704,
+          "partition": 160,
+          "stair": 0,
+          "furniture": 432,
+          "window": 0
+        }
+      },
+      "rebuild": {
+        "pending": 0,
+        "completed": 36,
+        "peakSliceMs": 21.16521499999999
+      }
+    }
+  ],
+  "settled": [
+    {
+      "id": "stress-0",
+      "archetype": "rowhouse",
+      "report": {
+        "archetype": "rowhouse",
+        "original": 230.3352943120001,
+        "attached": 15.680000000000001,
+        "remnant": 2.53109747712,
+        "moving": 0,
+        "onDeck": 0,
+        "coarse": 90.83039360795838,
+        "intermediate": 67.77285618780161,
+        "fine": 53.52094703912,
+        "settled": 212.12419683488002,
+        "residual": 5.684341886080802e-14,
+        "cellSolid": 212.12419683488,
+        "apparentPileProxy": 331.44405755450003,
+        "voidProxy": 119.31986071962001,
+        "voidFraction": 0.36,
+        "bulkingFactor": 1.5625,
+        "materials": {
+          "concrete": {
+            "original": 39.88208000000001,
+            "attached": 15.680000000000001,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 10.406894399999999,
+            "intermediate": 7.7446655999999985,
+            "fine": 6.05052
+          },
+          "brick": {
+            "original": 92.56397438976002,
+            "attached": 0,
+            "remnant": 2.2118728237056,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 38.8514036734034,
+            "intermediate": 28.91267250113742,
+            "fine": 22.588025391513604
+          },
+          "plaster": {
+            "original": 27.80650996223999,
+            "attached": 0,
+            "remnant": 0.30161902141439995,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 11.827103104555004,
+            "intermediate": 8.801565101064186,
+            "fine": 6.876222735206397
+          },
+          "glass": {
+            "original": 0.9083289599999993,
+            "attached": 0,
+            "remnant": 0.017605632000000003,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 0,
+            "intermediate": 0.17814466560000017,
+            "fine": 0.7125786624000007
+          },
+          "steel": {
+            "original": 2.304148,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 0.9907836399999999,
+            "intermediate": 0.73732736,
+            "fine": 0.5760370000000001
+          },
+          "wood": {
+            "original": 59.340717000000026,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 25.51650830999999,
+            "intermediate": 18.98902944,
+            "fine": 14.835179250000007
+          },
+          "roof": {
+            "original": 7.529536,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 3.2377004800000004,
+            "intermediate": 2.4094515200000006,
+            "fine": 1.882384
+          }
+        },
+        "deposits": 132,
+        "bypassed": 0,
+        "render": {
+          "pieces": {
+            "coarse": 90,
+            "intermediate": 210,
+            "fine": 680
+          },
+          "bedTriangles": 4498,
+          "envelope": {
+            "solid": 212.1241968348799,
+            "targetBulk": 331.44405755449986,
+            "bedBulk": 331.44405755449986,
+            "farBedBulk": 331.44405755449986,
+            "maxHeight": 6.650947110528789
+          },
+          "materialSamples": {
+            "brick": 432,
+            "wood": 281,
+            "concrete": 112,
+            "plaster": 113,
+            "steel": 7,
+            "roof": 33,
+            "glass": 2
+          },
+          "triangles": 39224,
+          "farTriangles": 2700,
+          "meshes": 3
+        }
+      }
+    },
+    {
+      "id": "stress-1",
+      "archetype": "masonry",
+      "report": {
+        "archetype": "masonry",
+        "original": 456.6003540480004,
+        "attached": 31.360000000000003,
+        "remnant": 2.7697423564799997,
+        "moving": 0,
+        "onDeck": 0,
+        "coarse": 185.19945276743687,
+        "intermediate": 143.42122094612472,
+        "fine": 93.84993797795842,
+        "settled": 422.47061169152,
+        "residual": 3.979039320256561e-13,
+        "cellSolid": 422.47061169152005,
+        "apparentPileProxy": 692.5747732647869,
+        "voidProxy": 270.10416157326694,
+        "voidFraction": 0.39,
+        "bulkingFactor": 1.639344262295082,
+        "materials": {
+          "concrete": {
+            "original": 260.8484800000003,
+            "attached": 31.360000000000003,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 100.97493120000003,
+            "intermediate": 78.0260831999999,
+            "fine": 50.487465600000014
+          },
+          "steel": {
+            "original": 13.836863999999991,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 6.088220159999997,
+            "intermediate": 4.7045337599999995,
+            "fine": 3.0441100799999985
+          },
+          "brick": {
+            "original": 87.56103684096007,
+            "attached": 0,
+            "remnant": 1.8224505778176,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 37.724977955782684,
+            "intermediate": 29.1511193294684,
+            "fine": 18.86248897789134
+          },
+          "stone": {
+            "original": 31.365147525119998,
+            "attached": 0,
+            "remnant": 0.6528181174272,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 13.513424939384839,
+            "intermediate": 10.442191998615554,
+            "fine": 6.75671246969242
+          },
+          "plaster": {
+            "original": 41.792266321920025,
+            "attached": 0,
+            "remnant": 0.24480679403519998,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 18.280882192269317,
+            "intermediate": 14.126136239480832,
+            "fine": 9.140441096134651
+          },
+          "glass": {
+            "original": 1.612431359999999,
+            "attached": 0,
+            "remnant": 0.0496668672,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 0,
+            "intermediate": 0.3125528985600001,
+            "fine": 1.2502115942400005
+          },
+          "roof": {
+            "original": 11.832128000000003,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 5.20613632,
+            "intermediate": 4.02292352,
+            "fine": 2.6030681599999994
+          },
+          "wood": {
+            "original": 7.752000000000004,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 3.4108799999999984,
+            "intermediate": 2.6356800000000002,
+            "fine": 1.7054399999999992
+          }
+        },
+        "deposits": 224,
+        "bypassed": 109,
+        "render": {
+          "pieces": {
+            "coarse": 90,
+            "intermediate": 210,
+            "fine": 680
+          },
+          "bedTriangles": 6218,
+          "envelope": {
+            "solid": 422.47061169152,
+            "targetBulk": 692.5747732647869,
+            "bedBulk": 692.5747732647869,
+            "farBedBulk": 692.5747732647869,
+            "maxHeight": 10.755432784640922
+          },
+          "materialSamples": {
+            "concrete": 581,
+            "plaster": 83,
+            "brick": 206,
+            "stone": 60,
+            "wood": 10,
+            "roof": 18,
+            "steel": 19,
+            "glass": 3
+          },
+          "triangles": 42882,
+          "farTriangles": 3147,
+          "meshes": 3
+        }
+      }
+    },
+    {
+      "id": "stress-2",
+      "archetype": "timber",
+      "report": {
+        "archetype": "timber",
+        "original": 364.23932264063984,
+        "attached": 35.28,
+        "remnant": 1.5145868899123196,
+        "moving": 0,
+        "onDeck": 0,
+        "coarse": 182.82364507062204,
+        "intermediate": 91.60661073166301,
+        "fine": 53.01447994844283,
+        "settled": 327.4447357507279,
+        "residual": -3.979039320256561e-13,
+        "cellSolid": 327.4447357507274,
+        "apparentPileProxy": 727.6549683349508,
+        "voidProxy": 400.2102325842229,
+        "voidFraction": 0.55,
+        "bulkingFactor": 2.2222222222222223,
+        "materials": {
+          "concrete": {
+            "original": 85.37830560000003,
+            "attached": 35.28,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 28.055051135999992,
+            "intermediate": 14.027525567999996,
+            "fine": 8.015728895999993
+          },
+          "wood": {
+            "original": 175.84867679477742,
+            "attached": 0,
+            "remnant": 0.8766379722866686,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 97.9843417405951,
+            "intermediate": 48.99217087029755,
+            "fine": 27.995526211598577
+          },
+          "plaster": {
+            "original": 75.82973714979842,
+            "attached": 0,
+            "remnant": 0.46060639221841915,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 42.206713224244766,
+            "intermediate": 21.103356612122383,
+            "fine": 12.059060921212772
+          },
+          "stone": {
+            "original": 7.771011416063994,
+            "attached": 0,
+            "remnant": 0.148582707167232,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 4.268560076982192,
+            "intermediate": 2.134280038491096,
+            "fine": 1.2195885934234814
+          },
+          "glass": {
+            "original": 1.002700799999999,
+            "attached": 0,
+            "remnant": 0.02875981824,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 0,
+            "intermediate": 0.19478819635199995,
+            "fine": 0.7791527854079998
+          },
+          "steel": {
+            "original": 2.822751360000004,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 1.5807407616000018,
+            "intermediate": 0.7903703808000009,
+            "fine": 0.4516402175999996
+          },
+          "roof": {
+            "original": 15.586139520000007,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 8.7282381312,
+            "intermediate": 4.3641190656,
+            "fine": 2.4937823231999987
+          }
+        },
+        "deposits": 252,
+        "bypassed": 240,
+        "render": {
+          "pieces": {
+            "coarse": 90,
+            "intermediate": 210,
+            "fine": 680
+          },
+          "bedTriangles": 6793,
+          "envelope": {
+            "solid": 327.44473575072766,
+            "targetBulk": 727.6549683349504,
+            "bedBulk": 727.6549683349504,
+            "farBedBulk": 727.6549683349504,
+            "maxHeight": 10.164158228384492
+          },
+          "materialSamples": {
+            "plaster": 208,
+            "wood": 546,
+            "concrete": 178,
+            "roof": 26,
+            "stone": 16,
+            "steel": 3,
+            "glass": 3
+          },
+          "triangles": 36033,
+          "farTriangles": 2878,
+          "meshes": 3
+        }
+      }
+    },
+    {
+      "id": "stress-3",
+      "archetype": "concrete",
+      "report": {
+        "archetype": "concrete",
+        "original": 282.1093429520003,
+        "attached": 15.680000000000001,
+        "remnant": 1.7262302515199996,
+        "moving": 0,
+        "onDeck": 0,
+        "coarse": 131.59453706064016,
+        "intermediate": 81.89142069343677,
+        "fine": 51.217154946403234,
+        "settled": 264.7031127004802,
+        "residual": 1.1368683772161603e-13,
+        "cellSolid": 264.7031127004799,
+        "apparentPileProxy": 407.2355580007387,
+        "voidProxy": 142.53244530025853,
+        "voidFraction": 0.35,
+        "bulkingFactor": 1.5384615384615383,
+        "materials": {
+          "concrete": {
+            "original": 241.78300507136032,
+            "attached": 15.680000000000001,
+            "remnant": 1.4883866366975997,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 112.30730921733138,
+            "intermediate": 69.63053171474532,
+            "fine": 42.67677750258589
+          },
+          "steel": {
+            "original": 9.96849359999999,
+            "attached": 0,
+            "remnant": 0.03649536,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 4.965999119999995,
+            "intermediate": 3.0789194544000003,
+            "fine": 1.8870796656000002
+          },
+          "plaster": {
+            "original": 20.47519832064,
+            "attached": 0,
+            "remnant": 0.18774267402240002,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 10.143727823308803,
+            "intermediate": 6.289111250451452,
+            "fine": 3.854616572857342
+          },
+          "glass": {
+            "original": 1.5276441599999988,
+            "attached": 0,
+            "remnant": 0.013605580799999998,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 0,
+            "intermediate": 0.30280771584000016,
+            "fine": 1.2112308633600004
+          },
+          "roof": {
+            "original": 7.099276799999999,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 3.5496383999999996,
+            "intermediate": 2.200775808,
+            "fine": 1.3488625919999997
+          },
+          "wood": {
+            "original": 1.255725,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 0.6278625,
+            "intermediate": 0.38927475,
+            "fine": 0.23858775
+          }
+        },
+        "deposits": 140,
+        "bypassed": 125,
+        "render": {
+          "pieces": {
+            "coarse": 90,
+            "intermediate": 210,
+            "fine": 680
+          },
+          "bedTriangles": 4230,
+          "envelope": {
+            "solid": 264.7031127004799,
+            "targetBulk": 407.2355580007383,
+            "bedBulk": 407.2355580007383,
+            "farBedBulk": 407.2355580007383,
+            "maxHeight": 13.820516427282682
+          },
+          "materialSamples": {
+            "concrete": 849,
+            "plaster": 61,
+            "steel": 28,
+            "roof": 22,
+            "wood": 5,
+            "glass": 15
+          },
+          "triangles": 36180,
+          "farTriangles": 2302,
+          "meshes": 3
+        }
+      }
+    },
+    {
+      "id": "stress-4",
+      "archetype": "steel",
+      "report": {
+        "archetype": "steel",
+        "original": 403.09852208640024,
+        "attached": 31.360000000000003,
+        "remnant": 0.9389377059839997,
+        "moving": 0,
+        "onDeck": 0,
+        "coarse": 202.635183940429,
+        "intermediate": 107.31840152088056,
+        "fine": 60.84599891910654,
+        "settled": 370.7995843804161,
+        "residual": 1.1368683772161603e-13,
+        "cellSolid": 370.79958438041604,
+        "apparentPileProxy": 756.7338456743186,
+        "voidProxy": 385.93426129390247,
+        "voidFraction": 0.51,
+        "bulkingFactor": 2.0408163265306123,
+        "materials": {
+          "concrete": {
+            "original": 255.6326080000002,
+            "attached": 31.360000000000003,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 123.34993440000015,
+            "intermediate": 65.0390563199999,
+            "fine": 35.883617279999996
+          },
+          "steel": {
+            "original": 32.47444251955195,
+            "attached": 0,
+            "remnant": 0.26908808435711995,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 17.712944939357204,
+            "intermediate": 9.339552786206522,
+            "fine": 5.152856709631164
+          },
+          "brick": {
+            "original": 35.33485532774401,
+            "attached": 0,
+            "remnant": 0.3663393089126399,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 19.232683810357262,
+            "intermediate": 10.1408696454611,
+            "fine": 5.594962563013018
+          },
+          "plaster": {
+            "original": 57.683701039104015,
+            "attached": 0,
+            "remnant": 0.2867003287142399,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 31.568350390714382,
+            "intermediate": 16.645130206013036,
+            "fine": 9.183520113662361
+          },
+          "glass": {
+            "original": 2.3887871999999986,
+            "attached": 0,
+            "remnant": 0.016809984,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 0,
+            "intermediate": 0.47439544319999977,
+            "fine": 1.897581772799999
+          },
+          "roof": {
+            "original": 11.832128000000003,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 6.5076703999999985,
+            "intermediate": 3.431317120000001,
+            "fine": 1.8931404799999993
+          },
+          "wood": {
+            "original": 7.752000000000004,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 4.263599999999999,
+            "intermediate": 2.248079999999999,
+            "fine": 1.2403199999999992
+          }
+        },
+        "deposits": 244,
+        "bypassed": 231,
+        "render": {
+          "pieces": {
+            "coarse": 90,
+            "intermediate": 210,
+            "fine": 680
+          },
+          "bedTriangles": 6573,
+          "envelope": {
+            "solid": 370.7995843804158,
+            "targetBulk": 756.733845674318,
+            "bedBulk": 756.733845674318,
+            "farBedBulk": 756.733845674318,
+            "maxHeight": 14.908275757425601
+          },
+          "materialSamples": {
+            "concrete": 663,
+            "plaster": 134,
+            "brick": 82,
+            "steel": 44,
+            "wood": 17,
+            "roof": 19,
+            "glass": 21
+          },
+          "triangles": 38155,
+          "farTriangles": 2883,
+          "meshes": 3
+        }
+      }
+    },
+    {
+      "id": "stress-5",
+      "archetype": "institutional",
+      "report": {
+        "archetype": "institutional",
+        "original": 542.335355616001,
+        "attached": 35.28,
+        "remnant": 2.8407284858880004,
+        "moving": 0,
+        "onDeck": 0,
+        "coarse": 231.4347140217906,
+        "intermediate": 161.21719864909812,
+        "fine": 111.56271445922305,
+        "settled": 504.21462713011175,
+        "residual": 1.3073986337985843e-12,
+        "cellSolid": 504.21462713011215,
+        "apparentPileProxy": 826.5813559510029,
+        "voidProxy": 322.3667288208912,
+        "voidFraction": 0.39,
+        "bulkingFactor": 1.639344262295082,
+        "materials": {
+          "concrete": {
+            "original": 350.8604320780809,
+            "attached": 35.28,
+            "remnant": 0.7863446333030402,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 144.8052802245972,
+            "intermediate": 100.73410798232852,
+            "fine": 69.25469923785093
+          },
+          "stone": {
+            "original": 89.41130956800008,
+            "attached": 0,
+            "remnant": 1.404186845184,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 40.48327645249541,
+            "intermediate": 28.162279271301102,
+            "fine": 19.361566999019544
+          },
+          "brick": {
+            "original": 32.49809620992003,
+            "attached": 0,
+            "remnant": 0.6178422118809601,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 14.664916839097968,
+            "intermediate": 10.201681279372488,
+            "fine": 7.013655879568579
+          },
+          "glass": {
+            "original": 1.1280383999999994,
+            "attached": 0,
+            "remnant": 0.03235479552,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 0,
+            "intermediate": 0.21913672089599995,
+            "fine": 0.8765468835839997
+          },
+          "steel": {
+            "original": 16.279107840000027,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 7.488389606400012,
+            "intermediate": 5.209314508800011,
+            "fine": 3.5814037247999977
+          },
+          "roof": {
+            "original": 14.376035519999997,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 6.612976339200001,
+            "intermediate": 4.6003313664,
+            "fine": 3.162727814400001
+          },
+          "plaster": {
+            "original": 30.03033600000002,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 13.813954560000006,
+            "intermediate": 9.609707520000002,
+            "fine": 6.606673920000002
+          },
+          "wood": {
+            "original": 7.752000000000004,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 3.5659199999999993,
+            "intermediate": 2.480639999999999,
+            "fine": 1.7054399999999992
+          }
+        },
+        "deposits": 272,
+        "bypassed": 260,
+        "render": {
+          "pieces": {
+            "coarse": 90,
+            "intermediate": 210,
+            "fine": 680
+          },
+          "bedTriangles": 6405,
+          "envelope": {
+            "solid": 504.2146271301124,
+            "targetBulk": 826.581355951004,
+            "bedBulk": 826.581355951004,
+            "farBedBulk": 826.581355951004,
+            "maxHeight": 10.28563860858781
+          },
+          "materialSamples": {
+            "concrete": 644,
+            "plaster": 61,
+            "stone": 165,
+            "brick": 57,
+            "wood": 8,
+            "roof": 23,
+            "steel": 20,
+            "glass": 2
+          },
+          "triangles": 38759,
+          "farTriangles": 2999,
+          "meshes": 3
+        }
+      }
+    },
+    {
+      "id": "stress-6",
+      "archetype": "rowhouse",
+      "report": {
+        "archetype": "rowhouse",
+        "original": 230.3352943120001,
+        "attached": 15.680000000000001,
+        "remnant": 2.53109747712,
+        "moving": 0,
+        "onDeck": 0,
+        "coarse": 90.83039360795838,
+        "intermediate": 67.77285618780161,
+        "fine": 53.52094703912,
+        "settled": 212.12419683488002,
+        "residual": 5.684341886080802e-14,
+        "cellSolid": 212.12419683488008,
+        "apparentPileProxy": 331.44405755450003,
+        "voidProxy": 119.31986071962001,
+        "voidFraction": 0.36,
+        "bulkingFactor": 1.5625,
+        "materials": {
+          "concrete": {
+            "original": 39.88208000000001,
+            "attached": 15.680000000000001,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 10.406894399999999,
+            "intermediate": 7.7446655999999985,
+            "fine": 6.05052
+          },
+          "brick": {
+            "original": 92.56397438976002,
+            "attached": 0,
+            "remnant": 2.2118728237056,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 38.8514036734034,
+            "intermediate": 28.91267250113742,
+            "fine": 22.588025391513604
+          },
+          "plaster": {
+            "original": 27.80650996223999,
+            "attached": 0,
+            "remnant": 0.30161902141439995,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 11.827103104555004,
+            "intermediate": 8.801565101064186,
+            "fine": 6.876222735206397
+          },
+          "glass": {
+            "original": 0.9083289599999993,
+            "attached": 0,
+            "remnant": 0.017605632000000003,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 0,
+            "intermediate": 0.17814466560000017,
+            "fine": 0.7125786624000007
+          },
+          "steel": {
+            "original": 2.304148,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 0.9907836399999999,
+            "intermediate": 0.73732736,
+            "fine": 0.5760370000000001
+          },
+          "wood": {
+            "original": 59.340717000000026,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 25.51650830999999,
+            "intermediate": 18.98902944,
+            "fine": 14.835179250000007
+          },
+          "roof": {
+            "original": 7.529536,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 3.2377004800000004,
+            "intermediate": 2.4094515200000006,
+            "fine": 1.882384
+          }
+        },
+        "deposits": 132,
+        "bypassed": 117,
+        "render": {
+          "pieces": {
+            "coarse": 90,
+            "intermediate": 210,
+            "fine": 680
+          },
+          "bedTriangles": 4064,
+          "envelope": {
+            "solid": 212.12419683488005,
+            "targetBulk": 331.4440575545001,
+            "bedBulk": 331.4440575545001,
+            "farBedBulk": 331.4440575545001,
+            "maxHeight": 10.262730727693922
+          },
+          "materialSamples": {
+            "brick": 428,
+            "wood": 283,
+            "concrete": 113,
+            "plaster": 116,
+            "steel": 5,
+            "roof": 33,
+            "glass": 2
+          },
+          "triangles": 39164,
+          "farTriangles": 2578,
+          "meshes": 3
+        }
+      }
+    },
+    {
+      "id": "stress-7",
+      "archetype": "masonry",
+      "report": {
+        "archetype": "masonry",
+        "original": 456.6003540480004,
+        "attached": 31.360000000000003,
+        "remnant": 2.7697423564799997,
+        "moving": 0,
+        "onDeck": 0,
+        "coarse": 185.19945276743687,
+        "intermediate": 143.42122094612472,
+        "fine": 93.84993797795842,
+        "settled": 422.47061169152,
+        "residual": 3.979039320256561e-13,
+        "cellSolid": 422.47061169151993,
+        "apparentPileProxy": 692.5747732647869,
+        "voidProxy": 270.10416157326694,
+        "voidFraction": 0.39,
+        "bulkingFactor": 1.639344262295082,
+        "materials": {
+          "concrete": {
+            "original": 260.8484800000003,
+            "attached": 31.360000000000003,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 100.97493120000003,
+            "intermediate": 78.0260831999999,
+            "fine": 50.487465600000014
+          },
+          "steel": {
+            "original": 13.836863999999991,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 6.088220159999997,
+            "intermediate": 4.7045337599999995,
+            "fine": 3.0441100799999985
+          },
+          "brick": {
+            "original": 87.56103684096007,
+            "attached": 0,
+            "remnant": 1.8224505778176,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 37.724977955782684,
+            "intermediate": 29.1511193294684,
+            "fine": 18.86248897789134
+          },
+          "stone": {
+            "original": 31.365147525119998,
+            "attached": 0,
+            "remnant": 0.6528181174272,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 13.513424939384839,
+            "intermediate": 10.442191998615554,
+            "fine": 6.75671246969242
+          },
+          "plaster": {
+            "original": 41.792266321920025,
+            "attached": 0,
+            "remnant": 0.24480679403519998,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 18.280882192269317,
+            "intermediate": 14.126136239480832,
+            "fine": 9.140441096134651
+          },
+          "glass": {
+            "original": 1.612431359999999,
+            "attached": 0,
+            "remnant": 0.0496668672,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 0,
+            "intermediate": 0.3125528985600001,
+            "fine": 1.2502115942400005
+          },
+          "roof": {
+            "original": 11.832128000000003,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 5.20613632,
+            "intermediate": 4.02292352,
+            "fine": 2.6030681599999994
+          },
+          "wood": {
+            "original": 7.752000000000004,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 3.4108799999999984,
+            "intermediate": 2.6356800000000002,
+            "fine": 1.7054399999999992
+          }
+        },
+        "deposits": 224,
+        "bypassed": 212,
+        "render": {
+          "pieces": {
+            "coarse": 90,
+            "intermediate": 210,
+            "fine": 680
+          },
+          "bedTriangles": 6078,
+          "envelope": {
+            "solid": 422.47061169152005,
+            "targetBulk": 692.5747732647869,
+            "bedBulk": 692.5747732647869,
+            "farBedBulk": 692.5747732647869,
+            "maxHeight": 12.438488184813538
+          },
+          "materialSamples": {
+            "concrete": 586,
+            "plaster": 86,
+            "brick": 200,
+            "stone": 56,
+            "wood": 13,
+            "roof": 19,
+            "steel": 18,
+            "glass": 2
+          },
+          "triangles": 42316,
+          "farTriangles": 3091,
+          "meshes": 3
+        }
+      }
+    },
+    {
+      "id": "stress-8",
+      "archetype": "timber",
+      "report": {
+        "archetype": "timber",
+        "original": 364.23932264063984,
+        "attached": 35.28,
+        "remnant": 1.5145868899123196,
+        "moving": 0,
+        "onDeck": 0,
+        "coarse": 182.82364507062204,
+        "intermediate": 91.60661073166301,
+        "fine": 53.01447994844283,
+        "settled": 327.4447357507279,
+        "residual": -3.979039320256561e-13,
+        "cellSolid": 327.44473575072755,
+        "apparentPileProxy": 727.6549683349508,
+        "voidProxy": 400.2102325842229,
+        "voidFraction": 0.55,
+        "bulkingFactor": 2.2222222222222223,
+        "materials": {
+          "concrete": {
+            "original": 85.37830560000003,
+            "attached": 35.28,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 28.055051135999992,
+            "intermediate": 14.027525567999996,
+            "fine": 8.015728895999993
+          },
+          "wood": {
+            "original": 175.84867679477742,
+            "attached": 0,
+            "remnant": 0.8766379722866686,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 97.9843417405951,
+            "intermediate": 48.99217087029755,
+            "fine": 27.995526211598577
+          },
+          "plaster": {
+            "original": 75.82973714979842,
+            "attached": 0,
+            "remnant": 0.46060639221841915,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 42.206713224244766,
+            "intermediate": 21.103356612122383,
+            "fine": 12.059060921212772
+          },
+          "stone": {
+            "original": 7.771011416063994,
+            "attached": 0,
+            "remnant": 0.148582707167232,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 4.268560076982192,
+            "intermediate": 2.134280038491096,
+            "fine": 1.2195885934234814
+          },
+          "glass": {
+            "original": 1.002700799999999,
+            "attached": 0,
+            "remnant": 0.02875981824,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 0,
+            "intermediate": 0.19478819635199995,
+            "fine": 0.7791527854079998
+          },
+          "steel": {
+            "original": 2.822751360000004,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 1.5807407616000018,
+            "intermediate": 0.7903703808000009,
+            "fine": 0.4516402175999996
+          },
+          "roof": {
+            "original": 15.586139520000007,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 8.7282381312,
+            "intermediate": 4.3641190656,
+            "fine": 2.4937823231999987
+          }
+        },
+        "deposits": 252,
+        "bypassed": 240,
+        "render": {
+          "pieces": {
+            "coarse": 90,
+            "intermediate": 210,
+            "fine": 680
+          },
+          "bedTriangles": 6861,
+          "envelope": {
+            "solid": 327.44473575072766,
+            "targetBulk": 727.6549683349504,
+            "bedBulk": 727.6549683349504,
+            "farBedBulk": 727.6549683349504,
+            "maxHeight": 10.132732843792775
+          },
+          "materialSamples": {
+            "plaster": 202,
+            "wood": 550,
+            "concrete": 176,
+            "roof": 30,
+            "stone": 16,
+            "steel": 3,
+            "glass": 3
+          },
+          "triangles": 36083,
+          "farTriangles": 2907,
+          "meshes": 3
+        }
+      }
+    },
+    {
+      "id": "stress-9",
+      "archetype": "concrete",
+      "report": {
+        "archetype": "concrete",
+        "original": 282.1093429520003,
+        "attached": 15.680000000000001,
+        "remnant": 1.7262302515199996,
+        "moving": 0,
+        "onDeck": 0,
+        "coarse": 131.59453706064016,
+        "intermediate": 81.89142069343677,
+        "fine": 51.217154946403234,
+        "settled": 264.7031127004802,
+        "residual": 1.1368683772161603e-13,
+        "cellSolid": 264.7031127004799,
+        "apparentPileProxy": 407.2355580007387,
+        "voidProxy": 142.53244530025853,
+        "voidFraction": 0.35,
+        "bulkingFactor": 1.5384615384615383,
+        "materials": {
+          "concrete": {
+            "original": 241.78300507136032,
+            "attached": 15.680000000000001,
+            "remnant": 1.4883866366975997,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 112.30730921733138,
+            "intermediate": 69.63053171474532,
+            "fine": 42.67677750258589
+          },
+          "steel": {
+            "original": 9.96849359999999,
+            "attached": 0,
+            "remnant": 0.03649536,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 4.965999119999995,
+            "intermediate": 3.0789194544000003,
+            "fine": 1.8870796656000002
+          },
+          "plaster": {
+            "original": 20.47519832064,
+            "attached": 0,
+            "remnant": 0.18774267402240002,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 10.143727823308803,
+            "intermediate": 6.289111250451452,
+            "fine": 3.854616572857342
+          },
+          "glass": {
+            "original": 1.5276441599999988,
+            "attached": 0,
+            "remnant": 0.013605580799999998,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 0,
+            "intermediate": 0.30280771584000016,
+            "fine": 1.2112308633600004
+          },
+          "roof": {
+            "original": 7.099276799999999,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 3.5496383999999996,
+            "intermediate": 2.200775808,
+            "fine": 1.3488625919999997
+          },
+          "wood": {
+            "original": 1.255725,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 0.6278625,
+            "intermediate": 0.38927475,
+            "fine": 0.23858775
+          }
+        },
+        "deposits": 140,
+        "bypassed": 125,
+        "render": {
+          "pieces": {
+            "coarse": 90,
+            "intermediate": 210,
+            "fine": 680
+          },
+          "bedTriangles": 4162,
+          "envelope": {
+            "solid": 264.70311270048,
+            "targetBulk": 407.2355580007385,
+            "bedBulk": 407.2355580007385,
+            "farBedBulk": 407.2355580007385,
+            "maxHeight": 10.974288525456712
+          },
+          "materialSamples": {
+            "concrete": 847,
+            "plaster": 60,
+            "steel": 27,
+            "wood": 5,
+            "roof": 25,
+            "glass": 16
+          },
+          "triangles": 35744,
+          "farTriangles": 2282,
+          "meshes": 3
+        }
+      }
+    },
+    {
+      "id": "stress-10",
+      "archetype": "steel",
+      "report": {
+        "archetype": "steel",
+        "original": 403.09852208640024,
+        "attached": 31.360000000000003,
+        "remnant": 0.9389377059839997,
+        "moving": 0,
+        "onDeck": 0,
+        "coarse": 202.635183940429,
+        "intermediate": 107.31840152088056,
+        "fine": 60.84599891910654,
+        "settled": 370.7995843804161,
+        "residual": 1.1368683772161603e-13,
+        "cellSolid": 370.79958438041564,
+        "apparentPileProxy": 756.7338456743186,
+        "voidProxy": 385.93426129390247,
+        "voidFraction": 0.51,
+        "bulkingFactor": 2.0408163265306123,
+        "materials": {
+          "concrete": {
+            "original": 255.6326080000002,
+            "attached": 31.360000000000003,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 123.34993440000015,
+            "intermediate": 65.0390563199999,
+            "fine": 35.883617279999996
+          },
+          "steel": {
+            "original": 32.47444251955195,
+            "attached": 0,
+            "remnant": 0.26908808435711995,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 17.712944939357204,
+            "intermediate": 9.339552786206522,
+            "fine": 5.152856709631164
+          },
+          "brick": {
+            "original": 35.33485532774401,
+            "attached": 0,
+            "remnant": 0.3663393089126399,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 19.232683810357262,
+            "intermediate": 10.1408696454611,
+            "fine": 5.594962563013018
+          },
+          "plaster": {
+            "original": 57.683701039104015,
+            "attached": 0,
+            "remnant": 0.2867003287142399,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 31.568350390714382,
+            "intermediate": 16.645130206013036,
+            "fine": 9.183520113662361
+          },
+          "glass": {
+            "original": 2.3887871999999986,
+            "attached": 0,
+            "remnant": 0.016809984,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 0,
+            "intermediate": 0.47439544319999977,
+            "fine": 1.897581772799999
+          },
+          "roof": {
+            "original": 11.832128000000003,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 6.5076703999999985,
+            "intermediate": 3.431317120000001,
+            "fine": 1.8931404799999993
+          },
+          "wood": {
+            "original": 7.752000000000004,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 4.263599999999999,
+            "intermediate": 2.248079999999999,
+            "fine": 1.2403199999999992
+          }
+        },
+        "deposits": 244,
+        "bypassed": 232,
+        "render": {
+          "pieces": {
+            "coarse": 90,
+            "intermediate": 210,
+            "fine": 680
+          },
+          "bedTriangles": 6361,
+          "envelope": {
+            "solid": 370.79958438041604,
+            "targetBulk": 756.7338456743184,
+            "bedBulk": 756.7338456743184,
+            "farBedBulk": 756.7338456743184,
+            "maxHeight": 14.607721816737259
+          },
+          "materialSamples": {
+            "concrete": 651,
+            "plaster": 143,
+            "brick": 84,
+            "steel": 45,
+            "wood": 18,
+            "roof": 18,
+            "glass": 21
+          },
+          "triangles": 37685,
+          "farTriangles": 2826,
+          "meshes": 3
+        }
+      }
+    },
+    {
+      "id": "stress-11",
+      "archetype": "institutional",
+      "report": {
+        "archetype": "institutional",
+        "original": 542.335355616001,
+        "attached": 35.28,
+        "remnant": 2.8407284858880004,
+        "moving": 0,
+        "onDeck": 0,
+        "coarse": 231.4347140217906,
+        "intermediate": 161.21719864909812,
+        "fine": 111.56271445922305,
+        "settled": 504.21462713011175,
+        "residual": 1.3073986337985843e-12,
+        "cellSolid": 504.2146271301121,
+        "apparentPileProxy": 826.5813559510029,
+        "voidProxy": 322.3667288208912,
+        "voidFraction": 0.39,
+        "bulkingFactor": 1.639344262295082,
+        "materials": {
+          "concrete": {
+            "original": 350.8604320780809,
+            "attached": 35.28,
+            "remnant": 0.7863446333030402,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 144.8052802245972,
+            "intermediate": 100.73410798232852,
+            "fine": 69.25469923785093
+          },
+          "stone": {
+            "original": 89.41130956800008,
+            "attached": 0,
+            "remnant": 1.404186845184,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 40.48327645249541,
+            "intermediate": 28.162279271301102,
+            "fine": 19.361566999019544
+          },
+          "brick": {
+            "original": 32.49809620992003,
+            "attached": 0,
+            "remnant": 0.6178422118809601,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 14.664916839097968,
+            "intermediate": 10.201681279372488,
+            "fine": 7.013655879568579
+          },
+          "glass": {
+            "original": 1.1280383999999994,
+            "attached": 0,
+            "remnant": 0.03235479552,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 0,
+            "intermediate": 0.21913672089599995,
+            "fine": 0.8765468835839997
+          },
+          "steel": {
+            "original": 16.279107840000027,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 7.488389606400012,
+            "intermediate": 5.209314508800011,
+            "fine": 3.5814037247999977
+          },
+          "roof": {
+            "original": 14.376035519999997,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 6.612976339200001,
+            "intermediate": 4.6003313664,
+            "fine": 3.162727814400001
+          },
+          "plaster": {
+            "original": 30.03033600000002,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 13.813954560000006,
+            "intermediate": 9.609707520000002,
+            "fine": 6.606673920000002
+          },
+          "wood": {
+            "original": 7.752000000000004,
+            "attached": 0,
+            "remnant": 0,
+            "moving": 0,
+            "onDeck": 0,
+            "coarse": 3.5659199999999993,
+            "intermediate": 2.480639999999999,
+            "fine": 1.7054399999999992
+          }
+        },
+        "deposits": 272,
+        "bypassed": 260,
+        "render": {
+          "pieces": {
+            "coarse": 90,
+            "intermediate": 210,
+            "fine": 680
+          },
+          "bedTriangles": 6998,
+          "envelope": {
+            "solid": 504.21462713011226,
+            "targetBulk": 826.5813559510037,
+            "bedBulk": 826.5813559510037,
+            "farBedBulk": 826.5813559510037,
+            "maxHeight": 12.487183161060834
+          },
+          "materialSamples": {
+            "concrete": 647,
+            "plaster": 60,
+            "stone": 165,
+            "brick": 53,
+            "wood": 8,
+            "roof": 23,
+            "steel": 22,
+            "glass": 2
+          },
+          "triangles": 39528,
+          "farTriangles": 3137,
+          "meshes": 3
+        }
+      }
+    }
+  ],
+  "settledGeometry": {
+    "meshes": 38,
+    "geometryObjects": 38,
+    "trianglesAcrossVisibleLevels": 495483
+  },
+  "resetMs": 6.996714999999995,
+  "afterReset": {
+    "stats": {
+      "buildings": 12,
+      "components": 2540,
+      "drawBatches": 27,
+      "structuralInstancesSubmitted": 0,
+      "opaqueInstanceCapacity": 5080,
+      "activeFragments": 0,
+      "smallDebris": 0,
+      "submittedDebrisInstances": 0,
+      "submittedDustInstances": 0,
+      "dustPendingEvents": 0,
+      "dustDroppedEvents": 0,
+      "dustEmitted": 0,
+      "dustEventCount": 0,
+      "submittedContactInstances": 0,
+      "activeSmallDebris": 0,
+      "pendingSupportBuildings": 0,
+      "supportPasses": 0,
+      "impactQueries": 0,
+      "impactBaselineCandidates": 0,
+      "impactCandidates": 0,
+      "collapsed": 0,
+      "attached": 2540,
+      "types": {
+        "slab": 704,
+        "partition": 160,
+        "stair": 0,
+        "furniture": 432,
+        "window": 0
+      }
+    },
+    "geometry": {
+      "meshes": 2,
+      "geometryObjects": 2,
+      "trianglesAcrossVisibleLevels": 0
+    },
+    "rebuild": {
+      "pending": 0,
+      "completed": 0,
+      "peakSliceMs": 0
+    }
+  }
+}

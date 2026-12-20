@@ -420,9 +420,59 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   const mesh=chipMeshes[kind];mesh.setMatrixAt(drawSlot,dummy.matrix);markStructuralRange(mesh.instanceMatrix,drawSlot,16);mesh.count=chipRenderSlots[kind].count();
  }}
  // Bounded dust pool: one draw, shared texture, no per-impact lights.
- const dustMesh=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:bank.images?.dust||null,color:0x8b8174,transparent:true,opacity:.20,depthWrite:false}),96);dustMesh.count=0;dustMesh.frustumCulled=false;scene.add(dustMesh);const dustAlpha=new THREE.InstancedBufferAttribute(new Float32Array(96),1);dustMesh.geometry.setAttribute('dustAlpha',dustAlpha);dustMesh.material.onBeforeCompile=shader=>{shader.vertexShader='attribute float dustAlpha;varying float vDustAlpha;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvDustAlpha=dustAlpha;');shader.fragmentShader='varying float vDustAlpha;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=vDustAlpha;')};const dust=[];let dustCursor=0;const pile=new Map();
- for(let i=0;i<96;i++)dustMesh.setMatrixAt(i,zero);
- function dustBurst(pos,power=1){if(!particlesEnabled||!pos)return;const origin=(pos.isVector3||typeof pos.clone==='function')?pos.clone():new THREE.Vector3(pos.x||0,pos.y||0,pos.z||0);for(let i=0;i<8;i++){const slot=dustCursor++%96;dust[slot]={position:origin.clone(),age:0,life:3+Math.random()*3,size:(.8+Math.random())*power,v:new THREE.Vector3((Math.random()-.5)*power*3,.3+Math.random(),(Math.random()-.5)*power)};}}
+ const dustMesh=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:bank.images?.dust||null,color:0xffffff,transparent:true,opacity:.24,depthWrite:false}),96);dustMesh.name='structural-dust';dustMesh.count=0;dustMesh.frustumCulled=false;scene.add(dustMesh);const dustAlpha=new THREE.InstancedBufferAttribute(new Float32Array(96),1);dustMesh.geometry.setAttribute('dustAlpha',dustAlpha);dustMesh.material.onBeforeCompile=shader=>{shader.vertexShader='attribute float dustAlpha;varying float vDustAlpha;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvDustAlpha=dustAlpha;');shader.fragmentShader='varying float vDustAlpha;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=vDustAlpha;')};const dust=[];let dustCursor=0;const pile=new Map();
+ // Dust is presentation-only: aggregate actual fracture/landing contacts in
+ // owner-local spatial bins. Under load only visual samples may be dropped.
+ const dustProfiles={
+  brick:[0xb58e77,1,4.8],stone:[0xc6b9a6,.85,4.6],concrete:[0xb6b1a7,1,5.3],
+  plaster:[0xd6cbb7,.82,3.6],wood:[0xb19876,.35,2.2],roof:[0x7c7873,.55,3.4]
+ };
+ const dustEvents=new Map();let dustDropped=0,dustEmitted=0,dustEventCount=0;
+ const dustColor=new THREE.Color();
+ const legacyDust=[0x8b8174,1,4.5];
+ for(let i=0;i<96;i++){dustMesh.setMatrixAt(i,zero);dustMesh.setColorAt(i,dustColor.setHex(legacyDust[0]));}
+ dustMesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+ function dustProfile(p){
+  const m=p.mat;
+  if(m?.startsWith('brick'))return dustProfiles.brick;
+  if(m?.startsWith('stone')||m?.startsWith('cream'))return dustProfiles.stone;
+  return dustProfiles[m]??null; // glass, steel, fixtures do not emit masonry dust
+ }
+ function dustBurst(pos,power=1,profile=legacyDust,count=8,rand=Math.random){
+  if(!particlesEnabled||!pos)return;
+  const origin=(pos.isVector3||typeof pos.clone==='function')?pos.clone():new THREE.Vector3(pos.x||0,pos.y||0,pos.z||0);
+  for(let i=0;i<count;i++){
+   const slot=dustCursor++%96,scale=power*(.72+rand()*.65);
+   dust[slot]={position:origin.clone(),age:0,life:profile[2]*(.8+rand()*.4),size:scale,
+    alpha:profile[1],rotation:(rand()-.5)*Math.PI,
+    v:new THREE.Vector3((rand()-.5)*power*2.2,.22+rand()*.6,(rand()-.5)*power*1.8)};
+   dustMesh.setColorAt(slot,dustColor.setHex(profile[0]));markStructuralRange(dustMesh.instanceColor,slot,3);
+   dustAlpha.setX(slot,0);markStructuralRange(dustAlpha,slot,1);
+   // A recycled slot must not draw its previous matrix before update.
+   dustMesh.setMatrixAt(slot,zero);markStructuralRange(dustMesh.instanceMatrix,slot,16);
+   dustEmitted++;
+  }
+ }
+ function recordDust(p,landing=false,ground=0){
+  if(!particlesEnabled||!usesComponentRubble(p.building))return;
+  const profile=dustProfile(p);if(!profile)return;
+  if(landing){if(p.dustLanded)return;p.dustLanded=true;}
+  const pos=p.position, key=p.building.id+'/'+Math.floor(pos.x/3)+'/'+Math.floor((landing?ground:pos.y)/3)+'/'+Math.floor(pos.z/3)+'/'+profile[0]+'/'+landing;
+  const power=Math.min(2.7,Math.max(.3,Math.cbrt(p.mass)*.72))*(landing?1:.68);
+  let event=dustEvents.get(key);
+  if(event){event.power=Math.min(3.2,Math.hypot(event.power,power));return;}
+  if(dustEvents.size>=48){dustDropped++;return;}
+  dustEvents.set(key,{position:new THREE.Vector3(pos.x,landing?Math.max(.12,ground+.2):pos.y,pos.z),power,profile,seed:rubbleSeed(key+'/'+p.ownerIndex)});
+  dustEventCount++;
+ }
+ function flushDust(){
+  let remaining=8;
+  for(const [key,event] of dustEvents){
+   if(!remaining--)break;
+   dustEvents.delete(key);
+   dustBurst(event.position,event.power,event.profile,3,rubbleRandom(event.seed));
+  }
+ }
  const contact=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:bank.images?.dust||null,color:0x17130f,transparent:true,opacity:.26,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}),512);contact.count=0;contact.frustumCulled=false;scene.add(contact);let contactCursor=0;
  const pileKey=p=>Math.floor(p.x/1.5)+':'+Math.floor(p.z/1.5);
  function settle(p){
@@ -527,6 +577,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   if(p.building.viewerParcel&&structuralPart(p))p.building.structuralDetached++;
   scheduleSupport(p.building);
   if(p.type==='window'){p.state='removed';depositRubble(p);write(p);fragmentBurst(p.position,14,true,power,1,usesComponentRubble(p.building));return 1}
+  recordDust(p);
   p.state='falling';p.age=0;
   if(p.type==='slab'&&usesComponentRubble(p.building))wakeDeckRiders(p);
   const weight=Math.sqrt(Math.max(1,p.mass));
@@ -613,7 +664,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   b.collapseClock=0;
   // Pressure changes can also trigger a previously weakened structure.
   scheduleSupport(b);
-  dustBurst(origin,Math.min(3,radius*.3));
+  if(!usesComponentRubble(b))dustBurst(origin,Math.min(3,radius*.3));
   if(b.viewerParcel){
    const glazing=strength<.65;
    if(glazing||!usesComponentRubble(b))fragmentBurst(origin,glazing?9:16,glazing,Math.min(.68,strength),.74,usesComponentRubble(b));
@@ -636,7 +687,6 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    if(b.fullCollapseReconciled)return;
    if(usesComponentRubble(b)){
     rubble.retainRemnants(b);
-    dustBurst({x:b.x,y:.5,z:b.front},Math.min(2.4,1+b.w*.09));
    }
    for(const p of b.parts){
     if(p.state==='attached'&&p.type!=='foundation')detach(p,p.position,.5);
@@ -719,7 +769,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    if(b.fullCollapseReconciled||(!pendingFailure&&revision===b.supportRevision))supportWork.delete(b);
   }
   for(const p of moving){p.age+=dt;const oldBottom=p.position.y-verticalExtent(p);const b=p.building;const insideB=b&&Math.abs(p.position.x-b.x)<b.w*0.48&&Math.abs(p.position.z-b.z)<b.d*0.48;const basementDepth=insideB&&!b.viewerParcel?1.8:0;const ground=(.08-basementDepth)+(pile.get(pileKey(p.position))||0),incoming=-p.velocity.y;const resting=integrateFragment(p,dt,ground);
-   const asleep=!(b?.viewerParcel&&tipSidePanel(p,ground,verticalExtent,dt))&&resting;if(incoming>4&&p.position.y-verticalExtent(p)<ground+.03){dustBurst(p.position,Math.min(2,p.mass*.1));if(!usesComponentRubble(b)&&!p.fractured&&(p.mass>2.5||p.type==='partition')){p.fractured=true;fragmentBurst(p.position,b?.viewerParcel?5:18,false,.4,b?.viewerParcel?1.35:2.8);p.size.multiplyScalar(p.type==='partition'?.45:.65);p.position.y=ground+verticalExtent(p);colorPart(p,new THREE.Color(0x807367));}}
+   const asleep=!(b?.viewerParcel&&tipSidePanel(p,ground,verticalExtent,dt))&&resting;if(incoming>4&&p.position.y-verticalExtent(p)<ground+.03){if(usesComponentRubble(b))recordDust(p,true,ground);else dustBurst(p.position,Math.min(2,p.mass*.1));if(!usesComponentRubble(b)&&!p.fractured&&(p.mass>2.5||p.type==='partition')){p.fractured=true;fragmentBurst(p.position,b?.viewerParcel?5:18,false,.4,b?.viewerParcel?1.35:2.8);p.size.multiplyScalar(p.type==='partition'?.45:.65);p.position.y=ground+verticalExtent(p);colorPart(p,new THREE.Color(0x807367));}}
    // Floor collisions: falling heavy slabs break supports below them; furniture lands.
    if(p.velocity.y<0&&p.age>.15){const b=p.building;for(let f=b.stories-1;f>=0;f--){const y=f*b.floorHeight+.28;if(oldBottom>=y&&p.position.y-verticalExtent(p)<y){const slab=(b.slabsByFloor?.[f]??b.slabs).find(s=>s.floor===f&&s.state==='attached'&&Math.abs(s.position.x-p.position.x)<s.size.x*.5&&Math.abs(s.position.z-p.position.z)<s.size.z*.5);if(slab){if(p.mass>2.5&&Math.abs(p.velocity.y)>3){detach(slab,p.position,.8);if(!usesComponentRubble(b))fragmentBurst(p.position,8)}else{p.position.y=y+verticalExtent(p);p.velocity.y*=-.12;p.velocity.x*=.5;p.velocity.z*=.5;if(Math.abs(p.velocity.y)<.3){p.state='settled';p.onDeck=true;p.supportDeck=slab;(slab.riders??=new Set()).add(p);moving.delete(p)}}break}}}}
    if(asleep&&p.state==='falling')settle(p);write(p);
@@ -728,14 +778,15 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   // Sleeping rubble remains visible, but never enters the physics loop again.
   // Pool slots can be reused by new fragments without accumulating stale keys.
   for(const key of activeChips){const p=chips[key];p.age+=dt;p.sleep=integrateFragment(p,dt)||p.age>6;dummy.position.copy(p.position);dummy.rotation.copy(p.rotation);dummy.scale.copy(p.size);dummy.updateMatrix();chipMeshes[p.kind].setMatrixAt(p.drawSlot,p.transient&&p.sleep?zero:dummy.matrix);markStructuralRange(chipMeshes[p.kind].instanceMatrix,p.drawSlot,16);if(p.sleep)activeChips.delete(key)}
+  flushDust();
   let dustChanged=false;
-  for(let i=0;i<dust.length;i++){const d=dust[i];if(!d)continue;dustChanged=true;d.age+=dt;if(d.age>=d.life){dustMesh.setMatrixAt(i,zero);markStructuralRange(dustMesh.instanceMatrix,i,16);dust[i]=null;continue}d.position.addScaledVector(d.v,dt);d.v.multiplyScalar(Math.max(0,1-dt*.25));dummy.position.copy(d.position);dummy.rotation.set(-.15,.26,0);dummy.scale.setScalar(d.size*(1+d.age*.6));dummy.updateMatrix();dustMesh.setMatrixAt(i,dummy.matrix);dustAlpha.setX(i,Math.min(1,d.age*8)*(1-d.age/d.life));markStructuralRange(dustAlpha,i,1);markStructuralRange(dustMesh.instanceMatrix,i,16);}if(dustChanged){let count=dust.length;while(count>0&&!dust[count-1])count--;dustMesh.count=count;}
+  for(let i=0;i<dust.length;i++){const d=dust[i];if(!d)continue;dustChanged=true;d.age+=dt;if(d.age>=d.life){dustMesh.setMatrixAt(i,zero);markStructuralRange(dustMesh.instanceMatrix,i,16);dust[i]=null;continue}d.position.addScaledVector(d.v,dt);d.v.multiplyScalar(Math.max(0,1-dt*.25));dummy.position.copy(d.position);dummy.rotation.set(-.15,.26,d.rotation);dummy.scale.set(d.size*(1+d.age*.72),d.size*(.72+d.age*.38),1);dummy.updateMatrix();dustMesh.setMatrixAt(i,dummy.matrix);dustAlpha.setX(i,d.alpha*Math.min(1,d.age*8)*(1-d.age/d.life));markStructuralRange(dustAlpha,i,1);markStructuralRange(dustMesh.instanceMatrix,i,16);}if(dustChanged){let count=dust.length;while(count>0&&!dust[count-1])count--;dustMesh.count=count;}
  }
  function restore(){
   rubble?.reset();
   moving.clear();supportWork.clear();supportPasses=0;impactQueries=impactBaselineCandidates=impactCandidates=0;
   pile.clear();contact.count=0;contactCursor=0;
-  dust.length=0;dustCursor=0;dustMesh.count=0;
+  dust.length=0;dustCursor=0;dustMesh.count=0;dustEvents.clear();dustDropped=dustEmitted=dustEventCount=0;
   for(let i=0;i<96;i++)dustMesh.setMatrixAt(i,zero);
   dustMesh.instanceMatrix.needsUpdate=true;
   for(const b of buildings){
@@ -748,7 +799,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   // written since the last restore can have stale presentation data.
   for(const p of parts){
    const refresh=!dirtyPresentation||dirtyPresentation.has(p);
-   p.failureAt=undefined;p.fractured=false;p.onDeck=false;p.supportDeck=null;p.riders?.clear();p.size.copy(p.original.size);
+   p.failureAt=undefined;p.fractured=false;p.dustLanded=false;p.onDeck=false;p.supportDeck=null;p.riders?.clear();p.size.copy(p.original.size);
    if(refresh)colorPart(p,white,false);
    p.state='attached';p.health=p.initialHealth;p.age=0;p.spin.set(0,0,0);
    p.position.copy(p.original.position);p.rotation.copy(p.original.rotation);p.velocity.set(0,0,0);
@@ -774,7 +825,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   usesComponentRubble,rubbleReport:owner=>rubble?.report(owner)??null,rubbleRebuildStats:()=>rubble?.rebuildStats()??null,
   presentationRestoreStats:()=>({enabled:!!dirtyPresentation,pending:dirtyPresentation?.size??0,last:lastPresentationRestore}),
   setAtmosphere(darkness){materials.room.emissiveIntensity=.05+darkness*.55;materials.glass.color.setHex(0x7d9ea9).lerp(new THREE.Color(0xd4b184),darkness*.35)},
-  setParticlesEnabled(on){particlesEnabled=!!on;dustMesh.visible=!!on},
+  setParticlesEnabled(on){particlesEnabled=!!on;dustMesh.visible=!!on;if(!on){dustEvents.clear();dust.length=0;dustCursor=0;dustMesh.count=0;for(let i=0;i<96;i++)dustMesh.setMatrixAt(i,zero);dustMesh.instanceMatrix.needsUpdate=true;}},
   setRubbleVisible(on){rubbleVisible=on;if(rubble)rubble.root.visible=on;contact.visible=on;for(const [i,m] of chipMeshes.entries())m.visible=on&&chips.slice(i*1600,(i+1)*1600).some(Boolean)},
-  stats:()=>({buildings:buildings.length,components:parts.length,drawBatches:buckets.size*2+5,structuralInstancesSubmitted:[...buckets.values()].reduce((n,b)=>n+(b.mesh.visible?b.mesh.count:0)+(b.broken.visible?b.broken.count:0),0),opaqueInstanceCapacity:[...buckets.values()].reduce((n,b)=>n+(b.intactSlots?b.parts.length*2:0),0),activeFragments:moving.size,smallDebris:chips.filter(Boolean).length,submittedDebrisInstances:chipMeshes.reduce((n,m)=>n+(m.visible?m.count:0),0),submittedDustInstances:dustMesh.count,submittedContactInstances:contact.count,activeSmallDebris:activeChips.size,pendingSupportBuildings:supportWork.size,supportPasses,impactQueries,impactBaselineCandidates,impactCandidates,collapsed:buildings.filter(b=>b.damage>=(b.viewerParcel?1:.97)).length,attached:parts.filter(p=>p.state==='attached').length,types:Object.fromEntries(['slab','partition','stair','furniture','window'].map(t=>[t,parts.filter(p=>p.type===t).length]))})};
+  stats:()=>({buildings:buildings.length,components:parts.length,drawBatches:buckets.size*2+5,structuralInstancesSubmitted:[...buckets.values()].reduce((n,b)=>n+(b.mesh.visible?b.mesh.count:0)+(b.broken.visible?b.broken.count:0),0),opaqueInstanceCapacity:[...buckets.values()].reduce((n,b)=>n+(b.intactSlots?b.parts.length*2:0),0),activeFragments:moving.size,smallDebris:chips.filter(Boolean).length,submittedDebrisInstances:chipMeshes.reduce((n,m)=>n+(m.visible?m.count:0),0),submittedDustInstances:dustMesh.count,dustPendingEvents:dustEvents.size,dustDroppedEvents:dustDropped,dustEmitted,dustEventCount,submittedContactInstances:contact.count,activeSmallDebris:activeChips.size,pendingSupportBuildings:supportWork.size,supportPasses,impactQueries,impactBaselineCandidates,impactCandidates,collapsed:buildings.filter(b=>b.damage>=(b.viewerParcel?1:.97)).length,attached:parts.filter(p=>p.state==='attached').length,types:Object.fromEntries(['slab','partition','stair','furniture','window'].map(t=>[t,parts.filter(p=>p.type===t).length]))})};
 }
