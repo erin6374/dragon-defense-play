@@ -30,6 +30,8 @@ export function createExpansion3VisualUniforms(T) {
     uCorridorUp: { value: new T.Vector3(0, 0.996, -0.09) },
     // xyzw = (tanHalfH, tanHalfV, nearFadeStart, maxCutAlongRay)
     uCorridorProj: { value: new T.Vector4(0.86, 0.48, 2.0, 108.0) },
+    // xy = projected Paulo position, z = depth, w = focus enabled
+    uCorridorFocus: { value: new T.Vector4(0, 0, 0, 0) },
     uMinAlpha: { value: 0.15 },
     uApertureWeight: { value: 1.0 },
     uOutlineEnabled: { value: 1.0 },
@@ -63,7 +65,7 @@ export function patchExpansion3Material(mat, role, uniforms, { corridorFade = fa
   if (mat.userData?.exp3Patched) return mat;
 
   mat.userData = mat.userData || {};
-  const cacheTag = `exp3-${role}-${corridorFade ? 'corridor' : 'std'}-v2`;
+  const cacheTag = `exp3-${role}-${corridorFade ? 'corridor' : 'std'}-v3`;
   const prevCompile = mat.onBeforeCompile;
   const prevCacheKey = typeof mat.customProgramCacheKey === 'function' ? mat.customProgramCacheKey : null;
   mat.userData.exp3OriginalCompile = {
@@ -85,6 +87,7 @@ export function patchExpansion3Material(mat, role, uniforms, { corridorFade = fa
     shader.uniforms.uExp3CorridorRight = uniforms.uCorridorRight;
     shader.uniforms.uExp3CorridorUp = uniforms.uCorridorUp;
     shader.uniforms.uExp3CorridorProj = uniforms.uCorridorProj;
+    shader.uniforms.uExp3CorridorFocus = uniforms.uCorridorFocus;
     shader.uniforms.uExp3MinAlpha = uniforms.uMinAlpha;
     shader.uniforms.uExp3ApertureWeight = uniforms.uApertureWeight;
 
@@ -127,6 +130,7 @@ export function patchExpansion3Material(mat, role, uniforms, { corridorFade = fa
       uniform vec3 uExp3CorridorRight;
       uniform vec3 uExp3CorridorUp;
       uniform vec4 uExp3CorridorProj;
+      uniform vec4 uExp3CorridorFocus;
       uniform float uExp3MinAlpha;
       uniform float uExp3ApertureWeight;
 
@@ -203,6 +207,14 @@ export function patchExpansion3Material(mat, role, uniforms, { corridorFade = fa
         float vertNorm = abs(dot(rel, uExp3CorridorUp)) / halfSpanV;
         float radialNorm = length(vec2(horizNorm * 0.92, vertNorm * 1.08));
         float eyeWedge = (1.0 - smoothstep(0.60, 0.98, radialNorm)) * inFront;
+        // Union the broad central aperture with a bounded local sightline.
+        // Never fade parcels behind the player.
+        if (uExp3CorridorFocus.w > 0.5 && along < uExp3CorridorFocus.z) {
+          vec2 ndc = vec2(dot(rel, uExp3CorridorRight) / halfSpanH, dot(rel, uExp3CorridorUp) / halfSpanV);
+          float localNorm = length((ndc - uExp3CorridorFocus.xy) * vec2(1.6, 1.2));
+          float localWedge = (1.0 - smoothstep(0.18, 0.52, localNorm)) * inFront;
+          eyeWedge = max(eyeWedge, localWedge);
+        }
 
         // Valid monotonic smoothstep intervals across continuous altitude & Z sweeps
         float climbReveal = smoothstep(54.0, 92.0, uExp3CorridorEye.y);
@@ -270,7 +282,7 @@ export function createCorridorOutlineMaterial(T, uniforms) {
     depthTest: true,
     depthWrite: false
   });
-  mat.customProgramCacheKey = () => 'exp3-corridor-outline-v1';
+  mat.customProgramCacheKey = () => 'exp3-corridor-outline-v2';
   mat.onBeforeCompile = function (shader) {
     shader.uniforms.uExp3CamPos = uniforms.uCamPos;
     shader.uniforms.uExp3Darkness = uniforms.uDarkness;
@@ -279,6 +291,7 @@ export function createCorridorOutlineMaterial(T, uniforms) {
     shader.uniforms.uExp3CorridorRight = uniforms.uCorridorRight;
     shader.uniforms.uExp3CorridorUp = uniforms.uCorridorUp;
     shader.uniforms.uExp3CorridorProj = uniforms.uCorridorProj;
+    shader.uniforms.uExp3CorridorFocus = uniforms.uCorridorFocus;
     shader.uniforms.uExp3MinAlpha = uniforms.uMinAlpha;
     shader.uniforms.uExp3ApertureWeight = uniforms.uApertureWeight;
     shader.uniforms.uExp3OutlineEnabled = uniforms.uOutlineEnabled;
@@ -305,6 +318,7 @@ export function createCorridorOutlineMaterial(T, uniforms) {
       uniform vec3 uExp3CorridorRight;
       uniform vec3 uExp3CorridorUp;
       uniform vec4 uExp3CorridorProj;
+      uniform vec4 uExp3CorridorFocus;
       uniform float uExp3MinAlpha;
       uniform float uExp3ApertureWeight;
       uniform float uExp3OutlineEnabled;`
@@ -326,6 +340,14 @@ export function createCorridorOutlineMaterial(T, uniforms) {
       float vertNorm = abs(dot(rel, uExp3CorridorUp)) / halfSpanV;
       float radialNorm = length(vec2(horizNorm * 0.92, vertNorm * 1.08));
       float eyeWedge = (1.0 - smoothstep(0.60, 0.98, radialNorm)) * inFront;
+        // Union the broad central aperture with a bounded local sightline.
+        // Never fade parcels behind the player.
+        if (uExp3CorridorFocus.w > 0.5 && along < uExp3CorridorFocus.z) {
+          vec2 ndc = vec2(dot(rel, uExp3CorridorRight) / halfSpanH, dot(rel, uExp3CorridorUp) / halfSpanV);
+          float localNorm = length((ndc - uExp3CorridorFocus.xy) * vec2(1.6, 1.2));
+          float localWedge = (1.0 - smoothstep(0.18, 0.52, localNorm)) * inFront;
+          eyeWedge = max(eyeWedge, localWedge);
+        }
       float climbReveal = smoothstep(54.0, 92.0, uExp3CorridorEye.y);
       float eastReveal = 1.0 - smoothstep(18.0, 34.0, uExp3CorridorEye.z);
       float crossAxis = smoothstep(0.22, 0.72, -uExp3CorridorForward.z);

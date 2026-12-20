@@ -654,7 +654,6 @@ export function createExpandedArchitecture(parent, {
     const brownout = visualState?.brownout ?? 1;
     const nightLevel = darkness * brownout;
     for (const { mat, glow } of nightMaterials) mat.emissiveIntensity = glow * darkness;
-    const litMat = materials.find(m => m.emissive && m.emissive.getHex() === 0xffe4a8 && !m.userData?.exp3CorridorFade);
     const activeGlow = nightLevel > 0.18 ? Math.max(0, (nightLevel - 0.18) / 0.82) : 0;
     for (const mat of materials) {
       if (mat.emissive?.getHex?.() === 0xffe4a8) mat.emissiveIntensity = activeGlow * 1.60;

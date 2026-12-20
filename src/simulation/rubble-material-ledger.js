@@ -29,9 +29,24 @@ export function rubbleArchetype(owner) {
   return 'masonry';
 }
 
+// Approximate typologies for hidden structural proxies. Authored exterior
+// models, parcel bounds and damage authority remain unchanged.
+export function structuralTypology(owner) {
+  const archetype = rubbleArchetype(owner);
+  const table = {
+    rowhouse: {wall:'brick',column:'brick',columnSize:.32,deck:'wood',deckThickness:.25,glazing:.22,grid:false},
+    masonry: {wall:'brick',column:'concrete',columnSize:.34,deck:'concrete',deckThickness:.25,glazing:.27,grid:false},
+    timber: {wall:'wood',column:'wood',columnSize:.26,deck:'wood',deckThickness:.23,glazing:.16,grid:false},
+    concrete: {wall:'concrete',column:'concrete',columnSize:.48,deck:'concrete',deckThickness:.30,glazing:.37,grid:true},
+    steel: {wall:'stoneGray',column:'frame',columnSize:.42,deck:'concrete',deckThickness:.25,glazing:.40,grid:true},
+    institutional: {wall:'stone',column:'stone',columnSize:.40,deck:'concrete',deckThickness:.27,glazing:.18,grid:true},
+  };
+  return {archetype,...table[archetype]};
+}
+
 export function componentRubble(part, archetype) {
   const {x, y, z} = part.original.size;
-  const box = x * y * z;
+  const box = x * y * z * (part.solidAreaRatio ?? 1);
   if (!(box > 0 && Number.isFinite(box))) return [];
   const skin = part.type === 'facade' || part.type === 'wall';
   let mix;
@@ -46,15 +61,23 @@ export function componentRubble(part, archetype) {
       steel: [['brick', .46], ['steel', .18], ['plaster', .36]],
       institutional: [['stone', .50], ['brick', .22], ['concrete', .28]],
     };
-    mix = walls[archetype].map(([name, ratio]) => [name, ratio * fill * (archetype === 'timber' ? .52 : archetype === 'steel' ? .64 : 1)]);
+    const glazing = clamp(part.glazingAreaRatio ?? 0, 0, .65);
+    const solidFill = glazing ? (1-glazing) * (part.type === 'facade' ? .90 : .94) : fill;
+    mix = walls[archetype].map(([name, ratio]) => [name, ratio * solidFill * (archetype === 'timber' ? .52 : archetype === 'steel' ? .64 : 1)]);
+    // The proxy spans openings. Only a thin glazing sheet occupies them.
+    // Allocate inside the same panel envelope, without adding a second pane.
+    if(glazing) {
+      const wallDepth = Math.min(x,z);
+      mix.push(['glass',glazing * Math.min(1,.016/wallDepth)]);
+    }
   } else if (part.type === 'column' || part.type === 'frame') {
     mix = archetype === 'steel' || part.type === 'frame' ? [['steel', .27]] :
-      archetype === 'timber' ? [['wood', .62]] : [['concrete', .94], ['steel', .06]];
+      archetype === 'timber' ? [['wood', .62]] : part.mat?.startsWith('brick') ? [['brick',.92],['plaster',.08]] : part.mat?.startsWith('stone') ? [['stone',.90],['concrete',.10]] : [['concrete', .94], ['steel', .06]];
   } else if (part.type === 'roof') {
     mix = archetype === 'timber' || archetype === 'rowhouse' ? [['roof', .28], ['wood', .45]] :
       [['roof', .22], ['concrete', .57], ['steel', .08]];
   } else if (part.type === 'slab') {
-    mix = (archetype === 'timber' || part.mat === 'wood') ? [['wood', .57], ['plaster', .13]] :
+    mix = (part.mat === 'wood' || archetype === 'timber' && part.mat !== 'concrete') ? [['wood', .57], ['plaster', .13]] :
       [['concrete', .90], ['steel', .04]];
   } else if (part.type === 'furniture') {
     mix = [[part.mat === 'wood' ? 'wood' : 'steel', .25]];

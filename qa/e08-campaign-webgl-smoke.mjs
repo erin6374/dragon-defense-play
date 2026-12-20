@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 // Real WebGL fixed-step startup smoke, not a native GPU or unassisted campaign benchmark.
 const root=path.resolve(process.argv[2]||'.'),out=path.resolve(process.argv[3]||'e08-webgl-smoke');
 await fs.mkdir(out,{recursive:true});
-const report={source:process.env.GITHUB_SHA||null,mode:'software WebGL fixed-step startup smoke',renderer:null,waves:[],pageErrors:[],failures:[],screenshots:[]};
+const report={source:process.env.GITHUB_SHA||null,mode:'software WebGL fixed-step startup smoke',renderer:null,waves:[],pageErrors:[],shaderErrors:[],failures:[],screenshots:[]};
 const MIME={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.wasm':'application/wasm'};
 const server=http.createServer(async(req,res)=>{
  try{
@@ -26,6 +26,7 @@ try{
  browser=await chromium.launch({executablePath:process.env.E08_BROWSER,headless:true,args:['--enable-webgl','--ignore-gpu-blocklist','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const page=await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1});
  page.on('pageerror',e=>report.pageErrors.push(String(e)));
+ page.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|Shader Error|VALIDATE_STATUS/i.test(m.text()))report.shaderErrors.push(m.text());});
  await page.addInitScript(()=>{let seed=20261219;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}});
  await page.goto('http://127.0.0.1:'+server.address().port+'/?qa=1&motion=1&benchmark=1&graphics=low',{waitUntil:'domcontentloaded',timeout:120000});
  await page.waitForFunction(()=>window.__DD_COMBINED_READY===true&&!!window.__DD_QA,null,{timeout:180000});
@@ -62,6 +63,8 @@ try{
     return {wave:w,wallMs,drawCalls:info.render.calls,triangles:info.render.triangles,memory:{...info.memory},contextLost:__DD_RENDERER.getContext().isContextLost()};
    },wave);
    report.renderSamples.push(timing);assert.equal(timing.contextLost,false);
+   row.cameraFocus=await page.evaluate(()=>__DD_QA.showcaseAtmosStats()?.focus??null);
+   if(row.cameraFocus){assert.ok(row.cameraFocus.every(Number.isFinite));assert.equal(row.cameraFocus[3],1);}
    row.guardianHud=await page.evaluate(()=>{
     const evidence=__DD_QA.guardianEvidence(),panel=document.getElementById('guardian-controls'),meter=document.getElementById('guardian-charge-meter');
     const rect=node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};};
@@ -80,8 +83,8 @@ try{
  // Record actual Wave 12 light concurrency after rendering (the pool is
  // synchronized inside renderFrame, never in fixed-step simulation alone).
  await page.evaluate(()=>{const q=__DD_QA;q.start(12,{guardian:true,seed:20261219});q.qaSettleAtmosphere();});
- report.rescueObservation={seconds:0,peak:0,peakPrimaryEvacuation:0,peakActors:0,states:[]};
- for(let i=0;i<14;i++){
+ report.rescueObservation={seed:20261219,difficulty:'normal',seconds:0,peak:0,peakPrimaryEvacuation:0,peakActors:0,states:[]};
+ for(let i=0;i<23;i++){
   const sample=await page.evaluate(()=>{
    const q=__DD_QA;q.advanceSimulation(120);q.advanceSimulation(120);q.renderFrame(null,0);
    const s=q.snap(),actors=q.rescueFleetActors?.()??[],stats=q.evacuationStats();
@@ -101,7 +104,7 @@ try{
    if(!report.screenshots.includes('wave-12-rescue-observation.png'))report.screenshots.push('wave-12-rescue-observation.png');
   }
   r.peak=Math.max(r.peak,sample.lights);r.peakPrimaryEvacuation=Math.max(r.peakPrimaryEvacuation,sample.primaryEvacuation);
-  if(!sample.active)break;
+  if(!sample.active||i>=13&&sample.fleetCompleted)break;
  }
  console.log('Rescue render observation',JSON.stringify({lights:report.rescueObservation.peak,primaryEvacuation:report.rescueObservation.peakPrimaryEvacuation,actors:report.rescueObservation.peakActors,seconds:report.rescueObservation.seconds}));
  // Stage only Paulo's position and power-up; the real physical collision
@@ -190,7 +193,7 @@ try{
  },bytes.toString('base64'));
  Object.assign(report.recording,{bytes:bytes.length,metadata:captureMeta,decode});
  assert.ok(bytes.length>0&&decode.width>0&&decode.height>0);assert.equal(captureMeta.encodedBytes,bytes.length);assert.ok(captureMeta.renderedFrames>0);
- assert.deepEqual(report.pageErrors,[]);
+ assert.deepEqual(report.pageErrors,[]);assert.deepEqual(report.shaderErrors,[]);
 }catch(error){report.failures.push(String(error?.stack||error));process.exitCode=1;}
 finally{
  await fs.writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2));
