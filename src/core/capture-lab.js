@@ -28,10 +28,16 @@ export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},ma
    const now=performance.now();
    if(now-session.lastFrameRequestAt>=1000/12){
     session.lastFrameRequestAt=now;
-    if(!session.stopping)try{
+    if(!session.stopping&&!session.pendingFrame)try{
      session.stream.getVideoTracks?.().forEach(t=>t.requestFrame?.());
      session.context.drawImage(canvas,0,0,session.surface.width,session.surface.height);
-     session.copiedFrames++;
+     if(session.writer){
+      // Chromium's explicit VideoFrame writer does not rely on canvas
+      // compositor capture events, which can be absent on software WebGL.
+      const frame=new VideoFrame(session.surface,{timestamp:Math.round((now-session.recordedAt)*1000),duration:Math.round(1000000/12)});
+      try{session.pendingFrame=session.writer.write(frame).then(()=>{session.copiedFrames++;},error=>fail(session,error.message||String(error))).finally(()=>{frame.close();session.pendingFrame=null;});}
+      catch(error){frame.close();throw error;}
+     }else session.copiedFrames++;
     }catch(error){fail(session,error.message||String(error));}
    }
   }
@@ -57,6 +63,7 @@ export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},ma
   if(session.closed)return;
   session.closed=true;
   clearTimeout(session.timer);clearTimeout(session.stopTimer);clearTimeout(session.watchdog);
+  try{session.writer?.releaseLock();}catch{}
   session.stream.getTracks().forEach(t=>{try{t.stop()}catch{}});
   if(session.surface){session.surface.width=0;session.surface.height=0;}
   if(recording===session)recording=null;
@@ -72,14 +79,17 @@ export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},ma
   session.stopping=true;
   clearTimeout(session.timer);
   status('Finalizing video…');
-  if(session.media.state==='recording'){
-   // Allow the last copied frame to be presented before closing the encoder.
+  const stopAfterFrame=()=>{
+   if(session.closed||session.media.state!=='recording')return;
+   // Flush after the final explicit frame has been accepted. The grace
+   // interval also permits a canvas-stream fallback paint to reach MediaRecorder.
    try{session.media.requestData?.();}catch{}
    session.stopTimer=setTimeout(()=>{
     try{if(!session.closed&&session.media.state==='recording')session.media.stop();}
     catch(error){fail(session,error.message||String(error));}
    },150);
-  }
+  };
+  if(session.pendingFrame)session.pendingFrame.then(stopAfterFrame);else stopAfterFrame();
   // A browser may fail to dispatch stop after its graphics/encoder context
   // is lost. Release the exact session, rather than invalidating a later one.
   session.watchdog=setTimeout(()=>fail(session,'recorder stop timed out'),12000);
@@ -92,20 +102,25 @@ export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},ma
   if(typeof canvas.captureStream!=='function'||typeof window.MediaRecorder==='undefined'){
    status('This browser does not support WebM canvas recording. PNG still works.');return false;
   }
-  let stream,session,surface;
+  let stream,session,surface,writer;
   try{
    surface=document.createElement('canvas');
    const scale=Math.min(1,1280/Math.max(1,canvas.width));
    surface.width=Math.max(1,Math.round(canvas.width*scale));surface.height=Math.max(1,Math.round(canvas.height*scale));
    const context=surface.getContext('2d',{alpha:false});
    if(!context)throw Error('Recording canvas unavailable');
-   stream=surface.captureStream(12);
+   if(typeof MediaStreamTrackGenerator==='function'&&typeof VideoFrame==='function'&&typeof MediaStream==='function'){
+    const generator=new MediaStreamTrackGenerator({kind:'video'});
+    try{writer=generator.writable.getWriter();stream=new MediaStream([generator]);}
+    catch(error){try{writer?.releaseLock();}catch{}generator.stop();writer=null;}
+   }
+   if(!stream)stream=surface.captureStream(12);
    const types=['video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm'];
    const mime=types.find(t=>MediaRecorder.isTypeSupported(t));
-   if(!mime){stream.getTracks().forEach(t=>t.stop());status('No supported WebM codec. Try Chrome/Edge on Windows.');return false;}
+   if(!mime)throw Error('No supported WebM codec. Try Chrome/Edge on Windows.');
    const before=snapshot(),recordingName='dragon-defense-v'+(before.version||'unknown')+'-qa-'+Date.now();
    const media=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1500000});
-   session={media,stream,surface,context,chunks:[],frames:0,copiedFrames:0,recordedAt:performance.now(),recordingName,before,stopping:false,closed:false,lastFrameRequestAt:-Infinity};
+   session={media,stream,surface,context,writer,pendingFrame:null,chunks:[],frames:0,copiedFrames:0,recordedAt:performance.now(),recordingName,before,stopping:false,closed:false,lastFrameRequestAt:-Infinity};
    recording=session;
    media.addEventListener('dataavailable',e=>{if(!session.closed&&e.data?.size)session.chunks.push(e.data)});
    media.addEventListener('error',e=>fail(session,e.error?.message||'recorder error'));
@@ -116,7 +131,7 @@ export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},ma
      const elapsedMs=Math.max(1,+(performance.now()-session.recordedAt).toFixed(1));
      const seconds=Math.round(elapsedMs/100)/10,actualFps=+(session.frames/(elapsedMs/1000)).toFixed(1);
      const metadata={kind:'video',file:recordingName+'.webm',format:media.mimeType,seconds,elapsedMs,actualFps,
-      renderedFrames:session.frames,copiedFrames:session.copiedFrames,encodedBytes:blob.size,sizeBytes:blob.size,before,after,recordedAt:new Date(Date.now()-elapsedMs).toISOString(),
+      renderedFrames:session.frames,copiedFrames:session.copiedFrames,backend:session.writer?'video-frame-writer':'canvas-capture-stream',encodedBytes:blob.size,sizeBytes:blob.size,before,after,recordedAt:new Date(Date.now()-elapsedMs).toISOString(),
       note:'Canvas-only video; copied from completed gameplay renders at up to 12 FPS and 1280px width. Copied frame count is not proof that the final frame was encoded.'};
      if(blob.size&&session.copiedFrames>0){
       downloadBlob(blob,metadata.file);downloadBlob(new Blob([JSON.stringify(metadata,null,2)],{type:'application/json'}),recordingName+'.json');
@@ -126,10 +141,10 @@ export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},ma
     finally{cleanup(session);}
    });
    media.start(1000);session.timer=setTimeout(finishRecording,maxVideoSeconds*1000);
-   status('Recording gameplay canvas at 12 FPS (up to '+maxVideoSeconds+'s). Recording may reduce FPS.');
+   status('Recording gameplay canvas at 12 FPS (up to '+maxVideoSeconds+'s, '+(writer?'explicit frames':'canvas stream')+'). Recording may reduce FPS.');
    return true;
   }catch(e){
-   if(session)cleanup(session);else{stream?.getTracks().forEach(t=>t.stop());if(surface){surface.width=0;surface.height=0;}}
+   if(session)cleanup(session);else{try{writer?.releaseLock();}catch{}stream?.getTracks().forEach(t=>t.stop());if(surface){surface.width=0;surface.height=0;}}
    status('Video unavailable: '+(e.message||String(e)));return false;
   }
  }
