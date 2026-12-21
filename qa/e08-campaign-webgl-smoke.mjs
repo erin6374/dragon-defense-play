@@ -188,6 +188,7 @@ try{
      row.retired=fleet?.aircraft.filter(a=>a.role==='evacuation'&&a.state==='retired'&&a.outcome).length;
      if(fleet?.completed){row.completionObservedBy=s.elapsed+i*2;break;}
      if(i===12||!q.snap().active)break;
+     if(i%2===0)q.renderFrame(null,0);
      q.advanceSimulation(120);
     }
     return row;
@@ -195,6 +196,7 @@ try{
   },policy);
   report.evacuationPolicies.push(sample);console.log('E08 matched',JSON.stringify(sample));
   assert.equal(sample.targeted,0);assert.ok(sample.peak<=2);
+  assert.equal(sample.retired,4);assert.ok(sample.completionObservedBy);
  }
  console.log('E08 render/reset',JSON.stringify([report.renderSamples,report.resetSamples]));
  // Real canvas MediaRecorder: exercise start, overlapping stop rejection,
@@ -215,7 +217,7 @@ try{
  // Slow software renders can each consume several real seconds. Never
  // require ten frames regardless of wall time: the manual recorder itself
  // auto-stops at 25s. Bound the test and retain actual state before asserting.
- for(let i=0;i<5&&Date.now()-clipBegin<8500;i++){
+ for(let i=0;i<48&&Date.now()-clipBegin<8500;i++){
   // The QA loop already drives production renders. Avoid a second wait
   // for the software compositor between each explicit frame.
   const frame=await page.evaluate(()=>{
@@ -223,7 +225,7 @@ try{
    return {renderMs:performance.now()-begin,active:__DD_CAPTURE.recording(),finalizing:__DD_CAPTURE.finalizing()};
   });
   frameSamples.push(frame);
-  if(!frame.active||frame.finalizing)break;
+  if(!frame.active||frame.finalizing||(frameSamples.length>=5&&Date.now()-clipBegin>=6200))break;
   await page.waitForTimeout(120);
  }
  report.recording={...(await recorderStatus()),frameSamples,wallBeforeStopMs:Date.now()-clipBegin};
