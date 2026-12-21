@@ -537,16 +537,15 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   const min=Math.max(0,Math.floor((point.y-r)/b.floorHeight));
   const max=Math.min(b.stories-1,Math.floor((point.y+r)/b.floorHeight));
   let added=0;
-  const reach=Math.min(12,Math.max(4,radius*1.5,Math.min(b.w,b.d)*.65));
+  const reach=Math.min(7,Math.max(3,radius*1.1));
   for(const p of b.parts){
    if(p.floor<min||p.floor>max||p.state!=='attached'||!p.interiorFits||exposed.has(p)||
     !['slab','column','partition','furniture'].includes(p.type)||
     distanceToBox({x:point.x,y:p.position.y,z:point.z},p)>reach)continue;
    exposed.add(p);added++;
    if(usesComponentRubble(b)&&!p.renderColor){
-    const depth=distanceToBox({x:point.x,y:p.position.y,z:point.z},p);
-    const shade=Math.max(.24,.78-depth*.065);
-    colorPart(p,new THREE.Color().setScalar(shade));
+    const depth=Math.hypot(p.position.x-point.x,p.position.z-point.z);
+    colorPart(p,new THREE.Color().setScalar(Math.max(.30,.80-depth*.083)));
    }
    write(p);
   }

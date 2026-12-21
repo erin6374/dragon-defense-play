@@ -1,0 +1,28 @@
+{
+  "target": "2d0b773a8cdddce62bfbe90c43d44cb1128f341f",
+  "sourceParent": "23450f1db50ed1cf138f71751102497186f1defb",
+  "patchSha256": "545c7409860303e418bb9469b38087fb447d20fa1353dd9ad441026116f3da95",
+  "unchangedRequired": [],
+  "files": [
+    {
+      "path": "src/rendering/structural-city.js",
+      "input": "076a538e4e9f495ff65f8591c99d72103c9309b7",
+      "output": "6e49de628cf0acf48a84e31bcd2b003ecf034bdd"
+    },
+    {
+      "path": "src/simulation/interior-profiles.js",
+      "input": "a6a7581c8c23dbb28e174bec671eb7e75b722646",
+      "output": "79358f026c89f14b51e3563e88efba256cbbc0b6"
+    },
+    {
+      "path": "tests/dd06-material-dust.test.mjs",
+      "input": null,
+      "output": "1aa1671659eaddec8a7c18199e62618dcd2323fd"
+    },
+    {
+      "path": "tests/dd06-interior-refinement.test.mjs",
+      "input": null,
+      "output": "e50a2cad3426240db6ff268b674bbafec1f8da61"
+    }
+  ]
+}

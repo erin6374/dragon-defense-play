@@ -1,0 +1,40 @@
+✔ actual aggregate triangle envelope reconciles modeled displaced solid and packing across scales and repeated damage (7148.473441ms)
+✔ simultaneous deposits retain all owners and drain cooperative builds without duplicate material (2176.914826ms)
+{"admitted":["li-1050692","li-1052295","li-1052296","li-1078419","li-1050689","li-1531016","li-1525353","li-1052298","li-1519829","li-1508752","li-1000277","li-1002672","li-1006772","li-1007161","li-1000272","li-1052297","li-1003021","li-1508955","li-1002634","li-1050694","li-1000278","li-1052300","li-1000286","li-1007663","li-1000280","li-1000279","li-1052301","li-1002660","li-1525354","li-1005139","li-1003053","li-1004027","li-1000365","li-1055129","li-1049231","li-1050693","li-1002635","li-1003486","li-1502951","li-1001180","li-1007664","li-2000709"],"held":[{"id":"li-1002496","reason":"frontage-overlap","conflicts":[{"id":"li-1002634","kind":"frontage","area":0.001183}]},{"id":"li-1052299","reason":"frontage-overlap","conflicts":[{"id":"li-1052300","kind":"frontage","area":0.071117}]},{"id":"li-1537115","reason":"frontage-overlap","conflicts":[{"id":"li-1007663","kind":"frontage","area":0.221777}]},{"id":"li-1003843","reason":"frontage-overlap","conflicts":[{"id":"li-1004027","kind":"frontage","area":0.060939}]}]}
+✔ production preflight reserves unique frontage footprints from the canonical geography (2695.278194ms)
+✔ opposite frontage uses original expanded IDs, positions and canonical collision owners (202.566205ms)
+✔ Park13 staged roof breach keeps remote roof height and drops the struck deck (79.953853ms)
+✔ one large direct school contact keeps the separate pre-collapse state (58.728692ms)
+✔ generic rooms retain offset partitions and bounded height (23.352552ms)
+✔ no component dust without actual local detachment; actual damage emits bounded material-colored dust (548.008836ms)
+✔ simultaneous collapse stays within visual and physics caps; dust ages out and reset cancels pending emissions (11076.453239ms)
+✔ glazing threshold precedes masonry and repeated hits open only the struck bay (188.561145ms)
+✔ real structural batches reveal only nearby fitted parts and repair restores them (996.595396ms)
+✔ authoritative partial loss leaves sound structure; collapse requires below 20% integrity (357.127463ms)
+✔ terminal rubble stays bounded through ten collapse and restart cycles (6073.294977ms)
+✔ AG projection keeps piece count and owner bounds without editing input (61.521035ms)
+✔ three-storey cafe retains occupied upper levels and faces the opposite curb (20.471545ms)
+✔ the surveyed pump canopy never generates occupied floors, enclosing walls or furnishings (37.620063ms)
+✔ component inventory uses panel fill, partitions and material profiles; a deposit is exact-once (52.713888ms)
+✔ localized damage accumulates settled solids, preserves neighbors, and transfers overflow without double counting (4780.955528ms)
+✔ repeat collapse is deterministic at fixed inputs and reset frees the current meshes (2317.273975ms)
+✔ settled renderer computes real culling bounds and switches off fine debris with distance (68.744247ms)
+✔ bulk, air and retained fragments reconcile on independent bases (3.406936ms)
+✔ settled parts retain presentation until their captured deposits commit; reset cancels unfinished work (115.65485ms)
+✔ architecture-specific fitted columns, deck materials, and facade glazing conserve proxy inventory (8230.172985ms)
+✔ irregular footprint accounts for solid foundation only; steel columns stay within the parcel (152.553313ms)
+✔ component settlement repeats across unrelated random streams and repair (2333.987906ms)
+✔ a real sleeping deck rider is reactivated on partial deck loss rather than left floating (373.263104ms)
+✔ large owner settles deterministically, no duplicate deposits or premature presentation (1454.811212ms)
+✔ reset cancels a partially built owner, then clean retry installs only new geometry (1305.65898ms)
+✔ Persistent rubble system is owner-scoped, visually commensurate, bounded, and clean on repair/reset (598.408813ms)
+✔ src/game.js gates building electrical shorts and water-main ruptures off in normal play while preserving unrelated VFX/audio (5.552442ms)
+✔ Building electrical shorts and street water runoff remain idle until explicitly triggered (87.364569ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13175.727251
