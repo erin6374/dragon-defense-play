@@ -1,0 +1,21 @@
+diff --git a/src/game.js b/src/game.js
+
+--- a/src/game.js
++++ b/src/game.js
+@@ -5022,13 +5022,14 @@ const isWet=waterDisable>0;
+ const isMega=!isWet&&(elapsed<megaFireBreathUntil);
+ const isStream=!isWet&&!isMega&&(elapsed<fireStreamUntil);
+ const isBlue=!isWet&&!isMega&&!isStream&&(elapsed<blueFireballUntil);
+-const profile=shotProfile({wet:isWet,mega:isMega,stream:isStream,blue:isBlue,rapid:elapsed<rapidFireUntil,easy:easyMode()});
++const start=getBreathMouthWorld(new THREE.Vector3()),target=pointer.clone(),dir=target.clone().sub(start).normalize();
++const forwardSpeed=guardianActive()&&!paved?dir.x*dragonVelX+dir.y*dragonVelY:0;
++const profile=shotProfile({forwardSpeed,wet:isWet,mega:isMega,stream:isStream,blue:isBlue,rapid:elapsed<rapidFireUntil,easy:easyMode()});
+ cooldown=profile.cooldown;
+ sessionStats.shots++;
+ if(isWet)sessionStats.wetShots=(sessionStats.wetShots||0)+1;
+ pauloFirePoseUntil=elapsed+.26;
+ sound(isWet?'steam':(isMega?'megaFire':(isStream?'fire':'shoot')),{x:dragon.position.x});
+-const start=getBreathMouthWorld(new THREE.Vector3()),target=pointer.clone(),dir=target.clone().sub(start).normalize();
+ if(isStream||isMega){
+  const spreadAngle=isMega?0.08:0.055;
+  dir.x+=(Math.random()-0.5)*spreadAngle;
