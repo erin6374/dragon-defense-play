@@ -7,7 +7,7 @@ const FLIGHT_PROFILES={
   assisted:{cruise:30,accel:84,reverse:128,coast:1.65,sink:1.45,dive:32,climb:20.5,pullout:4.8},
   momentum:{cruise:34,accel:48,reverse:86,coast:.74,sink:2.35,dive:36,climb:19,pullout:3.5}
 };
-const GUARDIAN_ASSISTED={cruise:36,accel:106,reverse:165,coast:1.45,sink:1.2,dive:45,climb:24,pullout:6.8};
+const GUARDIAN_ASSISTED={cruise:36,accel:124,reverse:190,coast:1.92,sink:1.2,dive:45,climb:24,pullout:7.6};
 export const GUARDIAN_DIVE_LIMIT=66;
 export const GUARDIAN_GLIDE_LIMIT=70;
 
@@ -27,13 +27,13 @@ function stepGuardianAssisted(vx,vy,energy,move,rise,boost,burst,height,dt,super
   let y;
   if(dive){
     const fall=Math.max(0,-vy);
-    const gravity=60+(boost?8:0);
+    const gravity=60+8*Math.min(1,clearance/100)+(boost?8:0);
     const drag=gravity*Math.pow(Math.min(1,fall/GUARDIAN_DIVE_LIMIT),2);
     y=Math.max(-terminal,vy-(gravity-drag)*dt);
   }else{
     const sink=height<18?m.sink*.45:m.sink;
     const target=rise>0?(boost?29:m.climb)+Math.min(12,energy*.28):-sink+Math.min(1,Math.abs(vx)/m.cruise)*1.35;
-    const response=rise>0?7.8:vy<-5?m.pullout:2.5;
+    const response=rise>0?9.2:vy<-5?m.pullout:2.5;
     y=vy+(target-vy)*(1-Math.exp(-dt*response));
   }
   // Charge the momentum reservoir only from actual downward displacement.
@@ -45,7 +45,7 @@ function stepGuardianAssisted(vx,vy,energy,move,rise,boost,burst,height,dt,super
   const speed=Math.min(GUARDIAN_GLIDE_LIMIT,burst?Math.max(DASH.speed,Math.abs(vx)):boost?Math.max(46,cruise+6):cruise);
   const heading=burst||move||(dive&&Math.abs(vx)>9?Math.sign(vx):0);
   const rate=burst?300:reverse?m.reverse:heading&&Math.abs(vx)>speed?13:m.accel;
-  const nextX=heading?approach(vx,heading*speed,rate*dt):vx*Math.exp(-(e>4?m.coast*.24:m.coast)*dt);
+  const nextX=heading?approach(vx,heading*speed,rate*dt):vx*Math.exp(-(e>4?m.coast*.16:m.coast)*dt);
   return {x:Math.max(-GUARDIAN_GLIDE_LIMIT,Math.min(GUARDIAN_GLIDE_LIMIT,Math.abs(nextX)<.06?0:nextX)),y,energy:e};
 }
 
