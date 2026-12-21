@@ -76,3 +76,22 @@ test('vertical lead damps pullout, respects ground clearance and keeps fallback 
  assert.equal(follow(THREE,0,-66,4,1/60,true),0);
  assert.equal(follow(THREE,0,-66,100,1/60,false),-4.2);
 });
+import {createRescueFleet,rescueFleetPlanE08} from '../src/simulation/rescue-fleet.js';
+test('W12 escape credit cannot finish a visible departure, even after a long gap in renders',()=>{
+ let completions=0;
+ const fleet=createRescueFleet({plan:rescueFleetPlanE08(12),onComplete:()=>completions++,
+  makeActor(spec,events){
+   let visible=true;
+   return {start(){if(spec.requiredGate)events.escaped()},update(){},reset(){},
+    getStats:()=>({active:!spec.requiredGate,phase:'departure',departure:{active:visible}}),
+    observePlayerView(camera){visible=camera.has(spec.id)}};
+  }});
+ fleet.start();
+ for(let t=1;t<=92;t++)fleet.update(1,t,[]);
+ assert.deepEqual(fleet.requiredProgress(),{required:4,escaped:4,retired:0,completed:false,started:true});
+ fleet.observePlayerView(new Set(['w12-evacuation-4']));fleet.update(1,93,[]);
+ assert.equal(fleet.requiredProgress().retired,3);assert.equal(completions,0);
+ fleet.observePlayerView(new Set());fleet.update(1,94,[]);fleet.update(1,95,[]);
+ assert.equal(fleet.requiredProgress().retired,4);assert.equal(completions,1);
+ fleet.reset();assert.equal(fleet.requiredProgress().retired,0);
+});
