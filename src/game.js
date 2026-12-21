@@ -4274,11 +4274,17 @@ function updateMeteorRadar(dt){
   setHudText(meteorAlertTiming,barrage.eta>0?`ARRIVAL IN ${Math.ceil(barrage.eta)}s`:meteorEncounter?.evacuationCorridor?'CLEAR THE AIRSPACE · INTERCEPT THE CORE':'LOOK UP · INTERCEPT THE CORE');
  }
  const canForecast=active&&!paused&&!freeFlightMode&&!tacticalTrialActive&&!trainingMissions?.isActive();
+ // A chapter choice has no known end time. For ordinary recoveries
+ // forecast the exact paced plan used by beginMeteorEncounter.
  const nextWave=between>0&&wave<E08_FINALE_WAVE?wave+1:null;
- const recovery=isChapterEnd(wave)?2.6:rallyLoop&&!rallyRecoveryChoice?2.4:2.8;
- const forecast=canForecast?(nextWave?
-  pendingStorm(createMeteorEncounter(nextWave,readCampaignDifficulty(),{campaign:'e08',opening:!referenceCampaignFixture&&!rallyLoop,physical:Boolean(patrolDefense.isDestroyed)}),nextWave,Math.max(0,recovery-between)):
-  pendingStorm(meteorEncounter,wave)):null;
+ let forecast=null;
+ if(canForecast&&!chapterSettlement.active){
+  if(!nextWave)forecast=pendingStorm(meteorEncounter,wave);
+  else if(!isChapterEnd(wave)){
+   const recovery=guardianActive()?guardianRecovery(wave,readCampaignDifficulty()):rallyLoop&&!rallyRecoveryChoice?2.4:2.8;
+   forecast=pendingStorm(plannedMeteorEncounter(nextWave),nextWave,Math.max(0,recovery-between));
+  }
+ }
  const warning=!freeFlightMode&&!trainingMissions?.isActive()?selectMeteorWarning(meteors,neighborhood.school,neighborhood.targetBuildings,containsParcel):null;
  if(impactMarker){
   impactMarker.visible=Boolean(warning);
@@ -6593,7 +6599,7 @@ function startGuardianRun(enabled,seed){
 function plannedMeteorEncounter(at){
  const difficulty=readCampaignDifficulty();
  const encounter=createMeteorEncounter(at,difficulty,{campaign:'e08',opening:!referenceCampaignFixture&&!rallyLoop,physical:patrolDefense===physicalBlock});
- return guardianActive()?paceGuardianEncounter(encounter,at,difficulty,guardian.seed):encounter;
+ return guardianActive()?paceGuardianEncounter(encounter,at,difficulty,guardian.seed,{campaign:'e08'}):encounter;
 }
 function guardianEndangersBlock(x,z){
  return ownsSchoolFootprint(schoolBounds,neighborhood.targetBuildings,x,z)||

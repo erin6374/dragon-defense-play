@@ -42,7 +42,7 @@ export function guardianRecovery(wave,difficulty){
 
 // The parent scheduler still owns spawning, capacity, forecasts, and real
 // contacts. This function arranges its existing entries into readable fronts.
-export function paceGuardianEncounter(encounter,wave,difficulty,seed){
+export function paceGuardianEncounter(encounter,wave,difficulty,seed,{campaign='e07'}={}){
  if(!encounter)return encounter;
  const easy=difficulty==='easy',hard=difficulty==='hard';
  const mixed=((seed>>>0)^Math.imul(wave,0x9e3779b1))>>>0;
@@ -64,7 +64,7 @@ export function paceGuardianEncounter(encounter,wave,difficulty,seed){
  }
  // Give the player a distinct aiming window between stacked arrivals.
  // Keep each front's first warning, supply order, count and chapter gates.
- if(wave>=5&&wave<=16){
+ if(campaign==='e08'&&wave>=5&&wave<=16){
   const spacing=(easy?1.32:hard?.94:1.15)-(wave>=13?.1:0);
   let slot=0,last=0;
   for(const entry of entries){

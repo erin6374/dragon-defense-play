@@ -10,8 +10,8 @@ import * as THREE from 'three';
 test('144 plans keep every parent, pickup, forecast and independent evacuation route',()=>{
  for(const seed of [20261201,20261207,20261219])for(const mode of ['easy','normal','hard'])for(let wave=1;wave<=16;wave++){
   const base=createMeteorEncounter(wave,mode,{campaign:'e08',physical:true});
-  const e=paceGuardianEncounter(base,wave,mode,seed);
-  assert.deepEqual(e,paceGuardianEncounter(base,wave,mode,seed));
+  const e=paceGuardianEncounter(base,wave,mode,seed,{campaign:'e08'});
+  assert.deepEqual(e,paceGuardianEncounter(base,wave,mode,seed,{campaign:'e08'}));
   if(wave>=9&&wave<=12){assert.deepEqual(e.entries,base.entries);continue;}
   if(wave===2){assert.equal(e.entries.length,base.entries.length+2);continue;}
   assert.equal(e.entries.length,base.entries.length);
@@ -45,4 +45,34 @@ test('ordinary shot sweeps its final partial tick within finite range before exp
   assert.ok(step(s,1/60,12,17));assert.ok(s.life>0);assert.equal(s.mesh.position.x,.004*speed);
  }
  assert.ok(host.indexOf('if(ordinaryStep&&s.life>0)')>host.indexOf('const t=projectedMeteorHit(defensePrevious'));
+});
+import {guardianRecovery} from '../src/simulation/guardian-campaign.js';
+test('recovery radar counts down to real Guardian front and suppresses unscheduled chapter choices',()=>{
+ const host=readFileSync('src/game.js','utf8');
+ const block=host.slice(host.indexOf('const nextWave=between>0'),host.indexOf('const warning=',host.indexOf('const nextWave=between>0')));
+ const radar=new Function('wave','between','plannedMeteorEncounter','guardianRecovery','pendingStorm','readCampaignDifficulty',`
+ const E08_FINALE_WAVE=17,canForecast=true,chapterSettlement={active:false},guardianActive=()=>true,isChapterEnd=w=>w%4===0;
+ ${block}
+ return forecast;`);
+ for(const mode of ['easy','normal','hard'])for(let wave=1;wave<17;wave++){
+  const plan=w=>paceGuardianEncounter(createMeteorEncounter(w,mode,{campaign:'e08',physical:true}),w,mode,314,{campaign:'e08'});
+  const f=radar(wave,1,plan,guardianRecovery,pendingStorm,()=>mode);
+  if(wave%4===0)assert.equal(f,null);
+  else assert.equal(f.eta,guardianRecovery(wave,mode)-1+plan(wave+1).entries[0].time);
+ }
+});
+test('vertical lead damps pullout, respects ground clearance and keeps fallback framing',()=>{
+ const host=readFileSync('src/game.js','utf8'),start=host.indexOf('if(combatTracking){');
+ const follow=new Function('THREE','combatLookY','dragonVelY','y','cameraDt','combatTracking',`
+ const dragon={position:{y}},guardianActive=()=>true;
+ ${host.slice(start,host.indexOf('const isWaveClearing=',start))}
+ return verticalVelocityLead;`);
+ const run=hz=>{let lead=0;for(let i=0;i<hz;i++)lead=follow(THREE,lead,-66,100,1/hz,true);return lead;};
+ const dive=run(60);
+ assert.ok(dive>=-6&&dive<-5.9);
+ assert.ok(Math.abs(run(30)-run(120))<1e-6);
+ const pullout=follow(THREE,dive,24,100,1/60,true);
+ assert.ok(pullout>dive&&pullout-dive<1.5);
+ assert.equal(follow(THREE,0,-66,4,1/60,true),0);
+ assert.equal(follow(THREE,0,-66,100,1/60,false),-4.2);
 });

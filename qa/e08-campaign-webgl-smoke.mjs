@@ -177,9 +177,20 @@ try{
     }
     const f=q.evacuationStats().fleet,s=q.snap();
     times.sort((a,b)=>a-b);
-    return {policy,seed,seconds:s.elapsed,score:s.score,shots:q.inputEvidence().shots,intercepts:q.combatEvidence().intercepts,
+    const row={policy,seed,seconds:s.elapsed,score:s.score,shots:q.inputEvidence().shots,intercepts:q.combatEvidence().intercepts,
      travel:Math.round(travel),escaped:f?.escaped,crashed:f?.crashed,completed:f?.completed,schoolDamage:s.schoolDamage,
      peak,targeted,p95BatchMs:times[Math.floor(times.length*.95)],maxBatchMs:times.at(-1)};
+    // An escape is recorded before the aircraft is retired. Preserve the
+    // matched window above, then observe normal cleanup without more input.
+    for(const code of held)key(code,false);
+    for(let i=0;i<=12;i++){
+     const fleet=q.evacuationStats().fleet;
+     row.retired=fleet?.aircraft.filter(a=>a.role==='evacuation'&&a.state==='retired'&&a.outcome).length;
+     if(fleet?.completed){row.completionObservedBy=s.elapsed+i*2;break;}
+     if(i===12||!q.snap().active)break;
+     q.advanceSimulation(120);
+    }
+    return row;
    }finally{for(const code of held)key(code,false);Math.random=prior;}
   },policy);
   report.evacuationPolicies.push(sample);console.log('E08 matched',JSON.stringify(sample));
