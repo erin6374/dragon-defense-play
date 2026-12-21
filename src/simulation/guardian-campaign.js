@@ -62,6 +62,19 @@ export function paceGuardianEncounter(encounter,wave,difficulty,seed){
   entries.push({...regional,time:climax,barrage:3,side:-regional.side},
    {...lead,time:climax+4.5,barrage:3,size:12.5,flightSpeed:18,hp:3,fragmentDepth:1});
  }
+ // Give the player a distinct aiming window between stacked arrivals.
+ // Keep each front's first warning, supply order, count and chapter gates.
+ if(wave>=5&&wave<=16){
+  const spacing=(easy?1.32:hard?.94:1.15)-(wave>=13?.1:0);
+  let slot=0,last=0;
+  for(const entry of entries){
+   if(last!==entry.barrage){slot=0;last=entry.barrage;}
+   entry.time=barrages[last-1].time+spacing*slot++;
+   // Extra regional rocks approach from a neighboring sector. Both
+   // the forecast and launch consume the same route index.
+   if(entry.stage==='parent'&&entry.lane!=='school'&&slot>3)entry.routeStep=1;
+  }
+ }
  return {...encounter,entries,barrages,warningLead:wave<=2?6:easy?10:hard?7:9,seed:seed>>>0};
 }
 

@@ -23,7 +23,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 let browser;
 try{
  const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
- browser=await chromium.launch({executablePath:process.env.E08_BROWSER,headless:true,args:['--enable-webgl','--ignore-gpu-blocklist','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ browser=await chromium.launch({executablePath:process.env.E08_BROWSER,headless:true,args:['--disable-accelerated-video-encode','--enable-webgl','--ignore-gpu-blocklist','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const page=await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1});
  page.on('pageerror',e=>report.pageErrors.push(String(e)));
  page.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|Shader Error|VALIDATE_STATUS/i.test(m.text()))report.shaderErrors.push(m.text());});
@@ -137,6 +137,55 @@ try{
  }
  // Do not treat cache warmup or one software renderer's resource counts as
  // proof of a native leak (or absence of a leak). Retain comparable samples.
+ // Reuse the fixed-step engine and real keyboard and pointer listeners.
+ // Each policy gets the same seed, fleet, elapsed budget and graphics settings.
+ report.evacuationPolicies=[];
+ for(const policy of ['passive','novice','active']){
+  const sample=await page.evaluate(policy=>{
+   const q=__DD_QA,seed=20261219,prior=Math.random;
+   let rng=seed;
+   Math.random=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296;};
+   const held=new Set(),times=[];
+   function key(code,on){
+    if(held.has(code)===on)return;
+    if(on)held.add(code);else held.delete(code);
+    window.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code,cancelable:true,bubbles:true}));
+   }
+   try{
+    q.start(12,{guardian:true,seed});q.qaSettleAtmosphere();q.renderFrame(null,0);
+    const canvas=__DD_RENDERER.domElement,rect=canvas.getBoundingClientRect();
+    let targeted=0,travel=0,previous=q.inputEvidence().dragon[0],peak=0;
+    for(let i=0;i<136;i++){
+     const s=q.snap();if(!s.active||s.wave!==12)break;
+     const rocks=s.meteors.filter(m=>!m.grounded&&!m.powerup&&m.vy<0);
+     targeted+=rocks.filter(m=>m.escortThreat||m.escortAircraftId!=null).length;
+     peak=Math.max(peak,rocks.filter(m=>m.stage==='parent').length);
+     const target=rocks.sort((a,b)=>a.y/-a.vy-b.y/-b.vy)[0];
+     const dx=target?target.x-s.dragon.x:0;
+     if(policy!=='passive'){
+      const mobile=policy==='active';
+      key('KeyD',mobile&&dx>28);key('KeyA',mobile&&dx<-28);
+      key('KeyW',mobile&&!!target&&s.dragon.y<65);
+      if(target&&(mobile||i%4===0)){
+       const v=new __DD_THREE.Vector3(target.x,target.y+(mobile?target.vy*.45:0),target.z).project(__DD_CAMERA);
+       canvas.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',bubbles:true,clientX:rect.left+(1+v.x)*rect.width/2,clientY:rect.top+(1-v.y)*rect.height/2}));
+      }
+      key('Space',!!target&&(mobile||i%4===0));
+     }
+     const start=performance.now();q.advanceSimulation(30);times.push(performance.now()-start);
+     const x=q.inputEvidence().dragon[0];travel+=Math.abs(previous-x);previous=x;
+    }
+    const f=q.evacuationStats().fleet,s=q.snap();
+    times.sort((a,b)=>a-b);
+    return {policy,seed,seconds:s.elapsed,score:s.score,shots:q.inputEvidence().shots,intercepts:q.combatEvidence().intercepts,
+     travel:Math.round(travel),escaped:f?.escaped,crashed:f?.crashed,completed:f?.completed,schoolDamage:s.schoolDamage,
+     peak,targeted,p95BatchMs:times[Math.floor(times.length*.95)],maxBatchMs:times.at(-1)};
+   }finally{for(const code of held)key(code,false);Math.random=prior;}
+  },policy);
+  report.evacuationPolicies.push(sample);console.log('E08 matched',JSON.stringify(sample));
+  assert.equal(sample.targeted,0);assert.ok(sample.peak<=2);
+ }
+ console.log('E08 render/reset',JSON.stringify([report.renderSamples,report.resetSamples]));
  // Real canvas MediaRecorder: exercise start, overlapping stop rejection,
  // final-data download and browser decode (no audio track in this capture).
  await page.evaluate(()=>{const q=__DD_QA;q.start(1,{guardian:true,seed:20261219});q.qaSettleAtmosphere();q.renderFrame(null,1/60);});
@@ -156,13 +205,12 @@ try{
  // require ten frames regardless of wall time: the manual recorder itself
  // auto-stops at 25s. Bound the test and retain actual state before asserting.
  for(let i=0;i<5&&Date.now()-clipBegin<8500;i++){
-  const frame=await page.evaluate(()=>new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>reject(new Error('Capture render callback timed out')),15000);
-   requestAnimationFrame(()=>{try{
-    const begin=performance.now();__DD_QA.renderFrame(null,1/30);
-    resolve({renderMs:performance.now()-begin,active:__DD_CAPTURE.recording(),finalizing:__DD_CAPTURE.finalizing()});
-   }catch(error){reject(error);}finally{clearTimeout(timer);}});
-  }));
+  // The QA loop already drives production renders. Avoid a second wait
+  // for the software compositor between each explicit frame.
+  const frame=await page.evaluate(()=>{
+   const begin=performance.now();__DD_QA.renderFrame(null,1/30);
+   return {renderMs:performance.now()-begin,active:__DD_CAPTURE.recording(),finalizing:__DD_CAPTURE.finalizing()};
+  });
   frameSamples.push(frame);
   if(!frame.active||frame.finalizing)break;
   await page.waitForTimeout(120);

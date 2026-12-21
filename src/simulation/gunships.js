@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildGunshipHelicopter } from '../rendering/realistic-vehicles.js';
+import { buildGunshipHelicopter, captureVehicleResources, releaseVehicleResources } from '../rendering/realistic-vehicles.js';
 
 // Evaluation08 Batch D: Military Helicopter Gunships (Waves 15-16 + finale).
 // Reuses helicopter-crash trajectories, gas/breath disruption, dual meteor/Paulo targeting,
@@ -40,7 +40,6 @@ export function createGunships({
 } = {}) {
   const gunships = [];
   const rockets = [];
-  const wrecks = [];
   const crashDebris = [];
   let nextId = 1;
   let spawnTimer = 1.8;
@@ -79,6 +78,7 @@ export function createGunships({
     const root = new THREE.Group();
     root.name = `military-gunship-${id}`;
     const model = buildGunshipHelicopter(THREE, root);
+    captureVehicleResources(THREE, root);
     const dir = id % 2 === 0 ? -1 : 1;
     const GUNSHIP_SECTORS = [
       { anchorX: -170, minX: -280, maxX: -48 },
@@ -190,13 +190,13 @@ export function createGunships({
     g.model.beacon.visible = false;
     g.model.bellyStrobe.visible = false;
     g.model.cockpitGlow.visible = false;
-    wrecks.push({ g, life: 8.5 });
   }
 
   function removeGunshipAt(idx) {
     const g = gunships[idx];
     if (!g) return;
     g.root.removeFromParent();
+    releaseVehicleResources(g.root);
     for (const m of g.extraMaterials) m?.dispose?.();
     gunships.splice(idx, 1);
   }
@@ -599,7 +599,6 @@ export function createGunships({
     while (crashDebris.length) {
       crashDebris.pop().mesh.removeFromParent();
     }
-    wrecks.length = 0;
     spawnTimer = 1.8;
     announcedWave = 0;
     totalInterceptions = 0;

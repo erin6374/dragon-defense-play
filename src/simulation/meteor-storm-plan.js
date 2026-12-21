@@ -25,7 +25,7 @@ export function stormRegion(wave, entry) {
   const north=wave%2===1;
   const routes=north?NORTH_ROUTES:SOUTH_ROUTES;
   const route=routes[Math.floor((wave-1)/2)%routes.length];
-  const [label,offset]=(north?NORTH:SOUTH)[route[(entry.barrage-1)%route.length]];
+  const [label,offset]=(north?NORTH:SOUTH)[route[(entry.barrage-1+(entry.routeStep??0))%route.length]];
   const radius=north?43:offset>=264?96:43;
   return {label,offset,radius};
 }

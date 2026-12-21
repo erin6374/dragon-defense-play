@@ -4295,7 +4295,7 @@ function updateMeteorRadar(dt){
  const top=Math.max(meteorWorldTop,flightCeiling),clamp=v=>Math.max(0,Math.min(1,v));
  const px=x=>12+clamp((x-left)/(right-left))*(W-24);
  const py=y=>82-clamp(y/top)*55;
- const finitePoint=p=>p&&[p.x,p.y,p.z].every(Number.isFinite);
+ const finitePoint=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.z);
  c.fillStyle='#9be8f0';c.font='bold 12px sans-serif';
  const schoolX=(schoolBounds.min.x+schoolBounds.max.x)/2;
  const regionalWarning=forecast&&forecast.eta<=10;
@@ -4412,10 +4412,11 @@ function updateMeteorRadar(dt){
  }
  if(priorityMark){c.strokeStyle='#fff2ce';c.beginPath();c.arc(priorityMark.x,priorityMark.y,priorityMark.radius+5,0,Math.PI*2);c.stroke();}
  c.fillStyle='#e5f4ff';c.font='12px sans-serif';
- if(warning){c.fillStyle='#ff9b85';c.fillText(warning.label+' IMPACT · '+Math.ceil(warning.eta)+'s',12,25,W-24);}
+ const cue=x=>Math.abs(x-dragon.position.x)<18?'↑ ':x<dragon.position.x?'← ':'→ ';
+ if(warning){c.fillStyle='#ff9b85';c.fillText(cue(warning.meteor.mesh.position.x)+warning.label+' IMPACT · '+Math.ceil(warning.eta)+'s',12,25,W-24);}
  else if(regionalWarning){
   const sector=forecast.regions.find(region=>region.offset);
-  const label=sector?sector.label.toUpperCase():'WAVE '+forecast.wave;
+  const label=sector?cue(schoolX+sector.offset)+sector.label.toUpperCase():'WAVE '+forecast.wave;
   c.textAlign='center';c.fillText(label+' · STORM IN '+Math.ceil(forecast.eta)+'s',W/2,27,W-24);c.textAlign='left';
  }else if(barrage)c.fillText('BARRAGE '+barrage.number+'/'+barrage.total,W/2-48,25);
  c.fillText(earliest?('EST. '+earliest.regionId.toUpperCase()+' IMPACT '+Math.ceil(earliest.seconds)+'s'):barrage?'BARRAGE INCOMING':'INCOMING RADAR · ESTIMATED PATHS',12,103,W>=560?W-245:W-24);
@@ -5759,7 +5760,7 @@ function launchBarrageRock(entry){
  const position=new THREE.Vector3(launch.position.x,launch.position.y,launch.position.z);
  const vel=new THREE.Vector3(launch.velocity.x,launch.velocity.y,launch.velocity.z);
  const meteor=addBarrageRock(entry,position,vel,target);
- if(guardianActive()&&entry.stage==='parent'&&(entry.lane==='school'||guardianEndangersBlock(target.x,target.z))){
+ if(guardianActive()&&entry.stage==='parent'&&(entry.lane==='school'||entry.lane==='evacuation'||guardianEndangersBlock(target.x,target.z))){
   meteor.guardianRoot={id:'meteor:'+meteor.id,live:new Set([meteor]),failed:false,kind:null};
  }
  meteor.firstContactSplit=wave===1&&entry.barrage===1&&entry.stage==='parent';
@@ -5812,7 +5813,9 @@ function beginMeteorEncounter(){
 }
 
 function reservedMeteorSlots(){
- return meteors.length+meteors.filter(m=>m.encounterStage==='parent').length;
+ let slots=meteors.length;
+ for(const meteor of meteors)if(meteor.encounterStage==='parent')slots++;
+ return slots;
 }
 
 function updateMeteorEncounter(dt){
@@ -6603,7 +6606,9 @@ function guardianAward(id,kind,details,kinetic=false){
  const outcome=kind==='rescue'?details.passengers+' passengers reached safety':
   kind==='redirect'?'Meteor redirected to safety':kind==='fire'?'Building fire contained':'Threat prevented';
  const earned=guardian.charge-before;
- guardianBriefing={text:(earned>0?'+'+earned+' charge · ':'Charge full · ')+outcome,until:elapsed+3.25};
+ const intercept=kind==='intercept'||kind==='early-intercept';
+ const feedback=kinetic&&intercept?'Moving intercept':kind==='early-intercept'?'Early intercept':outcome;
+ guardianBriefing={text:(earned>0?'+'+earned+' charge · ':'Charge full · ')+feedback,until:elapsed+2.2};
  updateGuardianHud();
 }
 function saveGuardianCheckpoint(){
@@ -6682,14 +6687,15 @@ function updateGuardianHud(){
  setHudText(document.getElementById('guardian-objective'),mission.objective);
  setHudText(guardianChargeText,guardian.charge+' / 100');
  setHudProperty(guardianChargeMeter,'value',guardian.charge);
- const readyAbilities=Array.from(guardianButtons).filter(button=>{const key=button.dataset.guardianAbility;return !paused&&guardian.available(key,elapsed)&&(key!=='flight'||flightBurst.cooldown<=0);});
- const hint=readyAbilities.length?'Charge ready — choose an ability':guardian.charge===0?'Protect the block to earn charge':'';
+ const readyAbilities=guardianButtons.filter(button=>{const key=button.dataset.guardianAbility;return !paused&&guardian.available(key,elapsed)&&(key!=='flight'||flightBurst.cooldown<=0);});
+ const hint=readyAbilities.length?'Charge ready — choose an ability':guardian.charge===0?'Protect the block to earn charge':
+  guardian.charge<guardian.cost('flight')?'Intercept in flight for bonus charge':'';
  setHudText(document.getElementById('guardian-benefit'),guardianBriefing?.until>elapsed?guardianBriefing.text:hint);
  for(const button of guardianButtons){
   const key=button.dataset.guardianAbility;
   const ready=!paused&&guardian.available(key,elapsed)&&(key!=='flight'||flightBurst.cooldown<=0);
   setHudText(button,`[${guardianHotkeys[key]}] ${GUARDIAN_ABILITIES[key].label} · ${guardian.cost(key)}`);
-  button.disabled=!ready;
+  if(button.disabled===ready)button.disabled=!ready;
   button.classList.toggle('guardian-ready',ready);
  }
 }
@@ -6697,6 +6703,7 @@ function activateGuardianAbility(key){
  if(!guardianActive()||!canUsePauloManeuvers()||!guardian.available(key,elapsed))return false;
  if(key==='flight'&&!flightBurst.launch(Number(input.isDown(ACTIONS.RIGHT))-Number(input.isDown(ACTIONS.LEFT))||facing,1.35))return false;
  if(!guardian.spend(key,elapsed))return false;
+ guardianBriefing={text:GUARDIAN_ABILITIES[key].label+' active',until:elapsed+1.4};
  if(key==='fire')fireStreamUntil=Math.max(fireStreamUntil,elapsed+(guardian.specialty==='fire'?9:6));
  if(key==='shield')schoolShieldUntil=Math.max(schoolShieldUntil,elapsed+(guardian.specialty==='shield'?13:9));
  sound(key==='flight'?'dragonFlap':'bonus');
@@ -8661,7 +8668,13 @@ if(!active)return;
  if(!settling)updateWaveProgress(dt);
 const shotPrevious=shotScratchPrevious;const path=shotScratchPath;const closest=shotScratchClosest;
  defenseProjectionCache.begin(camera.position);
-for(let i=shots.length-1;i>=0;i--){if(!active)return;const s=shots[i];shotPrevious.copy(s.mesh.position);s.mesh.position.addScaledVector(s.vel,dt);s.life-=dt;if(!s.hostile&&policeDrones.applyBreath(s.mesh.position,(s.isStream||s.mega)?3.4:1.6,!!s.mega)){s.life=0;score+=50;}if(!s.hostile&&gunships.applyBreath(s.mesh.position,(s.isStream||s.mega)?4.0:2.2,!!s.mega,!!s.isStream)){s.life=0;score+=90;}if(!s.hostile&&militaryOccupation.applyBreath(s.mesh.position,(s.isStream||s.mega)?4.2:2.4,!!s.mega,!!s.isStream)){s.life=0;score+=85;}if(!s.hostile&&!s.fireTarget){const milShotHit=militaryOccupation.interceptProjectiles?.(shotPrevious,s.mesh.position,(s.isStream||s.mega)?3.6:2.2)??0;if(milShotHit>0){s.life=0;score+=25*milShotHit;}for(let hi=shots.length-1;hi>=0;hi--){const hs=shots[hi];if(hi===i||!hs||!hs.hostile||hs.deflected||hs.resolved)continue;if(hs.mesh&&hs.mesh.position.distanceToSquared(s.mesh.position)<((s.isStream||s.mega)?9.0:4.8)){hs.resolved=true;hs.life=0;s.life=0;score+=20;blast(hs.mesh.position.x,hs.mesh.position.y,hs.mesh.position.z,1.4,true);break;}}}if(wave>=E08_FINALE_WAVE&&!s.hostile&&finalSquadron.intercept(s.mesh.position,1.7,pos=>groundFireball(pos.x,pos.y,pos.z,1.4))){s.life=0;score+=75;}
+for(let i=shots.length-1;i>=0;i--){if(!active)return;const s=shots[i];shotPrevious.copy(s.mesh.position);
+ // Sweep the last partial step before expiring ordinary fire. A faster
+ // projectile must neither skip the final hit nor travel past its range.
+ const ordinaryStep=wave<E08_FINALE_WAVE&&!s.hostile&&!s.fireTarget&&!s.isStream&&!s.mega&&!s.blue&&!s.wet&&s.life>0;
+ s.mesh.position.addScaledVector(s.vel,ordinaryStep?Math.min(dt,s.life):dt);
+ if(!ordinaryStep)s.life-=dt;
+ if(!s.hostile&&policeDrones.applyBreath(s.mesh.position,(s.isStream||s.mega)?3.4:1.6,!!s.mega)){s.life=0;score+=50;}if(!s.hostile&&gunships.applyBreath(s.mesh.position,(s.isStream||s.mega)?4.0:2.2,!!s.mega,!!s.isStream)){s.life=0;score+=90;}if(!s.hostile&&militaryOccupation.applyBreath(s.mesh.position,(s.isStream||s.mega)?4.2:2.4,!!s.mega,!!s.isStream)){s.life=0;score+=85;}if(!s.hostile&&!s.fireTarget){const milShotHit=militaryOccupation.interceptProjectiles?.(shotPrevious,s.mesh.position,(s.isStream||s.mega)?3.6:2.2)??0;if(milShotHit>0){s.life=0;score+=25*milShotHit;}for(let hi=shots.length-1;hi>=0;hi--){const hs=shots[hi];if(hi===i||!hs||!hs.hostile||hs.deflected||hs.resolved)continue;if(hs.mesh&&hs.mesh.position.distanceToSquared(s.mesh.position)<((s.isStream||s.mega)?9.0:4.8)){hs.resolved=true;hs.life=0;s.life=0;score+=20;blast(hs.mesh.position.x,hs.mesh.position.y,hs.mesh.position.z,1.4,true);break;}}}if(wave>=E08_FINALE_WAVE&&!s.hostile&&finalSquadron.intercept(s.mesh.position,1.7,pos=>groundFireball(pos.x,pos.y,pos.z,1.4))){s.life=0;score+=75;}
  if(s.isStream||s.mega){
   const progress=Math.max(0,1-(s.life/(s.maxLife||1)));
   const expand=1.0+progress*(s.mega?3.8:2.6);
@@ -8742,10 +8755,18 @@ for(let i=shots.length-1;i>=0;i--){if(!active)return;const s=shots[i];shotPrevio
     const dealt=m.indestructible?0:(s.mega||(s.isStream&&m.size<2)||m.firstContactSplit?m.hp:base+(s.isStream?4.5:0));
     if(dealt>0){
      const accepted=dd04Offer(dd04Contact(m,dealt,'projectile',s,{player:true,ordinary:!s.blue&&!s.mega&&!s.isStream&&!s.wet}),s);
-     if(accepted.accepted)s.life=0;
+     if(accepted.accepted){
+      s.life=0;
+      if(ordinaryStep&&m.hp>dealt){
+       shotScratchDelta.lerpVectors(shotPrevious,s.mesh.position,hitT);
+       flashAt(shotScratchDelta.x,shotScratchDelta.y,shotScratchDelta.z,1.35);
+      }
+     }
     }else s.life=0;
    }
- }if(s.mesh.position.distanceTo(s.target)<1.2||s.life<=0){if(s.fireTarget&&schoolFire.includes(s.fireTarget)&&s.mesh.position.distanceTo(s.target)<1.2){s.fireTarget.suppression+=.045;if(s.fireTarget.suppression>=1){fireGroup.remove(s.fireTarget.root);schoolFire.splice(schoolFire.indexOf(s.fireTarget),1);}}
+ }
+ if(ordinaryStep&&s.life>0)s.life-=dt;
+ if(s.mesh.position.distanceTo(s.target)<1.2||s.life<=0){if(s.fireTarget&&schoolFire.includes(s.fireTarget)&&s.mesh.position.distanceTo(s.target)<1.2){s.fireTarget.suppression+=.045;if(s.fireTarget.suppression>=1){fireGroup.remove(s.fireTarget.root);schoolFire.splice(schoolFire.indexOf(s.fireTarget),1);}}
  if(s.hostile){if(s.mesh.position.distanceTo(dragon.position)<3.2){if(s.water){waterDisable=3.0;message('SOAKED BY WATER — BREATH STEAMING / 50% DAMAGE');}else if(s.iceHelicopter)iceHit('ICE ELECTRICAL BEAM',true);else if(s.iceGround)iceHit('ICE GROUND PROJECTILE');else hurtDragon('POLICE FIRE');}}else if(!s.fireTarget){blast(s.mesh.position.x,s.mesh.position.y,s.mesh.position.z,s.blue?6.5:4,true);emitImpact(s.mesh.position.x,s.mesh.position.y,s.mesh.position.z,s.blue?64:42,.45);}remove(shots,i)}}
 dd04PumpContacts();
 updateSatelliteRam();
@@ -9175,7 +9196,7 @@ if(inSchool&&(schoolDamage>0.35||d.isImploding)){floorY=-2.2;}
 else if(d.isImploding){const b=neighborhood.targetBuildings?.find(tb=>Math.abs(tb.x-d.mesh.position.x)<tb.w*0.52&&Math.abs(tb.z-d.mesh.position.z)<tb.d*0.52&&(tb.damage>0.35||tb.fireCollapsed));if(b)floorY=-1.8;}
 if(d.mesh.position.y<floorY){d.mesh.position.y=floorY;if(d.v.y<-.4&&d.bounces<3){d.v.y=-d.v.y*.28;d.v.x*=.65;d.v.z*=.65;d.bounces++;}else{d.v.y=0;d.v.x*=Math.max(0,1-dt*5);d.v.z*=Math.max(0,1-dt*5);}}if(d.life<=0){if(d.rubble&&!d.trail){preserveRubble(d);debris.splice(i,1)}else remove(debris,i)}}
 }
-const clock=new THREE.Clock();let lastW=0,lastH=0;let cameraScrollX=0;let cameraFollowY=null;let qaCameraScrollX=null;let hostMetricTime=0;let hostMetricFrames=0;
+const clock=new THREE.Clock();let lastW=0,lastH=0;let cameraScrollX=0;let cameraFollowY=null,combatLookY=0;let qaCameraScrollX=null;let hostMetricTime=0;let hostMetricFrames=0;
 function syncRenderSize(){
  const w=innerWidth,h=innerHeight;
  if(w===lastW&&h===lastH)return false;
@@ -9298,12 +9319,14 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  const jitter=shake>0?Math.sin(present*.053)*shake*.5:0;
  shake=Math.max(0,shake-Math.min(dt,.1));
  const focus=trainingCameraFraming(trainingMissions?.getCameraFocus(),dragon.position);
+ const combatTracking=guardianActive()&&wave<E08_FINALE_WAVE&&!trainingMissions?.isActive()&&!cinematicActive;
+ if(cameraFollowY===null||!combatTracking)combatLookY=0;
  const desiredFollow=skyCameraLift(dragon.position.y)+focus.y;
  cameraFollowY=dampCameraFollow(cameraFollowY,desiredFollow,cameraDt);
  const follow=cameraFollowY;
  const deadZone=35*Math.min(1,camera.aspect/(16/9));
- const leadSpan=guardianActive()?19:14;
- const targetScrollX=dragon.position.x-THREE.MathUtils.clamp(dragon.position.x,-deadZone,deadZone)+THREE.MathUtils.clamp(dragonVelX*.34,-leadSpan,leadSpan)+focus.x;
+ const leadSpan=combatTracking?Math.min(16,12*camera.aspect):guardianActive()?19:14;
+ const targetScrollX=dragon.position.x-THREE.MathUtils.clamp(dragon.position.x,-deadZone,deadZone)+THREE.MathUtils.clamp(dragonVelX*(combatTracking?.27:.34),-leadSpan,leadSpan)+focus.x;
  const panRate=5.0+Math.min(3.5,Math.abs(dragonVelX)*.055);
  if(qaCameraScrollX!==null){cameraScrollX=qaCameraScrollX;}else{cameraScrollX=THREE.MathUtils.lerp(cameraScrollX,targetScrollX,1-Math.exp(-cameraDt*panRate));}
  skylineBackdrop.update(elapsed,displayedDarkness,dt);
@@ -9322,7 +9345,11 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  const pavementFollow=isNearPavement?-0.95:0;
  const pitchLift=skyAscent*16.2-Math.pow(altRatio,1.25)*10.0+pavementPitch;
  // RC106 Camera Movement: Gentle, smoothed, damped without extreme tilts, shifts, or zoom-ins
- const verticalVelocityLead=THREE.MathUtils.clamp(dragonVelY*(guardianActive()?.105:.06),guardianActive()?-4.2:-1.6,guardianActive()?4.2:1.6);
+ if(combatTracking){
+  const target=THREE.MathUtils.clamp(dragonVelY*.14,-Math.min(6,Math.max(0,dragon.position.y-5)*.35),5);
+  combatLookY+=(target-combatLookY)*(1-Math.exp(-cameraDt*9));
+ }
+ const verticalVelocityLead=combatTracking?combatLookY:THREE.MathUtils.clamp(dragonVelY*(guardianActive()?.105:.06),guardianActive()?-4.2:-1.6,guardianActive()?4.2:1.6);
  const isWaveClearing=(between>0||chapterSettlement.active)&&active&&!paused&&wave<E08_FINALE_WAVE;
  waveClearZoomBlend=THREE.MathUtils.lerp(waveClearZoomBlend,isWaveClearing?1.0:0.0,1-Math.exp(-cameraDt*1.8));
 
@@ -9333,7 +9360,7 @@ function renderFrame(captureCamera=null,forcedDt=null){diagnosticFrames.ticks++;
  if(flightBurst.direction&&!trainingMissions?.isActive())targetZoom*=guardianActive()?.925:.976;
  else if(guardianActive()&&!freeFlightMode&&!trainingMissions?.isActive()){
   const speedRatio=THREE.MathUtils.clamp((Math.hypot(dragonVelX,dragonVelY)-34)/30,0,1);
-  if(speedRatio>0)targetZoom*=1-speedRatio*.09;
+  if(speedRatio>0)targetZoom*=1-(combatTracking?speedRatio*speedRatio*(3-2*speedRatio):speedRatio)*.09;
  }
  const subwayView=subwayCamActive?craters.findLast(c=>c.isSubway&&c.life>0&&c.subwayGroup):null;
  if(subwayCamActive&&!subwayView)setInspectionCamera('street');

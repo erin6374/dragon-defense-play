@@ -107,7 +107,7 @@ export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},ma
    surface=document.createElement('canvas');
    const scale=Math.min(1,1280/Math.max(1,canvas.width));
    surface.width=Math.max(1,Math.round(canvas.width*scale));surface.height=Math.max(1,Math.round(canvas.height*scale));
-   const context=surface.getContext('2d',{alpha:false});
+   const context=surface.getContext('2d',{alpha:false,willReadFrequently:true});
    if(!context)throw Error('Recording canvas unavailable');
    if(typeof MediaStreamTrackGenerator==='function'&&typeof VideoFrame==='function'&&typeof MediaStream==='function'){
     const generator=new MediaStreamTrackGenerator({kind:'video'});
@@ -136,7 +136,7 @@ export function createCaptureLab({canvas,getMetadata=()=>({}),onStatus=()=>{},ma
      if(blob.size&&session.copiedFrames>0){
       downloadBlob(blob,metadata.file);downloadBlob(new Blob([JSON.stringify(metadata,null,2)],{type:'application/json'}),recordingName+'.json');
       history.push(metadata);if(history.length>64)history.shift();status('Video saved: '+seconds+'s, '+(blob.size/1048576).toFixed(1)+' MB + JSON metadata.');
-     }else status('No video frames captured. Recording failed.');
+     }else status('No video frames captured. Recording failed. Renders '+session.frames+', copies '+session.copiedFrames+', bytes '+blob.size+'.');
     }catch(error){status('Video capture error: '+(error.message||String(error)));}
     finally{cleanup(session);}
    });
