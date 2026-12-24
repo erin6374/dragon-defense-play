@@ -1,0 +1,1 @@
+{"name":"dd06-hybrid-motion-evaluation","version":"0.1.0","private":true,"type":"module","scripts":{"test":"node --test","benchmark":"node benchmark.mjs"},"dependencies":{"@dimforge/rapier3d-compat":"0.21.0"}}

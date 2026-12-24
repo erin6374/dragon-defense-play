@@ -1,0 +1,45 @@
+{
+  "node": "v24.24.0",
+  "scope": "headless synthetic cubes, visual transform cost; legacy does not solve cube-to-cube contacts, Rapier does; not equivalent workloads or game FPS",
+  "records": [
+    {
+      "count": 32,
+      "rapier": {
+        "samples": 360,
+        "medianMs": 0.057,
+        "p95Ms": 0.256
+      },
+      "legacy": {
+        "samples": 360,
+        "medianMs": 0.006,
+        "p95Ms": 0.034
+      }
+    },
+    {
+      "count": 128,
+      "rapier": {
+        "samples": 360,
+        "medianMs": 0.154,
+        "p95Ms": 0.874
+      },
+      "legacy": {
+        "samples": 360,
+        "medianMs": 0.002,
+        "p95Ms": 0.006
+      }
+    },
+    {
+      "count": 256,
+      "rapier": {
+        "samples": 360,
+        "medianMs": 0.454,
+        "p95Ms": 1.76
+      },
+      "legacy": {
+        "samples": 360,
+        "medianMs": 0.001,
+        "p95Ms": 0.012
+      }
+    }
+  ]
+}
