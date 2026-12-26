@@ -1,0 +1,77 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace DD40 {
+    public sealed class PauloModel : MonoBehaviour {
+        [Serializable] class Model { public int schema; public Node[] nodes; public Geo[] meshes; public Mat[] materials; public string[] anchorIds; public Clip[] clips; }
+        [Serializable] class Node { public string id; public int parent,mesh,material; public float[] translation,rotation,scale; }
+        [Serializable] class Geo { public float[] positions,normals,colors; public int[] indices; }
+        [Serializable] class Mat { public float[] color,emission; public float emissionIntensity,roughness,metalness; public bool doubleSided,vertexColors; }
+        [Serializable] class Clip { public string name; public float duration; public Sample[] samples; }
+        [Serializable] class Sample { public float time; public float[] rotations,translations; }
+        Model data; Transform[] bones; Mesh[] meshes; Material[] materials; float elapsed; string current;
+        public Transform Mouth { get; private set; }
+        public bool Ready => data != null;
+        static Vector3 V(float[] a,int i=0)=>new Vector3(a[i],a[i+1],a[i+2]);
+        static Quaternion Q(float[] a,int i=0)=>new Quaternion(a[i],a[i+1],a[i+2],a[i+3]).normalized;
+        public void Initialize(){
+            var resource=Resources.Load<TextAsset>("PauloFC12");
+            if(!resource)throw new InvalidOperationException("Missing FC12 model export.");
+            using(var stream=new MemoryStream(resource.bytes))
+            using(var gzip=new GZipStream(stream,CompressionMode.Decompress))
+            using(var reader=new StreamReader(gzip)) data=JsonUtility.FromJson<Model>(reader.ReadToEnd());
+            if(data.schema!=1)throw new InvalidOperationException("Unsupported model schema.");
+            meshes=new Mesh[data.meshes.Length]; materials=new Material[data.materials.Length];
+            for(int i=0;i<meshes.Length;i++){
+                var g=data.meshes[i];var m=new Mesh{name="FC12_mesh_"+i};
+                int count=g.positions.Length/3; if(count>65535)m.indexFormat=IndexFormat.UInt32;
+                var vertices=new Vector3[count];var normals=new Vector3[count];
+                for(int j=0;j<count;j++){vertices[j]=V(g.positions,j*3);normals[j]=V(g.normals,j*3);}
+                m.vertices=vertices;m.normals=normals;m.triangles=g.indices;
+                if(g.colors.Length==count*3){
+                    var colors=new Color[count];for(int j=0;j<count;j++)colors[j]=new Color(g.colors[j*3],g.colors[j*3+1],g.colors[j*3+2],1);m.colors=colors;
+                }
+                m.RecalculateBounds();meshes[i]=m;
+            }
+            for(int i=0;i<materials.Length;i++){
+                var a=data.materials[i];var shader=Resources.Load<Shader>("PauloVertex")??Shader.Find("Universal Render Pipeline/Lit")??Shader.Find("Standard");
+                var m=new Material(shader){name="FC12_material_"+i};
+                var c=new Color(a.color[0],a.color[1],a.color[2],1);
+                if(m.HasProperty("_BaseColor"))m.SetColor("_BaseColor",c);if(m.HasProperty("_Color"))m.SetColor("_Color",c);
+                if(m.HasProperty("_VertexWeight"))m.SetFloat("_VertexWeight",a.vertexColors?1:0);
+                if(m.HasProperty("_Cull"))m.SetFloat("_Cull",a.doubleSided?0:2);
+                if(m.HasProperty("_Smoothness"))m.SetFloat("_Smoothness",1-a.roughness);
+                if(m.HasProperty("_Metallic"))m.SetFloat("_Metallic",a.metalness);
+                if(m.HasProperty("_EmissionColor")){m.SetColor("_EmissionColor",new Color(a.emission[0],a.emission[1],a.emission[2])*a.emissionIntensity);m.EnableKeyword("_EMISSION");}
+                materials[i]=m;
+            }
+            var nodes=new Transform[data.nodes.Length];var ids=new Dictionary<string,Transform>();
+            for(int i=0;i<nodes.Length;i++){
+                var n=data.nodes[i];var go=new GameObject(n.id); var t=go.transform;
+                t.SetParent(n.parent<0?transform:nodes[n.parent],false);t.localPosition=V(n.translation);
+                t.localRotation=Q(n.rotation);t.localScale=V(n.scale);nodes[i]=t;ids.Add(n.id,t);
+                if(n.mesh>=0){go.AddComponent<MeshFilter>().sharedMesh=meshes[n.mesh];go.AddComponent<MeshRenderer>().sharedMaterial=materials[n.material];}
+            }
+            bones=Array.ConvertAll(data.anchorIds,id=>ids[id]);Mouth=ids["mouth"];
+        }
+        public void Animate(string clip,float dt){
+            if(!Ready)return;var c=Array.Find(data.clips,a=>a.name==clip);if(c==null)return;
+            if(clip!=current){current=clip;elapsed=0;}else elapsed+=dt;
+            float t=Mathf.Repeat(elapsed,c.duration)/c.duration*(c.samples.Length-1);
+            int i=Mathf.Min(c.samples.Length-2,Mathf.FloorToInt(t));float u=t-i;
+            var a=c.samples[i];var b=c.samples[i+1];float mix=1-Mathf.Exp(-dt*14);
+            for(int k=0;k<bones.Length;k++){
+                var p=Vector3.Lerp(V(a.translations,k*3),V(b.translations,k*3),u);
+                var r=Quaternion.Slerp(Q(a.rotations,k*4),Q(b.rotations,k*4),u);
+                bones[k].localPosition=Vector3.Lerp(bones[k].localPosition,p,mix);
+                bones[k].localRotation=Quaternion.Slerp(bones[k].localRotation,r,mix);
+            }
+        }
+        static void Release(UnityEngine.Object o){if(!o)return;if(Application.isPlaying)Destroy(o);else DestroyImmediate(o);}
+        void OnDestroy(){if(meshes!=null)foreach(var m in meshes)Release(m);if(materials!=null)foreach(var m in materials)Release(m);}
+    }
+}

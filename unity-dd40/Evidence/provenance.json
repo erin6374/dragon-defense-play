@@ -1,0 +1,29 @@
+{
+  "reference_build": "5.5.0-integration.20",
+  "archive_sha256": "d804f243ba67d0e3688e798ba7fd6c8312a8eb90ac0d0bbcdf480025bc7f43c2",
+  "repository_base": "a892112322c3fb6821a1dac227114fd9bc056f69",
+  "sources": {
+    "src/dragon/paulo-rig.js": "6574d7cf45f94549453d9576d4d513b5eae230b9440a89955d369f5bbd4044f3",
+    "src/dragon/paulo-ground.js": "cf9f11d7c76e646cf225933e977d5600be20eb02af9d6b0e46b7133ff835e19d",
+    "src/dragon/paulo-rig-export.js": "71ed85319f86782be0e172fc555adf20bc27f87165a85a04c139ad08f6bb8313",
+    "src/dragon/paulo-flight.js": "5386db5dd94949d12b0189eb4f6acc57e798f95eeffecf9ff9189796c92c73de",
+    "src/input/actions.js": "b79e44c638febd3e8b12fe9d822bb06ffa3c844f4bcfb1ba9d8f02e5433a58f3",
+    "src/input/gamepad.js": "f0a3803421a4d849036492f0795e95c230e43c76fa5136db36883b6832d63c57",
+    "vendor/three/build/three.module.js": "c6eacae1ec5fd832160227ca7441311c8b30dee0419af87954fb9df6d105bf1f",
+    "vendor/three/LICENSE": "a70d6dc2d2a6464ee9ee503b1881d5aa884abdec63b4c7064f0c5ad827a7d2b4"
+  },
+  "derived_asset": {
+    "path": "Assets/DD40/Resources/PauloFC12.bytes",
+    "origin": "Owner project original procedural Paulo rig from FC12; Three.js MIT runtime used offline only.",
+    "units": "rig-local; root visual scale 1.25 POC only",
+    "axes": "X lateral, Y up, mirror Z; quaternion xyzw",
+    "notes": "Original static mesh geometry and anchor samples; dynamic membrane deformation not exported.",
+    "uncompressed_json_sha256": "e9c12c9d17e2d4ed4722fca6d67771b47637b1a7426d993103ab97832bd876f4",
+    "sha256": "4e1feb845eee0973d48ac340ee7a8a6fe89e36bfae374c13644bd1ccb1929e97"
+  },
+  "missing": [
+    "Native Unity import, shaders, C# compilation, controller hardware, Windows build, actual Unity screenshot",
+    "Philadelphia scene assets/placements; flight lab uses fictional static silhouettes",
+    "Campaign and browser feature parity"
+  ]
+}

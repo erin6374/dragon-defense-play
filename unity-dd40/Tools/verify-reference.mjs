@@ -1,0 +1,32 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+import path from 'node:path';
+const root=process.argv[2],output=process.argv[3];
+const {stepAirFlight}=await import(pathToFileURL(path.resolve(root,'src/dragon/paulo-flight.js')).href);
+const {shapeAnalogStick,shapeAimVector}=await import(pathToFileURL(path.resolve(root,'src/input/gamepad.js')).href);
+let count=0;
+function check(ok,name){assert(ok,name);count++;console.log('PASS '+name);}
+function run(s,move,rise,steps){for(let i=0;i<steps;i++){const r=stepAirFlight('assisted',s.x,s.y,s.energy,move,rise,false,0,s.alt,.02,true);s={...r,alt:Math.max(3,s.alt+r.y*.02)};}return s;}
+let s=run({x:0,y:0,energy:0,alt:24},1,1,100);
+check(s.alt>55&&s.x>30,'FC12 reference climb');
+s=run({x:30,y:0,energy:0,alt:130},1,-1,65);
+check(s.y<-35&&s.energy>15,'FC12 reference dive/energy');
+let r=run(s,1,1,20);
+check(r.x>=s.x*.8&&r.y>-10,'FC12 reference pullout');
+r=run({x:30,y:0,energy:0,alt:35},-1,0,100);
+check(r.x<-30,'FC12 reference reversal');
+check(shapeAnalogStick(.02,.04).every(n=>n===0),'FC12 radial deadzone');
+check(Math.abs(Math.hypot(...shapeAnalogStick(.8,.8))-1)<1e-6,'FC12 radial saturation');
+check(!shapeAimVector(.01,.04).active,'FC12 aim deadzone');
+const d=JSON.parse(fs.readFileSync(output));
+check(d.nodes.length===160&&d.meshes.length===50,'Paulo node and geometry count');
+check(d.nodes.filter(n=>n.mesh>=0).length===128,'Paulo mesh instances');
+check(d.anchorIds.length===32&&d.anchorIds.every(id=>d.nodes.some(n=>n.id===id)),'Paulo anchors all present');
+check(d.nodes.every((n,i)=>n.parent<i&&n.parent>=-1&&n.mesh<d.meshes.length&&n.material<d.materials.length),'Hierarchy and index validity');
+check(d.meshes.every(m=>m.positions.length===m.normals.length&&m.indices.length%3===0&&m.indices.every(i=>i>=0&&i<m.positions.length/3)),'Mesh index and normal validity');
+check(d.clips.length===6&&d.clips.every(c=>c.samples.length===37&&c.samples[36].time===c.duration),'Six exact pose sample sequences');
+check(d.clips.every(c=>c.samples.every(s=>s.rotations.length===128&&s.translations.length===96&&s.rotations.every(Number.isFinite)&&s.translations.every(Number.isFinite))),'All clip channels finite');
+check(d.clips.every(c=>c.samples.some(s=>s.rotations.some((v,i)=>Math.abs(v-c.samples[0].rotations[i])>.0001))),'Every clip has animated motion');
+check(JSON.stringify(d.clips[2].samples)!==JSON.stringify(d.clips[3].samples),'Climb and dive are distinct source rig states');
+console.log('Completed '+count+' focused reference/export checks. Unity C# not executed.');
