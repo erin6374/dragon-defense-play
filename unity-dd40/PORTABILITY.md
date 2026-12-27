@@ -1,0 +1,8 @@
+# Unity/browser boundary and next integration
+
+- Browser sources are reference-only. `FlightCore`, `CameraCore` and `MissionCore` use plain C# data and arithmetic. Map browser commands to FlightCommand, maintain unit conversions explicitly, and feed fixed steps rather than copying browser host timing.
+- `MissionPlan` is versioned JSON; the vertical slice is representative and deliberately not Waves 1–22 parity. Future campaign adapters should map abstract objectives, phase events and UI, and retain deterministic mission tests. Do not claim campaign parity.
+- FC14 Paulo exporter reads the owner's actual Three.js rig and anchors offline and emits schema 2; Z reflection, xyzw quaternions, rig-local scale. Preserve FC12 schema 1 fallback. Future authored rig changes must rerun export plus reference checks. Runtime import is not an FBX/Mecanim equivalent.
+- CityLayout is schema 1 static modular non-geographic scenery with stable IDs, chunking and palette IDs. Replace scenic modules with verified owner-authored assets when available; preserve asset licenses, pivots, normals, metric scale, UVs and scene-independent asset manifest. Existing Broad Street and Center City assets are not modified or claimed imported in this increment.
+- Native PhysX visual sink is cosmetic. Mission ledger owns abstract challenge transitions; decorative physics never controls game outcomes. Browser Rapier remains separate. Future cosmetic adapter should preserve bounded lifetimes and cleanup, not replicate physical parameters across engines.
+- Native acceptance order: Unity import/compilation, EditMode, PlayMode, Windows player, screenshots and mouse/Xbox hardware feedback, performance measurement, then visual refinement and campaign migration. No real-world damage mapping.

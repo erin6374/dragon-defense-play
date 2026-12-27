@@ -1,0 +1,17 @@
+PASS FC14 reference climb
+PASS FC14 reference dive/energy
+PASS FC14 reference pullout
+PASS FC14 reference reversal
+PASS FC14 radial deadzone
+PASS FC14 radial saturation
+PASS FC14 aim deadzone
+PASS Paulo node and geometry count
+PASS Paulo mesh instances
+PASS Paulo anchors all present
+PASS Hierarchy and index validity
+PASS Mesh index and normal validity
+PASS Eight exact pose sample sequences
+PASS All clip channels finite
+PASS Every clip has animated motion
+PASS Climb and dive are distinct source rig states
+Completed 16 focused reference/export checks. Unity C# not executed.

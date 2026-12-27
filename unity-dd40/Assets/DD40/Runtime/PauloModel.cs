@@ -7,24 +7,28 @@ using UnityEngine.Rendering;
 
 namespace DD40 {
     public sealed class PauloModel : MonoBehaviour {
-        [Serializable] class Model { public int schema; public Node[] nodes; public Geo[] meshes; public Mat[] materials; public string[] anchorIds; public Clip[] clips; }
+        [Serializable] class Model { public int schema; public Node[] nodes; public Geo[] meshes; public Mat[] materials; public string[] anchorIds; public Clip[] clips; public Panel[] membranes; }
+        [Serializable] class Panel { public int mesh,side,segments,radial; }
         [Serializable] class Node { public string id; public int parent,mesh,material; public float[] translation,rotation,scale; }
         [Serializable] class Geo { public float[] positions,normals,colors; public int[] indices; }
         [Serializable] class Mat { public float[] color,emission; public float emissionIntensity,roughness,metalness; public bool doubleSided,vertexColors; }
         [Serializable] class Clip { public string name; public float duration; public Sample[] samples; }
         [Serializable] class Sample { public float time; public float[] rotations,translations; }
         Model data; Transform[] bones; Mesh[] meshes; Material[] materials; float elapsed; string current;
+        Vector3[][] rest,vertices; float phase,intensity; int membraneTick;
+        public int MembraneCount => data?.membranes?.Length ?? 0;
         public Transform Mouth { get; private set; }
         public bool Ready => data != null;
         static Vector3 V(float[] a,int i=0)=>new Vector3(a[i],a[i+1],a[i+2]);
         static Quaternion Q(float[] a,int i=0)=>new Quaternion(a[i],a[i+1],a[i+2],a[i+3]).normalized;
         public void Initialize(){
-            var resource=Resources.Load<TextAsset>("PauloFC12");
+            var resource=Resources.Load<TextAsset>("PauloFC14");
+            if(!resource)resource=Resources.Load<TextAsset>("PauloFC12");
             if(!resource)throw new InvalidOperationException("Missing FC12 model export.");
             using(var stream=new MemoryStream(resource.bytes))
             using(var gzip=new GZipStream(stream,CompressionMode.Decompress))
             using(var reader=new StreamReader(gzip)) data=JsonUtility.FromJson<Model>(reader.ReadToEnd());
-            if(data.schema!=1)throw new InvalidOperationException("Unsupported model schema.");
+            if(data.schema!=1&&data.schema!=2)throw new InvalidOperationException("Unsupported model schema.");
             meshes=new Mesh[data.meshes.Length]; materials=new Material[data.materials.Length];
             for(int i=0;i<meshes.Length;i++){
                 var g=data.meshes[i];var m=new Mesh{name="FC12_mesh_"+i};
@@ -57,6 +61,8 @@ namespace DD40 {
                 if(n.mesh>=0){go.AddComponent<MeshFilter>().sharedMesh=meshes[n.mesh];go.AddComponent<MeshRenderer>().sharedMaterial=materials[n.material];}
             }
             bones=Array.ConvertAll(data.anchorIds,id=>ids[id]);Mouth=ids["mouth"];
+            rest=new Vector3[MembraneCount][];vertices=new Vector3[MembraneCount][];
+            for(int i=0;i<MembraneCount;i++){var m=meshes[data.membranes[i].mesh];m.MarkDynamic();rest[i]=m.vertices;vertices[i]=(Vector3[])rest[i].Clone();}
         }
         public void Animate(string clip,float dt){
             if(!Ready)return;var c=Array.Find(data.clips,a=>a.name==clip);if(c==null)return;
@@ -69,6 +75,21 @@ namespace DD40 {
                 var r=Quaternion.Slerp(Q(a.rotations,k*4),Q(b.rotations,k*4),u);
                 bones[k].localPosition=Vector3.Lerp(bones[k].localPosition,p,mix);
                 bones[k].localRotation=Quaternion.Slerp(bones[k].localRotation,r,mix);
+            }
+            AnimateMembranes(clip,dt);
+        }
+        void AnimateMembranes(string clip,float dt){
+            phase+=dt;float target=clip=="glide"?.35f:clip=="dive"?.22f:clip=="climb"?1.12f:clip=="hover"?1.08f:clip=="boost"?.18f:.62f;
+            intensity=Mathf.Lerp(intensity,target,1-Mathf.Exp(-dt*5));
+            bool normals=(membraneTick++%6)==0;
+            for(int k=0;k<MembraneCount;k++){
+                var p=data.membranes[k];
+                for(int j=0;j<=p.radial;j++)for(int i=0;i<=p.segments;i++){
+                    float v=(float)j/p.radial,u=(float)i/p.segments,e=Mathf.Sin(Mathf.PI*u)*Mathf.Sin(Mathf.PI*v);int n=j*(p.segments+1)+i;
+                    var b=rest[k][n];b.y+=e*(.17f+.095f*Mathf.Sin(phase*7-u*3.2f-v*4.1f))*intensity;
+                    b.z-=p.side*e*(.12f+.045f*Mathf.Sin(phase*5.2f-u*4+v*3))*intensity;vertices[k][n]=b;
+                }
+                var m=meshes[p.mesh];m.vertices=vertices[k];if(normals)m.RecalculateNormals();m.RecalculateBounds();
             }
         }
         static void Release(UnityEngine.Object o){if(!o)return;if(Application.isPlaying)Destroy(o);else DestroyImmediate(o);}

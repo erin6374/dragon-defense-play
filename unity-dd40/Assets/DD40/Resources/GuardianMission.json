@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "title": "Guardian of the evening sky",
+  "reserve": 8,
+  "interlude": 3,
+  "stages": [
+    {
+      "id": "dusk",
+      "title": "Dusk patrol",
+      "count": 6,
+      "interval": 2.8,
+      "fallSpeed": 9,
+      "spawnHeight": 42,
+      "radius": 2.6,
+      "lighting": 0
+    },
+    {
+      "id": "storm",
+      "title": "Meteor front",
+      "count": 9,
+      "interval": 2.15,
+      "fallSpeed": 12,
+      "spawnHeight": 49,
+      "radius": 3.1,
+      "lighting": 1
+    },
+    {
+      "id": "upper",
+      "title": "Upper sky",
+      "count": 12,
+      "interval": 1.65,
+      "fallSpeed": 15,
+      "spawnHeight": 68,
+      "radius": 3.7,
+      "lighting": 2
+    }
+  ]
+}

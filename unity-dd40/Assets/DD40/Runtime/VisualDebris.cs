@@ -1,51 +1,40 @@
 using UnityEngine;
 using System.Collections.Generic;
-
 namespace DD40 {
-    // Presentation-only requests. No damage, ownership, structural inference, or real-world mapping.
-    public struct CosmeticBurst {
-        public Vector3 Position;
-        public int Count, Seed;
-        public Color Tint;
-    }
-    public interface IVisualDebrisSink { void Play(CosmeticBurst burst); void Clear(); }
-    public sealed class VisualDebris : MonoBehaviour, IVisualDebrisSink {
-        struct Piece { public GameObject Object; public Rigidbody Body; public float Born; }
-        readonly List<Piece> pieces=new List<Piece>();
-        public int Budget=72;
-        Material rock,glint;
-        public void Initialize(){
-            rock=Paint(new Color(.35f,.31f,.43f));glint=Paint(new Color(.96f,.59f,.24f));
-        }
-        static Material Paint(Color c){
-            var s=Shader.Find("Universal Render Pipeline/Lit")??Shader.Find("Standard");
-            var m=new Material(s);m.color=c;return m;
-        }
-        public void Play(CosmeticBurst burst){
-            if(!rock)Initialize();
-            var random=new System.Random(burst.Seed);
-            for(int j=0;j<Mathf.Min(burst.Count,18);j++){
-                if(pieces.Count>=Budget){Destroy(pieces[0].Object);pieces.RemoveAt(0);}
-                var g=GameObject.CreatePrimitive(PrimitiveType.Cube);g.name="Cosmetic crystal shard";
-                g.transform.SetParent(transform);g.transform.position=burst.Position;
-                float a=(float)random.NextDouble();g.transform.localScale=Vector3.one*Mathf.Lerp(.27f,.62f,a);
-                g.transform.rotation=Quaternion.Euler(a*270,j*67,j*37);
-                g.GetComponent<Renderer>().sharedMaterial=j%3==0?glint:rock;
-                var r=g.AddComponent<Rigidbody>();r.mass=.5f;r.linearDamping=.2f;r.angularDamping=.3f;
-                r.linearVelocity=new Vector3((float)random.NextDouble()*6-3,3+(float)random.NextDouble()*5,(float)random.NextDouble()*4-2);
-                r.angularVelocity=new Vector3(j*.13f,2,3);pieces.Add(new Piece{Object=g,Body=r,Born=Time.time});
-            }
-        }
-        void Update(){
-            for(int i=pieces.Count-1;i>=0;i--){
-                var p=pieces[i];if(!p.Object){pieces.RemoveAt(i);continue;}
-                float age=Time.time-p.Born;
-                if(age>25){Destroy(p.Object);pieces.RemoveAt(i);continue;}
-                // Free the solver while retaining the actual final orientation.
-                if(p.Body&&age>2&&p.Body.IsSleeping()){Destroy(p.Body);p.Body=null;pieces[i]=p;}
-            }
-        }
-        public void Clear(){foreach(var p in pieces)if(p.Object)Destroy(p.Object);pieces.Clear();}
-        void OnDestroy(){Clear();if(rock)Destroy(rock);if(glint)Destroy(glint);}
-    }
+ public struct CosmeticBurst {public Vector3 Position;public int Count,Seed;public Color Tint;}
+ public interface IVisualDebrisSink {void Play(CosmeticBurst burst);void Clear();}
+ // Cosmetic fictional crystal fragments. No gameplay damage/collision ownership.
+ public sealed class VisualDebris:MonoBehaviour,IVisualDebrisSink {
+  sealed class Piece {public GameObject Obj;public Rigidbody Body;public Collider Collider;public float Born;public int Seed;public bool Settled;}
+  readonly List<Piece> pieces=new List<Piece>();public int ActiveBudget=64,SettledBudget=96;public int ActiveCount{get;private set;}public int SettledCount{get;private set;}
+  public CinematicFx Fx;Material rock,glint,slate;
+  public void Initialize(){if(rock)return;rock=CityMaterials.Lit(new Color(.37f,.33f,.45f),.31f);glint=CityMaterials.Lit(new Color(.98f,.58f,.18f),.72f,.31f,new Color(.22f,.09f,.02f));slate=CityMaterials.Lit(new Color(.18f,.22f,.29f),.49f,.13f);}
+  public void Play(CosmeticBurst burst){
+   Initialize();var r=new System.Random(burst.Seed);
+   for(int j=0;j<Mathf.Clamp(burst.Count,0,20)&&ActiveCount<Mathf.Max(1,ActiveBudget);j++){
+    float a=(float)r.NextDouble(),b=(float)r.NextDouble(),c=(float)r.NextDouble();
+    var g=GameObject.CreatePrimitive(j%3==1?PrimitiveType.Sphere:PrimitiveType.Cube);g.name="Fantasy decorative fragment";g.transform.SetParent(transform);
+    g.transform.position=burst.Position+new Vector3(a-.5f,b-.5f,c-.5f)*1.7f;g.transform.localScale=new Vector3(.3f+a*.6f,.24f+b*.46f,.24f+c*.5f);
+    g.transform.rotation=Quaternion.Euler(a*270,b*280,c*290);g.GetComponent<Renderer>().sharedMaterial=j%5==0?glint:j%2==0?rock:slate;
+    var body=g.AddComponent<Rigidbody>();body.mass=.22f+a*.54f;body.linearDamping=.22f+b*.4f;body.angularDamping=.32f+c*.35f;
+    body.linearVelocity=new Vector3((a-.5f)*6,2+b*4,(c-.5f)*3);body.angularVelocity=new Vector3((b-.5f)*5,(c-.5f)*5,(a-.5f)*5);
+    pieces.Add(new Piece{Obj=g,Body=body,Collider=g.GetComponent<Collider>(),Born=Time.time,Seed=burst.Seed+j});ActiveCount++;
+   }
+  }
+  void Remove(int i){var p=pieces[i];if(p.Settled)SettledCount--;else ActiveCount--;if(p.Obj)Destroy(p.Obj);pieces.RemoveAt(i);}
+  void Update(){
+   for(int i=pieces.Count-1;i>=0;i--){
+    var p=pieces[i];if(!p.Obj){Remove(i);continue;}float age=Time.time-p.Born;
+    if(age>55||p.Obj.transform.position.y<-8){Remove(i);continue;}
+    if(!p.Settled&&p.Body&&age>1.5f&&p.Body.IsSleeping()){
+     // Retain solved render transform while releasing solver and collider.
+     p.Body.isKinematic=true;Destroy(p.Body);p.Body=null;if(p.Collider)p.Collider.enabled=false;
+     p.Settled=true;ActiveCount--;SettledCount++;if(Fx)Fx.Dust(p.Obj.transform.position,p.Seed);
+    }else if(!p.Settled&&age>18)Remove(i);
+   }
+   while(SettledCount>Mathf.Max(0,SettledBudget)){int i=pieces.FindIndex(p=>p.Settled);if(i<0)break;Remove(i);}
+  }
+  public void Clear(){foreach(var p in pieces)if(p.Obj)Destroy(p.Obj);pieces.Clear();ActiveCount=SettledCount=0;}
+  void OnDestroy(){Clear();CityMaterials.Release(rock);CityMaterials.Release(glint);CityMaterials.Release(slate);}
+ }
 }

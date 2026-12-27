@@ -6,7 +6,7 @@ namespace DD40 {
         public bool Boost, Hover, Fire, Brake;
     }
     public struct FlightState {
-        public float X, Y, Vx, Vy, Energy, Facing;
+        public float X, Y, Vx, Vy, Energy, Facing, Bank;
         public static FlightState Start => new FlightState { Y = 24, Facing = 1 };
     }
     public static class FlightCore {
@@ -17,6 +17,7 @@ namespace DD40 {
         public static FlightState Step(FlightState s, FlightCommand c, float dt) {
             if (!(dt > 0 && dt <= .05f)) throw new ArgumentOutOfRangeException(nameof(dt));
             float x=Clamp(c.X,-1,1), y=Clamp(c.Y,-1,1);
+            float beforeVx=s.Vx;
             bool diving=y<-.05f, turning=x*s.Vx<-.05f;
             float clearance=Math.Max(0,s.Y-3);
             if(c.Hover || c.Brake) {
@@ -31,8 +32,8 @@ namespace DD40 {
                     float fall=Math.Max(0,-s.Vy), ratio=Math.Min(1,fall/66);
                     s.Vy=Math.Max(-terminal,s.Vy-g*(1-ratio*ratio)*dt);
                 } else {
-                    float target=y>.05f?y*((c.Boost?29:24)+Math.Min(12,s.Energy*.28f)):
-                        -(s.Y<18?1.12f*.45f:1.12f)+Math.Min(1,Math.Abs(s.Vx)/36)*1.35f;
+                    float target=y>.05f?y*((c.Boost?29:24)+Math.Min(15,s.Energy*.36f)):
+                        -(s.Y<18?1.12f*.45f:1.12f)+Math.Min(1,Math.Abs(s.Vx)/36)*1.45f;
                     float response=y>.05f?9.2f:s.Vy<-5?7.8f:2.5f;
                     s.Vy+=(target-s.Vy)*(1-Exp(-response*dt));
                 }
@@ -56,6 +57,9 @@ namespace DD40 {
             if(s.Y<3){s.Y=3;s.Vy=Math.Max(0,s.Vy);}
             if(s.Y>165){s.Y=165;s.Vy=Math.Min(0,s.Vy);}
             if(Math.Abs(s.Vx)>2)s.Facing=Math.Sign(s.Vx);
+            float bankTarget=c.Hover||c.Brake?0:Clamp((s.Vx-beforeVx)/(dt*110),-1,1)*.72f;
+            if(turning)bankTarget=Clamp(x,-1,1);
+            s.Bank=Clamp(s.Bank+(bankTarget-s.Bank)*(1-Exp(-dt*5)),-1,1);
             return s;
         }
         public static void ShapeStick(float x,float y,float inner,float outer,float curve,out float sx,out float sy){

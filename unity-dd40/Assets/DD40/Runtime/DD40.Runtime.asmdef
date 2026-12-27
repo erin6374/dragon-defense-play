@@ -1,1 +1,9 @@
-{"name":"DD40.Runtime","references":["Unity.InputSystem"],"autoReferenced":true}
+{
+  "name": "DD40.Runtime",
+  "references": [
+    "Unity.InputSystem",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime"
+  ],
+  "autoReferenced": true
+}
