@@ -1,29 +1,35 @@
-# DD40 — Guardian Preview 02 • Unity playable vertical-slice source
+# DD40 — Guardian Preview 03 / native executable acceptance checkpoint
 
-**Status: implementation checkpoint, not a verified native player.** Continued from `ca78cf8edeff4f7704af472767bba880aef48e80` on `work/dd40-unity-playable-poc`. Reference: Owner's FC14 Skyline Review (v5.5.0-integration.24). The browser branch is unchanged. Unity 6000.0.35f1, URP 17.0.3, Input System 1.11.2.
+**Continued from Guardian Preview 02**, commit `eeda7b6c4e346af9b19d62e8ae0c8b2f1d489f20` on `work/dd40-unity-playable-poc`. FC14 is still the art/reference baseline, not a browser integration. All original FC12/FC14 rig exports, mission data, city data and authored gameplay are retained. This source checkpoint is not yet a verified Windows executable.
 
-## Start the native preview / build on Windows
-1. Install Unity 6.0 LTS (prefer 6000.0.35f1) with Windows Build Support via Unity Hub. Activate your Unity license. Extract this archive to a regular writable directory.
-2. Add the extracted project folder (containing Assets, Packages, ProjectSettings) to Unity Hub and open once. Let the packages resolve. If prompted to enable Input System, accept and restart. Under Edit > Project Settings > Player > Other Settings, Active Input Handling must be Input System Package (New) or Both. Wait for script compilation; report any Console errors.
-3. Select DD40 > Prepare Guardian Preview. This generates the scene, URP asset/renderer if missing, material template and player scene list. Press Play; Enter/Y starts, or move and fire.
-4. For repeatable Windows tests/build, close Unity and run in PowerShell from the extracted directory:
+## Build the actual Windows player
 
-   `powershell -ExecutionPolicy Bypass -File .\Tools\Build-GuardianPreview.ps1`
+1. Install **Unity 6.0 LTS 6000.0.35f1** with Windows Build Support (Mono) using Unity Hub, and activate your license normally. Install Python 3.11+ (no external Python dependencies).
+2. Extract the archive to a writable folder (not inside another Unity project). Add that folder in Unity Hub. Open the project once; allow dependencies to resolve. If prompted, enable Input System Package (New) or Both in Player Settings, then restart the editor. Check Console errors and close Unity before running the acceptance command.
+3. From the extracted folder, open Command Prompt and run:
 
-   If needed, supply `-UnityExe "C:\Program Files\Unity\Hub\Editor\<version>\Editor\Unity.exe"`. The runner prepares the project, requires nonempty fully passing EditMode and PlayMode XML, then builds Windows x64. Native test/build logs under Builds/Validation. The resulting executable and its adjacent Data/UnityPlayer files must travel together. Alternatively use DD40 > Build Windows Guardian Preview in the Editor (that menu does not run tests).
+   `Build-GuardianPreview.cmd`
+
+   If Unity is not installed at the standard Hub path, run:
+
+   `Build-GuardianPreview.cmd --unity "C:\Program Files\Unity\Hub\Editor\6000.0.35f1\Editor\Unity.exe"`
+
+   To check only local editor presence and source hashes, append `--preflight`.
+4. The runner creates a unique `Builds/Acceptance/<run-id>` directory. It verifies source identity, Unity/version/URP/Input System, compiles during Editor prepare, requires all 12 EditMode + 1 PlayMode tests to pass, builds Windows x64, validates the complete player distribution, and launches the actual player in a window for a local diagnostic screenshot and startup/mission/pause/reset evidence.
+5. If successful, the run directory includes `DD40-GuardianPreview03-Windows-SMOKE-PASSED.zip` (all player files), `DD40-Native-Evidence.zip` (logs, XML, receipts, screenshot, resolved package lock and hashes), and an unpacked player folder. Launch the executable without extra arguments for normal play. If blocked, the evidence ZIP names the failed stage; send that ZIP to DD40 for repair. Review logs for local path/account info before sharing. Do not send license/activation credentials.
+6. Optional `--build-only` runs both test suites and builds but does not launch the Windows player. It produces a distinctly labeled UNLAUNCHED archive, not executable acceptance. A Unity installation capable of building for Windows is still required. The script does not acquire a license or install Unity.
+
+Alternatively, in Unity choose DD40 > Prepare Guardian Preview and press Play, or use the Windows Guardian Preview build menu. The editor menu alone does not establish acceptance.
 
 ## Play
 - WASD / arrows or Xbox left stick / D-pad: lateral movement and altitude.
 - Release direction for momentum/glide; hold down to dive and up to climb/pull out; Shift / RB boost; C / left stick click hover; X explicit brake.
-- Mouse / right stick: independent aim; Space / left click / RT or A: fictional guardian spark.
-- Enter / Y: start, retry after win/defeat. Escape / Menu: pause or resume. R: reset. F: decorative effects demonstration. F9: save actual native capture to DD40-Captures under Unity persistentDataPath.
-- Three stages: 6, 9 and 12 fictional challenges. Resolve all; shield begins at 8 and regains one per stage transition. Defeat at zero shield. Flight remains available after terminal state.
-- Playtest targets: continuous banking, dive momentum, pullout, comfortable wide framing, controller neutral arm, clear offscreen hints, three stages, victory/defeat/retry, particles and persistent fragments.
+- Mouse / right stick: independent aim; Space / left click / RT or A: fantasy guardian spark.
+- Enter / Y: start or retry after win/defeat. Escape / Menu: pause/resume. R: reset. F: decorative effects demo. F9: native capture under Unity persistentDataPath/DD40-Captures.
+- Three stages, 27 fictional challenges; shield begins at 8 and regains one per stage transition. Defeat at zero shield. Flight remains available after terminal state.
 
-## Scope and fidelity
-The actual FC14 authored Paulo geometry and anchor poses were exported and retained alongside the original FC12 fallback. Eight pose sequences; 12 runtime membrane surfaces. Scene uses a fictional, non-geographic modular architectural backdrop (rowhouses, masonry and glass towers), not a Philadelphia map or a full FC14 campaign import. URP PBR prototype materials, procedural brick/stone/street normal maps, warm/cool windows, reflection cubemap, fog, post-process bloom and lighting transition; visual quality has not been inspected in Unity. PhysX handles bounded decorative crystal fragments only, independent of gameplay; smoke, dust, fantasy flame wisps and embers use reusable ParticleSystems. No real-world structural damage model.
+## Scope
+Actual FC14 authored Paulo geometry and 8 pose sequences with 12 runtime membrane panels; FC12 fallback retained. Fictional non-geographic modular architecture with 130 buildings/39 chunks, procedural URP materials, lighting, reflections, fog and decorative PhysX crystal fragments. No real-world structural damage simulation. See PORTABILITY.md and NATIVE-ACCEPTANCE.md.
 
-## Validation status
-- Executed: 16 FC14 source/export checks, 14 offline contract/oracle checks, exact regenerated export and plan comparisons, archive integrity and SHA-256 per file. Offline image is a geometry projection, **not a native screenshot**.
-- Authored but not executed: 12 EditMode tests and one PlayMode integration test. Native Unity compilation, shader rendering, actual controller hardware, executable build and playthrough remain unverified; the current Linux environment has no Unity Editor or licensed player build toolchain. The PowerShell runner itself has not been executed.
-- See Evidence and PORTABILITY.md. Report first successful compile or errors before further native acceptance. Existing original Flight Lab evidence/provenance retained.
+## Evidence and limitations
+Previous FC14 reference/export checks remain recorded. This increment runs 20 **offline build-workflow fixture tests** (synthetic process/output fixtures, not Unity) and reruns the 14 offline asset/mission contract checks. The native preflight checks actual environment availability; Unity is absent here. No native C# compilation, EditMode/PlayMode run, Windows EXE, native screenshot, GPU/physical Xbox test or visual acceptance has been produced. The next gate is actual execution on the licensed Windows Unity installation. The standalone screenshot check is a startup smoke gate, not a photorealism or full gameplay quality signoff.

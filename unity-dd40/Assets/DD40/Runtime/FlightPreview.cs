@@ -10,13 +10,17 @@ namespace DD40 {
   FlightState state;FlightCommand command;CameraState view;float accumulator,shootTimer,fxTimer,stageLight,visualTime;
   Transform player,visual,world;PauloModel model;Camera cam;VisualDebris debris;CinematicFx fx;CityBackdrop city;MissionCore mission;
   Light sun;VolumeProfile profile;Material meteor,trail,lantern;Vector2 aim=Vector2.right,mousePosition;
-  bool mouseKnown,mouseAim=true,controllerArmed,padFire,paused,focused=true;Gamepad lastPad;int sequence;
+  bool mouseKnown,mouseAim=true,controllerArmed,padFire,paused,focused=true,sceneReady;Gamepad lastPad;int sequence;
   readonly List<Orb> orbs=new List<Orb>();readonly List<Bolt> bolts=new List<Bolt>();readonly List<Transform> lanterns=new List<Transform>();
   struct Orb {public Transform T;public SpawnTicket Ticket;public float Speed,Radius;}
   struct Bolt {public Transform T;public Vector3 Velocity;public float Life;}
   public MissionCore Mission=>mission;
   public FlightState PlayerState=>state;
-  public bool Initialized=>player&&model&&model.Ready&&mission!=null;
+  public bool Initialized=>sceneReady&&player&&model&&model.Ready&&mission!=null;
+  public bool IsPaused=>paused;
+  public int SimulationTicks {get;private set;}
+  public int ModelMembranes=>model?model.MembraneCount:0;
+  public Camera PreviewCamera=>cam;
   public int ScenicBuildings=>city?city.Buildings:0;
   public int ActiveDebris=>debris?debris.ActiveCount:0;
   public int LiveParticles=>fx?fx.Count:0;
@@ -51,7 +55,7 @@ namespace DD40 {
    profile.Add<Tonemapping>(true).mode.Override(TonemappingMode.ACES);
    fx=new GameObject("Native cinematic particles").AddComponent<CinematicFx>();fx.transform.SetParent(transform);fx.Initialize();
    debris=new GameObject("Cosmetic PhysX sink").AddComponent<VisualDebris>();debris.transform.SetParent(transform);debris.Fx=fx;debris.Initialize();
-   UpdateLighting(1);ApplyCamera(0);
+   UpdateLighting(1);ApplyCamera(0);sceneReady=true;
   }
   GameObject Block(string name,Vector3 p,Vector3 size,Material m,bool collider){
    var g=GameObject.CreatePrimitive(PrimitiveType.Cube);g.name=name;g.transform.SetParent(world);g.transform.position=p;g.transform.localScale=size;g.GetComponent<Renderer>().sharedMaterial=m;
@@ -68,7 +72,7 @@ namespace DD40 {
 #if UNITY_EDITOR
    if(EditorAutomation!=null){var result=EditorAutomation(this);command=result.command;aim=result.aim.normalized;return;}
 #endif
-   if(!focused)return;
+   if(PlayerSmokeProbe.Active||!focused)return;
    var k=Keyboard.current;var m=Mouse.current;var pad=Gamepad.current;
    if((k!=null&&(k.escapeKey.wasPressedThisFrame||k.pKey.wasPressedThisFrame))||(pad!=null&&pad.startButton.wasPressedThisFrame)){SetPause(!paused);return;}
    if(k!=null&&k.rKey.wasPressedThisFrame){ResetArena();return;}
@@ -126,7 +130,7 @@ namespace DD40 {
    RenderSettings.fogColor=sky;RenderSettings.fogDensity=Mathf.Lerp(.005f,.0034f,stageLight);cam.backgroundColor=sky;city.SetNight(stageLight);
   }
   void Tick(float dt){
-   state=FlightCore.Step(state,command,dt);if(state.X>440||state.X<-440){state.X=Mathf.Clamp(state.X,-440,440);state.Vx=0;}
+   SimulationTicks++;state=FlightCore.Step(state,command,dt);if(state.X>440||state.X<-440){state.X=Mathf.Clamp(state.X,-440,440);state.Vx=0;}
    if(mission.Phase==MissionPhase.Victory||mission.Phase==MissionPhase.Defeat)return;mission.Tick(dt);shootTimer-=dt;fxTimer-=dt;
    if(mission.TryAdmit(out var ticket))SpawnOrb(ticket);
    if(command.Fire&&shootTimer<=0&&bolts.Count<64&&mission.Phase==MissionPhase.Active){shootTimer=.16f;var start=new Vector3(state.X,state.Y,0)+new Vector3(aim.x,aim.y,0)*2;bolts.Add(new Bolt{T=Sphere("Guardian spark",start,.75f,trail),Velocity=new Vector3(aim.x,aim.y,0)*92,Life=1.5f});}
@@ -156,11 +160,11 @@ namespace DD40 {
   void ClearActors(){foreach(var o in orbs)if(o.T)Destroy(o.T.gameObject);orbs.Clear();foreach(var b in bolts)if(b.T)Destroy(b.T.gameObject);bolts.Clear();}
   public void ResetArena(){
    ClearActors();debris.Clear();fx.Clear();mission.Reset();state=FlightState.Start;view=CameraState.Start(state.X,state.Y);
-   sequence=0;shootTimer=fxTimer=visualTime=stageLight=0;aim=Vector2.right;SetPause(false);player.position=new Vector3(state.X,state.Y,0);
+   sequence=SimulationTicks=0;shootTimer=fxTimer=visualTime=stageLight=0;aim=Vector2.right;SetPause(false);player.position=new Vector3(state.X,state.Y,0);
   }
   void Capture(){var dir=Path.Combine(Application.persistentDataPath,"DD40-Captures");Directory.CreateDirectory(dir);ScreenCapture.CaptureScreenshot(Path.Combine(dir,"DD40-"+System.DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")+".png"));}
   void OnGUI(){
-   if(!Initialized)return;GUI.Box(new Rect(12,12,426,126),"DRAGON DEFENSE / GUARDIAN PREVIEW 02");
+   if(!Initialized)return;GUI.Box(new Rect(12,12,426,126),"DRAGON DEFENSE / GUARDIAN PREVIEW 03");
    GUI.Label(new Rect(25,37,402,23),$"Stage {mission.StageIndex+1}/{mission.Plan.stages.Length} · {mission.Stage.title}");
    GUI.Label(new Rect(25,59,402,21),$"Shield {mission.Shield}/{mission.Plan.reserve}   Score {mission.Score}   Interceptions {mission.Intercepted}");
    GUI.Label(new Rect(25,80,402,21),$"Resolved {mission.Resolved}/{mission.Stage.count}   Alt {state.Y:0}   Speed {Mathf.Sqrt(state.Vx*state.Vx+state.Vy*state.Vy):0}");
@@ -175,7 +179,11 @@ namespace DD40 {
     foreach(var o in orbs){var s=cam.WorldToViewportPoint(o.T.position);if(s.x>=.02f&&s.x<=.98f&&s.y>=.02f&&s.y<=.98f)continue;GUI.Label(new Rect(Mathf.Clamp(s.x,.04f,.96f)*Screen.width-12,(1-Mathf.Clamp(s.y,.06f,.94f))*Screen.height-12,32,24),"◇");}
    }
   }
-  void OnApplicationFocus(bool focus){focused=focus;if(!focus&&Initialized)SetPause(true);}
+  void OnApplicationFocus(bool focus){focused=focus;if(!focus&&Initialized&&!PlayerSmokeProbe.Active){
+#if UNITY_EDITOR
+   if(EditorAutomation!=null)return;
+#endif
+   SetPause(true);}}
   void OnDestroy(){if(paused)Time.timeScale=1;CityMaterials.Release(meteor);CityMaterials.Release(trail);CityMaterials.Release(lantern);CityMaterials.Release(profile);}
  }
 }

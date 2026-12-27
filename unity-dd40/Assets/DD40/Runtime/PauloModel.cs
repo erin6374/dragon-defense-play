@@ -18,13 +18,14 @@ namespace DD40 {
         Vector3[][] rest,vertices; float phase,intensity; int membraneTick;
         public int MembraneCount => data?.membranes?.Length ?? 0;
         public Transform Mouth { get; private set; }
-        public bool Ready => data != null;
+        public bool Ready { get; private set; }
         static Vector3 V(float[] a,int i=0)=>new Vector3(a[i],a[i+1],a[i+2]);
         static Quaternion Q(float[] a,int i=0)=>new Quaternion(a[i],a[i+1],a[i+2],a[i+3]).normalized;
         public void Initialize(){
+            if(Ready)return;
             var resource=Resources.Load<TextAsset>("PauloFC14");
             if(!resource)resource=Resources.Load<TextAsset>("PauloFC12");
-            if(!resource)throw new InvalidOperationException("Missing FC12 model export.");
+            if(!resource)throw new InvalidOperationException("Missing FC14 and FC12 model exports.");
             using(var stream=new MemoryStream(resource.bytes))
             using(var gzip=new GZipStream(stream,CompressionMode.Decompress))
             using(var reader=new StreamReader(gzip)) data=JsonUtility.FromJson<Model>(reader.ReadToEnd());
@@ -63,6 +64,7 @@ namespace DD40 {
             bones=Array.ConvertAll(data.anchorIds,id=>ids[id]);Mouth=ids["mouth"];
             rest=new Vector3[MembraneCount][];vertices=new Vector3[MembraneCount][];
             for(int i=0;i<MembraneCount;i++){var m=meshes[data.membranes[i].mesh];m.MarkDynamic();rest[i]=m.vertices;vertices[i]=(Vector3[])rest[i].Clone();}
+            Ready=true;
         }
         public void Animate(string clip,float dt){
             if(!Ready)return;var c=Array.Find(data.clips,a=>a.name==clip);if(c==null)return;

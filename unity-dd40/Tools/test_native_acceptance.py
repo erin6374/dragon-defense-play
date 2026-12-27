@@ -1,0 +1,111 @@
+"""Offline orchestration tests. Fake process responses and fixtures NEVER represent Unity execution."""
+import json
+import os
+from pathlib import Path
+import struct
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+import zipfile
+import zlib
+import native_acceptance as a
+
+def test_xml(path, mode, *, failure=None):
+    names=sorted(a.EXPECTED[mode])
+    if failure=="partial": names=names[:-1]
+    run=ET.Element("test-run",result="Passed",total=str(len(names)),passed=str(len(names)),failed="0",skipped="0")
+    if failure=="failed": run.set("result","Failed");run.set("failed","1")
+    for i,n in enumerate(names):
+        ET.SubElement(run,"test-case",fullname=n if failure!="wrong" or i else "Unrelated.Test",result="Passed")
+    ET.ElementTree(run).write(path,encoding="utf-8")
+
+def pe(path, machine=0x8664):
+    data=bytearray(256);data[:2]=b"MZ";struct.pack_into("<I",data,60,128);data[128:132]=b"PE\0\0";struct.pack_into("<H",data,132,machine)
+    path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
+
+class WorkflowTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
+        self.base=Path(self.temp.name);self.root=self.base/"Source project with spaces";self.root.mkdir()
+        (self.root/"ProjectSettings").mkdir();(self.root/"ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: "+a.VERSION+"\n")
+        (self.root/"Packages").mkdir();(self.root/"Packages/packages-lock.json").write_text("{}")
+        (self.root/"asset.txt").write_text("synthetic fixture")
+        a.write_json(self.root/"SOURCE-MANIFEST.json",{"schema":1,"version":"0.3.0","files":{"asset.txt":a.digest(self.root/"asset.txt")}})
+        self.unity=self.base/"Fake Unity.exe";self.unity.write_bytes(b"offline fixture - not executable")
+        self.calls=[];self.failure=None
+    def fake(self,args,cwd,env,timeout):
+        argv=list(map(str,args));log=Path(argv[argv.index("-logFile")+1]);name=log.stem;self.calls.append(name)
+        self.assertEqual(Path(cwd),self.root);self.assertGreater(timeout,0)
+        log.write_text("SYNTHETIC OFFLINE WORKFLOW FIXTURE; NOT UNITY\n")
+        if self.failure=="compile" and name=="prepare":log.write_text("file.cs(1,2): error CS1000: fixture\n");return 0
+        out=Path(env["DD40_RECEIPT_DIR"]);exe=Path(env["DD40_BUILD_OUTPUT"]);run_id=env["DD40_RUN_ID"]
+        if name in ("prepare","build"):
+            r={"schema":1,"runId":run_id,"stage":name,"unityVersion":a.VERSION,"target":"StandaloneWindows64","inputSystem":True,"urp":True,"scriptingBackend":"Mono2x",**a.PACKAGES,"result":"prepared" if name=="prepare" else "Succeeded","bytes":2000,"totalErrors":0,"outputPath":str(exe)}
+            if self.failure=="version" and name=="prepare":r["unityVersion"]="2022.3.0"
+            if self.failure=="stale" and name=="prepare":r["runId"]="previous"
+            if self.failure=="missing_prepare" and name=="prepare":return 0
+            if self.failure=="build_failed" and name=="build":r["result"]="Failed"
+            a.write_json(out/(name+".json"),r)
+            if name=="build":
+                pe(exe, machine=0x14c if self.failure=="x86" else 0x8664)
+                pe(exe.parent/"UnityPlayer.dll")
+                for rel in (exe.stem+"_Data/globalgamemanagers",exe.stem+"_Data/Managed/DD40.Runtime.dll","MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll"):
+                    p=exe.parent/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b"fixture")
+                if self.failure=="incomplete":(exe.parent/"UnityPlayer.dll").unlink()
+        elif name in a.EXPECTED:
+            self.assertNotIn("-quit",argv);self.assertIn(a.ASM[name],argv)
+            if self.failure=="missing_xml" and name=="EditMode":return 0
+            test_xml(out/(name+".xml"),name,failure=self.failure if name=="EditMode" else None)
+        elif name=="standalone":
+            self.assertNotIn("-batchmode",argv);self.assertIn("-dd40-smoke",argv)
+            r={"schema":1,"runId":run_id,"unityVersion":a.VERSION,"result":"passed","errors":0,"initialized":True,"urp":True,"shaders":True,"paused":True,"reset":True,"buildings":130,"membranes":12,"ticks":30,"admitted":1,"width":1280,"height":720,"colors":48,"graphicsDevice":"SYNTHETIC"}
+            if self.failure=="smoke_error":r["errors"]=1
+            a.write_json(out/"smoke.json",r)
+            if self.failure!="missing_png":
+                def chunk(kind,body):return struct.pack(">I",len(body))+kind+body+struct.pack(">I",zlib.crc32(kind+body)&0xffffffff)
+                content=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",1280,720,8,2,0,0,0))+chunk(b"IDAT",zlib.compress((b"\0"+b"\x80\x80\x80"*1280)*720))+chunk(b"IEND",b"")
+                (out/"smoke.png").write_bytes(content[:-12] if self.failure=="truncated_png" else content)
+        return 0
+    def run_gate(self, failure=None, build_only=False, host="Windows"):
+        self.failure=failure;out=self.base/"run"
+        r=a.accept(self.root,self.unity,out,build_only=build_only,executor=self.fake,os_name=host)
+        self.assertTrue((out/"DD40-Native-Evidence.zip").is_file())
+        return r,out
+    def fails(self,failure,stage):
+        r,out=self.run_gate(failure)
+        self.assertEqual(r["state"],"failed");self.assertEqual(r["stage"],stage)
+        self.assertFalse(list(out.glob("*Windows*.zip")));self.assertIn("error",r)
+    def test_all_gates_with_fixture(self):
+        r,out=self.run_gate()
+        self.assertEqual(r["state"],"standalone_smoke_passed")
+        self.assertEqual(self.calls,["prepare","EditMode","PlayMode","build","standalone"])
+        archive=out/r["playerArchive"]["name"]
+        with zipfile.ZipFile(archive) as z:self.assertIn("PLAYER-CHECKSUMS.json",z.namelist());self.assertIn(a.PLAYER,z.namelist());self.assertIsNone(z.testzip())
+        self.assertEqual(a.digest(archive),r["playerArchive"]["sha256"])
+    def test_build_only_is_distinct(self):
+        r,out=self.run_gate(build_only=True,host="Linux")
+        self.assertEqual(r["state"],"built_not_launched");self.assertNotIn("standalone",self.calls);self.assertIn("UNLAUNCHED",r["playerArchive"]["name"])
+    def test_nonwindows_blocks_launch(self):
+        r,_=self.run_gate(host="Linux");self.assertEqual(r["stage"],"preflight");self.assertFalse(self.calls)
+    def test_missing_editor(self):
+        self.unity.unlink();r,_=self.run_gate();self.assertEqual(r["state"],"failed");self.assertFalse(self.calls)
+    def test_source_tampering(self):
+        (self.root/"asset.txt").write_text("changed");r,_=self.run_gate();self.assertEqual(r["state"],"failed");self.assertFalse(self.calls)
+    def test_compile_errors(self):self.fails("compile","prepare")
+    def test_missing_prepare(self):self.fails("missing_prepare","prepare")
+    def test_wrong_editor_version(self):self.fails("version","prepare")
+    def test_stale_receipt(self):self.fails("stale","prepare")
+    def test_empty_xml(self):self.fails("missing_xml","EditMode")
+    def test_partial_test_inventory(self):self.fails("partial","EditMode")
+    def test_wrong_test_inventory(self):self.fails("wrong","EditMode")
+    def test_failed_test(self):self.fails("failed","EditMode")
+    def test_failed_build(self):self.fails("build_failed","build")
+    def test_x86_instead_of_x64(self):self.fails("x86","build")
+    def test_incomplete_player(self):self.fails("incomplete","build")
+    def test_smoke_errors(self):self.fails("smoke_error","standalone")
+    def test_missing_native_png(self):self.fails("missing_png","standalone")
+    def test_truncated_native_png(self):self.fails("truncated_png","standalone")
+    def test_unexpected_unity_source(self):
+        (self.root/"Assets").mkdir();(self.root/"Assets/Unexpected.cs").write_text("// unexpected");r,_=self.run_gate();self.assertEqual(r["state"],"failed");self.assertFalse(self.calls)
+
+if __name__=="__main__":unittest.main(verbosity=2)
