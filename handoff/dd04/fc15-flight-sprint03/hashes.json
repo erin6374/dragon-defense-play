@@ -1,0 +1,23 @@
+{
+  "patch": "9151195c93b58c11dbaa93804bf07d84ebf955ec6221597cd01f5c66ef5cd8d7",
+  "targets": {
+    "FC15 integration.27": {
+      "src/dragon/advanced-flight.js": [
+        "2863f5eae4eb1c4918229973c7f172de8ebcd80aac278e20cd1bf64839dfb52a",
+        "6f9a41b7823374e178b2f27941b77e9a2f4cd2c33113060d140d9766dbb6f47e"
+      ],
+      "src/dragon/fc15-flight.js": [
+        "19b4cd67a6a5b97cf12116343efe1dde53f7db0006b6df0b592c61cb6595f56c",
+        "9fafceca6da0af3937b85bf31b811feeebc6de5ad545d63fd2d983d594903be7"
+      ],
+      "src/game.js": [
+        "d145447c929f89821cd1c4efe918282eff9f26784740dda277e59faddf8c8e91",
+        "0a20ce084aa52ad5f1a5740ffb2af48ec792dbaf2e90ee69e8ea05f6c56e4d8f"
+      ],
+      "src/input/gamepad.js": [
+        "6f2128e9809c10f53737014112f0ff87ae65e3666c4f45b45e8ff1e4d7a639f1",
+        "6c49fe52e481a43c4a61e5360cec11449464ffe0f0244f81f0ba040bcab37c86"
+      ]
+    }
+  }
+}

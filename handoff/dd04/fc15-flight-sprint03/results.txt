@@ -1,0 +1,59 @@
+FC15 integration.27 verified and applied 4 source files
+Source mismatch or already applied. Nothing written.
+Verified 788 package files (f3b5d1816945f30cfddbaf4378f7905ebe031171) in extracted package
+v24.24.0
+baseline {"hz":30,"accel":26.4,"reverseMs":266.667,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+DD04 {"hz":30,"accel":26.4,"reverseMs":266.667,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+baseline {"hz":60,"accel":26.4,"reverseMs":266.667,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+DD04 {"hz":60,"accel":26.4,"reverseMs":266.667,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+baseline {"hz":120,"accel":26.4,"reverseMs":258.333,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+DD04 {"hz":120,"accel":26.4,"reverseMs":258.333,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+PASS collapse-test.mjs
+PASS dd04-controls-test.mjs
+PASS dd04-route-test.mjs
+integration.27 {
+  samples: 12600,
+  maxOffset: 0.1944057932214786,
+  maxLeadChange: 64.14441466256335,
+  transitions: 62,
+  cover: 1447,
+  missed: 394,
+  widthRangePct: 1.9093755777096488
+}
+Sprint03 {
+  samples: 12600,
+  maxOffset: 0.19180095776092096,
+  maxLeadChange: 35.43430484769317,
+  transitions: 96,
+  cover: 2173,
+  missed: 0,
+  widthRangePct: 6.616929226765933e-12
+}
+PASS dd04-sprint03-camera-test.mjs
+integration.27 {"hz":30,"release":48.6911,"minY":13.9153,"flare":2,"maxWingAccel":519.6938,"maxLeadRate":15.9971,"maxDelta":0,"drift":true}
+Sprint03 {"hz":30,"release":63.9752,"minY":12.3894,"flare":0,"maxWingAccel":180,"maxLeadRate":11.9528,"maxDelta":0,"drift":false}
+integration.27 {"hz":60,"release":48.6911,"minY":13.9474,"flare":4,"maxWingAccel":895.5773,"maxLeadRate":15.9302,"maxDelta":0,"drift":true}
+Sprint03 {"hz":60,"release":63.9752,"minY":12.4031,"flare":0,"maxWingAccel":180,"maxLeadRate":11.9123,"maxDelta":0,"drift":false}
+integration.27 {"hz":120,"release":50.6254,"minY":13.9804,"flare":7,"maxWingAccel":1910.9108,"maxLeadRate":15.8662,"maxDelta":0,"drift":true}
+Sprint03 {"hz":120,"release":63.9752,"minY":12.4131,"flare":0,"maxWingAccel":180,"maxLeadRate":11.8655,"maxDelta":0,"drift":false}
+PASS dd04-sprint03-test.mjs
+PASS downtown-destruction-test.mjs
+PASS fc08-gameplay-presentation-test.mjs
+PASS fc10-gameplay-refinement-test.mjs
+PASS fc11-physics-visualization-test.mjs
+PASS fc12-motion-test.mjs
+PASS fc12-visual-debris-test.mjs
+PASS fc13-cinematic-destruction-test.mjs
+PASS fc13-cosmetic-motion-test.mjs
+PASS fc13-director-render-merge-test.mjs
+PASS fc13-evaluation-and-flight-test.mjs
+PASS fc14-center-city-objective-review-test.mjs
+PASS fc15-gameplay-transformation-test.mjs
+PASS fc15-sprint02-test.mjs
+PASS fc15-visual-effects-test.mjs
+PASS fc15-visual-playtest-trace-test.mjs
+PASS final-chapter-test.mjs
+PASS gem14-cinematic-destruction-test.mjs
+PASS meteor-test.mjs
+PASS streetscape-test.mjs
+PASS vehicle-test.mjs

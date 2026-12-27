@@ -1,0 +1,264 @@
+diff --git a/src/dragon/advanced-flight.js b/src/dragon/advanced-flight.js
+index c34f55a4e48a983b7d4f9775eee84520e1a34828..488e3c472a493e1793a577f005d800e67062f48c 100644
+--- a/src/dragon/advanced-flight.js
++++ b/src/dragon/advanced-flight.js
+@@ -37,14 +37,16 @@ export function createAdvancedFlight(){
+   if(state==='hover'&&(!hover||rise||move))enter('fly');
+   return {};
+  }
+- function step(dt,{throttleY=1,x,y,vx,vy,move,rise,facing,alt,ceiling,gap,hover,neutral,energy}){
++ function step(dt,{airFloor=false,throttleY=1,x,y,vx,vy,move,rise,facing,alt,ceiling,gap,hover,neutral,energy}){
+   // Preserve forward speed through vertical stick travel and recovery to cruise.
+   if(state==='fly'&&!hover&&move*vx>=0&&Math.abs(x)<Math.abs(vx)){
+    const coast=vx*Math.exp(-.42*dt);
+    if(Math.abs(coast)>Math.abs(x))x=coast;
+   }
+   // Clearance controls the pullout. Tuck progressively reduces drag.
+-  const room=Math.max(0,gap-2.6);
++  // Only solid ground needs landing clearance. The atmospheric limit is
++  // already raised above the street and must never act as a perch.
++  const room=Math.max(0,gap-(airFloor?0:2.6));
+   const descent=Math.min(Math.sqrt(2*205*room),room*7);
+   if(state==='vault'){
+    x=launchDir*(8+age*18);y=19+age*9;energy=0;
+@@ -52,10 +54,11 @@ export function createAdvancedFlight(){
+    if(state==='fly'&&rise>0&&move*vx<-19&&ceiling-alt>9&&gap>3){
+     enter('turn');bankDir=move;speed=Math.min(55,Math.abs(vx));armed=false;
+    }
++   if(airFloor&&gap<=6&&state==='stoop')enter('fly');
+    if(state==='stoop'&&throttleY<.55)enter('pull');
+    if(throttleY>.59&&down>=.15&&gap>7&&state!=='stoop'){enter('stoop');armed=false;}
+-   if(hover&&!move&&!rise&&state==='fly'&&gap>.1){
+-    enter('hover');phase=0;hoverY=alt;armed=false;
++   if(hover&&!move&&!rise&&state==='fly'&&(airFloor||gap>.1)){
++    enter('hover');phase=0;hoverY=airFloor?Math.max(alt,alt-gap+.3):alt;armed=false;
+    }
+    if(state==='turn'){
+     // Bank visually. The base controller owns both velocity axes.
+@@ -96,10 +99,11 @@ export function createAdvancedFlight(){
+   const flying=!neutral&&!hover&&rise<=0&&state!=='vault';
+   if(flying&&y<0)y=Math.max(y,-descent);
+   // Releasing late still decelerates into the landing flare.
+-  if(neutral&&y<0)y=Math.max(y,-Math.max(3,Math.sqrt(410*Math.max(0,gap-1.5))));
++  if(airFloor&&y<0)y=Math.max(y,-room*5);
++  if(!airFloor&&neutral&&y<0)y=Math.max(y,-Math.max(3,Math.sqrt(410*Math.max(0,gap-1.5))));
+   const level=flying?clamp(1-room/Math.max(20,Math.min(44,Math.max(0,-vy)*.39)),0,1):0;
+   skim=level>skim?level:approach(skim,level,12,dt);
+-  const landing=neutral&&vy<=0&&gap<=1.8;
++  const landing=!airFloor&&neutral&&vy<=0&&gap<=1.8;
+   if(landing&&['fly','stoop'].includes(state)&&gap<=5)enter('flare');
+   if(state==='flare'){
+    if(!landing)enter('fly');
+@@ -128,7 +132,7 @@ export function poseFlight(p,body,rig,facing){
+  if(state==='coil')body.rotation.z*=1-coil*.65;
+  if(state==='vault'){const vBlend=clamp(age/.12,0,1);body.rotation.z+=(facing*.84-body.rotation.z)*vBlend;}
+  if(state==='stoop'){const sBlend=clamp(age/.18,0,1);body.rotation.z+=(-facing*1.02-body.rotation.z)*sBlend;}
+- if(state==='pull'){const pBlend=Math.pow(clamp(1-age/.32,0,1),1.35);body.rotation.z+=(-facing*.96-body.rotation.z)*pBlend;}
++ if(state==='pull'){const pBlend=Math.pow(clamp(1-age/.32,0,1),1.35)*(1-p.skim);body.rotation.z+=(-facing*.96-body.rotation.z)*pBlend;}
+  if(p.skim)body.rotation.z+=(facing*.045-body.rotation.z)*p.skim;
+  if(!rig)return;
+  for(const {shoulder,elbow,wrist,side} of rig.wings){
+@@ -138,8 +142,14 @@ export function poseFlight(p,body,rig,facing){
+    elbow.rotation.y=side*fold*.85;wrist.rotation.y=-side*fold*1.1;
+    shoulder.rotation.x*=1-fold;
+   }else if(flare||state==='pull'||state==='hover'||state==='stall'){
+-   shoulder.rotation.y=-side*.12;elbow.rotation.y=0;wrist.rotation.y=0;
+-   shoulder.rotation.x=side*(state==='hover'?.14+.77*Math.sin(phase):state==='stall'?.48:.84);
++   // Keep the ongoing stroke underneath the flare. Release from the
++   // shoulder outward, so the wing tip follows the leading edge.
++   const recovery=state==='pull';
++   const weight=lag=>recovery?clamp((.29+lag-age)/.21,0,1):1;
++   shoulder.rotation.y+=(-side*.12-shoulder.rotation.y)*weight(0);
++   elbow.rotation.y*=1-weight(.025);wrist.rotation.y*=1-weight(.05);
++   const target=side*(state==='hover'?.14+.77*Math.sin(phase):state==='stall'?.48:.84);
++   shoulder.rotation.x+=(target-shoulder.rotation.x)*weight(0);
+   }else if(coil||state==='vault'){
+    shoulder.rotation.x=side*(coil?1.17*coil:1.17-1.85*age/.21);
+    elbow.rotation.x=side*.6;
+diff --git a/src/dragon/fc15-flight.js b/src/dragon/fc15-flight.js
+index 383d923254f43911dc03e4659cfd3d1c167d6e76..802753dd6867058f5861049de7898b6187d3cb6c 100644
+--- a/src/dragon/fc15-flight.js
++++ b/src/dragon/fc15-flight.js
+@@ -1,19 +1,30 @@
+ // Distances in world units. Only velocity lead is filtered, never the pilot's
+ // position. This avoids a delayed catch-up after stopping or reversing.
+ const limit=(x,r)=>Math.max(-r,Math.min(r,x));
+-export function createCityView(){
+- let lead=0,lift=0;
++export function createCityView(floor=-Infinity){
++ let lead=0,lift=0,requestedX=0,requestedY=0;
+  return {
+-  reset(){lead=lift=0;},
++  reset(){lead=lift=requestedX=requestedY=0;},
+   track({x,y},vx,vy,dt){
+-   const a=-Math.expm1(-7*dt);
+-   lead+=(limit(vx*.23,15)-lead)*a;
+-   lift+=(limit(vy*.10,10)-lift)*a;
++   // Smooth changes in lead velocity as well as lead itself. Position
++   // remains directly coupled so a bank cannot stretch the camera tether.
++   const a=-Math.expm1(-12*dt);
++   const clearance=Math.max(0,y-floor);
++   const down=Math.min(1,clearance/45);
++   requestedX+=(limit(vx*.20,13)-requestedX)*a;
++   requestedY+=(limit(vy*.072,8)*(vy<0?down*down*(3-2*down):1)-requestedY)*a;
++   lead+=(requestedX-lead)*a;
++   lift+=(requestedY-lift)*a;
+    return {x:x+lead,y:y+6+lift,z:15};
+   }
+  };
+ }
+-export function visualScale(z){return .91*Math.max(.35,(181-z)/166);}
++// Camera-space depth includes the downward pitch. Normalize to Paulo's
++// reference size on the center lane with the neutral six-unit framing lead.
++export function visualScale(z,eyeAbove=29){
++ const depth=166*(181-z)+23*eyeAbove;
++ return .91*Math.max(.35,depth/(166*166+23*29));
++}
+ 
+ // Angular interpolation avoids an antipodal deadlock when the stick snaps
+ // from right to left. A committed flick should respond within one frame.
+@@ -33,25 +44,47 @@ export function createWingFilter(){
+  const previous=new WeakMap();
+  return (rig,dt)=>{
+   if(!rig)return;
+-  const a=-Math.expm1(-34*dt);
++  if(!(dt>0))return;
++  const a=-Math.expm1(-40*dt);
+   for(const w of rig.wings)for(const joint of [w.shoulder,w.elbow,w.wrist]){
+-   const r=joint.rotation,last=previous.get(joint);
+-   if(!last){previous.set(joint,{x:r.x,y:r.y,z:r.z});continue;}
++   const r=joint.rotation;
++   let last=previous.get(joint);
++   if(!last||dt>.10){
++    previous.set(joint,{x:r.x,y:r.y,z:r.z,velocity:{x:0,y:0,z:0}});
++    continue;
++   }
+    for(const axis of ['x','y','z']){
+-    const delta=limit((r[axis]-last[axis])*a,14*dt);
+-    r[axis]=last[axis]+=delta;
++    // Rate and acceleration limits survive transitions between different
++    // authored poses. Keep angular velocity when changing animation state.
++    const error=r[axis]-last[axis],v=last.velocity[axis];
++    const desired=limit(error*a/dt,Math.min(12,Math.sqrt(300*Math.abs(error))));
++    const next=v+limit(desired-v,180*dt);
++    last.velocity[axis]=next;
++    r[axis]=last[axis]+=next*dt;
+    }
+   }
+  };
+ }
+ 
+-// Keep the eye fixed. Redraw just the rig when GIS geometry hides Paulo.
+-export function drawThroughBuildings(renderer,scene,camera,dragon,map,lights){
+- const p=dragon.position,e=camera.position;
+- if(!map||!dragon.visible||p.y>110)return;
++const coverTime=new WeakMap();
++// Test the torso and the span on either side. Keep cover through tiny gaps
++// between buildings, keyed by camera so QA views do not affect gameplay.
++export function needsCover(camera,p,map,dt){
++ if(!map||p.y>110){coverTime.delete(camera);return false;}
++ const e=camera.position;
+  for(let i=1;i<32;i++){
+-  const u=i/32;
+-  if(map.isFlightClear(p.x+(e.x-p.x)*u,p.y+(e.y-p.y)*u,p.z+(e.z-p.z)*u))continue;
++  const u=i/32,x=p.x+(e.x-p.x)*u,y=p.y+(e.y-p.y)*u,z=p.z+(e.z-p.z)*u;
++  const width=4*(1-u);
++  if(!map.isFlightClear(x,y,z)||!map.isFlightClear(x-width,y,z)||!map.isFlightClear(x+width,y,z)){
++   coverTime.set(camera,.10);return true;
++  }
++ }
++ const left=Math.max(0,(coverTime.get(camera)||0)-dt);
++ coverTime.set(camera,left);return left>0;
++}
++
++export function drawThroughBuildings(renderer,scene,camera,dragon,map,lights,dt=1/60){
++ if(!dragon.visible||!needsCover(camera,dragon.position,map,dt))return;
+   const saved=[],mask=camera.layers.mask,clear=renderer.autoClear,bg=scene.background;
+   function add(o){saved.push([o,o.layers.mask]);o.layers.enable(29);}
+   try{
+@@ -63,6 +96,4 @@ export function drawThroughBuildings(renderer,scene,camera,dragon,map,lights){
+    for(const [o,m] of saved)o.layers.mask=m;
+    camera.layers.mask=mask;scene.background=bg;renderer.autoClear=clear;
+   }
+-  break;
+- }
+ }
+diff --git a/src/game.js b/src/game.js
+index 00e6f04faf6ca9c3703d3772c7f17161a7e3e14a..c1d42099ef6e72038d5118fd545797b1b3662566 100644
+--- a/src/game.js
++++ b/src/game.js
+@@ -1837,7 +1837,7 @@ const legacyMouthAnchor=new THREE.Object3D();legacyMouthAnchor.position.set(2.98
+ import {supportAt,settleFlight} from './dragon/idle-landing.js';
+ import {createAdvancedFlight,poseFlight} from './dragon/advanced-flight.js';
+ const aerobatics=createAdvancedFlight();
+-const cityView=createCityView(),filterWings=createWingFilter();
++const cityView=createCityView(CENTER_CITY_FLIGHT_FLOOR_Y),filterWings=createWingFilter();
+ let idleRoof=null,padOnline=false;
+ let dragonLeavingRoof=false,flightPitch=0,dragonVelX=0,dragonVelY=0,flightRoll=0,flightYaw=0,diveEnergy=0,restBlend=1.0,isBoosting=false,lastIntenseRoarElapsed=0,rearUpBlend=0.0,introZoomProgress=1.0,waveClearZoomBlend=0.0;
+ let flightProfileChosen=false;
+@@ -9048,7 +9048,8 @@ if(paved){
+  dragonVelY=0;dragon.position.y=PAVEMENT_HEIGHT;
+ }else if(dragonLeavingRoof&&dragonStun<=0){
+  const priorVertical=dragonVelY;
+- const next=stepAirFlight(flightProfile,dragonVelX,dragonVelY,diveEnergy,move,rise,isBoosting,dashDirection,dragon.position.y,dt,guardianActive(),elapsed<superSpeedUntil);
++ const next=stepAirFlight(flightProfile,dragonVelX,dragonVelY,diveEnergy,move,rise,isBoosting,dashDirection,
++  ccFlight?4+Math.max(0,dragon.position.y-CENTER_CITY_FLIGHT_FLOOR_Y):dragon.position.y,dt,guardianActive(),elapsed<superSpeedUntil);
+  dragonVelX=next.x;dragonVelY=next.y;diveEnergy=next.energy;
+  if(prevDragonVelY<-13&&dragonVelY>prevDragonVelY+6&&rise>=0){if(pulloutFlareTime<=0.05)gameplayPresentation?.onFlightManeuver('pullout',dragon.position,{speed:Math.hypot(dragonVelX,dragonVelY)});pulloutFlareTime=Math.max(pulloutFlareTime,0.36);}
+  prevDragonVelY=dragonVelY;
+@@ -9080,7 +9081,7 @@ if(aerobaticEnabled&&!dashDirection){
+  const support=ahead&&(!under||ahead.y>under.y)?ahead:under;
+  const gap=beforeY-(ccFlight?CENTER_CITY_FLIGHT_FLOOR_Y:(support?.y??PAVEMENT_HEIGHT));
+  const stick=gamepad.stick;
+- const out=aerobatics.step(dt,{throttleY:Math.abs(stick.y)||1,x:dragonVelX,y:dragonVelY,vx:previousFlightX,vy:priorVertical,move,rise,facing,
++ const out=aerobatics.step(dt,{airFloor:ccFlight,throttleY:Math.abs(stick.y)||1,x:dragonVelX,y:dragonVelY,vx:previousFlightX,vy:priorVertical,move,rise,facing,
+   alt:beforeY,ceiling:ccFlight?CENTER_CITY_CEILING_Y:flightCeiling,gap,hover:poweredHover,neutral,energy:diveEnergy});
+  dragonVelX=out.x;dragonVelY=out.y;diveEnergy=out.energy;
+  // Partial deflection limits powered acceleration while preserving existing glide momentum.
+@@ -9389,13 +9390,13 @@ if(!idleRoof&&!dragonLeavingRoof&&dragonStun<=0&&(wave!==1||!meteorEncounter||me
+ }
+ if(aerobaticEnabled){
+  poseFlight(aerobaticPose,dragon,pauloPreviewRig,facing);
+- filterWings(pauloPreviewRig,dt);
+  if(!pauloPreviewRig)for(const w of wings){
+   if(aerobaticPose.state==='stoop')w.pivot.rotation.z=w.sign*1.23*(1-aerobaticPose.skim);
+   if(aerobaticPose.state==='hover')w.pivot.rotation.x=w.sign*.85*Math.sin(aerobaticPose.phase);
+   if(aerobaticPose.flare)w.pivot.rotation.x=w.sign*.95;
+  }
+ }
++filterWings(pauloPreviewRig,dt);
+ stepWingWash(aerobaticPose,dt);
+ // Wind samples the finished movement and head pose, not the previous frame.
+ updateDragonWind(dt);
+@@ -10251,6 +10252,7 @@ function renderFrame(captureCamera=null,forcedDt=null){if(ccWarmingUp&&!captureC
+  const fovChanged=Math.abs(camera.fov-targetFov)>.001;
+  if(fovChanged)camera.fov=targetFov;
+  if(!ccRender)cityView.reset();
++ else if(pauloPreviewRig)pauloPreviewRig.root.scale.setScalar(visualScale(dragon.position.z,camera.position.y-dragon.position.y));
+  const nextZoom=ccRender?targetZoom:THREE.MathUtils.lerp(camera.zoom,targetZoom,1-Math.exp(-cameraDt*(introZoomProgress<1||waveClearZoomBlend>0.08?3.5:2.5)));
+  if(resized||fovChanged||Math.abs(nextZoom-camera.zoom)>.0001){camera.zoom=nextZoom;camera.updateProjectionMatrix();}
+  // Update uses the same camera matrices as the render on adaptive combat frames.
+@@ -10340,7 +10342,7 @@ function renderFrame(captureCamera=null,forcedDt=null){if(ccWarmingUp&&!captureC
+  }
+  const submit=()=>{
+   renderer.render(scene,renderCamera);
+-  if(ccRender)drawThroughBuildings(renderer,scene,renderCamera,dragon,centerCityMap,[sun,ambience,moonLight,ccDragonRimLight,ccDragonWarmLight]);
++  if(ccRender)drawThroughBuildings(renderer,scene,renderCamera,dragon,centerCityMap,[sun,ambience,moonLight,ccDragonRimLight,ccDragonWarmLight],cameraDt);
+  };
+  const renderCorridor=()=>{
+   if(!corridorDraw)return submit();
+diff --git a/src/input/gamepad.js b/src/input/gamepad.js
+index 920c1d96ad62ce2e7c9eac3cc6718efbce1b6c44..4fc3ba33796182d8be5d9214c98971025b2ccdf2 100644
+--- a/src/input/gamepad.js
++++ b/src/input/gamepad.js
+@@ -25,7 +25,9 @@ export function shapeAimVector(x=0,y=0,{inner=.13,outer=.95,curve=1.65}={}){
+ // Soft cardinal assist avoids accidental tiny drift without creating a hard notch on diagonals.
+ function softAxisGate(v,other,ratio=.10){
+  const a=Math.abs(v),b=Math.abs(other);
+- if(b<=.25)return v;
++ // Even a small secondary axis becomes a digital direction in the
++ // host. Suppress cross-axis noise during partial climbs and descents.
++ if(b===0)return v;
+  const edge=b*ratio;
+  if(a<=edge*.55)return 0;
+  if(a>=edge)return v;
