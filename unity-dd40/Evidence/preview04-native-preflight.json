@@ -1,0 +1,7 @@
+{
+  "sourceManifestSha256": "439f091a75be9ecfe547aef911ee51d71314b917c58d9ccc608b312e97289ae3",
+  "unityPresent": false,
+  "expectedUnity": "6000.0.35f1",
+  "unityPath": "/opt/Unity/Editor/Unity",
+  "nativeExecuted": false
+}

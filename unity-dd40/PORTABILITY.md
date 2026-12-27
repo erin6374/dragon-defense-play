@@ -8,3 +8,5 @@
 - Native acceptance order: Unity import/compilation, EditMode, PlayMode, Windows player, screenshots and mouse/Xbox hardware feedback, performance measurement, then visual refinement and campaign migration. No real-world damage mapping.
 
 Preview 03: native acceptance instrumentation is isolated from simulation modules. The explicit standalone smoke mode is a local diagnostics path; it does not inject aiming or input in normal play. Unity-generated project settings and resolved dependency lock are separate from browser modules. Feed the native acceptance evidence back into DD40 before integrating any additional campaign synchronization.
+
+Preview 04: PreviewSessionCore and ControllerInputCore isolate free-flight mode and gamepad neutral/trigger semantics; CameraCore keeps target framing independent of flight velocity. ArchitectureCore chooses deterministic scenic accents and local ground-floor opening locations from the retained fictional building metadata; CityBackdrop batches their geometry with existing chunks, and the custom sky shader is isolated from mission state. These are portable presentation contracts, not a geographic import.

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace DD40 {
  // Author-owned, tileable material prototypes. No external assets required.
  public sealed class CityMaterials {
-  public const int Stone=3,Metal=4,Glass=5,Dark=6,Warm=7,Gold=8,Cool=9,Roof=10,Street=11;
+  public const int Stone=3,Metal=4,Glass=5,Dark=6,Warm=7,Gold=8,Cool=9,Roof=10,Street=11,TrimStone=12,Door=13,Green=14,Trunk=15,Awning=16;
   readonly List<Material> mats=new List<Material>();readonly List<Texture2D> textures=new List<Texture2D>();
   public Material this[int i]=>mats[i];
   static Color C(float r,float g,float b)=>new Color(r,g,b,1);
@@ -23,6 +23,8 @@ namespace DD40 {
    mats.Add(Lit(C(.09f,.12f,.17f),.79f,.13f));mats.Add(Lit(C(.85f,.51f,.23f),.69f,.05f,C(1.5f,.64f,.18f)));
    mats.Add(Lit(C(.91f,.72f,.43f),.66f,.04f,C(1.45f,1.03f,.39f)));mats.Add(Lit(C(.42f,.57f,.70f),.73f,.07f,C(.37f,.53f,.72f)));
    mats.Add(Surface(C(.25f,.26f,.28f),stone));mats.Add(Surface(C(.23f,.25f,.27f),pavement));
+   mats.Add(Surface(C(.83f,.75f,.61f),stone));mats.Add(Lit(C(.20f,.115f,.085f),.42f));
+   mats.Add(Lit(C(.17f,.32f,.18f),.21f));mats.Add(Lit(C(.28f,.19f,.12f),.19f));mats.Add(Lit(C(.17f,.28f,.32f),.45f,.10f));
    mats[Street].SetTextureScale("_BaseMap",new Vector2(120,25));mats[Street].SetTextureScale("_BumpMap",new Vector2(120,25));
   }
   struct Maps {public Texture2D Albedo,Normal;}

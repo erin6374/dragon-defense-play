@@ -1,0 +1,48 @@
+using UnityEngine;
+namespace DD40 {
+ // Compact resolution-aware HUD. The simulation owns mission/flight data.
+ public sealed class GuardianHud {
+  GUIStyle heading,body,small,right,center;bool ready;
+  static readonly Color Panel=new Color(.035f,.06f,.09f,.87f),Line=new Color(.20f,.28f,.36f,.85f),Accent=new Color(.46f,.77f,.93f),Warm=new Color(.96f,.68f,.28f);
+  void Setup(){
+   if(ready)return;ready=true;
+   heading=new GUIStyle(GUI.skin.label){fontSize=16,fontStyle=FontStyle.Bold,normal={textColor=Color.white}};
+   body=new GUIStyle(GUI.skin.label){fontSize=13,normal={textColor=new Color(.86f,.91f,.96f)}};
+   small=new GUIStyle(body){fontSize=11,normal={textColor=new Color(.70f,.8f,.88f)}};
+   right=new GUIStyle(body){alignment=TextAnchor.MiddleRight};
+   center=new GUIStyle(heading){alignment=TextAnchor.MiddleCenter};
+  }
+  static void RectFill(Rect r,Color c){var old=GUI.color;GUI.color=c;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=old;}
+  static void Label(Rect r,string text,GUIStyle style)=>GUI.Label(r,text,style);
+  public void Draw(MissionCore mission,FlightState flight,bool paused,bool free){
+   Setup();var old=GUI.matrix;float scale=Mathf.Clamp(Mathf.Min(Screen.width/960f,Screen.height/540f),.55f,1.5f);
+   GUI.matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,new Vector3(scale,scale,1))*old;
+   float w=Screen.width/scale,h=Screen.height/scale;
+   RectFill(new Rect(14,14,304,114),Panel);RectFill(new Rect(14,14,3,114),Accent);
+   string stage=free?"FREE FLIGHT":$"STAGE {mission.StageIndex+1}/{mission.Plan.stages.Length}  ·  {mission.Stage.title}";
+   Label(new Rect(28,21,272,23),stage,heading);
+   Label(new Rect(28,48,270,20),$"Reserve {mission.Shield}/{mission.Plan.reserve}   Score {mission.Score:N0}",body);
+   float gap=3,bar=(270-(mission.Plan.reserve-1)*gap)/mission.Plan.reserve;
+   for(int i=0;i<mission.Plan.reserve;i++)RectFill(new Rect(28+i*(bar+gap),70,bar,7),i<mission.Shield?Warm:Line);
+   if(free)Label(new Rect(28,89,270,22),"Practice sparks · no score or reserve changes",small);
+   else{
+    RectFill(new Rect(28,88,270,5),Line);RectFill(new Rect(28,88,270*Mathf.Clamp01((float)mission.Resolved/mission.Stage.count),5),Accent);
+    Label(new Rect(28,100,270,18),$"{mission.Resolved}/{mission.Stage.count} resolved   ·   {mission.Intercepted} intercepted",small);
+   }
+   RectFill(new Rect(w-174,14,160,80),Panel);
+   Label(new Rect(w-160,21,132,21),$"ALT   {flight.Y:0}",right);
+   Label(new Rect(w-160,44,132,22),$"SPD   {Mathf.Sqrt(flight.Vx*flight.Vx+flight.Vy*flight.Vy):0}",right);
+   RectFill(new Rect(w-160,72,132,5),Line);RectFill(new Rect(w-160,72,132*Mathf.Clamp01(flight.Energy/44f),5),Accent);
+   string banner=paused?"PAUSED":free?"FREE FLIGHT":mission.Phase==MissionPhase.Briefing?"READY":mission.Phase==MissionPhase.Interlude?"STAGE CLEAR":mission.Phase==MissionPhase.Victory?"GUARDIAN VICTORY":mission.Phase==MissionPhase.Defeat?"RESERVE DEPLETED":null;
+   if(banner!=null){
+    string hint=paused?"Esc / Menu to resume":free?"Enter / Y to start mission · T / X to exit practice":mission.Phase==MissionPhase.Briefing?"Enter / Y or fly · T / X for free flight":mission.Phase==MissionPhase.Interlude?$"Next front in {mission.InterludeRemaining:0.0}s":"Enter / Y to retry";
+    float bw=380,bx=(w-bw)*.5f,by=142;
+    RectFill(new Rect(bx,by,bw,55),Panel);Label(new Rect(bx,by+4,bw,23),banner,center);
+    var oldAlign=small.alignment;small.alignment=TextAnchor.MiddleCenter;Label(new Rect(bx,by+29,bw,20),hint,small);small.alignment=oldAlign;
+   }
+   float footer=Mathf.Min(w-28,790);RectFill(new Rect(14,h-42,footer,28),Panel);
+   Label(new Rect(24,h-38,footer-16,22),"Move WASD / LS  ·  Aim mouse / RS  ·  Spark Space / RT  ·  Boost Shift / RB  ·  Hover C / LS click  ·  Brake X / B",small);
+   GUI.matrix=old;
+  }
+ }
+}

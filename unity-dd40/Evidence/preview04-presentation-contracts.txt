@@ -1,0 +1,14 @@
+PASS Retained fictional layout
+PASS Three retained architectural module families
+PASS Independent detail recipe counts by family
+PASS Decorative detail count and per-building budget
+PASS Deterministic material/roof/entry variation
+PASS Palette combinations vary across scenery
+PASS Planting only present in eligible scenic modules
+PASS Original batching plan retained
+PASS Independent camera composition bounds
+PASS Only stage/aspect affects target framing width
+PASS Independent ground-floor opening clearance across all modules
+PASS Exact authored test source inventory agrees with existing acceptance runner
+PASS 19 native EditMode and one PlayMode case authored
+13 offline presentation/data checks passed; C# compilation and visual acceptance remain outstanding.

@@ -12,7 +12,7 @@ using UnityEditor.PackageManager;
 namespace DD40.Editor {
  public static class PreviewBuilder {
   const string ScenePath="Assets/DD40/FlightLab.unity", Generated="Assets/DD40/Generated",Template="Assets/DD40/Resources/DD40LitTemplate.mat";
-  const string Version="6000.0.35f1",PlayerName="DD40-GuardianPreview03.exe";
+  const string Version="6000.0.35f1",PlayerName="DD40-GuardianPreview04.exe";
   [Serializable] sealed class NativeReceipt {
    public int schema=1,totalErrors,totalWarnings;
    public long bytes;public bool inputSystem,urp;
@@ -58,7 +58,7 @@ namespace DD40.Editor {
    }
    QualitySettings.renderPipeline=pipeline;
    var shader=Shader.Find("Universal Render Pipeline/Lit");if(!shader)throw new InvalidOperationException("URP Lit shader unavailable");
-   foreach(var shaderName in new[]{"PauloVertex","SoftParticle"})if(!Resources.Load<Shader>(shaderName))throw new InvalidOperationException("Missing shader "+shaderName);
+   foreach(var shaderName in new[]{"PauloVertex","SoftParticle","GuardianSky"})if(!Resources.Load<Shader>(shaderName))throw new InvalidOperationException("Missing shader "+shaderName);
    for(int i=0;i<4;i++){
     var path=i==0?Template:Generated+"/DD40LitVariant"+i+".mat";
     var mat=AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -68,11 +68,11 @@ namespace DD40.Editor {
     EditorUtility.SetDirty(mat);
    }
    var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-   var root=new GameObject("DD40 Guardian Preview 03");root.AddComponent<FlightPreview>();
+   var root=new GameObject("DD40 Guardian Preview 04");root.AddComponent<FlightPreview>();
    for(int i=1;i<4;i++){var reference=GameObject.CreatePrimitive(PrimitiveType.Quad);reference.name="Build shader variant "+i;reference.transform.SetParent(root.transform);reference.transform.position=new Vector3(0,-1000,0);reference.GetComponent<Renderer>().sharedMaterial=AssetDatabase.LoadAssetAtPath<Material>(Generated+"/DD40LitVariant"+i+".mat");UnityEngine.Object.DestroyImmediate(reference.GetComponent<Collider>());}
    if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new IOException("Generated scene was not saved.");
    EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(ScenePath,true)};
-   PlayerSettings.companyName="Dragon Defense";PlayerSettings.productName="DD40 Guardian Preview 03";PlayerSettings.bundleVersion="0.3.0";
+   PlayerSettings.companyName="Dragon Defense";PlayerSettings.productName="DD40 Guardian Preview 04";PlayerSettings.bundleVersion="0.4.0";
    PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone,ScriptingImplementation.Mono2x);
    PlayerSettings.fullScreenMode=FullScreenMode.Windowed;PlayerSettings.defaultScreenWidth=1280;PlayerSettings.defaultScreenHeight=720;
    AssetDatabase.SaveAssets();var receipt=Snapshot("prepare");if(!receipt.urp)throw new InvalidOperationException("URP not assigned.");receipt.result="prepared";Write(receipt);

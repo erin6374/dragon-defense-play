@@ -1,0 +1,15 @@
+# DD40 authorized native execution environment gate — 2026-12-27
+
+## Verified
+- Recovered project from the exact Guardian Preview 03 workspace; source manifest verified before development. Remote branch HEAD at start: 840b7d2c95e76c524bd9abc73db6a03aca6efe36.
+- Selected Linux executor: no Unity Editor or Unity Hub found through executable lookup and installation-directory inventory; no dotnet/Mono/C# compiler found. Current environment has Godot, which is not a Unity compiler or valid substitute.
+- GitHub repository: DD40 branch workflow folder contains 24 browser, integration, packaging, review and asset workflows; none is named as Unity native validation. Query for workflow runs on work/dd40-unity-playable-poc returned zero. Existing downloadable-preview workflow runs on ubuntu-24.04 and packages browser assets with a Python server, not a native Unity player. Organization/repo runner administration and workflow dispatch are not exposed by available connector operations. No approved Unity runner or license was verified; do not infer a license from prior browser Windows ZIP receipts.
+- Existing DD40 acceptance runner was reused and expanded only for the new tests/assets. No new CI workflow, license automation, runner registration, external service signup or browser production changes were made.
+
+## Preferred next execution
+Use an Owner-approved Windows workstation with licensed Unity 6000.0.35f1, Windows Build Support (Mono), Python 3.11+, GPU/display session and package access. Extract the latest source package, open once, enable Input System, close editor and run Build-GuardianPreview.cmd. This is the only currently identifiable practical route, but its installation and availability are not verified. The Owner or Director must designate the machine and execute or explicitly provide an authorized execution environment; no license credentials should be shared.
+
+An administrator-approved self-hosted runner with the same editor/modules and appropriate license/display could be a later option. Use the existing runner in unity-dd40, no duplicate build scripts. Cross-build without a Windows launch is explicitly marked UNLAUNCHED, not playable acceptance.
+
+## Gates
+Native import and C# compilation → 19 EditMode + 1 PlayMode tests → full Windows x64 build → actual player's diagnostic launch + PNG → physical keyboard/Xbox playtest / visual and performance acceptance. Return DD40-Native-Evidence.zip even if blocked. No native success claims until actual logs and results exist.

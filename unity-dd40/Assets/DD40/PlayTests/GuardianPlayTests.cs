@@ -11,7 +11,7 @@ namespace DD40 {
    bool background=Application.runInBackground;Application.runInBackground=true;
    try{
     yield return null;yield return null;
-    Assert.IsTrue(p.Initialized);Assert.AreEqual(130,p.ScenicBuildings);Assert.AreEqual(12,p.ModelMembranes);Assert.IsNotNull(p.PreviewCamera);p.ResetArena();p.SetPause(false);p.BeginMission();
+    Assert.IsTrue(p.Initialized);Assert.AreEqual(130,p.ScenicBuildings);Assert.AreEqual(1818,p.ScenicDetails);Assert.AreEqual(12,p.ModelMembranes);Assert.IsNotNull(p.PreviewCamera);p.ResetArena();p.SetPause(false);Assert.IsTrue(p.ToggleFreeFlight());Assert.IsTrue(p.FreeFlight);Assert.Zero(p.Mission.Admitted);p.BeginMission();Assert.IsFalse(p.FreeFlight);
     p.EditorAutomation=host=>{var a=host.FirstOrbPosition;var f=host.PlayerState;return(new FlightCommand{Hover=true,Fire=a.HasValue},a.HasValue?(a.Value-new Vector2(f.X,f.Y)).normalized:Vector2.right);};
     float limit=Time.realtimeSinceStartup+12;
     while(p.Mission.Intercepted==0&&Time.realtimeSinceStartup<limit)yield return null;

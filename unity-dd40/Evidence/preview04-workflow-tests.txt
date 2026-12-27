@@ -1,0 +1,27 @@
+test_all_gates_with_fixture (__main__.WorkflowTests.test_all_gates_with_fixture) ... ok
+test_build_only_is_distinct (__main__.WorkflowTests.test_build_only_is_distinct) ... ok
+test_compile_errors (__main__.WorkflowTests.test_compile_errors) ... ok
+test_empty_xml (__main__.WorkflowTests.test_empty_xml) ... ok
+test_failed_build (__main__.WorkflowTests.test_failed_build) ... ok
+test_failed_test (__main__.WorkflowTests.test_failed_test) ... ok
+test_incomplete_player (__main__.WorkflowTests.test_incomplete_player) ... ok
+test_missing_editor (__main__.WorkflowTests.test_missing_editor) ... ok
+test_missing_native_png (__main__.WorkflowTests.test_missing_native_png) ... ok
+test_missing_prepare (__main__.WorkflowTests.test_missing_prepare) ... ok
+test_nonwindows_blocks_launch (__main__.WorkflowTests.test_nonwindows_blocks_launch) ... ok
+test_partial_test_inventory (__main__.WorkflowTests.test_partial_test_inventory) ... ok
+test_practice_state_invalid (__main__.WorkflowTests.test_practice_state_invalid) ... ok
+test_scenic_details_missing (__main__.WorkflowTests.test_scenic_details_missing) ... ok
+test_smoke_errors (__main__.WorkflowTests.test_smoke_errors) ... ok
+test_source_tampering (__main__.WorkflowTests.test_source_tampering) ... ok
+test_stale_receipt (__main__.WorkflowTests.test_stale_receipt) ... ok
+test_truncated_native_png (__main__.WorkflowTests.test_truncated_native_png) ... ok
+test_unexpected_unity_source (__main__.WorkflowTests.test_unexpected_unity_source) ... ok
+test_wrong_editor_version (__main__.WorkflowTests.test_wrong_editor_version) ... ok
+test_wrong_test_inventory (__main__.WorkflowTests.test_wrong_test_inventory) ... ok
+test_x86_instead_of_x64 (__main__.WorkflowTests.test_x86_instead_of_x64) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.107s
+
+OK

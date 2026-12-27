@@ -10,8 +10,8 @@ namespace DD40 {
  public sealed class PlayerSmokeProbe:MonoBehaviour {
   public static bool Active {get;private set;}
   [Serializable] sealed class Receipt {
-   public int schema=1,buildings,membranes,ticks,admitted,width,height,colors,errors;
-   public bool initialized,urp,shaders,paused,reset;
+   public int schema=1,buildings,scenicDetails,membranes,ticks,admitted,width,height,colors,errors;
+   public bool initialized,urp,shaders,sky,practice,paused,reset;
    public string runId,unityVersion,graphicsDevice,result,detail;
   }
   static string directory,runId;int errors;string firstError;
@@ -43,11 +43,15 @@ namespace DD40 {
    r.initialized=p&&p.Initialized;
    if(!r.initialized){Finish(r,"Scene startup or model initialization failed.");yield break;}
    r.urp=GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset;
-   r.buildings=p.ScenicBuildings;r.membranes=p.ModelMembranes;
+   r.buildings=p.ScenicBuildings;r.scenicDetails=p.ScenicDetails;r.membranes=p.ModelMembranes;
    var paulo=Resources.Load<Shader>("PauloVertex");var particle=Resources.Load<Shader>("SoftParticle");var lit=Resources.Load<Material>("DD40LitTemplate");
    r.shaders=paulo&&paulo.isSupported&&particle&&particle.isSupported&&lit&&lit.shader.isSupported;
-   if(!r.urp||!r.shaders||r.buildings!=130||r.membranes!=12||!p.PreviewCamera||SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null){Finish(r,"Required pipeline, assets or graphics device missing.");yield break;}
-   p.SetPause(false);p.BeginMission();
+   var sky=Resources.Load<Shader>("GuardianSky");r.sky=sky&&sky.isSupported&&RenderSettings.skybox&&RenderSettings.skybox.shader==sky;
+   if(!r.urp||!r.shaders||!r.sky||r.buildings!=130||r.scenicDetails!=1818||r.membranes!=12||!p.PreviewCamera||SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null){Finish(r,"Required pipeline, assets or graphics device missing.");yield break;}
+   p.SetPause(false);p.ResetArena();
+   bool entered=p.ToggleFreeFlight();yield return new WaitForSecondsRealtime(.35f);
+   r.practice=entered&&p.FreeFlight&&p.Mission.Phase==MissionPhase.Briefing&&p.Mission.Admitted==0&&p.Mission.Score==0&&p.ActiveOrbs==0;
+   if(!r.practice){Finish(r,"Free flight changed mission state.");yield break;}p.BeginMission();if(p.FreeFlight){Finish(r,"Mission did not leave free-flight mode.");yield break;}
    end=Time.realtimeSinceStartup+12;
    while(Time.realtimeSinceStartup<end&&(p.SimulationTicks<25||p.ActiveOrbs<1))yield return null;
    r.ticks=p.SimulationTicks;r.admitted=p.Mission.Admitted;
@@ -62,7 +66,7 @@ namespace DD40 {
    }catch(Exception e){captureError=e.Message;}finally{if(capture)Destroy(capture);}
    if(captureError!=null||r.width<640||r.height<360||r.colors<16){Finish(r,"Frame capture failed or lacks visual variation: "+captureError);yield break;}
    p.SetPause(true);int ticks=p.SimulationTicks;yield return new WaitForSecondsRealtime(.25f);r.paused=p.IsPaused&&p.SimulationTicks==ticks;
-   p.ResetArena();r.reset=!p.IsPaused&&p.Mission.Phase==MissionPhase.Briefing&&p.SimulationTicks==0&&p.ActiveOrbs==0&&p.ActiveDebris==0;
+   p.ResetArena();r.reset=!p.FreeFlight&&!p.IsPaused&&p.Mission.Phase==MissionPhase.Briefing&&p.SimulationTicks==0&&p.ActiveOrbs==0&&p.ActiveDebris==0;
    Finish(r,r.paused&&r.reset?null:"Pause/reset contract failed.");
   }
  }
