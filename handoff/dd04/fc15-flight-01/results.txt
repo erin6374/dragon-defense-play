@@ -1,0 +1,83 @@
+FC14 integration.24 verified and applied 7 source files
+Source mismatch or already applied. Nothing written.
+Verified 758 package files (64ff12f779271c3e689fc3cfdc5ffec4ed6454df) in extracted package
+baseline {"hz":30,"accel":23.6,"reverseMs":300,"diagonal":27.081,"coast":39.423,"dive":-126,"forward":57.832,"pullout":67.42,"climb":19.486,"eyeTravel":39,"widthChangePct":30.325}
+DD04 {"hz":30,"accel":26.4,"reverseMs":266.667,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+baseline {"hz":60,"accel":23.6,"reverseMs":300,"diagonal":27.081,"coast":39.423,"dive":-126,"forward":57.794,"pullout":66.002,"climb":19.486,"eyeTravel":39,"widthChangePct":30.325}
+DD04 {"hz":60,"accel":26.4,"reverseMs":266.667,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+baseline {"hz":120,"accel":23.6,"reverseMs":300,"diagonal":27.081,"coast":39.423,"dive":-126,"forward":57.622,"pullout":65.174,"climb":19.486,"eyeTravel":39,"widthChangePct":30.325}
+DD04 {"hz":120,"accel":26.4,"reverseMs":258.333,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+PASS collapse-test.mjs
+PASS dd04-controls-test.mjs
+PASS dd04-route-test.mjs
+PASS downtown-destruction-test.mjs
+PASS fc08-gameplay-presentation-test.mjs
+PASS fc10-gameplay-refinement-test.mjs
+PASS fc11-physics-visualization-test.mjs
+PASS fc12-motion-test.mjs
+PASS fc12-visual-debris-test.mjs
+PASS fc13-cinematic-destruction-test.mjs
+PASS fc13-cosmetic-motion-test.mjs
+PASS fc13-director-render-merge-test.mjs
+PASS fc13-evaluation-and-flight-test.mjs
+PASS fc14-center-city-objective-review-test.mjs
+PASS final-chapter-test.mjs
+PASS gem14-cinematic-destruction-test.mjs
+PASS meteor-test.mjs
+PASS streetscape-test.mjs
+PASS vehicle-test.mjs
+rig 30 Hz peak angular rate 14.00 rad/s
+rig 60 Hz peak angular rate 14.00 rad/s
+rig 120 Hz peak angular rate 14.00 rad/s
+PASS input, rig, host shot profiles across 22 waves, radar fire at three depths, support, material selection and render state restoration
+{
+  footprints: 15374,
+  steps: 25236,
+  maxJump: 6.645003617905616,
+  maxOffset: 0.21516061881696052,
+  minZ: -12.47802799368064,
+  maxZ: 73.76396605180256
+}
+FC15 integration.26 verified and applied 7 source files
+Source mismatch or already applied. Nothing written.
+Verified 779 package files (411f76e5bd2244ac5fbd81e3e3898f762c899b52) in extracted package
+baseline {"hz":30,"accel":23.6,"reverseMs":300,"diagonal":27.081,"coast":39.423,"dive":-126,"forward":57.832,"pullout":67.42,"climb":19.486,"eyeTravel":39,"widthChangePct":30.325}
+DD04 {"hz":30,"accel":26.4,"reverseMs":266.667,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+baseline {"hz":60,"accel":23.6,"reverseMs":300,"diagonal":27.081,"coast":39.423,"dive":-126,"forward":57.794,"pullout":66.002,"climb":19.486,"eyeTravel":39,"widthChangePct":30.325}
+DD04 {"hz":60,"accel":26.4,"reverseMs":266.667,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+baseline {"hz":120,"accel":23.6,"reverseMs":300,"diagonal":27.081,"coast":39.423,"dive":-126,"forward":57.622,"pullout":65.174,"climb":19.486,"eyeTravel":39,"widthChangePct":30.325}
+DD04 {"hz":120,"accel":26.4,"reverseMs":258.333,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+PASS collapse-test.mjs
+PASS dd04-controls-test.mjs
+PASS dd04-route-test.mjs
+PASS downtown-destruction-test.mjs
+PASS fc08-gameplay-presentation-test.mjs
+PASS fc10-gameplay-refinement-test.mjs
+PASS fc11-physics-visualization-test.mjs
+PASS fc12-motion-test.mjs
+PASS fc12-visual-debris-test.mjs
+PASS fc13-cinematic-destruction-test.mjs
+PASS fc13-cosmetic-motion-test.mjs
+PASS fc13-director-render-merge-test.mjs
+PASS fc13-evaluation-and-flight-test.mjs
+PASS fc14-center-city-objective-review-test.mjs
+PASS fc15-gameplay-transformation-test.mjs
+PASS fc15-visual-effects-test.mjs
+PASS fc15-visual-playtest-trace-test.mjs
+PASS final-chapter-test.mjs
+PASS gem14-cinematic-destruction-test.mjs
+PASS meteor-test.mjs
+PASS streetscape-test.mjs
+PASS vehicle-test.mjs
+rig 30 Hz peak angular rate 14.00 rad/s
+rig 60 Hz peak angular rate 14.00 rad/s
+rig 120 Hz peak angular rate 14.00 rad/s
+PASS input, rig, host shot profiles across 22 waves, radar fire at three depths, support, material selection and render state restoration
+{
+  footprints: 15374,
+  steps: 25236,
+  maxJump: 6.645003617905616,
+  maxOffset: 0.21516061881696052,
+  minZ: -12.47802799368064,
+  maxZ: 73.76396605180256
+}

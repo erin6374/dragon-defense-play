@@ -1,0 +1,65 @@
+{
+  "patch": "f6a168120c22b8af5e7df3b0679501fd7c7c90fd115004e56046df8ab054a8f4",
+  "targets": {
+    "FC14 integration.24": {
+      "src/dragon/advanced-flight.js": [
+        "f1d8fc0f474bb51a334efcf40791a675a0c775a5ac401f7ff8f1a12cdc241afc",
+        "2863f5eae4eb1c4918229973c7f172de8ebcd80aac278e20cd1bf64839dfb52a"
+      ],
+      "src/dragon/fc15-flight.js": [
+        null,
+        "19b4cd67a6a5b97cf12116343efe1dde53f7db0006b6df0b592c61cb6595f56c"
+      ],
+      "src/dragon/paulo-flight.js": [
+        "d2c635524b087d110338c2c969fab7f15c6c5401dd4c9f21237b8528ce5ddf2f",
+        "ed761b6b614f660fd3fc60bece79c0bf4c60e85961c643179cb5d30efb5f5dff"
+      ],
+      "src/game.js": [
+        "c45537038b2bccbfd9e7c1383078fa14b7602bfa463ad03a793a8b3e54883e28",
+        "99b18e86a0f4cd113d0ec7c4bd65feeeda9615ea56e84c384878ec07e1eb0764"
+      ],
+      "src/input/gamepad.js": [
+        "f0a3803421a4d849036492f0795e95c230e43c76fa5136db36883b6832d63c57",
+        "6f2128e9809c10f53737014112f0ff87ae65e3666c4f45b45e8ff1e4d7a639f1"
+      ],
+      "src/rendering/paulo-firelight.js": [
+        null,
+        "7817e96be86da378ffd0a31d5304f488f592a6ae1b21c34985e2bc344ea48dd5"
+      ],
+      "src/simulation/center-city-flight.js": [
+        "7bcdfdc93e2973227cda2e5c1f88a7019778e63820cae9379fc6fda2f61cb957",
+        "05ac88be090d045f9b313daa0e1dc07f36ddb8aedaac9a226308222b998f2966"
+      ]
+    },
+    "FC15 integration.26": {
+      "src/dragon/advanced-flight.js": [
+        "f1d8fc0f474bb51a334efcf40791a675a0c775a5ac401f7ff8f1a12cdc241afc",
+        "2863f5eae4eb1c4918229973c7f172de8ebcd80aac278e20cd1bf64839dfb52a"
+      ],
+      "src/dragon/fc15-flight.js": [
+        null,
+        "19b4cd67a6a5b97cf12116343efe1dde53f7db0006b6df0b592c61cb6595f56c"
+      ],
+      "src/dragon/paulo-flight.js": [
+        "d2c635524b087d110338c2c969fab7f15c6c5401dd4c9f21237b8528ce5ddf2f",
+        "ed761b6b614f660fd3fc60bece79c0bf4c60e85961c643179cb5d30efb5f5dff"
+      ],
+      "src/game.js": [
+        "d2377e8612db31dc500494de6e01795a9589dceff924174656864db4803d208f",
+        "16d74adaf9b14ff5bfe63829db3fae307f005d5b6a04be2b0f88ccc8f6ca45e0"
+      ],
+      "src/input/gamepad.js": [
+        "f0a3803421a4d849036492f0795e95c230e43c76fa5136db36883b6832d63c57",
+        "6f2128e9809c10f53737014112f0ff87ae65e3666c4f45b45e8ff1e4d7a639f1"
+      ],
+      "src/rendering/paulo-firelight.js": [
+        null,
+        "7817e96be86da378ffd0a31d5304f488f592a6ae1b21c34985e2bc344ea48dd5"
+      ],
+      "src/simulation/center-city-flight.js": [
+        "7bcdfdc93e2973227cda2e5c1f88a7019778e63820cae9379fc6fda2f61cb957",
+        "05ac88be090d045f9b313daa0e1dc07f36ddb8aedaac9a226308222b998f2966"
+      ]
+    }
+  }
+}

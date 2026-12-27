@@ -1,0 +1,576 @@
+diff --git a/src/dragon/advanced-flight.js b/src/dragon/advanced-flight.js
+index ee1dec20b89c105bce09a63a98505fc06791d89e..c34f55a4e48a983b7d4f9775eee84520e1a34828 100644
+--- a/src/dragon/advanced-flight.js
++++ b/src/dragon/advanced-flight.js
+@@ -3,10 +3,10 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const approach=(v,t,k,dt)=>t+(v-t)*Math.exp(-k*dt);
+ const TAU=2*Math.PI;
+ export function createAdvancedFlight(){
+- let skim=0;
++ let skim=0,roll=0;
+  let state,age,phase,down,bankDir,speed,power,armed,launchDir,hoverY,cool,beat;
+  function reset(){
+-  skim=0;state='fly';age=phase=down=bankDir=speed=power=launchDir=hoverY=cool=0;
++  roll=skim=0;state='fly';age=phase=down=bankDir=speed=power=launchDir=hoverY=cool=0;
+   armed=beat=false;
+  }
+  reset();
+@@ -52,7 +52,7 @@ export function createAdvancedFlight(){
+    if(state==='fly'&&rise>0&&move*vx<-19&&ceiling-alt>9&&gap>3){
+     enter('turn');bankDir=move;speed=Math.min(55,Math.abs(vx));armed=false;
+    }
+-   if(state==='stoop'&&throttleY<.55)enter('fly');
++   if(state==='stoop'&&throttleY<.55)enter('pull');
+    if(throttleY>.59&&down>=.15&&gap>7&&state!=='stoop'){enter('stoop');armed=false;}
+    if(hover&&!move&&!rise&&state==='fly'&&gap>.1){
+     enter('hover');phase=0;hoverY=alt;armed=false;
+@@ -65,15 +65,20 @@ export function createAdvancedFlight(){
+     const fall=Math.max(0,-vy);
+     const accel=(115+85*tuck)*(1-.64*(fall/126)**2);
+     y=Math.max(-126,vy-accel*dt);
+-    x=move?approach(vx,move*Math.min(70,35+energy),3,dt):vx*Math.exp(-.42*dt);
++    // Never replace the pilot's reversal or Super Speed with a slower dive target.
++    if(move*vx>=0){
++     const dir=move||Math.sign(vx);
++     const glide=move?approach(vx,dir*Math.min(70,35+energy),3,dt):vx*Math.exp(-.18*dt);
++     if(Math.abs(glide)>Math.abs(x))x=glide;
++    }
+    }else if(state==='pull'){
+     y=approach(vy,rise>0?Math.min(26,12+energy*.42):move?0:-2.6,10.5,dt);
+     // FC10: Convert part of the stoop pullout into horizontal glide carry instead of dumping energy.
+-    const pullCarry=Math.max(0,-vy)*.18;
++    const pullCarry=Math.min(Math.max(0,-vy),Math.max(0,y-vy))*.22;
+     if(move*vx>=0){
+      const dir=move||Math.sign(vx);
+-     const boosted=Math.min(70,Math.abs(vx)+pullCarry*dt*7);
+-     x=dir?dir*boosted*Math.exp(-.14*dt):vx*Math.exp(-.16*dt);
++     const boosted=Math.min(70,Math.abs(vx)+pullCarry);
++     if(dir&&boosted>Math.abs(x))x=dir*Math.max(Math.abs(x),boosted*Math.exp(-.035*dt));
+     }
+     energy=Math.max(0,energy-11.5*dt);
+    }else if(state==='hover'){
+@@ -83,7 +88,7 @@ export function createAdvancedFlight(){
+     y=clamp(approach(vy,1.9*Math.cos(phase)+3*(hoverY-alt),20,dt),-6,6);
+    }else if(rise>0&&gap>8&&alt<ceiling-3){
+     // Add lift without overriding steering or forcing a stall.
+-    y=Math.min(38,y+Math.max(0,Math.abs(vx)-24)*.22);
++    y=Math.min(38,y+Math.max(0,Math.abs(vx)-24)*.22*(-Math.expm1(-9.2*dt)));
+    }
+   }
+   // Follow a braking curve into a level pass. Never force a forward heading.
+@@ -101,12 +106,14 @@ export function createAdvancedFlight(){
+    else{x=vx*Math.exp(-5*dt);y=-Math.min(4.2,1.4+gap*.8);
+     if(age===0)beat=true;}
+   }
++  // Lean into changes of heading, including level turns. Relax over several frames.
++  const braking=move*vx<0;
++  roll=approach(roll,braking?-move*Math.min(.68,Math.abs(vx)/42):0,braking?13:7,dt);
+   if(state!=='fly')armed=false;
+   return {x:clamp(x,-70,70),y:clamp(y,-126,40),energy};
+  }
+  function pose(){
+-  const u=clamp(age/.84,0,1);
+-  return {skim,state,age,beat,phase,bank:state==='turn'?bankDir*1.31*Math.sin(Math.PI*u):0,
++  return {skim,state,age,beat,phase,bank:roll,
+     face:0,
+     flare:state==='flare'?clamp(age*6,0,1):0,
+     coil:state==='coil'?clamp(age/.15,0,1):0};
+@@ -115,7 +122,7 @@ export function createAdvancedFlight(){
+ }
+ export function poseFlight(p,body,rig,facing){
+  const {state,age,phase,bank,flare,coil}=p;
+- if(state==='turn')body.rotation.x=bank;
++ body.rotation.x=clamp(body.rotation.x+bank*.60,-1.15,1.15);
+  if(state==='flare')body.rotation.z+=(facing*1.22-body.rotation.z)*flare;
+  if(state==='stall')body.rotation.z=facing*(.95-1.62*clamp(age/.42,0,1));
+  if(state==='coil')body.rotation.z*=1-coil*.65;
+diff --git a/src/dragon/fc15-flight.js b/src/dragon/fc15-flight.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..383d923254f43911dc03e4659cfd3d1c167d6e76
+--- /dev/null
++++ b/src/dragon/fc15-flight.js
+@@ -0,0 +1,68 @@
++// Distances in world units. Only velocity lead is filtered, never the pilot's
++// position. This avoids a delayed catch-up after stopping or reversing.
++const limit=(x,r)=>Math.max(-r,Math.min(r,x));
++export function createCityView(){
++ let lead=0,lift=0;
++ return {
++  reset(){lead=lift=0;},
++  track({x,y},vx,vy,dt){
++   const a=-Math.expm1(-7*dt);
++   lead+=(limit(vx*.23,15)-lead)*a;
++   lift+=(limit(vy*.10,10)-lift)*a;
++   return {x:x+lead,y:y+6+lift,z:15};
++  }
++ };
++}
++export function visualScale(z){return .91*Math.max(.35,(181-z)/166);}
++
++// Angular interpolation avoids an antipodal deadlock when the stick snaps
++// from right to left. A committed flick should respond within one frame.
++export function steerAim(p,t,dt){
++ const cross=p.x*t.y-p.y*t.x,dot=p.x*t.x+p.y*t.y;
++ const a=-Math.expm1(-Math.min(.05,dt)*(22+30*t.mag));
++ const theta=Math.atan2(p.y,p.x)+Math.atan2(cross,dot)*(dot<-.65&&t.mag>.65?1:a);
++ p.x=Math.cos(theta);p.y=Math.sin(theta);p.mag+=(t.mag-p.mag)*a;
++}
++export function trimThrust(v,prior,axis,cruise,dt){
++ if(!axis||axis*v<=0||Math.abs(axis)>=.94)return v;
++ // Throttle limits new thrust. Banking into a diagonal must not act as a brake.
++ const speed=Math.max(cruise*Math.abs(axis)/.94,Math.sign(v)*prior*Math.exp(-.24*dt));
++ return Math.sign(v)*Math.min(Math.abs(v),speed);
++}
++export function createWingFilter(){
++ const previous=new WeakMap();
++ return (rig,dt)=>{
++  if(!rig)return;
++  const a=-Math.expm1(-34*dt);
++  for(const w of rig.wings)for(const joint of [w.shoulder,w.elbow,w.wrist]){
++   const r=joint.rotation,last=previous.get(joint);
++   if(!last){previous.set(joint,{x:r.x,y:r.y,z:r.z});continue;}
++   for(const axis of ['x','y','z']){
++    const delta=limit((r[axis]-last[axis])*a,14*dt);
++    r[axis]=last[axis]+=delta;
++   }
++  }
++ };
++}
++
++// Keep the eye fixed. Redraw just the rig when GIS geometry hides Paulo.
++export function drawThroughBuildings(renderer,scene,camera,dragon,map,lights){
++ const p=dragon.position,e=camera.position;
++ if(!map||!dragon.visible||p.y>110)return;
++ for(let i=1;i<32;i++){
++  const u=i/32;
++  if(map.isFlightClear(p.x+(e.x-p.x)*u,p.y+(e.y-p.y)*u,p.z+(e.z-p.z)*u))continue;
++  const saved=[],mask=camera.layers.mask,clear=renderer.autoClear,bg=scene.background;
++  function add(o){saved.push([o,o.layers.mask]);o.layers.enable(29);}
++  try{
++   dragon.traverse(add);
++   for(const light of lights)if(light&&!dragon.getObjectById(light.id))add(light);
++   camera.layers.set(29);scene.background=null;renderer.autoClear=false;
++   renderer.clearDepth();renderer.render(scene,camera);
++  }finally{
++   for(const [o,m] of saved)o.layers.mask=m;
++   camera.layers.mask=mask;scene.background=bg;renderer.autoClear=clear;
++  }
++  break;
++ }
++}
+diff --git a/src/dragon/paulo-flight.js b/src/dragon/paulo-flight.js
+index 19792486c36039fc546fb59bd0c9eea924ed0746..fd57403e02dfb2ec386abb5378c19428f2cc2764 100644
+--- a/src/dragon/paulo-flight.js
++++ b/src/dragon/paulo-flight.js
+@@ -7,7 +7,7 @@ const FLIGHT_PROFILES={
+   assisted:{cruise:30,accel:84,reverse:116,coast:1.48,sink:1.35,dive:32,climb:20.5,pullout:5.2},
+   momentum:{cruise:34,accel:50,reverse:82,coast:.68,sink:2.20,dive:36,climb:19,pullout:3.8}
+ };
+-const GUARDIAN_ASSISTED={cruise:36,accel:118,reverse:156,coast:1.62,sink:1.12,dive:45,climb:24,pullout:7.8};
++const GUARDIAN_ASSISTED={cruise:36,accel:132,reverse:162,coast:1.62,sink:1.12,dive:45,climb:24,pullout:7.8};
+ export const GUARDIAN_DIVE_LIMIT=66;
+ export const GUARDIAN_GLIDE_LIMIT=70;
+ 
+@@ -52,9 +52,9 @@ function stepGuardianAssisted(vx,vy,energy,move,rise,boost,burst,height,dt,super
+   const heading=burst||move||(dive&&Math.abs(vx)>6?Math.sign(vx):0);
+   // Velocity-progressive banking reversal: strong initial wing-brake that eases smoothly through zero-crossing.
+   const speedRatio=Math.min(1,Math.abs(vx)/Math.max(1,m.cruise));
+-  const reverseRate=m.reverse*(0.58+0.42*speedRatio);
++  const reverseRate=m.reverse*(0.75+0.25*speedRatio);
+   const rate=burst?265:reverse?reverseRate:heading&&Math.abs(vx)>speed?11.5:m.accel;
+-  const nextX=heading?approach(vx,heading*speed,rate*dt):vx*Math.exp(-(e>3?m.coast*.15:m.coast)*dt);
++  const nextX=heading?approach(vx,heading*speed,rate*dt):vx*Math.exp(-(m.coast*(.21-.11*Math.min(1,e/9)))*dt);
+   return {x:Math.max(-GUARDIAN_GLIDE_LIMIT,Math.min(GUARDIAN_GLIDE_LIMIT,Math.abs(nextX)<.06?0:nextX)),y,energy:e};
+ }
+ 
+diff --git a/src/game.js b/src/game.js
+index cf49054052f54bd6c21cfc44255d22f1ca68944a..6240ae6d73a20a0cab111001017e2a46fbc78415 100644
+--- a/src/game.js
++++ b/src/game.js
+@@ -1,3 +1,5 @@
++import {createFirelight} from './rendering/paulo-firelight.js';
++import {createCityView,visualScale,drawThroughBuildings,steerAim,trimThrust,createWingFilter} from './dragon/fc15-flight.js';
+ import {curbParkingSpecs} from './simulation/curb-parking.js';
+ import {parkingTemplates} from './rendering/parking-templates.js';
+ import {breakup,roofSplit} from './simulation/meteor-mass.js';
+@@ -504,7 +506,7 @@ const orbitalTheater=createOrbitalTheater(scene,camera,visualBank,(x,y,z,p)=>fla
+ if(orbitalTheater?.group)orbitalTheater.group.visible=false;
+ const CENTER_CITY_ENABLED=new URLSearchParams(location.search).get('centerCity')!=='0';
+ let ccObjectiveKey='',ccWave=0,centerCityBooted=false,ccGpuReady=false,ccWarmingUp=false,ccBootTiming=null,ccFirstVisibleRecorded=false;
+-let ccPreloadStarted=false,ccGpuWarmupPromise=null,ccAscentBlend=1.0,ccCamClearY=0.0;
++let ccPreloadStarted=false,ccGpuWarmupPromise=null,ccAscentBlend=1.0;
+ const ccDetachedBroadLights=[];
+ const ccConsistencyStats={
+  submitMs:[],
+@@ -1835,6 +1837,7 @@ const legacyMouthAnchor=new THREE.Object3D();legacyMouthAnchor.position.set(2.98
+ import {supportAt,settleFlight} from './dragon/idle-landing.js';
+ import {createAdvancedFlight,poseFlight} from './dragon/advanced-flight.js';
+ const aerobatics=createAdvancedFlight();
++const cityView=createCityView(),filterWings=createWingFilter();
+ let idleRoof=null,padOnline=false;
+ let dragonLeavingRoof=false,flightPitch=0,dragonVelX=0,dragonVelY=0,flightRoll=0,flightYaw=0,diveEnergy=0,restBlend=1.0,isBoosting=false,lastIntenseRoarElapsed=0,rearUpBlend=0.0,introZoomProgress=1.0,waveClearZoomBlend=0.0;
+ let flightProfileChosen=false;
+@@ -5100,14 +5103,7 @@ function campaignLessonEvidence(){
+ let padHeading=null,padAimTarget=null;
+ function followPadAim(dt=1/60){
+  if(!padHeading)return;
+- if(padAimTarget){
+-  const alpha=1-Math.exp(-Math.min(0.05,Math.max(1/120,dt))*20);
+-  padHeading.x+=(padAimTarget.x-padHeading.x)*alpha;
+-  padHeading.y+=(padAimTarget.y-padHeading.y)*alpha;
+-  padHeading.mag+=(padAimTarget.mag-padHeading.mag)*alpha;
+-  const n=Math.hypot(padHeading.x,padHeading.y);
+-  if(n>1e-4){padHeading.x/=n;padHeading.y/=n;}
+- }
++ if(padAimTarget)steerAim(padHeading,padAimTarget,dt);
+  const reach=0.26+0.32*Math.max(0.2,Math.min(1,padHeading.mag??1));
+  const origin=getBreathMouthWorld(new THREE.Vector3()).project(camera);
+  aimFromScreen(origin.x+reach*padHeading.x/camera.aspect,origin.y-reach*padHeading.y);
+@@ -5134,7 +5130,8 @@ function aimFromScreen(nx,ny){
+  }
+  if(ray.ray.intersectPlane(cityAimPlane(),aimIntersection)){
+   const maxAimX=340+Math.abs(cameraScrollX);
+-  pointer.set(THREE.MathUtils.clamp(aimIntersection.x,-maxAimX,maxAimX),THREE.MathUtils.clamp(aimIntersection.y,-12,(centerCityActive()?CENTER_CITY_CEILING_Y:flightCeiling)+35),centerCityActive()?dragon.position.z:0);
++  if(centerCityActive())pointer.copy(aimIntersection);
++  else pointer.set(THREE.MathUtils.clamp(aimIntersection.x,-maxAimX,maxAimX),THREE.MathUtils.clamp(aimIntersection.y,-12,(centerCityActive()?CENTER_CITY_CEILING_Y:flightCeiling)+35),centerCityActive()?dragon.position.z:0);
+   targetingReticle.position.set(pointer.x,pointer.y,centerCityActive()?pointer.z+1.5:1.5);
+   targetingReticle.visible=active&&!paused;
+  }
+@@ -5331,8 +5328,8 @@ renderer.domElement.addEventListener('pointerdown',e=>{
+  }
+  if(e.button===2){e.preventDefault();gasHolding=true;gasAttack();return;}
+  if(e.button!==0)return;
+- if(!startBreathHold('mouse')){shoot();return;}
+- if(elapsed<fireStreamUntil||elapsed<megaFireBreathUntil||elapsed<rapidFireUntil)shoot();
++ if(elapsed<fireStreamUntil||elapsed<megaFireBreathUntil||elapsed<rapidFireUntil){shoot();return;}
++ if(!startBreathHold('mouse'))shoot();
+ });
+ // Pointer events exclude touch controls; mouseup fallback covers mouse button chords.
+ function syncMouseButtons(e){
+@@ -5529,6 +5526,7 @@ function applyStreetGust(dt,origin,dx,dz,progress,vehicles=cars,people=crowd){
+  return foliageBend;
+ }
+ const playerShotMeshPool=[];
++const styleFlame=createFirelight(THREE);
+ function acquirePlayerShotMesh(mat,coronaMat,coreMat,shotSize,isWet,isMega,isBlue,isStream){
+  let entry=playerShotMeshPool.pop();
+  if(!entry){
+@@ -5538,6 +5536,7 @@ function acquirePlayerShotMesh(mat,coronaMat,coreMat,shotSize,isWet,isMega,isBlu
+   mesh.userData.pooledShot=entry={mesh,sprites:[s1,s2,s3]};
+  }
+  const {mesh,sprites}=entry;
++ mesh.geometry=sharedShotGeometry;
+  mesh.material=mat;
+  mesh.scale.setScalar(shotSize);
+  mesh.rotation.set(0,0,0);
+@@ -5568,10 +5567,10 @@ const isWet=waterDisable>0;
+ const isMega=!isWet&&(elapsed<megaFireBreathUntil);
+ const isStream=!isWet&&!isMega&&(elapsed<fireStreamUntil);
+ const isBlue=!isWet&&!isMega&&!isStream&&(elapsed<blueFireballUntil);
+-if(padHeading)followPadAim();
++
+ const start=getBreathMouthWorld(new THREE.Vector3()),target=pointer.clone();
+ const directional=wave<E08_FINALE_WAVE||(typeof centerCityActive==='function'&&centerCityActive());
+-const dir=directional?shotHeading(start,target,camera.position,facing):target.clone().sub(start).normalize();
++const dir=directional?(padHeading?new THREE.Vector3(padHeading.x,-padHeading.y,0):shotHeading(start,target,camera.position,facing)):target.clone().sub(start).normalize();
+ const forwardSpeed=guardianActive()&&!paved?dir.x*dragonVelX+dir.y*dragonVelY:0;
+ const profile=shotProfile({forwardSpeed,wet:isWet,mega:isMega,stream:isStream,blue:isBlue,rapid:elapsed<rapidFireUntil,easy:easyMode()});
+ cooldown=profile.cooldown;
+@@ -5599,13 +5598,14 @@ dragonFireLight.position.copy(start);
+ dragonFireLight.distance=isMega?32:(isBlue?26:(isStream?24:20));
+ dragonFireLight.intensity=isMega?3.5:(isBlue?2.6:(isStream?2.2:1.8));
+ dragonFireLight.color.setHex(isMega?0xffea70:(isBlue?0x00d4ff:(isStream?0xff6611:0xff7722)));
+-flashAt(start.x,start.y,start.z,isMega?2.2:(isBlue?1.6:(isStream?1.2:1.0)));
++flashAt(start.x,start.y,start.z,isMega?1.3:(isBlue?.88:(isStream?.48:.65)));
+ gameplayPresentation?.onShotFired(start,dir,isWet?'wet':(isMega?'mega':(isStream?'stream':(isBlue?'blue':'standard'))));
+ shake=Math.max(shake,isMega?.20:.08);
+ 
+ scene.add(mesh);
+ const life=shotLifetime(profile,{stream:isStream,mega:isMega,campaignReach:wave<E08_FINALE_WAVE&&patrolCampaign()?campaignBreathReach(readCampaignDifficulty()):null});
+ shots.push({mesh,vel:dir.multiplyScalar(shotSpeed),target,directional,age:0,life:directional?Infinity:life,maxLife:life,baseSize:shotSize,blue:isBlue,mega:isMega,isStream,wet:isWet,damageMult:profile.damage});
++styleFlame(shots.at(-1),elapsed);
+ if(schoolQA)lastDD03Shot={speed:shots.at(-1).vel.length(),damage:profile.damage,cooldown:profile.cooldown,ordinary:profile.ordinary,elapsed};
+ }
+ // Engine-independent gameplay timers; rendered shield is intentionally cosmetic.
+@@ -8980,7 +8980,8 @@ if(active&&!paused){
+  ray.setFromCamera(aimNdc,camera);
+  if(ray.ray.intersectPlane(cityAimPlane(),aimIntersection)){
+   const maxAimX=340+Math.abs(cameraScrollX);
+-  pointer.set(THREE.MathUtils.clamp(aimIntersection.x,-maxAimX,maxAimX),THREE.MathUtils.clamp(aimIntersection.y,-12,(centerCityActive()?CENTER_CITY_CEILING_Y:flightCeiling)+35),centerCityActive()?dragon.position.z:0);
++  if(centerCityActive())pointer.copy(aimIntersection);
++  else pointer.set(THREE.MathUtils.clamp(aimIntersection.x,-maxAimX,maxAimX),THREE.MathUtils.clamp(aimIntersection.y,-12,(centerCityActive()?CENTER_CITY_CEILING_Y:flightCeiling)+35),centerCityActive()?dragon.position.z:0);
+  }
+ }
+ if(targetingReticle){targetingReticle.rotation.z+=dt*1.2;const pulse=1+Math.sin(elapsed*7)*.08;targetingReticle.scale.set(pulse,pulse,pulse);targetingReticle.position.set(pointer.x,pointer.y,centerCityActive()?pointer.z+1.5:1.5);targetingReticle.visible=active&&!paused&&!t01InspectId;}
+@@ -9060,10 +9061,14 @@ if(paved){
+   dragonVelY+=woPhase*wingoverStrength*14*dt;
+  }
+  // Shed burst speed on recovery without locking steering or imposing a stun.
+- if(flightBurst.recovering&&!guardianActive()&&elapsed>=superSpeedUntil)dragonVelX=THREE.MathUtils.clamp(dragonVelX,-38,38);
++ if(flightBurst.recovering&&!guardianActive()&&elapsed>=superSpeedUntil)dragonVelX=THREE.MathUtils.lerp(dragonVelX,THREE.MathUtils.clamp(dragonVelX,-38,38),1-Math.exp(-dt*3));
+ const beforeY=dragon.position.y;
+  if(neutral&&!['vault','pull'].includes(aerobatics.pose().state)){
+   const settle=settleFlight(previousFlightX,priorVertical,beforeY,dt);
++  // Sustain a fast glide, blending into the existing idle descent as airspeed falls.
++  const glide=THREE.MathUtils.smoothstep(Math.abs(previousFlightX),12,42);
++  settle.x=previousFlightX*Math.exp(-dt*(.42-.24*glide));
++  settle.y+=glide*(dragonVelY-settle.y)*.82;
+   dragonVelX=settle.x;dragonVelY=settle.y;
+   if(Math.abs(dragonVelX)<.05)dragonVelX=0;
+   diveEnergy*=Math.exp(-.65*dt);
+@@ -9080,18 +9085,16 @@ if(aerobaticEnabled&&!dashDirection){
+  dragonVelX=out.x;dragonVelY=out.y;diveEnergy=out.energy;
+  // Partial deflection limits powered acceleration while preserving existing glide momentum.
+  if(!isBoosting&&!launchCue.launch&&aerobatics.pose().state!=='vault'){
+-  const trim=(v,prior,axis,cruise)=>{
+-   if(!axis||axis*v<=0||Math.abs(axis)>=.94)return v;
+-   const limit=cruise*Math.abs(axis)/.94;
+-   return Math.sign(v)*Math.min(Math.abs(v),Math.max(limit,Math.sign(v)*prior*Math.exp(-1.6*dt)));
+-  };
+-  dragonVelX=trim(dragonVelX,previousFlightX,stick.x,flightProfile==='classic'?22:36);
++  const radial=Math.min(1,Math.hypot(stick.x,stick.y));
++  const authority=Math.min(1,Math.abs(stick.x)/.6);
++  const axis=stick.x+(Math.sign(stick.x)*radial-stick.x)*authority;
++  dragonVelX=trimThrust(dragonVelX,previousFlightX,axis,flightProfile==='classic'?22:36,dt);
+   // A fully tilted diagonal stick has only 0.707 on its vertical axis.
+   // Use radial travel for a committed dive, retain precision on shallow input.
+   const vertical=Math.abs(stick.y);
+   const blend=Math.min(1,Math.max(0,(vertical-.42)/.25));
+   const diveAxis=rise<0?-(vertical+blend*(Math.hypot(stick.x,stick.y)-vertical)):stick.y;
+-  dragonVelY=trim(dragonVelY,priorVertical,diveAxis,rise<0?46+80*blend:24);
++  dragonVelY=trimThrust(dragonVelY,priorVertical,diveAxis,rise<0?46+80*blend:24,dt);
+  }
+ }
+ const nextFlightX=dragon.position.x+dragonVelX*dt;
+@@ -9174,7 +9177,8 @@ turnTime=Math.max(0,turnTime-dt);
+ const turning=turnTime>0?Math.sin(Math.PI*(turnTime/(wingoverTime>0?0.56:0.26))):0;
+ const BASE_DRAGON_SCALE=1.10; // 10% larger dragon as requested
+ const expLerp=(k)=>1-Math.exp(-dt*k);
+-dragon.scale.x=THREE.MathUtils.lerp(dragon.scale.x,facing*BASE_DRAGON_SCALE,expLerp(15));
++dragon.scale.x=facing*BASE_DRAGON_SCALE;
++if(pauloPreviewRig)pauloPreviewRig.root.scale.setScalar(ccFlight?visualScale(dragon.position.z):.68);
+ dragon.scale.y=THREE.MathUtils.lerp(dragon.scale.y,BASE_DRAGON_SCALE,expLerp(8));
+ dragon.scale.z=BASE_DRAGON_SCALE;
+ if(paved)dragon.scale.x=facing*BASE_DRAGON_SCALE;
+@@ -9190,7 +9194,7 @@ const isStaticFlight=dragonLeavingRoof&&!move&&!rise&&Math.abs(dragonVelX)<1.2&&
+ const shouldRearUp=atBoardEdge||isStaticFlight||!dragonLeavingRoof;
+ rearUpBlend=THREE.MathUtils.lerp(rearUpBlend,shouldRearUp?1.0:0.0,expLerp(5.0));
+ 
+-const targetElevationPitch=(dragonVelY*0.025)*facing+(turning*0.34);
++const targetElevationPitch=THREE.MathUtils.clamp(dragonVelY*.025,-1.20,.88)*facing+(turning*0.34);
+ // Rearing up into standing hover: body pitches upward ~68 degrees
+ const uprightPitch=Math.PI*0.38*(facing||1);
+ const blendedPitch=THREE.MathUtils.lerp(targetElevationPitch,uprightPitch,rearUpBlend);
+@@ -9385,6 +9389,7 @@ if(!idleRoof&&!dragonLeavingRoof&&dragonStun<=0&&(wave!==1||!meteorEncounter||me
+ }
+ if(aerobaticEnabled){
+  poseFlight(aerobaticPose,dragon,pauloPreviewRig,facing);
++ filterWings(pauloPreviewRig,dt);
+  if(!pauloPreviewRig)for(const w of wings){
+   if(aerobaticPose.state==='stoop')w.pivot.rotation.z=w.sign*1.23*(1-aerobaticPose.skim);
+   if(aerobaticPose.state==='hover')w.pivot.rotation.x=w.sign*.85*Math.sin(aerobaticPose.phase);
+@@ -9434,7 +9439,7 @@ for(let i=shots.length-1;i>=0;i--){if(!active)return;const s=shots[i];shotPrevio
+  if(!ordinaryStep)s.life-=dt;
+  if(centerCityActive()){
+   if(!s.hostile&&s.life>0&&!s.wet&&centerCityMap?.testPlayerShot(shotPrevious,s.mesh.position,s.damageMult?28*s.damageMult:28,!!(s.mega||elapsed<megaFireBreathUntil))){s.life=0;score+=250;}
+-  s.mesh.rotation.z+=dt*4;
++  s.mesh.rotation.z+=dt*4;styleFlame(s,elapsed);
+   if(s.life<=0||Math.abs(s.mesh.position.x)>CITY_X_LIMIT+180||s.mesh.position.y>CENTER_CITY_CEILING_Y+125||s.mesh.position.y<CENTER_CITY_FLOOR_Y-12)remove(shots,i);
+   continue;
+  }
+@@ -9445,9 +9450,9 @@ for(let i=shots.length-1;i>=0;i--){if(!active)return;const s=shots[i];shotPrevio
+   s.mesh.scale.setScalar(s.baseSize*expand);
+  }
+  gameplayPresentation?.styleProjectile(s,elapsed);
+- s.mesh.rotation.x+=dt*3.5;
++ s.mesh.rotation.x+=dt*3.5;styleFlame(s,elapsed);
+  if(!s.wet&&performanceLab.isEnabled('particles')){
+-  const emberScale=s.mega?1.85:(s.blue?1.4:(s.isStream?1.2:.95));
++  const emberScale=s.mega?.85:(s.blue?.58:(s.isStream?.47:.42));
+   trailEmberPool.add(s.mesh.position,emberScale);
+   if(Math.random()<0.40)trailSmokePool.add(s.mesh.position,emberScale*1.15);
+  }
+@@ -10098,7 +10103,7 @@ function renderFrame(captureCamera=null,forcedDt=null){if(ccWarmingUp&&!captureC
+  hostMetricTime+=dt;hostMetricFrames++;
+  sessionStats.frames++;sessionStats.frameTimeTotal+=dt;
+  // Ordinary/disabled and inspection routes retain original simulation-before-camera order.
+- const adaptiveFrame=adaptiveCamera.enabled&&!captureCamera&&!t01InspectId&&!subwayCamActive&&!basementCamActive&&!trainingMissions?.isActive()&&!cinematicActive;
++ const adaptiveFrame=!centerCityActive()&&adaptiveCamera.enabled&&!captureCamera&&!t01InspectId&&!subwayCamActive&&!basementCamActive&&!trainingMissions?.isActive()&&!cinematicActive;
+  let simStart=0,simMs=0,step;
+  const advanceFrameSimulation=()=>{
+   simStart=performance.now();const effectiveDt=dt*(freeFlightMode?sandboxTimeScale:1.0);
+@@ -10219,33 +10224,10 @@ function renderFrame(captureCamera=null,forcedDt=null){if(ccWarmingUp&&!captureC
+  lastAdaptivePose=adaptivePose;
+  if(ccRender){
+   if(ccGpuReady&&ccAscentBlend<1)ccAscentBlend=Math.min(1,ccAscentBlend+cameraDt/2.2);
+-  const ascentRem=ccGpuReady?Math.pow(1-ccAscentBlend,2.2):1;
+-  const alt=dragon.position.y;
+-  const low=1-THREE.MathUtils.smoothstep(alt,18,92);
+-  const high=THREE.MathUtils.smoothstep(alt,125,290);
+-  const threatBiasX=centerCityMap?.getColossusState?.()?.active?10:6;
+-  const lookX=THREE.MathUtils.lerp(cameraScrollX*0.55+threatBiasX*(1-low),dragon.position.x,THREE.MathUtils.lerp(0.45,0.85,low));
+-  const heroFocusY=THREE.MathUtils.lerp(82,alt+6,high)-ascentRem*18;
+-  const focusY=THREE.MathUtils.lerp(heroFocusY,alt+10,low);
+-  const focusZ=THREE.MathUtils.lerp(THREE.MathUtils.lerp(-24,dragon.position.z,high*0.45),dragon.position.z,low);
+-  const eyeDistance=166; // Stable wide framing at every playable altitude.
+-  const camOffsetY=THREE.MathUtils.lerp(THREE.MathUtils.lerp(-14,12,high)+ascentRem*28,14,low);
+-  let targetClearY=0;
+-  if(centerCityMap){
+-   const baseY=focusY+camOffsetY;
+-   const eyeZ=focusZ+eyeDistance;
+-   const segClear=(ex,ey,ez)=>{
+-    for(let s=1;s<=7;s++){const u=s/7,px=THREE.MathUtils.lerp(lookX,ex,u),py=THREE.MathUtils.lerp(focusY,ey,u),pz=THREE.MathUtils.lerp(focusZ,ez,u);
+-     if(!centerCityMap.isFlightClear(px,py,pz)||!centerCityMap.isFlightClear(px-4,py,pz)||!centerCityMap.isFlightClear(px+4,py,pz))return false;}
+-    return true;
+-   };
+-   let ty=baseY;
+-   for(let k=0;k<12&&!segClear(lookX,ty,eyeZ);k++)ty+=7.5;
+-   targetClearY=ty-baseY;
+-  }
+-  ccCamClearY=THREE.MathUtils.lerp(ccCamClearY,targetClearY,1-Math.exp(-cameraDt*7.5));
+-  camera.position.set(lookX,focusY+camOffsetY+ccCamClearY,focusZ+eyeDistance);
+-  camera.lookAt(lookX,focusY,focusZ);targetZoom=0.90;
++  const eyeDistance=166;
++  const view=cityView.track(dragon.position,dragonVelX,dragonVelY,cameraDt);
++  camera.position.set(view.x,view.y+23,view.z+eyeDistance);
++  camera.lookAt(view.x,view.y,view.z);targetZoom=0.90;
+  }
+  else if(t01Pose){camera.position.set(...t01Pose.position);camera.lookAt(...t01Pose.target);targetZoom=1;t01Controls?.update(t01Record.id,neighborhood.park13.damageOf(t01Record.id)??0);}
+  else if(subwayView){
+@@ -10263,12 +10245,13 @@ function renderFrame(captureCamera=null,forcedDt=null){if(ccWarmingUp&&!captureC
+ 
+  // Softened, non-disorienting Dutch tilt (clamped to [-0.012, 0.012])
+  const targetDutchTilt=THREE.MathUtils.clamp(-flightRoll*0.008-(dragonVelX*0.0003),-0.012,0.012);
+- if(!subwayView&&!basementCamActive&&!t01Pose)camera.rotation.z+=targetDutchTilt;
++ if(!ccRender&&!subwayView&&!basementCamActive&&!t01Pose)camera.rotation.z+=targetDutchTilt;
+ 
+  const targetFov=ccRender?56:(adaptiveFrame?adaptivePose.fov:streetView.fov);
+  const fovChanged=Math.abs(camera.fov-targetFov)>.001;
+  if(fovChanged)camera.fov=targetFov;
+- const nextZoom=THREE.MathUtils.lerp(camera.zoom,targetZoom,1-Math.exp(-cameraDt*(introZoomProgress<1||waveClearZoomBlend>0.08?3.5:2.5)));
++ if(!ccRender)cityView.reset();
++ const nextZoom=ccRender?targetZoom:THREE.MathUtils.lerp(camera.zoom,targetZoom,1-Math.exp(-cameraDt*(introZoomProgress<1||waveClearZoomBlend>0.08?3.5:2.5)));
+  if(resized||fovChanged||Math.abs(nextZoom-camera.zoom)>.0001){camera.zoom=nextZoom;camera.updateProjectionMatrix();}
+  // Update uses the same camera matrices as the render on adaptive combat frames.
+  if(adaptiveFrame){camera.updateMatrixWorld(true);lastCameraSimPose=adaptivePose.poseId;advanceFrameSimulation();}
+@@ -10355,7 +10338,10 @@ function renderFrame(captureCamera=null,forcedDt=null){if(ccWarmingUp&&!captureC
+   ccDragonRimLight.intensity=0;
+   ccDragonWarmLight.intensity=0;
+  }
+- const submit=()=>renderer.render(scene,renderCamera);
++ const submit=()=>{
++  renderer.render(scene,renderCamera);
++  if(ccRender)drawThroughBuildings(renderer,scene,renderCamera,dragon,centerCityMap,[sun,ambience,moonLight,ccDragonRimLight,ccDragonWarmLight]);
++ };
+  const renderCorridor=()=>{
+   if(!corridorDraw)return submit();
+   const parkedRoots=parkedCars.filter(c=>!c.destroyed).map(c=>c.root);
+diff --git a/src/input/gamepad.js b/src/input/gamepad.js
+index 1de5f26a5fdfcd9e261fd596cae25d8440d6fbcf..920c1d96ad62ce2e7c9eac3cc6718efbce1b6c44 100644
+--- a/src/input/gamepad.js
++++ b/src/input/gamepad.js
+@@ -52,7 +52,8 @@ export function createGamepadInput(input,{onMenu=()=>{},onPress=()=>{},onRelease
+   if(id!==nextId){clear();id=nextId;}
+   const [lx,ly]=shapeAnalogStick(pad.axes?.[0],pad.axes?.[1],{inner:.15,outer:.95,curve:1.28});
+   const aim=shapeAimVector(pad.axes?.[2],pad.axes?.[3],{inner:.13,outer:.95,curve:1.65});
+-  const x=softAxisGate(lx,ly,.11),y=softAxisGate(ly,lx,.11);
++  const x=pad.buttons?.[14]?.pressed||pad.buttons?.[15]?.pressed?0:softAxisGate(lx,ly,.085);
++  const y=pad.buttons?.[12]?.pressed||pad.buttons?.[13]?.pressed?0:softAxisGate(ly,lx,.085);
+   const next=new Set();
+   if(x<0)next.add(ACTIONS.LEFT);if(x>0)next.add(ACTIONS.RIGHT);
+   if(y<0)next.add(ACTIONS.UP);if(y>0)next.add(ACTIONS.DOWN);
+diff --git a/src/rendering/paulo-firelight.js b/src/rendering/paulo-firelight.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..6dca34f12247f3fcc9042e96294734550776ab2f
+--- /dev/null
++++ b/src/rendering/paulo-firelight.js
+@@ -0,0 +1,37 @@
++// Pooled view-plane flame. A hot rounded head feeds a tapering, curling tail.
++// All shots share geometry and four materials. No per-frame texture uploads.
++export function createFirelight(T){
++ const plane=new T.PlaneGeometry(1,1);
++ const materials=[0,1,2,3].map(mode=>new T.ShaderMaterial({
++  transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,
++  uniforms:{clock:{value:0},kind:{value:mode}},
++  vertexShader:`varying vec2 coord;
++  void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
++  fragmentShader:`varying vec2 coord;uniform float clock,kind;
++  void main(){
++   float tail=1.-coord.x;
++   float t=clock*13.-tail*10.;
++   float y=coord.y*2.-1.;
++   y+=tail*(.23*sin(t)+.135*sin(t*1.8+y*6.)+.09*cos(t*2.7-y*5.));
++   float width=sqrt(max(0.,1.-pow(abs(coord.x*2.-1.),2.)))*(.34+.64*coord.x);
++   float heat=1.-abs(y)/(width+.001)-.58*tail;
++   heat+=.13*sin(t+y*11.)+.045*sin(t*2.3-y*21.);
++   float alpha=smoothstep(.02,.28,heat)*smoothstep(0.,.12,tail)*smoothstep(0.,.26,coord.x);
++   vec3 edge=kind>2.5?vec3(.02,.13,.64):vec3(.68,.032,.004);
++   vec3 hot=kind>2.5?vec3(.18,.86,1.):kind>1.5?vec3(1.,.83,.12):vec3(1.,.46,.028);
++   gl_FragColor=vec4(mix(edge,hot,smoothstep(.12,.88,heat)),alpha*(kind==1.?.71:.93));
++   #include <colorspace_fragment>
++  }`
++ }));
++ return function style(shot,time){
++  if(shot.hostile||shot.wet||!shot.mesh.userData.pooledShot)return;
++  const k=shot.mega?2:shot.isStream?1:shot.blue?3:0;
++  const mesh=shot.mesh,mat=materials[k];
++  mat.uniforms.clock.value=time;
++  mesh.geometry=plane;mesh.material=mat;
++  for(const sprite of mesh.userData.pooledShot.sprites)sprite.visible=false;
++  const size=shot.baseSize*(1+.05*Math.sin(17*time+mesh.id));
++  mesh.scale.set(size*(k===1?6:k===2?5:3.6),size*(k===2?2.9:k===1?1.45:2.2),1);
++  mesh.rotation.set(0,0,Math.atan2(shot.vel.y,shot.vel.x));
++ };
++}
+diff --git a/src/simulation/center-city-flight.js b/src/simulation/center-city-flight.js
+index 3c39317e642383fb9c7bad1dfff75c79bdf738d9..871030a1316072b74c531a33664e35cd8feac88f 100644
+--- a/src/simulation/center-city-flight.js
++++ b/src/simulation/center-city-flight.js
+@@ -18,7 +18,7 @@ export function createCityFlightRouter({cell=16,radius=2.5}={}){
+    ranges.push([b.min.z-radius,b.max.z+radius]);
+   }
+   ranges.sort((a,b)=>a[0]-b[0]);const merged=[];
+-  for(const r of ranges){const last=merged.at(-1);if(last&&last[1]>=r[0])last[1]=Math.max(last[1],r[1]);else merged.push(r);}
++  for(const r of ranges){const last=merged.at(-1);if(last&&last[1]+.51>=r[0])last[1]=Math.max(last[1],r[1]);else merged.push(r);}
+   return merged;
+  }
+  const contains=(ranges,z)=>ranges.find(r=>z>=r[0]&&z<=r[1]);
+@@ -28,12 +28,18 @@ export function createCityFlightRouter({cell=16,radius=2.5}={}){
+   return Math.abs(left-preferred)<=Math.abs(right-preferred)?left:right;
+  }
+  function route({x,y,z,vx=0,vy=0,dt=1/60}){
+-  const blend=Math.max(0,Math.min(1,(115-y)/100));const preferred=15-105*blend*blend*(3-2*blend);
++  const preferred=15; // avoid unnecessary altitude-driven lane changes
+   // Look farther ahead when diving or moving fast. Choose a free depth corridor, not a roof snap.
+   const forecast=blocked(x,y,x+vx*.65,y+Math.min(0,vy*.65));
+   const now=blocked(x,y);
+-  const goal=free(forecast,preferred,z);
+-  const safe=free(now,z,goal);
++  let goal=free(forecast,preferred,z);
++  // While a facade separates us from the center lane, follow the open side
++  // of the next block instead of steering back through the current one.
++  for(const [a,b] of now){
++   if(z>b&&goal<a)goal=free(forecast,b+.25,1e4);
++   if(z<a&&goal>b)goal=free(forecast,a-.25,-1e4);
++  }
++  const safe=free(now,z);
+   let next=safe+(goal-safe)*(1-Math.exp(-dt*3.6));
+   // Never travel through a presently occupied depth interval. A last-resort
+   // correction is reserved for sudden overlap after a large/fast vertical step.
+@@ -41,5 +47,15 @@ export function createCityFlightRouter({cell=16,radius=2.5}={}){
+   next=free(now,next,safe);
+   return {z:next,goal,avoiding:Math.abs(goal-preferred)>1||Math.abs(safe-z)>1};
+  }
+- return {add,route,isClear:(x,y,z)=>!contains(blocked(x,y),z),count:()=>count};
++ // Visibility rays call this many times per frame. Avoid sorting and allocating
++ // intervals for point tests. The routing path retains its extra gap margin.
++ function isClear(x,y,z){
++  const col=bins.get(Math.floor(x/cell));
++  if(col)for(const b of col){
++   if(x>=b.min.x-radius&&x<=b.max.x+radius&&y>=b.min.y-radius&&y<=b.max.y+radius&&
++      z>=b.min.z-radius&&z<=b.max.z+radius)return false;
++  }
++  return true;
++ }
++ return {add,route,isClear,count:()=>count};
+ }
