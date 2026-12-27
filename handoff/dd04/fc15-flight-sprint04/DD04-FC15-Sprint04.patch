@@ -1,0 +1,372 @@
+diff --git a/dd04-match.mjs b/dd04-match.mjs
+index c44b68350e68d57cc28fb42e8ad5d8ad6424e6e6..31c7540f6b972e0a0150fc63bc9519e19328b87a 100644
+--- a/dd04-match.mjs
++++ b/dd04-match.mjs
+@@ -15,7 +15,7 @@ async function run(root,hz,patched){
+  const fly=Function('THREE','aerobatics','stepAirFlight','trimThrust','settleFlight','dt','move','rise','stickInput','vx','vy','energy','powered',`
+   const ccFlight=true,flightProfile='assisted',isBoosting=false,dashDirection=0,guardianActive=()=>true,
+   dragon={position:{x:0,y:420}},elapsed=1,superSpeedUntil=powered?2:0,previousFlightX=vx,priorVertical=vy,beforeY=420,
+-  neutral=!move&&!rise,aerobaticEnabled=true,CENTER_CITY_FLIGHT_FLOOR_Y=12.346666666666668,CENTER_CITY_CEILING_Y=680,
++  neutral=!move&&!rise,aerobaticEnabled=true,CENTER_CITY_FLIGHT_FLOOR_Y=15.346666666666668,CENTER_CITY_CEILING_Y=680,
+   gamepad={stick:stickInput},poweredHover=false,facing=1;
+   const launchCue=aerobatics.prepare(dt,{enabled:true,move,rise,facing});
+   let dragonVelX=vx,dragonVelY=vy,diveEnergy=energy;
+diff --git a/dd04-route-test.mjs b/dd04-route-test.mjs
+index cb7652fa5831bdb0919035aeb0fe5557d675652c..64cc548c7fa85597cb15041ab7b1191b336420ef 100644
+--- a/dd04-route-test.mjs
++++ b/dd04-route-test.mjs
+@@ -44,7 +44,7 @@ const destruction=createCenterCityDestruction(T,{cinematicFX:fx});
+ const map=createCenterCityMap({THREE:T,scene,destruction,createPlayableRock:size=>{const m=new T.Mesh(new T.DodecahedronGeometry(size),new T.MeshStandardMaterial());m.userData.testRock=true;return m;}});
+ map.setActive(true);await map.ensureLoaded();
+ import {visualScale,createCityView} from './src/dragon/fc15-flight.js';
+-assert.equal(CENTER_CITY_CEILING_Y,680);assert(Math.abs(CENTER_CITY_FLIGHT_FLOOR_Y-12.346666666666668)<1e-9);
++assert.equal(CENTER_CITY_CEILING_Y,680);assert(Math.abs(CENTER_CITY_FLIGHT_FLOOR_Y-15.346666666666668)<1e-9);
+ const view=createCityView();
+ camera.fov=56;camera.zoom=.9;camera.updateProjectionMatrix();
+ let steps=0,maxJump=0,maxOffset=0,minZ=Infinity,maxZ=-Infinity;
+diff --git a/dd04-sprint03-test.mjs b/dd04-sprint03-test.mjs
+index 87765e56971d428ed27fb587276c6907f50cd8f0..c90486d7c75dd1145674712a9dda49a3d0c66ac5 100644
+--- a/dd04-sprint03-test.mjs
++++ b/dd04-sprint03-test.mjs
+@@ -22,14 +22,14 @@ async function run(root,hz,patched){
+  const fly=Function('THREE','aerobatics','stepAirFlight','trimThrust','settleFlight','dt','move','rise','stickInput','vx','vy','energy','powered','alt',`
+   const ccFlight=true,flightProfile='assisted',isBoosting=false,dashDirection=0,guardianActive=()=>true,
+   dragon={position:{x:0,y:alt}},elapsed=1,superSpeedUntil=powered?2:0,previousFlightX=vx,priorVertical=vy,beforeY=alt,
+-  neutral=!move&&!rise,aerobaticEnabled=true,CENTER_CITY_FLIGHT_FLOOR_Y=12.346666666666668,CENTER_CITY_CEILING_Y=680,
++  neutral=!move&&!rise,aerobaticEnabled=true,CENTER_CITY_FLIGHT_FLOOR_Y=${patched?15.346666666666668:12.346666666666668},CENTER_CITY_CEILING_Y=680,
+   gamepad={stick:stickInput},poweredHover=false,facing=1;
+   const launchCue=aerobatics.prepare(dt,{enabled:true,move,rise,facing});
+   let dragonVelX=vx,dragonVelY=vy,diveEnergy=energy;
+   ${part('const next=stepAirFlight(flightProfile',' if(prevDragonVelY<-13')}
+   ${part(' if(neutral&&!\u005b\u0027vault\u0027','const nextFlightX=')}
+   return [dragonVelX,dragonVelY,diveEnergy];`);
+- const dt=1/hz,floor=12.346666666666668;
++ const dt=1/hz,floor=patched?15.346666666666668:12.346666666666668;
+  function replay(padMode){
+   const input=createInputState(),controller=createGamepadInput(input),pad={connected:true,mapping:'standard',index:0,id:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+   controller.poll([pad]);
+@@ -78,7 +78,7 @@ async function run(root,hz,patched){
+  device.poll([sample]);sample.axes=[.01,-.35,0,0];device.poll([sample]);
+  const drift=control.isDown(ACTIONS.RIGHT);
+  const summary={hz,release:key.release,minY:key.min,flare:key.flare,maxWingAccel:key.acc,maxLeadRate:key.maxShift,maxDelta,drift};
+- console.log(patched?'Sprint03':'integration.27',JSON.stringify(summary,(_,v)=>typeof v==='number'?+v.toFixed(4):v));
++ console.log(patched?'Sprint04':'integration.28',JSON.stringify(summary,(_,v)=>typeof v==='number'?+v.toFixed(4):v));
+  if(hz===60&&process.env.DD04_TRACE)writeFileSync(process.env.DD04_TRACE+(patched?'after':'before')+'.json',JSON.stringify(key.tape));
+  if(patched){
+   for(const test of [key,pad]){
+diff --git a/dd04-sprint04-test.mjs b/dd04-sprint04-test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9f6d3e333b49c5bd6da3b3d86b461abb58a03925
+--- /dev/null
++++ b/dd04-sprint04-test.mjs
+@@ -0,0 +1,133 @@
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import {registerHooks} from 'node:module';
++import * as T from './vendor/three/build/three.module.js';
++import {FINAL_CHAPTER,finalChapterStatus,atmosphericVertical,nearestImpact} from './src/simulation/final-chapter04.js';
++import {E08_CHAPTERS,E08_TOTAL_WAVES,e08PhaseRules} from './src/simulation/e08-campaign-schedule.js';
++import {breakup} from './src/simulation/meteor-mass.js';
++import {createCinematicEffects} from './src/rendering/cinematic-effects.js';
++import {createCenterCityDestruction} from './src/rendering/center-city-destruction.js';
++// Observe accepted bounds so the reference and optimized routers receive
++// the exact same immutable GIS inputs without loading the city twice.
++const bounds=[];
++globalThis.__dd04Bounds=bounds;
++registerHooks({load(url,ctx,next){
++ const mod=next(url,ctx);
++ if(!url.endsWith('/simulation/center-city-flight.js'))return mod;
++ const source=Buffer.from(mod.source).toString().replace('function add(b){','function add(b){globalThis.__dd04Bounds.push(b);');
++ return {...mod,source};
++},resolve(s,c,next){
++ if(s==='three')return next(new URL('./vendor/three/build/three.module.js',import.meta.url).href,c);
++ if(s.startsWith('three/addons/'))return next(new URL('./vendor/three/examples/jsm/'+s.slice(13),import.meta.url).href,c);
++ return next(s,c);
++}});
++const ctx=new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),getImageData:()=>({data:new Uint8ClampedArray(4)})},{get:(o,k)=>o[k]??(()=>{})});
++globalThis.document={createElement:()=>({getContext:()=>ctx}),createElementNS:()=>({getContext:()=>ctx})};
++T.TextureLoader.prototype.load=function(){return new T.Texture()};
++const {GLTFLoader}=await import('./vendor/three/examples/jsm/loaders/GLTFLoader.js');
++GLTFLoader.prototype.loadAsync=function(){const b=readFileSync('./CenterCity/CenterCity.glb');return this.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')};
++globalThis.fetch=async(path)=>({json:async()=>JSON.parse(readFileSync(path,'utf8'))});
++const {createCenterCityMap,CENTER_CITY_FLOOR_Y,CENTER_CITY_FLIGHT_FLOOR_Y,CENTER_CITY_CEILING_Y}=await import('./src/rendering/center-city-map.js');
++assert.equal(E08_TOTAL_WAVES,22);assert.deepEqual(E08_CHAPTERS.slice(0,4).map(c=>[c.start,c.end]),[[1,4],[5,8],[9,12],[13,16]]);
++assert.deepEqual([9,10,11,12].map(w=>e08PhaseRules(w).requiredRescueCount),[1,2,3,4]);
++assert.deepEqual(FINAL_CHAPTER.flatMap(w=>w.sats),[0,1,2,3]);
++for(const c of FINAL_CHAPTER){
++ const g={wave:c.wave,loaded:true,spawned:c.meteors,satellites:0,craft:0,chunks:0,coreDestroyed:true,sectors:0,integrity:100,crushed:false};
++ assert(finalChapterStatus(g).complete);assert(!finalChapterStatus({...g,chunks:1}).complete);assert(!finalChapterStatus({...g,loaded:false}).complete);assert(finalChapterStatus({...g,integrity:0}).failed);
++ if(c.wave===22){assert(!finalChapterStatus({...g,sectors:1}).complete);assert(!finalChapterStatus({...g,coreDestroyed:false}).complete);}
++ else {assert(!finalChapterStatus({...g,spawned:c.meteors-1}).complete);assert(!finalChapterStatus({...g,satellites:1}).complete);}
++}
++let y=300,vy=-120;
++for(let i=0;i<600;i++){({y,vy}=atmosphericVertical(y,vy,1/60,CENTER_CITY_FLIGHT_FLOOR_Y,CENTER_CITY_CEILING_Y));assert(y>=CENTER_CITY_FLIGHT_FLOOR_Y);}
++assert(y<CENTER_CITY_FLIGHT_FLOOR_Y+1);assert.equal(atmosphericVertical(200,-120,1/60,72,435).vy,-120);
++assert.equal(nearestImpact({x:10,z:10},[{node:'a',x:0,z:0},{node:'b',x:11,z:10}],5).node,'b');
++assert.equal(nearestImpact({x:100,z:100},[{x:0,z:0}],5),null);
++let rock={size:14,breaksLeft:5},depth=0;
++while(rock.breaksLeft>0){const split=breakup(rock,{position:{x:0,y:10,z:0},velocity:{x:2,y:-20,z:0}});assert(Math.abs(split.mass-split.live-split.grit)<1e-8);rock=split.children[0];depth++;}
++assert.equal(depth,5);
++const scene=new T.Scene();
++const camera=new T.PerspectiveCamera(60,16/9,.1,6000);
++const tex=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1,T.RGBAFormat);
++const fx=createCinematicEffects(T,scene,camera,{images:{flame:tex,smoke:tex,dust:tex,flash:tex}});
++const destruction=createCenterCityDestruction(T,{cinematicFX:fx});
++const map=createCenterCityMap({THREE:T,scene,destruction,createPlayableRock:size=>{const m=new T.Mesh(new T.DodecahedronGeometry(size),new T.MeshStandardMaterial());m.userData.testRock=true;return m;}});
++map.setActive(true);await map.ensureLoaded();
++import {pathToFileURL} from 'node:url';
++import {resolve} from 'node:path';
++import {createCityView,needsCover} from './src/dragon/fc15-flight.js';
++import {createGamepadInput} from './src/input/gamepad.js';
++import {ACTIONS,createInputState} from './src/input/actions.js';
++import {createAdvancedFlight} from './src/dragon/advanced-flight.js';
++const {createCityFlightRouter}=await import('./src/simulation/center-city-flight.js');
++assert.equal(bounds.length,map.getFlightFootprintCount());
++globalThis.__dd04Bounds=[];
++assert(Math.abs(CENTER_CITY_FLIGHT_FLOOR_Y-15.346666666666668)<1e-9);
++const state=createInputState(),events=[],device=createGamepadInput(state,{onAim:(x,y)=>events.push([x,y]),onPress:a=>events.push(a)});
++const pad={connected:true,mapping:'standard',index:0,id:'Xbox',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
++device.poll([pad]);pad.axes=[.71,.71,1,0];pad.buttons[7].value=.7;device.poll([pad]);
++assert(Array.isArray(events[0])&&events[0][0]>.99&&events.includes(ACTIONS.FIRE));
++const n=events.length;
++for(let i=0;i<180;i++){
++ pad.axes[2]=.14*Math.cos(i);pad.axes[3]=.14*Math.sin(i);device.poll([pad]);
++ assert(state.isDown(ACTIONS.FIRE)&&state.isDown(ACTIONS.DOWN)&&state.isDown(ACTIONS.RIGHT));
++}
++assert.equal(events.length,n);
++pad.axes[2]=-1;device.poll([pad]);assert(events.at(-1)[0]<-.99);
++device.poll([]);assert(!state.isDown(ACTIONS.FIRE));device.poll([pad]);assert(!state.isDown(ACTIONS.FIRE));
++for(const hz of [30,60,120]){
++ const avg=[];
++ for(const duration of [.2,1]){
++  const f=createAdvancedFlight(),dt=1/hz;
++  let vy=0;
++  for(let i=0;i<duration*hz;i++){
++   const controls={move:1,rise:-1,facing:1,enabled:true};
++   f.prepare(dt,controls);
++   vy=f.step(dt,{...controls,x:35,y:vy-1,vx:35,vy,energy:12,alt:350,gap:330,ceiling:680}).y;
++  }
++  f.prepare(dt,{enabled:true,move:1,rise:1,facing:1});
++  avg.push(f.pose().unfurl);
++ }
++ assert(avg[0]<.4&&avg[1]>.9);console.log('pullout blend',hz,avg);
++}
++const samples=[];
++function route(floor,cover){
++ const cam=new T.PerspectiveCamera(56,16/9,.1,6000),view=createCityView(floor);
++ let passes=0,changes=0,prior=false,total=0;
++ for(const dir of [-1,1])for(const h of [0,4,12,22]){
++  let z=15;view.reset();
++  for(let i=0;i<640;i++){
++   const p={x:dir*(i-320),y:floor+h,z};
++   z=p.z=map.routeFlight({...p,vx:dir*60,dt:1/60}).z;
++   assert(map.isFlightClear(p.x,p.y,z));
++   const c=view.track(p,dir*60,0,1/60);cam.position.set(c.x,c.y+23,181);
++   const draw=cover(cam,p,map,1/60);
++   passes+=+draw;changes+=+(prior!==draw);prior=draw;total++;
++   if(floor===CENTER_CITY_FLIGHT_FLOOR_Y)for(let k=1;k<32;k++){
++    const u=k/32;
++    for(const dx of [-4,0,4])samples.push([p.x+dx*(1-u)+(c.x-p.x)*u,p.y+(cam.position.y-p.y)*u,z+(181-z)*u]);
++   }
++  }
++ }
++ return {passes,changes,total};
++}
++const current=route(CENTER_CITY_FLIGHT_FLOOR_Y,needsCover);
++console.log('Sprint04',current);
++if(process.argv[2]){
++ const moduleAt=path=>import(pathToFileURL(resolve(process.argv[2],'src/'+path+'.js')));
++ const old=(await moduleAt('simulation/center-city-flight')).createCityFlightRouter();
++ const prev=(await moduleAt('dragon/fc15-flight')).needsCover;
++ const baseline=route(12.346666666666668,prev);
++ assert(current.passes<baseline.passes);
++ console.log('integration.28',baseline);
++ const fresh=createCityFlightRouter();
++ for(const box of bounds){old.add(box);fresh.add(box);}
++ function measure(router){
++  let hits=0;const start=performance.now();
++  for(const [x,y,z] of samples)if(!router.isClear(x,y,z))hits++;
++  return {hits,ms:performance.now()-start};
++ }
++ for(const [x,y,z] of samples)assert.equal(fresh.isClear(x,y,z),old.isClear(x,y,z));
++ const timings=[[],[]];
++ for(let trial=0;trial<3;trial++)for(const i of trial%2?[1,0]:[0,1])timings[i].push(measure(i?fresh:old).ms);
++ console.log('identical clearance decisions',samples.length,'median CPU ms (previous, current)',timings.map(v=>v.sort((a,b)=>a-b)[1]));
++}
+diff --git a/final-chapter-test.mjs b/final-chapter-test.mjs
+index 50636c2ba60159dc90db2f99b6a64fb9fa672926..17a2c154e4d548c1e3606658baa0aa26c9921b0f 100644
+--- a/final-chapter-test.mjs
++++ b/final-chapter-test.mjs
+@@ -53,7 +53,7 @@ assert(shellBounds.getSize(new T.Vector3()).x>300,'actual rock shell spans the s
+ for(const o of shell) assert(shell.some(other=>other!==o&&other.position.distanceTo(o.position)<58),'no detached width-padding rocks');
+ assert.equal(map.getHeroLandmarks().length,5);
+ assert(CENTER_CITY_CEILING_Y>=650);
+-assert(CENTER_CITY_FLIGHT_FLOOR_Y>12&&CENTER_CITY_FLIGHT_FLOOR_Y<15);
++assert(Math.abs(CENTER_CITY_FLIGHT_FLOOR_Y-(CENTER_CITY_FLOOR_Y+304*.26/3))<1e-9);
+ const celestial=map.root.getObjectByName('CC distant celestial layer');
+ assert.equal(celestial.geometry.attributes.position.count,520);
+ assert(celestial.material.opacity<.5);
+diff --git a/src/dragon/advanced-flight.js b/src/dragon/advanced-flight.js
+index 488e3c472a493e1793a577f005d800e67062f48c..754e2157ff4d643ead26d8568d61362ffee8d03c 100644
+--- a/src/dragon/advanced-flight.js
++++ b/src/dragon/advanced-flight.js
+@@ -3,10 +3,10 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const approach=(v,t,k,dt)=>t+(v-t)*Math.exp(-k*dt);
+ const TAU=2*Math.PI;
+ export function createAdvancedFlight(){
+- let skim=0,roll=0;
++ let skim=0,roll=0,tuckBlend=0,unfurl=0;
+  let state,age,phase,down,bankDir,speed,power,armed,launchDir,hoverY,cool,beat;
+  function reset(){
+-  roll=skim=0;state='fly';age=phase=down=bankDir=speed=power=launchDir=hoverY=cool=0;
++  roll=skim=tuckBlend=unfurl=0;state='fly';age=phase=down=bankDir=speed=power=launchDir=hoverY=cool=0;
+   armed=beat=false;
+  }
+  reset();
+@@ -113,11 +113,20 @@ export function createAdvancedFlight(){
+   // Lean into changes of heading, including level turns. Relax over several frames.
+   const braking=move*vx<0;
+   roll=approach(roll,braking?-move*Math.min(.68,Math.abs(vx)/42):0,braking?13:7,dt);
++  // A shallow stick dip should not trigger a full pullout pose. Carry the
++  // achieved tuck across release and ease out the wing tips after the arms.
++  if(state==='stoop'){
++   tuckBlend=approach(tuckBlend,clamp(-y/65,0,1)*(1-skim),15,dt);
++   unfurl=tuckBlend;
++  }else{
++   tuckBlend=approach(tuckBlend,0,14,dt);
++   if(state!=='pull')unfurl=0;
++  }
+   if(state!=='fly')armed=false;
+   return {x:clamp(x,-70,70),y:clamp(y,-126,40),energy};
+  }
+  function pose(){
+-  return {skim,state,age,beat,phase,bank:roll,
++  return {skim,state,age,beat,phase,tuckBlend,unfurl,bank:roll,
+     face:0,
+     flare:state==='flare'?clamp(age*6,0,1):0,
+     coil:state==='coil'?clamp(age/.15,0,1):0};
+@@ -131,21 +140,22 @@ export function poseFlight(p,body,rig,facing){
+  if(state==='stall')body.rotation.z=facing*(.95-1.62*clamp(age/.42,0,1));
+  if(state==='coil')body.rotation.z*=1-coil*.65;
+  if(state==='vault'){const vBlend=clamp(age/.12,0,1);body.rotation.z+=(facing*.84-body.rotation.z)*vBlend;}
+- if(state==='stoop'){const sBlend=clamp(age/.18,0,1);body.rotation.z+=(-facing*1.02-body.rotation.z)*sBlend;}
+- if(state==='pull'){const pBlend=Math.pow(clamp(1-age/.32,0,1),1.35)*(1-p.skim);body.rotation.z+=(-facing*.96-body.rotation.z)*pBlend;}
++ if(state==='stoop'){const sBlend=p.tuckBlend??clamp(age/.18,0,1);body.rotation.z+=(-facing*1.02-body.rotation.z)*sBlend;}
++ if(state==='pull'){const pBlend=Math.pow(clamp(1-age/.32,0,1),1.35)*(1-p.skim)*(p.unfurl??1);body.rotation.z+=(-facing*.96-body.rotation.z)*pBlend;}
+  if(p.skim)body.rotation.z+=(facing*.045-body.rotation.z)*p.skim;
+  if(!rig)return;
+  for(const {shoulder,elbow,wrist,side} of rig.wings){
+   if(state==='stoop'){
+-   const fold=clamp(age*6,0,1)*(1-(p.skim||0));
++   const fold=p.tuckBlend??(clamp(age*6,0,1)*(1-(p.skim||0)));
+    shoulder.rotation.y+=(side*1.15-shoulder.rotation.y)*fold;
+-   elbow.rotation.y=side*fold*.85;wrist.rotation.y=-side*fold*1.1;
++   elbow.rotation.y+=(side*.85-elbow.rotation.y)*fold;
++   wrist.rotation.y+=(-side*1.1-wrist.rotation.y)*fold*fold;
+    shoulder.rotation.x*=1-fold;
+   }else if(flare||state==='pull'||state==='hover'||state==='stall'){
+    // Keep the ongoing stroke underneath the flare. Release from the
+    // shoulder outward, so the wing tip follows the leading edge.
+    const recovery=state==='pull';
+-   const weight=lag=>recovery?clamp((.29+lag-age)/.21,0,1):1;
++   const weight=lag=>recovery?(p.unfurl??1)*clamp((.29+lag-age)/.21,0,1):1;
+    shoulder.rotation.y+=(-side*.12-shoulder.rotation.y)*weight(0);
+    elbow.rotation.y*=1-weight(.025);wrist.rotation.y*=1-weight(.05);
+    const target=side*(state==='hover'?.14+.77*Math.sin(phase):state==='stall'?.48:.84);
+diff --git a/src/dragon/fc15-flight.js b/src/dragon/fc15-flight.js
+index 802753dd6867058f5861049de7898b6187d3cb6c..5cfb342a4bf12477ead425866558ac99f407d039 100644
+--- a/src/dragon/fc15-flight.js
++++ b/src/dragon/fc15-flight.js
+@@ -76,7 +76,7 @@ export function needsCover(camera,p,map,dt){
+   const u=i/32,x=p.x+(e.x-p.x)*u,y=p.y+(e.y-p.y)*u,z=p.z+(e.z-p.z)*u;
+   const width=4*(1-u);
+   if(!map.isFlightClear(x,y,z)||!map.isFlightClear(x-width,y,z)||!map.isFlightClear(x+width,y,z)){
+-   coverTime.set(camera,.10);return true;
++   coverTime.set(camera,.06);return true;
+   }
+  }
+  const left=Math.max(0,(coverTime.get(camera)||0)-dt);
+diff --git a/src/input/gamepad.js b/src/input/gamepad.js
+index 4fc3ba33796182d8be5d9214c98971025b2ccdf2..be7bfb4aa347be8180b070e666cf239da0a4191e 100644
+--- a/src/input/gamepad.js
++++ b/src/input/gamepad.js
+@@ -54,6 +54,7 @@ export function createGamepadInput(input,{onMenu=()=>{},onPress=()=>{},onRelease
+   if(id!==nextId){clear();id=nextId;}
+   const [lx,ly]=shapeAnalogStick(pad.axes?.[0],pad.axes?.[1],{inner:.15,outer:.95,curve:1.28});
+   const aim=shapeAimVector(pad.axes?.[2],pad.axes?.[3],{inner:.13,outer:.95,curve:1.65});
++  const aiming=aim.active&&aim.mag>.012;
+   const x=pad.buttons?.[14]?.pressed||pad.buttons?.[15]?.pressed?0:softAxisGate(lx,ly,.085);
+   const y=pad.buttons?.[12]?.pressed||pad.buttons?.[13]?.pressed?0:softAxisGate(ly,lx,.085);
+   const next=new Set();
+@@ -61,10 +62,12 @@ export function createGamepadInput(input,{onMenu=()=>{},onPress=()=>{},onRelease
+   if(y<0)next.add(ACTIONS.UP);if(y>0)next.add(ACTIONS.DOWN);
+   for(const [i,action] of buttons)if(pad.buttons?.[i]?.pressed||pad.buttons?.[i]?.value>((i===6||i===7)?(held.has(action)?.10:.24):.5))next.add(action);
+   // Require neutral after connect/resume, preventing held triggers firing on resume.
+-  if(!armed){armed=next.size===0&&!aim.active;return true;}
++  if(!armed){armed=next.size===0&&!aiming;return true;}
+   stick.x=pad.buttons?.[14]?.pressed||pad.buttons?.[15]?.pressed?0:x;
+   stick.y=pad.buttons?.[12]?.pressed||pad.buttons?.[13]?.pressed?0:-y;
+-  if(aim.active)onAim(aim.x,aim.y,aim.mag);
++  // Sample the aim before trigger edges. A stick returning to center
++  // should keep the last intentional vector, not magnify sensor noise.
++  if(aiming)onAim(aim.x,aim.y,aim.mag);
+   for(const action of held)if(!next.has(action)){input.release(action,source);onRelease(action);}
+   for(const action of next)if(!held.has(action)){input.press(action,source);onPress(action);}
+   held=next;return true;
+diff --git a/src/rendering/center-city-map.js b/src/rendering/center-city-map.js
+index ef339986104bca1f5e7319f19e3342e2e78d5d0b..a2433361ace2a88905106d10d8ddfddd3fb506a1 100644
+--- a/src/rendering/center-city-map.js
++++ b/src/rendering/center-city-map.js
+@@ -20,7 +20,7 @@ import { createCenterCityPBRBank } from './center-city-materials.js';
+ export const CENTER_CITY_SCALE = 0.26;
+ export const CENTER_CITY_ORIGIN_Y = -14;
+ export const CENTER_CITY_FLOOR_Y = -11; // Scene ground reference, not the player floor.
+-export const CENTER_CITY_FLIGHT_FLOOR_Y = CENTER_CITY_ORIGIN_Y + (304 * CENTER_CITY_SCALE / 3); // One-third of authored skyline height.
++export const CENTER_CITY_FLIGHT_FLOOR_Y = CENTER_CITY_FLOOR_Y + (304 * CENTER_CITY_SCALE / 3); // Measure from playable street grade, not the buried asset pivot.
+ export const CENTER_CITY_CEILING_Y = 680; // Allows Paulo to fly 3+ screens up to satellites, spaceships & Colossus
+ 
+ const HERO_NODE_META = Object.freeze({
+diff --git a/src/simulation/center-city-flight.js b/src/simulation/center-city-flight.js
+index 871030a1316072b74c531a33664e35cd8feac88f..03dc9a691a40504e4826003d4dfeaf4ac1e7e760 100644
+--- a/src/simulation/center-city-flight.js
++++ b/src/simulation/center-city-flight.js
+@@ -2,11 +2,24 @@
+ // conservative GIS footprint envelopes with a predictive look-ahead corridor.
+ export const CITY_X_LIMIT=330;
+ export function createCityFlightRouter({cell=16,radius=2.5}={}){
+- const bins=new Map();let count=0;
++ const bins=new Map(),sight=new Map();let count=0;
++ // Keep the swept X index for routing. A point on a visibility ray only
++ // needs nearby depth cells. Cache each cell's highest expanded roof.
++ const depthCell=cell*2;
++ function indexDepth(i,b){
++  let row=sight.get(i);
++  if(!row){row=new Map();sight.set(i,row);}
++  for(let j=Math.floor((b.min.z-radius)/depthCell);j<=Math.floor((b.max.z+radius)/depthCell);j++){
++   let bucket=row.get(j);
++   if(!bucket){bucket={top:-Infinity,boxes:[]};row.set(j,bucket);}
++   bucket.top=Math.max(bucket.top,b.max.y+radius);
++   bucket.boxes.push(b);
++  }
++ }
+  function add(b){
+-  if(!b||!Number.isFinite(b.min.x)||!Number.isFinite(b.max.z))return;
++  if(!b||![b.min.x,b.min.y,b.min.z,b.max.x,b.max.y,b.max.z].every(Number.isFinite))return;
+   for(let i=Math.floor((b.min.x-radius)/cell);i<=Math.floor((b.max.x+radius)/cell);i++){
+-   if(!bins.has(i))bins.set(i,[]);bins.get(i).push(b);
++   if(!bins.has(i))bins.set(i,[]);bins.get(i).push(b);indexDepth(i,b);
+   } count++;
+  }
+  function blocked(x,y,x2=x,y2=y){
+@@ -50,8 +63,9 @@ export function createCityFlightRouter({cell=16,radius=2.5}={}){
+  // Visibility rays call this many times per frame. Avoid sorting and allocating
+  // intervals for point tests. The routing path retains its extra gap margin.
+  function isClear(x,y,z){
+-  const col=bins.get(Math.floor(x/cell));
+-  if(col)for(const b of col){
++  const bucket=sight.get(Math.floor(x/cell))?.get(Math.floor(z/depthCell));
++  if(!bucket||y>bucket.top)return true;
++  for(const b of bucket.boxes){
+    if(x>=b.min.x-radius&&x<=b.max.x+radius&&y>=b.min.y-radius&&y<=b.max.y+radius&&
+       z>=b.min.z-radius&&z<=b.max.z+radius)return false;
+   }

@@ -1,0 +1,47 @@
+{
+  "patch": "cab579d2366ce96ee6adb5d5af7c73740cd200507771f5fb4a34e1bd1169d7a2",
+  "targets": {
+    "FC15 integration.28": {
+      "dd04-match.mjs": [
+        "3ece7eb5a77193186f27fae43330800756d517b9d4b11a92222b7a194089a1eb",
+        "f8771c0f8b6fb655d7d6ddd2f6d5697eb4388b141deaed35eed839d9464d5b56"
+      ],
+      "dd04-route-test.mjs": [
+        "5441c5e8f80ecc04cd58f8aefea41ca9ec55369550b0d3a06b3bd749882392ea",
+        "2da6ac6dc67f322064e481b95c4771f6d4a37f04260a41e007e0ae49f018797b"
+      ],
+      "dd04-sprint03-test.mjs": [
+        "cb3cbeae455df0707073c60b88f03838d35b4bb44876c3399cb0cef28e0171d8",
+        "98e060c852c57d14f2360f891fcbc34ca3c76d666b19602cbed86fd6882c5bfe"
+      ],
+      "dd04-sprint04-test.mjs": [
+        null,
+        "98f6ae028921b19fffba9daae7a6e94ac25d2fba8edd2b6282e9864df2d44b79"
+      ],
+      "final-chapter-test.mjs": [
+        "5e01e4037809bfd9c7ef5ddb2409b27c3a8ac92e56f0986742165069ad1fd6ca",
+        "ddb302a5df3991d665111b4b7295ae86ebc79e59c64f57fd2d2ad91e5de97c44"
+      ],
+      "src/dragon/advanced-flight.js": [
+        "6f9a41b7823374e178b2f27941b77e9a2f4cd2c33113060d140d9766dbb6f47e",
+        "c601486714b1d2710bcf07af66b6353dad5c227b4f0a22b09f07e70a3f2e7a1a"
+      ],
+      "src/dragon/fc15-flight.js": [
+        "9fafceca6da0af3937b85bf31b811feeebc6de5ad545d63fd2d983d594903be7",
+        "d953e6d0a62442d2daec7d4eb8a4416de4e52c73daab5236c3ab732db269f880"
+      ],
+      "src/input/gamepad.js": [
+        "6c49fe52e481a43c4a61e5360cec11449464ffe0f0244f81f0ba040bcab37c86",
+        "0a250496d75f8bf94ea01e93d958baae40d06e957acb5ab571c3a649ce801907"
+      ],
+      "src/rendering/center-city-map.js": [
+        "d948005c240c27780d191363ecbe3f9fe9c72022402d0c1c80ec77ee340c3582",
+        "61c39367bd17acc7d673c3f7d6453a3c11d27891512f75650de5069f25473799"
+      ],
+      "src/simulation/center-city-flight.js": [
+        "05ac88be090d045f9b313daa0e1dc07f36ddb8aedaac9a226308222b998f2966",
+        "979fc9e5731446b89043516fe7ccab8d45987f8762f95783f73c2ac32c09d0cf"
+      ]
+    }
+  }
+}
