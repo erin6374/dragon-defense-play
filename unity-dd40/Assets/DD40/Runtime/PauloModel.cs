@@ -14,11 +14,13 @@ namespace DD40 {
         [Serializable] class Mat { public float[] color,emission; public float emissionIntensity,roughness,metalness; public bool doubleSided,vertexColors; }
         [Serializable] class Clip { public string name; public float duration; public Sample[] samples; }
         [Serializable] class Sample { public float time; public float[] rotations,translations; }
-        Model data; Transform[] bones; Mesh[] meshes; Material[] materials; float elapsed; string current;
+        Model data; Transform[] bones; Mesh[] meshes; Material[] materials; float elapsed,fireElapsed,fireWeight; bool firing; readonly Dictionary<string,Clip> clips=new Dictionary<string,Clip>();
         Vector3[][] rest,vertices; float phase,intensity; int membraneTick;
         public int MembraneCount => data?.membranes?.Length ?? 0;
         public Transform Mouth { get; private set; }
         public bool Ready { get; private set; }
+        public float AnimationClock=>elapsed;
+        public float FireLayerWeight=>fireWeight;
         static Vector3 V(float[] a,int i=0)=>new Vector3(a[i],a[i+1],a[i+2]);
         static Quaternion Q(float[] a,int i=0)=>new Quaternion(a[i],a[i+1],a[i+2],a[i+3]).normalized;
         public void Initialize(){
@@ -30,6 +32,7 @@ namespace DD40 {
             using(var gzip=new GZipStream(stream,CompressionMode.Decompress))
             using(var reader=new StreamReader(gzip)) data=JsonUtility.FromJson<Model>(reader.ReadToEnd());
             if(data.schema!=1&&data.schema!=2)throw new InvalidOperationException("Unsupported model schema.");
+            foreach(var clip in data.clips)clips.Add(clip.name,clip);
             meshes=new Mesh[data.meshes.Length]; materials=new Material[data.materials.Length];
             for(int i=0;i<meshes.Length;i++){
                 var g=data.meshes[i];var m=new Mesh{name="FC12_mesh_"+i};
@@ -66,19 +69,37 @@ namespace DD40 {
             for(int i=0;i<MembraneCount;i++){var m=meshes[data.membranes[i].mesh];m.MarkDynamic();rest[i]=m.vertices;vertices[i]=(Vector3[])rest[i].Clone();}
             Ready=true;
         }
-        public void Animate(string clip,float dt){
-            if(!Ready)return;var c=Array.Find(data.clips,a=>a.name==clip);if(c==null)return;
-            if(clip!=current){current=clip;elapsed=0;}else elapsed+=dt;
-            float t=Mathf.Repeat(elapsed,c.duration)/c.duration*(c.samples.Length-1);
-            int i=Mathf.Min(c.samples.Length-2,Mathf.FloorToInt(t));float u=t-i;
-            var a=c.samples[i];var b=c.samples[i+1];float mix=1-Mathf.Exp(-dt*14);
+        // Compatibility entry point for the original asset validation.
+        public void Animate(string clip,float dt)=>AnimateFlight(clip=="fire"?"hover":clip,clip=="fire",dt);
+        public void ResetAnimation(){elapsed=fireElapsed=fireWeight=phase=intensity=0;firing=false;membraneTick=0;}
+        static void Samples(Clip c,float time,out Sample a,out Sample b,out float u){
+            float t=Mathf.Repeat(time,c.duration)/c.duration*(c.samples.Length-1);
+            int i=Mathf.Min(c.samples.Length-2,Mathf.FloorToInt(t));u=t-i;a=c.samples[i];b=c.samples[i+1];
+        }
+        public void AnimateFlight(string locomotion,bool fire,float dt){
+            if(!Ready)return;
+            if(!clips.TryGetValue(locomotion,out var c)&&!clips.TryGetValue("glide",out c))return;
+            // Shared clip clock preserves wing phase through changes of locomotion.
+            elapsed+=dt;
+            fireWeight=Mathf.Lerp(fireWeight,fire?1:0,1-Mathf.Exp(-dt*10));
+            if(fire&&!firing)fireElapsed=0;firing=fire;if(fire||fireWeight>.001f)fireElapsed+=dt;
+            Samples(c,elapsed,out var a,out var b,out float u);
+            Sample fa=null,fb=null;float fu=0;
+            if(fireWeight>.001f&&clips.TryGetValue("fire",out var fireClip))Samples(fireClip,fireElapsed,out fa,out fb,out fu);
+            float mix=1-Mathf.Exp(-dt*14);
             for(int k=0;k<bones.Length;k++){
                 var p=Vector3.Lerp(V(a.translations,k*3),V(b.translations,k*3),u);
                 var r=Quaternion.Slerp(Q(a.rotations,k*4),Q(b.rotations,k*4),u);
+                string id=data.anchorIds[k];
+                if(fa!=null&&(id=="neck"||id=="head"||id=="jaw"||id=="mouth")){
+                    var fp=Vector3.Lerp(V(fa.translations,k*3),V(fb.translations,k*3),fu);
+                    var fr=Quaternion.Slerp(Q(fa.rotations,k*4),Q(fb.rotations,k*4),fu);
+                    p=Vector3.Lerp(p,fp,fireWeight);r=Quaternion.Slerp(r,fr,fireWeight);
+                }
                 bones[k].localPosition=Vector3.Lerp(bones[k].localPosition,p,mix);
                 bones[k].localRotation=Quaternion.Slerp(bones[k].localRotation,r,mix);
             }
-            AnimateMembranes(clip,dt);
+            AnimateMembranes(locomotion,dt);
         }
         void AnimateMembranes(string clip,float dt){
             phase+=dt;float target=clip=="glide"?.35f:clip=="dive"?.22f:clip=="climb"?1.12f:clip=="hover"?1.08f:clip=="boost"?.18f:.62f;

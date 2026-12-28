@@ -1,0 +1,15 @@
+PASS FC14 asset schema and rig inventory
+PASS 12 dynamic membrane surfaces
+PASS membrane identity and side
+PASS 8 pose sequences, 37 samples each
+PASS original FC12 asset preserved byte-for-byte
+PASS fictional static scenic building inventory
+PASS 39 modular batches
+PASS 5948 planned façade windows
+PASS positive module dimensions and palette indices
+PASS mission configuration
+PASS valid challenge identifiers and data
+PASS perfect mission data oracle
+PASS all-miss mission data oracle
+PASS mixed mission data oracle
+14 offline contract checks passed. No native execution or visual acceptance.

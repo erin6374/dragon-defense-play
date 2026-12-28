@@ -17,7 +17,7 @@ import zipfile
 import zlib
 
 VERSION = "6000.0.35f1"
-PLAYER = "DD40-GuardianPreview04.exe"
+PLAYER = "DD40-GuardianPreview05.exe"
 PACKAGES = {"urpVersion": "17.0.3", "inputVersion": "1.11.2", "testVersion": "1.4.5"}
 EXPECTED = {
     "EditMode": {
@@ -28,7 +28,9 @@ EXPECTED = {
         "PerfectMission", "MissedMission", "RetryRejectsOldTicket", "CameraAndBankBounded",
         "ModularCityData", "AnimatedMembranesImport")} | {"DD40.PresentationCoreTests." + name for name in (
         "FreeFlightDoesNotAdmitMission", "FreeFlightDoesNotInterruptMission", "NeutralControllerArming",
-        "ControllerTriggerHysteresis", "CameraWidthIndependentOfSpeed", "FacadeGroundOpeningsStayClear", "ArchitectureVariationIsStable")},
+        "ControllerTriggerHysteresis", "CameraWidthIndependentOfSpeed", "FacadeGroundOpeningsStayClear", "ArchitectureVariationIsStable")} | {"DD40.VerticalSliceTests." + name for name in (
+        "MissionOverviewPreservesLedger", "MissionOverviewAcrossStages", "PracticeOnlyRecognizesHeldManeuvers",
+        "LocomotionIndependentOfFire", "LayeredFirePreservesAnimationClock", "PromenadeCoherentChunkInventory")},
     "PlayMode": {"DD40.GuardianPlayTests.InterceptionPauseAndRetry"},
 }
 ASM = {"EditMode": "DD40.EditModeTests", "PlayMode": "DD40.PlayModeTests"}
@@ -57,7 +59,7 @@ def read_json(path):
 def source_manifest(root):
     path = root / "SOURCE-MANIFEST.json"
     m = read_json(path)
-    need(m.get("schema") == 1 and m.get("version") == "0.4.0", "Wrong source manifest")
+    need(m.get("schema") == 1 and m.get("version") == "0.5.0", "Wrong source manifest")
     version_file = root / "ProjectSettings/ProjectVersion.txt"
     need(version_file.is_file() and version_file.read_text(encoding="utf-8-sig").splitlines()[:1] == ["m_EditorVersion: " + VERSION], "Project Unity version is not pinned")
     files = m.get("files", {})
@@ -172,7 +174,7 @@ def verify_smoke(path, run_id):
     need(r.get("schema") == 1 and r.get("runId") == run_id and r.get("unityVersion") == VERSION, "Wrong smoke receipt")
     need(r.get("result") == "passed" and r.get("errors") == 0, "Standalone reported errors: " + str(r.get("detail")))
     need(all(r.get(k) is True for k in ("initialized", "urp", "shaders", "sky", "practice", "paused", "reset")), "Standalone contract incomplete")
-    need(r.get("buildings") == 130 and r.get("scenicDetails") == 1818 and r.get("membranes") == 12 and r.get("ticks", 0) >= 25 and r.get("admitted", 0) >= 1, "Standalone scene/mission inventory mismatch")
+    need(r.get("buildings") == 130 and r.get("scenicDetails") == 1818 and r.get("promenade") == 182 and r.get("totalChallenges") == 27 and r.get("overview") is True and r.get("membranes") == 12 and r.get("ticks", 0) >= 25 and r.get("admitted", 0) >= 1, "Standalone scene/mission inventory mismatch")
     png = path / "smoke.png"
     need(png.is_file(), "Standalone screenshot missing")
     w, hgt = verify_png(png)
@@ -246,7 +248,7 @@ def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_n
         files = {p.relative_to(player_dir).as_posix(): digest(p) for p in sorted(player_dir.rglob("*")) if p.is_file()}
         write_json(player_dir / "PLAYER-CHECKSUMS.json", files)
         suffix = "UNLAUNCHED" if build_only else "SMOKE-PASSED"
-        report["playerArchive"] = make_zip(player_dir, run_dir / f"DD40-GuardianPreview04-Windows-{suffix}.zip")
+        report["playerArchive"] = make_zip(player_dir, run_dir / f"DD40-GuardianPreview05-Windows-{suffix}.zip")
         report["state"] = "built_not_launched" if build_only else "standalone_smoke_passed"
         report["stage"] = "complete"
     except (GateError, OSError, ValueError, KeyError, TypeError) as e:

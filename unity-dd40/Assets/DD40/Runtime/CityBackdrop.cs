@@ -9,7 +9,7 @@ namespace DD40 {
  public sealed class CityBackdrop:MonoBehaviour {
   CityMaterials materials;readonly List<Mesh> owned=new List<Mesh>();Cubemap reflection;Cubemap oldReflection;
   public CityMaterials Palette=>materials;
-  public int Buildings {get;private set;}public int Chunks {get;private set;}public int Windows {get;private set;}public int DetailPieces {get;private set;}
+  public int Buildings {get;private set;}public int Chunks {get;private set;}public int Windows {get;private set;}public int DetailPieces {get;private set;}public int PromenadePieces {get;private set;}
   sealed class Geo {
    public readonly List<Vector3> V=new List<Vector3>(),N=new List<Vector3>();public readonly List<Vector2> U=new List<Vector2>();public readonly List<int> I=new List<int>();
    public void Quad(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Vector3 n,float u,float v){
@@ -39,7 +39,7 @@ namespace DD40 {
    var p=JsonUtility.FromJson<CityLayout>(asset.text);if(p.schema!=1||p.isGeographic||p.buildings==null)throw new InvalidOperationException("CityPlan invalid");
    materials=new CityMaterials();var chunks=new SortedDictionary<int,SortedDictionary<int,Geo>>();
    foreach(var b in p.buildings){if(!chunks.TryGetValue(b.chunk,out var map)){map=new SortedDictionary<int,Geo>();chunks.Add(b.chunk,map);}Build(b,map);Buildings++;}
-   foreach(var pair in chunks){MakeChunk(pair.Key,pair.Value);Chunks++;}
+   foreach(var pair in chunks){if(PromenadeCore.IsFrontChunk(pair.Key))BuildPromenade(pair.Key,pair.Value);MakeChunk(pair.Key,pair.Value);Chunks++;}
    if(DetailPieces>Buildings*24)throw new InvalidOperationException("Scenic detail budget exceeded");
    MakeReflection();
   }
@@ -120,6 +120,26 @@ namespace DD40 {
     Box(CityMaterials.Metal,x+w*.45f,h*.5f,f-.18f,.22f,h,.36f);
     Box(trim,x,h-.34f,f-.18f,w+.28f,.24f,.38f);
    }
+  }
+  // Fictional scenic promenade: continuous paving rhythm, curb, rail lamps and benches.
+  // The original buildings, windows, chunk count and gameplay boundaries are unchanged.
+  void BuildPromenade(int chunk,SortedDictionary<int,Geo> p){
+   float x=PromenadeCore.Center(chunk);int pieces=0;
+   void Piece(int mat,float px,float py,float pz,float sx,float sy,float sz,float tile=2){G(p,mat).Box(px,py,pz,sx,sy,sz,tile);pieces++;}
+   Piece(CityMaterials.TrimStone,x,.10f,18,79.96f,.2f,5.8f,4);
+   Piece(CityMaterials.Stone,x,.15f,15.02f,79.96f,.30f,.34f,3);
+   for(int i=-1;i<=1;i+=2){
+    float lx=x+i*20;
+    Piece(CityMaterials.Stone,lx,.28f,16,.68f,.56f,.68f);
+    Piece(CityMaterials.Metal,lx,2.5f,16,.19f,4.5f,.19f);
+    Piece(CityMaterials.Metal,lx,4.68f,16,.64f,.20f,.64f);
+    Piece(CityMaterials.Gold,lx,4.94f,16,.46f,.38f,.46f);
+    Piece(CityMaterials.Metal,lx,5.20f,16,.67f,.14f,.67f);
+   }
+   Piece(CityMaterials.Stone,x,.44f,19.1f,3.4f,.34f,.95f);
+   Piece(CityMaterials.Door,x,.66f,19.1f,3.3f,.10f,.90f);
+   if(pieces!=PromenadeCore.PiecesPerChunk)throw new InvalidOperationException("Promenade piece inventory mismatch");
+   PromenadePieces+=pieces;
   }
   public static int WindowPane(int seed,int floor,int col,bool glass){unchecked{uint n=(uint)(seed+floor*374761393+col*668265263);n=(n^(n>>13))*1274126177u;n^=n>>16;return n%100<43?CityMaterials.Warm+(int)((n>>8)%3):glass&&(n>>16)%2==0?CityMaterials.Glass:CityMaterials.Dark;}}
   void MakeChunk(int id,SortedDictionary<int,Geo> parts){

@@ -30,7 +30,7 @@ class WorkflowTests(unittest.TestCase):
         (self.root/"ProjectSettings").mkdir();(self.root/"ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: "+a.VERSION+"\n")
         (self.root/"Packages").mkdir();(self.root/"Packages/packages-lock.json").write_text("{}")
         (self.root/"asset.txt").write_text("synthetic fixture")
-        a.write_json(self.root/"SOURCE-MANIFEST.json",{"schema":1,"version":"0.4.0","files":{"asset.txt":a.digest(self.root/"asset.txt")}})
+        a.write_json(self.root/"SOURCE-MANIFEST.json",{"schema":1,"version":"0.5.0","files":{"asset.txt":a.digest(self.root/"asset.txt")}})
         self.unity=self.base/"Fake Unity.exe";self.unity.write_bytes(b"offline fixture - not executable")
         self.calls=[];self.failure=None
     def fake(self,args,cwd,env,timeout):
@@ -58,9 +58,11 @@ class WorkflowTests(unittest.TestCase):
             test_xml(out/(name+".xml"),name,failure=self.failure if name=="EditMode" else None)
         elif name=="standalone":
             self.assertNotIn("-batchmode",argv);self.assertIn("-dd40-smoke",argv)
-            r={"schema":1,"runId":run_id,"unityVersion":a.VERSION,"result":"passed","errors":0,"initialized":True,"urp":True,"shaders":True,"sky":True,"practice":True,"paused":True,"reset":True,"buildings":130,"scenicDetails":1818,"membranes":12,"ticks":30,"admitted":1,"width":1280,"height":720,"colors":48,"graphicsDevice":"SYNTHETIC"}
+            r={"schema":1,"runId":run_id,"unityVersion":a.VERSION,"result":"passed","errors":0,"initialized":True,"urp":True,"shaders":True,"sky":True,"practice":True,"paused":True,"reset":True,"buildings":130,"scenicDetails":1818,"promenade":182,"totalChallenges":27,"overview":True,"membranes":12,"ticks":30,"admitted":1,"width":1280,"height":720,"colors":48,"graphicsDevice":"SYNTHETIC"}
             if self.failure=="smoke_error":r["errors"]=1
             if self.failure=="missing_details":r["scenicDetails"]=0
+            if self.failure=="missing_promenade":r["promenade"]=0
+            if self.failure=="overview_error":r["overview"]=False
             if self.failure=="practice_error":r["practice"]=False
             a.write_json(out/"smoke.json",r)
             if self.failure!="missing_png":
@@ -106,6 +108,8 @@ class WorkflowTests(unittest.TestCase):
     def test_incomplete_player(self):self.fails("incomplete","build")
     def test_smoke_errors(self):self.fails("smoke_error","standalone")
     def test_scenic_details_missing(self):self.fails("missing_details","standalone")
+    def test_promenade_missing(self):self.fails("missing_promenade","standalone")
+    def test_overview_invalid(self):self.fails("overview_error","standalone")
     def test_practice_state_invalid(self):self.fails("practice_error","standalone")
     def test_missing_native_png(self):self.fails("missing_png","standalone")
     def test_truncated_native_png(self):self.fails("truncated_png","standalone")
