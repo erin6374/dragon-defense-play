@@ -1,0 +1,15 @@
+{
+  "patch": "d2c41fc431ea82290ec85fb5f09a41410742ce42c032866289804c95ba903522",
+  "targets": {
+    "FC15 integration.29": {
+      "dd04-aim-acceptance-test.mjs": [
+        null,
+        "a2bd92dd43a3eb89dd28866da122e17d53790d0b09c5c1e5b218734835addd3e"
+      ],
+      "src/game.js": [
+        "0a20ce084aa52ad5f1a5740ffb2af48ec792dbaf2e90ee69e8ea05f6c56e4d8f",
+        "3d21de17341264e7af46d60b3509c1d76eb6488021e8be66ee6b12f2f4e30619"
+      ]
+    }
+  }
+}

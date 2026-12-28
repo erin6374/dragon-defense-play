@@ -1,0 +1,1 @@
+Apply once to a clean integration.29 copy with Python 3 and Git using python apply.py /path/to/copy. In that copy run node dd04-aim-acceptance-test.mjs and node dd04-controls-test.mjs with Node 24. The first two results are before and after with simulated controller input.

@@ -1,0 +1,7 @@
+{ cases: 12, staleAim: 12 }
+{ cases: 12, staleAim: 0 }
+rig 30 Hz peak angular rate 11.67 rad/s
+rig 60 Hz peak angular rate 11.30 rad/s
+rig 120 Hz peak angular rate 10.60 rad/s
+PASS input, rig, host shot profiles across 22 waves, radar fire at three depths, support, material selection and render state restoration
+Verified 807 package files (a94df9895ad3fbf07dfc6d2199bcdc2ffad0d868) in review copy

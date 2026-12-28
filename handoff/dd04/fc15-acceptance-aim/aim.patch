@@ -1,0 +1,85 @@
+diff --git a/dd04-aim-acceptance-test.mjs b/dd04-aim-acceptance-test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5e0875b287a40893b1f725065f4c2a7d01e53dd5
+--- /dev/null
++++ b/dd04-aim-acceptance-test.mjs
+@@ -0,0 +1,43 @@
++// Exercise actual host poll, projection and release callbacks with a virtual pad.
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import * as THREE from './vendor/three/build/three.module.js';
++import {createGamepadInput} from './src/input/gamepad.js';
++import {ACTIONS,createInputState} from './src/input/actions.js';
++import {steerAim} from './src/dragon/fc15-flight.js';
++const host=readFileSync('src/game.js','utf8');
++function part(a,b){
++ const start=host.indexOf(a),end=host.indexOf(b,start);
++ assert(start>=0&&end>start);return host.slice(start,end);
++}
++const make=Function('THREE','input','ACTIONS','createGamepadInput','steerAim',`
++ const camera=new THREE.PerspectiveCamera(56,16/9,.1,6000);
++ camera.position.set(0,0,181);camera.updateMatrixWorld();
++ const getBreathMouthWorld=v=>v.set(0,0,15);
++ const document={hidden:false,hasFocus:()=>true},active=true,cinematicActive=false,canUsePauloManeuvers=()=>true;
++ const gamepadStatus={},activeMouseButtons=0,cancelGasHold=()=>{};
++ const releases=[],pad={index:0,id:'Xbox',mapping:'standard',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
++ const readGamepads=()=>pad.connected?[pad]:[];
++ let padOnline=false,holdOwner=null,aim=null;
++ function startBreathHold(owner){holdOwner=owner}
++ function cancelBreathHold(){holdOwner=null}
++ function aimFromScreen(x,y){aim=[x,y]}
++ function releaseWind(){releases.push(aim);cancelBreathHold()}
++ ${part('let padHeading=null','function aim(e)')}
++ ${part('const gamepad=createGamepadInput(input,',"window.addEventListener('blur',()=>gamepad.clear()")}
++ ${part('function update(dt){\n const padConnected=', ' if(active&&!paused&&!campaignOnboarding.current&&!centerCityActive())')}
++ }
++ return {pad,update,releases};`);
++let errors=0,cases=0;
++for(const hz of [30,60,120])for(const axis of [2,3])for(const sign of [-1,1]){
++ const input=createInputState(),{pad,update,releases}=make(THREE,input,ACTIONS,createGamepadInput,steerAim);
++ const tick=()=>update(1/hz);
++ tick();pad.axes[axis]=sign;pad.buttons[6].value=1;pad.buttons[7].value=1;tick();
++ pad.axes[axis]=-sign;pad.buttons[6].value=0;tick();tick();
++ assert.equal(releases.length,1);assert(input.isDown(ACTIONS.FIRE));
++ if(releases[0][axis-2]*(axis===2?-sign:sign)<=0)errors++;
++ cases++;
++ pad.buttons[6].value=1;tick();pad.connected=false;tick();
++ assert.equal(releases.length,1);assert(!input.isDown(ACTIONS.FIRE));
++}
++console.log({cases,staleAim:errors});assert.equal(errors,0);
+diff --git a/src/game.js b/src/game.js
+index c1d42099ef6e72038d5118fd545797b1b3662566..21a78d3eb3fd7d47a96f927e1762687a6369a052 100644
+--- a/src/game.js
++++ b/src/game.js
+@@ -5100,7 +5100,7 @@ function campaignLessonEvidence(){
+   history:campaignOnboarding.history(),camera:'objective',view:lessonCamera.position.toArray(),elapsed,paused};
+ }
+ 
+-let padHeading=null,padAimTarget=null;
++let padHeading=null,padAimTarget=null,padWindReleased=false;
+ function followPadAim(dt=1/60){
+  if(!padHeading)return;
+  if(padAimTarget)steerAim(padHeading,padAimTarget,dt);
+@@ -8904,8 +8904,8 @@ const gamepad=createGamepadInput(input,{
+   if(!padHeading)padHeading={...target};
+  },
+  onPress:action=>{if(action==='call-block')activateBlock();if(action.startsWith('guardian-'))activateGuardianAbility(action.slice(9));if(action===ACTIONS.DASH)startFlightBurst();if(action===ACTIONS.GAS){gasHolding=true;gasAttack();}if(action===ACTIONS.WIND)startBreathHold('gamepad-wind');},
+- onRelease:action=>{if(action===ACTIONS.GAS&&!input.isDown(ACTIONS.GAS)&&!(activeMouseButtons&2))cancelGasHold();if(action===ACTIONS.WIND&&holdOwner==='gamepad-wind')releaseWind();},
+- onCancel:()=>{padHeading=null;padAimTarget=null;if(holdOwner==='gamepad-wind')cancelBreathHold();if(!input.isDown(ACTIONS.GAS)&&!(activeMouseButtons&2))cancelGasHold();}
++ onRelease:action=>{if(action===ACTIONS.GAS&&!input.isDown(ACTIONS.GAS)&&!(activeMouseButtons&2))cancelGasHold();if(action===ACTIONS.WIND&&holdOwner==='gamepad-wind')padWindReleased=true;},
++ onCancel:()=>{padWindReleased=false;padHeading=null;padAimTarget=null;if(holdOwner==='gamepad-wind')cancelBreathHold();if(!input.isDown(ACTIONS.GAS)&&!(activeMouseButtons&2))cancelGasHold();}
+ });
+ window.addEventListener('blur',()=>gamepad.clear());
+ window.addEventListener('gamepaddisconnected',()=>gamepad.clear());
+@@ -8932,6 +8932,11 @@ function update(dt){
+  gamepadStatus.hidden=!padConnected;
+  padOnline=padConnected;
+  if(padConnected&&padHeading)followPadAim(dt);
++ // Project the current stick sample before resolving LT on this same tick.
++ if(padWindReleased){
++  padWindReleased=false;
++  if(padConnected&&holdOwner==='gamepad-wind')releaseWind();
++ }
+  if(active&&!paused&&!campaignOnboarding.current&&!centerCityActive())pollCampaignLesson();
+  if(campaignOnboarding.current){
+   if(!paused)campaignOnboarding.step(dt);
