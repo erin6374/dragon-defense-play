@@ -1,0 +1,130 @@
+{
+  "kind": "Browser component replay",
+  "viewport": [
+    1260,
+    700
+  ],
+  "randomSeed": 20806,
+  "partialStep": 58,
+  "settledStep": 420,
+  "rubbleSource": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a",
+  "fixtures": [
+    {
+      "ownerId": "1007132",
+      "image": "rowhouse.png",
+      "stages": [
+        {
+          "damage": 0,
+          "draws": 2,
+          "triangles": 970,
+          "exposed": 0,
+          "falling": 0
+        },
+        {
+          "damage": 0.54,
+          "draws": 11,
+          "triangles": 12068,
+          "exposed": 13,
+          "falling": 22
+        },
+        {
+          "damage": 1,
+          "draws": 13,
+          "triangles": 44640,
+          "exposed": 13,
+          "falling": 0
+        }
+      ],
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "errors": [],
+      "rubble": {
+        "owners": 1,
+        "pieces": 41,
+        "capacityPerShape": 1800,
+        "drawCalls": 3,
+        "triangles": 580,
+        "totalStructuralVolume": 283.42,
+        "totalRepresentedVolume": 23.65,
+        "visible": true
+      }
+    },
+    {
+      "ownerId": "1536713",
+      "image": "shop.png",
+      "stages": [
+        {
+          "damage": 0,
+          "draws": 6,
+          "triangles": 5766,
+          "exposed": 0,
+          "falling": 0
+        },
+        {
+          "damage": 0.54,
+          "draws": 15,
+          "triangles": 13946,
+          "exposed": 2,
+          "falling": 11
+        },
+        {
+          "damage": 1,
+          "draws": 16,
+          "triangles": 52618,
+          "exposed": 2,
+          "falling": 0
+        }
+      ],
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "errors": [],
+      "rubble": {
+        "owners": 1,
+        "pieces": 68,
+        "capacityPerShape": 1800,
+        "drawCalls": 3,
+        "triangles": 920,
+        "totalStructuralVolume": 1080.94,
+        "totalRepresentedVolume": 155.35,
+        "visible": true
+      }
+    },
+    {
+      "ownerId": "1051326",
+      "image": "commercial.png",
+      "stages": [
+        {
+          "damage": 0,
+          "draws": 2,
+          "triangles": 3666,
+          "exposed": 0,
+          "falling": 0
+        },
+        {
+          "damage": 0.54,
+          "draws": 8,
+          "triangles": 10742,
+          "exposed": 4,
+          "falling": 15
+        },
+        {
+          "damage": 1,
+          "draws": 10,
+          "triangles": 53514,
+          "exposed": 4,
+          "falling": 0
+        }
+      ],
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "errors": [],
+      "rubble": {
+        "owners": 1,
+        "pieces": 68,
+        "capacityPerShape": 1800,
+        "drawCalls": 3,
+        "triangles": 920,
+        "totalStructuralVolume": 2246.11,
+        "totalRepresentedVolume": 341.04,
+        "visible": true
+      }
+    }
+  ]
+}

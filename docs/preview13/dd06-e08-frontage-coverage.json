@@ -1,0 +1,743 @@
+{
+  "evaluation": "08",
+  "geometryCommit": "4a846d1b93a459359b51e67b69d51b06497159d5",
+  "admissionReference": "de9f1626ecd02a16e2c44c6d28a6b4a15639f79a",
+  "expandedDatasetBlob": "44485d26bc7510e0f26075312eee837de328aaab",
+  "spanGameMetres": {
+    "minX": -460.12,
+    "maxX": 641.88
+  },
+  "counts": {
+    "mappedFrontage": 39,
+    "school": 1,
+    "oppositeCandidates": 46,
+    "oppositeAdmittedByGeographicReplay": 46,
+    "park13Audited": 165
+  },
+  "oppositeCandidateExclusions": [],
+  "paths": {
+    "viewer": {
+      "status": "wired on DD06 successor",
+      "stages": [
+        "glazing or facade damage",
+        "local aperture",
+        "interior reveal",
+        "partial structural loss",
+        "collapse",
+        "settlement",
+        "repair"
+      ]
+    },
+    "school": {
+      "status": "existing school-specific path preserved",
+      "stages": [
+        "component damage",
+        "interior exposure",
+        "structural stages",
+        "collapse",
+        "repair"
+      ]
+    },
+    "opposite": {
+      "status": "admission and adapter verified separately; E08 campaign registration pending",
+      "stages": [
+        "local aperture",
+        "interior reveal",
+        "partial structural loss",
+        "collapse",
+        "settlement",
+        "repair"
+      ]
+    }
+  },
+  "owners": [
+    {
+      "id": "1005656",
+      "side": "mapped",
+      "address": "2101-07 N BROAD ST",
+      "type": "worship",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1005655",
+      "side": "mapped",
+      "address": "2109-21 N BROAD ST",
+      "type": "restaurant",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1000951",
+      "side": "mapped",
+      "address": "2125-29 N BROAD ST",
+      "type": "worship",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1003022",
+      "side": "mapped",
+      "address": "2131 N BROAD ST",
+      "type": "retail",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1001196",
+      "side": "mapped",
+      "address": "2201-03 1/2 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1007131",
+      "side": "mapped",
+      "address": "2201-03 1/2 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1001197",
+      "side": "mapped",
+      "address": "2205 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1007129",
+      "side": "mapped",
+      "address": "2205 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1007130",
+      "side": "mapped",
+      "address": "2207 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "photo-2209",
+      "side": "mapped",
+      "address": "2209–11 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1007134",
+      "side": "mapped",
+      "address": "2217 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1007133",
+      "side": "mapped",
+      "address": "2219 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1003073",
+      "side": "mapped",
+      "address": "2221-25 N BROAD ST",
+      "type": "school-source",
+      "geometry": "Tech Freire source with its existing overlay and component renderer",
+      "interior": "source-matched school layout and existing schematic fallback"
+    },
+    {
+      "id": "1007132",
+      "side": "mapped",
+      "address": "2227 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1003388",
+      "side": "mapped",
+      "address": "2231 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1007135",
+      "side": "mapped",
+      "address": "2231 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1525758",
+      "side": "mapped",
+      "address": "2233 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1547386",
+      "side": "mapped",
+      "address": "2235-37 N BROAD ST",
+      "type": "generic",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1536711",
+      "side": "mapped",
+      "address": "2239 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1508518",
+      "side": "mapped",
+      "address": "2241 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "3000277",
+      "side": "mapped",
+      "address": "2243 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1519830",
+      "side": "mapped",
+      "address": "2245 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1536712",
+      "side": "mapped",
+      "address": "2247 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1531017",
+      "side": "mapped",
+      "address": "2249 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1536713",
+      "side": "mapped",
+      "address": "2251 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1542243",
+      "side": "mapped",
+      "address": "2253 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "3000691",
+      "side": "mapped",
+      "address": "2255 N BROAD ST",
+      "type": "residential",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1050173",
+      "side": "mapped",
+      "address": "2301-03 N BROAD ST",
+      "type": "generic",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1050168",
+      "side": "mapped",
+      "address": "2305-07 N BROAD ST",
+      "type": "generic",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1051326",
+      "side": "mapped",
+      "address": "2309-13 N BROAD ST",
+      "type": "generic",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1050169",
+      "side": "mapped",
+      "address": "2315-17 N BROAD ST",
+      "type": "generic",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1050174",
+      "side": "mapped",
+      "address": "2315-17 N BROAD ST",
+      "type": "generic",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1079074",
+      "side": "mapped",
+      "address": "2315-17 N BROAD ST",
+      "type": "commercial-open",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1079073",
+      "side": "mapped",
+      "address": "2319 N BROAD ST",
+      "type": "commercial-open",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1050167",
+      "side": "mapped",
+      "address": "2321 N BROAD ST",
+      "type": "generic",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1051327",
+      "side": "mapped",
+      "address": "2331 N BROAD ST",
+      "type": "generic",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1009021",
+      "side": "mapped",
+      "address": "2401-11 N BROAD ST",
+      "type": "generic",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1011866",
+      "side": "mapped",
+      "address": "2401-11 N BROAD ST",
+      "type": "commercial-open",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1544523",
+      "side": "mapped",
+      "address": "2413-29 N BROAD ST",
+      "type": "generic",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "1073318",
+      "side": "mapped",
+      "address": "2431-45 N BROAD ST",
+      "type": "retail",
+      "geometry": "Broad Street Viewer",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1003843",
+      "side": "opposite",
+      "address": "2000 N BROAD ST",
+      "type": "residential",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1004027",
+      "side": "opposite",
+      "address": "2002 N BROAD ST",
+      "type": "residential",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1005139",
+      "side": "opposite",
+      "address": "2004 N BROAD ST",
+      "type": "residential",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-2000709",
+      "side": "opposite",
+      "address": "2008 N BROAD ST",
+      "type": "generic",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1007664",
+      "side": "opposite",
+      "address": "2010 N BROAD ST",
+      "type": "residential",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1537115",
+      "side": "opposite",
+      "address": "2012 N BROAD ST",
+      "type": "residential",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1007663",
+      "side": "opposite",
+      "address": "2014 N BROAD ST",
+      "type": "residential",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1003021",
+      "side": "opposite",
+      "address": "2016-18 N BROAD ST",
+      "type": "generic",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1003053",
+      "side": "opposite",
+      "address": "2020 N BROAD ST",
+      "type": "residential",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1001180",
+      "side": "opposite",
+      "address": "2022 N BROAD ST",
+      "type": "residential",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1003486",
+      "side": "opposite",
+      "address": "2024-28 N BROAD ST",
+      "type": "institutional",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1006772",
+      "side": "opposite",
+      "address": "2034-42 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1002635",
+      "side": "opposite",
+      "address": "2112-50 N BROAD ST",
+      "type": "institutional",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1002496",
+      "side": "opposite",
+      "address": "2152-54 N BROAD ST",
+      "type": "residential",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1002634",
+      "side": "opposite",
+      "address": "2152-54 N BROAD ST",
+      "type": "residential",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1002672",
+      "side": "opposite",
+      "address": "2156 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1002660",
+      "side": "opposite",
+      "address": "2158 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1000278",
+      "side": "opposite",
+      "address": "2200 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1000277",
+      "side": "opposite",
+      "address": "2216 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1508752",
+      "side": "opposite",
+      "address": "2218 N BROAD ST",
+      "type": "retail",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1000279",
+      "side": "opposite",
+      "address": "2220 N BROAD ST",
+      "type": "residential",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1000280",
+      "side": "opposite",
+      "address": "2222 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1000286",
+      "side": "opposite",
+      "address": "2224 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1508955",
+      "side": "opposite",
+      "address": "2226 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1007161",
+      "side": "opposite",
+      "address": "2228 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1000365",
+      "side": "opposite",
+      "address": "2230 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1000272",
+      "side": "opposite",
+      "address": "2240-48 N BROAD ST",
+      "type": "assembly",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1519829",
+      "side": "opposite",
+      "address": "2252-54 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1525353",
+      "side": "opposite",
+      "address": "2256 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1531016",
+      "side": "opposite",
+      "address": "2258 N BROAD ST",
+      "type": "residential",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1525354",
+      "side": "opposite",
+      "address": "2260 N BROAD ST",
+      "type": "residential",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1502951",
+      "side": "opposite",
+      "address": "2262 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1050693",
+      "side": "opposite",
+      "address": "2300-02 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1050692",
+      "side": "opposite",
+      "address": "2304 N BROAD ST",
+      "type": "restaurant",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1050694",
+      "side": "opposite",
+      "address": "2304 N BROAD ST",
+      "type": "retail",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1050689",
+      "side": "opposite",
+      "address": "2312 N BROAD ST",
+      "type": "restaurant",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1052301",
+      "side": "opposite",
+      "address": "2314 N BROAD ST",
+      "type": "residential",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1052297",
+      "side": "opposite",
+      "address": "2316-24 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1052298",
+      "side": "opposite",
+      "address": "2316-24 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1052299",
+      "side": "opposite",
+      "address": "2316-24 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1052300",
+      "side": "opposite",
+      "address": "2316-24 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1049231",
+      "side": "opposite",
+      "address": "2332 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1055129",
+      "side": "opposite",
+      "address": "2336 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1078419",
+      "side": "opposite",
+      "address": "2338 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1052296",
+      "side": "opposite",
+      "address": "2342 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    },
+    {
+      "id": "li-1052295",
+      "side": "opposite",
+      "address": "2344-56 N BROAD ST",
+      "type": "mixed-use",
+      "geometry": "admitted expanded district",
+      "interior": "footprint-constrained schematic"
+    }
+  ]
+}

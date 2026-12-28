@@ -10,6 +10,7 @@ export function interiorProfile(b){
  if(/mitten hall|auditorium|theat(er|re)|performance hall|concert hall/.test(name))return {kind:'assembly',stories:1,approximate:true};
  if(id==='1005655'||/mcdonald|restaurant|cafe/.test(name))return {kind:'restaurant',stories:1,approximate:true};
  if(RETAIL_IDS.has(id))return {kind:'retail',stories:1,approximate:true};
+ if(id==='1536713'||/mixed.use/.test(name))return {kind:'mixed-use',stories,approximate:true};
  if(/shops|pharmacy|retail|autozone/.test(name))return {kind:'retail',stories,approximate:true};
  if(/school|academy|college|institutional|university/.test(name)||b.kind==='institutional')return {kind:'institutional',stories,approximate:true};
  if(b.kind==='commercial')return {kind:stories===1?'retail':'mixed-use',stories,approximate:true};

@@ -61,12 +61,23 @@ export function createParcelDamageMask(T,model,bounds,{progressive=false}={}){
   cache.set(original,mat);
   return mat;
  }
- model.traverse(node=>{
-  if(!node.isMesh||!node.material)return;
-  originals.set(node,node.material);
-  const tagged=progressive&&!!node.geometry?.getAttribute?.('parcelGlazing');
-  node.material=Array.isArray(node.material)?node.material.map(mat=>patch(mat,tagged)):patch(node.material,tagged);
- });
+ function unbind(){
+  for(const [node,original] of originals)node.material=original;
+  for(const mat of clones.values())mat.dispose();
+  for(const mat of taggedClones.values())mat.dispose();
+  originals.clear();clones.clear();taggedClones.clear();
+ }
+ function bind(nextModel){
+  if(disposed)return;
+  unbind();
+  nextModel.traverse(node=>{
+   if(!node.isMesh||!node.material)return;
+   originals.set(node,node.material);
+   const tagged=progressive&&!!node.geometry?.getAttribute?.('parcelGlazing');
+   node.material=Array.isArray(node.material)?node.material.map(mat=>patch(mat,tagged)):patch(node.material,tagged);
+  });
+ }
+ bind(model);
  function sample(point){
   if(disposed||!point||![point.x,point.y,point.z].every(Number.isFinite))return 0;
   const u=[(point.x-min.x)/size.x,(point.y-min.y)/size.y,(point.z-min.z)/size.z];
@@ -110,11 +121,8 @@ export function createParcelDamageMask(T,model,bounds,{progressive=false}={}){
   if(changed){strikes++;texture.needsUpdate=true;textureUpdates++;}else unchangedStamps++;
   return changed;
  }
- return {stamp,sample,openedMasonry:()=>openedMasonry,strikes:()=>strikes,stats:()=>({strikes,unchangedStamps,textureUpdates,textureBytes:data.byteLength}),byteLength:data.byteLength,dispose(){
+ return {stamp,sample,bind,unbind,openedMasonry:()=>openedMasonry,strikes:()=>strikes,stats:()=>({strikes,unchangedStamps,textureUpdates,textureBytes:data.byteLength}),byteLength:data.byteLength,dispose(){
   if(disposed)return;disposed=true;
-  for(const [node,original] of originals)node.material=original;
-  for(const mat of clones.values())mat.dispose();
-  for(const mat of taggedClones.values())mat.dispose();
-  texture.dispose();originals.clear();clones.clear();taggedClones.clear();
+  unbind();texture.dispose();
  }};
 }

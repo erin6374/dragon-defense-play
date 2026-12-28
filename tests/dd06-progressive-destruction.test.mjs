@@ -38,6 +38,13 @@ test('glazing threshold precedes masonry and repeated hits open only the struck 
  assert.equal(a.openedMasonry(), true);
  assert.equal(a.sample(new THREE.Vector3(7.5, 3, .1)), 0);
  assert.equal(b.sample(hit), 0);
+ const marks=a.stats().textureUpdates;
+ a.unbind();
+ assert.equal(wall.material,shell);
+ a.bind(model);
+ assert.notEqual(wall.material,shell);
+ assert.ok(a.sample(hit)>PARCEL_MASONRY_OPEN);
+ assert.equal(a.stats().textureUpdates,marks);
  a.dispose();
  assert.equal(wall.material, shell);
  assert.equal(pane.material, glass);

@@ -124,6 +124,26 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
    b.hideIntactGeometry=true;
    b.exposedInteriorParts=new Set();
    const thick=.24;
+   // Fit a bounded set of floor bays once per footprint. A tapered or
+   // recessed parcel can retain smaller bays where the full cell won't fit.
+   const floorBays=[];
+   const columns=Math.min(5,Math.max(2,Math.ceil(b.w/4)));
+   const rows=Math.min(6,Math.max(2,Math.ceil(b.d/4)));
+   const width=b.w/columns,depth=b.d/rows;
+   for(let ix=0;ix<columns;ix++)for(let iz=0;iz<rows;iz++){
+    const x=b.x+(ix-(columns-1)/2)*width,z=b.z+(iz-(rows-1)/2)*depth;
+    const candidates=[
+     [x,z,.98],[x,z,.78],[x,z,.56],
+     [x-width*.23,z-depth*.23,.50],[x-width*.23,z+depth*.23,.50],
+     [x+width*.23,z-depth*.23,.50],[x+width*.23,z+depth*.23,.50]
+    ];
+    for(const [cx,cz,scale] of candidates){
+     const w=width*scale,d=depth*scale;
+     if(!containsParcel(b,cx,cz)||!interiorFitsParcel(b,{original:{position:{x:cx,z:cz},size:{x:w,z:d}}}))continue;
+     floorBays.push({x:cx,z:cz,w,d});
+     break;
+    }
+   }
    addPart(b,'foundation','concrete',b.x,.07,b.z,b.w,.14,b.d);
    for(let floor=0;floor<b.stories;floor++){
     const y=floor*b.floorHeight;
@@ -145,15 +165,10 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
     }
     // Narrow floor sections follow irregular wings, cutouts and courtyards.
     // A hole can remove one section while adjacent supported slabs remain.
-    const columns=Math.min(5,Math.max(2,Math.ceil(b.w/4)));
-    const rows=Math.min(6,Math.max(2,Math.ceil(b.d/4)));
-    const width=b.w/columns,depth=b.d/rows;
-    for(let ix=0;ix<columns;ix++)for(let iz=0;iz<rows;iz++){
-     const x=b.x+(ix-(columns-1)/2)*width,z=b.z+(iz-(rows-1)/2)*depth;
-     const candidate={original:{position:{x,y,z},size:{x:width*.98,y:thick,z:depth*.98}}};
-     if(interiorFitsParcel(b,candidate))addPart(b,'slab',
-      b.interiorProfile.kind==='residential'&&floor?'wood':'concrete',
-      x,y+.12,z,width*.98,thick,depth*.98,floor);
+    for(const bay of floorBays){
+     const timber=['residential','mixed-use','residence-hall'].includes(b.interiorProfile.kind)&&floor>0;
+     const slab=addPart(b,'slab',timber?'wood':'concrete',bay.x,y+.12,bay.z,bay.w,thick,bay.d,floor);
+     slab.interiorFits=true;
     }
    }
    for(const side of [-1,1])addPart(b,'roof','roof',b.x+side*b.w*.25,b.h,b.z,b.w*.48,thick,b.d*.96,b.stories-1);
@@ -365,7 +380,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
  function finalize(){
   for(const p of parts){const key=p.building.layer+':'+p.mat;if(!buckets.has(key))buckets.set(key,{parts:[],material:materials[p.mat],group:groups[p.building.layer]});const bucket=buckets.get(key);p.bucket=bucket;p.index=bucket.parts.length;bucket.parts.push(p)}
   for(const bucket of buckets.values()){const mesh=new THREE.InstancedMesh(cube,bucket.material,bucket.parts.length);mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.name='physical-components';mesh.visible=bucket.parts.some(p=>!p.building.viewerParcel);bucket.mesh=mesh;const bm=bucket.material.clone();bm.color?.multiplyScalar(.75);if(bm.emissive)bm.emissiveIntensity=0;const broken=new THREE.InstancedMesh(brokenGeometry,bm,bucket.parts.length);broken.frustumCulled=false;broken.instanceMatrix.setUsage(THREE.DynamicDrawUsage);bucket.broken=broken;broken.visible=false;bucket.group.add(mesh,broken);if(!bucket.material.transparent){bucket.intactSlots=createDenseStructuralSlots(mesh,bucket.parts.length,white);bucket.brokenSlots=createDenseStructuralSlots(broken,bucket.parts.length,white);}else{for(let i=0;i<bucket.parts.length;i++){broken.setMatrixAt(i,zero);broken.setColorAt(i,white);mesh.setColorAt(i,white);}}for(const p of bucket.parts)write(p);if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.instanceMatrix.needsUpdate=true}
-  for(const b of buildings){if(b.viewerParcel)for(const p of b.parts)if(['slab','column','partition','furniture'].includes(p.type))p.interiorFits=interiorFitsParcel(b,p);b.columns=b.parts.filter(p=>p.type==='column');const byFloor=Array.from({length:b.stories},()=>[]);for(const c of b.columns)(byFloor[c.floor]??=[]).push(c);for(const p of b.parts)p.supports=nearestSupports(p,byFloor);b.slabsByFloor=Array.from({length:b.stories},()=>[]);b.sectionsByFloor=Array.from({length:b.stories},()=>[]);for(const p of b.slabs)(b.slabsByFloor[p.floor]??=[]).push(p);for(const p of b.sections)(b.sectionsByFloor[p.floor]??=[]).push(p);impactIndexes.set(b,createStructuralImpactIndex(b.parts));}
+  for(const b of buildings){if(b.viewerParcel)for(const p of b.parts)if(p.interiorFits===undefined&&['slab','column','partition','furniture'].includes(p.type))p.interiorFits=interiorFitsParcel(b,p);b.columns=b.parts.filter(p=>p.type==='column');const byFloor=Array.from({length:b.stories},()=>[]);for(const c of b.columns)(byFloor[c.floor]??=[]).push(c);for(const p of b.parts)p.supports=nearestSupports(p,byFloor);b.slabsByFloor=Array.from({length:b.stories},()=>[]);b.sectionsByFloor=Array.from({length:b.stories},()=>[]);for(const p of b.slabs)(b.slabsByFloor[p.floor]??=[]).push(p);for(const p of b.sections)(b.sectionsByFloor[p.floor]??=[]).push(p);impactIndexes.set(b,createStructuralImpactIndex(b.parts));}
   finalized=true;
  }
  function write(p,track=true){
@@ -420,7 +435,7 @@ export function createStructuralCity(THREE,scene,bank,{sparsePresentationRestore
   const min=Math.max(0,Math.floor((point.y-r)/b.floorHeight));
   const max=Math.min(b.stories-1,Math.floor((point.y+r)/b.floorHeight));
   let added=0;
-  const reach=Math.min(7,Math.max(3,radius*1.1));
+  const reach=Math.min(8,Math.max(3.5,radius*1.35));
   for(const p of b.parts){
    if(p.floor<min||p.floor>max||p.state!=='attached'||!p.interiorFits||exposed.has(p)||
     !['slab','column','partition','furniture'].includes(p.type)||

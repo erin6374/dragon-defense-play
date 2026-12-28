@@ -4,7 +4,7 @@ import {createPark13Rubble} from './park13-rubble.js';
 import {createT01Rubble,T01_BAYS,isT01Art,t01RuinProfile,t01RuinHeight,t01RuinCeiling} from './t01-destruction-kit.js';
 import {buildPark13Breach,createPark13BreachTracer} from './park13-breach.js';
 import {renderPark13Record} from '../../broad-street/park13-integration/park13-background.mjs';
-import {VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z} from '../simulation/viewer-parcels.js';
+import {touchesParcel,VIEWER_TO_GAME_X,VIEWER_TO_GAME_Z} from '../simulation/viewer-parcels.js';
 import {roads as districtRoads} from '../../broad-street/district.js';
 import {collapseAtIntegrity} from '../simulation/legacy-building-damage.js';
 export const SOURCE_COMMIT='8c101b70d6771ac50a0a9f7dc70af6696ff94f9e';
@@ -538,9 +538,12 @@ export function createPark13Expansion(T,data,{onOwnerCommitted=null,t01Destructi
  function inside(r,x,z){let hit=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [a,b]=r[i],[c,e]=r[j];if((b>z)!==(e>z)&&x<(c-a)*(z-b)/(e-b)+a)hit=!hit;}return hit;}
  function targetAt(x,z){if(!Number.isFinite(x)||!Number.isFinite(z))return null;const lx=x-VIEWER_TO_GAME_X,lz=z-VIEWER_TO_GAME_Z;for(const o of owners.values()){if(o.damage>=1)continue;const r=o.record;if(r.polys.some(p=>inside(p[0],lx,lz)&&!p.slice(1).some(h=>inside(h,lx,lz))))return {id:o.id,x,z,y:o.collision.h,damage:o.damage};}return null;}
  function strikeTarget(id,strength,point=null,physicalBudget=null){const o=owners.get(id);if(!o||!Number.isFinite(strength)||strength<=0||o.damage>=1)return false;
+  // Swept triangle contacts may land on authored relief beyond the GIS
+  // edge. Allow that tolerance without redirecting to another owner.
+  if(point&&(![point.x,point.y,point.z].every(Number.isFinite)||!touchesParcel(o.collision,point.x,point.z,.35)))return false;
   const budget=Math.min(1-o.damage,physicalBudget??Math.min(.15,strength*.15));
   if(!Number.isFinite(budget)||budget<=0)return false;
-  if(point&&[point.x,point.y,point.z].every(Number.isFinite)){
+  if(point){
    const site={x:point.x-VIEWER_TO_GAME_X,y:Math.max(0,Math.min(o.record.height,point.y)),z:point.z-VIEWER_TO_GAME_Z,radius:Math.max(2.5,Math.min(9,Math.max(o.collision.w,o.collision.d)*.32)),budget};
    const prior=!o.t01&&o.impacts.find(p=>Math.hypot(p.x-site.x,p.y-site.y,p.z-site.z)<=.65);
    if(prior)prior.budget=Math.min(.8,prior.budget+budget);
@@ -548,7 +551,7 @@ export function createPark13Expansion(T,data,{onOwnerCommitted=null,t01Destructi
    if(o.impacts.length>32)o.impacts.shift();
   }
   const applied=setDamage(id,o.damage+budget);
-  if(applied&&point&&[point.x,point.y,point.z].every(Number.isFinite))fragments.spawn(point.x-VIEWER_TO_GAME_X,Math.max(.3,Math.min(o.record.height,point.y)),point.z-VIEWER_TO_GAME_Z,budget,o.volumes[0]?.color??0x95745c,id);
+  if(applied&&point)fragments.spawn(point.x-VIEWER_TO_GAME_X,Math.max(.3,Math.min(o.record.height,point.y)),point.z-VIEWER_TO_GAME_Z,budget,o.volumes[0]?.color??0x95745c,id);
   return applied;
  }
  root.updateMatrixWorld(true);

@@ -61,18 +61,52 @@ export function createViewerCityModels(scene,city,{onStructuralSection=null,make
   const renderCuller=createParcelRenderCuller(THREE,entries);
   const byId=new Map(entries.map(e=>[e.def.id,e]));
   const findEntry=id=>byId.get(id)||entries.find(e=>e.def.address===id);
-  function clearImpactMask(e,{preserveHistory=false}={}){e.impactMask?.dispose();e.impactMask=null;if(!preserveHistory)e.impactHistory=[];}
+  const apertureRay=new THREE.Raycaster(undefined,undefined,0,6);
+  const outward=new THREE.Vector3(),origin=new THREE.Vector3(),direction=new THREE.Vector3();
+  const apertureHits=[];
+  function visibleContact(e,point){
+    const w=e.worldBounds;
+    const faces=[
+      [Math.abs(point.y-w.maxY),0,1,0],
+      [Math.abs(point.x-w.minX),-1,0,0],[Math.abs(point.x-w.maxX),1,0,0],
+      [Math.abs(point.z-w.minZ),0,0,-1],[Math.abs(point.z-w.maxZ),0,0,1]
+    ];
+    let nearest=faces[0];
+    for(const face of faces)if(face[0]<nearest[0])nearest=face;
+    if(nearest[0]>2.7)return point;
+    outward.set(nearest[1],nearest[2],nearest[3]);
+    origin.copy(point).addScaledVector(outward,3);
+    apertureRay.set(origin,direction.copy(outward).negate());
+    // A visual projection on this exact owner's authored facade accounts
+    // for relief and cladding outside the conservative collision prism.
+    apertureRay.intersectObject(e.model,true,apertureHits);
+    const surface=apertureHits[0]?.point;
+    apertureHits.length=0;
+    return surface?surface.addScaledVector(direction,.32):point;
+  }
+  function clearImpactMask(e,{preserveHistory=false}={}){
+    if(preserveHistory){
+      if(!e.impactMask)return;
+      e.impactMask.unbind();
+      e.pendingImpactMask=e.impactMask;
+    }else{
+      e.impactMask?.dispose();
+      e.pendingImpactMask?.dispose();
+      e.pendingImpactMask=null;
+    }
+    e.impactMask=null;
+  }
   function stampImpact(e,point,radius,strength){
     if(!e.impactMask)e.impactMask=createParcelDamageMask(THREE,e.model,e.worldBounds,{progressive:true});
-    if(e.impactMask.stamp(point,radius,strength)){
-      (e.impactHistory??=[]).push({point:{x:point.x,y:point.y,z:point.z},radius,strength});
-      if(e.impactMask.openedMasonry())city.exposeInterior?.(e.targetBuilding,point,radius);
-    }
+    if(e.impactMask.stamp(visibleContact(e,point),radius,strength)&&e.impactMask.openedMasonry())
+      city.exposeInterior?.(e.targetBuilding,point,radius);
   }
   function rebindImpactMask(e){
-    if(e.damage>=1||!e.impactHistory?.length)return;
-    e.impactMask=createParcelDamageMask(THREE,e.model,e.worldBounds,{progressive:true});
-    for(const strike of e.impactHistory)e.impactMask.stamp(strike.point,strike.radius,strike.strength);
+    if(!e.pendingImpactMask)return;
+    if(e.damage>=1){clearImpactMask(e);return;}
+    e.impactMask=e.pendingImpactMask;
+    e.pendingImpactMask=null;
+    e.impactMask.bind(e.model);
   }
   function apply(entry,damage,repair=false) {
     // Rendering is a projection of the owner state. A stale lower snapshot
@@ -85,7 +119,7 @@ export function createViewerCityModels(scene,city,{onStructuralSection=null,make
     const previous=entry.damage;
     entry.damage=damage;
     entry.model.visible=damage<1;
-    if(!entry.model.visible&&entry.impactMask)clearImpactMask(entry);
+    if(!entry.model.visible&&(entry.impactMask||entry.pendingImpactMask))clearImpactMask(entry);
     if(!repair&&onStructuralSection&&damage>previous){
       const b=entry.targetBuilding;
       const point=entry.sectionContact??{x:b.x,y:b.h,z:b.z};

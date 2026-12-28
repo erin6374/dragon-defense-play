@@ -8,7 +8,8 @@ const masonry = new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.Doub
 // The Viewer authors most glazing as opaque color panels. Preserve their
 // explicit source palette in the merged parcel without splitting extra draws.
 const viewerGlazingColors=new Set([
-  0x465960,0x526875,0x536970,0x53747f,0x546e78,0x536d75,0x4c666c
+  0x465960,0x526875,0x536970,0x53747f,0x546e78,0x536d75,0x4c666c,
+  0x5f7a7f,0x537079,0x536e7a,0x57727c,0x52646a
 ]);
 
 // Bake opaque relief into one mesh per parcel. Keep signs, transparent

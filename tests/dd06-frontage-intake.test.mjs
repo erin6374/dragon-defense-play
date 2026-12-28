@@ -26,7 +26,7 @@ test('opposite frontage uses original expanded IDs, positions and canonical coll
  };
  const city=createStructuralCity(THREE,scene,bank,{sparsePresentationRestore:true});
  const parcels=oppositeBroadStreetParcels(dataset.buildings,{...span,existingOwners:legacy});
- assert.ok(parcels.length>35);
+ assert.equal(parcels.length,46);
  assert.equal(parcels.length,new Set(parcels.map(p=>p.id)).size);
  const [first,second]=['li-1050692','li-1052295'].map(id=>parcels.find(p=>p.id===id));
  assert.ok(first&&second);
@@ -41,7 +41,12 @@ test('opposite frontage uses original expanded IDs, positions and canonical coll
   authoredModels.set(b.id,model);
   return city.addBuilding(parcel);
  });
+ const mixedUse=city.addBuilding(legacy.find(owner=>owner.id==='1536713'));
  city.finalize();
+ assert.equal(mixedUse.interiorProfile.kind,'mixed-use');
+ const frontage=mixedUse.sourceRow.front+22.06;
+ const nearStreet=mixedUse.slabs.filter(part=>part.position.z>frontage-9&&part.interiorFits);
+ assert.ok(nearStreet.some(part=>part.floor>1));
  const layer=createOppositeFrontageDestruction(scene,city,owners,authoredModels);
  assert.equal(layer.findEntry(first.id).model,authoredModels.get(first.id));
  const [a,b]=owners;
@@ -75,6 +80,9 @@ test('Park13 staged roof breach keeps remote roof height and drops the struck de
  const layer=createPark13Expansion(THREE,{records,surfaces:[],held:[]});
  const [a,b]=layer.collisionParcels;
  const point={x:a.x,z:a.z,y:8.8};
+ assert.equal(layer.strikeTarget(a.id,1,{...point,x:b.x,z:b.z},.22),false);
+ assert.equal(layer.strikeTarget(a.id,1,point,NaN),false);
+ assert.equal(a.damage,0);
  const traceAt=(x,z)=>traceMeteorCollision({x,z,y:30},{x,z,y:0},[],null,false,layer.collisionParcels);
  const sideX=a.x-4.5,sideZ=a.z-5.5;
  const before=traceAt(sideX,sideZ);
