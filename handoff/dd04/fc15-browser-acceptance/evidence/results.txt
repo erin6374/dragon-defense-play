@@ -1,0 +1,5 @@
+keyboard {"samples":71,"vx200ms":26.399999999999995,"glideRetention":0.9061876471694009,"minVy":-104.70575002836797,"pulloutVy":38,"reverseSeconds":0.45,"peakX":0.1445662750191198,"peakY":0.278186812120265,"apparentScaleRatio":1.0000000000000002,"peakStep":0.5723059560955404,"wings":[1.6499790197670496,1.6499859406902733]}
+pad {"samples":71,"vx200ms":26.399999999999995,"glideRetention":0.9061876471694009,"minVy":-104.70575002836797,"pulloutVy":18.05379015795441,"reverseSeconds":0.45,"peakX":0.1445662750191198,"peakY":0.278186812120265,"apparentScaleRatio":1.0000000000000002,"peakStep":0.5723059560955404,"wings":[1.6499790197670496,1.6499859406902733]}
+Matched through dive. Maximum absolute differences { x: 0, y: 0, vx: 0, vy: 0 }
+End of diagonal pullout vy, keyboard and simulated pad 38 18.05379015795441
+14 negative controls rejected
