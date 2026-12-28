@@ -9,30 +9,26 @@ import { createDestructibleSchool } from '../src/rendering/destructible-school.j
 import { createPark13Expansion } from '../src/rendering/park13-expansion.js';
 import { EXPANDED_FOUNDATION, EXPANDED_OFFSET } from '../src/simulation/expanded-architecture-intake.js';
 import { traceMeteorCollision } from '../src/simulation/meteor-collision.js';
-import { viewerParcels } from '../src/simulation/viewer-parcels.js';
+import { containsParcel, viewerParcels } from '../src/simulation/viewer-parcels.js';
 import { BROAD_EXTENTS } from '../broad-street/broad-street-grid-data.mjs';
 
 const json = path => JSON.parse(readFileSync(new URL('../'+path,import.meta.url),'utf8'));
 const dataset = json('broad-street/expanded-neighborhood-data.json');
 const grid = json('broad-street/mapped-data.json');
+const coverage = json('docs/preview13/dd06-e08-frontage-coverage.json');
 const span = {minX:BROAD_EXTENTS[0]+EXPANDED_OFFSET[0],maxX:BROAD_EXTENTS[1]+EXPANDED_OFFSET[0]};
 
-test('opposite frontage uses original expanded IDs, positions and canonical collision owners', () => {
- const legacy=viewerParcels(grid.rows);
+function makeOppositeCity(){
  const scene=new THREE.Scene(), bank={
   getBuilding: (kind,color)=>new THREE.MeshStandardMaterial({color}),
   concrete:new THREE.MeshStandardMaterial(),roof:new THREE.MeshStandardMaterial(),
   blackMetal:new THREE.MeshStandardMaterial()
  };
  const city=createStructuralCity(THREE,scene,bank,{sparsePresentationRestore:true});
- const parcels=oppositeBroadStreetParcels(dataset.buildings,{...span,existingOwners:legacy});
- assert.equal(parcels.length,46);
- assert.equal(parcels.length,new Set(parcels.map(p=>p.id)).size);
- const [first,second]=['li-1050692','li-1052295'].map(id=>parcels.find(p=>p.id===id));
- assert.ok(first&&second);
- assert.equal(oppositeBroadStreetParcels([first.geometrySource],{...span,existingOwners:[{id:'1050692'}]}).length,0);
+ const legacy=viewerParcels(grid.rows);
  const authoredModels=new Map();
- const owners=[first,second].map(parcel=>{
+ const parcels=oppositeBroadStreetParcels(dataset.buildings,{...span,existingOwners:legacy});
+ const owners=parcels.map(parcel=>{
   const b=parcel.geometrySource;
   const model=new THREE.Group();
   model.position.set(...EXPANDED_OFFSET);
@@ -43,32 +39,107 @@ test('opposite frontage uses original expanded IDs, positions and canonical coll
  });
  const mixedUse=city.addBuilding(legacy.find(owner=>owner.id==='1536713'));
  city.finalize();
+ return {city,scene,owners,authoredModels,mixedUse};
+}
+
+test('frontage renderer preflights all authored models and starts from canonical damage', () => {
+ const {city,scene,owners,authoredModels}=makeOppositeCity();
+ const [first,second]=owners;
+ const originalSceneChildren=[...scene.children];
+ const invalid=new Map(authoredModels);
+ invalid.set(second.id,new THREE.Group());
+ assert.throws(()=>createOppositeFrontageDestruction(scene,city,owners,invalid),/Invalid authored frontage bounds/);
+ invalid.set(second.id,authoredModels.get(first.id));
+ assert.throws(()=>createOppositeFrontageDestruction(scene,city,owners,invalid),/Expected independent authored frontage/);
+ const misplaced=authoredModels.get(second.id).clone();
+ misplaced.position.add(new THREE.Vector3(...EXPANDED_OFFSET));
+ invalid.set(second.id,misplaced);
+ assert.throws(()=>createOppositeFrontageDestruction(scene,city,owners,invalid),/misses its collision parcel/);
+ assert.throws(()=>createOppositeFrontageDestruction(scene,city,[first,first],authoredModels),/unique canonical frontage owner/);
+ assert.deepEqual(scene.children,originalSceneChildren);
+ assert.ok([...authoredModels.values()].every(model=>model.parent===null));
+
+ city.forceDamage(first,1);
+ const layer=createOppositeFrontageDestruction(scene,city,owners,authoredModels);
+ assert.equal(layer.findEntry(first.id).model.visible,false);
+ assert.equal(layer.findEntry(second.address).model,authoredModels.get(second.id));
+ const camera=new THREE.PerspectiveCamera(40,1,.1,60);
+ camera.position.set(second.x,10,second.front-25);
+ camera.lookAt(second.x,5,second.z);
+ layer.renderCuller.render(camera,()=>assert.equal(layer.findEntry(second.id).model.visible,true));
+ assert.ok(layer.renderCuller.stats().culled>0);
+ assert.equal(layer.findEntry(first.id).model.visible,false);
+ assert.ok(owners.filter(owner=>owner!==first).every(owner=>layer.findEntry(owner.id).model.visible));
+});
+
+test('all 46 admitted opposite frontage shells complete collision, collapse and repair', () => {
+ const {city,scene,owners,authoredModels,mixedUse}=makeOppositeCity();
+ assert.equal(owners.length,46);
+ assert.deepEqual(owners.map(owner=>owner.id).sort(),coverage.owners.filter(owner=>owner.side==='opposite').map(owner=>owner.id).sort());
+ const first=owners.find(owner=>owner.id==='li-1050692');
+ assert.ok(first);
+ assert.equal(oppositeBroadStreetParcels([first.geometrySource],{...span,existingOwners:[{id:'1050692'}]}).length,0);
  assert.equal(mixedUse.interiorProfile.kind,'mixed-use');
  const frontage=mixedUse.sourceRow.front+22.06;
  const nearStreet=mixedUse.slabs.filter(part=>part.position.z>frontage-9&&part.interiorFits);
  assert.ok(nearStreet.some(part=>part.floor>1));
  const layer=createOppositeFrontageDestruction(scene,city,owners,authoredModels);
  assert.equal(layer.findEntry(first.id).model,authoredModels.get(first.id));
- const [a,b]=owners;
- const from=new THREE.Vector3(a.x,a.h+9,a.z),to=new THREE.Vector3(a.x,0,a.z);
- const hit=traceMeteorCollision(from,to,owners,null,false);
- assert.equal(hit?.building,a);
- assert.equal(hit.surface,'roof');
- const point=new THREE.Vector3(hit.point.x,hit.point.y,hit.point.z);
- assert.equal(layer.impactBuilding(a.id,point,4,1.2,true,.31),1);
- assert.equal(a.damage,.31);
- assert.equal(b.damage,0);
- assert.equal(layer.findEntry(b.id).impactMask,undefined);
- const aModel=layer.findEntry(a.id).model;
- assert.equal(aModel.visible,true);
- layer.impactBuilding(a.id,point,4,1.2,true,.50);
- assert.equal(a.damage,1);
- assert.equal(aModel.visible,false);
+ // Test the unchanged swept facade contract with the same canonical
+ // owners that are admitted to the renderer.
+ for(const owner of [first,owners.find(candidate=>candidate.id==='li-1052295')]){
+  const ring=owner.polys[0][0];
+  const frontEdge=ring.slice(1).map(([x,z],i)=>{
+   const [oldX,oldZ]=ring[i];
+   return {x:(x+oldX)/2,z:(z+oldZ)/2};
+  }).filter(({x,z})=>containsParcel(owner,x,z+.5)).sort((a,b)=>a.z-b.z)[0];
+  assert.ok(frontEdge,owner.id);
+  const {x,z}=frontEdge,y=owner.h*.52;
+  const contact=traceMeteorCollision({x,z:z-.5,y:y+.1},{x,z:z+.5,y:y-.1},owners,null,false);
+  assert.equal(contact?.building,owner,owner.id);
+  assert.equal(contact.surface,'facade',owner.id);
+ }
+ const routes=owners.map(owner=>{
+  const rings=owner.polys[0].map(ring=>ring.map(([x,z])=>new THREE.Vector2(x,z)));
+  const triangles=THREE.ShapeUtils.triangulateShape(rings[0],rings.slice(1));
+  const vertices=rings.flat();
+  for(const face of triangles){
+   const points=face.map(i=>vertices[i]);
+   const x=(points[0].x+points[1].x+points[2].x)/3;
+   const z=(points[0].y+points[1].y+points[2].y)/3;
+   const from=new THREE.Vector3(x,100,z),to=new THREE.Vector3(x,0,z);
+   const hit=traceMeteorCollision(from,to,owners,null,false);
+   if(hit?.building===owner)return {owner,from,to,point:new THREE.Vector3(hit.point.x,hit.point.y,hit.point.z)};
+  }
+  assert.fail('Expected canonical roof contact for '+owner.id);
+ });
+ for(const [i,{owner,point,from,to}] of routes.entries()){
+  const entry=layer.findEntry(owner.id);
+  const band=routes[(i+1)%routes.length].owner;
+  const before=band.damage;
+  assert.equal(layer.impactBuilding(owner.id,point,4,1.2,true,.31),1,owner.id);
+  assert.equal(layer.impactBuilding(owner.id,point,4,1.2,true,.49),1,owner.id);
+  assert.ok(Math.abs(owner.damage-.8)<1e-8,owner.id);
+  assert.equal(entry.model.visible,true,owner.id);
+  assert.ok(entry.impactMask?.strikes()>0,owner.id);
+  assert.equal(layer.impactBuilding(owner.id,point,4,1.2,true,.02),1,owner.id);
+  assert.equal(owner.damage,1,owner.id);
+  assert.equal(entry.model.visible,false,owner.id);
+  assert.equal(entry.impactMask,null,owner.id);
+  assert.notEqual(traceMeteorCollision(from,to,owners,null,false)?.building,owner);
+  assert.equal(band.damage,before,band.id);
+ }
+ assert.ok(city.stats().activeFragments<=220);
  city.restore();
  layer.restore();
- assert.equal(a.damage,0);
- assert.equal(aModel.visible,true);
- assert.equal(traceMeteorCollision(from,to,owners,null,false)?.building,a);
+ assert.equal(city.stats().activeFragments,0);
+ for(const {owner,from,to} of routes){
+  const entry=layer.findEntry(owner.id);
+  assert.equal(owner.damage,0,owner.id);
+  assert.equal(entry.model.visible,true,owner.id);
+  assert.equal(entry.pendingImpactMask,null,owner.id);
+  assert.equal(traceMeteorCollision(from,to,owners,null,false)?.building,owner);
+ }
 });
 
 test('Park13 staged roof breach keeps remote roof height and drops the struck deck', () => {

@@ -42,7 +42,7 @@ export function createViewerCityModels(scene,city,{onStructuralSection=null,make
   scene.add(root);
   const entries=targets.filter(b=>b.viewerParcel).map(targetBuilding=>{
     const b=targetBuilding,{model,bounds,architectureSource='Broad Street Viewer'}=makeBuilding(b);
-    const def={id:b.id,name:b.name,address:b.name,gameBuilding:b.name,frontWidth:b.w,
+    const def={id:b.id,name:b.name,address:b.address??b.name,gameBuilding:b.name,frontWidth:b.w,
       position:[b.x,0,b.front],isChurch:b.id==='1005656'};
     root.add(model);
     let objects=0,staticOnly=true,shadowNeutral=true;

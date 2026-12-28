@@ -35,23 +35,27 @@ export function oppositeBroadStreetParcels(admitted,{minX,maxX,existingOwners=[]
 // including the same geometry in the static district batch.
 export function createOppositeFrontageDestruction(scene,city,owners,authoredModels){
  const canonical=new Set(city.buildings);
- for(const p of owners){
-  if(!canonical.has(p)||!p.viewerParcel)throw Error('Expected canonical frontage owner '+p.id);
-  const model=authoredModels.get(p.id);
-  if(!model||model.parent)throw Error('Expected independent authored frontage '+p.id);
+ const prepared=new Map(),assignedModels=new Set();
+ // Validate the entire batch before any of its source meshes enter the scene.
+ for(const owner of owners){
+  if(!canonical.has(owner)||!owner.viewerParcel||prepared.has(owner.id))throw Error('Expected unique canonical frontage owner '+owner.id);
+  const model=authoredModels.get(owner.id);
+  if(!model?.isObject3D||model.parent||assignedModels.has(model))throw Error('Expected independent authored frontage '+owner.id);
+  model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(model);
+  if(bounds.isEmpty()||![...bounds.min,...bounds.max].every(Number.isFinite))throw Error('Invalid authored frontage bounds '+owner.id);
+  if(bounds.min.x>owner.x+owner.w/2||bounds.max.x<owner.x-owner.w/2||
+   bounds.min.z>owner.z+owner.d/2||bounds.max.z<owner.z-owner.d/2)throw Error('Authored frontage misses its collision parcel '+owner.id);
+  assignedModels.add(model);
+  prepared.set(owner.id,{model,bounds,architectureSource:'Admitted expanded Broad Street architecture'});
  }
  const viewer=createViewerCityModels(scene,city,{
   targets:owners,
-  makeBuilding(owner){
-   const model=authoredModels.get(owner.id);
-   model.updateMatrixWorld(true);
-   const bounds=new THREE.Box3().setFromObject(model);
-   if(bounds.isEmpty())throw Error('Empty authored frontage '+owner.id);
-   return {model,bounds,architectureSource:'Admitted expanded Broad Street architecture'};
-  }
+  makeBuilding:owner=>prepared.get(owner.id)
  });
+ viewer.update();
  return {
   owners,root:viewer.root,findEntry:viewer.findEntry,impactBuilding:viewer.impactBuilding,
-  restore:viewer.restore,update:viewer.update,stats:viewer.getStats
+  restore:viewer.restore,update:viewer.update,stats:viewer.getStats,renderCuller:viewer.renderCuller
  };
 }
