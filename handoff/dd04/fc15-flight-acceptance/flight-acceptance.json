@@ -1,0 +1,57 @@
+{
+  "patch": "119b53c13ce1e8ad3461aa0fd3ce3bd580e70b49f48c9a036a6072c78ce8fd22",
+  "targets": {
+    "integration.29": {
+      "dd04-aim-acceptance-test.mjs": [
+        null,
+        "a2bd92dd43a3eb89dd28866da122e17d53790d0b09c5c1e5b218734835addd3e"
+      ],
+      "dd04-flight-overlay-test.mjs": [
+        null,
+        "7dcec6fdf0ab6190c8059e9c9fb8e20f1380d42a78a45789a88c9ba45b418426"
+      ],
+      "src/dragon/paulo-animation-intent.js": [
+        "8c20c1003906c9c8743148766c55050042a8ed2fc5a977f839aae61f2a985de8",
+        "f13d13b9ab02feac4e4e83f9e02052c0ad7aa424bb2db4a72ed80cd9504bc154"
+      ],
+      "src/dragon/paulo-pose-driver.js": [
+        "346e02c942948eddfb5ce97fa53463dc02f2051b58fc22b01951256409f8c005",
+        "5c9dde16b7b4bde53b4e66a669e7de73e0d74bbee0b8e81ef28d510e7e3474f7"
+      ],
+      "src/dragon/paulo-rig.js": [
+        "144a95764b55729c0e4009a85c7e65a611ec41d2599b989c80d84e6ffea5f34f",
+        "4568b4a40b5cfe54f15ff48413d047cdc9c2009cc43ee710b2f70f8e1f582e1b"
+      ],
+      "src/game.js": [
+        "0a20ce084aa52ad5f1a5740ffb2af48ec792dbaf2e90ee69e8ea05f6c56e4d8f",
+        "3d21de17341264e7af46d60b3509c1d76eb6488021e8be66ee6b12f2f4e30619"
+      ]
+    },
+    "integration.32": {
+      "dd04-aim-acceptance-test.mjs": [
+        null,
+        "a2bd92dd43a3eb89dd28866da122e17d53790d0b09c5c1e5b218734835addd3e"
+      ],
+      "dd04-flight-overlay-test.mjs": [
+        null,
+        "7dcec6fdf0ab6190c8059e9c9fb8e20f1380d42a78a45789a88c9ba45b418426"
+      ],
+      "src/dragon/paulo-animation-intent.js": [
+        "8c20c1003906c9c8743148766c55050042a8ed2fc5a977f839aae61f2a985de8",
+        "f13d13b9ab02feac4e4e83f9e02052c0ad7aa424bb2db4a72ed80cd9504bc154"
+      ],
+      "src/dragon/paulo-pose-driver.js": [
+        "346e02c942948eddfb5ce97fa53463dc02f2051b58fc22b01951256409f8c005",
+        "5c9dde16b7b4bde53b4e66a669e7de73e0d74bbee0b8e81ef28d510e7e3474f7"
+      ],
+      "src/dragon/paulo-rig.js": [
+        "144a95764b55729c0e4009a85c7e65a611ec41d2599b989c80d84e6ffea5f34f",
+        "4568b4a40b5cfe54f15ff48413d047cdc9c2009cc43ee710b2f70f8e1f582e1b"
+      ],
+      "src/game.js": [
+        "64d91af0226d0d425d2219f4c414996d9d46c2375091d1248e8a117cc827a93e",
+        "b0cef57b9f78b76ca5498105642bf6b7479d77f10a11747e882bc98a5938fdf5"
+      ]
+    }
+  }
+}

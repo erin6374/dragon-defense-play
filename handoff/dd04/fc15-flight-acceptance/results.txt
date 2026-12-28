@@ -1,0 +1,127 @@
+integration.29 verified and applied 6 source files
+Source mismatch or already applied. Nothing written.
+Verified 808 package files (a94df9895ad3fbf07dfc6d2199bcdc2ffad0d868) in ./run-base
+v24.24.0
+DD04 {"hz":30,"accel":26.4,"reverseMs":266.667,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+DD04 {"hz":60,"accel":26.4,"reverseMs":266.667,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+DD04 {"hz":120,"accel":26.4,"reverseMs":258.333,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+PASS collapse-test.mjs
+PASS dd04-aim-acceptance-test.mjs
+PASS dd04-controls-test.mjs
+PASS dd04-flight-overlay-test.mjs
+PASS dd04-route-test.mjs
+PASS dd04-sprint03-camera-test.mjs
+PASS dd04-sprint03-test.mjs
+PASS dd04-sprint04-test.mjs
+PASS downtown-destruction-test.mjs
+PASS fc08-gameplay-presentation-test.mjs
+PASS fc10-gameplay-refinement-test.mjs
+PASS fc11-physics-visualization-test.mjs
+PASS fc12-motion-test.mjs
+PASS fc12-visual-debris-test.mjs
+PASS fc13-cinematic-destruction-test.mjs
+PASS fc13-cosmetic-motion-test.mjs
+PASS fc13-director-render-merge-test.mjs
+PASS fc13-evaluation-and-flight-test.mjs
+PASS fc14-center-city-objective-review-test.mjs
+PASS fc15-gameplay-transformation-test.mjs
+PASS fc15-sprint02-test.mjs
+PASS fc15-sprint03-test.mjs
+PASS fc15-sprint04-test.mjs
+PASS fc15-visual-effects-test.mjs
+PASS fc15-visual-playtest-trace-test.mjs
+PASS final-chapter-test.mjs
+PASS gem14-cinematic-destruction-test.mjs
+PASS meteor-test.mjs
+PASS streetscape-test.mjs
+PASS vehicle-test.mjs
+{ cases: 12, staleAim: 0 }
+glide fire vs unarmed in radians (shoulder, wrist, roll, hip, jaw) [ 0, 0, 0.0028, 0, 0.3913 ]
+bank fire vs unarmed in radians (shoulder, wrist, roll, hip, jaw) [ 0, 0, 0, 0, 0.3913 ]
+burst fire vs unarmed in radians (shoulder, wrist, roll, hip, jaw) [ 0, 0, 0.0011, 0, 0.3913 ]
+{ cases: 36, errors: 0, peak: 0.0028142205923981783 }
+{
+  footprints: 15374,
+  steps: 25236,
+  maxJump: 1.03636925245611,
+  maxOffset: 0.07428354715073127,
+  minZ: 5.8436012264543535,
+  maxZ: 19.38878460851643
+}
+Sprint03 {
+  samples: 12600,
+  maxOffset: 0.11307150081293658,
+  maxLeadChange: 35.43430484769232,
+  transitions: 54,
+  cover: 1442,
+  missed: 0,
+  widthRangePct: 6.483702463810914e-12
+}
+integration.32 verified and applied 6 source files
+Source mismatch or already applied. Nothing written.
+Verified 819 package files (e0ca3121456fdfa388d3a11ad76c6a7a2b0a365e) in ./run-score
+v24.24.0
+DD04 {"hz":30,"accel":26.4,"reverseMs":266.667,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+DD04 {"hz":60,"accel":26.4,"reverseMs":266.667,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+DD04 {"hz":120,"accel":26.4,"reverseMs":258.333,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+PASS collapse-test.mjs
+PASS dd04-aim-acceptance-test.mjs
+PASS dd04-controls-test.mjs
+PASS dd04-flight-overlay-test.mjs
+PASS dd04-route-test.mjs
+PASS dd04-sprint03-camera-test.mjs
+PASS dd04-sprint03-test.mjs
+PASS dd04-sprint04-test.mjs
+PASS downtown-destruction-test.mjs
+PASS fc08-gameplay-presentation-test.mjs
+PASS fc10-gameplay-refinement-test.mjs
+PASS fc11-physics-visualization-test.mjs
+PASS fc12-motion-test.mjs
+PASS fc12-visual-debris-test.mjs
+PASS fc13-cinematic-destruction-test.mjs
+PASS fc13-cosmetic-motion-test.mjs
+PASS fc13-director-render-merge-test.mjs
+PASS fc13-evaluation-and-flight-test.mjs
+PASS fc14-center-city-objective-review-test.mjs
+PASS fc15-gameplay-transformation-test.mjs
+PASS fc15-r2-experience-refinement-test.mjs
+PASS fc15-r30-gameplay-milestone-test.mjs
+PASS fc15-r31-gameplay-acceptance-test.mjs
+PASS fc15-sprint02-test.mjs
+PASS fc15-sprint03-test.mjs
+PASS fc15-sprint04-test.mjs
+PASS fc15-visual-effects-test.mjs
+PASS fc15-visual-playtest-trace-test.mjs
+PASS final-chapter-test.mjs
+PASS gem14-cinematic-destruction-test.mjs
+PASS meteor-test.mjs
+PASS streetscape-test.mjs
+PASS vehicle-test.mjs
+{ cases: 12, staleAim: 0 }
+glide fire vs unarmed in radians (shoulder, wrist, roll, hip, jaw) [ 0, 0, 0.0028, 0, 0.3913 ]
+bank fire vs unarmed in radians (shoulder, wrist, roll, hip, jaw) [ 0, 0, 0, 0, 0.3913 ]
+burst fire vs unarmed in radians (shoulder, wrist, roll, hip, jaw) [ 0, 0, 0.0011, 0, 0.3913 ]
+{ cases: 36, errors: 0, peak: 0.0028142205923981783 }
+{
+  footprints: 15374,
+  steps: 25236,
+  maxJump: 1.03636925245611,
+  maxOffset: 0.07428354715073127,
+  minZ: 5.8436012264543535,
+  maxZ: 19.38878460851643
+}
+Sprint03 {
+  samples: 12600,
+  maxOffset: 0.11307150081293658,
+  maxLeadChange: 35.43430484769232,
+  transitions: 54,
+  cover: 1442,
+  missed: 0,
+  widthRangePct: 6.483702463810914e-12
+}
+integration.29 verified and applied 4 source files
+Verified 808 package files (a94df9895ad3fbf07dfc6d2199bcdc2ffad0d868) in ./firstcheck
+glide fire vs unarmed in radians (shoulder, wrist, roll, hip, jaw) [ 0, 0, 0.0028, 0, 0.3913 ]
+bank fire vs unarmed in radians (shoulder, wrist, roll, hip, jaw) [ 0, 0, 0, 0, 0.3913 ]
+burst fire vs unarmed in radians (shoulder, wrist, roll, hip, jaw) [ 0, 0, 0.0011, 0, 0.3913 ]
+{ cases: 36, errors: 0, peak: 0.0028142205923981783 }

@@ -1,0 +1,4 @@
+run-base
+PASS 792 input / wave / mode / Hz combinations, including paused and stunned gates
+run-score
+PASS 792 input / wave / mode / Hz combinations, including paused and stunned gates

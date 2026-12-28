@@ -1,0 +1,250 @@
+diff --git a/dd04-aim-acceptance-test.mjs b/dd04-aim-acceptance-test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5e0875b287a40893b1f725065f4c2a7d01e53dd5
+--- /dev/null
++++ b/dd04-aim-acceptance-test.mjs
+@@ -0,0 +1,43 @@
++// Exercise actual host poll, projection and release callbacks with a virtual pad.
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import * as THREE from './vendor/three/build/three.module.js';
++import {createGamepadInput} from './src/input/gamepad.js';
++import {ACTIONS,createInputState} from './src/input/actions.js';
++import {steerAim} from './src/dragon/fc15-flight.js';
++const host=readFileSync('src/game.js','utf8');
++function part(a,b){
++ const start=host.indexOf(a),end=host.indexOf(b,start);
++ assert(start>=0&&end>start);return host.slice(start,end);
++}
++const make=Function('THREE','input','ACTIONS','createGamepadInput','steerAim',`
++ const camera=new THREE.PerspectiveCamera(56,16/9,.1,6000);
++ camera.position.set(0,0,181);camera.updateMatrixWorld();
++ const getBreathMouthWorld=v=>v.set(0,0,15);
++ const document={hidden:false,hasFocus:()=>true},active=true,cinematicActive=false,canUsePauloManeuvers=()=>true;
++ const gamepadStatus={},activeMouseButtons=0,cancelGasHold=()=>{};
++ const releases=[],pad={index:0,id:'Xbox',mapping:'standard',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
++ const readGamepads=()=>pad.connected?[pad]:[];
++ let padOnline=false,holdOwner=null,aim=null;
++ function startBreathHold(owner){holdOwner=owner}
++ function cancelBreathHold(){holdOwner=null}
++ function aimFromScreen(x,y){aim=[x,y]}
++ function releaseWind(){releases.push(aim);cancelBreathHold()}
++ ${part('let padHeading=null','function aim(e)')}
++ ${part('const gamepad=createGamepadInput(input,',"window.addEventListener('blur',()=>gamepad.clear()")}
++ ${part('function update(dt){\n const padConnected=', ' if(active&&!paused&&!campaignOnboarding.current&&!centerCityActive())')}
++ }
++ return {pad,update,releases};`);
++let errors=0,cases=0;
++for(const hz of [30,60,120])for(const axis of [2,3])for(const sign of [-1,1]){
++ const input=createInputState(),{pad,update,releases}=make(THREE,input,ACTIONS,createGamepadInput,steerAim);
++ const tick=()=>update(1/hz);
++ tick();pad.axes[axis]=sign;pad.buttons[6].value=1;pad.buttons[7].value=1;tick();
++ pad.axes[axis]=-sign;pad.buttons[6].value=0;tick();tick();
++ assert.equal(releases.length,1);assert(input.isDown(ACTIONS.FIRE));
++ if(releases[0][axis-2]*(axis===2?-sign:sign)<=0)errors++;
++ cases++;
++ pad.buttons[6].value=1;tick();pad.connected=false;tick();
++ assert.equal(releases.length,1);assert(!input.isDown(ACTIONS.FIRE));
++}
++console.log({cases,staleAim:errors});assert.equal(errors,0);
+diff --git a/dd04-flight-overlay-test.mjs b/dd04-flight-overlay-test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..505bd07da7b7e9c6ca4d1dc68f1a35b96856236e
+--- /dev/null
++++ b/dd04-flight-overlay-test.mjs
+@@ -0,0 +1,31 @@
++import * as T from './vendor/three/build/three.module.js';
++import assert from 'node:assert/strict';
++import {createPauloRig} from './src/dragon/paulo-rig.js';
++import {createPauloPoseDriver} from './src/dragon/paulo-pose-driver.js';
++import {createWingFilter} from './src/dragon/fc15-flight.js';
++const actions=['fireAttack','windCharging','windGust','gasAttack'];
++function sample(hz,action,move){
++ const rig=createPauloRig(T),driver=createPauloPoseDriver(rig),filter=createWingFilter();
++ const records=[];
++ for(let i=0;i<hz*3;i++){
++  const t=i/hz,active=t>=.5&&t<2.5;
++  const pose=driver.update(1/hz,{moving:true,gliding:move==='glide',turning:move==='bank',burst:move==='burst',horizontalVelocity:36,horizontal:1,facing:1,...(action?{[action]:active}:{})});
++  filter(rig,1/hz);
++  const w=rig.wings[0];
++  if(t>=1.5&&t<2.5)records.push([w.shoulder.rotation.y,w.wrist.rotation.y,rig.root.rotation.x,rig.legs[0].hip.rotation.z,rig.jaw.rotation.z,pose]);
++ }
++ rig.dispose();return records;
++}
++let errors=0,cases=0,peak=0;
++for(const hz of [30,60,120])for(const motion of ['glide','bank','burst']){
++ const ref=sample(hz,null,motion);
++ for(const [n,action] of actions.entries()){
++  const tape=sample(hz,action,motion);
++  assert(tape.every(r=>r[5]===['fire','inhale','wind','gas'][n]));
++  const diff=[0,1,2,3,4].map(k=>Math.max(...tape.map((a,i)=>Math.abs(a[k]-ref[i][k]))));
++  if(hz===60&&n===0)console.log(motion,'fire vs unarmed in radians (shoulder, wrist, roll, hip, jaw)',diff.map(v=>+v.toFixed(4)));
++  if(Math.max(...diff.slice(0,4))>.025||diff[4]<.05)errors++;
++  peak=Math.max(peak,...diff.slice(0,4));cases++;
++ }
++}
++console.log({cases,errors,peak});assert.equal(errors,0);
+diff --git a/src/dragon/paulo-animation-intent.js b/src/dragon/paulo-animation-intent.js
+index 90fb59308b034ce1b43c4d1f620f0d25b9ca6642..f392246fa0cb0a1abfb997af90e1c048eb6a8f6d 100644
+--- a/src/dragon/paulo-animation-intent.js
++++ b/src/dragon/paulo-animation-intent.js
+@@ -20,6 +20,11 @@ export function choosePauloPose(signals = {}) {
+   if(signals.gasAttack) return 'gas';
+   if(signals.windCharging) return 'inhale';
+   if(signals.fireAttack) return 'fire';
++  return choosePauloMotion(signals);
++}
++
++// The movement beneath an attack still drives the airborne rig.
++export function choosePauloMotion(signals) {
+   if(signals.burst) return 'burst';
+   if(signals.groundTurning) return 'ground-turn';
+   if(signals.takingOff) return 'takeoff';
+diff --git a/src/dragon/paulo-pose-driver.js b/src/dragon/paulo-pose-driver.js
+index dfdc62a2f3e099f334d26f085e8c3379bc855af3..d1242bb753d5fdc91d568ad158cb9019b9f64e7c 100644
+--- a/src/dragon/paulo-pose-driver.js
++++ b/src/dragon/paulo-pose-driver.js
+@@ -1,5 +1,5 @@
+ import {createPauloPresentation} from './paulo-presentation.js';
+-import {PAULO_POSES,choosePauloPose,choosePauloBankDirection} from './paulo-animation-intent.js';
++import {PAULO_POSES,choosePauloPose,choosePauloMotion,choosePauloBankDirection} from './paulo-animation-intent.js';
+ 
+ // Bridges the existing game's simulation signals to the visual-only Paulo rig.
+ // This driver does not read input, spawn projectiles, move gameplay hitboxes,
+@@ -25,7 +25,10 @@ export function createPauloPoseDriver(rig,{initialState='hover'}={}){
+   if(next!==pose){pose=next;poseTime=0;}
+   else poseTime+=step;
+   animationTime+=step;
+-  rig.applyPose(animationTime,pose,bankDirection,poseTime,presentation.update(step,signals));
++  const overlay=!signals.ground&&!signals.perched&&signals.active!==false&&
++   (pose==='inhale'||pose==='wind'||pose==='fire'||pose==='gas');
++ const movement=overlay?choosePauloMotion(signals):pose;
++ rig.applyPose(animationTime,pose,bankDirection,poseTime,presentation.update(step,signals),movement);
+   return pose;
+  }
+  function snapshot(){return {pose,poseTime,animationTime,bankDirection};}
+diff --git a/src/dragon/paulo-rig.js b/src/dragon/paulo-rig.js
+index 510211237ab017490fd8e3662835047575ba0959..dc76542c294dfd13dae0e4fdd03897a7e17be807 100644
+--- a/src/dragon/paulo-rig.js
++++ b/src/dragon/paulo-rig.js
+@@ -396,7 +396,7 @@ function resetEvents(t){
+ }
+ function env(t,start,dur){const u=(t-start)/dur;return u<0||u>1?0:Math.sin(Math.PI*u);}
+ const spareClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+-function applyPose(t,state,bankDirection=1,poseElapsed=t,cue=null){
++function applyPose(t,state,bankDirection=1,poseElapsed=t,cue=null,motion=state){
+  if(disposed)return; // never update buffers after the fallback releases this rig
+  let dt=lastT===null?0:t-lastT;
+  // First call, a restart, a lab scrub backward or a large skip: re-initialise
+@@ -429,10 +429,10 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t,cue=null){
+  }
+  prevState=S;
+  // ---- slow, state-dependent targets (these are what produce the transitions)
+- const powerT=S==='hover'?1.08:S==='takeoff'?1.25:S==='flight'?.65:S==='hit'?.85:S==='bank'?.62:S==='land'?.55:
+-  S==='inhale'?.3:S==='wind'?.42:S==='fire'?.40:S==='gas'?.4:S==='burst'?.18:S==='brake'?.82:S==='glide'?.07:S==='idle'?.05:.1;
+- const rateT=S==='idle'?1.4:S==='hover'?5.8:S==='takeoff'?6:S==='flight'?4.6:S==='glide'?2.2:S==='bank'?4.5:
+-  S==='hit'?6.2:S==='land'?5:S==='ground-turn'?2:4.8;
++ const powerT=motion==='hover'?1.08:motion==='takeoff'?1.25:motion==='flight'?.65:motion==='hit'?.85:motion==='bank'?.62:motion==='land'?.55:
++  motion==='inhale'?.3:motion==='wind'?.42:motion==='fire'?.40:motion==='gas'?.4:motion==='burst'?.18:motion==='brake'?.82:motion==='glide'?.07:motion==='idle'?.05:.1;
++ const rateT=motion==='idle'?1.4:motion==='hover'?5.8:motion==='takeoff'?6:motion==='flight'?4.6:motion==='glide'?2.2:motion==='bank'?4.5:
++  motion==='hit'?6.2:motion==='land'?5:motion==='ground-turn'?2:4.8;
+  const climbEffort=airborne?spareClamp(cue?.climbEffort??0,0,1):0;
+  const climbBlend=airborne?spareClamp(cue?.climbBlend??0,0,1):0;
+  const diveCue=airborne?spareClamp(cue?.dive??0,0,1):0;
+@@ -447,7 +447,7 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t,cue=null){
+  const power=sp('power',Math.max(.03,(powerT*(1-.28*speed)*phasePowerMod+.26*Math.max(0,climb)+.34*climbBlend+.18*braking+.13*takeoff+.78*climbEffort)*effort),2.8,0.92);
+  const rate=sp('rate',Math.max(.9,rateT*(1+.16*accel+.12*braking+.24*boostCue-.32*glideCue-.26*diveCue-.22*fatigue-.75*defeat)+3.8*climbEffort+1.4*climbBlend),2.1,0.95);
+  flap+=dt*rate;breath+=dt*sp('breathRate',airborne?2.4:1.65,.6,1);tailPh+=dt*(1.15+.6*power);
+- const bank=sp('bank',S==='bank'?.35*dir:0,3.4,.72);
++ const bank=sp('bank',motion==='bank'?.35*dir:0,3.4,.72);
+  const transition=Math.min(1,Math.max(0,poseElapsed/.6));
+  const landingBrake=sp('landB',S==='land'||S==='brake'?1-transition:0,5,.9);
+  const groundTurn=sp('gturn',S==='ground-turn'?Math.sin(Math.PI*Math.min(1,Math.max(0,poseElapsed)/.8)):0,6,.9);
+@@ -455,10 +455,10 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t,cue=null){
+  const lifeK=Math.max(0,1-Math.abs(bank)/.35-groundTurn),calm=calm0*lifeK;
+  const inhale=sp('inhale',S==='inhale'?1:0,5.5,.8),windB=sp('windB',S==='wind'?1:0,6,.55);
+  const gas=sp('gas',S==='gas'?1:0,5,.8),fire=sp('fire',S==='fire'?1:0,7,.5);
+- const tuck=sp('tuck',S==='flight'||S==='glide'||S==='bank'||S==='takeoff'||S==='burst'?1:S==='land'?0:S==='hover'?.28:airborne?.55:0,2.4,.9);
++ const tuck=sp('tuck',motion==='flight'||motion==='glide'||motion==='bank'||motion==='takeoff'||motion==='burst'?1:motion==='land'?0:motion==='hover'?.28:airborne?.55:0,2.4,.9);
+  const braced=sp('braced',S==='wind'?.26:S==='inhale'?.15:0,5,.7);
+- const fireFold=sp('fireF',S==='fire'?.25:S==='burst'?.46:0,7,.55);
+- const poseGlide=sp('pGlide',S==='glide'?1:0,2.6,1),poseIdle=sp('pIdle',S==='idle'?1:0,2.4,1);
++ const fireFold=sp('fireF',motion==='fire'?.25:motion==='burst'?.46:0,7,.55);
++ const poseGlide=sp('pGlide',motion==='glide'?1:0,2.6,1),poseIdle=sp('pIdle',motion==='idle'?1:0,2.4,1);
+  const poseLand=sp('pLand',S==='land'?1:0,4,.9),poseGT=sp('pGT',S==='ground-turn'?1:0,5,.9);
+  const roll=sp('roll',0,2.6,.2),pitchK=sp('pitch',0,2.4,.25),flare=sp('flare',0,3,.3),bobK=sp('bob',0,3.2,.35);
+  const takeCrouch=S==='takeoff'?Math.sin(Math.PI*Math.min(1,poseElapsed/.35))*.16:0;
+@@ -473,7 +473,7 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t,cue=null){
+  root.rotation.x=bank*(.78+.22*Math.cos(t*.9))+roll+calm*drift(t,1.3)*.02+travelBank*.09+recoil*dir*.12+defeat*.25;
+  root.rotation.y=bank*.48+groundTurn*dir*.36+calm*drift(t,4.1)*.025;
+  const bodyPitch=pitchK+stroke(flap-.9)*-.035*power+(S==='gas'?.04:0);
+- root.rotation.z=bodyPitch+(S==='bank'?-.09*Math.abs(bank)/.35:0)+groundTurn*.28+climb*.13+climbBlend*.14-diveCue*.34-boostCue*.11+glideCue*.04-recoil*.18-defeat*.28-accel*.07+braking*.12-mourning*.12;
++ root.rotation.z=bodyPitch+(motion==='bank'?-.09*Math.abs(bank)/.35:0)+groundTurn*.28+climb*.13+climbBlend*.14-diveCue*.34-boostCue*.11+glideCue*.04-recoil*.18-defeat*.28-accel*.07+braking*.12-mourning*.12;
+  torso.scale.set(1,1+inhale*.16+(bs*.028+drift(t,2)*.006)*bAmp,1+bs*.04*bAmp);
+  torso.rotation.y=calm*drift(t,7.7)*.04;
+  chest.scale.set(1+bs*.02*bAmp,1+inhale*.19+windB*.10+bs*.05*bAmp,1+bs*.055*bAmp+inhale*.06);
+@@ -491,7 +491,7 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t,cue=null){
+  neck.rotation.y=gazeN*.5+bank*.3+aimYaw*.4;
+  neck.rotation.x=drift(t,5.9)*.02*calm;
+  head.rotation.z=headZ+drift(t,6.1)*.03*(.4+calm*.6)-stab*.5+aimPitch*.55+gazeP*.50+climb*.10-recoil*.12-fatigue*.07-mourning*.24;
+- head.rotation.y=gazeH*.55+(S==='bank'?bank*.35:0)+groundTurn*dir*.25+aimYaw*.55;
++ head.rotation.y=gazeH*.55+(motion==='bank'?bank*.35:0)+groundTurn*dir*.25+aimYaw*.55;
+  head.rotation.x=tilt+gazeN*-.08;
+  // jaw: open for attacks (with overshoot), slack when idle, occasional working/growl
+  if(t>=ev.growl&&S==='idle'){ev.growlAt=t;ev.growl=t+9+rnd()*10;}
+@@ -513,8 +513,8 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t,cue=null){
+  const shrugE=env(t,ev.shrugAt,1.1)*(1-power*.6);
+  wings.forEach(({shoulder,elbow,wrist,side})=>{
+   const diveSweep=diveCue*.46+boostCue*.30-glideCue*.14;
+-  const turnFold=sp('tf'+side,(S==='bank'?(side===dir?.34+wingover*.22:.045):0)+speed*.14+Math.max(0,-climb)*.16+diveSweep+Math.max(0,travelBank*side)*.09+defeat*.25+accel*.12-braking*.18+fatigue*.06,4.2,.82);
+-  const asym=(S==='bank'||wingover>.05)?(side===dir?(1-0.25*wingover):(1+0.38*wingover)):1;
++  const turnFold=sp('tf'+side,(motion==='bank'?(side===dir?.34+wingover*.22:.045):0)+speed*.14+Math.max(0,-climb)*.16+diveSweep+Math.max(0,travelBank*side)*.09+defeat*.25+accel*.12-braking*.18+fatigue*.06,4.2,.82);
++  const asym=(motion==='bank'||wingover>.05)?(side===dir?(1-0.25*wingover):(1+0.38*wingover)):1;
+   const shBeat=stroke(flap)*power*asym,elBeat=stroke(flap-.58)*power*asym,wrBeat=stroke(flap-1.1)*power*asym;
+   const sh=sp('shY'+side,poseGT>.5?.45+groundTurn*.13:poseLand>.5?-.15-landingBrake*.26:(poseGlide>.5&&diveCue<.25)?-.14:poseIdle>.5?-.5:.04+fireFold+turnFold,3.6,.85);
+   const wy=sp('wrY'+side,poseLand>.5?-.06-landingBrake*.28:(poseGlide>.5&&diveCue<.25)?.04:poseIdle>.5?-.75:.11+fireFold*.5+turnFold*.76,3.6,.85);
+@@ -553,7 +553,7 @@ function applyPose(t,state,bankDirection=1,poseElapsed=t,cue=null){
+     (poseLand>.5?.2*(1-tuck):0)-(fore?.25:0)*groundTurn+sq*1.4;
+   foot.rotation.z=(fore?.64:.55)*tuck-(fore?.61:.54)*flightFold+(fore?.2:0)*groundTurn-sq*.5;
+  });
+- deformMembranes(t,sp('mem',S==='glide'?.35:S==='idle'?.12:powerT,2.2,1),dt);
++ deformMembranes(t,sp('mem',motion==='glide'?.35:motion==='idle'?.12:powerT,2.2,1),dt);
+  breathPreview.update(state,t);
+ }
+ 
+diff --git a/src/game.js b/src/game.js
+index c1d42099ef6e72038d5118fd545797b1b3662566..21a78d3eb3fd7d47a96f927e1762687a6369a052 100644
+--- a/src/game.js
++++ b/src/game.js
+@@ -5100,7 +5100,7 @@ function campaignLessonEvidence(){
+   history:campaignOnboarding.history(),camera:'objective',view:lessonCamera.position.toArray(),elapsed,paused};
+ }
+ 
+-let padHeading=null,padAimTarget=null;
++let padHeading=null,padAimTarget=null,padWindReleased=false;
+ function followPadAim(dt=1/60){
+  if(!padHeading)return;
+  if(padAimTarget)steerAim(padHeading,padAimTarget,dt);
+@@ -8904,8 +8904,8 @@ const gamepad=createGamepadInput(input,{
+   if(!padHeading)padHeading={...target};
+  },
+  onPress:action=>{if(action==='call-block')activateBlock();if(action.startsWith('guardian-'))activateGuardianAbility(action.slice(9));if(action===ACTIONS.DASH)startFlightBurst();if(action===ACTIONS.GAS){gasHolding=true;gasAttack();}if(action===ACTIONS.WIND)startBreathHold('gamepad-wind');},
+- onRelease:action=>{if(action===ACTIONS.GAS&&!input.isDown(ACTIONS.GAS)&&!(activeMouseButtons&2))cancelGasHold();if(action===ACTIONS.WIND&&holdOwner==='gamepad-wind')releaseWind();},
+- onCancel:()=>{padHeading=null;padAimTarget=null;if(holdOwner==='gamepad-wind')cancelBreathHold();if(!input.isDown(ACTIONS.GAS)&&!(activeMouseButtons&2))cancelGasHold();}
++ onRelease:action=>{if(action===ACTIONS.GAS&&!input.isDown(ACTIONS.GAS)&&!(activeMouseButtons&2))cancelGasHold();if(action===ACTIONS.WIND&&holdOwner==='gamepad-wind')padWindReleased=true;},
++ onCancel:()=>{padWindReleased=false;padHeading=null;padAimTarget=null;if(holdOwner==='gamepad-wind')cancelBreathHold();if(!input.isDown(ACTIONS.GAS)&&!(activeMouseButtons&2))cancelGasHold();}
+ });
+ window.addEventListener('blur',()=>gamepad.clear());
+ window.addEventListener('gamepaddisconnected',()=>gamepad.clear());
+@@ -8932,6 +8932,11 @@ function update(dt){
+  gamepadStatus.hidden=!padConnected;
+  padOnline=padConnected;
+  if(padConnected&&padHeading)followPadAim(dt);
++ // Project the current stick sample before resolving LT on this same tick.
++ if(padWindReleased){
++  padWindReleased=false;
++  if(padConnected&&holdOwner==='gamepad-wind')releaseWind();
++ }
+  if(active&&!paused&&!campaignOnboarding.current&&!centerCityActive())pollCampaignLesson();
+  if(campaignOnboarding.current){
+   if(!paused)campaignOnboarding.step(dt);
