@@ -13,6 +13,25 @@ namespace DD40 {
   public void StartMission(){FreeFlight=false;}
   public void Reset(){FreeFlight=false;}
  }
+ public enum AimDevice { Mouse,Controller }
+ // Keep the selected aim device across resting-stick frames. Tiny mouse jitter cannot
+ // silently take control from Xbox. Meaningful cumulative movement or a click can.
+ public sealed class AimInputCore {
+  public AimDevice Device {get;private set;}
+  bool known;float lastX,lastY,anchorX,anchorY;
+  const float MouseSwitchRadius=6;
+  public bool ObserveMouse(float x,float y,bool click){
+   if(!known){known=true;anchorX=x;anchorY=y;}
+   lastX=x;lastY=y;
+   float dx=x-anchorX,dy=y-anchorY;
+   if(click||Device==AimDevice.Mouse||dx*dx+dy*dy>=MouseSwitchRadius*MouseSwitchRadius){
+    Device=AimDevice.Mouse;anchorX=x;anchorY=y;return true;
+   }
+   return false;
+  }
+  public void UseController(){Device=AimDevice.Controller;if(known){anchorX=lastX;anchorY=lastY;}}
+  public void Reset(){Device=AimDevice.Mouse;known=false;lastX=lastY=anchorX=anchorY=0;}
+ }
  public struct PadReading {public bool Accepted,Fire;public float X,Y,AimX,AimY;}
  // A disconnected, newly connected or paused pad must return to neutral before actions are accepted.
  public sealed class ControllerInputCore {

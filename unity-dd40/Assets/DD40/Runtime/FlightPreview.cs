@@ -9,8 +9,9 @@ namespace DD40 {
   const float Step=.02f;
   FlightState state;FlightCommand command;CameraState view;float accumulator,shootTimer,fxTimer,stageLight,visualTime;
   Transform player,visual,world;PauloModel model;Camera cam;VisualDebris debris;CinematicFx fx;CityBackdrop city;MissionCore mission;
-  Light sun;VolumeProfile profile;Material meteor,trail,lantern,skyMaterial,previousSky;Vector2 aim=Vector2.right,mousePosition;
-  bool mouseKnown,mouseAim=true,paused,focused=true,sceneReady;Gamepad lastPad;int sequence;
+  Light sun;VolumeProfile profile;Material meteor,trail,lantern,skyMaterial,previousSky;Vector2 aim=Vector2.right;
+  bool paused,focused=true,sceneReady,showInputReview;Gamepad lastPad;int sequence;PadReading inputReview;
+  readonly AimInputCore aimInput=new AimInputCore();
   readonly GuardianHud hud=new GuardianHud();readonly PracticeGuideCore practice=new PracticeGuideCore();readonly FlightPoseCore poses=new FlightPoseCore();readonly PreviewSessionCore session=new PreviewSessionCore();readonly ControllerInputCore padGate=new ControllerInputCore();
   readonly List<Orb> orbs=new List<Orb>();readonly List<Bolt> bolts=new List<Bolt>();readonly List<Transform> lanterns=new List<Transform>();
   struct Orb {public Transform T;public SpawnTicket Ticket;public float Speed,Radius;}
@@ -90,7 +91,7 @@ namespace DD40 {
   }
   public void SetPause(bool value){paused=value;Time.timeScale=value?0:1;accumulator=0;command=default;padGate.Reset();}
   void ReadInput(){
-   command=default;
+   command=default;inputReview=default;
 #if UNITY_EDITOR
    if(EditorAutomation!=null){var result=EditorAutomation(this);command=result.command;aim=result.aim.normalized;return;}
 #endif
@@ -104,6 +105,8 @@ namespace DD40 {
      pad.dpad.left.isPressed||pad.dpad.right.isPressed||pad.buttonNorth.isPressed||pad.buttonWest.isPressed||pad.buttonEast.isPressed||pad.startButton.isPressed;
     padRead=padGate.Read(l.x,l.y,r.x,r.y,pad.rightTrigger.ReadValue(),pad.buttonSouth.isPressed,digital);
    }
+   inputReview=padRead;
+   if(k!=null&&k.f8Key.wasPressedThisFrame)showInputReview=!showInputReview;
    if((k!=null&&(k.escapeKey.wasPressedThisFrame||k.pKey.wasPressedThisFrame))||(padRead.Accepted&&pad.startButton.wasPressedThisFrame)){SetPause(!paused);return;}
    if(k!=null&&k.rKey.wasPressedThisFrame){ResetArena();return;}
    if(paused)return;
@@ -117,8 +120,8 @@ namespace DD40 {
     if(k.fKey.wasPressedThisFrame)debris.Play(new CosmeticBurst{Position=player.position+Vector3.down*2,Count=12,Seed=sequence++});
    }
    if(m!=null){
-    var pos=m.position.ReadValue();if(!mouseKnown||Vector2.Distance(pos,mousePosition)>1||m.leftButton.wasPressedThisFrame)mouseAim=true;
-    mousePosition=pos;mouseKnown=true;command.Fire|=m.leftButton.isPressed;
+    var pos=m.position.ReadValue();bool mouseAim=aimInput.ObserveMouse(pos.x,pos.y,m.leftButton.wasPressedThisFrame);
+    command.Fire|=m.leftButton.isPressed;
     if(mouseAim&&cam){Ray ray=cam.ScreenPointToRay(pos);if(new Plane(Vector3.forward,Vector3.zero).Raycast(ray,out float hit)){Vector2 v=(Vector2)(ray.GetPoint(hit)-player.position);if(v.sqrMagnitude>.04f)aim=v.normalized;}}
    }
    if(padRead.Accepted){
@@ -126,7 +129,7 @@ namespace DD40 {
     if(Mathf.Abs(command.X)<.01f)command.X=padRead.X;if(Mathf.Abs(command.Y)<.01f)command.Y=padRead.Y;
     if(pad.dpad.left.isPressed)command.X=-1;if(pad.dpad.right.isPressed)command.X=1;if(pad.dpad.up.isPressed)command.Y=1;if(pad.dpad.down.isPressed)command.Y=-1;
     command.Boost|=pad.rightShoulder.isPressed;command.Hover|=pad.leftStickButton.isPressed;command.Brake|=pad.buttonEast.isPressed;command.Fire|=padRead.Fire;
-    if(padRead.AimX*padRead.AimX+padRead.AimY*padRead.AimY>.0001f){aim=new Vector2(padRead.AimX,padRead.AimY).normalized;mouseAim=false;}
+    if(padRead.AimX*padRead.AimX+padRead.AimY*padRead.AimY>.0001f){aim=new Vector2(padRead.AimX,padRead.AimY).normalized;aimInput.UseController();}
    }
    if(session.ShouldAutoStart(mission.Phase,command.X,command.Y,command.Fire))BeginMission();
   }
@@ -185,11 +188,12 @@ namespace DD40 {
   void ClearActors(){foreach(var o in orbs)if(o.T)Destroy(o.T.gameObject);orbs.Clear();ClearSparks();}
   public void ResetArena(){
    ClearActors();debris.Clear();fx.Clear();mission.Reset();session.Reset();practice.Reset();poses.Reset();model.ResetAnimation();state=FlightState.Start;view=CameraState.Start(state.X,state.Y);
-   mouseKnown=false;mouseAim=true;sequence=SimulationTicks=0;shootTimer=fxTimer=visualTime=stageLight=0;aim=Vector2.right;SetPause(false);player.position=new Vector3(state.X,state.Y,0);
+   aimInput.Reset();inputReview=default;sequence=SimulationTicks=0;shootTimer=fxTimer=visualTime=stageLight=0;aim=Vector2.right;SetPause(false);player.position=new Vector3(state.X,state.Y,0);
   }
   void Capture(){var dir=Path.Combine(Application.persistentDataPath,"DD40-Captures");Directory.CreateDirectory(dir);ScreenCapture.CaptureScreenshot(Path.Combine(dir,"DD40-"+System.DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")+".png"));}
   void OnGUI(){
    if(!Initialized)return;hud.Draw(mission,state,paused,session.FreeFlight,practice);
+   if(showInputReview)hud.DrawInputReview(aimInput.Device,lastPad!=null,padGate.Armed,inputReview,command,CurrentPose);
    if(cam&&!paused){
     var p=cam.WorldToScreenPoint(player.position+new Vector3(aim.x,aim.y,0)*12);if(p.z>0)GUI.Label(new Rect(p.x-7,Screen.height-p.y-11,20,22),"+");
     foreach(var o in orbs){var s=cam.WorldToViewportPoint(o.T.position);if(s.x>=.02f&&s.x<=.98f&&s.y>=.02f&&s.y<=.98f)continue;GUI.Label(new Rect(Mathf.Clamp(s.x,.04f,.96f)*Screen.width-12,Mathf.Clamp((1-s.y)*Screen.height,144,Screen.height-58)-12,32,24),"◇");}

@@ -2,16 +2,16 @@
 
 ## Source and run identity
 
-SOURCE-MANIFEST.json pins executable source input SHA-256, fixed project version, and direct dependency manifest. The runner refuses altered source or unexpected imported inputs. Unity-generated metadata, narrowly named generated preview and URP global/default-volume assets, the resolved package lock and normal editor caches are expected. The resolved transitive package lock is copied into evidence after the first real build (not available in the current environment). Preview 06 does not guarantee bit-identical binaries across workstations.
+SOURCE-MANIFEST.json pins executable source input SHA-256, fixed project version, and direct dependency manifest. The runner refuses altered source or unexpected imported inputs. Unity-generated metadata, narrowly named generated preview and URP global/default-volume assets, the resolved package lock and normal editor caches are expected. The resolved transitive package lock is copied into evidence after the first real build (not available in the current environment). Preview 07 does not guarantee bit-identical binaries across workstations.
 
-A unique acceptance directory prevents stale tests, screenshots or EXEs from being accepted. The runner checks Unity Editor receipts for the same run ID, target, versions, URP and Input System, and Mono backend. Test XML must contain exactly the 25 named EditMode and two named PlayMode tests, all passing. No skipped tests accepted. A zero editor process exit alone is not enough. BuildReport must show success, zero build errors and the requested executable path. The runner builds immediately after preparation, verifies Windows x64 PE headers and mandatory Data/Mono files, hashes the entire distribution, then runs both test suites and the player smoke gate. It rejects any post-build mutation. ZIP status and every file hash are recorded. If later tests/smoke fail and the verified distribution remains intact, it packages a diagnostic-not-accepted ZIP separately. A diagnostic ZIP is not acceptance. Actual logs are required. It does not sign the binary or publish it externally.
+A unique acceptance directory prevents stale tests, screenshots or EXEs from being accepted. The runner checks Unity Editor receipts for the same run ID, target, versions, URP and Input System, and Mono backend. Test XML must contain exactly the 27 named EditMode and two named PlayMode tests, all passing. No skipped tests accepted. A zero editor process exit alone is not enough. BuildReport must show success, zero build errors and the requested executable path. The runner builds immediately after preparation, verifies Windows x64 PE headers and mandatory Data/Mono files, hashes the entire distribution, then runs both test suites and the player smoke gate. It rejects any post-build mutation. ZIP status and every file hash are recorded. If later tests/smoke fail and the verified distribution remains intact, it packages a diagnostic-not-accepted ZIP separately. A diagnostic ZIP is not acceptance. Actual logs are required. It does not sign the binary or publish it externally.
 
 Actual Windows startup uses the ordinary distributable executable with explicit `-dd40-smoke <receipt-directory> <run-id>` flags. This local diagnostic does not automate aiming or change normal gameplay. It temporarily ignores player input, waits for complete model/scene initialization, checks URP, shader support, sky and 1,818 decorative detail instances, 182 promenade pieces and 27 mission encounters, verifies free-flight keeps the mission ledger unchanged, starts the ordinary fictional mission, waits for simulation ticks/challenge admission, captures a frame, verifies pause and reset, writes a native receipt and exits. The Python runner checks screenshot PNG CRC, receipt identity, and player log. Screenshot variation and startup success do not prove visual correctness or playability to a human. No user control is overridden in ordinary launch.
 
 ## Workstation acceptance checklist
 
 - [ ] Unity import and successful C# compile on exact pinned Editor, no Console errors.
-- [ ] EditMode 25/25 and PlayMode 2/2 with fresh XML.
+- [ ] EditMode 27/27 and PlayMode 2/2 with fresh XML.
 - [ ] Windows x64 player and complete companion files built.
 - [ ] Actual player launches and native smoke run passes with a real captured image.
 - [ ] Normal launch: keyboard + physical Xbox controller, no unrelated input device drift.
@@ -30,3 +30,9 @@ If any gate fails, provide DD40-Native-Evidence.zip and the diagnostic ZIP if ge
 - Unity screenshot API: https://docs.unity3d.com/6000.0/Documentation/ScriptReference/ScreenCapture.CaptureScreenshotAsTexture.html
 
 - Official exact editor and changeset: https://unity.com/releases/editor/whats-new/6000.0.35f1
+
+## One-click workstation mode
+
+Double-click the existing Build-GuardianPreview.cmd after installing the requirements. The command uses --workstation only when no arguments are supplied; explicit command-line options retain noninteractive behavior unless --workstation is included. The first import may require normal Unity licensing, Input System selection and restart, followed by closing the editor. The runner refuses to remove a Unity lock, validates source again after setup and records workstation-before.json/workstation-ready.json where applicable. This preflight is not a license or native build pass. All gates remain mandatory for the SMOKE-PASSED label.
+
+Manual physical Xbox and visual checks are separate; see OWNER-PLAYTEST.md. F8 enables input review and F9 captures a native frame. The result directory includes READ-RESULT.txt and DD40-Native-Evidence.zip. If Python is unavailable the launcher failure text is the only evidence possible until Python is installed.

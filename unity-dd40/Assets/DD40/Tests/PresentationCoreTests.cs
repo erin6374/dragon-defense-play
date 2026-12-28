@@ -25,6 +25,19 @@ namespace DD40 {
    Assert.IsTrue(gate.Read(0,0,0,0,.15f,false,false).Fire);Assert.IsFalse(gate.Read(0,0,0,0,.09f,false,false).Fire);
    Assert.IsFalse(gate.Read(0,0,0,0,.15f,false,false).Fire);
   }
+  [Test] public void AimDeviceIgnoresMouseJitter(){
+   var input=new AimInputCore();Assert.IsTrue(input.ObserveMouse(100,100,false));input.UseController();
+   Assert.AreEqual(AimDevice.Controller,input.Device);
+   Assert.IsFalse(input.ObserveMouse(102,101,false));Assert.IsFalse(input.ObserveMouse(104,102,false));
+   Assert.IsTrue(input.ObserveMouse(106,100,false));Assert.AreEqual(AimDevice.Mouse,input.Device);
+  }
+  [Test] public void AimDeviceExplicitSwitchAndReset(){
+   var input=new AimInputCore();input.UseController();Assert.IsFalse(input.ObserveMouse(700,400,false));
+   Assert.IsTrue(input.ObserveMouse(700,400,true));Assert.AreEqual(AimDevice.Mouse,input.Device);
+   input.UseController();Assert.IsFalse(input.ObserveMouse(701,401,false));input.UseController();
+   Assert.IsFalse(input.ObserveMouse(706,401,false));input.Reset();Assert.AreEqual(AimDevice.Mouse,input.Device);
+   Assert.IsTrue(input.ObserveMouse(20,30,false));
+  }
   [Test] public void CameraWidthIndependentOfSpeed(){
    var calm=FlightState.Start;var moving=calm;moving.Vx=68;moving.Vy=-60;
    var a=CameraState.Start(0,24);var b=a;

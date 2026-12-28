@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "runId": "20261228T224600Z-f55a2667",
+  "state": "failed",
+  "completed": [],
+  "expectedUnity": "6000.0.35f1",
+  "host": "Linux",
+  "manualPlaytest": "not performed",
+  "stages": [],
+  "stage": "preflight",
+  "sourceManifestSha256": "0e673beabf9670d85ea63c30d44bed7227cd34f642d64a3d92e5221cc909855a",
+  "error": "Unity Editor not found: /opt/Unity/Editor/Unity. Install pinned editor with Windows Build Support."
+}
+Evidence: /workspace/scratch/1e49a0f6e93a/poc/Builds/Acceptance/20261228T224600Z-f55a2667/DD40-Native-Evidence.zip

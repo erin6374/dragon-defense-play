@@ -1,0 +1,284 @@
+test_all_gates_with_fixture (__main__.WorkflowTests.test_all_gates_with_fixture) ... 
+[prepare] Starting. Log: /tmp/tmp1kgt90k7/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmp1kgt90k7/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmp1kgt90k7/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: /tmp/tmp1kgt90k7/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: /tmp/tmp1kgt90k7/run/Evidence/standalone.log
+ok
+test_build_only_is_distinct (__main__.WorkflowTests.test_build_only_is_distinct) ... 
+[prepare] Starting. Log: /tmp/tmptvne6ly8/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmptvne6ly8/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmptvne6ly8/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: /tmp/tmptvne6ly8/run/Evidence/PlayMode.log
+ok
+test_compile_errors (__main__.WorkflowTests.test_compile_errors) ... 
+[prepare] Starting. Log: /tmp/tmprm0_f_y1/run/Evidence/prepare.log
+ok
+test_empty_xml (__main__.WorkflowTests.test_empty_xml) ... 
+[prepare] Starting. Log: /tmp/tmpdkbv4ckz/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmpdkbv4ckz/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmpdkbv4ckz/run/Evidence/EditMode.log
+ok
+test_failed_build (__main__.WorkflowTests.test_failed_build) ... 
+[prepare] Starting. Log: /tmp/tmpcyrntye7/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmpcyrntye7/run/Evidence/build.log
+ok
+test_failed_test (__main__.WorkflowTests.test_failed_test) ... 
+[prepare] Starting. Log: /tmp/tmp8k086lkk/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmp8k086lkk/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmp8k086lkk/run/Evidence/EditMode.log
+ok
+test_first_import_declined (__main__.WorkflowTests.test_first_import_declined) ... 
+First-run setup (one time only):
+  Confirm 6000.0.35f1 in Unity Hub before proceeding. If Unity requests a license, activate it normally.
+  Let import finish. In Edit > Project Settings > Player > Other Settings, choose
+  Active Input Handling: Input System Package (New), or Both. Restart if prompted.
+  Wait until the restarted editor finishes importing, then close Unity normally.
+ok
+test_first_import_input_still_disabled (__main__.WorkflowTests.test_first_import_input_still_disabled) ... 
+First-run setup (one time only):
+  Confirm 6000.0.35f1 in Unity Hub before proceeding. If Unity requests a license, activate it normally.
+  Let import finish. In Edit > Project Settings > Player > Other Settings, choose
+  Active Input Handling: Input System Package (New), or Both. Restart if prompted.
+  Wait until the restarted editor finishes importing, then close Unity normally.
+ok
+test_generated_urp_assets_are_allowed (__main__.WorkflowTests.test_generated_urp_assets_are_allowed) ... 
+[prepare] Starting. Log: /tmp/tmp3x4m68d7/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmp3x4m68d7/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmp3x4m68d7/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: /tmp/tmp3x4m68d7/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: /tmp/tmp3x4m68d7/run/Evidence/standalone.log
+ok
+test_incomplete_player (__main__.WorkflowTests.test_incomplete_player) ... 
+[prepare] Starting. Log: /tmp/tmpbe1eyqe9/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmpbe1eyqe9/run/Evidence/build.log
+ok
+test_missing_editor (__main__.WorkflowTests.test_missing_editor) ... ok
+test_missing_native_png (__main__.WorkflowTests.test_missing_native_png) ... 
+[prepare] Starting. Log: /tmp/tmp9zlv0dxi/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmp9zlv0dxi/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmp9zlv0dxi/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: /tmp/tmp9zlv0dxi/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: /tmp/tmp9zlv0dxi/run/Evidence/standalone.log
+ok
+test_missing_prepare (__main__.WorkflowTests.test_missing_prepare) ... 
+[prepare] Starting. Log: /tmp/tmplm9sto07/run/Evidence/prepare.log
+ok
+test_nonwindows_blocks_launch (__main__.WorkflowTests.test_nonwindows_blocks_launch) ... ok
+test_overview_invalid (__main__.WorkflowTests.test_overview_invalid) ... 
+[prepare] Starting. Log: /tmp/tmpiqomd3f8/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmpiqomd3f8/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmpiqomd3f8/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: /tmp/tmpiqomd3f8/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: /tmp/tmpiqomd3f8/run/Evidence/standalone.log
+ok
+test_partial_test_inventory (__main__.WorkflowTests.test_partial_test_inventory) ... 
+[prepare] Starting. Log: /tmp/tmpct0xx3b8/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmpct0xx3b8/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmpct0xx3b8/run/Evidence/EditMode.log
+ok
+test_playmode_failure_retains_diagnostic (__main__.WorkflowTests.test_playmode_failure_retains_diagnostic) ... 
+[prepare] Starting. Log: /tmp/tmp6d88j5h4/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmp6d88j5h4/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmp6d88j5h4/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: /tmp/tmp6d88j5h4/run/Evidence/PlayMode.log
+ok
+test_postbuild_player_tampering_blocks_all_archives (__main__.WorkflowTests.test_postbuild_player_tampering_blocks_all_archives) ... 
+[prepare] Starting. Log: /tmp/tmp2q97mrll/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmp2q97mrll/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmp2q97mrll/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: /tmp/tmp2q97mrll/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: /tmp/tmp2q97mrll/run/Evidence/standalone.log
+ok
+test_postbuild_source_tampering_blocks_all_archives (__main__.WorkflowTests.test_postbuild_source_tampering_blocks_all_archives) ... 
+[prepare] Starting. Log: /tmp/tmpsfkbjhgx/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmpsfkbjhgx/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmpsfkbjhgx/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: /tmp/tmpsfkbjhgx/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: /tmp/tmpsfkbjhgx/run/Evidence/standalone.log
+ok
+test_practice_state_invalid (__main__.WorkflowTests.test_practice_state_invalid) ... 
+[prepare] Starting. Log: /tmp/tmpd0pkk2rn/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmpd0pkk2rn/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmpd0pkk2rn/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: /tmp/tmpd0pkk2rn/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: /tmp/tmpd0pkk2rn/run/Evidence/standalone.log
+ok
+test_promenade_missing (__main__.WorkflowTests.test_promenade_missing) ... 
+[prepare] Starting. Log: /tmp/tmpdh2o0cb5/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmpdh2o0cb5/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmpdh2o0cb5/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: /tmp/tmpdh2o0cb5/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: /tmp/tmpdh2o0cb5/run/Evidence/standalone.log
+ok
+test_real_child_exit_status (__main__.WorkflowTests.test_real_child_exit_status) ... ok
+test_real_child_timeout (__main__.WorkflowTests.test_real_child_timeout) ...   Still running (0s). See stage log for progress.
+ok
+test_result_summary_includes_evidence (__main__.WorkflowTests.test_result_summary_includes_evidence) ... 
+[prepare] Starting. Log: /tmp/tmp3konzygm/run/Evidence/prepare.log
+ok
+test_scenic_details_missing (__main__.WorkflowTests.test_scenic_details_missing) ... 
+[prepare] Starting. Log: /tmp/tmp31ob0q5x/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmp31ob0q5x/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmp31ob0q5x/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: /tmp/tmp31ob0q5x/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: /tmp/tmp31ob0q5x/run/Evidence/standalone.log
+ok
+test_smoke_errors (__main__.WorkflowTests.test_smoke_errors) ... 
+[prepare] Starting. Log: /tmp/tmpwcxvy6yt/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmpwcxvy6yt/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmpwcxvy6yt/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: /tmp/tmpwcxvy6yt/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: /tmp/tmpwcxvy6yt/run/Evidence/standalone.log
+ok
+test_source_tampering (__main__.WorkflowTests.test_source_tampering) ... ok
+test_stale_receipt (__main__.WorkflowTests.test_stale_receipt) ... 
+[prepare] Starting. Log: /tmp/tmp3te051e8/run/Evidence/prepare.log
+ok
+test_truncated_native_png (__main__.WorkflowTests.test_truncated_native_png) ... 
+[prepare] Starting. Log: /tmp/tmprwx61v8e/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmprwx61v8e/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmprwx61v8e/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: /tmp/tmprwx61v8e/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: /tmp/tmprwx61v8e/run/Evidence/standalone.log
+ok
+test_unexpected_unity_source (__main__.WorkflowTests.test_unexpected_unity_source) ... ok
+test_windows_version_file_normalization (__main__.WorkflowTests.test_windows_version_file_normalization) ... 
+[prepare] Starting. Log: /tmp/tmp4c_d_1w4/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmp4c_d_1w4/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmp4c_d_1w4/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: /tmp/tmp4c_d_1w4/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: /tmp/tmp4c_d_1w4/run/Evidence/standalone.log
+ok
+test_workstation_already_ready (__main__.WorkflowTests.test_workstation_already_ready) ... 
+[prepare] Starting. Log: /tmp/tmppvvbil1o/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmppvvbil1o/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmppvvbil1o/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: /tmp/tmppvvbil1o/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: /tmp/tmppvvbil1o/run/Evidence/standalone.log
+ok
+test_workstation_custom_editor_selection (__main__.WorkflowTests.test_workstation_custom_editor_selection) ... 
+[prepare] Starting. Log: /tmp/tmpfqlz1hdg/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmpfqlz1hdg/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmpfqlz1hdg/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: /tmp/tmpfqlz1hdg/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: /tmp/tmpfqlz1hdg/run/Evidence/standalone.log
+ok
+test_workstation_does_not_skip_legacy_input_setup (__main__.WorkflowTests.test_workstation_does_not_skip_legacy_input_setup) ... 
+First-run setup (one time only):
+  Confirm 6000.0.35f1 in Unity Hub before proceeding. If Unity requests a license, activate it normally.
+  Let import finish. In Edit > Project Settings > Player > Other Settings, choose
+  Active Input Handling: Input System Package (New), or Both. Restart if prompted.
+  Wait until the restarted editor finishes importing, then close Unity normally.
+ok
+test_workstation_first_import_then_build (__main__.WorkflowTests.test_workstation_first_import_then_build) ... 
+First-run setup (one time only):
+  Confirm 6000.0.35f1 in Unity Hub before proceeding. If Unity requests a license, activate it normally.
+  Let import finish. In Edit > Project Settings > Player > Other Settings, choose
+  Active Input Handling: Input System Package (New), or Both. Restart if prompted.
+  Wait until the restarted editor finishes importing, then close Unity normally.
+
+[prepare] Starting. Log: /tmp/tmpryb0_i34/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmpryb0_i34/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmpryb0_i34/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: /tmp/tmpryb0_i34/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: /tmp/tmpryb0_i34/run/Evidence/standalone.log
+ok
+test_workstation_missing_editor_cancel (__main__.WorkflowTests.test_workstation_missing_editor_cancel) ... ok
+test_workstation_non_windows_stops (__main__.WorkflowTests.test_workstation_non_windows_stops) ... ok
+test_workstation_respects_existing_project_lock (__main__.WorkflowTests.test_workstation_respects_existing_project_lock) ... ok
+test_wrong_editor_changeset_rejected (__main__.WorkflowTests.test_wrong_editor_changeset_rejected) ... ok
+test_wrong_editor_version (__main__.WorkflowTests.test_wrong_editor_version) ... 
+[prepare] Starting. Log: /tmp/tmpravkta66/run/Evidence/prepare.log
+ok
+test_wrong_test_inventory (__main__.WorkflowTests.test_wrong_test_inventory) ... 
+[prepare] Starting. Log: /tmp/tmpds20_lzs/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmpds20_lzs/run/Evidence/build.log
+
+[EditMode] Starting. Log: /tmp/tmpds20_lzs/run/Evidence/EditMode.log
+ok
+test_x86_instead_of_x64 (__main__.WorkflowTests.test_x86_instead_of_x64) ... 
+[prepare] Starting. Log: /tmp/tmpulsxmxg3/run/Evidence/prepare.log
+
+[build] Starting. Log: /tmp/tmpulsxmxg3/run/Evidence/build.log
+ok
+
+----------------------------------------------------------------------
+Ran 42 tests in 0.580s
+
+OK

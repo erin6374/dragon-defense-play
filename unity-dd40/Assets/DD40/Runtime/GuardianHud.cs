@@ -14,6 +14,21 @@ namespace DD40 {
   }
   static void RectFill(Rect r,Color c){var old=GUI.color;GUI.color=c;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=old;}
   static void Label(Rect r,string text,GUIStyle style)=>GUI.Label(r,text,style);
+  // Optional owner-facing panel for physical-controller validation; display only.
+  public void DrawInputReview(AimDevice source,bool connected,bool armed,PadReading pad,FlightCommand command,LocomotionPose pose){
+   Setup();var old=GUI.matrix;float scale=Mathf.Clamp(Mathf.Min(Screen.width/960f,Screen.height/540f),.55f,1.5f);
+   GUI.matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,new Vector3(scale,scale,1))*old;
+   try{
+    float w=Screen.width/scale,h=Screen.height/scale;float width=Mathf.Min(252,w-28),x=w-width-14,y=Mathf.Max(160,h-184);
+    RectFill(new Rect(x,y,width,128),Panel);
+    Label(new Rect(x+12,y+5,width-24,23),"INPUT REVIEW  /  F8",heading);
+    Label(new Rect(x+12,y+31,width-24,19),$"Aim: {source}  |  Pad: {(!connected?"none":armed?"ready":"neutral first")}",small);
+    Label(new Rect(x+12,y+50,width-24,19),$"LS {pad.X:+0.00;-0.00;0.00}, {pad.Y:+0.00;-0.00;0.00}   RT/A {(pad.Fire?"ON":"off")}",small);
+    Label(new Rect(x+12,y+69,width-24,19),$"RS {pad.AimX:+0.00;-0.00;0.00}, {pad.AimY:+0.00;-0.00;0.00}",small);
+    Label(new Rect(x+12,y+88,width-24,19),$"Pose {pose}   Spark {(command.Fire?"ON":"off")}",small);
+    Label(new Rect(x+12,y+107,width-24,19),"F9 capture for owner test evidence",small);
+   }finally{GUI.matrix=old;}
+  }
   public void Draw(MissionCore mission,FlightState flight,bool paused,bool free,PracticeGuideCore practice){
    Setup();var old=GUI.matrix;float scale=Mathf.Clamp(Mathf.Min(Screen.width/960f,Screen.height/540f),.55f,1.5f);
    GUI.matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,new Vector3(scale,scale,1))*old;

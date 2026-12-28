@@ -8,6 +8,8 @@ import os
 from pathlib import Path
 import platform
 import re
+import shutil
+import time
 import struct
 import subprocess
 import sys
@@ -19,7 +21,7 @@ import zlib
 VERSION = "6000.0.35f1"
 REVISION = "9a3bc604008a"
 VERSION_TEXT = f"m_EditorVersion: {VERSION}\nm_EditorVersionWithRevision: {VERSION} ({REVISION})\n"
-PLAYER = "DD40-GuardianPreview06.exe"
+PLAYER = "DD40-GuardianPreview07.exe"
 PACKAGES = {"urpVersion": "17.0.3", "inputVersion": "1.11.2", "testVersion": "1.4.5"}
 EXPECTED = {
     "EditMode": {
@@ -30,7 +32,7 @@ EXPECTED = {
         "PerfectMission", "MissedMission", "RetryRejectsOldTicket", "CameraAndBankBounded",
         "ModularCityData", "AnimatedMembranesImport")} | {"DD40.PresentationCoreTests." + name for name in (
         "FreeFlightDoesNotAdmitMission", "FreeFlightDoesNotInterruptMission", "NeutralControllerArming",
-        "ControllerTriggerHysteresis", "CameraWidthIndependentOfSpeed", "FacadeGroundOpeningsStayClear", "ArchitectureVariationIsStable")} | {"DD40.VerticalSliceTests." + name for name in (
+        "ControllerTriggerHysteresis", "AimDeviceIgnoresMouseJitter", "AimDeviceExplicitSwitchAndReset", "CameraWidthIndependentOfSpeed", "FacadeGroundOpeningsStayClear", "ArchitectureVariationIsStable")} | {"DD40.VerticalSliceTests." + name for name in (
         "MissionOverviewPreservesLedger", "MissionOverviewAcrossStages", "PracticeOnlyRecognizesHeldManeuvers",
         "LocomotionIndependentOfFire", "LayeredFirePreservesAnimationClock", "PromenadeCoherentChunkInventory")},
     "PlayMode": {"DD40.GuardianPlayTests.InterceptionPauseAndRetry", "DD40.GuardianPlayTests.PracticeManeuversAndSessionIsolation"},
@@ -61,7 +63,7 @@ def read_json(path):
 def source_manifest(root):
     path = root / "SOURCE-MANIFEST.json"
     m = read_json(path)
-    need(m.get("schema") == 1 and m.get("version") == "0.6.0", "Wrong source manifest")
+    need(m.get("schema") == 1 and m.get("version") == "0.7.0", "Wrong source manifest")
     version_file = root / "ProjectSettings/ProjectVersion.txt"
     need(version_file.is_file() and version_file.read_text(encoding="utf-8-sig") == VERSION_TEXT, "Project Unity version/revision is not pinned")
     files = m.get("files", {})
@@ -94,7 +96,9 @@ def resolve_unity(explicit=None):
     if os.environ.get("UNITY_EXE"):
         return Path(os.environ["UNITY_EXE"]).expanduser().resolve()
     if os.name == "nt":
-        return Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Unity" / "Hub" / "Editor" / VERSION / "Editor" / "Unity.exe"
+        roots = [Path(os.environ.get(k, r"C:\Program Files")) for k in ("ProgramW6432", "ProgramFiles")]
+        candidates = [r / "Unity" / "Hub" / "Editor" / VERSION / "Editor" / "Unity.exe" for r in roots]
+        return next((p for p in candidates if p.is_file()), candidates[0])
     if sys.platform == "darwin":
         return Path(f"/Applications/Unity/Hub/Editor/{VERSION}/Unity.app/Contents/MacOS/Unity")
     for p in (Path.home() / "Unity/Hub/Editor" / VERSION / "Editor/Unity", Path("/opt/Unity/Editor/Unity")):
@@ -102,13 +106,84 @@ def resolve_unity(explicit=None):
             return p
     return Path("/opt/Unity/Editor/Unity")
 
+def input_mode(root):
+    p = root / "ProjectSettings/ProjectSettings.asset"
+    if not p.is_file():
+        return None
+    match = re.search(r"^\s*activeInputHandler:\s*([012])\s*$", p.read_text(encoding="utf-8-sig"), re.M)
+    return int(match.group(1)) if match else None
+
+def workstation_facts(root, unity, host):
+    support = unity.parent / "Data/PlaybackEngines/WindowsStandaloneSupport"
+    return {"host": host, "machine": platform.machine(), "pythonVersion": platform.python_version(),
+            "expectedUnity": VERSION, "expectedChangeset": REVISION, "unityPath": str(unity),
+            "unityPresent": unity.is_file(), "windowsSupportDirectoryPresent": support.is_dir(),
+            "activeInputHandler": input_mode(root), "projectLockPresent": (root/"Temp/UnityLockfile").exists(),
+            "freeDiskGiB": round(shutil.disk_usage(root).free/2**30, 1),
+            "licenseChecked": False, "nativeExecuted": False}
+
+def ask_line(prompt, question):
+    try:
+        return prompt(question).strip()
+    except (EOFError, KeyboardInterrupt):
+        raise GateError("Workstation setup cancelled; rerun after completing requirements.")
+
+def prepare_workstation(root, unity, evidence, env, executor, prompt, report):
+    """Opt-in interactive owner setup, exactly once per run. No install or license automation."""
+    facts = workstation_facts(root, unity, report["host"])
+    write_json(evidence/"workstation-before.json", facts)
+    need(report["host"] == "Windows", "One-click workstation mode requires an interactive Windows desktop.")
+    if not unity.is_file():
+        answer = ask_line(prompt, f"Unity {VERSION} was not found at the default path. Paste the exact Unity.exe path from Hub Installs (or leave blank to stop): ")
+        need(bool(answer), f"Install Unity {VERSION} or locate it in Unity Hub. No editor selected.")
+        unity = resolve_unity(answer.strip('"'))
+        need(unity.is_file() and unity.name.lower()=="unity.exe", "Selected editor must be an existing Unity.exe.")
+    # Refuse to touch an open project; never remove a lock file or terminate somebody else's editor.
+    if (root/"Temp/UnityLockfile").exists():
+        ask_line(prompt, "This project is open in Unity. Close it normally, then press Enter: ")
+        need(not (root/"Temp/UnityLockfile").exists(), "Unity project remains locked. Close the editor; do not delete the lock.")
+    if input_mode(root) not in (1, 2):
+        report["stage"] = "first-import"
+        print("\nFirst-run setup (one time only):", flush=True)
+        print(f"  Confirm {VERSION} in Unity Hub before proceeding. If Unity requests a license, activate it normally.", flush=True)
+        print("  Let import finish. In Edit > Project Settings > Player > Other Settings, choose", flush=True)
+        print("  Active Input Handling: Input System Package (New), or Both. Restart if prompted.", flush=True)
+        print("  Wait until the restarted editor finishes importing, then close Unity normally.", flush=True)
+        answer = ask_line(prompt, "Open the project in this Unity installation now? Type YES to proceed: ")
+        need(answer.upper()=="YES", "First-run import not authorized. Open the pinned project once and enable Input System, then rerun.")
+        log = evidence/"first-import.log"
+        code=executor([unity, "-projectPath", root, "-buildTarget", "Win64", "-logFile", log], root, env, 7200)
+        report["stages"].append({"name":"first-import","exitCode":code})
+        need(code==0, f"First-run editor exited {code}; review first-import.log.")
+        ask_line(prompt, "After any automatic Unity restart has finished, close the editor and press Enter to continue: ")
+        need(not (root/"Temp/UnityLockfile").exists(), "The editor is still open after import. Close it and rerun.")
+        need(input_mode(root) in (1,2), "Input System is not enabled. Open Player settings, enable New or Both, restart and close Unity.")
+        report["completed"].append("first-import")
+    write_json(evidence/"workstation-ready.json", workstation_facts(root, unity, report["host"]))
+    return unity
+
 def run_process(args, cwd, env, timeout):
     try:
-        return subprocess.run([str(a) for a in args], cwd=cwd, env=env, timeout=timeout, check=False).returncode
-    except subprocess.TimeoutExpired as e:
-        raise GateError(f"Process timeout after {timeout}s: {Path(args[0]).name}") from e
+        process = subprocess.Popen([str(a) for a in args], cwd=cwd, env=env)
     except OSError as e:
         raise GateError(f"Cannot launch {Path(args[0]).name}: {e}") from e
+    start = time.monotonic()
+    try:
+        while True:
+            remaining = timeout-(time.monotonic()-start)
+            if remaining <= 0:
+                raise GateError(f"Process timeout after {timeout}s: {Path(args[0]).name}")
+            try:
+                return process.wait(timeout=min(30, remaining))
+            except subprocess.TimeoutExpired:
+                print(f"  Still running ({int(time.monotonic()-start)}s). See stage log for progress.", flush=True)
+    finally:
+        # Only clean up the specific child launched by this run.
+        if process.poll() is None:
+            process.terminate()
+            try: process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                process.kill();process.wait()
 
 def verify_editor_receipt(receipt, run_id, stage):
     need(receipt.get("schema") == 1 and receipt.get("runId") == run_id and receipt.get("stage") == stage, f"Stale/wrong {stage} receipt")
@@ -215,7 +290,7 @@ def package_player(directory, run_dir, label, report):
     write_json(directory / "PLAYER-STATUS.json", status)
     files = {p.relative_to(directory).as_posix(): digest(p) for p in sorted(directory.rglob("*")) if p.is_file() and p.name != "PLAYER-CHECKSUMS.json"}
     write_json(directory / "PLAYER-CHECKSUMS.json", files)
-    target = run_dir / f"DD40-GuardianPreview06-Windows-{label}.zip"
+    target = run_dir / f"DD40-GuardianPreview07-Windows-{label}.zip"
     temporary = target.with_suffix(".partial")
     try:
         result = make_zip(directory, temporary)
@@ -225,7 +300,7 @@ def package_player(directory, run_dir, label, report):
     finally:
         temporary.unlink(missing_ok=True)
 
-def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_name=None):
+def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_name=None, workstation=False, prompt=input):
     """Native acceptance. Injected executor is used only by the offline workflow tests."""
     root, unity, run_dir = map(Path, (root, unity, run_dir))
     run_dir.mkdir(parents=True, exist_ok=False)
@@ -239,6 +314,7 @@ def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_n
         report["stage"] = name
         log = evidence / (name + ".log")
         base = [player_dir / PLAYER, "-logFile", log] if player else [unity, "-batchmode", "-projectPath", root, "-buildTarget", "Win64", "-logFile", log]
+        print(f"\n[{name}] Starting. Log: {log}", flush=True)
         code = executor(base + args, root, env, timeout)
         report["stages"].append({"name": name, "exitCode": code})
         need(code == 0, f"{name} exited {code}; see {log.name}")
@@ -246,7 +322,13 @@ def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_n
     try:
         report["stage"] = "preflight"
         report["sourceManifestSha256"] = source_manifest(root)
+        if workstation:
+            report["stage"] = "workstation-setup"
+            unity = prepare_workstation(root, unity, evidence, env, executor, prompt, report)
+            need(source_manifest(root) == report["sourceManifestSha256"], "Source changed during first-run setup")
         need(unity.is_file(), f"Unity Editor not found: {unity}. Install pinned editor with Windows Build Support.")
+        if not workstation:
+            write_json(evidence/"workstation-before.json", workstation_facts(root, unity, report["host"]))
         need(build_only or report["host"] == "Windows", "Standalone acceptance must run on Windows; use --build-only for explicitly unlaunched cross-build.")
         stage("prepare", ["-quit", "-executeMethod", "DD40.Editor.PreviewBuilder.Prepare"], 1800)
         verify_editor_receipt(read_json(evidence / "prepare.json"), run_id, "prepare")
@@ -286,8 +368,8 @@ def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_n
         report["playerArchive"] = package_player(player_dir, run_dir, suffix, report)
         report["state"] = "built_not_launched" if build_only else "standalone_smoke_passed"
         report["stage"] = "complete"
-    except (GateError, OSError, ValueError, KeyError, TypeError) as e:
-        report["error"] = str(e)
+    except (GateError, OSError, ValueError, KeyError, TypeError, KeyboardInterrupt) as e:
+        report["error"] = str(e) or "Run cancelled by owner"
         if report.get("verifiedBuild") and report.get("stage") != "complete":
             try:
                 # Never distribute a changed build, a missing dependency, or a
@@ -305,6 +387,14 @@ def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_n
         except OSError as e:
             report["settingsEvidenceError"] = str(e)
         write_json(evidence / "acceptance.json", report)
+        outcome = [f"DD40 Guardian Preview 07 / {report['state']}", f"Run: {run_id}", f"Stage: {report.get('stage')}",
+                   "Completed: " + ", ".join(report["completed"]), "Manual owner playtest: not performed",
+                   f"Error: {report.get('error', 'none')}"]
+        for key in ("playerArchive", "diagnosticArchive"):
+            if key in report:outcome.append(f"{key}: {report[key]['name']}")
+        outcome.append("Return DD40-Native-Evidence.zip and the player ZIP (if generated). Review logs for private local paths before sharing.")
+        (run_dir/"READ-RESULT.txt").write_text("\n".join(outcome)+"\n",encoding="utf-8")
+        (evidence/"READ-RESULT.txt").write_text("\n".join(outcome)+"\n",encoding="utf-8")
         make_zip(evidence, run_dir / "DD40-Native-Evidence.zip")
     return report
 
@@ -313,6 +403,7 @@ def main():
     parser.add_argument("--unity", help="Exact Unity executable path (or UNITY_EXE)")
     parser.add_argument("--build-only", action="store_true", help="Run both test suites and build; explicitly no standalone launch")
     parser.add_argument("--preflight", action="store_true", help="Check source and local editor presence; do not start Unity")
+    parser.add_argument("--workstation", action="store_true", help="Interactive Windows first-run setup and one-click build; opens output folder")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     unity = resolve_unity(args.unity)
@@ -322,12 +413,15 @@ def main():
         try:
             source = source_manifest(root)
             available = unity.is_file()
-            print(json.dumps({"sourceManifestSha256": source, "unityPresent": available, "expectedUnity": VERSION, "unityPath": str(unity), "nativeExecuted": False}, indent=2))
+            print(json.dumps(dict(workstation_facts(root, unity, platform.system()), sourceManifestSha256=source), indent=2))
             return 0 if available else 2
         except GateError as e:
             print(e, file=sys.stderr); return 2
-    report = accept(root, unity, out, build_only=args.build_only)
+    report = accept(root, unity, out, build_only=args.build_only, workstation=args.workstation)
     print(json.dumps(report, indent=2)); print("Evidence:", out / "DD40-Native-Evidence.zip")
+    if args.workstation and os.name == "nt":
+        try: os.startfile(out)
+        except OSError: print("Open the output folder manually:", out)
     return 0 if report["state"] in ("standalone_smoke_passed", "built_not_launched") else 1
 
 if __name__ == "__main__":

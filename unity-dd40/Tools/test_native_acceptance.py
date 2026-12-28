@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import struct
+import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -30,7 +31,7 @@ class WorkflowTests(unittest.TestCase):
         (self.root/"ProjectSettings").mkdir();(self.root/"ProjectSettings/ProjectVersion.txt").write_bytes(a.VERSION_TEXT.encode("utf-8"))
         (self.root/"Packages").mkdir();(self.root/"Packages/packages-lock.json").write_text("{}")
         (self.root/"asset.txt").write_text("synthetic fixture")
-        a.write_json(self.root/"SOURCE-MANIFEST.json",{"schema":1,"version":"0.6.0","files":{"asset.txt":a.digest(self.root/"asset.txt"),"ProjectSettings/ProjectVersion.txt":a.digest(self.root/"ProjectSettings/ProjectVersion.txt")}})
+        a.write_json(self.root/"SOURCE-MANIFEST.json",{"schema":1,"version":"0.7.0","files":{"asset.txt":a.digest(self.root/"asset.txt"),"ProjectSettings/ProjectVersion.txt":a.digest(self.root/"ProjectSettings/ProjectVersion.txt")}})
         self.unity=self.base/"Fake Unity.exe";self.unity.write_bytes(b"offline fixture - not executable")
         self.calls=[];self.failure=None
     def fake(self,args,cwd,env,timeout):
@@ -39,6 +40,10 @@ class WorkflowTests(unittest.TestCase):
         log.write_text("SYNTHETIC OFFLINE WORKFLOW FIXTURE; NOT UNITY\n")
         if self.failure=="compile" and name=="prepare":log.write_text("file.cs(1,2): error CS1000: fixture\n");return 0
         out=Path(env["DD40_RECEIPT_DIR"]);exe=Path(env["DD40_BUILD_OUTPUT"]);run_id=env["DD40_RUN_ID"]
+        if name=="first-import":
+            self.assertNotIn("-batchmode",argv)
+            if self.failure!="setup_bad":(self.root/"ProjectSettings/ProjectSettings.asset").write_text("PlayerSettings:\n  activeInputHandler: 1\n")
+            return 0
         if name in ("prepare","build"):
             r={"schema":1,"runId":run_id,"stage":name,"unityVersion":a.VERSION,"target":"StandaloneWindows64","inputSystem":True,"urp":True,"scriptingBackend":"Mono2x",**a.PACKAGES,"result":"prepared" if name=="prepare" else "Succeeded","bytes":2000,"totalErrors":0,"outputPath":str(exe)}
             if self.failure=="version" and name=="prepare":r["unityVersion"]="2022.3.0"
@@ -76,10 +81,11 @@ class WorkflowTests(unittest.TestCase):
                 content=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",1280,720,8,2,0,0,0))+chunk(b"IDAT",zlib.compress((b"\0"+b"\x80\x80\x80"*1280)*720))+chunk(b"IEND",b"")
                 (out/"smoke.png").write_bytes(content[:-12] if self.failure=="truncated_png" else content)
         return 0
-    def run_gate(self, failure=None, build_only=False, host="Windows"):
+    def run_gate(self, failure=None, build_only=False, host="Windows", workstation=False, prompt=input):
         self.failure=failure;out=self.base/"run"
-        r=a.accept(self.root,self.unity,out,build_only=build_only,executor=self.fake,os_name=host)
+        r=a.accept(self.root,self.unity,out,build_only=build_only,executor=self.fake,os_name=host,workstation=workstation,prompt=prompt)
         self.assertTrue((out/"DD40-Native-Evidence.zip").is_file())
+        self.assertTrue((out/"READ-RESULT.txt").is_file())
         return r,out
     def fails(self,failure,stage):
         r,out=self.run_gate(failure)
@@ -149,6 +155,60 @@ class WorkflowTests(unittest.TestCase):
     def test_wrong_editor_changeset_rejected(self):
         (self.root/"ProjectSettings/ProjectVersion.txt").write_text(a.VERSION_TEXT.replace(a.REVISION,"000000000000"))
         r,_=self.run_gate();self.assertEqual(r["state"],"failed");self.assertFalse(self.calls)
+    def ready_input(self, value=1):
+        (self.root/"ProjectSettings/ProjectSettings.asset").write_text(f"PlayerSettings:\n  activeInputHandler: {value}\n")
+    def test_workstation_already_ready(self):
+        self.ready_input(2)
+        def unexpected(_):self.fail("Prompt unexpectedly shown")
+        r,out=self.run_gate(workstation=True,prompt=unexpected)
+        self.assertEqual(r["state"],"standalone_smoke_passed")
+        self.assertEqual(self.calls,["prepare","build","EditMode","PlayMode","standalone"])
+        self.assertEqual(json.loads((out/"Evidence/workstation-ready.json").read_text())["activeInputHandler"],2)
+    def test_workstation_first_import_then_build(self):
+        answers=iter(["YES",""])
+        r,out=self.run_gate(workstation=True,prompt=lambda _:next(answers))
+        self.assertEqual(r["state"],"standalone_smoke_passed")
+        self.assertEqual(self.calls,["first-import","prepare","build","EditMode","PlayMode","standalone"])
+        self.assertIn("first-import",r["completed"])
+    def test_first_import_declined(self):
+        r,out=self.run_gate(workstation=True,prompt=lambda _:"NO")
+        self.assertEqual(r["stage"],"first-import");self.assertEqual(r["state"],"failed");self.assertFalse(self.calls)
+        self.assertFalse(list(out.glob("*Windows*.zip")))
+    def test_first_import_input_still_disabled(self):
+        answers=iter(["YES",""])
+        r,out=self.run_gate("setup_bad",workstation=True,prompt=lambda _:next(answers))
+        self.assertEqual(r["stage"],"first-import");self.assertEqual(self.calls,["first-import"])
+        self.assertIn("not enabled",r["error"]);self.assertFalse(list(out.glob("*Windows*.zip")))
+    def test_workstation_respects_existing_project_lock(self):
+        self.ready_input();(self.root/"Temp").mkdir();(self.root/"Temp/UnityLockfile").write_text("fixture")
+        r,out=self.run_gate(workstation=True,prompt=lambda _:"")
+        self.assertIn("remains locked",r["error"]);self.assertFalse(self.calls);self.assertTrue((self.root/"Temp/UnityLockfile").exists())
+    def test_workstation_custom_editor_selection(self):
+        self.ready_input();alternative=self.base/"Unity.exe";self.unity.rename(alternative)
+        r,out=self.run_gate(workstation=True,prompt=lambda _:str(alternative))
+        self.assertEqual(r["state"],"standalone_smoke_passed")
+        self.assertEqual(json.loads((out/"Evidence/workstation-ready.json").read_text())["unityPath"],str(alternative))
+    def test_workstation_missing_editor_cancel(self):
+        self.unity.unlink()
+        r,out=self.run_gate(workstation=True,prompt=lambda _:"")
+        self.assertIn("No editor selected",r["error"]);self.assertFalse(self.calls)
+    def test_workstation_non_windows_stops(self):
+        self.ready_input();r,out=self.run_gate(workstation=True,host="Linux")
+        self.assertIn("interactive Windows",r["error"]);self.assertFalse(self.calls)
+    def test_workstation_does_not_skip_legacy_input_setup(self):
+        self.ready_input(0);r,out=self.run_gate(workstation=True,prompt=lambda _:"NO")
+        self.assertEqual(r["stage"],"first-import");self.assertFalse(self.calls)
+    def test_result_summary_includes_evidence(self):
+        r,out=self.run_gate("compile")
+        summary=(out/"READ-RESULT.txt").read_text()
+        self.assertIn("failed",summary);self.assertIn("prepare",summary);self.assertIn("DD40-Native-Evidence.zip",summary)
+        with zipfile.ZipFile(out/"DD40-Native-Evidence.zip") as z:
+            self.assertIn("READ-RESULT.txt",z.namelist())
+    def test_real_child_exit_status(self):
+        self.assertEqual(a.run_process([sys.executable,"-c","raise SystemExit(7)"],self.root,dict(os.environ),5),7)
+    def test_real_child_timeout(self):
+        with self.assertRaisesRegex(a.GateError,"Process timeout"):
+            a.run_process([sys.executable,"-c","import time; time.sleep(5)"],self.root,dict(os.environ),.1)
     def test_unexpected_unity_source(self):
         (self.root/"Assets").mkdir();(self.root/"Assets/Unexpected.cs").write_text("// unexpected");r,_=self.run_gate();self.assertEqual(r["state"],"failed");self.assertFalse(self.calls)
 
