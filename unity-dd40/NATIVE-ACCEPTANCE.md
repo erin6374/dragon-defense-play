@@ -2,16 +2,16 @@
 
 ## Source and run identity
 
-SOURCE-MANIFEST.json pins executable source input SHA-256, fixed project version, and direct dependency manifest. The runner refuses altered source or unexpected imported inputs. Unity-generated metadata, a narrow set of generated preview assets, the resolved package lock and normal editor caches are expected. The resolved transitive package lock is copied into evidence after the first real build (not available in the current environment). Preview 05 does not guarantee bit-identical binaries across workstations.
+SOURCE-MANIFEST.json pins executable source input SHA-256, fixed project version, and direct dependency manifest. The runner refuses altered source or unexpected imported inputs. Unity-generated metadata, narrowly named generated preview and URP global/default-volume assets, the resolved package lock and normal editor caches are expected. The resolved transitive package lock is copied into evidence after the first real build (not available in the current environment). Preview 06 does not guarantee bit-identical binaries across workstations.
 
-A unique acceptance directory prevents stale tests, screenshots or EXEs from being accepted. The runner checks Unity Editor receipts for the same run ID, target, versions, URP and Input System, and Mono backend. Test XML must contain exactly the 25 named EditMode and one named PlayMode test, all passing. No skipped tests accepted. A zero editor process exit alone is not enough. BuildReport must show success, zero build errors and the requested executable path. The runner verifies Windows x64 PE headers and mandatory Data/Mono files, hashes the entire distribution, and verifies ZIP integrity. It does not sign the binary or publish it externally.
+A unique acceptance directory prevents stale tests, screenshots or EXEs from being accepted. The runner checks Unity Editor receipts for the same run ID, target, versions, URP and Input System, and Mono backend. Test XML must contain exactly the 25 named EditMode and two named PlayMode tests, all passing. No skipped tests accepted. A zero editor process exit alone is not enough. BuildReport must show success, zero build errors and the requested executable path. The runner builds immediately after preparation, verifies Windows x64 PE headers and mandatory Data/Mono files, hashes the entire distribution, then runs both test suites and the player smoke gate. It rejects any post-build mutation. ZIP status and every file hash are recorded. If later tests/smoke fail and the verified distribution remains intact, it packages a diagnostic-not-accepted ZIP separately. A diagnostic ZIP is not acceptance. Actual logs are required. It does not sign the binary or publish it externally.
 
 Actual Windows startup uses the ordinary distributable executable with explicit `-dd40-smoke <receipt-directory> <run-id>` flags. This local diagnostic does not automate aiming or change normal gameplay. It temporarily ignores player input, waits for complete model/scene initialization, checks URP, shader support, sky and 1,818 decorative detail instances, 182 promenade pieces and 27 mission encounters, verifies free-flight keeps the mission ledger unchanged, starts the ordinary fictional mission, waits for simulation ticks/challenge admission, captures a frame, verifies pause and reset, writes a native receipt and exits. The Python runner checks screenshot PNG CRC, receipt identity, and player log. Screenshot variation and startup success do not prove visual correctness or playability to a human. No user control is overridden in ordinary launch.
 
 ## Workstation acceptance checklist
 
 - [ ] Unity import and successful C# compile on exact pinned Editor, no Console errors.
-- [ ] EditMode 25/25 and PlayMode 1/1 with fresh XML.
+- [ ] EditMode 25/25 and PlayMode 2/2 with fresh XML.
 - [ ] Windows x64 player and complete companion files built.
 - [ ] Actual player launches and native smoke run passes with a real captured image.
 - [ ] Normal launch: keyboard + physical Xbox controller, no unrelated input device drift.
@@ -21,10 +21,12 @@ Actual Windows startup uses the ordinary distributable executable with explicit 
 - [ ] Confirm camera readability and absence of missing/pink shaders; inspect materials, lighting and decorative particles/debris.
 - [ ] Record GPU/resolution and approximate observed frame rate; attach screenshots and relevant logs. Do not claim target performance without measurement.
 
-If any gate fails, provide DD40-Native-Evidence.zip. Preserve the failed run folder. Do not work around failure via skipping native tests or changing the source manifest. A new source revision should produce a new manifest and native run.
+If any gate fails, provide DD40-Native-Evidence.zip and the diagnostic ZIP if generated. Preserve the failed run folder. Do not work around failure via skipping native tests or changing the source manifest. A new source revision should produce a new manifest and native run.
 
 ## Reference documentation
 
 - Unity 6 command line build: https://docs.unity3d.com/6000.0/Documentation/Manual/build-command-line.html
 - Test Framework 1.4 command line: https://docs.unity3d.com/Packages/com.unity.test-framework@1.4/manual/reference-command-line.html
 - Unity screenshot API: https://docs.unity3d.com/6000.0/Documentation/ScriptReference/ScreenCapture.CaptureScreenshotAsTexture.html
+
+- Official exact editor and changeset: https://unity.com/releases/editor/whats-new/6000.0.35f1

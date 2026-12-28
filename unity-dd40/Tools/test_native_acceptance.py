@@ -27,10 +27,10 @@ class WorkflowTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.base=Path(self.temp.name);self.root=self.base/"Source project with spaces";self.root.mkdir()
-        (self.root/"ProjectSettings").mkdir();(self.root/"ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: "+a.VERSION+"\n")
+        (self.root/"ProjectSettings").mkdir();(self.root/"ProjectSettings/ProjectVersion.txt").write_bytes(a.VERSION_TEXT.encode("utf-8"))
         (self.root/"Packages").mkdir();(self.root/"Packages/packages-lock.json").write_text("{}")
         (self.root/"asset.txt").write_text("synthetic fixture")
-        a.write_json(self.root/"SOURCE-MANIFEST.json",{"schema":1,"version":"0.5.0","files":{"asset.txt":a.digest(self.root/"asset.txt")}})
+        a.write_json(self.root/"SOURCE-MANIFEST.json",{"schema":1,"version":"0.6.0","files":{"asset.txt":a.digest(self.root/"asset.txt"),"ProjectSettings/ProjectVersion.txt":a.digest(self.root/"ProjectSettings/ProjectVersion.txt")}})
         self.unity=self.base/"Fake Unity.exe";self.unity.write_bytes(b"offline fixture - not executable")
         self.calls=[];self.failure=None
     def fake(self,args,cwd,env,timeout):
@@ -47,6 +47,10 @@ class WorkflowTests(unittest.TestCase):
             if self.failure=="build_failed" and name=="build":r["result"]="Failed"
             a.write_json(out/(name+".json"),r)
             if name=="build":
+                if self.failure=="generated_assets":
+                    (self.root/"Assets").mkdir(exist_ok=True)
+                    (self.root/"Assets/UniversalRenderPipelineGlobalSettings.asset").write_text("synthetic generated asset")
+                    (self.root/"Assets/DefaultVolumeProfile.asset").write_text("synthetic generated asset")
                 pe(exe, machine=0x14c if self.failure=="x86" else 0x8664)
                 pe(exe.parent/"UnityPlayer.dll")
                 for rel in (exe.stem+"_Data/globalgamemanagers",exe.stem+"_Data/Managed/DD40.Runtime.dll","MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll"):
@@ -55,7 +59,9 @@ class WorkflowTests(unittest.TestCase):
         elif name in a.EXPECTED:
             self.assertNotIn("-quit",argv);self.assertIn(a.ASM[name],argv)
             if self.failure=="missing_xml" and name=="EditMode":return 0
-            test_xml(out/(name+".xml"),name,failure=self.failure if name=="EditMode" else None)
+            if self.failure=="postbuild_tamper" and name=="EditMode":(exe.parent/(exe.stem+"_Data/globalgamemanagers")).write_bytes(b"changed fixture")
+            if self.failure=="postbuild_source_tamper" and name=="EditMode":(self.root/"asset.txt").write_text("changed")
+            test_xml(out/(name+".xml"),name,failure=("failed" if self.failure=="play_fail" and name=="PlayMode" else self.failure if name=="EditMode" else None))
         elif name=="standalone":
             self.assertNotIn("-batchmode",argv);self.assertIn("-dd40-smoke",argv)
             r={"schema":1,"runId":run_id,"unityVersion":a.VERSION,"result":"passed","errors":0,"initialized":True,"urp":True,"shaders":True,"sky":True,"practice":True,"paused":True,"reset":True,"buildings":130,"scenicDetails":1818,"promenade":182,"totalChallenges":27,"overview":True,"membranes":12,"ticks":30,"admitted":1,"width":1280,"height":720,"colors":48,"graphicsDevice":"SYNTHETIC"}
@@ -78,13 +84,28 @@ class WorkflowTests(unittest.TestCase):
     def fails(self,failure,stage):
         r,out=self.run_gate(failure)
         self.assertEqual(r["state"],"failed");self.assertEqual(r["stage"],stage)
-        self.assertFalse(list(out.glob("*Windows*.zip")));self.assertIn("error",r)
+        self.assertFalse(list(out.glob("*SMOKE-PASSED.zip")));self.assertFalse(list(out.glob("*Windows-UNLAUNCHED.zip")));self.assertIn("error",r)
+        if stage in ("EditMode","PlayMode","standalone"):
+            archive=out/r["diagnosticArchive"]["name"]
+            self.assertIn("DIAGNOSTIC-NOT-ACCEPTED",archive.name)
+            with zipfile.ZipFile(archive) as z:
+                self.assertIsNone(z.testzip())
+                status=json.loads(z.read("PLAYER-STATUS.json"));self.assertFalse(status["accepted"])
+                self.assertIn("build",status["passedStages"])
+                self.assertIn("error",status)
+            self.assertEqual(a.digest(archive),r["diagnosticArchive"]["sha256"])
+        else:self.assertFalse(list(out.glob("*Windows*.zip")))
     def test_all_gates_with_fixture(self):
         r,out=self.run_gate()
         self.assertEqual(r["state"],"standalone_smoke_passed")
-        self.assertEqual(self.calls,["prepare","EditMode","PlayMode","build","standalone"])
+        self.assertEqual(self.calls,["prepare","build","EditMode","PlayMode","standalone"])
         archive=out/r["playerArchive"]["name"]
-        with zipfile.ZipFile(archive) as z:self.assertIn("PLAYER-CHECKSUMS.json",z.namelist());self.assertIn(a.PLAYER,z.namelist());self.assertIsNone(z.testzip())
+        with zipfile.ZipFile(archive) as z:
+            self.assertIn("PLAYER-CHECKSUMS.json",z.namelist());self.assertIn(a.PLAYER,z.namelist());self.assertIsNone(z.testzip())
+            self.assertTrue(json.loads(z.read("PLAYER-STATUS.json"))["accepted"])
+            hashes=json.loads(z.read("PLAYER-CHECKSUMS.json"))
+            import hashlib
+            for p,h in hashes.items():self.assertEqual(hashlib.sha256(z.read(p)).hexdigest(),h)
         self.assertEqual(a.digest(archive),r["playerArchive"]["sha256"])
     def test_build_only_is_distinct(self):
         r,out=self.run_gate(build_only=True,host="Linux")
@@ -113,6 +134,21 @@ class WorkflowTests(unittest.TestCase):
     def test_practice_state_invalid(self):self.fails("practice_error","standalone")
     def test_missing_native_png(self):self.fails("missing_png","standalone")
     def test_truncated_native_png(self):self.fails("truncated_png","standalone")
+    def test_playmode_failure_retains_diagnostic(self):self.fails("play_fail","PlayMode")
+    def test_generated_urp_assets_are_allowed(self):
+        r,out=self.run_gate("generated_assets");self.assertEqual(r["state"],"standalone_smoke_passed")
+    def test_postbuild_player_tampering_blocks_all_archives(self):
+        r,out=self.run_gate("postbuild_tamper");self.assertEqual(r["state"],"failed");self.assertNotIn("diagnosticArchive",r)
+        self.assertIn("changed",r["diagnosticRetentionError"]);self.assertFalse(list(out.glob("*Windows*.zip")))
+    def test_postbuild_source_tampering_blocks_all_archives(self):
+        r,out=self.run_gate("postbuild_source_tamper");self.assertEqual(r["state"],"failed");self.assertNotIn("diagnosticArchive",r)
+        self.assertFalse(list(out.glob("*Windows*.zip")))
+    def test_windows_version_file_normalization(self):
+        (self.root/"ProjectSettings/ProjectVersion.txt").write_bytes(b"\xef\xbb\xbf"+a.VERSION_TEXT.replace("\n","\r\n").encode("utf-8"))
+        r,_=self.run_gate();self.assertEqual(r["state"],"standalone_smoke_passed")
+    def test_wrong_editor_changeset_rejected(self):
+        (self.root/"ProjectSettings/ProjectVersion.txt").write_text(a.VERSION_TEXT.replace(a.REVISION,"000000000000"))
+        r,_=self.run_gate();self.assertEqual(r["state"],"failed");self.assertFalse(self.calls)
     def test_unexpected_unity_source(self):
         (self.root/"Assets").mkdir();(self.root/"Assets/Unexpected.cs").write_text("// unexpected");r,_=self.run_gate();self.assertEqual(r["state"],"failed");self.assertFalse(self.calls)
 

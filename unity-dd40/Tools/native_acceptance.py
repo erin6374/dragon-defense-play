@@ -17,7 +17,9 @@ import zipfile
 import zlib
 
 VERSION = "6000.0.35f1"
-PLAYER = "DD40-GuardianPreview05.exe"
+REVISION = "9a3bc604008a"
+VERSION_TEXT = f"m_EditorVersion: {VERSION}\nm_EditorVersionWithRevision: {VERSION} ({REVISION})\n"
+PLAYER = "DD40-GuardianPreview06.exe"
 PACKAGES = {"urpVersion": "17.0.3", "inputVersion": "1.11.2", "testVersion": "1.4.5"}
 EXPECTED = {
     "EditMode": {
@@ -31,7 +33,7 @@ EXPECTED = {
         "ControllerTriggerHysteresis", "CameraWidthIndependentOfSpeed", "FacadeGroundOpeningsStayClear", "ArchitectureVariationIsStable")} | {"DD40.VerticalSliceTests." + name for name in (
         "MissionOverviewPreservesLedger", "MissionOverviewAcrossStages", "PracticeOnlyRecognizesHeldManeuvers",
         "LocomotionIndependentOfFire", "LayeredFirePreservesAnimationClock", "PromenadeCoherentChunkInventory")},
-    "PlayMode": {"DD40.GuardianPlayTests.InterceptionPauseAndRetry"},
+    "PlayMode": {"DD40.GuardianPlayTests.InterceptionPauseAndRetry", "DD40.GuardianPlayTests.PracticeManeuversAndSessionIsolation"},
 }
 ASM = {"EditMode": "DD40.EditModeTests", "PlayMode": "DD40.PlayModeTests"}
 
@@ -59,18 +61,23 @@ def read_json(path):
 def source_manifest(root):
     path = root / "SOURCE-MANIFEST.json"
     m = read_json(path)
-    need(m.get("schema") == 1 and m.get("version") == "0.5.0", "Wrong source manifest")
+    need(m.get("schema") == 1 and m.get("version") == "0.6.0", "Wrong source manifest")
     version_file = root / "ProjectSettings/ProjectVersion.txt"
-    need(version_file.is_file() and version_file.read_text(encoding="utf-8-sig").splitlines()[:1] == ["m_EditorVersion: " + VERSION], "Project Unity version is not pinned")
+    need(version_file.is_file() and version_file.read_text(encoding="utf-8-sig") == VERSION_TEXT, "Project Unity version/revision is not pinned")
     files = m.get("files", {})
     need(bool(files), "Empty source manifest")
     for relative, expected in files.items():
         p = root / relative
         need(p.resolve().is_relative_to(root.resolve()) and p.is_file(), f"Missing source: {relative}")
-        need(digest(p) == expected, f"Source hash mismatch: {relative}")
+        # Unity may rewrite only ProjectVersion.txt with Windows CRLF/BOM.
+        # Normalize encoding/newlines for that exact two-line, pinned revision
+        # file; all runtime/source/package inputs retain byte hashes.
+        actual = hashlib.sha256(p.read_text(encoding="utf-8-sig").encode("utf-8")).hexdigest() if p == version_file else digest(p)
+        need(actual == expected, f"Source hash mismatch: {relative}")
     # Unity creates metadata, scene and generated pipeline/material assets. Reject any
     # unexpected imported source or embedded package in this isolated release.
     generated = {"Assets/DD40/FlightLab.unity", "Assets/DD40/Resources/DD40LitTemplate.mat",
+                 "Assets/UniversalRenderPipelineGlobalSettings.asset", "Assets/DefaultVolumeProfile.asset",
                  "Assets/DD40/Generated/DD40Renderer.asset", "Assets/DD40/Generated/DD40URP.asset",
                  *("Assets/DD40/Generated/DD40LitVariant"+str(i)+".mat" for i in range(1,4))}
     for folder in ("Assets", "Packages"):
@@ -197,6 +204,27 @@ def make_zip(source, target):
         need(z.testzip() is None and len(z.infolist()) == len(files), "ZIP integrity verification failed")
     return {"name": target.name, "sha256": digest(target), "bytes": target.stat().st_size}
 
+def player_files(directory):
+    return {p.relative_to(directory).as_posix(): digest(p) for p in sorted(directory.rglob("*"))
+            if p.is_file() and p.relative_to(directory).as_posix() not in ("PLAYER-CHECKSUMS.json", "PLAYER-STATUS.json")}
+
+def package_player(directory, run_dir, label, report):
+    status = {"schema": 1, "label": label, "sourceManifestSha256": report["sourceManifestSha256"],
+              "runId": report["runId"], "passedStages": list(report["completed"]),
+              "accepted": label == "SMOKE-PASSED", "acceptanceScope": "native automated gates only", "manualPlaytest": "not performed", "error": report.get("error")}
+    write_json(directory / "PLAYER-STATUS.json", status)
+    files = {p.relative_to(directory).as_posix(): digest(p) for p in sorted(directory.rglob("*")) if p.is_file() and p.name != "PLAYER-CHECKSUMS.json"}
+    write_json(directory / "PLAYER-CHECKSUMS.json", files)
+    target = run_dir / f"DD40-GuardianPreview06-Windows-{label}.zip"
+    temporary = target.with_suffix(".partial")
+    try:
+        result = make_zip(directory, temporary)
+        temporary.replace(target)
+        result["name"] = target.name
+        return result
+    finally:
+        temporary.unlink(missing_ok=True)
+
 def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_name=None):
     """Native acceptance. Injected executor is used only by the offline workflow tests."""
     root, unity, run_dir = map(Path, (root, unity, run_dir))
@@ -223,12 +251,6 @@ def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_n
         stage("prepare", ["-quit", "-executeMethod", "DD40.Editor.PreviewBuilder.Prepare"], 1800)
         verify_editor_receipt(read_json(evidence / "prepare.json"), run_id, "prepare")
         report["completed"].append("prepare")
-        for mode in EXPECTED:
-            # Do not use -quit for test runs: the test runner terminates the editor.
-            xml = evidence / (mode + ".xml")
-            stage(mode, ["-runTests", "-testPlatform", mode, "-assemblyNames", ASM[mode], "-testResults", xml], 1800)
-            report[mode] = verify_tests(xml, mode)
-            report["completed"].append(mode)
         stage("build", ["-quit", "-executeMethod", "DD40.Editor.PreviewBuilder.Build"], 3600)
         build = read_json(evidence / "build.json")
         verify_editor_receipt(build, run_id, "build")
@@ -236,6 +258,19 @@ def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_n
         need(Path(build["outputPath"]).resolve() == exe.resolve(), "Wrong native build output path")
         report["completed"].append("build")
         report["playerExeSha256"] = digest(exe)
+        need(source_manifest(root) == report["sourceManifestSha256"], "Source changed during native build")
+        # Retain the earliest verified native distribution, explicitly unaccepted.
+        # If a later test/smoke step fails, the owner still gets a native diagnostic
+        # player without confusing partial success with acceptance.
+        validated_player = player_files(player_dir)
+        write_json(evidence / "build-player-files.json", validated_player)
+        report["verifiedBuild"] = True
+        for mode in EXPECTED:
+            # Do not use -quit for test runs: the test runner terminates the editor.
+            xml = evidence / (mode + ".xml")
+            stage(mode, ["-runTests", "-testPlatform", mode, "-assemblyNames", ASM[mode], "-testResults", xml], 1800)
+            report[mode] = verify_tests(xml, mode)
+            report["completed"].append(mode)
         if not build_only:
             stage("standalone", ["-dd40-smoke", evidence, run_id, "-screen-fullscreen", "0", "-screen-width", "1280", "-screen-height", "720"], 90, player=True)
             report["smoke"] = verify_smoke(evidence, run_id)
@@ -245,15 +280,30 @@ def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_n
         need(lock.is_file(), "Unity package lock not generated")
         (evidence / "packages-lock.json").write_bytes(lock.read_bytes())
         need(source_manifest(root) == report["sourceManifestSha256"], "Source changed during native acceptance")
-        files = {p.relative_to(player_dir).as_posix(): digest(p) for p in sorted(player_dir.rglob("*")) if p.is_file()}
-        write_json(player_dir / "PLAYER-CHECKSUMS.json", files)
+        verify_player(player_dir)
+        need(player_files(player_dir) == validated_player, "Native distribution changed after build")
         suffix = "UNLAUNCHED" if build_only else "SMOKE-PASSED"
-        report["playerArchive"] = make_zip(player_dir, run_dir / f"DD40-GuardianPreview05-Windows-{suffix}.zip")
+        report["playerArchive"] = package_player(player_dir, run_dir, suffix, report)
         report["state"] = "built_not_launched" if build_only else "standalone_smoke_passed"
         report["stage"] = "complete"
     except (GateError, OSError, ValueError, KeyError, TypeError) as e:
         report["error"] = str(e)
+        if report.get("verifiedBuild") and report.get("stage") != "complete":
+            try:
+                # Never distribute a changed build, a missing dependency, or a
+                # malformed PE even as diagnostic. No loose "accepted" filename.
+                need(source_manifest(root) == report.get("sourceManifestSha256"), "Source changed after native build")
+                exe = verify_player(player_dir)
+                need(player_files(player_dir) == validated_player, "Native distribution changed after build")
+                report["diagnosticArchive"] = package_player(player_dir, run_dir, "DIAGNOSTIC-NOT-ACCEPTED", report)
+            except (GateError, OSError, ValueError, KeyError, TypeError) as retention_error:
+                report["diagnosticRetentionError"] = str(retention_error)
     finally:
+        try:
+            settings = {p.relative_to(root).as_posix(): digest(p) for p in sorted((root/"ProjectSettings").rglob("*")) if p.is_file()}
+            if settings:write_json(evidence / "project-settings-hashes.json", settings)
+        except OSError as e:
+            report["settingsEvidenceError"] = str(e)
         write_json(evidence / "acceptance.json", report)
         make_zip(evidence, run_dir / "DD40-Native-Evidence.zip")
     return report

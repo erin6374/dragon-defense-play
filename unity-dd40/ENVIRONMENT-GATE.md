@@ -12,8 +12,12 @@ Use an Owner-approved Windows workstation with licensed Unity 6000.0.35f1, Windo
 An administrator-approved self-hosted runner with the same editor/modules and appropriate license/display could be a later option. Use the existing runner in unity-dd40, no duplicate build scripts. Cross-build without a Windows launch is explicitly marked UNLAUNCHED, not playable acceptance.
 
 ## Gates
-Native import and C# compilation → 25 EditMode + 1 PlayMode tests → full Windows x64 build → actual player's diagnostic launch + PNG → physical keyboard/Xbox playtest / visual and performance acceptance. Return DD40-Native-Evidence.zip even if blocked. No native success claims until actual logs and results exist.
+Native import and C# compilation → 25 EditMode + 2 PlayMode tests → full Windows x64 build → actual player's diagnostic launch + PNG → physical keyboard/Xbox playtest / visual and performance acceptance. Return DD40-Native-Evidence.zip even if blocked. No native success claims until actual logs and results exist.
 
 ## 2026-12-28 checkpoint recheck
 
 The current Linux worker still has no Unity Editor, Unity Hub, dotnet, Mono or csc on PATH. The existing version-pinned preflight and full acceptance command are rerun below their native gate; see Preview 05 evidence. No newly authorized licensed native executor was verified. This remains the sole build gate.
+
+## Preview 06 — owner-confirmed workstation
+
+Owner reports an authorized Windows PC already has Unity installed. Exact editor version 6000.0.35f1 (official changeset 9a3bc604008a), native build module, and successful import/build/launch remain to be verified by local execution. This cloud worker has no remote-control access to the Windows PC. Requested the Owner run the existing workflow and return fresh evidence. Preview 06 prioritizes first native player: compile and build, then two suites, then actual smoke. A test/smoke failure does not accept the build but may retain a verified intact diagnostic player for troubleshooting. Native execution is still not performed by this worker.

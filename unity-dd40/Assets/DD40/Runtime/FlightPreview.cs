@@ -31,6 +31,10 @@ namespace DD40 {
   public int ActiveDebris=>debris?debris.ActiveCount:0;
   public int LiveParticles=>fx?fx.Count:0;
   public int ActiveOrbs=>orbs.Count;
+  public int ActiveSparks=>bolts.Count;
+  public LocomotionPose CurrentPose=>poses.Pose;
+  public float AnimationClock=>model?model.AnimationClock:0;
+  public float FireLayerWeight=>model?model.FireLayerWeight:0;
   // Explicit test-only input adapter; never active in a release player.
 #if UNITY_EDITOR
   public System.Func<FlightPreview,(FlightCommand command,Vector2 aim)> EditorAutomation;
@@ -73,8 +77,17 @@ namespace DD40 {
    var g=GameObject.CreatePrimitive(PrimitiveType.Sphere);g.name=name;g.transform.SetParent(world);g.transform.position=p;g.transform.localScale=Vector3.one*size;
    g.GetComponent<Renderer>().sharedMaterial=m;var c=g.GetComponent<Collider>();c.enabled=false;Destroy(c);return g.transform;
   }
-  public void BeginMission(){if(mission!=null){session.StartMission();mission.Begin();}}
-  public bool ToggleFreeFlight(){if(mission==null)return false;bool changed=session.ToggleFreeFlight(mission.Phase);if(changed&&session.FreeFlight)practice.Reset();return changed;}
+  public void BeginMission(){
+   if(mission==null||mission.Phase!=MissionPhase.Briefing)return;
+   // Practice sparks are strictly session-local; none can resolve a scored encounter.
+   ClearSparks();shootTimer=0;session.StartMission();mission.Begin();
+  }
+  public bool ToggleFreeFlight(){
+   if(mission==null)return false;
+   bool changed=session.ToggleFreeFlight(mission.Phase);
+   if(changed){ClearSparks();shootTimer=0;if(session.FreeFlight)practice.Reset();}
+   return changed;
+  }
   public void SetPause(bool value){paused=value;Time.timeScale=value?0:1;accumulator=0;command=default;padGate.Reset();}
   void ReadInput(){
    command=default;
@@ -168,7 +181,8 @@ namespace DD40 {
    float x=Mathf.Clamp(state.X+Mathf.Sin((t.Stage*31+t.Ordinal+1)*2.399f)*33,-432,432),y=Mathf.Min(208,state.Y+t.Definition.spawnHeight);
    orbs.Add(new Orb{T=Sphere("Fictional meteor "+t.Id,new Vector3(x,y,0),t.Definition.radius*2,meteor),Ticket=t,Speed=t.Definition.fallSpeed,Radius=t.Definition.radius});
   }
-  void ClearActors(){foreach(var o in orbs)if(o.T)Destroy(o.T.gameObject);orbs.Clear();foreach(var b in bolts)if(b.T)Destroy(b.T.gameObject);bolts.Clear();}
+  void ClearSparks(){foreach(var b in bolts)if(b.T)Destroy(b.T.gameObject);bolts.Clear();}
+  void ClearActors(){foreach(var o in orbs)if(o.T)Destroy(o.T.gameObject);orbs.Clear();ClearSparks();}
   public void ResetArena(){
    ClearActors();debris.Clear();fx.Clear();mission.Reset();session.Reset();practice.Reset();poses.Reset();model.ResetAnimation();state=FlightState.Start;view=CameraState.Start(state.X,state.Y);
    mouseKnown=false;mouseAim=true;sequence=SimulationTicks=0;shootTimer=fxTimer=visualTime=stageLight=0;aim=Vector2.right;SetPause(false);player.position=new Vector3(state.X,state.Y,0);
