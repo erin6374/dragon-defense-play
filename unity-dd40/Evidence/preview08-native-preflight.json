@@ -1,0 +1,16 @@
+{
+  "host": "Linux",
+  "machine": "x86_64",
+  "pythonVersion": "3.12.16",
+  "expectedUnity": "6000.6.10f1",
+  "expectedChangeset": "40e81493c67d",
+  "unityPath": "/opt/Unity/Editor/Unity",
+  "unityPresent": false,
+  "windowsSupportDirectoryPresent": false,
+  "activeInputHandler": null,
+  "projectLockPresent": false,
+  "freeDiskGiB": 17.5,
+  "licenseChecked": false,
+  "nativeExecuted": false,
+  "sourceManifestSha256": "fe608961371a641f27c6861590a286573b48c2e4673e233c9774625df63655de"
+}

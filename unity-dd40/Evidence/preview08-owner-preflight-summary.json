@@ -1,0 +1,16 @@
+{
+  "error": "Selected editor must be an existing Unity.exe.",
+  "evidenceSha256": "540a8e1ac69c5b2560e31f3194311ec43cf2181be08309a2d390e986beb3c96e",
+  "host": "Windows",
+  "interpretation": "Editor discovery/selection failed before Unity launched; reported Unity 6000.6.10f1 is the new target. Private paths omitted.",
+  "machine": "AMD64",
+  "nativeCompileAttempted": false,
+  "nativeStagesExecuted": [],
+  "preview07SourceManifestSha256": "0e673beabf9670d85ea63c30d44bed7227cd34f642d64a3d92e5221cc909855a",
+  "priorDefaultEditorFound": false,
+  "priorExpectedUnity": "6000.0.35f1",
+  "pythonVersion": "3.15.2",
+  "runId": "20261229T074516Z-fee8e0db",
+  "stage": "workstation-setup",
+  "state": "failed"
+}

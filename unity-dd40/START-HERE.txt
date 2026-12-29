@@ -1,12 +1,12 @@
-DRAGON DEFENSE - DD40 GUARDIAN PREVIEW 07
+DRAGON DEFENSE - DD40 GUARDIAN PREVIEW 08
 ONE-CLICK WINDOWS NATIVE BUILD AND VALIDATION
 
 This is a source project with a build launcher, not a precompiled EXE.
 
 INSTALLATION REQUIREMENTS (one time)
   - Authorized 64-bit Windows desktop PC with graphics/display.
-  - Unity 6000.0.35f1 (Unity 6 LTS), changeset 9a3bc604008a.
-    https://unity.com/releases/editor/whats-new/6000.0.35f1
+  - Unity 6000.6.10f1 (Unity 6.6), changeset 40e81493c67d.
+    https://unity.com/releases/editor/whats-new/6000.6.10f1
     Verify this version in Unity Hub > Installs. Windows standalone
     Mono support must be available. Activate Unity normally.
   - Python 3.11 or newer, with Python added to PATH:
@@ -15,10 +15,11 @@ INSTALLATION REQUIREMENTS (one time)
     space (10 GB recommended for initial import/build).
 
 RUN THE BUILD
-  1. Extract ALL files to a new local folder, e.g. C:\DD40\Preview07.
+  1. Extract ALL files to a NEW local folder, e.g. C:\DD40\Preview08.
+     Keep Preview 07 intact; do not unzip over it.
   2. Double-click Build-GuardianPreview.cmd.
-  3. If prompted for a Unity path, paste the exact installed Unity.exe
-     path of version 6000.0.35f1. If the project needs first-run import,
+  3. If prompted, paste the 6000.6.10f1 installation folder, its Editor
+     folder, or Unity.exe path. Quotes are accepted. Up to 3 tries. If the project needs first-run import,
      type YES to open Unity. Let import finish.
      In Edit > Project Settings > Player > Other Settings, choose
      Active Input Handling = Input System Package (New) or Both.
@@ -38,7 +39,7 @@ SMOKE-PASSED: automated native checks passed; still needs human playtest.
 DIAGNOSTIC-NOT-ACCEPTED: valid built files, but a later gate failed.
 UNLAUNCHED: explicit build-only result, not launch acceptance.
 For playtesting, extract the whole player ZIP (EXE and companion files)
-and double-click DD40-GuardianPreview07.exe.
+and double-click DD40-GuardianPreview08.exe.
 
 Keyboard: WASD, mouse, Space, Shift, C, X; T free-flight; Esc pause;
           F8 input review; F9 capture; R reset; Enter start/retry.

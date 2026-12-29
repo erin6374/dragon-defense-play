@@ -1,4 +1,10 @@
-# DD40 authorized native execution environment gate — 2026-12-27
+# DD40 authorized native execution environment gate — 2026-12-29
+
+## Preview 08 — current candidate
+Owner reports an authorized Windows PC with Unity 6000.6.10f1. The actual returned Preview 07 evidence confirms Python was executed but editor discovery/selection stopped before Unity was launched. This is not a compilation failure. Target 6000.6.10f1 (40e81493c67d) now; see START-HERE.txt for the fresh isolated project. This Linux executor still has no Unity Editor. All native gates remain outstanding.
+
+## Historical record (Preview 03–07)
+The following describes the former Preview 07/6.0 LTS target and is preserved for fallback history.
 
 ## Verified
 - Recovered project from the exact Guardian Preview 03 workspace; source manifest verified before development. Remote branch HEAD at start: 840b7d2c95e76c524bd9abc73db6a03aca6efe36.
@@ -12,7 +18,7 @@ Use an Owner-approved Windows workstation with licensed Unity 6000.0.35f1, Windo
 An administrator-approved self-hosted runner with the same editor/modules and appropriate license/display could be a later option. Use the existing runner in unity-dd40, no duplicate build scripts. Cross-build without a Windows launch is explicitly marked UNLAUNCHED, not playable acceptance.
 
 ## Gates
-Native import and C# compilation → 27 EditMode + 2 PlayMode tests → full Windows x64 build → actual player's diagnostic launch + PNG → physical keyboard/Xbox playtest / visual and performance acceptance. Return DD40-Native-Evidence.zip even if blocked. No native success claims until actual logs and results exist.
+Native import and C# compilation → full Windows x64 build → 27 EditMode + 2 PlayMode tests → actual player's diagnostic launch + PNG → physical keyboard/Xbox playtest / visual and performance acceptance. Return DD40-Native-Evidence.zip even if blocked. No native success claims until actual logs and results exist.
 
 ## 2026-12-28 checkpoint recheck
 

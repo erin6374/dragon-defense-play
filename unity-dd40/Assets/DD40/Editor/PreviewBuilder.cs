@@ -12,7 +12,7 @@ using UnityEditor.PackageManager;
 namespace DD40.Editor {
  public static class PreviewBuilder {
   const string ScenePath="Assets/DD40/FlightLab.unity", Generated="Assets/DD40/Generated",Template="Assets/DD40/Resources/DD40LitTemplate.mat";
-  const string Version="6000.0.35f1",PlayerName="DD40-GuardianPreview07.exe";
+  const string Version="6000.6.10f1",PlayerName="DD40-GuardianPreview08.exe";
   [Serializable] sealed class NativeReceipt {
    public int schema=1,totalErrors,totalWarnings;
    public long bytes;public bool inputSystem,urp;
@@ -33,7 +33,7 @@ namespace DD40.Editor {
   }
   static void Verify(NativeReceipt n){
    if(n.unityVersion!=Version)throw new InvalidOperationException("DD40 acceptance requires Unity "+Version+"; found "+n.unityVersion);
-   if(n.urpVersion!="17.0.3"||n.inputVersion!="1.11.2"||n.testVersion!="1.4.5")throw new InvalidOperationException("DD40 package versions do not match the source manifest.");
+   if(n.urpVersion!="17.6.0"||n.inputVersion!="1.20.1"||n.testVersion!="1.8.0")throw new InvalidOperationException("DD40 package versions do not match the source manifest. Found URP "+n.urpVersion+", Input "+n.inputVersion+", Test "+n.testVersion+". Expected 17.6.0 / 1.20.1 / 1.8.0.");
    if(!n.inputSystem)throw new InvalidOperationException("Enable Input System Package (New) or Both in Player Settings; restart Unity before running acceptance.");
    if(!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone,BuildTarget.StandaloneWindows64))throw new InvalidOperationException("Windows Build Support is not installed.");
    if(Application.isBatchMode&&n.target!="StandaloneWindows64")throw new InvalidOperationException("Start Unity with -buildTarget Win64.");
@@ -68,11 +68,11 @@ namespace DD40.Editor {
     EditorUtility.SetDirty(mat);
    }
    var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-   var root=new GameObject("DD40 Guardian Preview 07");root.AddComponent<FlightPreview>();
+   var root=new GameObject("DD40 Guardian Preview 08");root.AddComponent<FlightPreview>();
    for(int i=1;i<4;i++){var reference=GameObject.CreatePrimitive(PrimitiveType.Quad);reference.name="Build shader variant "+i;reference.transform.SetParent(root.transform);reference.transform.position=new Vector3(0,-1000,0);reference.GetComponent<Renderer>().sharedMaterial=AssetDatabase.LoadAssetAtPath<Material>(Generated+"/DD40LitVariant"+i+".mat");UnityEngine.Object.DestroyImmediate(reference.GetComponent<Collider>());}
    if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new IOException("Generated scene was not saved.");
    EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(ScenePath,true)};
-   PlayerSettings.companyName="Dragon Defense";PlayerSettings.productName="DD40 Guardian Preview 07";PlayerSettings.bundleVersion="0.7.0";
+   PlayerSettings.companyName="Dragon Defense";PlayerSettings.productName="DD40 Guardian Preview 08";PlayerSettings.bundleVersion="0.8.0";
    PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone,ScriptingImplementation.Mono2x);
    PlayerSettings.fullScreenMode=FullScreenMode.Windowed;PlayerSettings.defaultScreenWidth=1280;PlayerSettings.defaultScreenHeight=720;
    AssetDatabase.SaveAssets();var receipt=Snapshot("prepare");if(!receipt.urp)throw new InvalidOperationException("URP not assigned.");receipt.result="prepared";Write(receipt);

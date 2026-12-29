@@ -5,8 +5,8 @@ pushd "%~dp0" || (echo Cannot open the extracted project folder. & pause & exit 
 set "DD40_CLICK="
 if "%~1"=="" set "DD40_CLICK=--workstation"
 echo.
-echo Dragon Defense Guardian Preview 07 - Windows native build
-echo Requires Unity 6000.0.35f1 with Windows standalone Mono support
+echo Dragon Defense Guardian Preview 08 - Windows native build
+echo Requires Unity 6000.6.10f1 with Windows standalone Mono support
 echo and Python 3.11 or newer. No software or license is installed automatically.
 echo.
 where py >nul 2>nul

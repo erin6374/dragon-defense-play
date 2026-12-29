@@ -2,7 +2,9 @@
 
 ## Source and run identity
 
-SOURCE-MANIFEST.json pins executable source input SHA-256, fixed project version, and direct dependency manifest. The runner refuses altered source or unexpected imported inputs. Unity-generated metadata, narrowly named generated preview and URP global/default-volume assets, the resolved package lock and normal editor caches are expected. The resolved transitive package lock is copied into evidence after the first real build (not available in the current environment). Preview 07 does not guarantee bit-identical binaries across workstations.
+SOURCE-MANIFEST.json pins executable source input SHA-256, fixed project version, and direct dependency manifest. The runner refuses altered source or unexpected imported inputs. Unity-generated metadata, narrowly named generated preview and URP global/default-volume assets, the resolved package lock and normal editor caches are expected. The resolved transitive package lock is copied into evidence at preparation before the first real build, and its exact hash must remain unchanged through build, tests and smoke (not available in the current environment). Preview 08 does not guarantee bit-identical binaries across workstations.
+
+Preview 08 pins URP 17.6.0, Input System 1.20.1 and Test Framework 1.8.0. An exact match in the registered-package receipt and the resolved direct dependency lock is required; no local/embedded substitute.
 
 A unique acceptance directory prevents stale tests, screenshots or EXEs from being accepted. The runner checks Unity Editor receipts for the same run ID, target, versions, URP and Input System, and Mono backend. Test XML must contain exactly the 27 named EditMode and two named PlayMode tests, all passing. No skipped tests accepted. A zero editor process exit alone is not enough. BuildReport must show success, zero build errors and the requested executable path. The runner builds immediately after preparation, verifies Windows x64 PE headers and mandatory Data/Mono files, hashes the entire distribution, then runs both test suites and the player smoke gate. It rejects any post-build mutation. ZIP status and every file hash are recorded. If later tests/smoke fail and the verified distribution remains intact, it packages a diagnostic-not-accepted ZIP separately. A diagnostic ZIP is not acceptance. Actual logs are required. It does not sign the binary or publish it externally.
 
@@ -25,11 +27,11 @@ If any gate fails, provide DD40-Native-Evidence.zip and the diagnostic ZIP if ge
 
 ## Reference documentation
 
-- Unity 6 command line build: https://docs.unity3d.com/6000.0/Documentation/Manual/build-command-line.html
-- Test Framework 1.4 command line: https://docs.unity3d.com/Packages/com.unity.test-framework@1.4/manual/reference-command-line.html
-- Unity screenshot API: https://docs.unity3d.com/6000.0/Documentation/ScriptReference/ScreenCapture.CaptureScreenshotAsTexture.html
+- Unity 6 command line build: https://docs.unity3d.com/6000.6/Documentation/Manual/build-command-line.html
+- Test Framework command line (6.6): https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/test-framework-introduction/reference-command-line
+- Unity screenshot API: https://docs.unity3d.com/6000.6/Documentation/ScriptReference/ScreenCapture.CaptureScreenshotAsTexture.html
 
-- Official exact editor and changeset: https://unity.com/releases/editor/whats-new/6000.0.35f1
+- Official exact editor and changeset: https://unity.com/releases/editor/whats-new/6000.6.10f1
 
 ## One-click workstation mode
 

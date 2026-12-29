@@ -29,9 +29,9 @@ class WorkflowTests(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.base=Path(self.temp.name);self.root=self.base/"Source project with spaces";self.root.mkdir()
         (self.root/"ProjectSettings").mkdir();(self.root/"ProjectSettings/ProjectVersion.txt").write_bytes(a.VERSION_TEXT.encode("utf-8"))
-        (self.root/"Packages").mkdir();(self.root/"Packages/packages-lock.json").write_text("{}")
+        (self.root/"Packages").mkdir();a.write_json(self.root/"Packages/packages-lock.json",{"dependencies":{k:{"version":v,"depth":0,"source":"registry"} for k,v in a.DIRECT_PACKAGES.items()}})
         (self.root/"asset.txt").write_text("synthetic fixture")
-        a.write_json(self.root/"SOURCE-MANIFEST.json",{"schema":1,"version":"0.7.0","files":{"asset.txt":a.digest(self.root/"asset.txt"),"ProjectSettings/ProjectVersion.txt":a.digest(self.root/"ProjectSettings/ProjectVersion.txt")}})
+        a.write_json(self.root/"SOURCE-MANIFEST.json",{"schema":1,"version":"0.8.0","files":{"asset.txt":a.digest(self.root/"asset.txt"),"ProjectSettings/ProjectVersion.txt":a.digest(self.root/"ProjectSettings/ProjectVersion.txt")}})
         self.unity=self.base/"Fake Unity.exe";self.unity.write_bytes(b"offline fixture - not executable")
         self.calls=[];self.failure=None
     def fake(self,args,cwd,env,timeout):
@@ -47,6 +47,7 @@ class WorkflowTests(unittest.TestCase):
         if name in ("prepare","build"):
             r={"schema":1,"runId":run_id,"stage":name,"unityVersion":a.VERSION,"target":"StandaloneWindows64","inputSystem":True,"urp":True,"scriptingBackend":"Mono2x",**a.PACKAGES,"result":"prepared" if name=="prepare" else "Succeeded","bytes":2000,"totalErrors":0,"outputPath":str(exe)}
             if self.failure=="version" and name=="prepare":r["unityVersion"]="2022.3.0"
+            if self.failure=="wrong_package" and name=="prepare":r["urpVersion"]="17.0.3"
             if self.failure=="stale" and name=="prepare":r["runId"]="previous"
             if self.failure=="missing_prepare" and name=="prepare":return 0
             if self.failure=="build_failed" and name=="build":r["result"]="Failed"
@@ -65,6 +66,7 @@ class WorkflowTests(unittest.TestCase):
             self.assertNotIn("-quit",argv);self.assertIn(a.ASM[name],argv)
             if self.failure=="missing_xml" and name=="EditMode":return 0
             if self.failure=="postbuild_tamper" and name=="EditMode":(exe.parent/(exe.stem+"_Data/globalgamemanagers")).write_bytes(b"changed fixture")
+            if self.failure=="postbuild_lock_tamper" and name=="EditMode":(self.root/"Packages/packages-lock.json").write_text("{}")
             if self.failure=="postbuild_source_tamper" and name=="EditMode":(self.root/"asset.txt").write_text("changed")
             test_xml(out/(name+".xml"),name,failure=("failed" if self.failure=="play_fail" and name=="PlayMode" else self.failure if name=="EditMode" else None))
         elif name=="standalone":
@@ -125,6 +127,50 @@ class WorkflowTests(unittest.TestCase):
     def test_compile_errors(self):self.fails("compile","prepare")
     def test_missing_prepare(self):self.fails("missing_prepare","prepare")
     def test_wrong_editor_version(self):self.fails("version","prepare")
+    def test_wrong_package_receipt(self):self.fails("wrong_package","prepare")
+    def test_missing_lock_fails_before_build(self):
+        (self.root/"Packages/packages-lock.json").unlink()
+        r,out=self.run_gate();self.assertEqual(r["stage"],"package-resolution");self.assertEqual(self.calls,["prepare"])
+        self.assertFalse(list(out.glob("*Windows*.zip")))
+    def test_wrong_lock_version(self):
+        lock=self.root/"Packages/packages-lock.json";data=a.read_json(lock)
+        data["dependencies"]["com.unity.render-pipelines.universal"]["version"]="17.0.3";a.write_json(lock,data)
+        r,out=self.run_gate();self.assertEqual(r["stage"],"package-resolution");self.assertEqual(self.calls,["prepare"])
+        self.assertIn("17.6.0",r["error"])
+    def test_untrusted_lock_package_source(self):
+        lock=self.root/"Packages/packages-lock.json";data=a.read_json(lock)
+        data["dependencies"]["com.unity.test-framework"]["source"]="local";a.write_json(lock,data)
+        r,_=self.run_gate();self.assertEqual(r["stage"],"package-resolution");self.assertIn("Unexpected package source",r["error"])
+    def test_lock_mutation_never_retains_player(self):
+        r,out=self.run_gate("postbuild_lock_tamper");self.assertEqual(r["state"],"failed");self.assertNotIn("diagnosticArchive",r)
+        self.assertFalse(list(out.glob("*Windows*.zip")))
+    def test_hub_candidates_use_exact_66_version(self):
+        paths=a.windows_editor_candidates({"ProgramW6432":str(self.base/"Program Files"),"ProgramFiles":str(self.base/"Program Files")})
+        self.assertEqual(len(paths),1);self.assertEqual(paths[0].parts[-3:],(a.VERSION,"Editor","Unity.exe"))
+    def test_normalize_quoted_and_folder_paths(self):
+        installation=self.base/a.VERSION;exe=installation/"Editor/Unity.exe";exe.parent.mkdir(parents=True);exe.write_bytes(b"fixture")
+        for raw in [str(installation),str(exe.parent),str(exe),'"'+str(exe)+'"',str(installation.parent)]:
+            self.assertEqual(a.normalize_editor_path(raw),exe)
+    def test_workstation_retries_invalid_then_valid_folder(self):
+        self.ready_input();self.unity.unlink();installation=self.base/a.VERSION
+        exe=installation/"Editor/Unity.exe";exe.parent.mkdir(parents=True);exe.write_bytes(b"fixture")
+        answers=iter([str(self.base/"not installed"),'"'+str(installation)+'"'])
+        r,out=self.run_gate(workstation=True,prompt=lambda _:next(answers))
+        self.assertEqual(r["state"],"standalone_smoke_passed")
+        self.assertEqual(a.read_json(out/"Evidence/workstation-ready.json")["unityPath"],str(exe))
+    def test_workstation_rejects_wrong_version_folder(self):
+        self.ready_input();old=self.base/"6000.0.35f1/Editor/Unity.exe";old.parent.mkdir(parents=True);old.write_bytes(b"fixture")
+        self.unity=old
+        r,out=self.run_gate(workstation=True,prompt=lambda _:str(old))
+        self.assertEqual(r["state"],"failed");self.assertFalse(self.calls);self.assertIn("Three attempts",r["error"])
+    def test_candidate_version_triplet_pinned(self):
+        root=Path(__file__).resolve().parents[1]
+        versions=a.read_json(root/"Packages/manifest.json")["dependencies"]
+        self.assertTrue(all(versions[k]==v for k,v in a.DIRECT_PACKAGES.items()))
+        self.assertEqual((root/"ProjectSettings/ProjectVersion.txt").read_text(),a.VERSION_TEXT)
+        builder=(root/"Assets/DD40/Editor/PreviewBuilder.cs").read_text()
+        self.assertTrue(all(v in builder for v in [a.VERSION,a.PLAYER,*a.PACKAGES.values()]))
+
     def test_stale_receipt(self):self.fails("stale","prepare")
     def test_empty_xml(self):self.fails("missing_xml","EditMode")
     def test_partial_test_inventory(self):self.fails("partial","EditMode")

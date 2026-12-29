@@ -18,11 +18,14 @@ import xml.etree.ElementTree as ET
 import zipfile
 import zlib
 
-VERSION = "6000.0.35f1"
-REVISION = "9a3bc604008a"
+VERSION = "6000.6.10f1"
+REVISION = "40e81493c67d"
 VERSION_TEXT = f"m_EditorVersion: {VERSION}\nm_EditorVersionWithRevision: {VERSION} ({REVISION})\n"
-PLAYER = "DD40-GuardianPreview07.exe"
-PACKAGES = {"urpVersion": "17.0.3", "inputVersion": "1.11.2", "testVersion": "1.4.5"}
+PLAYER = "DD40-GuardianPreview08.exe"
+PACKAGES = {"urpVersion": "17.6.0", "inputVersion": "1.20.1", "testVersion": "1.8.0"}
+PACKAGE_IDS = {"urpVersion": "com.unity.render-pipelines.universal",
+               "inputVersion": "com.unity.inputsystem", "testVersion": "com.unity.test-framework"}
+DIRECT_PACKAGES = {PACKAGE_IDS[k]: v for k, v in PACKAGES.items()}
 EXPECTED = {
     "EditMode": {
         "DD40.FlightCoreTests." + name for name in (
@@ -63,7 +66,7 @@ def read_json(path):
 def source_manifest(root):
     path = root / "SOURCE-MANIFEST.json"
     m = read_json(path)
-    need(m.get("schema") == 1 and m.get("version") == "0.7.0", "Wrong source manifest")
+    need(m.get("schema") == 1 and m.get("version") == "0.8.0", "Wrong source manifest")
     version_file = root / "ProjectSettings/ProjectVersion.txt"
     need(version_file.is_file() and version_file.read_text(encoding="utf-8-sig") == VERSION_TEXT, "Project Unity version/revision is not pinned")
     files = m.get("files", {})
@@ -90,14 +93,32 @@ def source_manifest(root):
             need(relative in files, f"Unexpected Unity input: {relative}")
     return digest(path)
 
+def normalize_editor_path(raw):
+    """Accept Hub install location, Editor directory, or quoted executable."""
+    p = Path(os.path.expandvars(str(raw).strip().strip('"'))).expanduser().resolve()
+    if p.is_dir():
+        options = [p / "Unity.exe", p / "Editor" / "Unity.exe",
+                   p / VERSION / "Editor" / "Unity.exe"]
+        return next((q for q in options if q.is_file()), options[1])
+    return p
+
+def windows_editor_candidates(environ):
+    roots = [Path(environ.get(k, r"C:\Program Files")) for k in ("ProgramW6432", "ProgramFiles")]
+    return list(dict.fromkeys(r / "Unity" / "Hub" / "Editor" / VERSION / "Editor" / "Unity.exe" for r in roots))
+
+def known_wrong_editor(path):
+    # Custom installations may have no version in the path. A recognizable
+    # other Unity Hub version is not eligible even for initial GUI import.
+    return any(re.fullmatch(r"\d{4}\.\d+\.\d+[abfp]\d+", part) and part != VERSION
+               for part in Path(path).parts)
+
 def resolve_unity(explicit=None):
     if explicit:
-        return Path(explicit).expanduser().resolve()
+        return normalize_editor_path(explicit)
     if os.environ.get("UNITY_EXE"):
-        return Path(os.environ["UNITY_EXE"]).expanduser().resolve()
+        return normalize_editor_path(os.environ["UNITY_EXE"])
     if os.name == "nt":
-        roots = [Path(os.environ.get(k, r"C:\Program Files")) for k in ("ProgramW6432", "ProgramFiles")]
-        candidates = [r / "Unity" / "Hub" / "Editor" / VERSION / "Editor" / "Unity.exe" for r in roots]
+        candidates = windows_editor_candidates(os.environ)
         return next((p for p in candidates if p.is_file()), candidates[0])
     if sys.platform == "darwin":
         return Path(f"/Applications/Unity/Hub/Editor/{VERSION}/Unity.app/Contents/MacOS/Unity")
@@ -133,11 +154,17 @@ def prepare_workstation(root, unity, evidence, env, executor, prompt, report):
     facts = workstation_facts(root, unity, report["host"])
     write_json(evidence/"workstation-before.json", facts)
     need(report["host"] == "Windows", "One-click workstation mode requires an interactive Windows desktop.")
-    if not unity.is_file():
-        answer = ask_line(prompt, f"Unity {VERSION} was not found at the default path. Paste the exact Unity.exe path from Hub Installs (or leave blank to stop): ")
-        need(bool(answer), f"Install Unity {VERSION} or locate it in Unity Hub. No editor selected.")
-        unity = resolve_unity(answer.strip('"'))
-        need(unity.is_file() and unity.name.lower()=="unity.exe", "Selected editor must be an existing Unity.exe.")
+    if not unity.is_file() or known_wrong_editor(unity):
+        for attempt in range(3):
+            print(f"  Editor not found or wrong version: {unity}", flush=True)
+            answer = ask_line(prompt, f"Paste the Unity {VERSION} installation folder, Editor folder, or Unity.exe (blank to stop): ")
+            need(bool(answer), f"Locate Unity {VERSION} in Unity Hub. No editor selected.")
+            unity = resolve_unity(answer)
+            if unity.is_file() and unity.name.lower()=="unity.exe" and not known_wrong_editor(unity):
+                break
+        else:
+            raise GateError(f"Selected editor must be an existing Unity.exe for {VERSION}. Three attempts exhausted; see Unity Hub > Installs.")
+    need(not known_wrong_editor(unity), f"Wrong Unity installation; expected {VERSION}.")
     # Refuse to touch an open project; never remove a lock file or terminate somebody else's editor.
     if (root/"Temp/UnityLockfile").exists():
         ask_line(prompt, "This project is open in Unity. Close it normally, then press Enter: ")
@@ -188,12 +215,25 @@ def run_process(args, cwd, env, timeout):
 def verify_editor_receipt(receipt, run_id, stage):
     need(receipt.get("schema") == 1 and receipt.get("runId") == run_id and receipt.get("stage") == stage, f"Stale/wrong {stage} receipt")
     need(receipt.get("unityVersion") == VERSION and receipt.get("target") == "StandaloneWindows64", "Unexpected Unity editor or build target")
-    need(all(receipt.get(k) == v for k, v in PACKAGES.items()), "Unexpected Unity package version")
+    need(all(receipt.get(k) == v for k, v in PACKAGES.items()), "Unexpected Unity package version: " + ", ".join(f"{k}={receipt.get(k)} (expected {v})" for k,v in PACKAGES.items()))
     need(receipt.get("inputSystem") is True and receipt.get("urp") is True, "Input System or URP not active")
     need(receipt.get("scriptingBackend") == "Mono2x", "Unexpected scripting backend")
     need(receipt.get("result") == ("prepared" if stage == "prepare" else "Succeeded"), f"{stage} did not succeed")
     if stage == "build":
         need(receipt.get("totalErrors") == 0 and receipt.get("bytes", 0) > 0, "Native build report has errors or no data")
+
+def verify_package_lock(root):
+    """Validate exact direct package versions, not merely file presence."""
+    p = root / "Packages/packages-lock.json"
+    lock = read_json(p)
+    deps = lock.get("dependencies")
+    need(isinstance(deps, dict), "Invalid Unity package lock dependencies")
+    for package, version in DIRECT_PACKAGES.items():
+        item = deps.get(package)
+        need(isinstance(item, dict) and item.get("version") == version and item.get("depth") == 0,
+             f"Resolved package lock mismatch: {package}; expected {version}")
+        need(item.get("source") in ("registry", "builtin"), f"Unexpected package source: {package}")
+    return digest(p)
 
 def verify_tests(path, mode):
     need(path.is_file(), f"Missing {mode} XML")
@@ -290,7 +330,7 @@ def package_player(directory, run_dir, label, report):
     write_json(directory / "PLAYER-STATUS.json", status)
     files = {p.relative_to(directory).as_posix(): digest(p) for p in sorted(directory.rglob("*")) if p.is_file() and p.name != "PLAYER-CHECKSUMS.json"}
     write_json(directory / "PLAYER-CHECKSUMS.json", files)
-    target = run_dir / f"DD40-GuardianPreview07-Windows-{label}.zip"
+    target = run_dir / f"DD40-GuardianPreview08-Windows-{label}.zip"
     temporary = target.with_suffix(".partial")
     try:
         result = make_zip(directory, temporary)
@@ -307,7 +347,7 @@ def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_n
     run_id = run_dir.name
     evidence = run_dir / "Evidence"; evidence.mkdir()
     player_dir = run_dir / "Windows"; player_dir.mkdir()
-    report = {"schema": 1, "runId": run_id, "state": "failed", "completed": [], "expectedUnity": VERSION,
+    report = {"schema": 1, "runId": run_id, "state": "failed", "completed": [], "expectedUnity": VERSION, "expectedChangeset": REVISION, "expectedPackages": PACKAGES, "preview": "0.8.0",
               "host": os_name or platform.system(), "manualPlaytest": "not performed", "stages": []}
     env = dict(os.environ, DD40_RUN_ID=run_id, DD40_RECEIPT_DIR=str(evidence), DD40_BUILD_OUTPUT=str(player_dir / PLAYER))
     def stage(name, args, timeout, *, player=False):
@@ -326,13 +366,18 @@ def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_n
             report["stage"] = "workstation-setup"
             unity = prepare_workstation(root, unity, evidence, env, executor, prompt, report)
             need(source_manifest(root) == report["sourceManifestSha256"], "Source changed during first-run setup")
-        need(unity.is_file(), f"Unity Editor not found: {unity}. Install pinned editor with Windows Build Support.")
+        need(unity.is_file(), f"Unity Editor not found: {unity}. Locate Unity {VERSION} with Windows Build Support.")
+        need(not known_wrong_editor(unity), f"Wrong Unity installation; expected {VERSION}.")
         if not workstation:
             write_json(evidence/"workstation-before.json", workstation_facts(root, unity, report["host"]))
         need(build_only or report["host"] == "Windows", "Standalone acceptance must run on Windows; use --build-only for explicitly unlaunched cross-build.")
         stage("prepare", ["-quit", "-executeMethod", "DD40.Editor.PreviewBuilder.Prepare"], 1800)
         verify_editor_receipt(read_json(evidence / "prepare.json"), run_id, "prepare")
         report["completed"].append("prepare")
+        report["stage"] = "package-resolution"
+        report["packageLockSha256"] = verify_package_lock(root)
+        (evidence / "packages-lock.json").write_bytes((root / "Packages/packages-lock.json").read_bytes())
+        report["completed"].append("package-resolution")
         stage("build", ["-quit", "-executeMethod", "DD40.Editor.PreviewBuilder.Build"], 3600)
         build = read_json(evidence / "build.json")
         verify_editor_receipt(build, run_id, "build")
@@ -341,6 +386,7 @@ def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_n
         report["completed"].append("build")
         report["playerExeSha256"] = digest(exe)
         need(source_manifest(root) == report["sourceManifestSha256"], "Source changed during native build")
+        need(verify_package_lock(root) == report["packageLockSha256"], "Resolved package lock changed during native build")
         # Retain the earliest verified native distribution, explicitly unaccepted.
         # If a later test/smoke step fails, the owner still gets a native diagnostic
         # player without confusing partial success with acceptance.
@@ -359,8 +405,7 @@ def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_n
             report["completed"].append("standalone")
         # Capture resolved dependencies for subsequent exact environment reproduction.
         lock = root / "Packages/packages-lock.json"
-        need(lock.is_file(), "Unity package lock not generated")
-        (evidence / "packages-lock.json").write_bytes(lock.read_bytes())
+        need(verify_package_lock(root) == report["packageLockSha256"], "Resolved package lock changed during native acceptance")
         need(source_manifest(root) == report["sourceManifestSha256"], "Source changed during native acceptance")
         verify_player(player_dir)
         need(player_files(player_dir) == validated_player, "Native distribution changed after build")
@@ -375,6 +420,7 @@ def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_n
                 # Never distribute a changed build, a missing dependency, or a
                 # malformed PE even as diagnostic. No loose "accepted" filename.
                 need(source_manifest(root) == report.get("sourceManifestSha256"), "Source changed after native build")
+                need(verify_package_lock(root) == report.get("packageLockSha256"), "Resolved package lock changed after native build")
                 exe = verify_player(player_dir)
                 need(player_files(player_dir) == validated_player, "Native distribution changed after build")
                 report["diagnosticArchive"] = package_player(player_dir, run_dir, "DIAGNOSTIC-NOT-ACCEPTED", report)
@@ -387,7 +433,7 @@ def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_n
         except OSError as e:
             report["settingsEvidenceError"] = str(e)
         write_json(evidence / "acceptance.json", report)
-        outcome = [f"DD40 Guardian Preview 07 / {report['state']}", f"Run: {run_id}", f"Stage: {report.get('stage')}",
+        outcome = [f"DD40 Guardian Preview 08 / {report['state']}", f"Run: {run_id}", f"Stage: {report.get('stage')}",
                    "Completed: " + ", ".join(report["completed"]), "Manual owner playtest: not performed",
                    f"Error: {report.get('error', 'none')}"]
         for key in ("playerArchive", "diagnosticArchive"):
@@ -400,7 +446,7 @@ def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_n
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--unity", help="Exact Unity executable path (or UNITY_EXE)")
+    parser.add_argument("--unity", help="Unity installation folder, Editor folder, or executable path (or UNITY_EXE)")
     parser.add_argument("--build-only", action="store_true", help="Run both test suites and build; explicitly no standalone launch")
     parser.add_argument("--preflight", action="store_true", help="Check source and local editor presence; do not start Unity")
     parser.add_argument("--workstation", action="store_true", help="Interactive Windows first-run setup and one-click build; opens output folder")
