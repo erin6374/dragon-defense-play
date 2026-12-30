@@ -4,7 +4,7 @@ The automated workflow does not prove enjoyable flight, visual quality,
 controller hardware compatibility, or full campaign completion by a human.
 
 ## Run identity
-- Preview: Guardian Preview 08
+- Preview: Guardian Preview 08-R2
 - Native evidence run ID:
 - Player ZIP/status:
 - Unity version:

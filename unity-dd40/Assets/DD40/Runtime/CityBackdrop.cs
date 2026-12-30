@@ -7,7 +7,8 @@ namespace DD40 {
  [Serializable] public sealed class CityBuilding {public string id,typ;public int chunk,floors,palette,windowSeed;public float x,z,width,depth,floorHeight;}
  // Scenery only: fictional non-geographic plan and no building gameplay ownership/collision.
  public sealed class CityBackdrop:MonoBehaviour {
-  CityMaterials materials;readonly List<Mesh> owned=new List<Mesh>();Cubemap reflection;Cubemap oldReflection;
+  CityMaterials materials;readonly List<Mesh> owned=new List<Mesh>();Cubemap reflection;Texture oldReflection;DefaultReflectionMode oldReflectionMode;float oldReflectionIntensity;bool reflectionSnapshot;
+  public bool ReflectionReady=>reflection&&RenderSettings.customReflectionTexture==reflection&&RenderSettings.defaultReflectionMode==DefaultReflectionMode.Custom&&Mathf.Approximately(RenderSettings.reflectionIntensity,.75f);
   public CityMaterials Palette=>materials;
   public int Buildings {get;private set;}public int Chunks {get;private set;}public int Windows {get;private set;}public int DetailPieces {get;private set;}public int PromenadePieces {get;private set;}
   sealed class Geo {
@@ -41,7 +42,6 @@ namespace DD40 {
    foreach(var b in p.buildings){if(!chunks.TryGetValue(b.chunk,out var map)){map=new SortedDictionary<int,Geo>();chunks.Add(b.chunk,map);}Build(b,map);Buildings++;}
    foreach(var pair in chunks){if(PromenadeCore.IsFrontChunk(pair.Key))BuildPromenade(pair.Key,pair.Value);MakeChunk(pair.Key,pair.Value);Chunks++;}
    if(DetailPieces>Buildings*24)throw new InvalidOperationException("Scenic detail budget exceeded");
-   MakeReflection();
   }
   static Geo G(SortedDictionary<int,Geo> m,int i){if(!m.TryGetValue(i,out var g)){g=new Geo();m.Add(i,g);}return g;}
   void Build(CityBuilding b,SortedDictionary<int,Geo> p){
@@ -151,14 +151,42 @@ namespace DD40 {
    var go=new GameObject(m.name);go.transform.SetParent(transform,false);go.AddComponent<MeshFilter>().sharedMesh=m;
    var r=go.AddComponent<MeshRenderer>();r.sharedMaterials=mats.ToArray();r.shadowCastingMode=ShadowCastingMode.On;r.receiveShadows=true;
   }
-  void MakeReflection(){
-   const int n=16;reflection=new Cubemap(n,TextureFormat.RGBA32,true);
-   foreach(CubemapFace f in new[]{CubemapFace.PositiveX,CubemapFace.NegativeX,CubemapFace.PositiveY,CubemapFace.NegativeY,CubemapFace.PositiveZ,CubemapFace.NegativeZ}){
-    var c=new Color[n*n];for(int y=0;y<n;y++)for(int x=0;x<n;x++){float t=f==CubemapFace.PositiveY?1:f==CubemapFace.NegativeY?0:(float)y/(n-1);c[y*n+x]=Color.Lerp(new Color(.15f,.18f,.23f),new Color(.49f,.65f,.85f),t);}reflection.SetPixels(c,f);
+  // Reflection is installed only after essential scene startup. The texture API
+  // accepts a missing value or non-Cubemap texture without the legacy getter cast.
+  public void InitializeReflection(){
+   if(reflection)return;
+   try{
+    oldReflection=RenderSettings.customReflectionTexture;
+    oldReflectionMode=RenderSettings.defaultReflectionMode;
+    oldReflectionIntensity=RenderSettings.reflectionIntensity;reflectionSnapshot=true;
+    const int n=16;reflection=new Cubemap(n,TextureFormat.RGBA32,true){name="DD40 scenic reflection"};
+    foreach(CubemapFace f in new[]{CubemapFace.PositiveX,CubemapFace.NegativeX,CubemapFace.PositiveY,CubemapFace.NegativeY,CubemapFace.PositiveZ,CubemapFace.NegativeZ}){
+     var c=new Color[n*n];for(int y=0;y<n;y++)for(int x=0;x<n;x++){float t=f==CubemapFace.PositiveY?1:f==CubemapFace.NegativeY?0:(float)y/(n-1);c[y*n+x]=Color.Lerp(new Color(.15f,.18f,.23f),new Color(.49f,.65f,.85f),t);}reflection.SetPixels(c,f);
+    }
+    reflection.Apply(true,false);
+    RenderSettings.customReflectionTexture=reflection;
+    RenderSettings.defaultReflectionMode=DefaultReflectionMode.Custom;RenderSettings.reflectionIntensity=.75f;
+   }catch{ReleaseReflection();throw;}
+  }
+  public void ReleaseReflection(){
+   // Restore the full previous state only while our texture is still installed.
+   // Never destroy an external texture or let optional cleanup abort teardown.
+   try{
+    if(reflectionSnapshot&&reflection&&RenderSettings.customReflectionTexture==reflection){
+     RenderSettings.defaultReflectionMode=oldReflectionMode;
+     RenderSettings.customReflectionTexture=oldReflection;
+     RenderSettings.reflectionIntensity=oldReflectionIntensity;
+    }
+   }catch(Exception e){
+    Debug.LogWarning("DD40 optional reflection cleanup: "+e.Message);
+    // If restoration itself fails, fall back to skybox sampling instead of
+    // retaining a custom reference to a texture that is about to be released.
+    try{if(reflection&&RenderSettings.customReflectionTexture==reflection){RenderSettings.defaultReflectionMode=DefaultReflectionMode.Skybox;RenderSettings.customReflectionTexture=null;RenderSettings.reflectionIntensity=oldReflectionIntensity;}}
+    catch(Exception fallback){Debug.LogWarning("DD40 optional reflection fallback: "+fallback.Message);}
    }
-   reflection.Apply(true,false);oldReflection=RenderSettings.customReflection;RenderSettings.defaultReflectionMode=DefaultReflectionMode.Custom;RenderSettings.customReflection=reflection;RenderSettings.reflectionIntensity=.75f;
+   finally{CityMaterials.Release(reflection);reflection=null;oldReflection=null;reflectionSnapshot=false;}
   }
   public void SetNight(float a)=>materials.SetNight(a);
-  void OnDestroy(){if(reflection&&RenderSettings.customReflection==reflection)RenderSettings.customReflection=oldReflection;CityMaterials.Release(reflection);materials?.Dispose();foreach(var m in owned)CityMaterials.Release(m);}
+  void OnDestroy(){ReleaseReflection();materials?.Dispose();foreach(var m in owned)CityMaterials.Release(m);}
  }
 }

@@ -1,18 +1,18 @@
-# DD40 — Guardian Preview 08 / Unity 6.6 compatibility candidate
+# DD40 — Guardian Preview 08-R2 / Unity 6.6 runtime compatibility
 
-**Separate candidate from Guardian Preview 07**, parent commit `cab9131d575d688a7c1b4f7219951761eb617931` on `work/dd40-unity-playable-poc`. Preview 07 remains unchanged for its original Unity 6.0 LTS editor. Preview 08 is a migration/validation candidate, not a native executable. FC14 authored gameplay/assets remain the reference.
+**Continues the exact Preview 08-R1 archive**. R1 successfully compiled and entered Play Mode according to the Owner, but runtime initialization failed at the legacy reflection getter. R2 retains the qualified PackageInfo compile fix; uses the modern texture API, starts the camera and gameplay first, and isolates optional rendering faults. It remains a source candidate, not a verified executable. Preview 07 and R1 archives remain unchanged.
 
 ## Build the Windows player
 
-Requirements: authorized Windows x64 desktop, licensed Unity **6000.6.10f1 (40e81493c67d)**, Windows standalone Mono support, Python 3.11+, GPU/display, Unity registry access, and writable local disk (10 GB recommended). The Owner's previous receipt proves Python is present, but no editor launch or compile occurred. No software or license is installed automatically.
+Requirements: authorized Windows x64 desktop, licensed Unity **6000.6.10f1 (40e81493c67d)**, Windows standalone Mono support, Python 3.11+, GPU/display, Unity registry access, and writable local disk (10 GB recommended). The Owner reports R1 compiled and entered Play Mode on this editor. R2 still requires native validation. No software or license is installed automatically.
 
-1. Extract ALL files into a **new** local folder, e.g. `C:\DD40\Preview08`. Never overwrite Preview 07.
+1. Extract ALL files into a **new** local folder, e.g. `F:\DD40\Preview08-R2`. Never overwrite Preview 07 or 08-R1.
 2. Double-click **Build-GuardianPreview.cmd**. It looks for the exact 6.6 editor at the standard Hub path. If requested, paste the version's installation folder, its Editor folder, or Unity.exe path, with or without quotes. Three attempts are allowed; a known different-version Hub directory is rejected.
 3. The first run may ask to open Unity. Confirm **6000.6.10f1** in Hub, type YES, allow package import, enable New Input System or Both in Edit > Project Settings > Player > Other Settings > Active Input Handling, restart if prompted, and close Unity normally. Press Enter in the launcher only when the editor is closed.
-4. The remaining workflow is automatic: source verification, prepare/compile, resolved-package verification, Windows x64 build, **27 EditMode + 2 PlayMode** native tests, and real-player startup smoke and screenshot. A failure stops the gate; no acceptance is inferred from offline checks.
+4. The remaining workflow is automatic: source verification, prepare/compile, resolved-package verification, Windows x64 build, **27 EditMode + 5 PlayMode** native tests, and real-player startup smoke and screenshot. A failure stops the gate; no acceptance is inferred from offline checks.
 5. Open the new result folder's READ-RESULT.txt. Return DD40-Native-Evidence.zip even for a failure, plus the player ZIP if generated. Review logs for private paths; never send license credentials.
 
-Result names: `DD40-GuardianPreview08-Windows-SMOKE-PASSED.zip` means native automated tests/build/launch passed; still requires human testing. DIAGNOSTIC-NOT-ACCEPTED means a later gate failed after verifying build files. UNLAUNCHED means a deliberate build-only run. See START-HERE.txt.
+Result names: `DD40-GuardianPreview08-R2-Windows-SMOKE-PASSED.zip` means native automated tests/build/launch passed; still requires human testing. DIAGNOSTIC-NOT-ACCEPTED means a later gate failed after verifying build files. UNLAUNCHED means a deliberate build-only run. See START-HERE.txt.
 
 Command Prompt alternatives: `Build-GuardianPreview.cmd --preflight` (no launch), `Build-GuardianPreview.cmd --workstation --unity "D:\Unity\6000.6.10f1"`, or `Build-GuardianPreview.cmd --build-only` (already-imported project; no standalone launch). Do not bypass package/version or test gates.
 
@@ -20,8 +20,8 @@ Command Prompt alternatives: `Build-GuardianPreview.cmd --preflight` (no launch)
 
 - Exact editor and changeset, URP **17.6.0**, Input System **1.20.1**, Test Framework **1.8.0**. Retain built-in module versions.
 - Verify the resolved package lock at preparation, after build, and after tests/smoke; refuse wrong/missing or local/embedded direct packages and changes during acceptance.
-- Retain all existing runtime, resource, shader and native test source bytes. Only the editor build adapter is versioned; no browser project changes.
-- See UNITY66-COMPATIBILITY.md for sources, scope and limitations.
+- Retain existing resources, shaders, flight/camera/mission cores and original test files. R2 changes the runtime presentation boundary and diagnostic gates; no browser project changes.
+- See RUNTIME-COMPATIBILITY-R2.md for runtime audit, fault boundaries and test scope; UNITY66-COMPATIBILITY.md is the historical package audit.
 
 ## Play
 - WASD / arrows or Xbox left stick / D-pad: lateral movement and altitude.
@@ -34,8 +34,7 @@ Command Prompt alternatives: `Build-GuardianPreview.cmd --preflight` (no launch)
 Actual FC14 authored Paulo geometry and 8 pose sequences with 12 runtime membrane panels; FC12 fallback retained. Fictional non-geographic modular architecture with 130 buildings/39 chunks, 5,948 planned windows, 1,818 deterministic accents (entrances, stoops, parapets, roof caps, columns, canopies and foliage) plus 182 promenade pieces, ground-floor opening relocation, procedural URP materials, gradient sky, lighting, reflections, fog and decorative PhysX crystal fragments. The existing city plan and collision rules are unchanged. No real-world structural damage simulation. See PORTABILITY.md and NATIVE-ACCEPTANCE.md.
 
 ## Evidence and limitations
-
-52 offline workflow checks passed (50 fixtures/static checks plus two actual local child-process checks), including previous 42 checks and 10 new checks, plus 14 offline asset/mission checks and 13 independent presentation/data checks. The retained architectural and vertical-slice PNGs are historical offline source diagrams, not Unity screenshots. No native Unity installed in this execution environment; no package resolution, native compile, tests, executable, new Unity screenshot, GPU/controller or human playtest is claimed. The Owner's 6000.6.10f1 installation is reported, not directly accessed. Preview 08 must pass the native gates. See ENVIRONMENT-GATE.md and UNITY66-COMPATIBILITY.md.
+56 offline workflow checks (54 fixtures/static and two child-process checks), 14 offline asset/mission checks, 13 independent scenic/data checks and 13 runtime source checks executed. The three new native PlayMode tests are authored but not executed here. R1 compile/Play Mode is Owner-reported; no R2 Unity Editor or Windows player exists here. No new native screenshot, build, GPU or controller acceptance claimed. Retained offline review images are historical. Full automated acceptance now explicitly requires a working camera, reflection, sky, post-processing, particles and decorative debris, zero optional subsystem failures and all 32 native test cases. A degraded fallback is playable for diagnosis, not acceptance.
 
 ## Historical Preview 05 increment
 

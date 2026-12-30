@@ -10,8 +10,8 @@ namespace DD40 {
  public sealed class PlayerSmokeProbe:MonoBehaviour {
   public static bool Active {get;private set;}
   [Serializable] sealed class Receipt {
-   public int schema=1,buildings,scenicDetails,promenade,totalChallenges,membranes,ticks,admitted,width,height,colors,errors;
-   public bool initialized,overview,urp,shaders,sky,practice,paused,reset;
+   public int schema=1,buildings,scenicDetails,promenade,totalChallenges,membranes,ticks,admitted,width,height,colors,errors,presentationFailures;
+   public bool initialized,overview,urp,shaders,sky,practice,paused,reset,camera,reflection,postProcessing,particles,debris;
    public string runId,unityVersion,graphicsDevice,result,detail;
   }
   static string directory,runId;int errors;string firstError;
@@ -43,11 +43,14 @@ namespace DD40 {
    r.initialized=p&&p.Initialized;
    if(!r.initialized){Finish(r,"Scene startup or model initialization failed.");yield break;}
    r.urp=GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset;
+   r.presentationFailures=p.PresentationFailureCount;r.reflection=p.ReflectionReady;r.postProcessing=p.PostProcessingReady;r.particles=p.ParticleEffectsReady;r.debris=p.DebrisReady;
+   var view=p.PreviewCamera;var f=p.PlayerState;
+   if(view&&view.isActiveAndEnabled){var point=view.WorldToViewportPoint(new Vector3(f.X,f.Y,0));r.camera=point.z>0&&point.x>0&&point.x<1&&point.y>0&&point.y<1;}
    r.buildings=p.ScenicBuildings;r.scenicDetails=p.ScenicDetails;r.membranes=p.ModelMembranes;r.promenade=p.ScenicPromenade;r.totalChallenges=p.Overview.Total;r.overview=p.Overview.Resolved==0;
    var paulo=Resources.Load<Shader>("PauloVertex");var particle=Resources.Load<Shader>("SoftParticle");var lit=Resources.Load<Material>("DD40LitTemplate");
    r.shaders=paulo&&paulo.isSupported&&particle&&particle.isSupported&&lit&&lit.shader.isSupported;
    var sky=Resources.Load<Shader>("GuardianSky");r.sky=sky&&sky.isSupported&&RenderSettings.skybox&&RenderSettings.skybox.shader==sky;
-   if(!r.urp||!r.shaders||!r.sky||r.buildings!=130||r.scenicDetails!=1818||r.promenade!=182||r.totalChallenges!=27||!r.overview||r.membranes!=12||!p.PreviewCamera||SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null){Finish(r,"Required pipeline, assets or graphics device missing.");yield break;}
+   if(r.presentationFailures!=0||!r.camera||!r.reflection||!r.postProcessing||!r.particles||!r.debris||!r.urp||!r.shaders||!r.sky||r.buildings!=130||r.scenicDetails!=1818||r.promenade!=182||r.totalChallenges!=27||!r.overview||r.membranes!=12||!p.PreviewCamera||SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null){Finish(r,"Required pipeline, camera, full presentation, assets or graphics device missing; optional fallbacks are diagnostic only.");yield break;}
    p.SetPause(false);p.ResetArena();
    bool entered=p.ToggleFreeFlight();yield return new WaitForSecondsRealtime(.35f);
    r.practice=entered&&p.FreeFlight&&p.Mission.Phase==MissionPhase.Briefing&&p.Mission.Admitted==0&&p.Mission.Score==0&&p.ActiveOrbs==0&&p.PracticeCompleted==0&&p.Overview.Resolved==0;

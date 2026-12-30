@@ -1,6 +1,9 @@
 # DD40 authorized native execution environment gate — 2026-12-29
 
-## Preview 08 — current candidate
+## Preview 08-R2 — current candidate
+Owner reports R1 compiled, generated FlightLab and entered Play Mode in 6000.6.10f1. Runtime stopped at the obsolete reflection getter before the camera was created. R2 addresses that specific source path and adds isolated presentation fallbacks. No R2 native Unity execution was available in this Linux environment.
+
+## Preview 08 — historical candidate
 Owner reports an authorized Windows PC with Unity 6000.6.10f1. The actual returned Preview 07 evidence confirms Python was executed but editor discovery/selection stopped before Unity was launched. This is not a compilation failure. Target 6000.6.10f1 (40e81493c67d) now; see START-HERE.txt for the fresh isolated project. This Linux executor still has no Unity Editor. All native gates remain outstanding.
 
 ## Historical record (Preview 03–07)
@@ -18,7 +21,7 @@ Use an Owner-approved Windows workstation with licensed Unity 6000.0.35f1, Windo
 An administrator-approved self-hosted runner with the same editor/modules and appropriate license/display could be a later option. Use the existing runner in unity-dd40, no duplicate build scripts. Cross-build without a Windows launch is explicitly marked UNLAUNCHED, not playable acceptance.
 
 ## Gates
-Native import and C# compilation → full Windows x64 build → 27 EditMode + 2 PlayMode tests → actual player's diagnostic launch + PNG → physical keyboard/Xbox playtest / visual and performance acceptance. Return DD40-Native-Evidence.zip even if blocked. No native success claims until actual logs and results exist.
+Native import and C# compilation → full Windows x64 build → 27 EditMode + 5 PlayMode tests (R2) → actual player's diagnostic launch + PNG → physical keyboard/Xbox playtest / visual and performance acceptance. Return DD40-Native-Evidence.zip even if blocked. No native success claims until actual logs and results exist.
 
 ## 2026-12-28 checkpoint recheck
 

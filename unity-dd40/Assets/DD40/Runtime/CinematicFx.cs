@@ -3,9 +3,10 @@ namespace DD40 {
  // Bounded reusable decorative particle systems, unrelated to structural state.
  public sealed class CinematicFx:MonoBehaviour {
   ParticleSystem flame,smoke,dust,embers;Material material;
+  public bool Ready=>material&&flame&&smoke&&dust&&embers;
   public const int Budget=1080;public int Count=>(flame?flame.particleCount:0)+(smoke?smoke.particleCount:0)+(dust?dust.particleCount:0)+(embers?embers.particleCount:0);
   public void Initialize(){
-   material=new Material(Resources.Load<Shader>("SoftParticle"));
+   var shader=Resources.Load<Shader>("SoftParticle");if(!shader||!shader.isSupported)throw new System.InvalidOperationException("Soft particle shader unavailable");material=new Material(shader);
    flame=Create("Fantasy flame wisps",240,.7f,new Color(1,.68f,.17f,1),new Color(.9f,.14f,.04f,0),1.8f,-.16f);
    smoke=Create("Soft smoke",240,2.8f,new Color(.27f,.26f,.32f,.46f),new Color(.19f,.22f,.27f,0),3.8f,-.047f);
    dust=Create("Scenic dust",160,1.5f,new Color(.65f,.53f,.39f,.35f),new Color(.67f,.58f,.46f,0),3,.02f);
@@ -23,7 +24,7 @@ namespace DD40 {
    var r=g.GetComponent<ParticleSystemRenderer>();r.sharedMaterial=material;r.renderMode=ParticleSystemRenderMode.Billboard;r.sortMode=ParticleSystemSortMode.Distance;p.Play();return p;
   }
   static void Emit(ParticleSystem p,Vector3 point,int count,float spread,float rise,int seed){
-   var r=new System.Random(seed);int cap=Mathf.Min(count,Mathf.Max(0,p.main.maxParticles-p.particleCount));
+   if(!p)return;var r=new System.Random(seed);int cap=Mathf.Min(count,Mathf.Max(0,p.main.maxParticles-p.particleCount));
    for(int i=0;i<cap;i++){var ep=new ParticleSystem.EmitParams{position=point+new Vector3((float)r.NextDouble()-.5f,(float)r.NextDouble()-.5f,(float)r.NextDouble()-.5f)*spread*.24f,
     velocity=new Vector3(((float)r.NextDouble()-.5f)*spread,rise+(float)r.NextDouble()*spread*.4f,((float)r.NextDouble()-.5f)*spread*.55f),randomSeed=(uint)r.Next(1,int.MaxValue)};p.Emit(ep,1);}
   }

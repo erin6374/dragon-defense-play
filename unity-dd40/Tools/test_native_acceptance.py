@@ -31,7 +31,7 @@ class WorkflowTests(unittest.TestCase):
         (self.root/"ProjectSettings").mkdir();(self.root/"ProjectSettings/ProjectVersion.txt").write_bytes(a.VERSION_TEXT.encode("utf-8"))
         (self.root/"Packages").mkdir();a.write_json(self.root/"Packages/packages-lock.json",{"dependencies":{k:{"version":v,"depth":0,"source":"registry"} for k,v in a.DIRECT_PACKAGES.items()}})
         (self.root/"asset.txt").write_text("synthetic fixture")
-        a.write_json(self.root/"SOURCE-MANIFEST.json",{"schema":1,"version":"0.8.0","files":{"asset.txt":a.digest(self.root/"asset.txt"),"ProjectSettings/ProjectVersion.txt":a.digest(self.root/"ProjectSettings/ProjectVersion.txt")}})
+        a.write_json(self.root/"SOURCE-MANIFEST.json",{"schema":1,"version":"0.8.2","files":{"asset.txt":a.digest(self.root/"asset.txt"),"ProjectSettings/ProjectVersion.txt":a.digest(self.root/"ProjectSettings/ProjectVersion.txt")}})
         self.unity=self.base/"Fake Unity.exe";self.unity.write_bytes(b"offline fixture - not executable")
         self.calls=[];self.failure=None
     def fake(self,args,cwd,env,timeout):
@@ -71,8 +71,12 @@ class WorkflowTests(unittest.TestCase):
             test_xml(out/(name+".xml"),name,failure=("failed" if self.failure=="play_fail" and name=="PlayMode" else self.failure if name=="EditMode" else None))
         elif name=="standalone":
             self.assertNotIn("-batchmode",argv);self.assertIn("-dd40-smoke",argv)
-            r={"schema":1,"runId":run_id,"unityVersion":a.VERSION,"result":"passed","errors":0,"initialized":True,"urp":True,"shaders":True,"sky":True,"practice":True,"paused":True,"reset":True,"buildings":130,"scenicDetails":1818,"promenade":182,"totalChallenges":27,"overview":True,"membranes":12,"ticks":30,"admitted":1,"width":1280,"height":720,"colors":48,"graphicsDevice":"SYNTHETIC"}
+            r={"schema":1,"runId":run_id,"unityVersion":a.VERSION,"result":"passed","errors":0,"initialized":True,"urp":True,"shaders":True,"sky":True,"camera":True,"reflection":True,"postProcessing":True,"particles":True,"debris":True,"presentationFailures":0,"practice":True,"paused":True,"reset":True,"buildings":130,"scenicDetails":1818,"promenade":182,"totalChallenges":27,"overview":True,"membranes":12,"ticks":30,"admitted":1,"width":1280,"height":720,"colors":48,"graphicsDevice":"SYNTHETIC"}
             if self.failure=="smoke_error":r["errors"]=1
+            if self.failure=="reflection_missing":r["reflection"]=False
+            if self.failure=="camera_missing":r["camera"]=False
+            if self.failure=="degraded_presentation":r["presentationFailures"]=1
+            if self.failure=="legacy_reflection_exception":log.write_text("ArgumentException: RenderSettings.customReflection is currently not referencing a cubemap.\n")
             if self.failure=="missing_details":r["scenicDetails"]=0
             if self.failure=="missing_promenade":r["promenade"]=0
             if self.failure=="overview_error":r["overview"]=False
@@ -180,6 +184,10 @@ class WorkflowTests(unittest.TestCase):
     def test_x86_instead_of_x64(self):self.fails("x86","build")
     def test_incomplete_player(self):self.fails("incomplete","build")
     def test_smoke_errors(self):self.fails("smoke_error","standalone")
+    def test_reflection_required_for_full_smoke(self):self.fails("reflection_missing","standalone")
+    def test_camera_required_for_full_smoke(self):self.fails("camera_missing","standalone")
+    def test_degraded_presentation_not_accepted(self):self.fails("degraded_presentation","standalone")
+    def test_legacy_reflection_exception_rejected(self):self.fails("legacy_reflection_exception","standalone")
     def test_scenic_details_missing(self):self.fails("missing_details","standalone")
     def test_promenade_missing(self):self.fails("missing_promenade","standalone")
     def test_overview_invalid(self):self.fails("overview_error","standalone")

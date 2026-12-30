@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "runId": "20261230T070716Z-7f611509",
+  "state": "failed",
+  "completed": [],
+  "expectedUnity": "6000.6.10f1",
+  "expectedChangeset": "40e81493c67d",
+  "expectedPackages": {
+    "urpVersion": "17.6.0",
+    "inputVersion": "1.20.1",
+    "testVersion": "1.8.0"
+  },
+  "preview": "0.8.2",
+  "host": "Linux",
+  "manualPlaytest": "not performed",
+  "stages": [],
+  "stage": "preflight",
+  "sourceManifestSha256": "ca8786597646e0b5529d781ef301a748aaf86c3a84ba5b8bade72e11d100043e",
+  "error": "Unity Editor not found: /opt/Unity/Editor/Unity. Locate Unity 6000.6.10f1 with Windows Build Support."
+}
+Evidence: /workspace/scratch/1e49a0f6e93a/poc08r2/Builds/Acceptance/20261230T070716Z-7f611509/DD40-Native-Evidence.zip

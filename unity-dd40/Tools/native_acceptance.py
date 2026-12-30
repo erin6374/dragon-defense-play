@@ -21,7 +21,7 @@ import zlib
 VERSION = "6000.6.10f1"
 REVISION = "40e81493c67d"
 VERSION_TEXT = f"m_EditorVersion: {VERSION}\nm_EditorVersionWithRevision: {VERSION} ({REVISION})\n"
-PLAYER = "DD40-GuardianPreview08.exe"
+PLAYER = "DD40-GuardianPreview08-R2.exe"
 PACKAGES = {"urpVersion": "17.6.0", "inputVersion": "1.20.1", "testVersion": "1.8.0"}
 PACKAGE_IDS = {"urpVersion": "com.unity.render-pipelines.universal",
                "inputVersion": "com.unity.inputsystem", "testVersion": "com.unity.test-framework"}
@@ -38,7 +38,7 @@ EXPECTED = {
         "ControllerTriggerHysteresis", "AimDeviceIgnoresMouseJitter", "AimDeviceExplicitSwitchAndReset", "CameraWidthIndependentOfSpeed", "FacadeGroundOpeningsStayClear", "ArchitectureVariationIsStable")} | {"DD40.VerticalSliceTests." + name for name in (
         "MissionOverviewPreservesLedger", "MissionOverviewAcrossStages", "PracticeOnlyRecognizesHeldManeuvers",
         "LocomotionIndependentOfFire", "LayeredFirePreservesAnimationClock", "PromenadeCoherentChunkInventory")},
-    "PlayMode": {"DD40.GuardianPlayTests.InterceptionPauseAndRetry", "DD40.GuardianPlayTests.PracticeManeuversAndSessionIsolation"},
+    "PlayMode": {"DD40.GuardianPlayTests.InterceptionPauseAndRetry", "DD40.GuardianPlayTests.PracticeManeuversAndSessionIsolation"} | {"DD40.RuntimeCompatibilityTests."+name for name in ("ReflectionStartsWithNoTextureAndRestoresState","ReflectionRestoresCubeRenderTextureAndRespectsReplacement","OptionalFailuresLeaveCameraAndMissionPlayable")},
 }
 ASM = {"EditMode": "DD40.EditModeTests", "PlayMode": "DD40.PlayModeTests"}
 
@@ -66,7 +66,7 @@ def read_json(path):
 def source_manifest(root):
     path = root / "SOURCE-MANIFEST.json"
     m = read_json(path)
-    need(m.get("schema") == 1 and m.get("version") == "0.8.0", "Wrong source manifest")
+    need(m.get("schema") == 1 and m.get("version") == "0.8.2", "Wrong source manifest")
     version_file = root / "ProjectSettings/ProjectVersion.txt"
     need(version_file.is_file() and version_file.read_text(encoding="utf-8-sig") == VERSION_TEXT, "Project Unity version/revision is not pinned")
     files = m.get("files", {})
@@ -295,7 +295,8 @@ def verify_smoke(path, run_id):
     r = read_json(path / "smoke.json")
     need(r.get("schema") == 1 and r.get("runId") == run_id and r.get("unityVersion") == VERSION, "Wrong smoke receipt")
     need(r.get("result") == "passed" and r.get("errors") == 0, "Standalone reported errors: " + str(r.get("detail")))
-    need(all(r.get(k) is True for k in ("initialized", "urp", "shaders", "sky", "practice", "paused", "reset")), "Standalone contract incomplete")
+    need(all(r.get(k) is True for k in ("initialized", "urp", "shaders", "sky", "practice", "paused", "reset", "camera", "reflection", "postProcessing", "particles", "debris")), "Standalone contract incomplete")
+    need(r.get("presentationFailures") == 0, "Standalone degraded presentation is diagnostic only")
     need(r.get("buildings") == 130 and r.get("scenicDetails") == 1818 and r.get("promenade") == 182 and r.get("totalChallenges") == 27 and r.get("overview") is True and r.get("membranes") == 12 and r.get("ticks", 0) >= 25 and r.get("admitted", 0) >= 1, "Standalone scene/mission inventory mismatch")
     png = path / "smoke.png"
     need(png.is_file(), "Standalone screenshot missing")
@@ -306,7 +307,7 @@ def verify_smoke(path, run_id):
 def verify_log(path):
     need(path.is_file() and path.stat().st_size > 0, f"Missing Unity log: {path.name}")
     s = path.read_text(encoding="utf-8", errors="replace")
-    errors = re.compile(r"(?mi)^.*(?:error CS\d{4}:|Shader error in|Scripts have compiler errors|Compilation failed|NullReferenceException:|MissingReferenceException:|InvalidOperationException:|^Exception:|^Fatal error)")
+    errors = re.compile(r"(?mi)^.*(?:error CS\d{4}:|Shader error in|Scripts have compiler errors|Compilation failed|NullReferenceException:|ArgumentException:|MissingReferenceException:|InvalidOperationException:|^Exception:|^Fatal error)")
     need(not errors.search(s), f"Compilation, shader or runtime error in {path.name}")
 
 def make_zip(source, target):
@@ -330,7 +331,7 @@ def package_player(directory, run_dir, label, report):
     write_json(directory / "PLAYER-STATUS.json", status)
     files = {p.relative_to(directory).as_posix(): digest(p) for p in sorted(directory.rglob("*")) if p.is_file() and p.name != "PLAYER-CHECKSUMS.json"}
     write_json(directory / "PLAYER-CHECKSUMS.json", files)
-    target = run_dir / f"DD40-GuardianPreview08-Windows-{label}.zip"
+    target = run_dir / f"DD40-GuardianPreview08-R2-Windows-{label}.zip"
     temporary = target.with_suffix(".partial")
     try:
         result = make_zip(directory, temporary)
@@ -347,7 +348,7 @@ def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_n
     run_id = run_dir.name
     evidence = run_dir / "Evidence"; evidence.mkdir()
     player_dir = run_dir / "Windows"; player_dir.mkdir()
-    report = {"schema": 1, "runId": run_id, "state": "failed", "completed": [], "expectedUnity": VERSION, "expectedChangeset": REVISION, "expectedPackages": PACKAGES, "preview": "0.8.0",
+    report = {"schema": 1, "runId": run_id, "state": "failed", "completed": [], "expectedUnity": VERSION, "expectedChangeset": REVISION, "expectedPackages": PACKAGES, "preview": "0.8.2",
               "host": os_name or platform.system(), "manualPlaytest": "not performed", "stages": []}
     env = dict(os.environ, DD40_RUN_ID=run_id, DD40_RECEIPT_DIR=str(evidence), DD40_BUILD_OUTPUT=str(player_dir / PLAYER))
     def stage(name, args, timeout, *, player=False):
@@ -433,7 +434,7 @@ def accept(root, unity, run_dir, *, build_only=False, executor=run_process, os_n
         except OSError as e:
             report["settingsEvidenceError"] = str(e)
         write_json(evidence / "acceptance.json", report)
-        outcome = [f"DD40 Guardian Preview 08 / {report['state']}", f"Run: {run_id}", f"Stage: {report.get('stage')}",
+        outcome = [f"DD40 Guardian Preview 08-R2 / {report['state']}", f"Run: {run_id}", f"Stage: {report.get('stage')}",
                    "Completed: " + ", ".join(report["completed"]), "Manual owner playtest: not performed",
                    f"Error: {report.get('error', 'none')}"]
         for key in ("playerArchive", "diagnosticArchive"):

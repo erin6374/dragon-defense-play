@@ -1,0 +1,41 @@
+{
+  "modifiedExistingAssetsAndCsharp": [
+    "Assets/DD40/Runtime/CinematicFx.cs",
+    "Assets/DD40/Runtime/PlayerSmokeProbe.cs",
+    "Assets/DD40/Runtime/CityBackdrop.cs",
+    "Assets/DD40/Runtime/VisualDebris.cs",
+    "Assets/DD40/Runtime/FlightPreview.cs",
+    "Assets/DD40/Editor/PreviewBuilder.cs"
+  ],
+  "originalNativeTestCount": 29,
+  "packagesUnchanged": true,
+  "r1ArchiveSha256": "bfe6641e6a8938a5090889cd95e37cfb8655c97a7c1e4834e510eaa9653b9c8a",
+  "r2NativeTestCount": 32,
+  "unchangedAssetAndSourceFiles": {
+    "Assets/DD40/Editor/DD40.Editor.asmdef": "643431643e500fe9eed796ecaba75b1a67232c47e2b8f246bddc6cce736d30c9",
+    "Assets/DD40/PlayTests/DD40.PlayModeTests.asmdef": "2cfb23abd11d4e28d1d3e747f825a4a28d1f59f9e06ee336b3e561f76374d344",
+    "Assets/DD40/PlayTests/GuardianPlayTests.cs": "07bf71fbc34f511df3bd83a42307f6254903df463f233b40343b92dc7161b5eb",
+    "Assets/DD40/Resources/CityPlan.json": "b5bcab2d6071642d04d21e54a08810ed5dfce0e73e8c2d1bc8eaeb69bc01aba1",
+    "Assets/DD40/Resources/GuardianMission.json": "ae5357f621efbadccf58a950971847a7e91153b9ab30d9d383f0f2860b15eab9",
+    "Assets/DD40/Resources/GuardianSky.shader": "c0ec2bf8a31f56ed1dfb3ee9a25b6781344d04b4e7da6fa3462ad73500961578",
+    "Assets/DD40/Resources/PauloFC12.bytes": "4e1feb845eee0973d48ac340ee7a8a6fe89e36bfae374c13644bd1ccb1929e97",
+    "Assets/DD40/Resources/PauloFC14.bytes": "96e61be127e23ec8c9d9fb2d7b8edaa79627f1c4af000325e7cec32d153cdce7",
+    "Assets/DD40/Resources/PauloVertex.shader": "ed458efb6f08c01227fb235d1a2f194ffb8b49300fc602446a69641da35bb073",
+    "Assets/DD40/Resources/SoftParticle.shader": "f63b225ca5bef5f2d562c19976607ada40c40c6946a22634c30d0c72ba6d2af2",
+    "Assets/DD40/Runtime/ArchitectureCore.cs": "6043f69c0d336442c61f3ef17043c6c15802b5256c18fe55c3df68ef8c8478fe",
+    "Assets/DD40/Runtime/CameraCore.cs": "3d667d5ebbde3ff6894681e9dd2dd88cd2c982ce5af5ed1270039d4ad24e360d",
+    "Assets/DD40/Runtime/CityMaterials.cs": "f2dba07b35e50b6767cd79fce8c1815e6c6970bbb617008d20835a1afbcf7928",
+    "Assets/DD40/Runtime/DD40.Runtime.asmdef": "60910e7d2d6bc28c84ae7f70835080a352c56940850d724c7aac433b92d6e50f",
+    "Assets/DD40/Runtime/FlightCore.cs": "41eebf44eaa97f9bbfa1c0a8439c8f3f64ab853a6ece02c491a9b3bf767be4fb",
+    "Assets/DD40/Runtime/GuardianHud.cs": "fcb2ba36ff43c54080cfa94e99108c85c16af99d17f4788362a319e05719578c",
+    "Assets/DD40/Runtime/MissionCore.cs": "22a1830558b2ccf734dc9b815f0c269d0b239fcbbdfc8f0e3d783012607fff9d",
+    "Assets/DD40/Runtime/PauloModel.cs": "d966f5a61031c23d2ad6c00d5082794e4a641b8529307a5138a0e28158de6de2",
+    "Assets/DD40/Runtime/PreviewSessionCore.cs": "f51f4179c9c9ca89d7e732ae8d61b7288c1fd40babfd27bf430a976db3e40df4",
+    "Assets/DD40/Runtime/VerticalSliceCore.cs": "1096e6ec004afa03f0225fe31f353348dfe69a53bfe673c0e44b01c0cb641494",
+    "Assets/DD40/Tests/DD40.EditModeTests.asmdef": "7d4efba5809397858e851af35d84eec68110d4b9e55a1c74bf97ac47ead2cbae",
+    "Assets/DD40/Tests/FlightCoreTests.cs": "17249b9fd816d333b790cc2384c93ae6398269bd678a23b49df1494b55bc00b4",
+    "Assets/DD40/Tests/GuardianPreviewTests.cs": "847d303127941006b0fbc1768ece31e7e2f365cbc896037f663655c0f8453ab4",
+    "Assets/DD40/Tests/PresentationCoreTests.cs": "e2d08c710ae62d088c094567322508786a9ff51e295e333cf973427ed365a074",
+    "Assets/DD40/Tests/VerticalSliceTests.cs": "322ecfcd94b69d9791db23b41f50d5ad9a2ab8641a2371e6a17455797878de3c"
+  }
+}

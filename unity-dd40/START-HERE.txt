@@ -1,4 +1,4 @@
-DRAGON DEFENSE - DD40 GUARDIAN PREVIEW 08
+DRAGON DEFENSE - DD40 GUARDIAN PREVIEW 08-R2
 ONE-CLICK WINDOWS NATIVE BUILD AND VALIDATION
 
 This is a source project with a build launcher, not a precompiled EXE.
@@ -15,8 +15,8 @@ INSTALLATION REQUIREMENTS (one time)
     space (10 GB recommended for initial import/build).
 
 RUN THE BUILD
-  1. Extract ALL files to a NEW local folder, e.g. C:\DD40\Preview08.
-     Keep Preview 07 intact; do not unzip over it.
+  1. Extract ALL files to a NEW local folder, e.g. F:\DD40\Preview08-R2.
+     Keep Preview 07 and 08-R1 intact; do not unzip over them.
   2. Double-click Build-GuardianPreview.cmd.
   3. If prompted, paste the 6000.6.10f1 installation folder, its Editor
      folder, or Unity.exe path. Quotes are accepted. Up to 3 tries. If the project needs first-run import,
@@ -26,7 +26,7 @@ RUN THE BUILD
      Restart if requested. After the restarted Editor finishes import,
      close Unity normally, then press Enter in the launcher.
   4. Wait: the runner builds the player, executes EditMode and PlayMode
-     tests, and launches a short standalone smoke diagnostic.
+     tests (27 EditMode + 5 PlayMode), and launches a standalone smoke diagnostic.
   5. The results folder opens at completion. Open READ-RESULT.txt.
 
 RETURN TO DD40
@@ -39,7 +39,7 @@ SMOKE-PASSED: automated native checks passed; still needs human playtest.
 DIAGNOSTIC-NOT-ACCEPTED: valid built files, but a later gate failed.
 UNLAUNCHED: explicit build-only result, not launch acceptance.
 For playtesting, extract the whole player ZIP (EXE and companion files)
-and double-click DD40-GuardianPreview08.exe.
+and double-click DD40-GuardianPreview08-R2.exe.
 
 Keyboard: WASD, mouse, Space, Shift, C, X; T free-flight; Esc pause;
           F8 input review; F9 capture; R reset; Enter start/retry.
