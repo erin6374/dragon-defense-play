@@ -1,0 +1,14 @@
+PASS No executable use of deprecated Cubemap getter/setter
+PASS Prior texture captured without Cubemap cast
+PASS Install complete generated texture before custom mode
+PASS Restore prior mode, intensity and owned texture only
+PASS Partial generation failure and owned texture cleanup
+PASS Camera and essential scene before optional reflection
+PASS Six independent optional subsystems
+PASS Once-per-effect failure status
+PASS Solid camera background fallback
+PASS Null-safe optional effects during scored play and reset
+PASS Full native acceptance cannot pass degraded presentation
+PASS Authored native regression covers null, non-Cubemap, external ownership, degraded gameplay
+PASS R1 compiler namespace correction preserved
+13 offline runtime compatibility source checks passed. They did not execute Unity/C#.

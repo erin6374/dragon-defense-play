@@ -34,7 +34,7 @@ namespace DD40 {
                 } else {
                     float target=y>.05f?y*((c.Boost?29:24)+Math.Min(15,s.Energy*.36f)):
                         -(s.Y<18?1.12f*.45f:1.12f)+Math.Min(1,Math.Abs(s.Vx)/36)*1.45f;
-                    float response=y>.05f?9.2f:s.Vy<-5?7.8f:2.5f;
+                    float response=y>.05f?9.2f:s.Vy<-5?4.8f:2.2f;
                     s.Vy+=(target-s.Vy)*(1-Exp(-response*dt));
                 }
                 float drop=diving?Math.Min(clearance,Math.Max(0,-(oldVy+s.Vy)*.5f*dt)):0;
@@ -49,7 +49,7 @@ namespace DD40 {
                 if(Math.Abs(desired)>.01f) {
                     float reverse=156*(.58f+.42f*Math.Min(1,Math.Abs(s.Vx)/36));
                     s.Vx=Approach(s.Vx,desired,(turning?reverse:Math.Abs(s.Vx)>Math.Abs(desired)?11.5f:118)*dt);
-                } else s.Vx*=Exp(-(s.Energy>3?.18f:y>.05f?.42f:.55f)*dt);
+                } else s.Vx*=Exp(-(s.Energy>3?.10f:y>.05f?.27f:.34f)*dt);
             }
             s.Vx=Clamp(s.Vx,-70,70);
             s.Vy=Clamp(s.Vy,-66,40);

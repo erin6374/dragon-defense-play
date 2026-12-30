@@ -29,7 +29,7 @@ namespace DD40 {
     Label(new Rect(x+12,y+107,width-24,19),"F9 capture for owner test evidence",small);
    }finally{GUI.matrix=old;}
   }
-  public void Draw(MissionCore mission,FlightState flight,bool paused,bool free,PracticeGuideCore practice){
+  public void Draw(MissionCore mission,FlightState flight,bool paused,bool free,PracticeGuideCore practice,float sparkReady,int cracked,int demoSlot){
    Setup();var old=GUI.matrix;float scale=Mathf.Clamp(Mathf.Min(Screen.width/960f,Screen.height/540f),.55f,1.5f);
    GUI.matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,new Vector3(scale,scale,1))*old;
    try {
@@ -47,14 +47,15 @@ namespace DD40 {
    }
    else{
     RectFill(new Rect(28,88,270,5),Line);RectFill(new Rect(28,88,270*Mathf.Clamp01((float)mission.Resolved/mission.Stage.count),5),Accent);
-    Label(new Rect(28,100,270,18),$"{mission.Resolved}/{mission.Stage.count} resolved   ·   {mission.Intercepted} intercepted",small);
+    Label(new Rect(28,100,270,18),$"{mission.Resolved}/{mission.Stage.count} · {total.Intercepted} intercepted · {cracked} cracks",small);
     RectFill(new Rect(28,120,270,5),Line);RectFill(new Rect(28,120,270*Mathf.Clamp01(total.Fraction),5),Warm);
     Label(new Rect(28,127,270,18),$"Mission {total.Resolved}/{total.Total} resolved",small);
    }
-   RectFill(new Rect(w-174,14,160,80),Panel);
+   RectFill(new Rect(w-174,14,160,105),Panel);
    Label(new Rect(w-160,21,132,21),$"ALT   {flight.Y:0}",right);
    Label(new Rect(w-160,44,132,22),$"SPD   {Mathf.Sqrt(flight.Vx*flight.Vx+flight.Vy*flight.Vy):0}",right);
    RectFill(new Rect(w-160,72,132,5),Line);RectFill(new Rect(w-160,72,132*Mathf.Clamp01(flight.Energy/44f),5),Accent);
+   Label(new Rect(w-160,80,132,17),"SPARK",small);RectFill(new Rect(w-160,103,132,5),Line);RectFill(new Rect(w-160,103,132*Mathf.Clamp01(sparkReady),5),Warm);
    string banner=paused?"PAUSED":free?"FLIGHT PRACTICE":mission.Phase==MissionPhase.Briefing?"READY":mission.Phase==MissionPhase.Interlude?"STAGE CLEAR":mission.Phase==MissionPhase.Victory?"GUARDIAN VICTORY":mission.Phase==MissionPhase.Defeat?"RESERVE DEPLETED":null;
    if(banner!=null){
     string hint=paused?"Esc / Menu to resume":free?practice.Hint:mission.Phase==MissionPhase.Briefing?"Enter / Y or fly · T / X for free flight":mission.Phase==MissionPhase.Interlude?$"Next: {total.NextTitle} · {mission.InterludeRemaining:0.0}s":$"{total.Intercepted} intercepted · {total.Passed} passed · {total.Score:N0} points";
@@ -63,6 +64,7 @@ namespace DD40 {
     var oldAlign=small.alignment;small.alignment=TextAnchor.MiddleCenter;Label(new Rect(bx,by+29,bw,20),hint,small);
     if(free||mission.Phase==MissionPhase.Victory||mission.Phase==MissionPhase.Defeat)
      Label(new Rect(bx,by+49,bw,20),free?"Enter / Y to start mission · T / X to exit practice":"Enter / Y to retry",small);
+    if(!free&&!paused&&mission.Phase==MissionPhase.Briefing&&demoSlot>0)Label(new Rect(bx,by+49,bw,20),$"Representative stage · campaign slot {demoSlot} (demo)",small);
     small.alignment=oldAlign;
    }
    float footer=Mathf.Min(w-28,790);RectFill(new Rect(14,h-42,footer,28),Panel);

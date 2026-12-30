@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "title": "Campaign migration index \u2014 representative slice only",
+  "waves": [
+    {
+      "wave": 1,
+      "chapter": 1,
+      "objective": "sky-guard",
+      "referenceStage": "dusk",
+      "migrated": false
+    },
+    {
+      "wave": 2,
+      "chapter": 1,
+      "objective": "sky-guard",
+      "referenceStage": "storm",
+      "migrated": false
+    },
+    {
+      "wave": 3,
+      "chapter": 1,
+      "objective": "sky-guard",
+      "referenceStage": "upper",
+      "migrated": false
+    },
+    {
+      "wave": 4,
+      "chapter": 1,
+      "objective": "sky-guard",
+      "referenceStage": "",
+      "migrated": false
+    },
+    {
+      "wave": 5,
+      "chapter": 2,
+      "objective": "airspace-support",
+      "referenceStage": "",
+      "migrated": false
+    },
+    {
+      "wave": 6,
+      "chapter": 2,
+      "objective": "airspace-support",
+      "referenceStage": "",
+      "migrated": false
+    },
+    {
+      "wave": 7,
+      "chapter": 2,
+      "objective": "airspace-support",
+      "referenceStage": "",
+      "migrated": false
+    },
+    {
+      "wave": 8,
+      "chapter": 2,
+      "objective": "airspace-support",
+      "referenceStage": "",
+      "migrated": false
+    },
+    {
+      "wave": 9,
+      "chapter": 3,
+      "objective": "rescue-support",
+      "referenceStage": "",
+      "migrated": false
+    },
+    {
+      "wave": 10,
+      "chapter": 3,
+      "objective": "rescue-support",
+      "referenceStage": "",
+      "migrated": false
+    },
+    {
+      "wave": 11,
+      "chapter": 3,
+      "objective": "rescue-support",
+      "referenceStage": "",
+      "migrated": false
+    },
+    {
+      "wave": 12,
+      "chapter": 3,
+      "objective": "rescue-support",
+      "referenceStage": "",
+      "migrated": false
+    },
+    {
+      "wave": 13,
+      "chapter": 4,
+      "objective": "escalation-reference",
+      "referenceStage": "",
+      "migrated": false
+    },
+    {
+      "wave": 14,
+      "chapter": 4,
+      "objective": "escalation-reference",
+      "referenceStage": "",
+      "migrated": false
+    },
+    {
+      "wave": 15,
+      "chapter": 4,
+      "objective": "escalation-reference",
+      "referenceStage": "",
+      "migrated": false
+    },
+    {
+      "wave": 16,
+      "chapter": 4,
+      "objective": "escalation-reference",
+      "referenceStage": "",
+      "migrated": false
+    },
+    {
+      "wave": 17,
+      "chapter": 5,
+      "objective": "upper-sky-guard",
+      "referenceStage": "",
+      "migrated": false
+    },
+    {
+      "wave": 18,
+      "chapter": 5,
+      "objective": "upper-sky-guard",
+      "referenceStage": "",
+      "migrated": false
+    },
+    {
+      "wave": 19,
+      "chapter": 5,
+      "objective": "upper-sky-guard",
+      "referenceStage": "",
+      "migrated": false
+    },
+    {
+      "wave": 20,
+      "chapter": 5,
+      "objective": "upper-sky-guard",
+      "referenceStage": "",
+      "migrated": false
+    },
+    {
+      "wave": 21,
+      "chapter": 5,
+      "objective": "upper-sky-guard",
+      "referenceStage": "",
+      "migrated": false
+    },
+    {
+      "wave": 22,
+      "chapter": 5,
+      "objective": "upper-sky-guard",
+      "referenceStage": "",
+      "migrated": false
+    }
+  ]
+}

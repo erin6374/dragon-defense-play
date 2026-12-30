@@ -13,10 +13,10 @@ namespace DD40 {
    Initialize();var r=new System.Random(burst.Seed);
    for(int j=0;j<Mathf.Clamp(burst.Count,0,20)&&ActiveCount<Mathf.Max(1,ActiveBudget);j++){
     float a=(float)r.NextDouble(),b=(float)r.NextDouble(),c=(float)r.NextDouble();
-    var g=GameObject.CreatePrimitive(j%3==1?PrimitiveType.Sphere:PrimitiveType.Cube);g.name="Fantasy decorative fragment";g.transform.SetParent(transform);
-    g.transform.position=burst.Position+new Vector3(a-.5f,b-.5f,c-.5f)*1.7f;g.transform.localScale=new Vector3(.3f+a*.6f,.24f+b*.46f,.24f+c*.5f);
+    var g=GameObject.CreatePrimitive(j%4==1?PrimitiveType.Sphere:j%4==2?PrimitiveType.Capsule:PrimitiveType.Cube);g.name="Fantasy decorative fragment";g.transform.SetParent(transform);
+    g.transform.position=burst.Position+new Vector3(a-.5f,b-.5f,c-.5f)*1.7f;g.transform.localScale=new Vector3(.18f+a*.54f,.24f+b*.68f,.15f+c*.48f);
     g.transform.rotation=Quaternion.Euler(a*270,b*280,c*290);g.GetComponent<Renderer>().sharedMaterial=j%5==0?glint:j%2==0?rock:slate;
-    var body=g.AddComponent<Rigidbody>();body.mass=.22f+a*.54f;body.linearDamping=.22f+b*.4f;body.angularDamping=.32f+c*.35f;
+    var body=g.AddComponent<Rigidbody>();body.mass=.22f+a*.54f;body.linearDamping=.22f+b*.4f;body.angularDamping=.42f+c*.4f;
     body.linearVelocity=new Vector3((a-.5f)*6,2+b*4,(c-.5f)*3);body.angularVelocity=new Vector3((b-.5f)*5,(c-.5f)*5,(a-.5f)*5);
     pieces.Add(new Piece{Obj=g,Body=body,Collider=g.GetComponent<Collider>(),Born=Time.time,Seed=burst.Seed+j});ActiveCount++;
    }

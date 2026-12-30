@@ -1,0 +1,29 @@
+{
+  "sourceCommit": "180ec223e729534bfa4a3205e0f781e8df1fb1f6",
+  "assets": [
+    {
+      "source": "assets/visuals/brick-albedo.jpg",
+      "destination": "Assets/DD40/Resources/ScenicTextures/Brick.jpg",
+      "gitBlob": "036cf2fc2fe1c60c73486335051dc7b467be6ae1",
+      "sha256": "9754dedfed3d0fbdef44c0d62b91e049b8472420dd53b3fd89a483e255f6af81"
+    },
+    {
+      "source": "assets/visuals/limestone-albedo.jpg",
+      "destination": "Assets/DD40/Resources/ScenicTextures/Stone.jpg",
+      "gitBlob": "19615c4f5226369975da19d6f36c584720ed8e38",
+      "sha256": "826a0fa521e174c3dfabffd54ed13a37ca031252be59f50f6fe2a171cd27f2a7"
+    },
+    {
+      "source": "assets/visuals/asphalt-albedo.jpg",
+      "destination": "Assets/DD40/Resources/ScenicTextures/Pavement.jpg",
+      "gitBlob": "079b600088f3473cc44d9585dc9022ee790abdd8",
+      "sha256": "8128b0e33c9a42ce647532f8c69ceeb75fce5157df92825f9e0cb6f71b25d97a"
+    },
+    {
+      "source": "assets/visuals/meteor-albedo.jpg",
+      "destination": "Assets/DD40/Resources/ScenicTextures/Crystal.jpg",
+      "gitBlob": "77ff074ebbd4970b1633ba9870af3915ff320b1e",
+      "sha256": "4313dc80d039eced50ef45c9af6dd3d56e59f1b350b12c7c4d6e3ab826d27c0b"
+    }
+  ]
+}

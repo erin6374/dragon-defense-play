@@ -6,6 +6,7 @@ namespace DD40 {
   public const int Stone=3,Metal=4,Glass=5,Dark=6,Warm=7,Gold=8,Cool=9,Roof=10,Street=11,TrimStone=12,Door=13,Green=14,Trunk=15,Awning=16;
   readonly List<Material> mats=new List<Material>();readonly List<Texture2D> textures=new List<Texture2D>();
   public Material this[int i]=>mats[i];
+  public int ImportedAlbedos{get;private set;}
   static Color C(float r,float g,float b)=>new Color(r,g,b,1);
   public static Material Lit(Color color,float smooth=.25f,float metal=0,Color emission=default){
    var template=Resources.Load<Material>("DD40LitTemplate");
@@ -17,7 +18,7 @@ namespace DD40 {
    else{m.SetColor("_EmissionColor",Color.black);m.DisableKeyword("_EMISSION");}return m;
   }
   public CityMaterials(){
-   var brick=Tile(0);var stone=Tile(1);var pavement=Tile(2);
+   var brick=Tile(0,"Brick");var stone=Tile(1,"Stone");var pavement=Tile(2,"Pavement");
    mats.Add(Surface(C(.65f,.32f,.23f),brick));mats.Add(Surface(C(.43f,.20f,.17f),brick));mats.Add(Surface(C(.70f,.44f,.30f),brick));
    mats.Add(Surface(C(.69f,.65f,.55f),stone));mats.Add(Lit(C(.37f,.39f,.43f),.61f,.55f));mats.Add(Lit(C(.16f,.28f,.4f),.89f,.35f));
    mats.Add(Lit(C(.09f,.12f,.17f),.79f,.13f));mats.Add(Lit(C(.85f,.51f,.23f),.69f,.05f,C(1.5f,.64f,.18f)));
@@ -30,7 +31,7 @@ namespace DD40 {
   struct Maps {public Texture2D Albedo,Normal;}
   Material Surface(Color c,Maps map){var m=Lit(c,.24f);m.SetTexture(m.HasProperty("_BaseMap")?"_BaseMap":"_MainTex",map.Albedo);m.SetTexture("_BumpMap",map.Normal);m.EnableKeyword("_NORMALMAP");m.SetFloat("_BumpScale",.6f);return m;}
   static float Hash(int x,int y){unchecked{uint n=(uint)(x*374761393+y*668265263);n=(n^(n>>13))*1274126177u;return (n^(n>>16))/4294967295f;}}
-  Maps Tile(int kind){
+  Maps Tile(int kind,string asset){
    const int n=128;var color=new Color[n*n];var normals=new Color[n*n];var h=new float[n*n];
    var a=new Texture2D(n,n,TextureFormat.RGBA32,true,false){wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Trilinear,anisoLevel=4};
    var b=new Texture2D(n,n,TextureFormat.RGBA32,true,true){wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Trilinear,anisoLevel=4};
@@ -46,7 +47,9 @@ namespace DD40 {
     var v=new Vector3(-(h[y*n+(x+1)%n]-h[y*n+(x+n-1)%n])*.7f,-(h[((y+1)%n)*n+x]-h[((y+n-1)%n)*n+x])*.7f,1).normalized;
     normals[y*n+x]=C(v.x*.5f+.5f,v.y*.5f+.5f,v.z*.5f+.5f);
    }
-   a.SetPixels(color);a.Apply(true,true);b.SetPixels(normals);b.Apply(true,true);textures.Add(a);textures.Add(b);return new Maps{Albedo=a,Normal=b};
+   a.SetPixels(color);a.Apply(true,true);b.SetPixels(normals);b.Apply(true,true);textures.Add(a);textures.Add(b);
+   var imported=Resources.Load<Texture2D>("ScenicTextures/"+asset);if(imported){ImportedAlbedos++;return new Maps{Albedo=imported,Normal=b};}
+   return new Maps{Albedo=a,Normal=b};
   }
   public void SetNight(float t){mats[Warm].SetColor("_EmissionColor",C(1.5f,.64f,.18f)*Mathf.Lerp(.45f,1.4f,t));mats[Gold].SetColor("_EmissionColor",C(1.45f,1.03f,.39f)*Mathf.Lerp(.45f,1.4f,t));mats[Cool].SetColor("_EmissionColor",C(.37f,.53f,.72f)*Mathf.Lerp(.45f,1.4f,t));}
   public void Dispose(){foreach(var m in mats)Release(m);foreach(var t in textures)Release(t);}

@@ -4,7 +4,7 @@ The automated workflow does not prove enjoyable flight, visual quality,
 controller hardware compatibility, or full campaign completion by a human.
 
 ## Run identity
-- Preview: Guardian Preview 08-R2
+- Preview: Guardian Preview 09
 - Native evidence run ID:
 - Player ZIP/status:
 - Unity version:
@@ -31,3 +31,10 @@ Record observed frame rate and any stutter, visual defects or input problems.
 Include screenshots/videos if available. F9 captures to the game's
 persistentDataPath/DD40-Captures. Save this completed checklist and return it
 with the native evidence ZIP. Never claim untested cases passed.
+
+## Preview 09 additional checks
+- [ ] Glide momentum on stick release, explicit brake, stable camera during dive/pullout.
+- [ ] Spark continuously during climb, boost, dive and glide with both input devices.
+- [ ] Gold, blue and violet shell challenge distinctions, partial shell cracks and one-ticket scoring.
+- [ ] Reserve lantern glow follows reserve; cosmetic fragments settle and clear on reset.
+- [ ] Imported scenic surfaces and crystal material, exposure, frame pacing.

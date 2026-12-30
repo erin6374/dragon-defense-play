@@ -31,7 +31,7 @@ class WorkflowTests(unittest.TestCase):
         (self.root/"ProjectSettings").mkdir();(self.root/"ProjectSettings/ProjectVersion.txt").write_bytes(a.VERSION_TEXT.encode("utf-8"))
         (self.root/"Packages").mkdir();a.write_json(self.root/"Packages/packages-lock.json",{"dependencies":{k:{"version":v,"depth":0,"source":"registry"} for k,v in a.DIRECT_PACKAGES.items()}})
         (self.root/"asset.txt").write_text("synthetic fixture")
-        a.write_json(self.root/"SOURCE-MANIFEST.json",{"schema":1,"version":"0.8.2","files":{"asset.txt":a.digest(self.root/"asset.txt"),"ProjectSettings/ProjectVersion.txt":a.digest(self.root/"ProjectSettings/ProjectVersion.txt")}})
+        a.write_json(self.root/"SOURCE-MANIFEST.json",{"schema":1,"version":"0.9.0","files":{"asset.txt":a.digest(self.root/"asset.txt"),"ProjectSettings/ProjectVersion.txt":a.digest(self.root/"ProjectSettings/ProjectVersion.txt")}})
         self.unity=self.base/"Fake Unity.exe";self.unity.write_bytes(b"offline fixture - not executable")
         self.calls=[];self.failure=None
     def fake(self,args,cwd,env,timeout):
@@ -71,7 +71,7 @@ class WorkflowTests(unittest.TestCase):
             test_xml(out/(name+".xml"),name,failure=("failed" if self.failure=="play_fail" and name=="PlayMode" else self.failure if name=="EditMode" else None))
         elif name=="standalone":
             self.assertNotIn("-batchmode",argv);self.assertIn("-dd40-smoke",argv)
-            r={"schema":1,"runId":run_id,"unityVersion":a.VERSION,"result":"passed","errors":0,"initialized":True,"urp":True,"shaders":True,"sky":True,"camera":True,"reflection":True,"postProcessing":True,"particles":True,"debris":True,"presentationFailures":0,"practice":True,"paused":True,"reset":True,"buildings":130,"scenicDetails":1818,"promenade":182,"totalChallenges":27,"overview":True,"membranes":12,"ticks":30,"admitted":1,"width":1280,"height":720,"colors":48,"graphicsDevice":"SYNTHETIC"}
+            r={"schema":1,"runId":run_id,"unityVersion":a.VERSION,"result":"passed","errors":0,"initialized":True,"urp":True,"shaders":True,"sky":True,"camera":True,"reflection":True,"postProcessing":True,"particles":True,"debris":True,"presentationFailures":0,"practice":True,"paused":True,"reset":True,"scenicAlbedos":3,"campaignSlots":22,"crystalTexture":True,"buildings":130,"scenicDetails":1818,"promenade":182,"totalChallenges":27,"overview":True,"membranes":12,"ticks":30,"admitted":1,"width":1280,"height":720,"colors":48,"graphicsDevice":"SYNTHETIC"}
             if self.failure=="smoke_error":r["errors"]=1
             if self.failure=="reflection_missing":r["reflection"]=False
             if self.failure=="camera_missing":r["camera"]=False
@@ -81,6 +81,9 @@ class WorkflowTests(unittest.TestCase):
             if self.failure=="missing_promenade":r["promenade"]=0
             if self.failure=="overview_error":r["overview"]=False
             if self.failure=="practice_error":r["practice"]=False
+            if self.failure=="scenic_albedo_missing":r["scenicAlbedos"]=2
+            if self.failure=="campaign_missing":r["campaignSlots"]=21
+            if self.failure=="crystal_texture_missing":r["crystalTexture"]=False
             a.write_json(out/"smoke.json",r)
             if self.failure!="missing_png":
                 def chunk(kind,body):return struct.pack(">I",len(body))+kind+body+struct.pack(">I",zlib.crc32(kind+body)&0xffffffff)
@@ -183,6 +186,9 @@ class WorkflowTests(unittest.TestCase):
     def test_failed_build(self):self.fails("build_failed","build")
     def test_x86_instead_of_x64(self):self.fails("x86","build")
     def test_incomplete_player(self):self.fails("incomplete","build")
+    def test_scenic_albedos_required(self):self.fails("scenic_albedo_missing","standalone")
+    def test_campaign_slots_required(self):self.fails("campaign_missing","standalone")
+    def test_crystal_texture_required(self):self.fails("crystal_texture_missing","standalone")
     def test_smoke_errors(self):self.fails("smoke_error","standalone")
     def test_reflection_required_for_full_smoke(self):self.fails("reflection_missing","standalone")
     def test_camera_required_for_full_smoke(self):self.fails("camera_missing","standalone")

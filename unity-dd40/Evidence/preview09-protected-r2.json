@@ -1,0 +1,12 @@
+{
+  "acceptedSourceCommit": "180ec223e729534bfa4a3205e0f781e8df1fb1f6",
+  "acceptedBranch": "work/dd40-unity66-preview08",
+  "sourceArchiveSha256": "3fb4f0315489dd0b02e60bc346790ffd406f0d41db5667a862ca4dcd99c1aa4e",
+  "sourceArchiveLibraryId": "libfile_1330601938d881919ca20277e9b0976d",
+  "nativeResultLibraryId": "libfile_01ac7d7b51908191a29e024d7abe72b7",
+  "nativeRun": "20261230T091204Z-b88c9a2f",
+  "nativeResult": "standalone_smoke_passed",
+  "windowsArchiveLibraryId": "libfile_75abe8338e9c81919d2b5b5c47afe76e",
+  "ownerManualAcceptance": ["environment renders", "Paulo visible and animated", "keyboard flight", "mouse aim and abilities", "physical Xbox", "smooth camera", "mission progression", "pause and reset", "acceptable quality and performance"],
+  "nativeEvidenceScope": "R2 only; Preview 09 is not yet natively validated."
+}
