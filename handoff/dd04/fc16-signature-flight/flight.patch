@@ -1,0 +1,115 @@
+--- a/src/game.js
++++ b/src/game.js
+@@ -9104,11 +9104,11 @@
+   const axis=stick.x+(Math.sign(stick.x)*radial-stick.x)*authority;
+   dragonVelX=trimThrust(dragonVelX,previousFlightX,axis,flightProfile==='classic'?22:36,dt);
+   // A fully tilted diagonal stick has only 0.707 on its vertical axis.
+-  // Use radial travel for a committed dive, retain precision on shallow input.
++  // Use radial travel in both directions. Preserve shallow analog trim.
+   const vertical=Math.abs(stick.y);
+   const blend=Math.min(1,Math.max(0,(vertical-.42)/.25));
+-  const diveAxis=rise<0?-(vertical+blend*(Math.hypot(stick.x,stick.y)-vertical)):stick.y;
+-  dragonVelY=trimThrust(dragonVelY,priorVertical,diveAxis,rise<0?46+80*blend:24,dt);
++  const verticalAxis=Math.sign(stick.y)*(vertical+blend*(radial-vertical));
++  dragonVelY=trimThrust(dragonVelY,priorVertical,verticalAxis,rise<0?46+80*blend:24,dt);
+  }
+ }
+ const nextFlightX=dragon.position.x+dragonVelX*dt;
+--- a/src/dragon/advanced-flight.js
++++ b/src/dragon/advanced-flight.js
+@@ -107,7 +107,12 @@
+   if(landing&&['fly','stoop'].includes(state)&&gap<=5)enter('flare');
+   if(state==='flare'){
+    if(!landing)enter('fly');
+-   else{x=vx*Math.exp(-5*dt);y=-Math.min(4.2,1.4+gap*.8);
++   else{
++    // Enter flare without stepping on the brakes. Ramp drag over the last
++    // 1.8 units and limit touchdown speed without forcing a faster descent.
++    const close=clamp(1-gap/1.8,0,1);
++    x=vx*Math.exp(-(1+6*close*close)*dt);
++    y=Math.max(y,-(1.4+.8*gap));
+     if(age===0)beat=true;}
+   }
+   // Lean into changes of heading, including level turns. Relax over several frames.
+--- a/src/dragon/paulo-rig.js
++++ b/src/dragon/paulo-rig.js
+@@ -473,7 +473,7 @@
+  root.rotation.x=bank*(.78+.22*Math.cos(t*.9))+roll+calm*drift(t,1.3)*.02+travelBank*.09+recoil*dir*.12+defeat*.25;
+  root.rotation.y=bank*.48+groundTurn*dir*.36+calm*drift(t,4.1)*.025;
+  const bodyPitch=pitchK+stroke(flap-.9)*-.035*power+(S==='gas'?.04:0);
+- root.rotation.z=bodyPitch+(motion==='bank'?-.09*Math.abs(bank)/.35:0)+groundTurn*.28+climb*.13+climbBlend*.14-diveCue*.34-boostCue*.11+glideCue*.04-recoil*.18-defeat*.28-accel*.07+braking*.12-mourning*.12;
++ root.rotation.z=bodyPitch+(-.09*Math.abs(bank)/.35)+groundTurn*.28+climb*.13+climbBlend*.14-diveCue*.34-boostCue*.11+glideCue*.04-recoil*.18-defeat*.28-accel*.07+braking*.12-mourning*.12;
+  torso.scale.set(1,1+inhale*.16+(bs*.028+drift(t,2)*.006)*bAmp,1+bs*.04*bAmp);
+  torso.rotation.y=calm*drift(t,7.7)*.04;
+  chest.scale.set(1+bs*.02*bAmp,1+inhale*.19+windB*.10+bs*.05*bAmp,1+bs*.055*bAmp+inhale*.06);
+@@ -491,7 +491,7 @@
+  neck.rotation.y=gazeN*.5+bank*.3+aimYaw*.4;
+  neck.rotation.x=drift(t,5.9)*.02*calm;
+  head.rotation.z=headZ+drift(t,6.1)*.03*(.4+calm*.6)-stab*.5+aimPitch*.55+gazeP*.50+climb*.10-recoil*.12-fatigue*.07-mourning*.24;
+- head.rotation.y=gazeH*.55+(motion==='bank'?bank*.35:0)+groundTurn*dir*.25+aimYaw*.55;
++ head.rotation.y=gazeH*.55+bank*.35+groundTurn*dir*.25+aimYaw*.55;
+  head.rotation.x=tilt+gazeN*-.08;
+  // jaw: open for attacks (with overshoot), slack when idle, occasional working/growl
+  if(t>=ev.growl&&S==='idle'){ev.growlAt=t;ev.growl=t+9+rnd()*10;}
+@@ -514,7 +514,8 @@
+  wings.forEach(({shoulder,elbow,wrist,side})=>{
+   const diveSweep=diveCue*.46+boostCue*.30-glideCue*.14;
+   const turnFold=sp('tf'+side,(motion==='bank'?(side===dir?.34+wingover*.22:.045):0)+speed*.14+Math.max(0,-climb)*.16+diveSweep+Math.max(0,travelBank*side)*.09+defeat*.25+accel*.12-braking*.18+fatigue*.06,4.2,.82);
+-  const asym=(motion==='bank'||wingover>.05)?(side===dir?(1-0.25*wingover):(1+0.38*wingover)):1;
++  // Carry asymmetric lift through bank release without resetting flap phase.
++  const asym=sp('asym'+side,1+wingover*(side===dir?-.25:.38),5,.9);
+   const shBeat=stroke(flap)*power*asym,elBeat=stroke(flap-.58)*power*asym,wrBeat=stroke(flap-1.1)*power*asym;
+   const sh=sp('shY'+side,poseGT>.5?.45+groundTurn*.13:poseLand>.5?-.15-landingBrake*.26:(poseGlide>.5&&diveCue<.25)?-.14:poseIdle>.5?-.5:.04+fireFold+turnFold,3.6,.85);
+   const wy=sp('wrY'+side,poseLand>.5?-.06-landingBrake*.28:(poseGlide>.5&&diveCue<.25)?.04:poseIdle>.5?-.75:.11+fireFold*.5+turnFold*.76,3.6,.85);
+@@ -536,7 +537,7 @@
+  const fl=Math.exp(-Math.max(0,t-ev.flickAt)*2.4)*(t-ev.flickAt<2.2&&t>=ev.flickAt?1:0);
+  tail.forEach((seg,i)=>{
+   const lag=(t-ev.flickAt)*8.5-i*.75;
+-  seg.rotation.y=Math.sin(tailPh*1.5-i*.5)*(.07+.012*i)*(.6+.4*calm)+bank*(.22-i*.025)+groundTurn*dir*.13
++  seg.rotation.y=Math.sin(tailPh*1.5-i*.5)*(.07+.012*i)*(.6+.4*calm)+sp('tailBank'+i,bank,6-i*.28,.96)*(.22-i*.025)+groundTurn*dir*.13
+    +ev.flickDir*fl*Math.sin(lag)*(.05+i*.022)*(lag>0?1:0)-travelBank*.12*(i+1)/tail.length+recoil*dir*.12*Math.sin(i*.7);
+   seg.rotation.z=Math.sin(tailPh-i*.35)*.04+stroke(flap-1.2-i*.3)*-.03*power*(1+i*.12)+(bs-.5)*.01*(i<2?1:0)
+    +bodyPitch*-.08*(i+1)*.3-(climb*.10+climbBlend*.06)*(i+1)/tail.length+(diveCue*.11+boostCue*.07+braking*.08)*(i+1)/tail.length-fatigue*.04-defeat*.08;
+--- a/src/rendering/paulo-firelight.js
++++ b/src/rendering/paulo-firelight.js
+@@ -30,7 +30,11 @@
+   mat.uniforms.clock.value=time;
+   mesh.geometry=plane;mesh.material=mat;
+   for(const sprite of mesh.userData.pooledShot.sprites)sprite.visible=false;
+-  const size=shot.baseSize*(1+.05*Math.sin(17*time+mesh.id));
++  // Keep the near-mouth part of the powered plume narrow. Age is in
++  // simulation seconds. Never change baseSize, velocity or contact radius.
++  const u=k===2&&shot.directional?Math.min(1,Math.max(0,shot.age/.14)):1;
++  const opening=.48+.52*u*u*(3-2*u);
++  const size=opening*shot.baseSize*(1+.05*Math.sin(17*time+mesh.id));
+   mesh.scale.set(size*(k===1?6:k===2?5:3.6),size*(k===2?2.9:k===1?1.45:2.2),1);
+   mesh.rotation.set(0,0,Math.atan2(shot.vel.y,shot.vel.x));
+  };
+--- a/src/ui/gameplay-presentation.css
++++ b/src/ui/gameplay-presentation.css
+@@ -189,7 +189,8 @@
+ }
+ :is(body, body.cinematic-hud):has(#guardian-controls):has(.fc08-banner.fc08-banner-visible[data-theater="center-city"]) #toast,
+ body:has(.fc08-banner.fc08-banner-visible[data-theater="center-city"]) #toast {
+-  top: 214px !important;
++  /* FC16: keep the city cue above Paulo on compact displays. */
++  top: clamp(155px, 35vh, 214px) !important;
+ }
+ .fc08-banner.fc08-banner-visible {
+   opacity: 1;
+@@ -223,3 +224,15 @@
+   color: #cbd5e1;
+ }
+ .fc15-telemetry-strip{margin-top:4px;padding:4px 7px;border-radius:5px;border:1px solid rgba(125,211,252,.35);background:rgba(6,20,34,.88);color:#bae6fd;font:700 10px/1.25 system-ui,sans-serif}.fc15-tutorial-drawer{position:fixed;left:50%;top:clamp(58px,10vh,96px);transform:translateX(-50%);z-index:120;width:min(740px,92vw);max-height:min(72vh,520px);overflow-y:auto;padding:14px 16px;border-radius:10px;border:1px solid #38bdf8;background:linear-gradient(165deg,rgba(6,17,31,.97),rgba(14,28,46,.96));color:#f8fafc}.fc15-guide-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;font:800 12px/1.2 system-ui,sans-serif;color:#f5d28c}.fc15-guide-close{padding:4px 10px;border-radius:5px;border:1px solid #7dd3fc;background:#0f2942;color:#e0f2fe;cursor:pointer}.fc15-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:8px}.fc15-guide-card{padding:8px 10px;border-radius:6px;border:1px solid rgba(110,178,206,.35);background:rgba(8,22,38,.85)}.fc15-guide-key{display:inline-block;padding:1px 6px;border-radius:4px;background:rgba(56,189,248,.18);color:#7dd3fc;font:800 10px/1.3 system-ui,sans-serif}.fc15-guide-title{margin-top:4px;font:800 12px/1.25 system-ui,sans-serif;color:#fff}.fc15-guide-summary{margin:3px 0 0;font:500 11px/1.35 system-ui,sans-serif;color:#cbd5e1}
++
++@media (min-width: 700px) and (min-height: 420px) and (max-height: 600px) {
++  .fc08-banner[data-theater="center-city"] { padding: 3px 8px; }
++  .fc08-banner[data-theater="center-city"] .fc08-banner-title { font-size: 14px; margin-top: 1px; }
++  .fc08-banner[data-theater="center-city"] .fc08-banner-detail { margin-top: 1px; font-size: 11px; }
++  :is(body, body.cinematic-hud):has(#guardian-controls):has(.fc08-banner[data-theater="center-city"]) #toast,
++  body:has(.fc08-banner[data-theater="center-city"]) #toast {
++    font-size: 13px !important;
++    line-height: 1.1;
++    max-width: 52vw;
++  }
++}

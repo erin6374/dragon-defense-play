@@ -1,0 +1,7 @@
+FC15 maximum input differences { x: 0, y: 11.76954649835924, vx: 0, vy: 19.94620984204559 }
+FC16 keyboard vs pad { x: 0, y: 0, vx: 0, vy: 0 }
+FC15 vs FC16 keyboard { x: 0, y: 0, vx: 0, vy: 0 }
+keyboard [ 800, 450 ] pullout height 44.39943948837254 vy 38 glide cue y 157.5 fire samples 68
+pad [ 800, 450 ] pullout height 44.39943948837254 vy 38 glide cue y 157.5 fire samples 68
+pad [ 1280, 720 ] pullout height 44.39943948837254 vy 38 glide cue y 214 fire samples 68
+Original diagonal climb defect rejected

@@ -1,0 +1,6 @@
+FC15 references are the 2026-12-28 WebKit acceptance traces at DD04 69c51e06731cb583a4394ed56d28a0bc3ea23057. The FC16 game still reports the integration.33 version string. Use hashes.json and the patched input manifest to identify this candidate.
+
+Test-day diagnostics, 2026-12-30 EST
+A separate rerun of the baseline stopped reporting after glide. The prior complete traces are used as the reference. Initial candidate runs on a reused local origin retained the 214 px message position. A browser assertion explicitly rejected this compact HUD. A second concurrent development server collided with the first on the same port in one trial. The final recorded runs use separate origins. Two experimental cold-cache WebKit launches stopped reporting during arming or acceleration and were interrupted. An intermediate keyboard run also stalled during the dive. The source of intermittent stalls is unresolved. The runs are fixed-step tests and do not establish cold-start reliability or frame rate.
+
+The controller is simulated. Chromium is unavailable in the test environment. Antigravity's standalone FC16 browser runner was not available here. No Windows or Unity build was run. The PNG files show compositor output near phase boundaries and can lag telemetry. The geometry checks do not prove that every pixel of Paulo remains visible.

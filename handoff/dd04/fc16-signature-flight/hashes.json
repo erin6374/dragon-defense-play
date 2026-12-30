@@ -1,0 +1,22 @@
+{
+  "src/game.js": [
+    "b0cef57b9f78b76ca5498105642bf6b7479d77f10a11747e882bc98a5938fdf5",
+    "a73ad4c1c7340c7acecd1f319713cd628b2dc40487b92077eab275fbf718b176"
+  ],
+  "src/dragon/advanced-flight.js": [
+    "c601486714b1d2710bcf07af66b6353dad5c227b4f0a22b09f07e70a3f2e7a1a",
+    "eb5262be461a6911c5041938bcad2a6566033ef86b54fe03899ded04960a73a1"
+  ],
+  "src/dragon/paulo-rig.js": [
+    "4568b4a40b5cfe54f15ff48413d047cdc9c2009cc43ee710b2f70f8e1f582e1b",
+    "26764f4eb6ae4f2cdcd2157e857a587e2df1c75ea21e94493cab77f6a7158397"
+  ],
+  "src/rendering/paulo-firelight.js": [
+    "7817e96be86da378ffd0a31d5304f488f592a6ae1b21c34985e2bc344ea48dd5",
+    "4ee5fed9bb0259a37c24f838ab1e53acffd1070884a056973d6092908541a943"
+  ],
+  "src/ui/gameplay-presentation.css": [
+    "a36b06fea7bb8a13926d6f96574d1d6789c2cd2e57aec3603d508b7173397806",
+    "485c9bd74c2ae0c968283575403ec8daaf4a374042d52052be2593a4535abab6"
+  ]
+}

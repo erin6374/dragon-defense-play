@@ -1,0 +1,58 @@
+RUN dd04-aim-acceptance-test.mjs
+{ cases: 12, staleAim: 0 }
+PASS dd04-aim-acceptance-test.mjs
+RUN dd04-controls-test.mjs
+rig 30 Hz peak angular rate 11.19 rad/s
+rig 60 Hz peak angular rate 10.90 rad/s
+rig 120 Hz peak angular rate 10.79 rad/s
+PASS input, rig, host shot profiles across 22 waves, radar fire at three depths, support, material selection and render state restoration
+PASS dd04-controls-test.mjs
+RUN dd04-flight-overlay-test.mjs
+glide fire vs unarmed in radians (shoulder, wrist, roll, hip, jaw) [ 0, 0, 0.0028, 0, 0.3913 ]
+bank fire vs unarmed in radians (shoulder, wrist, roll, hip, jaw) [ 0, 0, 0, 0, 0.3913 ]
+burst fire vs unarmed in radians (shoulder, wrist, roll, hip, jaw) [ 0, 0, 0.0011, 0, 0.3913 ]
+{ cases: 36, errors: 0, peak: 0.0028142205923981783 }
+PASS dd04-flight-overlay-test.mjs
+RUN dd04-route-test.mjs
+{
+  footprints: 15374,
+  steps: 25236,
+  maxJump: 1.03636925245611,
+  maxOffset: 0.07428354715073127,
+  minZ: 5.8436012264543535,
+  maxZ: 19.38878460851643
+}
+PASS dd04-route-test.mjs
+RUN dd04-sprint03-camera-test.mjs
+Sprint03 {
+  samples: 12600,
+  maxOffset: 0.11307150081293658,
+  maxLeadChange: 35.43430484769232,
+  transitions: 54,
+  cover: 1442,
+  missed: 0,
+  widthRangePct: 6.483702463810914e-12
+}
+PASS dd04-sprint03-camera-test.mjs
+RUN dd04-sprint03-test.mjs
+Sprint04 {"hz":30,"release":63.3029,"minY":15.3819,"flare":0,"maxWingAccel":127.3184,"maxLeadRate":11.3937,"maxDelta":0,"drift":false}
+Sprint04 {"hz":60,"release":63.2871,"minY":15.3935,"flare":0,"maxWingAccel":180,"maxLeadRate":11.431,"maxDelta":0,"drift":false}
+Sprint04 {"hz":120,"release":63.2748,"minY":15.4019,"flare":0,"maxWingAccel":180,"maxLeadRate":11.4017,"maxDelta":0,"drift":false}
+PASS dd04-sprint03-test.mjs
+RUN dd04-sprint04-test.mjs
+pullout blend 30 [ 0.10247012734735682, 0.9999204547714177 ]
+pullout blend 60 [ 0.1338611594026603, 0.9999357430835288 ]
+pullout blend 120 [ 0.19339672283038611, 0.9999617467913378 ]
+Sprint04 { passes: 307, changes: 16, total: 5120 }
+PASS dd04-sprint04-test.mjs
+RUN dd04-match.mjs
+DD04 {"hz":30,"accel":26.4,"reverseMs":266.667,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+DD04 {"hz":60,"accel":26.4,"reverseMs":266.667,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+DD04 {"hz":120,"accel":26.4,"reverseMs":258.333,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+PASS dd04-match.mjs
+RUN dd04-flight-acceptance-cadence.mjs
+PASS 792 input / wave / mode / Hz combinations, including paused and stunned gates
+PASS dd04-flight-acceptance-cadence.mjs
+RUN fc13-evaluation-and-flight-test.mjs
+PASS: FC13 evaluation, VFX scenes, flight feel & maneuver presentation regression suite passed!
+PASS fc13-evaluation-and-flight-test.mjs

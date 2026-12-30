@@ -1,0 +1,19 @@
+{
+  hz: 30,
+  entry: { x: 9.672161004820058, y: -0.678104708967805, energy: 0 },
+  seconds: 1.0666666666666667,
+  touchdown: [ 0.4154311283558443, -1.4131238270232744 ]
+}
+{
+  hz: 60,
+  entry: { x: 9.834714538216176, y: -0.5669030694717885, energy: 0 },
+  seconds: 1.0666666666666678,
+  touchdown: [ 0.41478351982205547, -1.4059116676571888 ]
+}
+{
+  hz: 120,
+  entry: { x: 9.91701292638876, y: -0.5091821408680866, energy: 0 },
+  seconds: 1.0666666666666653,
+  touchdown: [ 0.4146631980957373, -1.4024309510085964 ]
+}
+PASS host analog mapping, shallow trim, idle approach, roof eligibility and powered plume
