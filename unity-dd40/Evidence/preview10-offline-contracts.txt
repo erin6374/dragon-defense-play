@@ -1,0 +1,30 @@
+PASS four actual Chapter I representative identities
+PASS separate demo and Chapter I inventory
+PASS valid encounter progression; zero parity claims
+PASS independent perfect course one-ticket score
+PASS independent all-miss course defeat oracle
+PASS independent axis parity full diagonal
+PASS independent axis parity negative diagonal
+PASS independent axis parity half analog
+PASS independent axis parity cardinal
+PASS independent axis parity neutral
+PASS independent bounded continuous wing phase
+PASS three fictional clears recharge Aurora without adding tickets
+PASS independent regular/charged cadence oracle
+PASS exact repo blob Concrete.jpg
+PASS exact repo blob Metal.jpg
+PASS exact repo blob Roof.jpg
+PASS exact repo blob Wisp.png
+PASS exact repo blob Cloud.png
+PASS exact repo blob Flash.png
+PASS exact repo blob paulo-animation-intent.js
+PASS exact repo blob paulo-pose-driver.js
+PASS all eight Preview 09 native test files byte-identical
+PASS mission, camera, reflection, scenic layout and 09 cores unchanged
+PASS actual rig, old course, campaign roadmap, layout and package pins unchanged
+PASS interactive course selector and state isolation
+PASS both input methods wired to same ability
+PASS only resolved existing challenge recharges; ability distinct from ledger
+PASS device parity and normalized visual-phase runtime wiring
+PASS 50 native test IDs
+29 Preview 10 offline checks passed; no C# execution or native graphical acceptance claimed.

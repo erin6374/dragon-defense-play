@@ -4,7 +4,7 @@ The automated workflow does not prove enjoyable flight, visual quality,
 controller hardware compatibility, or full campaign completion by a human.
 
 ## Run identity
-- Preview: Guardian Preview 09
+- Preview: Guardian Preview 10
 - Native evidence run ID:
 - Player ZIP/status:
 - Unity version:
@@ -32,9 +32,16 @@ Include screenshots/videos if available. F9 captures to the game's
 persistentDataPath/DD40-Captures. Save this completed checklist and return it
 with the native evidence ZIP. Never claim untested cases passed.
 
-## Preview 09 additional checks
+## Retained Preview 09 checks
 - [ ] Glide momentum on stick release, explicit brake, stable camera during dive/pullout.
 - [ ] Spark continuously during climb, boost, dive and glide with both input devices.
 - [ ] Gold, blue and violet shell challenge distinctions, partial shell cracks and one-ticket scoring.
 - [ ] Reserve lantern glow follows reserve; cosmetic fragments settle and clear on reset.
 - [ ] Imported scenic surfaces and crystal material, exposure, frame pacing.
+
+## Preview 10 additions
+- [ ] Start the default Guardian demo, then reset. At briefing press V or Xbox RS click to select First Contact. Verify four waves, 33 total challenges and return to demo.
+- [ ] Play all four First Contact waves; verify clear/interlude, retry and reserve behavior. Cannot switch mid-wave.
+- [ ] Q / Xbox LB activates Aurora once on press during flight; hold does not retrigger. Spark works through climb, dive, boost and glide, recharge on three cleared challenges.
+- [ ] Compare full keyboard diagonal climb/pullout with Xbox diagonal stick. Check gradual analog input and aim remain responsive; compare physical trajectories, camera and wing transitions.
+- [ ] Review new roof/metal/trim textures, particle masks, decorative shard tint/cleanup and nighttime lighting. Record FPS and screenshots rather than infer performance.

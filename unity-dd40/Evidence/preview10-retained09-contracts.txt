@@ -1,0 +1,17 @@
+PASS 22 ordered campaign slots
+PASS chapter boundaries and explicit no migration claim
+PASS three representative stages; retained 27 tickets
+PASS three shell variants; extra pulses do not add mission tickets
+PASS independent fixed-step cadence oracle
+PASS independent glide and explicit brake decay oracle
+PASS independent reserve-glow convergence
+PASS exact original JPEG Brick.jpg
+PASS exact original JPEG Stone.jpg
+PASS exact original JPEG Pavement.jpg
+PASS exact original JPEG Crystal.jpg
+PASS all six prior native test source files byte-identical
+PASS mission ledger, scene plan, rig, package and editor pins retained
+PASS runtime cadence/shell integration
+PASS read-only ward display and reset integration
+PASS 50 required native test IDs
+Preview 09 offline checks complete; no native execution or visual acceptance claimed.

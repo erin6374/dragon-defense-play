@@ -1,0 +1,55 @@
+{
+  "sourceCommit": "47e7f598b4fc0859f122eee0c8f17e791ad45ba2",
+  "assets": [
+    {
+      "source": "assets/visuals/concrete-albedo.jpg",
+      "destination": "Assets/DD40/Resources/ScenicTextures/Concrete.jpg",
+      "gitBlob": "6428353394996b8158351681f09d1e5d14633e1c",
+      "sha256": "162a1360c09d8d95819f32c92fa336f73cd241964507e7138582fb6195caaa25"
+    },
+    {
+      "source": "assets/visuals/metal-albedo.jpg",
+      "destination": "Assets/DD40/Resources/ScenicTextures/Metal.jpg",
+      "gitBlob": "90eb8a05e4e200e2398c5bc7aaf5d418a5a363b4",
+      "sha256": "1e6b5d884e293f5f8a1d21d5f7f2798d0f01f13919498f9f27b0c8df18f324d2"
+    },
+    {
+      "source": "assets/visuals/roof-albedo.jpg",
+      "destination": "Assets/DD40/Resources/ScenicTextures/Roof.jpg",
+      "gitBlob": "3c2bdabe7654a744526d4ad1fc98a703913b878c",
+      "sha256": "77f260c235572d16df8621e537753aeeb7e8c8f69c2fc451c709ccd644a3df03"
+    },
+    {
+      "source": "assets/visuals/dust.png",
+      "destination": "Assets/DD40/Resources/ScenicTextures/Wisp.png",
+      "gitBlob": "5e6393491d1917dbe6dcecd9c49cd070c9e015e8",
+      "sha256": "b7ee28edb196a914dada50602f769967f9f90ab8b98fa0f63f26441e5ed2bc4d"
+    },
+    {
+      "source": "assets/visuals/smoke.png",
+      "destination": "Assets/DD40/Resources/ScenicTextures/Cloud.png",
+      "gitBlob": "07698e7e9b0d24476cbe5cf345d9f8556590da5e",
+      "sha256": "3c1530824c338bcd20d068d1b575fd773121a8a598d1b6708041363efa7abacb"
+    },
+    {
+      "source": "assets/visuals/flash.png",
+      "destination": "Assets/DD40/Resources/ScenicTextures/Flash.png",
+      "gitBlob": "99ddfa6ab9d15130e355ab719fd6933f2eb55b6f",
+      "sha256": "884c7908a219fe0ba33edaacaebb0d09fcb99d5498016ee979e136a28ff43ed1"
+    }
+  ],
+  "dragonAnimationReferences": [
+    {
+      "source": "src/dragon/paulo-animation-intent.js",
+      "destination": "Tools/PauloReference/paulo-animation-intent.js",
+      "gitBlob": "91b5915dce2adad576b3a2a61a509be0160b44cc",
+      "sha256": "2363b12c82fe3e3813db2dc634cd605ae5c55e4e89466d8051647c2ae58970f2"
+    },
+    {
+      "source": "src/dragon/paulo-pose-driver.js",
+      "destination": "Tools/PauloReference/paulo-pose-driver.js",
+      "gitBlob": "e33be20b3436e23a4d4ac859df542c821d0f4d31",
+      "sha256": "1a05b73e9b50e4e90c7cd1e8e1ab471368a61c4f0b41ec12165bd085fea9289c"
+    }
+  ]
+}

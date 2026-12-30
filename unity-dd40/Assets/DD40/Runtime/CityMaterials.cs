@@ -7,6 +7,7 @@ namespace DD40 {
   readonly List<Material> mats=new List<Material>();readonly List<Texture2D> textures=new List<Texture2D>();
   public Material this[int i]=>mats[i];
   public int ImportedAlbedos{get;private set;}
+  public int AdditionalAlbedos{get;private set;}
   static Color C(float r,float g,float b)=>new Color(r,g,b,1);
   public static Material Lit(Color color,float smooth=.25f,float metal=0,Color emission=default){
    var template=Resources.Load<Material>("DD40LitTemplate");
@@ -26,8 +27,10 @@ namespace DD40 {
    mats.Add(Surface(C(.25f,.26f,.28f),stone));mats.Add(Surface(C(.23f,.25f,.27f),pavement));
    mats.Add(Surface(C(.83f,.75f,.61f),stone));mats.Add(Lit(C(.20f,.115f,.085f),.42f));
    mats.Add(Lit(C(.17f,.32f,.18f),.21f));mats.Add(Lit(C(.28f,.19f,.12f),.19f));mats.Add(Lit(C(.17f,.28f,.32f),.45f,.10f));
+   ApplyAdditional(mats[Metal],"Metal");ApplyAdditional(mats[Roof],"Roof");ApplyAdditional(mats[TrimStone],"Concrete");
    mats[Street].SetTextureScale("_BaseMap",new Vector2(120,25));mats[Street].SetTextureScale("_BumpMap",new Vector2(120,25));
   }
+  void ApplyAdditional(Material m,string name){var tex=Resources.Load<Texture2D>("ScenicTextures/"+name);if(tex){m.SetTexture(m.HasProperty("_BaseMap")?"_BaseMap":"_MainTex",tex);AdditionalAlbedos++;}}
   struct Maps {public Texture2D Albedo,Normal;}
   Material Surface(Color c,Maps map){var m=Lit(c,.24f);m.SetTexture(m.HasProperty("_BaseMap")?"_BaseMap":"_MainTex",map.Albedo);m.SetTexture("_BumpMap",map.Normal);m.EnableKeyword("_NORMALMAP");m.SetFloat("_BumpScale",.6f);return m;}
   static float Hash(int x,int y){unchecked{uint n=(uint)(x*374761393+y*668265263);n=(n^(n>>13))*1274126177u;return (n^(n>>16))/4294967295f;}}

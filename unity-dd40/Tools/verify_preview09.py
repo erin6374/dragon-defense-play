@@ -31,12 +31,12 @@ base=Path(__file__).resolve().parents[2]/"poc08r2"
 if base.is_dir():
     paths=[p.relative_to(base) for f in ("Tests","PlayTests") for p in (base/"Assets/DD40"/f).glob("*.cs")]
     check(len(paths)==6 and all((base/p).read_bytes()==(root/p).read_bytes() for p in paths),"all six prior native test source files byte-identical")
-    retained=["Assets/DD40/Runtime/MissionCore.cs","Assets/DD40/Runtime/PreviewSessionCore.cs","Assets/DD40/Resources/CityPlan.json","Assets/DD40/Resources/GuardianMission.json","Assets/DD40/Resources/PauloFC14.bytes","Assets/DD40/Resources/PauloFC12.bytes","Packages/manifest.json","ProjectSettings/ProjectVersion.txt"]
-    check(all((base/p).read_bytes()==(root/p).read_bytes() for p in retained),"mission ledger, input state, scene plan, rig, package and editor pins retained")
+    retained=["Assets/DD40/Runtime/MissionCore.cs","Assets/DD40/Resources/CityPlan.json","Assets/DD40/Resources/GuardianMission.json","Assets/DD40/Resources/PauloFC14.bytes","Assets/DD40/Resources/PauloFC12.bytes","Packages/manifest.json","ProjectSettings/ProjectVersion.txt"]
+    check(all((base/p).read_bytes()==(root/p).read_bytes() for p in retained),"mission ledger, scene plan, rig, package and editor pins retained")
 else:
     print("SKIP comparison to separate R2 working directory (not present)")
 host=(runtime/"FlightPreview.cs").read_text()
-check("cadence.Step(dt,command.Fire" in host and "var pulse=o.Crystal.Pulse()" in host and "mission.Resolve(o.Ticket.Id,Resolution.Intercepted)" in host,"runtime cadence/shell integration")
+check("cadence.Step(dt*aurora.SparkClockScale,command.Fire" in host and "var pulse=o.Crystal.Pulse()" in host and "mission.Resolve(o.Ticket.Id,Resolution.Intercepted)" in host,"runtime cadence/shell integration")
 check("wards.Step(mission.Shield,mission.Plan.reserve,frame)" in host and "lantern.SetColor" in host and "wards.Reset()" in host,"read-only ward display and reset integration")
-check(len(EXPECTED["EditMode"])==35 and len(EXPECTED["PlayMode"])==6,"41 required native test IDs")
+check(len(EXPECTED["EditMode"])==42 and len(EXPECTED["PlayMode"])==8,"50 required native test IDs")
 print("Preview 09 offline checks complete; no native execution or visual acceptance claimed.")

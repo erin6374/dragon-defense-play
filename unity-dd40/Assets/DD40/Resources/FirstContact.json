@@ -1,0 +1,9 @@
+{
+  "schema": 1, "title": "First Contact — representative Chapter I", "reserve": 8, "interlude": 3.5,
+  "stages": [
+    {"id":"wave-1","title":"First light","count":6,"lighting":0,"interval":3.0,"fallSpeed":8.5,"spawnHeight":42,"radius":2.8},
+    {"id":"wave-2","title":"Crystal shower","count":7,"lighting":0,"interval":2.65,"fallSpeed":10,"spawnHeight":46,"radius":3.0},
+    {"id":"wave-3","title":"Aurora crossing","count":9,"lighting":1,"interval":2.4,"fallSpeed":11.5,"spawnHeight":52,"radius":3.3},
+    {"id":"wave-4","title":"Night guardian","count":11,"lighting":2,"interval":2.15,"fallSpeed":13,"spawnHeight":60,"radius":3.5}
+  ]
+}

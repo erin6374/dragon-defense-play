@@ -10,7 +10,7 @@ namespace DD40 {
   const float Step=.02f;
   FlightState state;FlightCommand command;CameraState view;float accumulator,fxTimer,stageLight,visualTime;FlightAttitude attitude;
   Transform player,visual,world;PauloModel model;Camera cam;VisualDebris debris;CinematicFx fx;CityBackdrop city;MissionCore mission;
-  Light sun;VolumeProfile profile;Volume atmosphere;UniversalAdditionalCameraData cameraData;bool previousPostProcessing,postProcessingCaptured;Material meteor,meteorCluster,meteorPrism,trail,lantern,skyMaterial,previousSky;Vector2 aim=Vector2.right;
+  Light sun;VolumeProfile profile;Volume atmosphere;UniversalAdditionalCameraData cameraData;bool previousPostProcessing,postProcessingCaptured;Material meteor,meteorCluster,meteorPrism,trail,auroraTrail,lantern,skyMaterial,previousSky;Vector2 aim=Vector2.right;
   bool paused,focused=true,sceneReady,showInputReview;Gamepad lastPad;int sequence;PadReading inputReview;
   readonly HashSet<string> presentationFailures=new HashSet<string>();
   public int PresentationFailureCount=>presentationFailures.Count;
@@ -19,6 +19,12 @@ namespace DD40 {
   public bool DebrisReady=>debris&&debris.Ready;
   public bool PostProcessingReady=>profile&&cameraData&&cameraData.renderPostProcessing;
   public bool SkyReady=>skyMaterial&&RenderSettings.skybox==skyMaterial;
+  readonly AuroraCharge aurora=new AuroraCharge();MissionPlan demoPlan;ChapterOneCourse chapterOne;
+  public bool FirstContactMode{get;private set;}
+  public int FirstContactWaves=>chapterOne==null?0:ChapterOneCourse.WaveCount;
+  public bool AuroraActive=>aurora.Active;public float AuroraFraction=>aurora.Charge;public int AuroraActivations=>aurora.Activations;
+  public int AdditionalScenicAlbedos=>city&&city.Palette!=null?city.Palette.AdditionalAlbedos:0;
+  public int ImportedParticleMasks=>fx?fx.ImportedMasks:0;
   readonly SparkCadenceCore cadence=new SparkCadenceCore();readonly WardDisplayCore wards=new WardDisplayCore();CampaignCatalog campaign;
   public int ImportedScenicAlbedos=>city&&city.Palette!=null?city.Palette.ImportedAlbedos:0;
   public bool CrystalAlbedoReady=>meteor&&meteorCluster&&meteorPrism&&Resources.Load<Texture2D>("ScenicTextures/Crystal")==meteor.GetTexture(meteor.HasProperty("_BaseMap")?"_BaseMap":"_MainTex");
@@ -60,8 +66,9 @@ namespace DD40 {
   void Start(){
    state=FlightState.Start;view=CameraState.Start(state.X,state.Y);
    var plan=Resources.Load<TextAsset>("GuardianMission");if(!plan)throw new InvalidOperationException("Mission asset missing");
-   mission=new MissionCore(JsonUtility.FromJson<MissionPlan>(plan.text));
+   demoPlan=JsonUtility.FromJson<MissionPlan>(plan.text);mission=new MissionCore(demoPlan);
    var roadmap=Resources.Load<TextAsset>("CampaignRoadmap");if(!roadmap)throw new InvalidOperationException("Campaign roadmap missing");campaign=new CampaignCatalog(JsonUtility.FromJson<CampaignRoadmap>(roadmap.text));
+   var course=Resources.Load<TextAsset>("FirstContact");if(!course)throw new InvalidOperationException("First Contact asset missing");chapterOne=new ChapterOneCourse(JsonUtility.FromJson<MissionPlan>(course.text),campaign);
    // A valid, independently usable camera exists before any optional graphics.
    cam=Camera.main;if(!cam||cam.gameObject.scene!=gameObject.scene){cam=new GameObject("DD40 camera").AddComponent<Camera>();cam.transform.SetParent(transform);cam.tag="MainCamera";cam.gameObject.AddComponent<AudioListener>();}
    cam.orthographic=false;cam.fieldOfView=36;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.38f,.48f,.64f);cam.nearClipPlane=.2f;cam.farClipPlane=700;cam.allowHDR=true;
@@ -78,6 +85,7 @@ namespace DD40 {
    var crystalTexture=Resources.Load<Texture2D>("ScenicTextures/Crystal");
    if(crystalTexture)foreach(var m in new[]{meteor,meteorCluster,meteorPrism})m.SetTexture(m.HasProperty("_BaseMap")?"_BaseMap":"_MainTex",crystalTexture);
    trail=CityMaterials.Lit(new Color(1,.72f,.22f),.48f,0,new Color(1.8f,.65f,.13f));
+   auroraTrail=CityMaterials.Lit(new Color(.54f,.92f,1),.6f,.05f,new Color(.18f,1.15f,1.65f));
    lantern=CityMaterials.Lit(new Color(.8f,.52f,.23f),.55f,.1f,new Color(1,.4f,.12f));
    for(int i=-8;i<=8;i++){Block("Floating lantern pedestal",new Vector3(i*48,.65f,8),new Vector3(1.6f,1.3f,1.6f),city.Palette[CityMaterials.Stone],false);lanterns.Add(Sphere("Guardian lantern",new Vector3(i*48,2.4f,8),.85f,lantern));}
    // Mandatory gameplay and scenery are ready. Each embellishment is independent.
@@ -155,15 +163,20 @@ namespace DD40 {
    var g=GameObject.CreatePrimitive(PrimitiveType.Sphere);g.name=name;g.transform.SetParent(world);g.transform.position=p;g.transform.localScale=Vector3.one*size;
    g.GetComponent<Renderer>().sharedMaterial=m;var c=g.GetComponent<Collider>();c.enabled=false;Destroy(c);return g.transform;
   }
+  public bool SelectFirstContact(bool enabled){
+   if(!Initialized||!ChapterOneCourse.CanSwitch(mission.Phase,session.FreeFlight))return false;
+   if(FirstContactMode==enabled)return false;
+   mission=enabled?chapterOne.NewMission():new MissionCore(demoPlan);FirstContactMode=enabled;ResetArena();return true;
+  }
   public void BeginMission(){
    if(mission==null||mission.Phase!=MissionPhase.Briefing)return;
    // Practice sparks are strictly session-local; none can resolve a scored encounter.
-   ClearSparks();cadence.Reset();session.StartMission();mission.Begin();
+   ClearSparks();cadence.Reset();aurora.Reset();session.StartMission();mission.Begin();
   }
   public bool ToggleFreeFlight(){
    if(mission==null)return false;
    bool changed=session.ToggleFreeFlight(mission.Phase);
-   if(changed){ClearSparks();cadence.Reset();if(session.FreeFlight)practice.Reset();}
+   if(changed){ClearSparks();cadence.Reset();aurora.Reset();if(session.FreeFlight)practice.Reset();}
    return changed;
   }
   public void SetPause(bool value){paused=value;Time.timeScale=value?0:1;accumulator=0;command=default;padGate.Reset();}
@@ -178,7 +191,7 @@ namespace DD40 {
    PadReading padRead=default;
    if(pad!=null){
     var l=pad.leftStick.ReadValue();var r=pad.rightStick.ReadValue();
-    bool digital=pad.rightShoulder.isPressed||pad.leftStickButton.isPressed||pad.dpad.up.isPressed||pad.dpad.down.isPressed||
+    bool digital=pad.leftShoulder.isPressed||pad.rightStickButton.isPressed||pad.rightShoulder.isPressed||pad.leftStickButton.isPressed||pad.dpad.up.isPressed||pad.dpad.down.isPressed||
      pad.dpad.left.isPressed||pad.dpad.right.isPressed||pad.buttonNorth.isPressed||pad.buttonWest.isPressed||pad.buttonEast.isPressed||pad.startButton.isPressed;
     padRead=padGate.Read(l.x,l.y,r.x,r.y,pad.rightTrigger.ReadValue(),pad.buttonSouth.isPressed,digital);
    }
@@ -188,12 +201,13 @@ namespace DD40 {
    if(k!=null&&k.rKey.wasPressedThisFrame){ResetArena();return;}
    if(paused)return;
    if((k!=null&&k.tKey.wasPressedThisFrame)||(padRead.Accepted&&pad.buttonWest.wasPressedThisFrame)){if(ToggleFreeFlight())return;}
+   if((k!=null&&k.vKey.wasPressedThisFrame)||(padRead.Accepted&&pad.rightStickButton.wasPressedThisFrame)){if(SelectFirstContact(!FirstContactMode))return;}
    if(k!=null){
     if(k.enterKey.wasPressedThisFrame){if(mission.Phase==MissionPhase.Victory||mission.Phase==MissionPhase.Defeat)ResetArena();BeginMission();}
     if(k.f9Key.wasPressedThisFrame)Capture();
     command.X=(k.dKey.isPressed||k.rightArrowKey.isPressed?1:0)-(k.aKey.isPressed||k.leftArrowKey.isPressed?1:0);
     command.Y=(k.wKey.isPressed||k.upArrowKey.isPressed?1:0)-(k.sKey.isPressed||k.downArrowKey.isPressed?1:0);
-    command.Boost=k.leftShiftKey.isPressed||k.rightShiftKey.isPressed;command.Hover=k.cKey.isPressed;command.Brake=k.xKey.isPressed;command.Fire=k.spaceKey.isPressed;
+    command.Boost=k.leftShiftKey.isPressed||k.rightShiftKey.isPressed;command.Hover=k.cKey.isPressed;command.Brake=k.xKey.isPressed;command.Fire=k.spaceKey.isPressed;command.Focus=k.qKey.isPressed;
     if(k.fKey.wasPressedThisFrame)EmitDebris(new CosmeticBurst{Position=player.position+Vector3.down*2,Count=12,Seed=sequence++});
    }
    if(m!=null){
@@ -205,7 +219,7 @@ namespace DD40 {
     if(pad.buttonNorth.wasPressedThisFrame){if(mission.Phase==MissionPhase.Victory||mission.Phase==MissionPhase.Defeat)ResetArena();BeginMission();}
     if(Mathf.Abs(command.X)<.01f)command.X=padRead.X;if(Mathf.Abs(command.Y)<.01f)command.Y=padRead.Y;
     if(pad.dpad.left.isPressed)command.X=-1;if(pad.dpad.right.isPressed)command.X=1;if(pad.dpad.up.isPressed)command.Y=1;if(pad.dpad.down.isPressed)command.Y=-1;
-    command.Boost|=pad.rightShoulder.isPressed;command.Hover|=pad.leftStickButton.isPressed;command.Brake|=pad.buttonEast.isPressed;command.Fire|=padRead.Fire;
+    command.Boost|=pad.rightShoulder.isPressed;command.Hover|=pad.leftStickButton.isPressed;command.Brake|=pad.buttonEast.isPressed;command.Fire|=padRead.Fire;command.Focus|=pad.leftShoulder.isPressed;
     if(padRead.AimX*padRead.AimX+padRead.AimY*padRead.AimY>.0001f){aim=new Vector2(padRead.AimX,padRead.AimY).normalized;aimInput.UseController();}
    }
    if(session.ShouldAutoStart(mission.Phase,command.X,command.Y,command.Fire))BeginMission();
@@ -229,8 +243,8 @@ namespace DD40 {
   void UpdateLighting(float dt){
    if(lantern)lantern.SetColor("_EmissionColor",Color.Lerp(new Color(.12f,.08f,.04f),new Color(1.15f,.58f,.16f),wards.Glow)+new Color(.35f,.04f,.09f)*wards.Ripple);
    stageLight=Mathf.Lerp(stageLight,mission.Stage.lighting/2f,1-Mathf.Exp(-dt*.7f));
-   if(sun){sun.color=Color.Lerp(new Color(1,.76f,.54f),new Color(.60f,.74f,1),stageLight);sun.intensity=Mathf.Lerp(2.1f,.85f,stageLight);}
-   RenderSettings.ambientLight=Color.Lerp(new Color(.48f,.52f,.66f),new Color(.19f,.25f,.41f),stageLight);
+   if(sun){sun.color=Color.Lerp(new Color(1,.76f,.54f),new Color(.60f,.74f,1),stageLight);sun.intensity=Mathf.Lerp(2.1f,1.02f,stageLight);}
+   RenderSettings.ambientLight=Color.Lerp(new Color(.48f,.52f,.66f),new Color(.24f,.29f,.44f),stageLight);
    var sky=Color.Lerp(new Color(.38f,.48f,.64f),new Color(.075f,.11f,.22f),stageLight);
    RenderSettings.fogColor=sky;RenderSettings.fogDensity=Mathf.Lerp(.005f,.0034f,stageLight);cam.backgroundColor=sky;city.SetNight(stageLight);if(skyMaterial)skyMaterial.SetFloat("_Night",stageLight);
   }
@@ -239,7 +253,8 @@ namespace DD40 {
    if(session.FreeFlight)practice.Observe(state,command,dt);
    if(mission.Phase==MissionPhase.Victory||mission.Phase==MissionPhase.Defeat)return;mission.Tick(dt);fxTimer-=dt;
    if(mission.TryAdmit(out var ticket))SpawnOrb(ticket);
-   if(cadence.Step(dt,command.Fire,bolts.Count<64&&session.CanEmitSpark(mission.Phase))){var start=new Vector3(state.X,state.Y,0)+new Vector3(aim.x,aim.y,0)*2;bolts.Add(new Bolt{T=Sphere("Guardian spark",start,.75f,trail),Velocity=new Vector3(aim.x,aim.y,0)*92,Life=1.5f});}
+   bool abilityAllowed=session.CanEmitSpark(mission.Phase);aurora.Step(dt,command.Focus,abilityAllowed);
+   if(cadence.Step(dt*aurora.SparkClockScale,command.Fire,bolts.Count<64&&abilityAllowed)){var start=new Vector3(state.X,state.Y,0)+new Vector3(aim.x,aim.y,0)*2;bolts.Add(new Bolt{T=Sphere("Guardian spark",start,.75f,aurora.Active?auroraTrail:trail),Velocity=new Vector3(aim.x,aim.y,0)*92,Life=1.5f});}
    bool emit=fxTimer<=0;if(emit)fxTimer=.12f;
    for(int i=orbs.Count-1;i>=0;i--){
     var o=orbs[i];o.T.position+=Vector3.down*o.Speed*dt;o.T.Rotate(22*dt,33*dt,18*dt);
@@ -255,10 +270,10 @@ namespace DD40 {
      var pulse=o.Crystal.Pulse();
      if(pulse==CrystalPulse.Cracked){
       CrackedChallenges++;o.Radius=o.Ticket.Definition.radius*o.Crystal.VisualScale;o.T.localScale=Vector3.one*o.Radius*2;orbs[j]=o;
-      EmitIntercept(pos,sequence++);EmitDebris(new CosmeticBurst{Position=pos,Count=4,Seed=sequence++});
+      EmitIntercept(pos,sequence++);EmitDebris(new CosmeticBurst{Position=pos,Count=4,Seed=sequence++,Tint=CrystalTint(o.Crystal.Kind)});
      }else if(pulse==CrystalPulse.Dissolved){
       Destroy(o.T.gameObject);orbs.RemoveAt(j);
-      if(mission.Resolve(o.Ticket.Id,Resolution.Intercepted)){EmitIntercept(pos,sequence++);EmitDebris(new CosmeticBurst{Position=pos,Count=9+3*(int)o.Crystal.Kind,Seed=sequence++});}
+      if(mission.Resolve(o.Ticket.Id,Resolution.Intercepted)){aurora.OnClear();EmitIntercept(pos,sequence++);EmitDebris(new CosmeticBurst{Position=pos,Count=9+3*(int)o.Crystal.Kind,Seed=sequence++,Tint=CrystalTint(o.Crystal.Kind)});}
      }
      hit=true;break;
     }
@@ -267,6 +282,7 @@ namespace DD40 {
    if(emit)foreach(var l in lanterns)if(Mathf.Abs(l.position.x-state.X)<70)EmitTrail(l.position,sequence++);
    if(mission.Phase==MissionPhase.Victory||mission.Phase==MissionPhase.Defeat)ClearActors();
   }
+  static Color CrystalTint(CrystalKind kind)=>kind==CrystalKind.Prism?new Color(.62f,.28f,.86f):kind==CrystalKind.Cluster?new Color(.22f,.65f,.93f):new Color(.78f,.42f,.16f);
   void SpawnOrb(SpawnTicket t){
    float x=Mathf.Clamp(state.X+Mathf.Sin((t.Stage*31+t.Ordinal+1)*2.399f)*33,-432,432),y=Mathf.Min(208,state.Y+t.Definition.spawnHeight);
    var crystal=CrystalChallenge.For(t.Stage,t.Ordinal);
@@ -278,11 +294,11 @@ namespace DD40 {
   void ClearActors(){foreach(var o in orbs)if(o.T)Destroy(o.T.gameObject);orbs.Clear();ClearSparks();}
   public void ResetArena(){
    ClearActors();if(debris)Optional("decorative debris",debris.Clear,ReleaseDebris);if(fx)Optional("particles",fx.Clear,ReleaseParticles);mission.Reset();session.Reset();practice.Reset();poses.Reset();model.ResetAnimation();state=FlightState.Start;view=CameraState.Start(state.X,state.Y);
-   aimInput.Reset();inputReview=default;sequence=SimulationTicks=CrackedChallenges=0;cadence.Reset();wards.Reset();attitude=default;fxTimer=visualTime=stageLight=0;aim=Vector2.right;SetPause(false);player.position=new Vector3(state.X,state.Y,0);
+   aimInput.Reset();inputReview=default;sequence=SimulationTicks=CrackedChallenges=0;cadence.Reset();aurora.Reset();wards.Reset();attitude=default;fxTimer=visualTime=stageLight=0;aim=Vector2.right;SetPause(false);player.position=new Vector3(state.X,state.Y,0);
   }
   void Capture(){var dir=Path.Combine(Application.persistentDataPath,"DD40-Captures");Directory.CreateDirectory(dir);ScreenCapture.CaptureScreenshot(Path.Combine(dir,"DD40-"+System.DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")+".png"));}
   void OnGUI(){
-   if(!Initialized)return;hud.Draw(mission,state,paused,session.FreeFlight,practice,cadence.Fraction,CrackedChallenges,campaign?.RepresentativeSlot(mission.Stage.id)??0);
+   if(!Initialized)return;hud.Draw(mission,state,paused,session.FreeFlight,practice,cadence.Fraction,CrackedChallenges,campaign?.RepresentativeSlot(mission.Stage.id)??0,FirstContactMode,aurora.Charge,aurora.Remaining);
    if(showInputReview)hud.DrawInputReview(aimInput.Device,lastPad!=null,padGate.Armed,inputReview,command,CurrentPose);
    if(cam&&!paused){
     var p=cam.WorldToScreenPoint(player.position+new Vector3(aim.x,aim.y,0)*12);if(p.z>0)GUI.Label(new Rect(p.x-7,Screen.height-p.y-11,20,22),"+");
@@ -294,6 +310,6 @@ namespace DD40 {
    if(EditorAutomation!=null)return;
 #endif
    SetPause(true);}}
-  void OnDestroy(){if(paused)Time.timeScale=1;try{ReleaseSky();}catch(Exception e){Debug.LogWarning("DD40 sky cleanup: "+e.Message);}try{ReleasePostProcessing();}catch(Exception e){Debug.LogWarning("DD40 post-processing cleanup: "+e.Message);}CityMaterials.Release(meteor);CityMaterials.Release(meteorCluster);CityMaterials.Release(meteorPrism);CityMaterials.Release(trail);CityMaterials.Release(lantern);}
+  void OnDestroy(){if(paused)Time.timeScale=1;try{ReleaseSky();}catch(Exception e){Debug.LogWarning("DD40 sky cleanup: "+e.Message);}try{ReleasePostProcessing();}catch(Exception e){Debug.LogWarning("DD40 post-processing cleanup: "+e.Message);}CityMaterials.Release(meteor);CityMaterials.Release(meteorCluster);CityMaterials.Release(meteorPrism);CityMaterials.Release(trail);CityMaterials.Release(auroraTrail);CityMaterials.Release(lantern);}
  }
 }

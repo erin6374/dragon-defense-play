@@ -1,4 +1,4 @@
-DRAGON DEFENSE - DD40 GUARDIAN PREVIEW 09
+DRAGON DEFENSE - DD40 GUARDIAN PREVIEW 10
 ONE-CLICK WINDOWS NATIVE BUILD AND VALIDATION
 
 This is a source project with a build launcher, not a precompiled EXE.
@@ -15,8 +15,8 @@ INSTALLATION REQUIREMENTS (one time)
     space (10 GB recommended for initial import/build).
 
 RUN THE BUILD
-  1. Extract ALL files to a NEW local folder, e.g. F:\DD40\Preview09.
-     Keep accepted Preview 08-R2 intact; do not unzip over them.
+  1. Extract ALL files to a NEW local folder, e.g. F:\DD40\Preview10.
+     Keep accepted Preview 08-R2 and pending Preview 09 intact.
   2. Double-click Build-GuardianPreview.cmd.
   3. If prompted, paste the 6000.6.10f1 installation folder, its Editor
      folder, or Unity.exe path. Quotes are accepted. Up to 3 tries. If the project needs first-run import,
@@ -26,7 +26,7 @@ RUN THE BUILD
      Restart if requested. After the restarted Editor finishes import,
      close Unity normally, then press Enter in the launcher.
   4. Wait: the runner builds the player, executes EditMode and PlayMode
-     tests (35 EditMode + 6 PlayMode), and launches a standalone smoke diagnostic.
+     tests (42 EditMode + 8 PlayMode), and launches a standalone smoke diagnostic.
   5. The results folder opens at completion. Open READ-RESULT.txt.
 
 RETURN TO DD40
@@ -39,7 +39,7 @@ SMOKE-PASSED: automated native checks passed; still needs human playtest.
 DIAGNOSTIC-NOT-ACCEPTED: valid built files, but a later gate failed.
 UNLAUNCHED: explicit build-only result, not launch acceptance.
 For playtesting, extract the whole player ZIP (EXE and companion files)
-and double-click DD40-GuardianPreview09.exe.
+and double-click DD40-GuardianPreview10.exe.
 
 Keyboard: WASD, mouse, Space, Shift, C, X; T free-flight; Esc pause;
           F8 input review; F9 capture; R reset; Enter start/retry.
@@ -48,3 +48,7 @@ Xbox: left stick flight, right stick aim, RT/A spark, RB boost, LS hover,
 
 See OWNER-PLAYTEST.md for the physical controller and visual checklist.
 Do not send license credentials. Review logs for private local paths.
+
+PREVIEW 10: V / Xbox right-stick click switches between the 3-stage demo
+and the representative 4-wave First Contact course at briefing. Q / LB activates
+Aurora Charge during active gameplay or practice. Test 09 independently first.

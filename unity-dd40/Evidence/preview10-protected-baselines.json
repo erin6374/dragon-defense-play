@@ -1,0 +1,16 @@
+{
+  "r2": {
+    "commit": "180ec223e729534bfa4a3205e0f781e8df1fb1f6",
+    "branch": "work/dd40-unity66-preview08",
+    "archiveSha256": "3fb4f0315489dd0b02e60bc346790ffd406f0d41db5667a862ca4dcd99c1aa4e",
+    "libraryFileId": "libfile_1330601938d881919ca20277e9b0976d",
+    "status": "Owner accepted"
+  },
+  "preview09": {
+    "commit": "47e7f598b4fc0859f122eee0c8f17e791ad45ba2",
+    "branch": "work/dd40-unity-preview09",
+    "archiveSha256": "45ea9fb5b188cf0ebce8b2d0c4476ed9e37afac0567ed0b0aa6822dc43c9e1c9",
+    "libraryFileId": "libfile_b5487a7997788191a1be1b1acb5f9bdf",
+    "status": "Native validation pending"
+  }
+}

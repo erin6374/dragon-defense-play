@@ -1,0 +1,7 @@
+PASS original browser flight intent
+PASS original reference retains animation clock during ability
+PASS original reference freezes during pause
+PASS original reference mirrors bank
+PASS original reference glide/facing mapping
+PASS original reference reset
+6 executed browser animation reference checks; not Unity rendering or parity.

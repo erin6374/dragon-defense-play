@@ -1,0 +1,439 @@
+test_all_gates_with_fixture (__main__.WorkflowTests.test_all_gates_with_fixture) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_build_only_is_distinct (__main__.WorkflowTests.test_build_only_is_distinct) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+ok
+test_camera_required_for_full_smoke (__main__.WorkflowTests.test_camera_required_for_full_smoke) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_campaign_slots_required (__main__.WorkflowTests.test_campaign_slots_required) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_candidate_version_triplet_pinned (__main__.WorkflowTests.test_candidate_version_triplet_pinned) ... ok
+test_compile_errors (__main__.WorkflowTests.test_compile_errors) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+ok
+test_course_switch_required (__main__.WorkflowTests.test_course_switch_required) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_crystal_texture_required (__main__.WorkflowTests.test_crystal_texture_required) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_degraded_presentation_not_accepted (__main__.WorkflowTests.test_degraded_presentation_not_accepted) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_empty_xml (__main__.WorkflowTests.test_empty_xml) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+ok
+test_extra_albedos_required (__main__.WorkflowTests.test_extra_albedos_required) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_failed_build (__main__.WorkflowTests.test_failed_build) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+ok
+test_failed_test (__main__.WorkflowTests.test_failed_test) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+ok
+test_first_import_declined (__main__.WorkflowTests.test_first_import_declined) ... 
+First-run setup (one time only):
+  Confirm 6000.6.10f1 in Unity Hub before proceeding. If Unity requests a license, activate it normally.
+  Let import finish. In Edit > Project Settings > Player > Other Settings, choose
+  Active Input Handling: Input System Package (New), or Both. Restart if prompted.
+  Wait until the restarted editor finishes importing, then close Unity normally.
+ok
+test_first_import_input_still_disabled (__main__.WorkflowTests.test_first_import_input_still_disabled) ... 
+First-run setup (one time only):
+  Confirm 6000.6.10f1 in Unity Hub before proceeding. If Unity requests a license, activate it normally.
+  Let import finish. In Edit > Project Settings > Player > Other Settings, choose
+  Active Input Handling: Input System Package (New), or Both. Restart if prompted.
+  Wait until the restarted editor finishes importing, then close Unity normally.
+ok
+test_generated_urp_assets_are_allowed (__main__.WorkflowTests.test_generated_urp_assets_are_allowed) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_hub_candidates_use_exact_66_version (__main__.WorkflowTests.test_hub_candidates_use_exact_66_version) ... ok
+test_incomplete_player (__main__.WorkflowTests.test_incomplete_player) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+ok
+test_legacy_reflection_exception_rejected (__main__.WorkflowTests.test_legacy_reflection_exception_rejected) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_lock_mutation_never_retains_player (__main__.WorkflowTests.test_lock_mutation_never_retains_player) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_missing_editor (__main__.WorkflowTests.test_missing_editor) ... ok
+test_missing_lock_fails_before_build (__main__.WorkflowTests.test_missing_lock_fails_before_build) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+ok
+test_missing_native_png (__main__.WorkflowTests.test_missing_native_png) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_missing_prepare (__main__.WorkflowTests.test_missing_prepare) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+ok
+test_nonwindows_blocks_launch (__main__.WorkflowTests.test_nonwindows_blocks_launch) ... ok
+test_normalize_quoted_and_folder_paths (__main__.WorkflowTests.test_normalize_quoted_and_folder_paths) ... ok
+test_overview_invalid (__main__.WorkflowTests.test_overview_invalid) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_partial_test_inventory (__main__.WorkflowTests.test_partial_test_inventory) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+ok
+test_particle_masks_required (__main__.WorkflowTests.test_particle_masks_required) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_playmode_failure_retains_diagnostic (__main__.WorkflowTests.test_playmode_failure_retains_diagnostic) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+ok
+test_postbuild_player_tampering_blocks_all_archives (__main__.WorkflowTests.test_postbuild_player_tampering_blocks_all_archives) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_postbuild_source_tampering_blocks_all_archives (__main__.WorkflowTests.test_postbuild_source_tampering_blocks_all_archives) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_practice_state_invalid (__main__.WorkflowTests.test_practice_state_invalid) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_promenade_missing (__main__.WorkflowTests.test_promenade_missing) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_real_child_exit_status (__main__.WorkflowTests.test_real_child_exit_status) ... ok
+test_real_child_timeout (__main__.WorkflowTests.test_real_child_timeout) ...   Still running (0s). See stage log for progress.
+ok
+test_reflection_required_for_full_smoke (__main__.WorkflowTests.test_reflection_required_for_full_smoke) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_result_summary_includes_evidence (__main__.WorkflowTests.test_result_summary_includes_evidence) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+ok
+test_scenic_albedos_required (__main__.WorkflowTests.test_scenic_albedos_required) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_scenic_details_missing (__main__.WorkflowTests.test_scenic_details_missing) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_smoke_errors (__main__.WorkflowTests.test_smoke_errors) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_source_tampering (__main__.WorkflowTests.test_source_tampering) ... ok
+test_stale_receipt (__main__.WorkflowTests.test_stale_receipt) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+ok
+test_truncated_native_png (__main__.WorkflowTests.test_truncated_native_png) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_unexpected_unity_source (__main__.WorkflowTests.test_unexpected_unity_source) ... ok
+test_untrusted_lock_package_source (__main__.WorkflowTests.test_untrusted_lock_package_source) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+ok
+test_windows_version_file_normalization (__main__.WorkflowTests.test_windows_version_file_normalization) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_workstation_already_ready (__main__.WorkflowTests.test_workstation_already_ready) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_workstation_custom_editor_selection (__main__.WorkflowTests.test_workstation_custom_editor_selection) ...   Editor not found or wrong version: <fixture-temp>/Fake Unity.exe
+
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_workstation_does_not_skip_legacy_input_setup (__main__.WorkflowTests.test_workstation_does_not_skip_legacy_input_setup) ... 
+First-run setup (one time only):
+  Confirm 6000.6.10f1 in Unity Hub before proceeding. If Unity requests a license, activate it normally.
+  Let import finish. In Edit > Project Settings > Player > Other Settings, choose
+  Active Input Handling: Input System Package (New), or Both. Restart if prompted.
+  Wait until the restarted editor finishes importing, then close Unity normally.
+ok
+test_workstation_first_import_then_build (__main__.WorkflowTests.test_workstation_first_import_then_build) ... 
+First-run setup (one time only):
+  Confirm 6000.6.10f1 in Unity Hub before proceeding. If Unity requests a license, activate it normally.
+  Let import finish. In Edit > Project Settings > Player > Other Settings, choose
+  Active Input Handling: Input System Package (New), or Both. Restart if prompted.
+  Wait until the restarted editor finishes importing, then close Unity normally.
+
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_workstation_missing_editor_cancel (__main__.WorkflowTests.test_workstation_missing_editor_cancel) ...   Editor not found or wrong version: <fixture-temp>/Fake Unity.exe
+ok
+test_workstation_non_windows_stops (__main__.WorkflowTests.test_workstation_non_windows_stops) ... ok
+test_workstation_rejects_wrong_version_folder (__main__.WorkflowTests.test_workstation_rejects_wrong_version_folder) ...   Editor not found or wrong version: <fixture-temp>/6000.0.35f1/Editor/Unity.exe
+  Editor not found or wrong version: <fixture-temp>/6000.0.35f1/Editor/Unity.exe
+  Editor not found or wrong version: <fixture-temp>/6000.0.35f1/Editor/Unity.exe
+ok
+test_workstation_respects_existing_project_lock (__main__.WorkflowTests.test_workstation_respects_existing_project_lock) ... ok
+test_workstation_retries_invalid_then_valid_folder (__main__.WorkflowTests.test_workstation_retries_invalid_then_valid_folder) ...   Editor not found or wrong version: <fixture-temp>/Fake Unity.exe
+  Editor not found or wrong version: <fixture-temp>/not installed
+
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+
+[PlayMode] Starting. Log: <fixture-temp>/run/Evidence/PlayMode.log
+
+[standalone] Starting. Log: <fixture-temp>/run/Evidence/standalone.log
+ok
+test_wrong_editor_changeset_rejected (__main__.WorkflowTests.test_wrong_editor_changeset_rejected) ... ok
+test_wrong_editor_version (__main__.WorkflowTests.test_wrong_editor_version) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+ok
+test_wrong_lock_version (__main__.WorkflowTests.test_wrong_lock_version) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+ok
+test_wrong_package_receipt (__main__.WorkflowTests.test_wrong_package_receipt) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+ok
+test_wrong_test_inventory (__main__.WorkflowTests.test_wrong_test_inventory) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+
+[EditMode] Starting. Log: <fixture-temp>/run/Evidence/EditMode.log
+ok
+test_x86_instead_of_x64 (__main__.WorkflowTests.test_x86_instead_of_x64) ... 
+[prepare] Starting. Log: <fixture-temp>/run/Evidence/prepare.log
+
+[build] Starting. Log: <fixture-temp>/run/Evidence/build.log
+ok
+
+----------------------------------------------------------------------
+Ran 62 tests in 1.710s
+
+OK

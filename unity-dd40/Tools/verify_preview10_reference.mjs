@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {choosePauloPose, choosePauloBankDirection} from './PauloReference/paulo-animation-intent.js';
+import {createPauloPoseDriver} from './PauloReference/paulo-pose-driver.js';
+function check(ok,label){assert.ok(ok,label); console.log('PASS',label);}
+let frames=[];
+const driver=createPauloPoseDriver({applyPose:(...args)=>frames.push(args)});
+driver.update(.02,{moving:true});
+check(driver.snapshot().pose==='flight','original browser flight intent');
+let t=driver.snapshot().animationTime;
+driver.update(.02,{gliding:true,fireAttack:true});
+check(driver.snapshot().pose==='fire'&&driver.snapshot().animationTime>t,'original reference retains animation clock during ability');
+t=driver.snapshot().animationTime;const prev=frames.length;
+driver.update(.02,{paused:true,turning:true});
+check(driver.snapshot().animationTime===t&&frames.length===prev,'original reference freezes during pause');
+driver.update(.02,{turning:true,horizontal:-1});
+check(driver.snapshot().pose==='bank'&&driver.snapshot().bankDirection===-1,'original reference mirrors bank');
+check(choosePauloPose({gliding:true})==='glide'&&choosePauloBankDirection({facing:1})===1,'original reference glide/facing mapping');
+driver.reset('hover');
+check(driver.snapshot().animationTime===0&&driver.snapshot().pose==='hover','original reference reset');
+console.log('6 executed browser animation reference checks; not Unity rendering or parity.');

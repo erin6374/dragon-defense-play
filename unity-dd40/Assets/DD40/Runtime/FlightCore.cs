@@ -3,7 +3,7 @@ namespace DD40 {
     // Engine-independent command and state. x is lateral, y altitude; metres and seconds in this POC.
     public struct FlightCommand {
         public float X, Y;
-        public bool Boost, Hover, Fire, Brake;
+        public bool Boost, Hover, Fire, Brake, Focus;
     }
     public struct FlightState {
         public float X, Y, Vx, Vy, Energy, Facing, Bank;

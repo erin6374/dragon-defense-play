@@ -55,6 +55,6 @@ def main():
             text=p.read_text();cls=re.search(r"class\s+(\w+)",text).group(1)
             actual[mode]|={"DD40."+cls+"."+name for name in re.findall(r"\["+attrib+r"\]\s+public\s+(?:void|IEnumerator)\s+(\w+)\(",text)}
     check(actual==EXPECTED,"Exact authored test source inventory agrees with existing acceptance runner")
-    check(len(EXPECTED["EditMode"])==35 and len(EXPECTED["PlayMode"])==6,"35 native EditMode and six PlayMode cases authored")
+    check(len(EXPECTED["EditMode"])==42 and len(EXPECTED["PlayMode"])==8,"42 native EditMode and eight PlayMode cases authored")
     print("13 offline presentation/data checks passed; C# compilation and visual acceptance remain outstanding.")
 if __name__=="__main__":main()

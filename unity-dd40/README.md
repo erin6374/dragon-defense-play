@@ -1,25 +1,27 @@
-# DD40 — Guardian Preview 09 (0.9.0)
+# DD40 — Guardian Preview 10 (0.10.0)
 
-Cumulative source candidate from the Owner-accepted Guardian Preview 08-R2. Keep the R2 working executable and source intact as a fallback. Preview 09 is a new candidate, not an accepted Windows binary.
+Cumulative continuation of Preview 09, commit 47e7f598b4fc0859f122eee0c8f17e791ad45ba2. The Owner-accepted Preview 08-R2 and unvalidated Preview 09 remain protected, separate fallbacks. Validate Preview 09 independently; if it fails, report the evidence before promoting Preview 10. This source candidate has not been natively compiled.
 
-## Playable improvements
-- Softer glide deceleration and dive release; visually smoothed pitch/bank; adjusted camera lead and response with unchanged speed-independent framing.
-- Continue using the guardian spark while climbing, diving, gliding or boosting. Fixed-step cadence is input-device independent; the HUD displays readiness.
-- Three recognizable fantasy crystal shell challenges (gold, blue, violet), progressively introduced. Partial shell cracks create cosmetic fragments, not separate mission tickets. The 27 challenges, points, reserve, stage transitions and retry rules remain authoritative in MissionCore.
-- The ambient guardian lanterns dim with reserve loss and recover with the existing stage rules. Varied native decorative PhysX fragments retain bounded lifetimes and reset cleanup.
-- Four exact owner-repository texture assets (brick, stone, pavement, crystal), integrated into existing fictional modular scenery and challenge materials; no real-world structural simulation or new geographic geometry. URP bloom and color grading are refined, subject to native visual review.
-- Twenty-two validated campaign identity slots, with three explicitly representative mappings. No wave is claimed migrated to feature parity.
+## Play the new vertical slice
 
-## Build and validate on the Owner PC
+- Default: the existing three-stage Guardian demo, 27 challenges.
+- At briefing press **V / Xbox right-stick click** to switch to the new **First Contact** course: four sequential representative waves, 33 challenges, stage interludes, reserve and score, victory/defeat and retry. Press again at briefing or terminal screen to switch back. These are representative Chapter I scenarios, not feature-complete browser waves.
+- **Aurora Charge (Q / Xbox LB):** activates once on press while in active mission or free flight, briefly makes the guardian spark cadence more energetic and visible; clearing three challenges recharges it. Practice has no mission scoring. The original spark and movement mappings remain.
+- Full-stick diagonals now match keyboard independent-axis intent; analog intensity and radial aiming remain. The exported original Paulo rig is retained and wing phase is continuous across pose changes; the separated jaw layer still works.
+- Three extra original project architectural albedos, three original particle masks, cinematic crystal colors and bounded decorative fragment cleanup. Improved night lighting. Native appearance not yet verified.
 
-1. Extract **all files** into a new folder such as `F:\DD40\Preview09`. Do not replace Preview 08-R2.
-2. Double-click **Build-GuardianPreview.cmd**. Use the existing Unity 6000.6.10f1 installation (Windows standalone Mono support), Python 3.11+, and existing license. The pinned URP 17.6.0, Input System 1.20.1 and Test Framework 1.8.0 are unchanged. Registry access may be needed on first import.
-3. The unchanged workflow structure verifies source checksums, prepares/imports/compiles, verifies resolved packages, builds Windows x64, runs **35 EditMode + 6 PlayMode** tests, then checks standalone startup and captures a screenshot.
-4. Return the generated READ-RESULT.txt and DD40-Native-Evidence.zip. On success, extract DD40-GuardianPreview09-Windows-SMOKE-PASSED.zip and launch DD40-GuardianPreview09.exe.
-5. Repeat OWNER-PLAYTEST.md on physical hardware. Automated tests do not establish physical controller feel or rendering quality.
+## One-click Windows validation
+
+1. Extract all files to a new folder, e.g. F:\DD40\Preview10. Keep R2 and 09 unchanged.
+2. Launch **Build-GuardianPreview.cmd**. Existing licensed Unity 6000.6.10f1 (40e81493c67d), Windows standalone Mono support, Python 3.11+ and GPU/display required. Pin URP 17.6.0, Input System 1.20.1, Test Framework 1.8.0 unchanged.
+3. Builds Windows x64, executes **42 EditMode + 8 PlayMode** tests, runs ordinary standalone smoke, verifies screenshot and produces diagnostic reporting.
+4. Send READ-RESULT.txt and DD40-Native-Evidence.zip. On success open the player archive and test DD40-GuardianPreview10.exe using OWNER-PLAYTEST.md. A smoke pass does not establish physical Xbox, graphical or performance acceptance.
+5. See START-HERE.txt and NATIVE-ACCEPTANCE.md.
 
 ## Controls
-WASD / left stick flight; mouse / right stick aim; Space / right trigger spark; Shift / right bumper boost; C / left-stick click hover; X / B brake. Enter / Y starts or retries; T / X-button toggles free flight from briefing. Escape / Menu pauses. F8 input review and F9 screenshot retain earlier behavior. Review START-HERE.txt and OWNER-PLAYTEST.md for detailed controls.
 
-## Evidence
-See PREVIEW09-DEVELOPMENT.md, Evidence/preview09-*.txt and the two provenance JSON files. Historical previews' evidence is retained and explicitly does not represent Preview 09. Native compilation, Windows build, runtime tests, fresh rendered screenshot and owner playtest for 09 remain pending. See NATIVE-ACCEPTANCE.md.
+WASD / left stick flight; mouse / right stick aim; Space / RT or Xbox A spark; Shift / RB boost; C / LS click hover; X / B brake. Q / LB Aurora; V / RS click course selection at briefing or terminal; T / X-button free flight in briefing; Enter / Y begin/retry; R reset; Escape / Menu pause; F8 input review, F9 screenshot.
+
+## Evidence and migration status
+
+See PREVIEW10-DEVELOPMENT.md and Evidence/preview10-*. Six imported generic visual assets and two exact browser animation reference files have documented provenance. No new dragon mesh or actual geographic geometry is imported. The original rig, fictional layout, all forty-one Preview 09 native tests, mission ledger, reflection correction and dependency pins are preserved. No native executable, screenshots or performance/physical Xbox acceptance generated here. No actual browser campaign parity claimed.

@@ -15,11 +15,12 @@ namespace DD40 {
         [Serializable] class Clip { public string name; public float duration; public Sample[] samples; }
         [Serializable] class Sample { public float time; public float[] rotations,translations; }
         Model data; Transform[] bones; Mesh[] meshes; Material[] materials; float elapsed,fireElapsed,fireWeight; bool firing; readonly Dictionary<string,Clip> clips=new Dictionary<string,Clip>();
-        Vector3[][] rest,vertices; float phase,intensity; int membraneTick;
+        Vector3[][] rest,vertices; float phase,intensity; WingCycle wingCycle; int membraneTick;
         public int MembraneCount => data?.membranes?.Length ?? 0;
         public Transform Mouth { get; private set; }
         public bool Ready { get; private set; }
         public float AnimationClock=>elapsed;
+        public float WingPhase=>wingCycle.Phase;
         public float FireLayerWeight=>fireWeight;
         static Vector3 V(float[] a,int i=0)=>new Vector3(a[i],a[i+1],a[i+2]);
         static Quaternion Q(float[] a,int i=0)=>new Quaternion(a[i],a[i+1],a[i+2],a[i+3]).normalized;
@@ -71,7 +72,7 @@ namespace DD40 {
         }
         // Compatibility entry point for the original asset validation.
         public void Animate(string clip,float dt)=>AnimateFlight(clip=="fire"?"hover":clip,clip=="fire",dt);
-        public void ResetAnimation(){elapsed=fireElapsed=fireWeight=phase=intensity=0;firing=false;membraneTick=0;}
+        public void ResetAnimation(){elapsed=fireElapsed=fireWeight=phase=intensity=0;firing=false;membraneTick=0;wingCycle.Reset();}
         static void Samples(Clip c,float time,out Sample a,out Sample b,out float u){
             float t=Mathf.Repeat(time,c.duration)/c.duration*(c.samples.Length-1);
             int i=Mathf.Min(c.samples.Length-2,Mathf.FloorToInt(t));u=t-i;a=c.samples[i];b=c.samples[i+1];
@@ -80,10 +81,10 @@ namespace DD40 {
             if(!Ready)return;
             if(!clips.TryGetValue(locomotion,out var c)&&!clips.TryGetValue("glide",out c))return;
             // Shared clip clock preserves wing phase through changes of locomotion.
-            elapsed+=dt;
+            elapsed+=dt;wingCycle.Advance(dt,c.duration);
             fireWeight=Mathf.Lerp(fireWeight,fire?1:0,1-Mathf.Exp(-dt*10));
             if(fire&&!firing)fireElapsed=0;firing=fire;if(fire||fireWeight>.001f)fireElapsed+=dt;
-            Samples(c,elapsed,out var a,out var b,out float u);
+            Samples(c,wingCycle.Phase*c.duration,out var a,out var b,out float u);
             Sample fa=null,fb=null;float fu=0;
             if(fireWeight>.001f&&clips.TryGetValue("fire",out var fireClip))Samples(fireClip,fireElapsed,out fa,out fb,out fu);
             float mix=1-Mathf.Exp(-dt*14);

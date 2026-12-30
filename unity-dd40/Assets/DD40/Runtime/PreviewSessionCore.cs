@@ -46,6 +46,7 @@ namespace DD40 {
     return default;
    }
    triggerHeld=trigger>(triggerHeld?.10f:.24f);
+   AxisParity.IndependentAxes(sx,sy,out sx,out sy);
    return new PadReading{Accepted=true,Fire=fireButton||triggerHeld,X=sx,Y=sy,AimX=rx,AimY=ry};
   }
  }
