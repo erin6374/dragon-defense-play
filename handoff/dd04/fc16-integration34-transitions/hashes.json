@@ -1,0 +1,22 @@
+{
+  "src/input/gamepad.js": [
+    "0a250496d75f8bf94ea01e93d958baae40d06e957acb5ab571c3a649ce801907",
+    "cfa1a72828752e077c07a4da2e85321d5365b9562cabfffd26f12d60a735b8a4"
+  ],
+  "src/dragon/advanced-flight.js": [
+    "eb5262be461a6911c5041938bcad2a6566033ef86b54fe03899ded04960a73a1",
+    "e5cc5908b5c7cddeffaa4504623067be722ffe05dd0ab2058e7df3526e3b1ddc"
+  ],
+  "tools/dd04-harness/flight.js": [
+    "2692b75152150b6087ea2d5944a6b942094148557290450dbd154b13f149a59e",
+    "6622f0130baca2f12eeea0553bc8ec00c6e09219d720a44249dc4234dfdcccf9"
+  ],
+  "tools/dd04-harness/grade.js": [
+    "91f413aedcd772ff47f291ab39f4854ea7732efecf98a17d9431f7c47ac8aaf2",
+    "4852b4715ae505f3df6172a0632ca860f813bc70792d79b082c54b469a0282d9"
+  ],
+  "tools/dd04-harness/replay.mjs": [
+    "1d60502e1b859aea91a1ccc2b7eeb7d3565093988d85efc06278f8fd8a345d3b",
+    "2ba5d9001320024a66c0a1fd9cf7c4d1266ab9c20cb5cdbdaedefac0c2f0c106"
+  ]
+}

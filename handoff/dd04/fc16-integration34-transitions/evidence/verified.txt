@@ -1,0 +1,26 @@
+{"hz":30,"ref":{"vx":30.36889635598468,"banks":0},"slip":{"vx":30.36889635598468,"banks":0},"deliberate":{"vx":-14.541944893451422,"banks":15},"pitchStep":0.11577378534197447,"wingStep":0.4166507989467166}
+{"hz":60,"ref":{"vx":30.368896355984635,"banks":0},"slip":{"vx":30.368896355984635,"banks":0},"deliberate":{"vx":-14.541944893451422,"banks":30},"pitchStep":0.08351695117931335,"wingStep":0.22238591964171744}
+{"hz":120,"ref":{"vx":30.36889635598474,"banks":0},"slip":{"vx":30.36889635598474,"banks":0},"deliberate":{"vx":-14.541944893451422,"banks":60},"pitchStep":0.059918811174846986,"wingStep":0.11308963233615621}
+PASS mirrored secondary-axis hysteresis, deliberate engagement and reset
+PASS unarmed 30 Hz 198 matched frames. Coast vx, dive vy, exit vy 28.319908975952675 -126 38
+PASS unarmed 60 Hz 396 matched frames. Coast vx, dive vy, exit vy 28.298138302125498 -126 38
+PASS unarmed 120 Hz 792 matched frames. Coast vx, dive vy, exit vy 28.287182783319427 -126 38
+{
+  hz: 30,
+  entry: { x: 9.672161004820058, y: -0.678104708967805, energy: 0 },
+  seconds: 1.0666666666666667,
+  touchdown: [ 0.4154311283558443, -1.4131238270232744 ]
+}
+{
+  hz: 60,
+  entry: { x: 9.834714538216176, y: -0.5669030694717885, energy: 0 },
+  seconds: 1.0666666666666678,
+  touchdown: [ 0.41478351982205547, -1.4059116676571888 ]
+}
+{
+  hz: 120,
+  entry: { x: 9.91701292638876, y: -0.5091821408680866, energy: 0 },
+  seconds: 1.0666666666666653,
+  touchdown: [ 0.4146631980957373, -1.4024309510085964 ]
+}
+PASS host analog mapping, shallow trim, idle approach, roof eligibility and powered plume

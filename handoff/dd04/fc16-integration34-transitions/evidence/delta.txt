@@ -1,0 +1,16 @@
+keyboard x max difference for original route 0
+keyboard y max difference for original route 0
+keyboard vx max difference for original route 0
+keyboard vy max difference for original route 0
+keyboard zoom max difference for original route 0
+keyboard fov max difference for original route 0
+first pullout peak wing joint step keyboard [ 0.5723059560955404, 0.42362828251214957 ]
+soar vx keyboard -22.586433237700625 repeat climb vy 26.917731539886248
+pad x max difference for original route 0
+pad y max difference for original route 0
+pad vx max difference for original route 0
+pad vy max difference for original route 0
+pad zoom max difference for original route 0
+pad fov max difference for original route 0
+first pullout peak wing joint step pad [ 0.5723059560955404, 0.42362828251214957 ]
+soar vx pad -22.586433237700625 repeat climb vy 26.917731539886248

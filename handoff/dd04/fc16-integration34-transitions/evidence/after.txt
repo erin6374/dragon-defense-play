@@ -1,0 +1,4 @@
+{"hz":30,"ref":{"vx":30.36889635598468,"banks":0},"slip":{"vx":30.36889635598468,"banks":0},"deliberate":{"vx":-14.541944893451422,"banks":15},"pitchStep":0.11577378534197447,"wingStep":0.4166507989467166}
+{"hz":60,"ref":{"vx":30.368896355984635,"banks":0},"slip":{"vx":30.368896355984635,"banks":0},"deliberate":{"vx":-14.541944893451422,"banks":30},"pitchStep":0.08351695117931335,"wingStep":0.22238591964171744}
+{"hz":120,"ref":{"vx":30.36889635598474,"banks":0},"slip":{"vx":30.36889635598474,"banks":0},"deliberate":{"vx":-14.541944893451422,"banks":60},"pitchStep":0.059918811174846986,"wingStep":0.11308963233615621}
+PASS mirrored secondary-axis hysteresis, deliberate engagement and reset

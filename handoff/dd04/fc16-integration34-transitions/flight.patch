@@ -1,0 +1,159 @@
+--- a/src/input/gamepad.js
++++ b/src/input/gamepad.js
+@@ -23,13 +23,15 @@
+ }
+ 
+ // Soft cardinal assist avoids accidental tiny drift without creating a hard notch on diagonals.
+-function softAxisGate(v,other,ratio=.10){
++function softAxisGate(v,other,previous,ratio=.085){
+  const a=Math.abs(v),b=Math.abs(other);
+  // Even a small secondary axis becomes a digital direction in the
+  // host. Suppress cross-axis noise during partial climbs and descents.
+  if(b===0)return v;
+  const edge=b*ratio;
+- if(a<=edge*.55)return 0;
++ // The host treats any signed value as a steering command. Require
++ // a deliberate crossing to engage, then keep fine trim until release.
++ if(a<=edge*(previous*v>0?.55:1))return 0;
+  if(a>=edge)return v;
+  const t=(a-edge*.55)/(edge*.45);
+  return v*t*t*(3-2*t);
+@@ -55,8 +57,8 @@
+   const [lx,ly]=shapeAnalogStick(pad.axes?.[0],pad.axes?.[1],{inner:.15,outer:.95,curve:1.28});
+   const aim=shapeAimVector(pad.axes?.[2],pad.axes?.[3],{inner:.13,outer:.95,curve:1.65});
+   const aiming=aim.active&&aim.mag>.012;
+-  const x=pad.buttons?.[14]?.pressed||pad.buttons?.[15]?.pressed?0:softAxisGate(lx,ly,.085);
+-  const y=pad.buttons?.[12]?.pressed||pad.buttons?.[13]?.pressed?0:softAxisGate(ly,lx,.085);
++  const x=pad.buttons?.[14]?.pressed||pad.buttons?.[15]?.pressed?0:softAxisGate(lx,ly,stick.x);
++  const y=pad.buttons?.[12]?.pressed||pad.buttons?.[13]?.pressed?0:softAxisGate(ly,lx,-stick.y);
+   const next=new Set();
+   if(x<0)next.add(ACTIONS.LEFT);if(x>0)next.add(ACTIONS.RIGHT);
+   if(y<0)next.add(ACTIONS.UP);if(y>0)next.add(ACTIONS.DOWN);
+--- a/src/dragon/advanced-flight.js
++++ b/src/dragon/advanced-flight.js
+@@ -3,10 +3,10 @@
+ const approach=(v,t,k,dt)=>t+(v-t)*Math.exp(-k*dt);
+ const TAU=2*Math.PI;
+ export function createAdvancedFlight(){
+- let skim=0,roll=0,tuckBlend=0,unfurl=0;
++ let skim=0,roll=0,tuckBlend=0,unfurl=0,recoveryAge=1;
+  let state,age,phase,down,bankDir,speed,power,armed,launchDir,hoverY,cool,beat;
+  function reset(){
+-  roll=skim=tuckBlend=unfurl=0;state='fly';age=phase=down=bankDir=speed=power=launchDir=hoverY=cool=0;
++  roll=skim=tuckBlend=unfurl=0;recoveryAge=1;state='fly';age=phase=down=bankDir=speed=power=launchDir=hoverY=cool=0;
+   armed=beat=false;
+  }
+  reset();
+@@ -120,18 +120,21 @@
+   roll=approach(roll,braking?-move*Math.min(.68,Math.abs(vx)/42):0,braking?13:7,dt);
+   // A shallow stick dip should not trigger a full pullout pose. Carry the
+   // achieved tuck across release and ease out the wing tips after the arms.
++  // Finish the visual pullout when a quick second dive interrupts it.
++  // Steering and the simulation state still change on the input tick.
++  recoveryAge=state==='pull'?age:state==='fly'?Math.min(1,recoveryAge+dt):1;
+   if(state==='stoop'){
+    tuckBlend=approach(tuckBlend,clamp(-y/65,0,1)*(1-skim),15,dt);
+    unfurl=tuckBlend;
+   }else{
+    tuckBlend=approach(tuckBlend,0,14,dt);
+-   if(state!=='pull')unfurl=0;
++   if(recoveryAge>=.34)unfurl=0;
+   }
+   if(state!=='fly')armed=false;
+   return {x:clamp(x,-70,70),y:clamp(y,-126,40),energy};
+  }
+  function pose(){
+-  return {skim,state,age,beat,phase,tuckBlend,unfurl,bank:roll,
++  return {skim,state,age,beat,phase,tuckBlend,unfurl,recoveryAge,bank:roll,
+     face:0,
+     flare:state==='flare'?clamp(age*6,0,1):0,
+     coil:state==='coil'?clamp(age/.15,0,1):0};
+@@ -139,7 +142,9 @@
+  return {reset,prepare,step,pose};
+ }
+ export function poseFlight(p,body,rig,facing){
+- const {state,age,phase,bank,flare,coil}=p;
++ const {phase,bank,flare,coil}=p;
++ const finishing=p.state==='fly'&&p.recoveryAge<.34&&p.unfurl>0;
++ const state=finishing?'pull':p.state,age=finishing?p.recoveryAge:p.age;
+  body.rotation.x=clamp(body.rotation.x+bank*.60,-1.15,1.15);
+  if(state==='flare')body.rotation.z+=(facing*1.22-body.rotation.z)*flare;
+  if(state==='stall')body.rotation.z=facing*(.95-1.62*clamp(age/.42,0,1));
+@@ -165,6 +170,19 @@
+    elbow.rotation.y*=1-weight(.025);wrist.rotation.y*=1-weight(.05);
+    const target=side*(state==='hover'?.14+.77*Math.sin(phase):state==='stall'?.48:.84);
+    shoulder.rotation.x+=(target-shoulder.rotation.x)*weight(0);
++   if(recovery){
++    // Crossfade out of the achieved tuck from shoulder to tip. At
++    // release retain the same folded angles as the preceding dive.
++    const open=lag=>{
++     const t=clamp((age-lag)/.14,0,1);
++     return 1-t*t*(3-2*t);
++    };
++    const fold=p.unfurl??1;
++    shoulder.rotation.y+=side*1.27*fold*open(0);
++    shoulder.rotation.x-=target*fold*open(0);
++    elbow.rotation.y+=side*.85*fold*open(.018);
++    wrist.rotation.y-=side*1.1*fold*fold*open(.036);
++   }
+   }else if(coil||state==='vault'){
+    shoulder.rotation.x=side*(coil?1.17*coil:1.17-1.85*age/.21);
+    elbow.rotation.x=side*.6;
+--- a/tools/dd04-harness/flight.js
++++ b/tools/dd04-harness/flight.js
+@@ -35,9 +35,10 @@
+   await sleep(750);
+   for(const [phase,count,x,y,fire] of [
+    ['arm',1,0,0,false],['accelerate',10,1,0,true],['glide',9,0,0,true],
+-   ['dive',24,1,-1,true],['pullout',12,1,1,true],['reverse',13,-1,0,true],['release',2,0,0,false]
++   ['dive',24,1,-1,true],['pullout',12,1,1,true],['reverse',13,-1,0,true],['release',2,0,0,false],['soar',10,0,1,false],['coast',4,0,0,false],['dip',9,-1,-1,false],['lift',2,-1,1,false],['redive',4,-1,-1,false],['recover',10,-1,1,false]
+   ]){
+    control(x,y,fire);
++   if(mode==='pad'&&phase==='soar')pad.axes[0]=.06;
+    for(let i=1;i<=count;i++){
+     window.renderFrame(null,.05);
+     const f={phase,i,...dd04Read()};frames.push(f);
+--- a/tools/dd04-harness/grade.js
++++ b/tools/dd04-harness/grade.js
+@@ -3,7 +3,7 @@
+  const check=(ok,label)=>{if(!ok)throw Error(label);};
+  check(errors.length===0,'page errors: '+errors.join(' | '));
+  check(['keyboard','pad'].includes(mode),'input mode');
+- const lengths={arm:1,accelerate:10,glide:9,dive:24,pullout:12,reverse:13,release:2};
++ const lengths={arm:1,accelerate:10,glide:9,dive:24,pullout:12,reverse:13,release:2,soar:10,coast:4,dip:9,lift:2,redive:4,recover:10};
+  const by={};let n=0,peakStep=0,peakX=0,peakY=0,scaleMin=Infinity,scaleMax=0;
+  for(const [phase,count] of Object.entries(lengths)){
+   by[phase]=[];
+@@ -16,7 +16,7 @@
+    check(f.active&&!f.paused&&f.wave===17&&f.ccGpuReady&&f.focused,at+'inactive game');
+    check(f.angles?.length===18&&f.ndc.length===3&&f.eye.length===3&&
+     [f.elapsed,f.x,f.y,f.z,f.vx,f.vy,f.floor,f.scale,...f.eye,...f.angles,...f.ndc].every(Number.isFinite),at+'invalid sample');
+-   check(f.padOnline===(mode==='pad')&&f.fire===!['arm','release'].includes(phase),at+'input');
++   check(f.padOnline===(mode==='pad')&&f.fire===['accelerate','glide','dive','pullout','reverse'].includes(phase),at+'input');
+    check(f.y>=f.floor-1e-6&&Math.abs(f.floor-15.346666666666668)<1e-5,at+'flight floor');
+    check(f.visible&&f.zoom===.9&&f.fov===56&&f.eye[2]===181&&Math.abs(f.ndc[2])<1,at+'camera/rig');
+    peakX=Math.max(peakX,Math.abs(f.ndc[0]));peakY=Math.max(peakY,Math.abs(f.ndc[1]));
+@@ -30,6 +30,8 @@
+   }
+  }
+  check(n===frames.length,'extra frames');
++ check(by.soar.every(f=>f.vx<0&&f.stick[0]===0)&&by.soar.at(-1).vy>10,'unintentional bank');
++ check(by.dip.at(-1).vy<0&&by.recover.at(-1).vy>0,'repeated pullout');
+  const last=a=>a[a.length-1],{accelerate:a,glide:g,dive:d,pullout:p,reverse:r}=by;
+  const retention=last(g).vx/last(a).vx,minVy=Math.min(...d.map(f=>f.vy));
+  check(a[0].vx>0&&a[3].vx>18&&last(a).vx>=30&&a.every((f,j)=>!j||f.vx>=a[j-1].vx-.01),'acceleration');
+--- a/tools/dd04-harness/replay.mjs
++++ b/tools/dd04-harness/replay.mjs
+@@ -19,9 +19,11 @@
+  diffs[field]=distance;
+  assert(distance<.00001,field+' differs across inputs');
+ }
+-console.log('Matched through release. Maximum absolute differences',diffs);
++console.log('Matched through second recovery. Maximum absolute differences',diffs);
+ console.log("End of diagonal pullout vy, keyboard and simulated pad",k.frames[55].vy,p.frames[55].vy);
+ const mutations={
++ 'accidental bank':r=>r.frames[74].stick[0]=.01,
++ 'lost recovery':r=>r.frames.at(-1).vy=-1,
+  "weak diagonal climb":r=>r.frames[55].vy=18.05,
+  'late acceleration':r=>r.frames[4].vx=1,
+  'braked glide':r=>r.frames[19].vx=0,
