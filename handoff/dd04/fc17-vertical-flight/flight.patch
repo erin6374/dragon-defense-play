@@ -1,0 +1,70 @@
+--- a/src/dragon/advanced-flight.js
++++ b/src/dragon/advanced-flight.js
+@@ -3,10 +3,10 @@
+ const approach=(v,t,k,dt)=>t+(v-t)*Math.exp(-k*dt);
+ const TAU=2*Math.PI;
+ export function createAdvancedFlight(){
+- let skim=0,roll=0,tuckBlend=0,unfurl=0,recoveryAge=1;
++ let climbing=0,excessLift=0,skim=0,roll=0,tuckBlend=0,unfurl=0,recoveryAge=1;
+  let state,age,phase,down,bankDir,speed,power,armed,launchDir,hoverY,cool,beat;
+  function reset(){
+-  roll=skim=tuckBlend=unfurl=0;recoveryAge=1;state='fly';age=phase=down=bankDir=speed=power=launchDir=hoverY=cool=0;
++  climbing=excessLift=roll=skim=tuckBlend=unfurl=0;recoveryAge=1;state='fly';age=phase=down=bankDir=speed=power=launchDir=hoverY=cool=0;
+   armed=beat=false;
+  }
+  reset();
+@@ -37,7 +37,7 @@
+   if(state==='hover'&&(!hover||rise||move))enter('fly');
+   return {};
+  }
+- function step(dt,{airFloor=false,throttleY=1,x,y,vx,vy,move,rise,facing,alt,ceiling,gap,hover,neutral,energy}){
++ function step(dt,{airFloor=false,extendedClimb=false,throttleY=1,x,y,vx,vy,move,rise,facing,alt,ceiling,gap,hover,neutral,energy}){
+   // Preserve forward speed through vertical stick travel and recovery to cruise.
+   if(state==='fly'&&!hover&&move*vx>=0&&Math.abs(x)<Math.abs(vx)){
+    const coast=vx*Math.exp(-.42*dt);
+@@ -93,6 +93,32 @@
+     // Add lift without overriding steering or forcing a stall.
+     y=Math.min(38,y+Math.max(0,Math.abs(vx)-24)*.22*(-Math.expm1(-9.2*dt)));
+    }
++  }
++  // Keep taps and pullouts on the existing curve. Sustained intent
++  // earns cruise lift without spending dive energy or locking steering.
++  const ascending=extendedClimb&&airFloor&&state==='fly'&&!hover&&rise>0&&throttleY>=.67;
++  // On an immediate dive, shed only the added ascent speed over the
++  // pre-tuck interval. Never add downward impulse to a normal dive.
++  if(!extendedClimb||!airFloor||rise>=0||state!=='fly'||throttleY<.55)excessLift=0;
++  else if(climbing>.75){
++   const t=(climbing-.75)/1.25;
++   excessLift=clamp(vy-24,0,14*t*t*(3-2*t));
++  }
++  if(excessLift>0){
++   const shed=Math.min(excessLift,115*dt,Math.max(0,y));
++   y-=shed;
++   excessLift-=shed;
++  }
++  climbing=ascending?Math.min(2,climbing+dt):0;
++  if(climbing>.75){
++   const t=(climbing-.75)/1.25;
++   const cruise=24+14*t*t*(3-2*t);
++   const lift=Math.max(y,approach(vy,cruise,9.2,dt));
++   // Ease into the upper boundary without pulling the pilot back down.
++   const remaining=Math.max(0,ceiling-alt);
++   // Average braking speed over this step, including the last partial step.
++   const brake=dt>0&&remaining<=27.5*dt*dt?remaining/dt:Math.sqrt(110*remaining)-27.5*dt;
++   y=Math.min(lift,brake);
+   }
+   // Follow a braking curve into a level pass. Never force a forward heading.
+ 
+--- a/src/game.js
++++ b/src/game.js
+@@ -9153,7 +9153,9 @@
+  const support=ahead&&(!under||ahead.y>under.y)?ahead:under;
+  const gap=beforeY-(ccFlight?CENTER_CITY_FLIGHT_FLOOR_Y:(support?.y??PAVEMENT_HEIGHT));
+  const stick=gamepad.stick;
+- const out=aerobatics.step(dt,{airFloor:ccFlight,throttleY:Math.abs(stick.y)||1,x:dragonVelX,y:dragonVelY,vx:previousFlightX,vy:priorVertical,move,rise,facing,
++ const out=aerobatics.step(dt,{airFloor:ccFlight,
++  extendedClimb:ccFlight&&guardianActive()&&flightProfile==='assisted',
++  throttleY:Math.abs(stick.y)||1,x:dragonVelX,y:dragonVelY,vx:previousFlightX,vy:priorVertical,move,rise,facing,
+   alt:beforeY,ceiling:ccFlight?CENTER_CITY_CEILING_Y:flightCeiling,gap,hover:poweredHover,neutral,energy:diveEnergy});
+  dragonVelX=out.x;dragonVelY=out.y;diveEnergy=out.energy;
+  // Partial deflection limits powered acceleration while preserving existing glide momentum.

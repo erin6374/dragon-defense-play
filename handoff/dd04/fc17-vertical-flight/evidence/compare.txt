@@ -1,0 +1,23 @@
+keyboard {'samples': 147, 'climbY': 227.48130867988618, 'secondsTo260': None, 'minVy': -124.41786430447381, 'exitVy': 38, 'shots': 21, 'peakScreenY': 0.0838217247085497}
+keyboard {'samples': 147, 'climbY': 276.9399225689477, 'secondsTo260': 4.6000000000000005, 'minVy': -122.85386470661967, 'exitVy': 38, 'shots': 21, 'peakScreenY': 0.08677975650468163}
+pad {'samples': 147, 'climbY': 276.9399225689477, 'secondsTo260': 4.6000000000000005, 'minVy': -122.85386470661967, 'exitVy': 38, 'shots': 42, 'peakScreenY': 0.08677975650468163}
+keyboard {'samples': 147, 'climbY': 276.9399225689477, 'secondsTo260': 4.6000000000000005, 'minVy': -122.85386470661967, 'exitVy': 38, 'shots': 42, 'peakScreenY': 0.08677975650468163}
+pad {'samples': 147, 'climbY': 276.9399225689477, 'secondsTo260': 4.6000000000000005, 'minVy': -122.85386470661967, 'exitVy': 38, 'shots': 42, 'peakScreenY': 0.08677975650468163}
+open route first 101 samples match through ascent. Independent post-climb aim and pickup outcomes follow.
+x 21.79327889141902
+y 0.0129662018290162
+vx 24.000000000000007
+vy 0.16477630769364282
+shots 21
+peak delta x 0
+peak delta y 0.0
+peak delta vx 0
+peak delta vy 0.0
+peak delta eye 0
+peak delta ndc 0.0
+peak delta scale 0.0
+peak delta shots 0
+min gap between toast bottom and projected origin in CSS px 27.014410416151804
+shots by phase end [('arm', 0), ('climb', 0), ('glide', 10), ('dive', 30), ('pull', 42), ('release', 42)]
+min gap between toast bottom and projected origin in CSS px 27.014410416151804
+shots by phase end [('arm', 0), ('climb', 0), ('glide', 10), ('dive', 30), ('pull', 42), ('release', 42)]

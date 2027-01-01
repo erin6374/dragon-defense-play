@@ -1,0 +1,402 @@
+RUN collapse-test.mjs
+30 96 93 0
+60 96 93 0
+120 96 93 0
+hit -1 mean released x -3.0028571428571427
+hit 1 mean released x 2.8
+simultaneous collapse and interrupted reset passed
+PASS collapse-test.mjs
+RUN dd04-aim-acceptance-test.mjs
+{ cases: 12, staleAim: 0 }
+PASS dd04-aim-acceptance-test.mjs
+RUN dd04-controls-test.mjs
+rig 30 Hz peak angular rate 11.19 rad/s
+rig 60 Hz peak angular rate 10.90 rad/s
+rig 120 Hz peak angular rate 10.79 rad/s
+PASS input, rig, host shot profiles across 22 waves, radar fire at three depths, support, material selection and render state restoration
+PASS dd04-controls-test.mjs
+RUN dd04-flight-overlay-test.mjs
+glide fire vs unarmed in radians (shoulder, wrist, roll, hip, jaw) [ 0, 0, 0.0028, 0, 0.3913 ]
+bank fire vs unarmed in radians (shoulder, wrist, roll, hip, jaw) [ 0, 0, 0, 0, 0.3913 ]
+burst fire vs unarmed in radians (shoulder, wrist, roll, hip, jaw) [ 0, 0, 0.0011, 0, 0.3913 ]
+{ cases: 36, errors: 0, peak: 0.0028142205923981783 }
+PASS dd04-flight-overlay-test.mjs
+RUN dd04-route-test.mjs
+{
+  footprints: 15374,
+  steps: 25236,
+  maxJump: 1.03636925245611,
+  maxOffset: 0.07428354715073127,
+  minZ: 5.8436012264543535,
+  maxZ: 19.38878460851643
+}
+PASS dd04-route-test.mjs
+RUN dd04-sprint03-camera-test.mjs
+Sprint03 {
+  samples: 12600,
+  maxOffset: 0.11307150081293658,
+  maxLeadChange: 35.43430484769232,
+  transitions: 54,
+  cover: 1442,
+  missed: 0,
+  widthRangePct: 6.483702463810914e-12
+}
+PASS dd04-sprint03-camera-test.mjs
+RUN dd04-sprint03-test.mjs
+Sprint04 {"hz":30,"release":63.3029,"minY":15.3819,"flare":0,"maxWingAccel":127.3184,"maxLeadRate":11.3937,"maxDelta":0,"drift":false}
+Sprint04 {"hz":60,"release":63.2871,"minY":15.3935,"flare":0,"maxWingAccel":180,"maxLeadRate":11.431,"maxDelta":0,"drift":false}
+Sprint04 {"hz":120,"release":63.2748,"minY":15.4019,"flare":0,"maxWingAccel":180,"maxLeadRate":11.4017,"maxDelta":0,"drift":false}
+PASS dd04-sprint03-test.mjs
+RUN dd04-sprint04-test.mjs
+pullout blend 30 [ 0.10247012734735682, 0.9999204547714177 ]
+pullout blend 60 [ 0.1338611594026603, 0.9999357430835288 ]
+pullout blend 120 [ 0.19339672283038611, 0.9999617467913378 ]
+Sprint04 { passes: 307, changes: 16, total: 5120 }
+PASS dd04-sprint04-test.mjs
+RUN downtown-destruction-test.mjs
+PASS: floor calculations: {
+  comcastTech: 63,
+  comcastCenter: 60,
+  oneLiberty: 59,
+  twoLiberty: 55,
+  cityHallWings: 9,
+  generic82m: 22
+}
+PASS [30Hz]: Comcast Tech (63F) hinge->pancake->stump (19F standing, buckle=true, squib=true)
+PASS [60Hz]: Comcast Tech (63F) hinge->pancake->stump (19F standing, buckle=true, squib=true)
+PASS [120Hz]: Comcast Tech (63F) hinge->pancake->stump (19F standing, buckle=true, squib=true)
+PASS: 35-tower barrage bounded workloads: {
+  registeredBuildings: 155,
+  activeBuildings: 24,
+  breaches: 24,
+  collapses: 16,
+  activeHinges: 0,
+  persistentFires: 28,
+  crushedFloors: 284,
+  drawBatches: 6,
+  activeHingeBlocks: 0,
+  interiorSlabs: 120,
+  interiorSteel: 680,
+  interiorCores: 96,
+  fallingDebris: 220,
+  persistentRubble: 640,
+  shatteredGlass: 209,
+  shaderBreaches: 24,
+  shaderCollapses: 16
+}
+PASS: DD-00 Downtown Skyscraper Structural Destruction regression suite passed!
+PASS downtown-destruction-test.mjs
+RUN fc08-gameplay-presentation-test.mjs
+PASS: FC08 Gameplay Presentation regression suite passed (30/60/120 Hz, bounded 4-batch 3D FX, unified radar & HUD, Antigravity-safe)!
+PASS fc08-gameplay-presentation-test.mjs
+RUN fc10-gameplay-refinement-test.mjs
+PASS: FC10 Gameplay Experience Refinement regression suite passed (flight, controls, Wave 1-22 balance, Guardian Charge, Antigravity-safe)!
+PASS fc10-gameplay-refinement-test.mjs
+RUN fc11-physics-visualization-test.mjs
+PASS: FC11 Physics Visualization regression suite passed (DD06 separation, bounded instanced caps, material contacts, 45s+ persistence, Broad Street + Center City)!
+PASS fc11-physics-visualization-test.mjs
+RUN fc12-motion-test.mjs
+✔ default never imports new engine (11.120409ms)
+✔ engine startup failure keeps legacy backend usable (3.518057ms)
+✔ actual Rapier gravity and floor contact (694.801749ms)
+✔ actual Rapier two-body stacking (163.776517ms)
+✔ bounded population, removal, reset and disposal (125.538506ms)
+✔ invalid input rejected before scene mutation and snapshots detached (100.920399ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1134.673268
+PASS fc12-motion-test.mjs
+RUN fc12-visual-debris-test.mjs
+✔ real game visual meshes move, collide, rotate, and release without replacing meshes (775.133769ms)
+✔ existing rotations, angular velocity and eligibility handoff (252.853016ms)
+✔ startup failure and explicit opt-out return control to existing update loop (3.673519ms)
+✔ host loop preserves aging, fallback and rubble handoff (127.119849ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1270.076346
+PASS fc12-visual-debris-test.mjs
+RUN fc13-cinematic-destruction-test.mjs
+✔ FC13 aggregate, slab, and twisted girder geometries break uniform box silhouettes (97.841966ms)
+✔ FC13 InstancedParticlePool supports non-uniform scales and per-instance colors (7.564601ms)
+✔ FC13 cinematicFX emits colored sparks and rising embers within strict 6 draw batches (1623.676883ms)
+✔ FC13 vehicle wrecks deform vertices, carry soot/ember vertex colors, and fire landing contact once (134.781589ms)
+✔ FC13 structural collapse choreography, persistent rubble asymmetry, Downtown, and Paulo night readability (2621.958567ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4569.887683
+PASS fc13-cinematic-destruction-test.mjs
+RUN fc13-cosmetic-motion-test.mjs
+✔ actual FC12 host handoff preserves Rapier orientation in the persistent render matrix (2538.388837ms)
+✔ admission budget adapts without dropping active bodies and recovers after sustained low cost (1043.442137ms)
+✔ runtime rotation snapshots are detached and not supplied for legacy or released objects (118.066793ms)
+✔ disposal during async initialization and after admission is idempotent (448.481481ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4326.339894
+PASS fc13-cosmetic-motion-test.mjs
+RUN fc13-director-render-merge-test.mjs
+✔ merged instancing preserves full rotation, unequal axis scales and individual colors (42.150497ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.516504
+PASS fc13-director-render-merge-test.mjs
+RUN fc13-evaluation-and-flight-test.mjs
+PASS: FC13 evaluation, VFX scenes, flight feel & maneuver presentation regression suite passed!
+PASS fc13-evaluation-and-flight-test.mjs
+RUN fc14-center-city-objective-review-test.mjs
+✔ all wave objective categories and mixed airspace are communicated (9.083178ms)
+✔ Wave 22 shows cinematic, armor, exposed core, cleanup and terminal state accurately (4.825416ms)
+✔ actual game host waits for loading and only repeats banners when stages change (27.62635ms)
+✔ actual objective projection uses Center City counters instead of Broad Street state (27.123548ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.869319
+PASS fc14-center-city-objective-review-test.mjs
+RUN fc15-gameplay-transformation-test.mjs
+PASS: FC15 Gameplay Transformation & Waves 1-22 Continuity suite passed!
+PASS fc15-gameplay-transformation-test.mjs
+RUN fc15-live-harness-test.mjs
+PASS: live WebGL2 harness syntax, recovery documentation, and game telemetry contracts verified.
+PASS fc15-live-harness-test.mjs
+RUN fc15-photorealism-and-atmosphere-test.mjs
+✔ FC15 differentiates glass, slate/steel, limestone/masonry, roof metalness suppression, and volcanic magma shaders (27.154701ms)
+✔ FC15 orbital theater provides symmetric solar-wing satellites & craggy geological Titan mesh (189.608629ms)
+✔ FC15 altitude grading, upper-right Colossus & Titan framing, DD04 .29 floor, and DD06 cue lighting handoff integrate cleanly (11163.157988ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11488.077178
+PASS fc15-photorealism-and-atmosphere-test.mjs
+RUN fc15-presentation-acceptance-test.mjs
+✔ matched atlas variants use same sizes, deterministic art, transparent gutters and distinct cached textures (2160.92681ms)
+✔ stable independent aesthetic phases, bounded row and no discontinuity at wrap in cyclic distance (6.570891ms)
+✔ A/B changes only frame selectors and texture, not transforms, alpha, tint, counts or light cues (72.033639ms)
+✔ existing QA A/B swaps texture uniforms without new scene meshes; alpha-weighted source hook (15.755348ms)
+✔ existing refresh continuity, bounded expiry, owner removal and non-decorative fallback preserved (8.167336ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2281.417307
+PASS fc15-presentation-acceptance-test.mjs
+RUN fc15-r2-experience-refinement-test.mjs
+PASS: FC15 R2 Gameplay Refinement suite passed!
+PASS: mocked DOM guide open, close, Escape, focus, telemetry context and reset
+PASS fc15-r2-experience-refinement-test.mjs
+RUN fc15-r30-gameplay-milestone-test.mjs
+PASS: FC15 R3 (integration.30 target) gameplay milestone suite passed!
+PASS: all sequential finale transitions and invalid transition guards
+PASS fc15-r30-gameplay-milestone-test.mjs
+RUN fc15-r31-gameplay-acceptance-test.mjs
+PASS: FC15 R31 Gameplay Acceptance suite passed!
+PASS: live flat score-bonus contract; supply and tempo proposals not wired
+PASS fc15-r31-gameplay-acceptance-test.mjs
+RUN fc15-sprint02-test.mjs
+✔ decorative plume uses an independent smooth fade envelope and full suppression is transparent (4.098775ms)
+✔ layered mode adds visible glow within existing batches, smoke still respects toggle and cleanup (1036.308025ms)
+✔ live decorative plume fades along with the existing source and A/B disables only sprint 02 (67.818278ms)
+✔ real Rapier appearance snapshot stays detached and only exists for admitted visual props (1352.092082ms)
+✔ actual proposed host handoff retains full visual tint and scale without altering ownership metadata (134.910548ms)
+✔ scene clear allows reuse of previously excluded pooled objects without expanding eligibility (53.658152ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2680.498307
+PASS fc15-sprint02-test.mjs
+RUN fc15-sprint03-test.mjs
+✔ paired lobe style is finite, bounded and changes visual silhouette without changing its source (4.57885ms)
+✔ matched A/B uses same six batches, flame descriptors and counts; changes smoke and ember appearance (1339.21921ms)
+✔ decorative light cues are limited, detached, deterministic and ownership-clean (2.488639ms)
+✔ source removal, hide, reset, expiry and suppression clear cues without affecting other owners (62.574825ms)
+✔ other style and heavy source workload remain within existing batch limits (69.107685ms)
+✔ persistent decorative prop instance color and quaternion survive repeated pool clear and reuse (9.022002ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1546.899543
+PASS fc15-sprint03-test.mjs
+RUN fc15-sprint04-test.mjs
+✔ original atlas deterministic, unique frames, clear gutters and one cached static texture (2537.462799ms)
+✔ matched A/B descriptor matrices and alpha unchanged; selector only affects decorative fire and smoke (947.194001ms)
+✔ owner dust selects dust row only, cleanup compacts sprite selector and reuses without stale tiles (6.441065ms)
+✔ art shader injection uses real Three basic shader chunks, keeps fallback and row-local interpolation (107.504388ms)
+✔ three authored decorative meshes have distinct finite closed silhouettes and unit extents (88.036204ms)
+✔ persistent visual art A/B preserves records, instance transforms, counts, tint and reset (39.212785ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3755.415144
+PASS fc15-sprint04-test.mjs
+RUN fc15-visual-effects-test.mjs
+✔ intermittent authored cosmetic submissions remain visible between refreshes, expire, and stay within six batches (1253.511762ms)
+✔ owner cleanup and reset remove cached fire and decorative embers without touching other owners (63.557599ms)
+✔ legacy opt-out keeps original transient rendering and smoke toggle is respected (14.656898ms)
+✔ cache bounds, deterministic ttl fade, suppression and detached positions (0.572585ms)
+✔ generic detached Rapier visual props use artistic profiles without changing eligibility (2668.21612ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4086.588124
+PASS fc15-visual-effects-test.mjs
+RUN fc15-visual-playtest-trace-test.mjs
+✔ Actual camera projection yields centered root and scale reference (10.053159ms)
+✔ Out-of-view and rear-plane positions are distinguished (0.569281ms)
+✔ Bounded sampling, failure isolation, and viewpoint change despite equal zoom (1.822009ms)
+✔ Wave boundaries, stalls and paused transitions do not count as adjacent camera jumps (3.350934ms)
+✔ Ordinary non-recording renders never invoke the visual sampler (7.146416ms)
+✔ Host uses the actual render camera; sidecar retains timestamped visual diagnostics (7.722009ms)
+✔ Recording finalization serializes trace into the paired JSON sidecar (mock encoder) (30.94908ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92.527387
+PASS fc15-visual-playtest-trace-test.mjs
+RUN fc16-cinematic-cel-test.mjs
+✔ 24 unique full-color drawings, alpha gutters, deterministic and cached (1585.108122ms)
+✔ new atlas only changes texture and interpolation width, all descriptor matrices, tint, counts, light cues match previous DD06 (533.584341ms)
+✔ shader uses row-local eight-frame interpolation, old QA profile and original fallback still selectable (491.561716ms)
+✔ owner cleanup and reset, meteor fallback unaffected and bounded batches retained (15.579853ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2662.782624
+PASS fc16-cinematic-cel-test.mjs
+RUN fc16-dd06-variety-test.mjs
+✔ optimized generator retains exact integrated artwork bytes (696.728651ms)
+✔ mirror is stable across age and owner compaction, toggles only eight-pose profile (1909.159225ms)
+✔ art grain variant is cached, repeat wrapped and affects only texture uniform (119.729084ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2757.818152
+PASS fc16-dd06-variety-test.mjs
+RUN fc17-finale-celebration-test.mjs
+PASS: three story beats, one-shot completion, skip, reset cancellation, existing wave counts and host wiring
+PASS fc17-finale-celebration-test.mjs
+RUN final-chapter-test.mjs
+PASS: low-altitude route across 15374 GIS buildings; outer massing 26049
+PASS: actual GIS GLB loaded; 5 landmarks; finite spawning, satellite shot, craft schedule, damage persistence, reset, laser fracture, chapter gates, 5-split mass conservation and atmospheric limits.
+PASS: actual final encounter shell removal, core destruction and all-fragment victory gate.
+PASS: actual unattended meteors caused causal city damage; district hit count: 2
+PASS: shared six pooled FX batches, atmospheric trails, actual impact effects, radar targets, elevated impact particles and reset.
+PASS final-chapter-test.mjs
+RUN gem14-cinematic-destruction-test.mjs
+GEM-14 cinematic destruction regression suite passed (30/60/120 Hz, bounded pools, zero added draws)
+PASS gem14-cinematic-destruction-test.mjs
+RUN meteor-test.mjs
+30 5.5 five breaks, mass, duplicate, retry and roof pool passed
+30 12.5 five breaks, mass, duplicate, retry and roof pool passed
+60 5.5 five breaks, mass, duplicate, retry and roof pool passed
+60 12.5 five breaks, mass, duplicate, retry and roof pool passed
+120 5.5 five breaks, mass, duplicate, retry and roof pool passed
+120 12.5 five breaks, mass, duplicate, retry and roof pool passed
+paired rollback and retry passed
+PASS meteor-test.mjs
+RUN streetscape-test.mjs
+79 cars 8 templates 237 mesh draws 24 shared geometries
+chain lattice segments 64 yard boxes 904 divider rails 36
+PASS streetscape-test.mjs
+RUN vehicle-test.mjs
+30 direct, left, right, settle passed
+60 direct, left, right, settle passed
+120 direct, left, right, settle passed
+PASS vehicle-test.mjs
+RUN dd04-match.mjs
+DD04 {"hz":30,"accel":26.4,"reverseMs":266.667,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+DD04 {"hz":60,"accel":26.4,"reverseMs":266.667,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+DD04 {"hz":120,"accel":26.4,"reverseMs":258.333,"diagonal":60,"coast":50.116,"dive":-126,"forward":70,"pullout":69.674,"climb":19.486,"eyeTravel":0,"widthChangePct":0}
+PASS dd04-match.mjs
+RUN dd04-flight-acceptance-cadence.mjs
+PASS 792 input / wave / mode / Hz combinations, including paused and stunned gates
+PASS dd04-flight-acceptance-cadence.mjs
+PASS unarmed 30 Hz 198 matched frames. Coast vx, dive vy, exit vy 28.319908975952675 -126 38
+PASS unarmed 60 Hz 396 matched frames. Coast vx, dive vy, exit vy 28.298138302125498 -126 38
+PASS unarmed 120 Hz 792 matched frames. Coast vx, dive vy, exit vy 28.287182783319427 -126 38
+{"hz":30,"ref":{"vx":30.36889635598468,"banks":0},"slip":{"vx":30.36889635598468,"banks":0},"deliberate":{"vx":-14.541944893451422,"banks":15},"pitchStep":0.11577378534197447,"wingStep":0.4166507989467166}
+{"hz":60,"ref":{"vx":30.368896355984635,"banks":0},"slip":{"vx":30.368896355984635,"banks":0},"deliberate":{"vx":-14.541944893451422,"banks":30},"pitchStep":0.08351695117931335,"wingStep":0.22238591964171744}
+{"hz":120,"ref":{"vx":30.36889635598474,"banks":0},"slip":{"vx":30.36889635598474,"banks":0},"deliberate":{"vx":-14.541944893451422,"banks":60},"pitchStep":0.059918811174846986,"wingStep":0.11308963233615621}
+PASS mirrored secondary-axis hysteresis, deliberate engagement and reset
+{
+  hz: 30,
+  entry: { x: 9.672161004820058, y: -0.678104708967805, energy: 0 },
+  seconds: 1.0666666666666667,
+  touchdown: [ 0.4154311283558443, -1.4131238270232744 ]
+}
+{
+  hz: 60,
+  entry: { x: 9.834714538216176, y: -0.5669030694717885, energy: 0 },
+  seconds: 1.0666666666666678,
+  touchdown: [ 0.41478351982205547, -1.4059116676571888 ]
+}
+{
+  hz: 120,
+  entry: { x: 9.91701292638876, y: -0.5091821408680866, energy: 0 },
+  seconds: 1.0666666666666653,
+  touchdown: [ 0.4146631980957373, -1.4024309510085964 ]
+}
+PASS host analog mapping, shallow trim, idle approach, roof eligibility and powered plume

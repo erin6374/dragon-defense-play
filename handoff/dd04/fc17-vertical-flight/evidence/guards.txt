@@ -1,0 +1,1 @@
+PASS mode gates, short climb, shallow trim, no energy grant, reset, disabled, burst and current closeChapterTransition with stub UI incl stale/duplicate close
