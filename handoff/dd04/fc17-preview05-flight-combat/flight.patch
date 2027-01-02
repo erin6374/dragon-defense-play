@@ -1,0 +1,138 @@
+--- a/src/dragon/advanced-flight.js
++++ b/src/dragon/advanced-flight.js
+@@ -96,7 +96,8 @@
+   }
+   // Keep taps and pullouts on the existing curve. Sustained intent
+   // earns cruise lift without spending dive energy or locking steering.
+-  const ascending=extendedClimb&&airFloor&&state==='fly'&&!hover&&rise>0&&throttleY>=.67;
++  // A bank changes heading, not the pilot's sustained lift demand.
++  const ascending=extendedClimb&&airFloor&&(state==='fly'||state==='turn')&&!hover&&rise>0&&throttleY>=.67;
+   // On an immediate dive, shed only the added ascent speed over the
+   // pre-tuck interval. Never add downward impulse to a normal dive.
+   if(!extendedClimb||!airFloor||rise>=0||state!=='fly'||throttleY<.55)excessLift=0;
+@@ -148,7 +149,7 @@
+   // achieved tuck across release and ease out the wing tips after the arms.
+   // Finish the visual pullout when a quick second dive interrupts it.
+   // Steering and the simulation state still change on the input tick.
+-  recoveryAge=state==='pull'?age:state==='fly'?Math.min(1,recoveryAge+dt):1;
++  recoveryAge=state==='pull'?age:(state==='fly'||state==='turn')?Math.min(1,recoveryAge+dt):1;
+   if(state==='stoop'){
+    tuckBlend=approach(tuckBlend,clamp(-y/65,0,1)*(1-skim),15,dt);
+    unfurl=tuckBlend;
+@@ -169,7 +170,7 @@
+ }
+ export function poseFlight(p,body,rig,facing){
+  const {phase,bank,flare,coil}=p;
+- const finishing=p.state==='fly'&&p.recoveryAge<.34&&p.unfurl>0;
++ const finishing=(p.state==='fly'||p.state==='turn')&&p.recoveryAge<.34&&p.unfurl>0;
+  const state=finishing?'pull':p.state,age=finishing?p.recoveryAge:p.age;
+  body.rotation.x=clamp(body.rotation.x+bank*.60,-1.15,1.15);
+  if(state==='flare')body.rotation.z+=(facing*1.22-body.rotation.z)*flare;
+--- a/src/dragon/fc15-flight.js
++++ b/src/dragon/fc15-flight.js
+@@ -28,10 +28,15 @@
+ 
+ // Angular interpolation avoids an antipodal deadlock when the stick snaps
+ // from right to left. A committed flick should respond within one frame.
+-export function steerAim(p,t,dt){
++export function steerAim(p,t,dt,orbital=false){
+  const cross=p.x*t.y-p.y*t.x,dot=p.x*t.x+p.y*t.y;
+  const a=-Math.expm1(-Math.min(.05,dt)*(22+30*t.mag));
+- const theta=Math.atan2(p.y,p.x)+Math.atan2(cross,dot)*(dot<-.65&&t.mag>.65?1:a);
++ // At the rim, a committed sector switch should reach the next target
++ // before the next shot. Small corrections keep the original fine filter.
++ const rim=orbital?Math.min(1,Math.max(0,(t.mag-.68)/.26)):0;
++ const sector=Math.min(1,Math.max(0,(.985-dot)/.20));
++ const turn=a+(1-a)*rim*sector*sector*(3-2*sector);
++ const theta=Math.atan2(p.y,p.x)+Math.atan2(cross,dot)*(dot<-.65&&t.mag>.65?1:turn);
+  p.x=Math.cos(theta);p.y=Math.sin(theta);p.mag+=(t.mag-p.mag)*a;
+ }
+ export function trimThrust(v,prior,axis,cruise,dt){
+--- a/src/game.js
++++ b/src/game.js
+@@ -5251,11 +5251,23 @@
+ }
+ 
+ let padHeading=null,padAimTarget=null,padWindReleased=false;
+-function followPadAim(dt=1/60){
++function followPadAim(dt=1/60,orbital=false){
+  if(!padHeading)return;
+- if(padAimTarget)steerAim(padHeading,padAimTarget,dt);
++ if(padAimTarget)steerAim(padHeading,padAimTarget,dt,orbital);
+  const reach=0.26+0.32*Math.max(0.2,Math.min(1,padHeading.mag??1));
+- const origin=getBreathMouthWorld(new THREE.Vector3()).project(camera);
++ const origin=getBreathMouthWorld(new THREE.Vector3());
++ if(orbital){
++  // Project the same world-space heading as shoot(). Off-centre pitch
++  // and lane changes otherwise angle the reticle away from the muzzle.
++  const depth=-origin.clone().applyMatrix4(camera.matrixWorldInverse).z;
++  const length=reach*depth/camera.projectionMatrix.elements[5];
++  origin.x+=length*padHeading.x;
++  origin.y-=length*padHeading.y;
++  origin.project(camera);
++  aimFromScreen(origin.x,origin.y);
++  return;
++ }
++ origin.project(camera);
+  aimFromScreen(origin.x+reach*padHeading.x/camera.aspect,origin.y-reach*padHeading.y);
+ }
+ function aim(e){
+@@ -9134,7 +9146,7 @@
+  const padConnected=gamepad.poll(readGamepads(),canUsePauloManeuvers()&&!document.hidden&&document.hasFocus(),active&&!cinematicActive&&!document.hidden&&document.hasFocus());
+  gamepadStatus.hidden=!padConnected;
+  padOnline=padConnected;
+- if(padConnected&&padHeading)followPadAim(dt);
++ if(padConnected&&padHeading)followPadAim(dt,typeof centerCityActive==='function'&&centerCityActive());
+  // Project the current stick sample before resolving LT on this same tick.
+  if(padWindReleased){
+   padWindReleased=false;
+@@ -9224,7 +9236,10 @@
+  if(Number.isFinite(target))dragon.position.z=THREE.MathUtils.lerp(dragon.position.z,target,1-Math.exp(-10*dt));
+ }
+ const aerobaticEnabled=cityFlight&&dragonStun<=0&&recoveryLift<=0;
+-const launchCue=aerobatics.prepare(dt,{enabled:aerobaticEnabled,ground:paved,roof:wasOnRoof,move,rise,burst:dashDirection,facing,hover:poweredHover});
++// Burst owns horizontal thrust. Keep the current tuck, lift and
++// clearance curve on the vertical axis during assisted orbital flight.
++const orbitalBurst=!!dashDirection&&ccFlight&&guardianActive()&&flightProfile==='assisted';
++const launchCue=aerobatics.prepare(dt,{enabled:aerobaticEnabled,ground:paved,roof:wasOnRoof,move,rise,burst:orbitalBurst?0:dashDirection,facing,hover:poweredHover});
+ if(!launchCue.hold&&(move||rise||dashDirection||dragonStun>0||launchCue.launch))dragonLeavingRoof=true;
+ if(wasOnRoof&&dragonLeavingRoof){
+  idleRoof=null;
+@@ -9291,7 +9306,7 @@
+   if(Math.abs(dragonVelX)<.05)dragonVelX=0;
+   diveEnergy*=Math.exp(-.65*dt);
+  }
+-if(aerobaticEnabled&&!dashDirection){
++if(aerobaticEnabled&&(!dashDirection||orbitalBurst)){
+  const surfaces=ccFlight?[]:physicalBlock.targetOwners();
+  const under=ccFlight?null:supportAt(dragon.position.x,beforeY,0,hp>0?schoolBounds:null,surfaces);
+  const ahead=!ccFlight&&move&&rise<=0?supportAt(dragon.position.x+dragonVelX*dt,beforeY,0,hp>0?schoolBounds:null,surfaces):null;
+@@ -9302,7 +9317,9 @@
+   extendedClimb:ccFlight&&guardianActive()&&flightProfile==='assisted',
+   throttleY:Math.abs(stick.y)||1,x:dragonVelX,y:dragonVelY,vx:previousFlightX,vy:priorVertical,move,rise,facing,
+   alt:beforeY,ceiling:ccFlight?CENTER_CITY_CEILING_Y:flightCeiling,gap,hover:poweredHover,neutral,energy:diveEnergy});
+- dragonVelX=out.x;dragonVelY=out.y;diveEnergy=out.energy;
++ const burstX=dragonVelX;
++ dragonVelX=out.x;
++ dragonVelY=out.y;diveEnergy=out.energy;
+  // Partial deflection limits powered acceleration while preserving existing glide momentum.
+  if(!isBoosting&&!launchCue.launch&&aerobatics.pose().state!=='vault'){
+   const radial=Math.min(1,Math.hypot(stick.x,stick.y));
+@@ -9316,6 +9333,7 @@
+   const verticalAxis=Math.sign(stick.y)*(vertical+blend*(radial-vertical));
+   dragonVelY=trimThrust(dragonVelY,priorVertical,verticalAxis,rise<0?46+80*blend:24,dt);
+  }
++ if(dashDirection)dragonVelX=burstX;
+ }
+ const nextFlightX=dragon.position.x+dragonVelX*dt;
+  dragon.position.x=clampDragonX(nextFlightX);
+@@ -10374,7 +10392,8 @@
+   const dSide=facing||1;
+   ccDragonRimLight.color.setHex(0xdcf0ff);
+   ccDragonRimLight.position.set(dragon.position.x-dSide*12,dragon.position.y+15,dragon.position.z+21);
+-  ccDragonRimLight.intensity=10.5;
++  // Retain the skyline lighting and ease in edge contrast above the satellite band.
++  ccDragonRimLight.intensity=10.5+7.5*THREE.MathUtils.smoothstep(dragon.position.y,280,560);
+   ccDragonRimLight.distance=88;
+   ccDragonWarmLight.color.setHex(0xffab5a);
+   ccDragonWarmLight.position.set(dragon.position.x+dSide*5,dragon.position.y-11,dragon.position.z+10);

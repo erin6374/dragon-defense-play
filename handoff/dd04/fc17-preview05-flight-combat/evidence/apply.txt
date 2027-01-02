@@ -1,0 +1,3 @@
+Verified all three Preview 05 flight postimages
+Source mismatch or already patched: src/dragon/advanced-flight.js
+Exact replays and source comparison passed

@@ -1,0 +1,5 @@
+{
+ "orbit":{"order":[0,3,6,9,1,4,7,10,2,5,8,11],"distance":72,"radius":3},
+ "defender":{"radius":3,"range":52,"angularSpeed":1.7},
+ "storm":{"seeds":[1704,1705,1706,1707,1708,1709,1710,1711,1712,1713,1714,1715],"size":1.7,"height":120,"halfWidth":72,"counts":[4,6,8,12],"speeds":[30,40,60],"firstResponse":0.45,"dwell":0.28,"delays":[0,0.5]}
+}

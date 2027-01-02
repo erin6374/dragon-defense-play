@@ -1,0 +1,73 @@
+pad 5.5.0-integration.36-fc17-combined.4 124 shots, max absolute vertical NDC 0.08677952032643446
+bank min vy 24.605592890484562 last y 221.6614356588778 last vy 25.368372240772388
+burst min vy -66 last y 133.422972766141 last vy -66
+pull min vy -27.49654849992373 last y 146.0713544822361 last vy 25.790445434338263
+pad 5.5.0-integration.36-fc17-combined.4 124 shots, max absolute vertical NDC 0.08677975609357576
+bank min vy 37.99998041228092 last y 229.43992257392964 last vy 37.99999995046606
+burst min vy -126 last y 133.51318816633946 last vy -126
+pull min vy -63.91641538375589 last y 137.4767719930339 last vy 25.11490896413226
+keyboard 5.5.0-integration.36-fc17-combined.4 124 shots, max absolute vertical NDC 0.08677975609357576
+bank min vy 37.99998041228092 last y 229.43992257392964 last vy 37.99999995046606
+burst min vy -126 last y 133.51318816633946 last vy -126
+pull min vy -63.91641538375589 last y 137.4767719930339 last vy 25.11490896413226
+Exact per-sample parity for position, velocity, shots, wing angles, body, screen projection, camera eye and scale
+High probe intensity, height: [18, 579.9735656497696]
+Host paired steps 2478
+aim-base.jsonl
+30 Hz 1 of 12 first shots, ray error 0.014843217973946688
+60 Hz 1 of 12 first shots, ray error 0.014843217973946688
+120 Hz 1 of 12 first shots, ray error 0.014849055084514642
+seed variants. threats, speed, delay, complete runs of 24, fewest contacts, most contacts
+4 30 0 24 4 4
+4 30 0.5 24 4 4
+4 40 0 24 4 4
+4 40 0.5 24 4 4
+4 60 0 24 4 4
+4 60 0.5 0 2 3
+6 30 0 24 6 6
+6 30 0.5 24 6 6
+6 40 0 24 6 6
+6 40 0.5 24 6 6
+6 60 0 24 6 6
+6 60 0.5 0 3 4
+8 30 0 24 8 8
+8 30 0.5 24 8 8
+8 40 0 24 8 8
+8 40 0.5 24 8 8
+8 60 0 21 6 8
+8 60 0.5 0 5 6
+12 30 0 19 11 12
+12 30 0.5 11 10 12
+12 40 0 0 7 11
+12 40 0.5 0 9 11
+12 60 0 0 8 11
+12 60 0.5 0 7 8
+aim-game.jsonl
+30 Hz 12 of 12 first shots, ray error 3.382784151714035e-13
+60 Hz 12 of 12 first shots, ray error 3.382784151714035e-13
+120 Hz 12 of 12 first shots, ray error 3.382784151714035e-13
+seed variants. threats, speed, delay, complete runs of 24, fewest contacts, most contacts
+4 30 0 24 4 4
+4 30 0.5 24 4 4
+4 40 0 24 4 4
+4 40 0.5 24 4 4
+4 60 0 24 4 4
+4 60 0.5 0 2 3
+6 30 0 24 6 6
+6 30 0.5 24 6 6
+6 40 0 24 6 6
+6 40 0.5 24 6 6
+6 60 0 24 6 6
+6 60 0.5 0 3 4
+8 30 0 24 8 8
+8 30 0.5 24 8 8
+8 40 0 24 8 8
+8 40 0.5 24 8 8
+8 60 0 22 7 8
+8 60 0.5 0 5 6
+12 30 0 17 11 12
+12 30 0.5 10 10 12
+12 40 0 0 8 11
+12 40 0.5 0 9 11
+12 60 0 0 8 11
+12 60 0.5 0 7 8

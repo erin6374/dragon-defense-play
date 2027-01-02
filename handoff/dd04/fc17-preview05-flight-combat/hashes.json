@@ -1,0 +1,14 @@
+{
+  "src/dragon/advanced-flight.js": [
+    "861e01ef342c28e026eb3de16991dba57f480dd0fa902da7db53ee0fd17b59f1",
+    "afbac923aec8935ec7adb83566f2cb3e6953ba53eaa951de0031624a199da3ea"
+  ],
+  "src/dragon/fc15-flight.js": [
+    "d953e6d0a62442d2daec7d4eb8a4416de4e52c73daab5236c3ab732db269f880",
+    "e315c5b752d5df5883bec2a81113f4175a78db57dd97defeaed01cb29727fcc3"
+  ],
+  "src/game.js": [
+    "f311590fe2b6bb721bcce1ae29e2e5facccd0275e2e55c6c0a412ba45ce564e0",
+    "81681e2935dbdb8f7eb15d431361c99165182e622d059d4b13e5982c335f403d"
+  ]
+}
